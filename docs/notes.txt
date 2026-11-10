@@ -1,0 +1,1487 @@
+Boxing Trainer — Product Vision & Requirements
+
+Status: Initial product definition
+Version: 0.1
+Target platform: .NET MAUI (Android and iOS)
+Primary language: English
+Architecture: Offline-first, framework-independent training engine
+
+---
+
+1. Product Vision
+
+Boxing Trainer is an audio-guided virtual combat sports coach designed for punching bag workouts and shadowboxing.
+
+The application dynamically generates structured workouts, announcing strikes, combinations, defensive movements, conditioning exercises, and recovery periods through prerecorded voice commands.
+
+Its purpose is to provide an experience resembling a coach directing a practitioner through drills during training.
+
+The application should:
+
+- Generate meaningful, varied, technically sensible workouts.
+- Support different combat sports and skill levels.
+- Adapt workout complexity, pacing, and intensity to individual users.
+- Apply established coaching methodology and sports science.
+- Provide hands-free training through audio instructions.
+- Work completely offline.
+- Remain simple enough to start a workout with a single tap.
+
+Core principle: Boxing Trainer is not a random combination generator, a simple interval timer, or a technique-learning application. It is a configurable training system that creates purposeful drills and workouts.
+
+2. Supported Sports
+
+2.1 V1 Sports
+
+The first version supports:
+
+Boxing
+
+- Straight punches, hooks, uppercuts.
+- Defensive movements such as slips, ducks, blocks, and parries.
+- Counters and combinations.
+- Limited, simple movement instructions.
+
+Kickboxing
+
+- Boxing techniques.
+- Kicks at different target levels.
+- Appropriate defensive techniques.
+- Combinations of punches and kicks.
+- Sport-specific restrictions.
+
+Kickboxing has multiple rulesets (including K-1), so the system should not assume that all kickboxing variants share identical permitted techniques.
+
+Muay Thai
+
+- Punches.
+- Low, middle, and high kicks.
+- Teeps.
+- Knees.
+- Elbows.
+- Defensive techniques.
+- Combined striking sequences.
+
+Extended clinch drills are excluded from V1 because they are difficult to practice appropriately without a partner. Standalone knees and simple knee combinations remain supported.
+
+2.2 Extensibility
+
+The engine must remain sport-agnostic.
+
+Potential future disciplines include:
+
+- Lethwei.
+- Other kickboxing variants.
+- Other striking-based martial arts.
+- Stick fighting and weapon-based disciplines, where appropriate.
+
+Each sport supplies rules governing permitted techniques, combinations, and training patterns.
+
+The core workout engine must not contain boxing-specific assumptions.
+
+3. Target Users
+
+V1 supports three training levels.
+
+Level| Training characteristics
+Beginner| Simple combinations, controlled pace, fewer transitions
+Intermediate| Longer combinations, defensive movements, greater variation
+Advanced| Complex combinations, transitions, faster pacing, greater demands
+
+These levels determine the initial training characteristics.
+
+Actual difficulty adapts to user history and feedback.
+
+V1 provides drills, not technique instruction.
+
+Users are expected to understand the basic movements announced by the coach.
+
+Tutorials explaining how to punch, kick, block, or perform other techniques are reserved for potential future versions.
+
+4. Training Environments and Restrictions
+
+Supported training modes:
+
+- Heavy bag.
+- Shadowboxing.
+
+The application remembers the user's preferences, including:
+
+- Preferred combat sport.
+- Training mode.
+- Available equipment.
+- Available training space.
+- Permitted techniques.
+- Whether additional conditioning exercises are allowed.
+
+These preferences constrain workout generation.
+
+Examples:
+
+- Do not prescribe bag-dependent exercises during shadowboxing.
+- Do not generate kicking drills when kicks are disabled.
+- Do not prescribe floor exercises when the user has excluded them.
+- Respect the selected sport's ruleset.
+
+Users can override settings for a particular workout.
+
+Configuration should be minimal and generally performed once rather than before every session.
+
+5. Stance Independence
+
+The application does not need to ask whether a user fights orthodox or southpaw.
+
+Technique definitions should use stance-relative concepts:
+
+- Lead hand.
+- Rear hand.
+- Lead leg.
+- Rear leg.
+
+Examples:
+
+- Jab → Cross → Lead Hook.
+- Jab → Cross → Rear Low Kick.
+- Jab → Cross → Switch Kick.
+
+The same workout must be usable by practitioners of either stance.
+
+The engine should distinguish temporary actions such as switch kicks from explicit stance changes.
+
+Actual stance changes may require tracking the fighter's current relative stance within a sequence.
+
+Absolute left/right terminology should generally be avoided.
+
+6. Workout Objectives
+
+Workouts should be created around specific training objectives.
+
+6.1 Technique
+
+- Controlled combinations.
+- Deliberate repetition.
+- Appropriate speed.
+- Gradually increasing complexity.
+- Emphasis on quality over exhaustion.
+
+6.2 Coordination
+
+- More complex sequences.
+- Transitions between striking and defence.
+- Changing combination patterns.
+- Progressive coordination challenges.
+
+6.3 Speed and Explosiveness
+
+- Fast combinations.
+- Short high-effort bursts.
+- Appropriate recovery periods.
+- Focus on executing movements quickly without excessive technical deterioration.
+
+6.4 Power
+
+- Striking-oriented explosive efforts.
+- Appropriate intervals and rest.
+- A distinction between genuine power-focused work and simply increasing command frequency.
+
+6.5 Aerobic Conditioning
+
+- Longer periods of manageable effort.
+- Repeated combinations.
+- Appropriate work/rest schedules.
+- Emphasis on sustained activity.
+
+6.6 High-Intensity Conditioning
+
+- Repeated demanding intervals.
+- Controlled recovery periods.
+- Appropriate exercise selection and total workload.
+
+6.7 Fight-Oriented Training
+
+- Sport-specific round structures.
+- Mixed attack and defence.
+- Variable pacing.
+- Changing combination patterns.
+
+6.8 Mixed Conditioning
+
+Striking drills combined with optional exercises such as:
+
+- Sprawls.
+- Pushups.
+- Jumps.
+- Burpees.
+- Other suitable conditioning movements.
+
+All additional exercises are configurable and subject to the user's restrictions.
+
+Important: Work/rest ratios must be chosen according to training objectives and scientific evidence. An interval format must not automatically be described as developing a particular physiological capacity without adequate justification.
+
+7. Workout Structure
+
+A workout consists of:
+
+1. Optional warm-up.
+2. One or more training rounds or blocks.
+3. Rest periods where appropriate.
+4. Optional cooldown.
+
+The displayed total workout duration includes warm-up, rest periods, and cooldown.
+
+7.1 Independent Rounds
+
+A workout can contain rounds with separate objectives.
+
+Example:
+
+- Round 1: Straight punches.
+- Round 2: Kicks and punch–kick transitions.
+- Round 3: Defensive combinations.
+- Round 4: Conditioning intervals.
+
+7.2 Workout-Wide Progression
+
+The generator must also support coherent progressions across rounds.
+
+Example:
+
+- Round 1: Jab and cross.
+- Round 2: Add hooks.
+- Round 3: Introduce defensive responses.
+- Round 4: Combine earlier techniques.
+- Round 5: Increase execution demands.
+- Round 6: Mixed combinations and a short speed finisher.
+
+Techniques introduced earlier can be reinforced, extended, and revisited in subsequent rounds.
+
+A workout should feel deliberately designed rather than being a collection of unrelated drills.
+
+7.3 Footwork
+
+Footwork is a secondary, optional element.
+
+Because the application communicates primarily through audio, elaborate footwork instruction is not a major training objective.
+
+Simple instructions such as "Step back" or "Pivot" may be used where appropriate.
+
+The primary focus remains striking, defence, combinations, speed, and conditioning.
+
+7.4 Warm-up and Cooldown
+
+Both are optional.
+
+Warm-up examples:
+
+- Easy shadowboxing.
+- Simple combinations.
+- Gradually increasing activity.
+
+Cooldown examples:
+
+- Lower-intensity movements.
+- Reduced striking pace.
+
+Neither requires an elaborate instructional tutorial.
+
+8. Procedural Workout Generation
+
+8.1 Fundamental Principle
+
+Workouts must be procedurally generated, but not through unrestricted randomness.
+
+Two approaches are explicitly rejected:
+
+1. Randomly assembling arbitrary movements.
+2. Selecting exclusively from a small collection of hard-coded combinations.
+
+The engine should instead combine structured coaching knowledge with controlled variability.
+
+8.2 Generation Hierarchy
+
+The proposed hierarchy is:
+
+Workout → Rounds → Drills → Techniques
+
+Workout
+
+Defines:
+
+- Sport and ruleset.
+- Training objective.
+- Duration.
+- Overall intensity.
+- Skill requirements.
+- Progression strategy.
+
+Round
+
+Defines:
+
+- Duration.
+- Focus.
+- Work/rest structure.
+- Relative difficulty.
+- Progression relationships with other rounds.
+
+Drill
+
+Defines:
+
+- Combination structure.
+- Execution style.
+- Technique selection.
+- Repetition behavior.
+- Timing.
+- Allowed variations.
+
+Technique
+
+Represents an individual movement with relevant metadata.
+
+8.3 Technique and Combination Rules
+
+The generator should understand:
+
+- Sport-specific restrictions.
+- Valid technique transitions.
+- Realistic body mechanics.
+- Balance and positioning.
+- Relative stance.
+- Appropriate sequencing.
+- Defensive and offensive relationships.
+- Practitioner skill level.
+- Drill objective.
+- Desired complexity.
+
+The goal is a potentially very large variety of meaningful combinations, not a large list of manually authored sequences.
+
+8.4 Controlled Variation
+
+Variation may include:
+
+- Different technique combinations.
+- Alternative valid transitions.
+- Changing sequence length.
+- Adding or removing defensive movements.
+- Different pacing.
+- Changing the focus within rounds.
+- Progressive combination extension.
+- Different conditioning finishers.
+
+Workouts should balance familiarity and novelty.
+
+Repeating useful combinations is desirable for motor learning. The generator should not introduce novelty merely for variety.
+
+8.5 Progressive Complexity
+
+The engine must support adding movements to an established combination.
+
+Example:
+
+1. Jab → Cross.
+2. Jab → Cross → Hook.
+3. Jab → Cross → Hook → Slip.
+4. Jab → Cross → Hook → Slip → Cross.
+
+Progression may occur inside a round or throughout an entire workout.
+
+8.6 Short Finishers
+
+Rounds may contain short high-effort sections.
+
+Example:
+
+"Last fifteen seconds! Straight punches! Maximum speed!"
+
+Such finishers must be appropriate to the workout objective and fatigue demands.
+
+9. Drill Execution Modes
+
+The execution engine must support multiple coaching styles.
+
+9.1 Individual Movement Commands
+
+Example:
+
+"Jab!"
+"Cross!"
+"Hook!"
+"Low kick!"
+
+Each movement is announced separately.
+
+Timing between movements is configurable.
+
+9.2 Continuous Sequences
+
+Example:
+
+"Jab! Cross! Hook! Cross! Slip! Cross!"
+
+The trainer guides the user through an extended sequence.
+
+9.3 Coach-Paced Repetition
+
+Example:
+
+"Jab! Cross! Hook!"
+"Jab! Cross! Hook!"
+"Jab! Cross! Hook!"
+
+The coach repeats a combination at a configured frequency.
+
+The user attempts to follow the cadence.
+
+9.4 Timed Self-Paced Repetition
+
+Example:
+
+"Jab! Cross! Hook! Repeat! Thirty seconds!"
+
+The user repeats the combination independently for the specified duration.
+
+The coach normally remains silent except for relevant cues.
+
+9.5 Conditioning Instructions
+
+Example:
+
+"Straight punches! Fifteen seconds! Go!"
+
+The engine may generate other appropriate exercises and effort instructions.
+
+9.6 No Repetition Counting
+
+V1 does not use commands such as:
+
+"Repeat this combination ten times."
+
+The application cannot observe movement completion and should not pretend to know whether repetitions were performed.
+
+Repetition must therefore be either:
+
+- Time-based and self-paced.
+- Explicitly paced by repeated coach commands.
+
+No camera, motion tracking, wearable integration, or repetition detection is required.
+
+10. Runtime Pace Adjustment
+
+Real-time pace modification is a core V1 feature.
+
+The active workout screen provides:
+
+- Slower
+- Faster
+
+These controls affect the workout currently in progress.
+
+10.1 Slower
+
+Possible effects:
+
+- Longer intervals between commands.
+- More time to execute combinations.
+- Fewer coach-paced combinations within the same period.
+
+Voice confirmation:
+
+"Okay, slowing down!"
+
+10.2 Faster
+
+Possible effects:
+
+- Shorter intervals between commands.
+- More frequently repeated combinations.
+- Increased coordination and potentially physical demands.
+
+Voice confirmation:
+
+"Okay, speeding up!"
+
+10.3 Runtime Rules
+
+- Changes take effect during the current round.
+- The current spoken instruction finishes before the adjustment is applied.
+- The workout does not restart.
+- Round duration remains unchanged.
+- Recorded voice clips are not artificially slowed or accelerated.
+- Changes affect future command scheduling.
+- For self-paced timed repetitions, the pace change affects the next applicable coach-paced section.
+- Adjustments are recorded for future personalization.
+
+Command pace, technical complexity, and physical intensity are separate concepts.
+
+A faster command pace may increase workload, but it does not automatically guarantee a specific conditioning adaptation.
+
+11. Workout Templates
+
+11.1 Templates Are Generative Recipes
+
+A template describes a type of workout rather than a fixed sequence.
+
+Example:
+
+Boxing — Quick Technique
+
+- Duration: 10 minutes.
+- Objective: Technical practice.
+- Sport: Boxing.
+- Default difficulty: Beginner-friendly.
+- Combination characteristics: Fundamental techniques.
+- Pacing: Controlled.
+
+Running the template multiple times generates different, but comparable, workouts.
+
+The objective, overall structure, and difficulty characteristics remain recognizable.
+
+11.2 Quick Start
+
+The application must not require a multi-step configuration wizard before starting a workout.
+
+The main screen presents a small selection of ready-to-run templates.
+
+Each template can be started immediately.
+
+11.3 Optional Customization
+
+Users may customize:
+
+- Duration.
+- Number and duration of rounds.
+- Rest periods.
+- Intensity.
+- Combination complexity.
+- Command pacing.
+- Allowed techniques.
+- Additional exercises.
+- Warm-up and cooldown.
+
+Customization is optional.
+
+Users may save customized configurations for reuse.
+
+11.4 Template Personalization
+
+Templates maintain their original definitions.
+
+The application applies personal adjustments when generating the workout.
+
+Thus:
+
+Template + User Profile + Generation Rules + Controlled Variation = Generated Workout
+
+Personal feedback must not permanently overwrite the original template.
+
+12. Personalization and Adaptation
+
+The application maintains a local training profile.
+
+The profile evolves using completed workouts, user feedback, and manual pace adjustments.
+
+12.1 Feedback After Training
+
+Three primary questions:
+
+Physical exertion
+
+"How physically demanding was the workout?"
+
+Suggested scale: 1–10.
+
+Coach pacing
+
+"Could you keep up with the commands?"
+
+Options:
+
+- Too slow.
+- About right.
+- Too fast.
+
+Technical complexity
+
+"How difficult were the combinations?"
+
+Options:
+
+- Too simple.
+- About right.
+- Too complex.
+
+Feedback should be quick and optional.
+
+12.2 Adaptation Logic
+
+The engine adjusts independent characteristics.
+
+Examples:
+
+- Difficult combinations → Reduce technical complexity.
+- Commands too fast → Reduce command frequency.
+- Workouts consistently easy → Consider increasing physical challenge.
+- Excessive exertion → Consider reducing physical workload or emphasizing recovery.
+- Appropriate difficulty → Maintain current characteristics.
+
+Adaptation should consider trends rather than making extreme changes after one session.
+
+12.3 Global Defaults
+
+Personalization affects subsequent workouts across the application.
+
+A user who consistently struggles with fast combinations should receive slower initial pacing even when selecting another template.
+
+Sport-specific distinctions should be preserved where relevant.
+
+12.4 Balanced Training Recommendations
+
+The application should examine recent training history and recommend different workout objectives where appropriate.
+
+Example:
+
+"You have recently completed several demanding conditioning sessions. Consider a lower-intensity technique workout."
+
+Recommendations should remain grounded in the actual history and available feedback, without claiming to measure abilities the app cannot observe.
+
+13. Recommended Workouts
+
+The home screen should prominently feature:
+
+Recommended for You
+
+The recommendation considers:
+
+- Recent workout objectives.
+- Completed workout durations.
+- Physical exertion feedback.
+- Command pace feedback.
+- Technical difficulty feedback.
+- Preferred sport.
+- Training environment and restrictions.
+
+Users can start the recommendation with one tap.
+
+For new users without history, the app supplies a sensible starter workout.
+
+The recommendation system works entirely offline.
+
+14. Favorites and Workout History
+
+14.1 Workout History
+
+The application records:
+
+- Workout date.
+- Sport.
+- Training objective.
+- Selected template.
+- Actual workout duration.
+- Completion status.
+- Workout configuration.
+- Pace adjustments.
+- Physical exertion feedback.
+- Complexity feedback.
+- Pacing feedback.
+
+14.2 Simple Statistics
+
+Possible statistics:
+
+- Number of completed workouts.
+- Total training time.
+- Distribution across sports.
+- Distribution across objectives.
+- Training frequency.
+- Perceived exertion trends.
+- Progression of personalized difficulty settings.
+
+The main purpose of statistics is personalization rather than an elaborate analytics dashboard.
+
+14.3 Favorite Workouts
+
+Users can save a generated workout.
+
+Favorites preserve the exact workout structure, including:
+
+- Rounds.
+- Drills.
+- Combinations.
+- Instruction sequences.
+- Intervals.
+- Recovery periods.
+- Original timing characteristics.
+
+Replaying a favorite should reproduce the saved workout rather than generate a new variation.
+
+Real-time Slower/Faster controls remain available during replay.
+
+Runtime adjustments must not silently modify the saved favorite.
+
+14.4 Persistence Strategy
+
+Store the complete serialized workout rather than only its random generation seed.
+
+This prevents future generator updates from changing saved workouts.
+
+15. Audio-First Training Experience
+
+The phone should be usable without looking at the screen once a workout begins.
+
+Output options:
+
+- Phone speaker.
+- Wired headphones.
+- Bluetooth headphones.
+
+15.1 Typical Workout Flow
+
+1. User selects and starts a workout.
+2. Short preparation countdown.
+3. Round-start bell and announcement.
+4. Trainer provides drill instructions.
+5. Timed and coach-paced exercises run according to the workout.
+6. Trainer provides occasional contextual cues.
+7. Round ends with an audible signal.
+8. Rest period begins.
+9. Next round is introduced.
+10. Workout finishes with an audible announcement.
+11. Optional feedback is requested.
+
+15.2 Contextual Coaching Cues
+
+Three categories:
+
+Time awareness
+
+- "Halfway!"
+- "Thirty seconds left!"
+- "Last ten seconds!"
+
+Technique reminders
+
+- "Keep your guard up!"
+- "Control your breathing!"
+- "Keep your hands moving!"
+
+Motivation
+
+- "Keep going!"
+- "Push harder!"
+- "Finish strong!"
+
+Cues must be:
+
+- Relevant to the current drill.
+- Appropriate to the training objective.
+- Occasional rather than constant.
+- Non-overlapping with core instructions.
+- Varied enough to avoid irritating repetition.
+
+Users should be able to reduce or disable motivational cues.
+
+Technical workouts should not constantly demand maximal effort.
+
+16. Prerecorded Audio System
+
+16.1 General Approach
+
+V1 uses one prerecorded English trainer voice.
+
+No real-time speech synthesis is required during workouts.
+
+The system assembles instructions from reusable prerecorded audio fragments.
+
+16.2 Semantic Audio Fragments
+
+Audio fragments represent meaningful spoken units.
+
+Examples:
+
+Techniques
+
+- "Jab!"
+- "Cross!"
+- "Lead hook!"
+- "Rear low kick!"
+- "Switch kick!"
+
+Commands
+
+- "Repeat!"
+- "Go!"
+- "Stop!"
+- "Faster!"
+- "Keep going!"
+
+Durations
+
+- "10 seconds!"
+- "15 seconds!"
+- "25 seconds!"
+- "30 seconds!"
+- "1 minute!"
+
+Transitions
+
+- "Next combination!"
+- "Last round!"
+- "Rest!"
+
+Feedback
+
+- "Okay, slowing down!"
+- "Speeding up!"
+
+16.3 Whole Duration Phrases
+
+Numbers and units should be recorded together when they form one naturally spoken phrase.
+
+Use:
+
+"Thirty seconds!"
+
+Not:
+
+"Thirty!" + "Seconds!"
+
+This avoids unnatural pauses and fragmented delivery.
+
+The required set of duration clips will be determined by supported workout timing values.
+
+16.4 Dynamic Assembly
+
+Example:
+
+Jab → Cross → Hook → Repeat → 30 seconds
+
+The audio system plays the corresponding fragments in sequence.
+
+Another workout might produce:
+
+Jab → Jab → Cross → Repeat → 15 seconds
+
+The same audio library supports both.
+
+There is no need to prerecord every possible combination.
+
+16.5 Audio Consistency
+
+Recordings must have:
+
+- Consistent volume.
+- Consistent voice character.
+- Compatible intonation.
+- Appropriate energy.
+- Minimal unwanted silence.
+- Timing metadata for natural concatenation.
+
+Audio assembly should produce energetic but intelligible coaching.
+
+16.6 Timer Synchronization
+
+Timers and playback must be synchronized.
+
+For example, when the trainer says:
+
+"Jab! Cross! Hook! Repeat! Thirty seconds!"
+
+The thirty-second exercise timer should begin after the relevant instruction has finished.
+
+Audio playback duration must be accounted for by the execution engine.
+
+17. Background Music
+
+The application should allow users to listen to external music during training.
+
+Examples:
+
+- Spotify.
+- YouTube Music.
+- Other audio players.
+
+Requirements:
+
+- Music and trainer audio can coexist.
+- Trainer commands remain intelligible.
+- External music volume is temporarily reduced while the trainer speaks, where the OS supports it.
+- Normal music volume returns afterward.
+- Bluetooth playback must work.
+
+No integrated music streaming player is needed in V1.
+
+Audio behavior must be validated separately on Android and iOS.
+
+18. Active Workout Controls
+
+The workout interface should remain minimal.
+
+Primary controls:
+
+- Pause.
+- Resume.
+- Slower.
+- Faster.
+- End Workout.
+
+Additional navigation may allow skipping a drill or round, subject to final UX design.
+
+Information displayed:
+
+- Current round.
+- Remaining time.
+- Current drill or instruction.
+- Current pacing adjustment.
+- Overall workout progress.
+
+The display should remain readable at a distance.
+
+No detailed UI interaction should be required during normal training.
+
+19. Interruption Handling
+
+19.1 Pause and Resume
+
+Pausing freezes workout progression.
+
+Resuming continues from the interrupted drill or its appropriate execution boundary.
+
+No confirmation is required to pause.
+
+19.2 Phone Calls
+
+An incoming call should interrupt or pause training appropriately.
+
+The workout should not automatically resume delivering commands after the call without user intent.
+
+19.3 Background Operation
+
+Training should continue when:
+
+- The application moves into the background.
+- The phone screen is locked.
+- The user switches to another app.
+
+Subject to platform-specific background audio requirements.
+
+19.4 Accidental Termination Protection
+
+Attempting to exit or end an active workout must display a confirmation.
+
+Options:
+
+- Continue Workout.
+- End Workout.
+
+Ordinary back navigation should not accidentally terminate training.
+
+19.5 Partial Workouts
+
+If the user intentionally ends a session early, record it as partially completed.
+
+Do not count it as a fully completed workout.
+
+19.6 Unexpected Termination
+
+The application should persist enough session state to recover after unexpected termination where possible.
+
+Operating-system force termination cannot be reliably prevented.
+
+Recovery after reopening should be supported on a best-effort basis.
+
+20. Offline Operation
+
+V1 must work completely offline.
+
+No account registration is required.
+
+No backend is required for core functionality.
+
+The following must operate locally:
+
+- Workout generation.
+- Workout execution.
+- Audio playback.
+- Workout history.
+- Favorites.
+- User settings.
+- Personalization.
+- Workout recommendations.
+
+This minimizes operational costs and avoids network dependence during training.
+
+21. Software Architecture
+
+21.1 Framework-Independent Core
+
+Workout-generation business logic must be separated from .NET MAUI and other presentation technologies.
+
+The core should be:
+
+- Plain .NET.
+- Independently testable.
+- Deterministic when supplied with the same inputs and random seed.
+- Free of UI dependencies.
+- Free of mobile platform dependencies.
+- Independent of audio playback implementations.
+
+21.2 Major Conceptual Components
+
+Training Knowledge Model
+
+Stores technique definitions, relationships, constraints, and coaching rules.
+
+Workout Generator
+
+Builds workouts from templates, user settings, training objectives, and rules.
+
+Workout Validator
+
+Checks structural validity, timing consistency, allowed techniques, and deterministic constraints.
+
+Workout Execution Engine
+
+Interprets the generated workout and manages runtime progression and pacing.
+
+Audio Instruction System
+
+Converts semantic instructions into prerecorded audio fragments and playback sequences.
+
+Personalization Engine
+
+Maintains user training preferences and adjusts future workout parameters.
+
+Recommendation Engine
+
+Suggests workouts based on training history, objectives, and feedback.
+
+Persistence Layer
+
+Stores templates, settings, generated workouts, favorites, history, and active session state.
+
+MAUI Presentation Layer
+
+Provides mobile screens, controls, and platform integration.
+
+These are conceptual responsibilities, not yet a finalized project or class structure.
+
+21.3 Separation of Generation and Execution
+
+Workout generation must not depend on audio playback.
+
+Execution must not require generating a new workout from scratch.
+
+A generated workout should be understandable independently of the application UI.
+
+21.4 Runtime Flexibility
+
+Generated workouts should contain explicit structure and timing intentions while allowing certain scheduling parameters to change during execution.
+
+For example:
+
+- The round remains 180 seconds.
+- The drill definition remains valid.
+- The user presses Slower.
+- Future command spacing increases.
+- The remaining round is executed at the new pace.
+
+This avoids treating every generated audio timestamp as permanently immutable.
+
+22. Workout Serialization and Export
+
+Workouts must be exportable to a structured, human-readable format.
+
+JSON is the preferred initial format.
+
+The serialization should contain enough information to:
+
+- Reconstruct the workout.
+- Understand its objectives.
+- Inspect individual rounds.
+- Evaluate all drill combinations.
+- Analyze work/rest intervals.
+- Review technique selections.
+- Assess progression.
+- Reproduce generation results.
+- Perform automated quality reviews.
+
+Useful metadata includes:
+
+- Workout identifier.
+- Sport and ruleset.
+- Training objective.
+- Intended difficulty.
+- Duration.
+- Template identifier.
+- Generator version.
+- Rule-set version.
+- Random seed.
+- Round definitions.
+- Drill definitions.
+- Technique sequences.
+- Timing information.
+- Execution modes.
+
+The final schema is not yet defined.
+
+23. Sports-Science-Based Workout Quality
+
+23.1 Coaching Knowledge
+
+The workout engine should be informed by:
+
+- Boxing coaching methodology.
+- Kickboxing coaching methodology.
+- Muay Thai coaching methodology.
+- Exercise physiology.
+- Combat-sport conditioning.
+- Motor learning.
+- Training progression.
+- Fatigue and recovery principles.
+- Relevant sports-science research.
+
+Before finalizing generation rules, research should identify credible coaching guidance and applicable scientific evidence.
+
+Coaching knowledge should influence the generation logic rather than merely be used to describe workouts afterward.
+
+23.2 LLM-Assisted Review
+
+Generated workouts should be suitable for evaluation by an LLM.
+
+The LLM should act as a sports-science-informed reviewer, similar to a code reviewer evaluating software design.
+
+It should assess:
+
+Technical Quality
+
+- Are combinations technically sensible?
+- Are transitions plausible?
+- Are techniques legal within the selected sport?
+- Do sequences respect stance and biomechanics?
+
+Training Effectiveness
+
+- Does the workout support its stated objective?
+- Are exercises appropriate to the intended adaptation?
+- Are work/rest ratios reasonable?
+- Is the workload appropriate?
+
+Progression
+
+- Does complexity increase appropriately?
+- Are earlier techniques reinforced?
+- Is fatigue considered?
+- Does the workout have a coherent structure?
+
+Variety
+
+- Are combinations sufficiently varied?
+- Is there excessive repetition?
+- Is novelty introduced meaningfully?
+- Are exercises appropriate to the user's ability?
+
+Safety and Recovery
+
+- Are there problematic workload patterns?
+- Is the exercise selection reasonable?
+- Are adequate recovery opportunities included where needed?
+
+23.3 Review Output
+
+A useful LLM review should provide:
+
+- Overall assessment.
+- Specific findings.
+- Severity of issues.
+- Affected rounds or drills.
+- Explanation of the underlying coaching or sports-science principle.
+- Suggested improvements.
+- Relevant references where possible.
+
+The evaluation should distinguish established evidence from coaching conventions and uncertain claims.
+
+23.4 Development Workflow
+
+Proposed workflow:
+
+1. Generate a batch of workouts.
+2. Serialize workouts to JSON.
+3. Perform deterministic rule validation.
+4. Submit workouts to an LLM reviewer with an appropriate sports-science and coaching rubric.
+5. Analyze recurring issues.
+6. Improve generation rules.
+7. Regenerate and compare.
+8. Include representative cases in regression tests.
+
+LLM reviews are development-time quality-assurance tools, not a mandatory online dependency for every workout.
+
+An LLM's assessment does not by itself establish scientific or technical validity. Rules and representative drills should also be checked against credible evidence and, where practical, qualified coaching expertise.
+
+24. Testing Strategy
+
+The generation engine should be extensively unit tested.
+
+Important test categories:
+
+Structural Validation
+
+- Correct workout duration.
+- Valid round schedules.
+- Proper rest periods.
+- Correct drill boundaries.
+- No impossible or contradictory timing.
+
+Sport Rules
+
+- Boxing workouts contain only allowed movements.
+- Muay Thai workouts may contain appropriate elbows and knees.
+- Sport restrictions are respected.
+
+Combination Validation
+
+- Permitted technique transitions.
+- Stance-relative consistency.
+- Appropriate complexity.
+- Valid progressive combinations.
+
+Personalization
+
+- Feedback adjusts the intended parameters.
+- Faster/slower preferences are applied correctly.
+- Skill constraints remain respected.
+- No unintended coupling between physical exertion and technical complexity.
+
+Reproducibility
+
+- Identical generator inputs and seeds reproduce equivalent workouts.
+- Serialized favorites can be replayed.
+- Generator updates do not silently change saved favorites.
+
+Execution
+
+- Runtime pacing adjustments.
+- Pausing and resuming.
+- Timed repetitions.
+- Audio scheduling.
+- Round transitions.
+- Partial completion.
+- Interruption recovery.
+
+25. User Experience Principles
+
+The interface should follow these principles:
+
+1. Immediate access: Starting a workout should require minimal interaction.
+2. Audio-first: The user should not need to look at the phone during training.
+3. Simple defaults: Templates are already configured.
+4. Optional control: Advanced customization is available without being mandatory.
+5. Automatic adaptation: Training becomes better suited to the user over time.
+6. Predictable controls: Slower and Faster produce audible, observable changes.
+7. No unnecessary complexity: Avoid excessive settings, mandatory questionnaires, and configuration wizards.
+8. Reliable training: Protect active sessions from interruptions and accidental termination.
+9. Meaningful variety: Generated workouts should be fresh without becoming technically incoherent.
+10. Transparent objectives: Users should understand what each workout is intended to develop.
+
+26. V1 Scope
+
+Included
+
+- Android and iOS through .NET MAUI.
+- Offline operation.
+- Boxing, kickboxing, and Muay Thai.
+- Heavy bag and shadowboxing modes.
+- Beginner, intermediate, and advanced drills.
+- Generative workout templates.
+- One-tap workout start.
+- Optional customization.
+- Constraint-based combination generation.
+- Sport-specific technique restrictions.
+- Independent rounds and workout-wide progressions.
+- Timed and coach-paced repetition.
+- Configurable intervals and recovery.
+- Optional conditioning exercises.
+- Optional warm-up and cooldown.
+- Prerecorded English coaching voice.
+- Modular audio command assembly.
+- Contextual coaching and motivational cues.
+- Real-time Slower/Faster controls.
+- Background audio playback.
+- External music compatibility.
+- Pause/resume and interruption handling.
+- Accidental termination confirmation.
+- Partial workout recording.
+- Workout history.
+- Post-workout feedback.
+- Automatic personalization.
+- Recommended workouts.
+- Saved favorites and exact replay.
+- Serializable workout definitions.
+- Framework-independent generation and execution logic.
+- Unit testing and offline LLM-assisted generation-quality evaluation during development.
+
+27. Potential Future Features
+
+These are architectural considerations, not V1 commitments.
+
+Multi-Week Training Programs
+
+Progressive plans extending over multiple training sessions.
+
+Examples:
+
+- Four-week boxing technique progression.
+- Conditioning development program.
+- Muay Thai combination progression.
+
+The architecture should not prevent future programs, but V1 focuses on individual sessions and recommendations.
+
+Multiple Languages
+
+Additional prerecorded voice packs.
+
+Potential audiences include users in Asia, Europe, and other regions.
+
+Voice-language implementation should not affect workout-generation rules.
+
+Multiple Coach Personalities
+
+Different trainer voices, accents, delivery styles, and motivational characteristics.
+
+Users could select the coaching voice they prefer.
+
+Technique Tutorials
+
+Videos explaining individual strikes, defence, and combinations.
+
+AI-Generated Instructional Demonstrations
+
+Potential video demonstrations of generated sequences.
+
+Any instructional material should be technically validated before publication.
+
+Additional Martial Arts
+
+Additional sports can be added through technique vocabularies, rulesets, and applicable drill-generation rules.
+
+28. Design Topics Still Open
+
+The following require more detailed design before implementation.
+
+Training Knowledge
+
+- Complete technique vocabulary per sport.
+- Technique metadata.
+- Legal and biomechanically sensible transition rules.
+- Combination-construction grammar.
+- Drill pattern taxonomy.
+- Coaching guidance and scientific references.
+- Progression rules and difficulty model.
+
+Conditioning
+
+- Evidence-informed interval presets.
+- Work/rest distributions.
+- Appropriate workout duration ranges.
+- Intensity and recovery relationships.
+- Rules for incorporating conditioning exercises.
+
+Generation
+
+- Exact procedural generation algorithm.
+- Balancing repetition with novelty.
+- Variation strategies.
+- Handling drills when command pacing changes.
+- Reproducibility and validation.
+- JSON workout schema.
+
+Personalization
+
+- Feedback weighting.
+- Adaptation thresholds.
+- Skill progression model.
+- Global versus sport-specific adjustments.
+- Avoiding inappropriate reactions to individual workouts.
+- Recommendation ranking.
+
+Audio
+
+- Final audio fragment inventory.
+- Supported duration values.
+- Exact spacing and concatenation rules.
+- Audio clip metadata.
+- Phrase composition and localization.
+- Voice recording and mastering process.
+
+Runtime
+
+- Precise event scheduling.
+- Audio interruptions.
+- Background execution on Android and iOS.
+- Handling pace changes close to drill boundaries.
+- Workout recovery after unexpected termination.
+
+User Interface
+
+- Final home screen layout.
+- Template catalog.
+- Optional customization screen.
+- Active workout screen.
+- History and favorites screens.
+- Feedback interaction.
+
+These are design tasks, not reasons to expand the user-facing complexity.
+
+29. Final Product Principles
+
+The agreed direction can be summarized as follows:
+
+1. Purposeful rather than random.
+Workouts are constructed according to combat-sport coaching knowledge, rules, and training objectives.
+
+2. Generative rather than hard-coded.
+Templates produce meaningful variations, while favorites preserve exact workouts.
+
+3. Audio-first rather than screen-dependent.
+Users train primarily by listening to an energetic virtual coach.
+
+4. Adaptive rather than rigid.
+The application learns from workout history, feedback, and live pacing adjustments.
+
+5. Simple for the user, sophisticated internally.
+The user should be able to select a workout and immediately start, while the engine handles complexity.
+
+6. Evidence-informed rather than arbitrary.
+Training methods should be based on credible coaching principles and applicable sports science.
+
+7. Offline and self-contained.
+Core functionality requires neither accounts nor internet connectivity.
+
+8. Framework-independent and testable.
+Training knowledge, generation, validation, execution, audio, and UI remain appropriately separated.
+
+9. Extensible without premature complexity.
+The architecture should accommodate additional sports, voices, languages, and training programs without requiring these features in V1.
+
+10. Drill-focused in V1.
+Boxing Trainer directs training sessions. It does not initially attempt to replace a coach teaching technique or evaluating the practitioner's actual movements.
+
+---
+
+30. Recommended Next Design Phase
+
+The next phase should focus on the Workout Generation Engine.
+
+The suggested sequence is:
+
+1. Define the domain model for sports, techniques, combinations, drills, rounds, and workouts.
+2. Research authoritative coaching methodologies and relevant sports-science evidence.
+3. Establish technical validity rules and sport-specific constraints.
+4. Design the procedural combination generator.
+5. Define round composition and workout-wide progression.
+6. Define the training intensity, timing, and conditioning model.
+7. Design the serialized workout schema.
+8. Establish deterministic validators and LLM-assisted review criteria.
+9. Define the execution engine's interpretation of generated workouts.
+10. Translate the design into implementation epics and tasks.
+
+The objective is to establish a reliable training model before committing to implementation details.
