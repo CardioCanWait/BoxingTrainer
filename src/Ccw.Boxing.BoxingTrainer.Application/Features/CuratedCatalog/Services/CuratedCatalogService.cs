@@ -47,7 +47,7 @@ public sealed class CuratedCatalogService(ICuratedCatalogSourcePort source, ICur
 
         foreach (var entry in index.Entries)
         {
-            var bytes = await cache.ReadWorkoutAsync(entry.Id, ct).ConfigureAwait(false);
+            var bytes = await cache.ReadWorkoutAsync(entry.CacheKey, ct).ConfigureAwait(false);
             if (bytes is null)
             {
                 continue;
@@ -122,35 +122,35 @@ public sealed class CuratedCatalogService(ICuratedCatalogSourcePort source, ICur
             }
         }
 
-        var remoteIds = remote.Entries.Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
-        var removed = 0;
-        foreach (var gone in cachedById.Keys.Where(id => !remoteIds.Contains(id)))
-        {
-            if (await cache.DeleteWorkoutAsync(gone, ct).ConfigureAwait(false))
-            {
-                removed++;
-            }
-            else
-            {
-                problems.Add($"'{gone}': could not remove the workout dropped from the catalog.");
-                effective.Add(cachedById[gone]);
-            }
-        }
-
         var index = new CuratedCatalogManifest(remote.CatalogVersion, effective);
         var indexBytes = Encoding.UTF8.GetBytes(PureCuratedCatalogJson.Serialize(index));
         if (!await cache.WriteIndexAsync(indexBytes, ct).ConfigureAwait(false))
         {
-            problems.Add("The cache index could not be stored.");
+            // The old index and the files it references are untouched, so the previous cache keeps working.
+            problems.Add("The cache index could not be stored; the previous cache stays in force.");
+            return new CuratedCatalogSyncResult(CuratedCatalogSyncOutcome.CacheWriteFailed, 0, 0, 0, problems);
         }
 
+        // The new index is committed; only now are files it no longer references safe to delete (best effort).
+        var live = effective.Select(e => e.CacheKey).ToHashSet(StringComparer.Ordinal);
+        var stale = (await cache.ListWorkoutKeysAsync(ct).ConfigureAwait(false))
+            .Concat(cachedById.Values.Select(e => e.CacheKey))
+            .Where(key => !live.Contains(key))
+            .Distinct(StringComparer.Ordinal);
+        foreach (var key in stale)
+        {
+            await cache.DeleteWorkoutAsync(key, ct).ConfigureAwait(false);
+        }
+
+        var effectiveIds = effective.Select(e => e.Id).ToHashSet(StringComparer.Ordinal);
+        var removed = cachedById.Keys.Count(id => !effectiveIds.Contains(id));
         return new CuratedCatalogSyncResult(CuratedCatalogSyncOutcome.Synced, added, updated, removed, problems);
     }
 
     /// <summary>A cached workout that went missing or corrupt on disk is treated as not cached, so the next sync repairs it.</summary>
     private async Task<bool> IsStoredIntactAsync(CuratedCatalogEntry entry, CancellationToken ct)
     {
-        var bytes = await cache.ReadWorkoutAsync(entry.Id, ct).ConfigureAwait(false);
+        var bytes = await cache.ReadWorkoutAsync(entry.CacheKey, ct).ConfigureAwait(false);
         return bytes is not null && PureCuratedWorkoutValidator.Validate(entry, bytes).IsValid;
     }
 
@@ -170,7 +170,7 @@ public sealed class CuratedCatalogService(ICuratedCatalogSourcePort source, ICur
             return false;
         }
 
-        if (!await cache.WriteWorkoutAsync(entry.Id, bytes, ct).ConfigureAwait(false))
+        if (!await cache.WriteWorkoutAsync(entry.CacheKey, bytes, ct).ConfigureAwait(false))
         {
             problems.Add($"'{entry.Id}': could not be stored in the cache.");
             return false;

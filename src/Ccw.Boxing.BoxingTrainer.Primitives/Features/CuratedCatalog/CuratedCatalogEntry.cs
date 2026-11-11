@@ -42,5 +42,12 @@ public sealed record CuratedCatalogEntry
     /// <summary>Size of the workout file in bytes.</summary>
     public long SizeBytes { get; }
 
+    /// <summary>
+    /// Name under which the on-device cache stores this exact content: id, version and the start of the hash. Different content
+    /// always gets a different key, so a newer download never overwrites the file the committed cache index still points to; it is
+    /// built only from validated characters, so it is a safe file name.
+    /// </summary>
+    public string CacheKey => $"{Id}-v{Version}-{Sha256[..16]}";
+
     private static CuratedCatalogException Invalid(string message) => new(CuratedCatalogError.InvalidContent, message);
 }

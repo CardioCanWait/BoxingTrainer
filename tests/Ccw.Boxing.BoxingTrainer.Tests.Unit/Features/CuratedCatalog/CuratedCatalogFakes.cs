@@ -32,11 +32,18 @@ internal sealed class InMemoryCuratedCache : ICuratedWorkoutCachePort
 
     public bool FailWrites { get; set; }
 
+    public bool FailIndexWrites { get; set; }
+
+    /// <summary>When set, runs before the index is written (used to simulate cancellation at that point).</summary>
+    public Action? BeforeIndexWrite { get; set; }
+
     public Task<byte[]?> ReadIndexAsync(CancellationToken cancellationToken = default) => Task.FromResult(Index);
 
     public Task<bool> WriteIndexAsync(byte[] content, CancellationToken cancellationToken = default)
     {
-        if (FailWrites)
+        BeforeIndexWrite?.Invoke();
+        cancellationToken.ThrowIfCancellationRequested();
+        if (FailWrites || FailIndexWrites)
         {
             return Task.FromResult(false);
         }
@@ -64,4 +71,7 @@ internal sealed class InMemoryCuratedCache : ICuratedWorkoutCachePort
         Workouts.Remove(workoutId);
         return Task.FromResult(true);
     }
+
+    public Task<IReadOnlyList<string>> ListWorkoutKeysAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult<IReadOnlyList<string>>([.. Workouts.Keys]);
 }

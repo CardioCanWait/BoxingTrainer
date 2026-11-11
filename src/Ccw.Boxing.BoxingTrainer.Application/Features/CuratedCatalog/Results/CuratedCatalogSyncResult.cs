@@ -14,6 +14,9 @@ public enum CuratedCatalogSyncOutcome
 
     /// <summary>The downloaded catalog is older than the cached one (stale CDN edge); the cache is untouched.</summary>
     StaleCatalogIgnored = 4,
+
+    /// <summary>The new cache index could not be stored, so the previous cache stays in force unchanged.</summary>
+    CacheWriteFailed = 5,
 }
 
 /// <summary>

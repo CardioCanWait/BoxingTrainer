@@ -45,6 +45,8 @@ public sealed class CuratedCatalogServiceTests
         _source.Catalog = Encoding.UTF8.GetBytes(PureCuratedCatalogJson.Serialize(new CuratedCatalogManifest(catalogVersion, entries)));
     }
 
+    private string KeyOf(string id) => _cache.Workouts.Keys.Single(k => k.StartsWith(id + "-v", StringComparison.Ordinal));
+
     private Task<CuratedCatalogSyncResult> Sync() => _service.Handle(new SyncCuratedCatalogCommand());
 
     private async Task<string[]> CachedIds() =>
@@ -87,7 +89,7 @@ public sealed class CuratedCatalogServiceTests
         var result = await Sync();
 
         Assert.That(result.Removed, Is.EqualTo(1));
-        Assert.That(_cache.Workouts.Keys, Is.EqualTo(new[] { "a" }));
+        Assert.That(_cache.Workouts.Keys.Select(k => k[..2]), Is.EqualTo(new[] { "a-" }));
         Assert.That(await CachedIds(), Is.EqualTo(new[] { "a" }));
     }
 
@@ -185,7 +187,7 @@ public sealed class CuratedCatalogServiceTests
     {
         Publish(1, ("a", 1, null));
         await Sync();
-        _cache.Workouts.Remove("a");
+        _cache.Workouts.Remove(KeyOf("a"));
 
         var result = await Sync();
 
@@ -211,7 +213,7 @@ public sealed class CuratedCatalogServiceTests
     {
         Publish(1, ("a", 1, null), ("b", 1, null));
         await Sync();
-        _cache.Workouts["a"] = [1, 2, 3];
+        _cache.Workouts[KeyOf("a")] = [1, 2, 3];
 
         Assert.That(await CachedIds(), Is.EqualTo(new[] { "b" }));
 
@@ -238,5 +240,60 @@ public sealed class CuratedCatalogServiceTests
         cts.Cancel();
 
         Assert.CatchAsync<OperationCanceledException>(() => _service.Handle(new SyncCuratedCatalogCommand(), cts.Token));
+    }
+
+    [Test]
+    public async Task Sync_WhenIndexWriteFailsAfterUpdate_PreviousVersionStaysReadable()
+    {
+        Publish(1, ("a", 1, null));
+        await Sync();
+        Publish(2, ("a", 2, null));
+        _cache.FailIndexWrites = true;
+
+        var result = await Sync();
+
+        Assert.That(result.Outcome, Is.EqualTo(CuratedCatalogSyncOutcome.CacheWriteFailed));
+        Assert.That((await _service.Handle(new GetCuratedWorkoutsQuery())).Single().Version, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Sync_WhenIndexWriteFailsAfterRemoval_DroppedWorkoutStaysReadable()
+    {
+        Publish(1, ("a", 1, null), ("b", 1, null));
+        await Sync();
+        Publish(2, ("a", 1, null));
+        _cache.FailIndexWrites = true;
+
+        await Sync();
+
+        Assert.That(await CachedIds(), Is.EqualTo(new[] { "a", "b" }));
+    }
+
+    [Test]
+    public async Task Sync_WhenCancelledBeforeIndexCommit_PreviousVersionStaysReadable()
+    {
+        Publish(1, ("a", 1, null));
+        await Sync();
+        Publish(2, ("a", 2, null));
+        using var cts = new CancellationTokenSource();
+        _cache.BeforeIndexWrite = cts.Cancel;
+
+        Assert.CatchAsync<OperationCanceledException>(() => _service.Handle(new SyncCuratedCatalogCommand(), cts.Token));
+
+        _cache.BeforeIndexWrite = null;
+        Assert.That((await _service.Handle(new GetCuratedWorkoutsQuery())).Single().Version, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Sync_DeletesSupersededAndOrphanedFilesAfterCommit()
+    {
+        Publish(1, ("a", 1, null));
+        await Sync();
+        _cache.Workouts["orphan-v1-0123456789abcdef"] = [1];
+        Publish(2, ("a", 2, null));
+
+        await Sync();
+
+        Assert.That(_cache.Workouts.Keys.Single(), Does.StartWith("a-v2-"));
     }
 }
