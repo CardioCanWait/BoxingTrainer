@@ -77,4 +77,8 @@ internal static class Guard
 
         return value;
     }
+
+    /// <summary>Normalises a timestamp to UTC and truncates it to whole milliseconds so it survives the millisecond-based wire format unchanged.</summary>
+    public static DateTimeOffset UtcMilliseconds(DateTimeOffset value) =>
+        DateTimeOffset.FromUnixTimeMilliseconds(value.ToUnixTimeMilliseconds());
 }

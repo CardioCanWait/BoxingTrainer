@@ -1,0 +1,27 @@
+using Ccw.Boxing.BoxingTrainer.Domain.UserData;
+
+namespace Ccw.Boxing.BoxingTrainer.Ports.Contracts.Driven;
+
+/// <summary>
+/// External boundary to the on-device collection of the user's <see cref="FavoriteWorkout"/>s. Each favourite keeps the complete serialized
+/// workout plan, so it is restored exactly as it was saved. Fully offline. Failures surface as <see cref="UserDataStoreException"/>; a failed read
+/// never overwrites the stored data.
+/// </summary>
+public interface IFavoriteWorkoutsPort
+{
+    /// <summary>Returns all favourites, most recently saved first (ties broken by id); an empty list when there are none.</summary>
+    /// <exception cref="UserDataStoreException">The stored favourites cannot be read.</exception>
+    Task<IReadOnlyList<FavoriteWorkout>> ListAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Returns the favourite with the given id, or null when there is none.</summary>
+    /// <exception cref="UserDataStoreException">The stored favourites cannot be read.</exception>
+    Task<FavoriteWorkout?> FindAsync(string id, CancellationToken cancellationToken = default);
+
+    /// <summary>Adds the favourite, or replaces the stored one with the same id.</summary>
+    /// <exception cref="UserDataStoreException">The store cannot be written, or holds a document this build cannot read and must not overwrite.</exception>
+    Task SaveAsync(FavoriteWorkout favorite, CancellationToken cancellationToken = default);
+
+    /// <summary>Removes the favourite with the given id; false when there was none.</summary>
+    /// <exception cref="UserDataStoreException">The store cannot be written, or holds a document this build cannot read and must not overwrite.</exception>
+    Task<bool> RemoveAsync(string id, CancellationToken cancellationToken = default);
+}
