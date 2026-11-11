@@ -43,6 +43,33 @@ public sealed class GenerationFoundationTests
     }
 
     [Test]
+    public void Random_ForkIgnoresHowFarTheParentHasAdvanced()
+    {
+        var parent = new GenerationRandom(7);
+        var before = parent.Fork("round-1").NextUInt64();
+        for (var i = 0; i < 25; i++)
+        {
+            parent.NextUInt64();
+        }
+
+        Assert.That(parent.Fork("round-1").NextUInt64(), Is.EqualTo(before));
+        Assert.That(parent.Fork("round-1").Fork("drill-1").NextUInt64(), Is.EqualTo(new GenerationRandom(7).Fork("round-1").Fork("drill-1").NextUInt64()));
+    }
+
+    [Test]
+    public void Random_InclusiveRangeSupportsTheFullIntRange()
+    {
+        var random = new GenerationRandom(3);
+        for (var i = 0; i < 200; i++)
+        {
+            Assert.That(random.NextInt(int.MinValue, int.MaxValue), Is.InRange(int.MinValue, int.MaxValue));
+            Assert.That(random.NextInt(-2, 2), Is.InRange(-2, 2));
+        }
+
+        Assert.That(random.NextInt(5, 5), Is.EqualTo(5));
+    }
+
+    [Test]
     public void Random_RejectsInvalidRanges()
     {
         var random = new GenerationRandom(1);

@@ -10,17 +10,19 @@ namespace Ccw.Boxing.BoxingTrainer.Domain.Generation;
 /// </summary>
 public sealed class GenerationRandom
 {
+    private readonly ulong _key;
     private ulong _state;
 
     /// <summary>Creates a generator from a seed.</summary>
     public GenerationRandom(int seed)
+        : this(unchecked((ulong)(uint)seed) * 0x9E3779B97F4A7C15UL)
     {
-        _state = unchecked((ulong)(uint)seed) * 0x9E3779B97F4A7C15UL;
     }
 
-    private GenerationRandom(ulong state)
+    private GenerationRandom(ulong key)
     {
-        _state = state;
+        _key = key;
+        _state = key;
     }
 
     /// <summary>Next 64 random bits.</summary>
@@ -52,10 +54,14 @@ public sealed class GenerationRandom
             throw new DomainValidationException("max must not be less than min.");
         }
 
-        return min + NextInt(max - min + 1);
+        var width = (ulong)((long)max - min + 1);
+        return (int)(min + (long)(NextUInt64() % width));
     }
 
-    /// <summary>Creates an independent stream for <paramref name="label"/> (a stable name or index) without advancing this one.</summary>
+    /// <summary>
+    /// Creates an independent stream for <paramref name="label"/> (a stable name or index). The child depends only on this
+    /// generator's immutable key and the label, never on how many values were drawn, so stream assignment is independent of call order.
+    /// </summary>
     public GenerationRandom Fork(string label)
     {
         ArgumentNullException.ThrowIfNull(label);
@@ -65,7 +71,7 @@ public sealed class GenerationRandom
             hash = unchecked((hash ^ ch) * 1099511628211UL);
         }
 
-        var mixer = new GenerationRandom(unchecked(_state ^ hash));
+        var mixer = new GenerationRandom(unchecked(_key ^ hash));
         return new GenerationRandom(mixer.NextUInt64());
     }
 }
