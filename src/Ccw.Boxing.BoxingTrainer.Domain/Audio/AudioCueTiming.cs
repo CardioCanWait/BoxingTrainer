@@ -17,6 +17,11 @@ public sealed class AudioCueTiming
             throw new ArgumentException("A cue needs at least one fragment.", nameof(placements));
         }
 
+        if (placements.Any(p => p is null))
+        {
+            throw new ArgumentException("Placements must not contain null elements.", nameof(placements));
+        }
+
         Placements = placements.ToArray();
         var last = Placements[^1];
         TotalDuration = last.End;

@@ -1,3 +1,4 @@
+using Ccw.Boxing.BoxingTrainer.Domain.Audio;
 using Ccw.Boxing.BoxingTrainer.Primitives.Features.Audio;
 using NUnit.Framework;
 using static Ccw.Boxing.BoxingTrainer.Tests.Unit.Features.Audio.AudioTestManifests;
@@ -48,4 +49,8 @@ public sealed class PureAudioCueTimingTests
     {
         Assert.Throws<ArgumentException>(() => PureAudioCueTiming.TryMeasure([], Basic(), out _, out _));
     }
+
+    [Test]
+    public void CueTiming_NullPlacement_Throws() =>
+        Assert.Throws<ArgumentException>(() => new AudioCueTiming([null!]));
 }

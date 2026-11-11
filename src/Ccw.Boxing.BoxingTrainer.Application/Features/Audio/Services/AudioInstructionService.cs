@@ -113,42 +113,53 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
 
     private async Task DrainAsync()
     {
-        while (true)
+        try
         {
-            lock (_gate)
-            {
-                if (_queue.Count == 0)
-                {
-                    _draining = false;
-                    return;
-                }
-            }
-
-            await WaitForCueGapAsync();
-
-            PendingCue? cue;
-            lock (_gate)
-            {
-                cue = TakeNext();
-                if (cue is null)
-                {
-                    _draining = false;
-                    return;
-                }
-
-                _current = cue;
-            }
-
-            try
-            {
-                cue.Complete(await PlayCueAsync(cue));
-            }
-            finally
+            while (true)
             {
                 lock (_gate)
                 {
-                    _current = null;
+                    if (_queue.Count == 0)
+                    {
+                        _draining = false;
+                        return;
+                    }
                 }
+
+                await WaitForCueGapAsync();
+
+                PendingCue? cue;
+                lock (_gate)
+                {
+                    cue = TakeNext();
+                    if (cue is null)
+                    {
+                        _draining = false;
+                        return;
+                    }
+
+                    _current = cue;
+                }
+
+                try
+                {
+                    cue.Complete(await PlayCueAsync(cue));
+                }
+                finally
+                {
+                    lock (_gate)
+                    {
+                        _current = null;
+                    }
+                }
+            }
+        }
+        finally
+        {
+            // Normal exits already cleared the flag; this keeps an unexpected exception from leaving the queue without a drain loop for good.
+            lock (_gate)
+            {
+                _draining = false;
             }
         }
     }
@@ -191,6 +202,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
 
     private async Task<AudioCueResult> PlayCueAsync(PendingCue cue)
     {
+        var playbackStarted = false;
         try
         {
             // A stop request wins over staleness whenever it arrived first, so each check below looks at cancellation before the deadline.
@@ -224,6 +236,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
             foreach (var fragment in cue.Command.Fragments)
             {
                 cue.PlaybackToken.ThrowIfCancellationRequested();
+                playbackStarted = true;
                 await player.PlayAsync(manifest.VoiceId, fragment, cue.PlaybackToken);
             }
 
@@ -239,7 +252,11 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
         }
         finally
         {
-            _lastCueEndTimestamp = timeProvider.GetTimestamp();
+            // Only speech starts a cue gap; a cue that was dropped, unspeakable or cancelled before any fragment played leaves no silence to protect.
+            if (playbackStarted)
+            {
+                _lastCueEndTimestamp = timeProvider.GetTimestamp();
+            }
         }
     }
 

@@ -132,6 +132,32 @@ public sealed class AudioInstructionServiceTests
     }
 
     [Test]
+    public async Task DroppedCue_DoesNotAddAnotherGapBeforeTheNextCue()
+    {
+        var blocker = Enqueue(["hook"]); // ends at 600 ms, next cue considered at 750 ms
+        var stale = Enqueue(["jab"], maxDelay: Ms(100));
+        var fresh = Enqueue(["cross"]);
+
+        _clock.Advance(TimeSpan.FromSeconds(10));
+        await Task.WhenAll(blocker, stale, fresh).WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.That(_player.Plays.Single(p => p.Key.Name == "cross").Start, Is.EqualTo(Ms(750)));
+    }
+
+    [Test]
+    public async Task UnspeakableCue_DoesNotAddAnotherGapBeforeTheNextCue()
+    {
+        var first = Enqueue(["jab"]); // ends at 400 ms
+        var unspeakable = Enqueue(["uppercut"]);
+        var next = Enqueue(["cross"]);
+
+        _clock.Advance(TimeSpan.FromSeconds(10));
+        await Task.WhenAll(first, unspeakable, next).WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.That(_player.Plays.Single(p => p.Key.Name == "cross").Start, Is.EqualTo(Ms(550)));
+    }
+
+    [Test]
     public async Task CueWithinMaxDelay_IsPlayed()
     {
         var blocker = Enqueue(["jab"]); // 400 ms + 150 ms gap = starts at 550 ms
