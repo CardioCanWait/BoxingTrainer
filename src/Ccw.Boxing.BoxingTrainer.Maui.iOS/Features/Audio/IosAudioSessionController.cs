@@ -103,8 +103,14 @@ public sealed class IosAudioSessionController : IAudioSessionPort, IDisposable
         {
             _releaseTimer?.Dispose();
             _releaseTimer = null;
-            _speaking = true;
-            return Apply(AVAudioSessionCategoryOptions.DuckOthers, active: true);
+            _speaking = Apply(AVAudioSessionCategoryOptions.DuckOthers, active: true);
+            if (!_speaking && !_workoutActive)
+            {
+                // A refused or half-applied activation must not leave the session claimed with nobody to release it.
+                Deactivate();
+            }
+
+            return _speaking;
         }
     }
 
