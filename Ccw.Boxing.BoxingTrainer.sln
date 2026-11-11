@@ -61,7 +61,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		AGENTS.md = AGENTS.md
 		Directory.Build.props = Directory.Build.props
 		global.json = global.json
-		startup.ps1 = startup.ps1
 		Directory.Build.User.props = Directory.Build.User.props
 		.vscode\launch.json = .vscode\launch.json
 	EndProjectSection
