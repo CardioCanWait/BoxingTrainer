@@ -7,8 +7,9 @@ namespace Ccw.Boxing.BoxingTrainer.Domain.Techniques;
 /// Catalogue entry describing one announceable technique: its stable id (the key used by <see cref="TechniqueCall"/>),
 /// stance-relative limb, target level, range, baseline selection weight, spoken-command key and the metadata the
 /// sport rulesets and transition grammar need (minimum skill level, cadence, stance effect, repeatability, the sports
-/// whose vocabulary contains it and, for defences, what they answer). Immutable and validated on construction; two
-/// definitions are the same technique when their ids are equal. Produced by <see cref="TechniqueCatalog"/>.
+/// whose vocabulary contains it and, for defences, what they answer). Immutable and validated on construction.
+/// Instances are catalogue singletons with reference equality; compare <see cref="Id"/> to identify a technique across
+/// catalogues. Produced by <see cref="TechniqueCatalog"/>.
 /// </summary>
 public sealed class TechniqueDefinition
 {
@@ -189,6 +190,11 @@ public sealed class TechniqueDefinition
             if (Limb == StanceLimb.None)
             {
                 throw new DomainValidationException($"Strike '{Id}' requires a limb.");
+            }
+
+            if (Cadence == TechniqueCadence.Committed && Repeatable)
+            {
+                throw new DomainValidationException($"Committed strike '{Id}' cannot be repeatable: the same-limb recovery rule always rejects it.");
             }
 
             var legStrike = Category is TechniqueCategory.Kick or TechniqueCategory.Knee;

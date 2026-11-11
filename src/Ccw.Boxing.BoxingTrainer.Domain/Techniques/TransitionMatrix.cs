@@ -73,6 +73,11 @@ public sealed class TransitionMatrix
     public IEnumerable<TechniqueDefinition> Defenses(string incomingId)
     {
         var incoming = Get(incomingId);
+        if (!incoming.IsStrike)
+        {
+            throw new DomainValidationException($"Technique '{incomingId}' is not a strike.");
+        }
+
         return Techniques.Where(t => t.Answers(incoming));
     }
 

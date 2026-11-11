@@ -154,6 +154,7 @@ public sealed class TechniqueCatalogTests
             Assert.Throws<DomainValidationException>(() => Strike(audioKey: " "));
             Assert.Throws<DomainValidationException>(() => Strike(sports: []));
             Assert.Throws<DomainValidationException>(() => Strike(effect: StanceEffect.Changes));
+            Assert.Throws<DomainValidationException>(() => Strike(cadence: TechniqueCadence.Committed, repeatable: true));
             Assert.Throws<DomainValidationException>(() => Strike(category: (TechniqueCategory)99));
             Assert.Throws<DomainValidationException>(() => Strike(defends: [TechniqueCategory.Punch]));
             Assert.Throws<DomainValidationException>(() => Defense(against: [], levels: [TargetLevel.High]));
@@ -189,8 +190,10 @@ public sealed class TechniqueCatalogTests
         string audioKey = "technique.test",
         CombatSport[]? sports = null,
         StanceEffect effect = StanceEffect.None,
-        TechniqueCategory[]? defends = null) =>
-        new("test", category, limb, level, TechniqueRange.Long, weight, audioKey, SkillLevel.Beginner, TechniqueCadence.Quick, effect, true,
+        TechniqueCategory[]? defends = null,
+        TechniqueCadence cadence = TechniqueCadence.Quick,
+        bool repeatable = true) =>
+        new("test", category, limb, level, TechniqueRange.Long, weight, audioKey, SkillLevel.Beginner, cadence, effect, repeatable,
             sports ?? [CombatSport.Boxing], defends);
 
     private static TechniqueDefinition Footwork(StanceLimb limb) =>
