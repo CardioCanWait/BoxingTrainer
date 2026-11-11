@@ -29,7 +29,7 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
         Duration = Guard.Positive(duration, nameof(duration));
         Status = Guard.Defined(status, nameof(status));
         PaceAdjustments = ValidateTimeline(ImmutableLists.Snapshot(paceAdjustments ?? [], nameof(paceAdjustments), requireNonEmpty: false), Duration);
-        WorkoutPlanId = workoutPlanId is null ? null : Guard.NotBlank(workoutPlanId, nameof(workoutPlanId));
+        WorkoutPlanId = workoutPlanId is null ? null : Guard.NotBlank(workoutPlanId, nameof(workoutPlanId)).Trim();
     }
 
     private static ImmutableArray<PaceAdjustment> ValidateTimeline(ImmutableArray<PaceAdjustment> adjustments, TimeSpan duration)

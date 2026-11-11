@@ -66,6 +66,14 @@ public sealed class UserDataModelTests
     }
 
     [Test]
+    public void HistoryEntry_TrimsWorkoutPlanId()
+    {
+        var entry = new WorkoutHistoryEntry("h", UserDataFixtures.Noon, CombatSport.Boxing, WorkoutObjective.Power, TimeSpan.FromMinutes(5), WorkoutCompletionStatus.Completed, null, "  w1 ");
+
+        Assert.That(entry.WorkoutPlanId, Is.EqualTo("w1"));
+    }
+
+    [Test]
     public void HistoryEntry_ValueEquality_IncludesPaceAdjustments()
     {
         Assert.That(UserDataFixtures.History(), Is.EqualTo(UserDataFixtures.History()));
