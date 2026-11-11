@@ -31,6 +31,14 @@ public sealed class IntervalScheduleTests
     }
 
     [Test]
+    public void Constructor_DurationsBeyondBound_ThrowSoTotalDurationNeverOverflows()
+    {
+        Assert.Throws<DomainValidationException>(() => new IntervalSchedule(TimeSpan.MaxValue, TimeSpan.Zero, 2));
+        Assert.Throws<DomainValidationException>(() => new IntervalSchedule(TimeSpan.FromSeconds(1), TimeSpan.MaxValue, 2));
+        Assert.DoesNotThrow(() => _ = new IntervalSchedule(TimeSpan.FromHours(24), TimeSpan.FromHours(24), 1000).TotalDuration);
+    }
+
+    [Test]
     public void Equality_IsStructural() =>
         Assert.That(new IntervalSchedule(TimeSpan.FromSeconds(1), TimeSpan.Zero, 2), Is.EqualTo(new IntervalSchedule(TimeSpan.FromSeconds(1), TimeSpan.Zero, 2)));
 }

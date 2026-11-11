@@ -30,14 +30,27 @@ internal static class Guard
             throw new DomainValidationException($"{name} must be greater than zero.");
         }
 
+        if (value > MaxDuration)
+        {
+            throw new DomainValidationException($"{name} must not exceed {MaxDuration}.");
+        }
+
         return value;
     }
+
+    /// <summary>Upper bound for any single duration; keeps sums of durations representable.</summary>
+    public static readonly TimeSpan MaxDuration = TimeSpan.FromHours(24);
 
     public static TimeSpan NotNegative(TimeSpan value, string name)
     {
         if (value < TimeSpan.Zero)
         {
             throw new DomainValidationException($"{name} must not be negative.");
+        }
+
+        if (value > MaxDuration)
+        {
+            throw new DomainValidationException($"{name} must not exceed {MaxDuration}.");
         }
 
         return value;
