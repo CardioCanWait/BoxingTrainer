@@ -78,6 +78,112 @@ public sealed class TransitionRulesTests
         Assert.That(TransitionRules.Evaluate(punches[1], punches[0]).IsValid, Is.True);
     }
 
+    // Independently written expectations: explicit id groups, not derived from the production rule code.
+    private static readonly string[] CommittedRearHand = ["cross", "rear-hook", "rear-uppercut", "body-cross", "rear-body-hook", "rear-elbow", "downward-elbow"];
+    private static readonly string[] CommittedLeadHand = ["lead-hook", "lead-uppercut", "lead-body-hook", "lead-elbow"];
+    private static readonly string[] CommittedRearLeg = ["rear-teep", "rear-low-kick", "rear-middle-kick", "rear-high-kick", "rear-knee"];
+    private static readonly string[] CommittedLeadLeg = ["lead-low-kick", "lead-middle-kick", "lead-high-kick", "switch-kick", "lead-knee"];
+    private static readonly string[] LeadLegAny = [.. CommittedLeadLeg, "lead-teep"];
+    private static readonly string[] LongNonPunch = ["lead-teep", "rear-teep", "lead-low-kick", "rear-low-kick", "lead-middle-kick", "rear-middle-kick", "lead-high-kick", "rear-high-kick", "switch-kick"];
+    private static readonly string[] CloseNonPunch = ["lead-knee", "rear-knee", "lead-elbow", "rear-elbow", "downward-elbow"];
+    private static readonly string[] LongPunch = ["jab", "body-jab"];
+    private static readonly string[] ClosePunch = ["lead-uppercut", "rear-uppercut"];
+
+    [Test]
+    public void CommittedSameLimb_HoldsForEveryPairInTheSameCommittedLimbGroup()
+    {
+        foreach (var group in new[] { CommittedRearHand, CommittedLeadHand, CommittedRearLeg, CommittedLeadLeg })
+        {
+            foreach (var from in group)
+            {
+                foreach (var to in group)
+                {
+                    var expected = from == to ? TransitionRule.NotRepeatable : TransitionRule.CommittedSameLimb;
+                    Assert.That(Rule(from, to), Is.EqualTo(expected), $"{from}->{to}");
+                }
+            }
+        }
+    }
+
+    [Test]
+    public void RearToLeadLeg_HoldsForEveryCommittedRearLegThenAnyLeadLegTechnique()
+    {
+        foreach (var from in CommittedRearLeg)
+        {
+            foreach (var to in LeadLegAny)
+            {
+                Assert.That(Rule(from, to), Is.EqualTo(TransitionRule.RearToLeadLeg), $"{from}->{to}");
+            }
+        }
+    }
+
+    [Test]
+    public void LeadLegToRearLeg_IsNotRestrictedByTheWeightRule()
+    {
+        foreach (var from in LeadLegAny)
+        {
+            foreach (var to in CommittedRearLeg)
+            {
+                Assert.That(Rule(from, to), Is.Not.EqualTo(TransitionRule.RearToLeadLeg), $"{from}->{to}");
+            }
+        }
+    }
+
+    [Test]
+    public void RangeSkip_HoldsForEveryLongToCloseStrikePairInvolvingANonPunch()
+    {
+        var earlierRuleApplies = (string a, string b) =>
+            new[] { CommittedRearHand, CommittedLeadHand, CommittedRearLeg, CommittedLeadLeg }.Any(g => g.Contains(a) && g.Contains(b))
+            || (CommittedRearLeg.Contains(a) && LeadLegAny.Contains(b));
+
+        var pairs = new List<(string, string)>();
+        foreach (var l in LongNonPunch.Concat(LongPunch))
+        {
+            foreach (var c in CloseNonPunch.Concat(ClosePunch))
+            {
+                if (LongPunch.Contains(l) && ClosePunch.Contains(c))
+                {
+                    continue;
+                }
+
+                pairs.Add((l, c));
+                pairs.Add((c, l));
+            }
+        }
+
+        foreach (var (from, to) in pairs)
+        {
+            var violation = Rule(from, to);
+            Assert.That(violation, Is.Not.Null, $"{from}->{to}");
+            if (!earlierRuleApplies(from, to))
+            {
+                Assert.That(violation, Is.EqualTo(TransitionRule.RangeSkip), $"{from}->{to}");
+            }
+        }
+    }
+
+    [Test]
+    public void RangeSkip_NeverAppliesToPunchPairsOrToNonStrikes()
+    {
+        foreach (var l in LongPunch)
+        {
+            foreach (var c in ClosePunch)
+            {
+                Assert.That(Rule(l, c), Is.Null, $"{l}->{c}");
+                Assert.That(Rule(c, l), Is.Null, $"{c}->{l}");
+            }
+        }
+
+        foreach (var neutral in new[] { "slip", "block-body", "step-back", "pivot" })
+        {
+            foreach (var strike in LongNonPunch.Concat(CloseNonPunch))
+            {
+                Assert.That(Rule(neutral, strike), Is.Null, $"{neutral}->{strike}");
+                Assert.That(Rule(strike, neutral), Is.Null, $"{strike}->{neutral}");
+            }
+        }
+    }
+
     [Test]
     public void Evaluate_IsDeterministic()
     {
