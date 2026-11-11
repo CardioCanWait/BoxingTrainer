@@ -1,5 +1,9 @@
 using Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.AppCheck.Infrastructure;
+using Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.UserData.Infrastructure;
 using Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.Widgets.Infrastructure;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Favorites.Services;
+using Ccw.Boxing.BoxingTrainer.Application.Features.History.Services;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Review.Infrastructure;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Notifications;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Notifications.Services;
@@ -39,6 +43,7 @@ public static class CompositionExtensions
         services.TryAddTransient<NotificationStatusService>();
         services.TryAddTransient<NotificationRunService>();
         AddWidgets(services);
+        AddUserData(services);
         return services;
     }
 
@@ -52,6 +57,24 @@ public static class CompositionExtensions
         services.TryAddSingleton<WidgetAppearanceService>();
         services.TryAddSingleton<IWidgetPinPort, NoOpWidgetPinAdapter>();
         services.TryAddSingleton<IWidgetUpdaterPort, NoOpWidgetUpdaterAdapter>();
+    }
+
+    /// <summary>
+    /// Registers the on-device user-data feature: file-backed stores for preferences, workout history and favourite workouts (all inside the app's
+    /// private data folder, fully offline) and the use-case services over them. The storage location is resolved lazily on first use because the
+    /// platform's app-data folder is only available at runtime on a device head.
+    /// </summary>
+    private static void AddUserData(IServiceCollection services)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton(_ => UserDataStorageLocation.ForAppData());
+        services.TryAddSingleton<IUserPreferencesPort, UserPreferencesAdapter>();
+        services.TryAddSingleton<IWorkoutHistoryPort, WorkoutHistoryAdapter>();
+        services.TryAddSingleton<IFavoriteWorkoutsPort, FavoriteWorkoutsAdapter>();
+        services.TryAddSingleton<UserPreferencesService>();
+        services.TryAddSingleton<WorkoutHistoryService>();
+        services.TryAddSingleton<FavoriteWorkoutsService>();
+        services.TryAddSingleton<FavoriteWorkoutsLookupService>();
     }
 
     /// <summary>
