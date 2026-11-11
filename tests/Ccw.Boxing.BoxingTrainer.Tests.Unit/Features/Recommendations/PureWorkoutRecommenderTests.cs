@@ -1,5 +1,6 @@
 using Ccw.Boxing.BoxingTrainer.Domain.Adaptation;
 using Ccw.Boxing.BoxingTrainer.Domain.Recommendations;
+using Ccw.Boxing.BoxingTrainer.Domain.Techniques;
 using Ccw.Boxing.BoxingTrainer.Domain.UserData;
 using Ccw.Boxing.BoxingTrainer.Domain.Workouts;
 using Ccw.Boxing.BoxingTrainer.Primitives.Features.Recommendations;
@@ -295,6 +296,20 @@ public sealed class PureWorkoutRecommenderTests
 
         Assert.That(result.Plan!.Id, Is.EqualTo("aerobic-b"));
         Assert.That(PureWorkoutRecommender.Recommend(Input(Beginner, [Entry("y", 2, WorkoutObjective.Technique)], [second, first])).Plan!.Id, Is.EqualTo("aerobic-a"));
+    }
+
+    [Test]
+    public void Recommend_CuratedWorkoutWithATechniqueIllegalUnderTheSpecRuleset_IsIgnored()
+    {
+        var elbow = new TechniqueCall("lead-elbow", TechniqueCategory.Elbow, StanceLimb.LeadHand, TargetLevel.High);
+        var drill = new DrillPlan("d", WorkoutObjective.AerobicConditioning, DrillExecutionMode.IndividualCommands, [elbow], TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(2));
+        var round = new RoundPlan("r", WorkoutObjective.AerobicConditioning, TimeSpan.FromMinutes(2), [drill], 3, TimeSpan.Zero);
+        var plan = new WorkoutPlan("k1-elbows", CombatSport.Kickboxing, "full-contact", WorkoutObjective.AerobicConditioning, SkillLevel.Beginner, TrainingMode.HeavyBag, 4, [round]);
+        var preferences = new UserPreferences(CombatSport.Kickboxing, TrainingMode.HeavyBag);
+
+        var result = PureWorkoutRecommender.Recommend(Input(Beginner, [Entry("a", 1, WorkoutObjective.Technique)], [new CuratedWorkout(plan, 1)], preferences));
+
+        Assert.That(result.Source, Is.EqualTo(RecommendationSource.NeedsGeneration));
     }
 
     [Test]

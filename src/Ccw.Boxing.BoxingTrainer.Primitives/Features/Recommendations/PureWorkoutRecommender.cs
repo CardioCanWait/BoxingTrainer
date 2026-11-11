@@ -145,12 +145,14 @@ public static class PureWorkoutRecommender
     private static CuratedWorkout? PickCurated(RecommendationInput input, WorkoutRecommendationSpec spec)
     {
         var excluded = new HashSet<string>(spec.ExcludedTechniqueIds, StringComparer.Ordinal);
+        var ruleset = SportRuleset.Find(spec.Sport, spec.RulesetId) ?? SportRuleset.DefaultFor(spec.Sport);
         return input.CuratedWorkouts
             .Where(c => c.Plan.Sport == spec.Sport
                 && c.Plan.TrainingMode == spec.TrainingMode
                 && c.Plan.Objective == spec.Objective
                 && c.Plan.SkillLevel <= spec.SkillLevel
-                && !UsesExcludedTechnique(c.Plan, excluded))
+                && !UsesExcludedTechnique(c.Plan, excluded)
+                && AllLegal(c.Plan, ruleset))
             .OrderBy(c => LastDone(input.History, c.Plan.Id))
             .ThenBy(c => c.Plan.Id, StringComparer.Ordinal)
             .FirstOrDefault();
@@ -162,10 +164,15 @@ public static class PureWorkoutRecommender
             .DefaultIfEmpty(DateTimeOffset.MinValue)
             .Max();
 
+    /// <summary>A curated plan fits the specification only if every technique it calls is legal under the specification's ruleset (curated rulesetId strings are not compared: their naming is owned by the published catalog).</summary>
+    private static bool AllLegal(WorkoutPlan plan, SportRuleset ruleset) =>
+        AllCalls(plan).All(t => TechniqueCatalog.Default.TryGet(t.TechniqueId, out var definition) && ruleset.IsLegal(definition));
+
+    private static IEnumerable<TechniqueCall> AllCalls(WorkoutPlan plan) =>
+        plan.Rounds.Concat(plan.WarmUp is null ? [] : [plan.WarmUp]).Concat(plan.CoolDown is null ? [] : [plan.CoolDown])
+            .SelectMany(r => r.Drills).SelectMany(d => d.Techniques);
+
     private static bool UsesExcludedTechnique(WorkoutPlan plan, HashSet<string> excluded) =>
         excluded.Count > 0
-        && plan.Rounds.Concat(plan.WarmUp is null ? [] : [plan.WarmUp]).Concat(plan.CoolDown is null ? [] : [plan.CoolDown])
-            .SelectMany(r => r.Drills)
-            .SelectMany(d => d.Techniques)
-            .Any(t => excluded.Contains(t.TechniqueId));
+        && AllCalls(plan).Any(t => excluded.Contains(t.TechniqueId));
 }
