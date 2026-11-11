@@ -9,7 +9,7 @@ using Microsoft.Maui.Storage;
 namespace Ccw.Boxing.BoxingTrainer.CompositionRoot;
 
 /// <summary>
-/// Wires the curated workout catalog: the HTTP source adapter over one long-lived HttpClient (base address
+/// Wires the curated workout catalog: the HTTP source adapter over one long-lived HttpClient without automatic redirects (base address
 /// <see cref="HttpCuratedCatalogSourceAdapter.DefaultBaseAddress"/>, <see cref="RequestTimeout"/> per request), the file cache adapter under the app data folder, and the singleton <see cref="CuratedCatalogService"/> that serializes syncs.
 /// </summary>
 public static class CuratedCatalogCompositionExtensions
@@ -27,7 +27,7 @@ public static class CuratedCatalogCompositionExtensions
     public static IServiceCollection AddCuratedCatalog(this IServiceCollection services)
     {
         services.TryAddSingleton<ICuratedCatalogSourcePort>(sp => new HttpCuratedCatalogSourceAdapter(
-            new HttpClient { BaseAddress = HttpCuratedCatalogSourceAdapter.DefaultBaseAddress, Timeout = RequestTimeout },
+            new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = HttpCuratedCatalogSourceAdapter.DefaultBaseAddress, Timeout = RequestTimeout },
             sp.GetRequiredService<ILogger<HttpCuratedCatalogSourceAdapter>>()));
         services.TryAddSingleton<ICuratedWorkoutCachePort>(sp => new FileCuratedWorkoutCacheAdapter(
             Path.Combine(FileSystem.AppDataDirectory, CacheFolderName),

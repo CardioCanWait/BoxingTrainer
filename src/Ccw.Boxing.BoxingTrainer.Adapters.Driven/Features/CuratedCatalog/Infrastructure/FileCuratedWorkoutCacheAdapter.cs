@@ -18,6 +18,9 @@ public sealed class FileCuratedWorkoutCacheAdapter(string rootDirectory, ILogger
     private const string Extension = ".json";
     private const string TempSuffix = ".tmp";
 
+    /// <summary>Largest cached file read back into memory (matches the download limits), so a damaged oversized file cannot exhaust memory.</summary>
+    private const long MaxFileBytes = 1024 * 1024;
+
     private readonly string _workoutsDirectory = Path.Combine(rootDirectory, WorkoutsFolder);
 
     /// <inheritdoc />
@@ -47,6 +50,7 @@ public sealed class FileCuratedWorkoutCacheAdapter(string rootDirectory, ILogger
         try
         {
             File.Delete(WorkoutPath(cacheKey));
+            File.Delete(WorkoutPath(cacheKey) + TempSuffix);
             return Task.FromResult(true);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -66,14 +70,19 @@ public sealed class FileCuratedWorkoutCacheAdapter(string rootDirectory, ILogger
                 return Task.FromResult<IReadOnlyList<string>>([]);
             }
 
-            // Leftover temporary files from an interrupted write are listed under their temp name so the sync purges them too.
+            // Listing is the cache's maintenance point (the sync calls it after committing a new index, when no write is in flight):
+            // temporary files left by an interrupted write are removed here and are never reported as committed workouts.
+            foreach (var leftover in Directory.EnumerateFiles(_workoutsDirectory, "*" + TempSuffix))
+            {
+                TryDelete(leftover);
+            }
+
             IReadOnlyList<string> keys = Directory.EnumerateFiles(_workoutsDirectory)
                 .Select(Path.GetFileName)
-                .Select(name => name!.EndsWith(TempSuffix, StringComparison.Ordinal) ? name[..^TempSuffix.Length] : name)
+                .Select(name => name!)
                 .Where(name => name.EndsWith(Extension, StringComparison.Ordinal))
                 .Select(name => name[..^Extension.Length])
                 .Where(IsSafeKey)
-                .Distinct(StringComparer.Ordinal)
                 .ToList();
             return Task.FromResult(keys);
         }
@@ -93,7 +102,13 @@ public sealed class FileCuratedWorkoutCacheAdapter(string rootDirectory, ILogger
     {
         try
         {
-            return File.Exists(path) ? await File.ReadAllBytesAsync(path, ct).ConfigureAwait(false) : null;
+            var info = new FileInfo(path);
+            if (!info.Exists || info.Length > MaxFileBytes)
+            {
+                return null;
+            }
+
+            return await File.ReadAllBytesAsync(path, ct).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

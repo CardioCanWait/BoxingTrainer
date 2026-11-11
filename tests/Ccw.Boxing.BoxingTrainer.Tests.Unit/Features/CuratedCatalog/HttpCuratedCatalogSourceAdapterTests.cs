@@ -107,15 +107,28 @@ public sealed class HttpCuratedCatalogSourceAdapterTests
         Assert.That(handler.Requests, Is.Empty);
     }
 
-    [Test]
-    public async Task Fetch_ReturnsNullWhenRedirectedToAnotherHost()
+    [TestCase(HttpStatusCode.MovedPermanently)]
+    [TestCase(HttpStatusCode.Found)]
+    [TestCase(HttpStatusCode.PermanentRedirect)]
+    public async Task Fetch_TreatsRedirectsAsFailureAndIssuesNoSecondRequest(HttpStatusCode status)
     {
-        var handler = new StubHandler((request, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        var handler = new StubHandler((_, _) =>
         {
-            Content = new ByteArrayContent([1]),
-            RequestMessage = new HttpRequestMessage(HttpMethod.Get, "https://evil.example/catalog.json"),
-        }));
+            var response = new HttpResponseMessage(status);
+            response.Headers.Location = new Uri("https://evil.example/catalog.json");
+            return Task.FromResult(response);
+        });
 
         Assert.That(await Adapter(handler).FetchCatalogAsync(), Is.Null);
+        Assert.That(handler.Requests, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task FetchWorkout_RefusesPathThatChangesThePort()
+    {
+        var handler = new StubHandler((_, _) => Ok([1]));
+
+        Assert.That(await Adapter(handler).FetchWorkoutAsync("//boxingtrainer-data.pages.dev:8443/x.json"), Is.Null);
+        Assert.That(handler.Requests, Is.Empty);
     }
 }
