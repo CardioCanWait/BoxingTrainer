@@ -1,7 +1,6 @@
 using System.Text;
 using Ccw.Boxing.BoxingTrainer.Application.Features.CuratedCatalog.Commands;
 using Ccw.Boxing.BoxingTrainer.Application.Features.CuratedCatalog.Queries;
-using Ccw.Boxing.BoxingTrainer.Application.Features.CuratedCatalog.Results;
 using Ccw.Boxing.BoxingTrainer.Domain.Workouts;
 using Ccw.Boxing.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Boxing.BoxingTrainer.Primitives.Features.CuratedCatalog;

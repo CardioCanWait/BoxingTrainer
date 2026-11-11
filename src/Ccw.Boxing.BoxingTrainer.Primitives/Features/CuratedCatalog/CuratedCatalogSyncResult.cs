@@ -1,4 +1,4 @@
-namespace Ccw.Boxing.BoxingTrainer.Application.Features.CuratedCatalog.Results;
+namespace Ccw.Boxing.BoxingTrainer.Primitives.Features.CuratedCatalog;
 
 /// <summary>How a catalog sync ended.</summary>
 public enum CuratedCatalogSyncOutcome
@@ -20,7 +20,7 @@ public enum CuratedCatalogSyncOutcome
 }
 
 /// <summary>
-/// Result of <c>SyncCuratedCatalogCommand</c>. A sync never throws for network or content problems; it reports them here so callers
+/// Result of the application's <c>SyncCuratedCatalogCommand</c>. A sync never throws for network or content problems; it reports them here so callers
 /// can log or ignore them. <see cref="Problems"/> holds one diagnostic line per workout that was skipped (download failed, validation
 /// refused, cache write failed); such workouts keep their previously cached version, if any, and are retried by the next sync.
 /// </summary>

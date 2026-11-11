@@ -1,0 +1,121 @@
+using System.Net;
+using Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.CuratedCatalog.Infrastructure;
+using Microsoft.Extensions.Logging.Abstractions;
+using NUnit.Framework;
+
+namespace Ccw.Boxing.BoxingTrainer.Tests.Unit.Features.CuratedCatalog;
+
+[TestFixture]
+public sealed class HttpCuratedCatalogSourceAdapterTests
+{
+    private sealed class StubHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> respond) : HttpMessageHandler
+    {
+        public List<Uri> Requests { get; } = [];
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Requests.Add(request.RequestUri!);
+            return respond(request, cancellationToken);
+        }
+    }
+
+    private static HttpCuratedCatalogSourceAdapter Adapter(StubHandler handler, TimeSpan? timeout = null) =>
+        new(new HttpClient(handler) { BaseAddress = HttpCuratedCatalogSourceAdapter.DefaultBaseAddress, Timeout = timeout ?? TimeSpan.FromSeconds(30) },
+            NullLogger<HttpCuratedCatalogSourceAdapter>.Instance);
+
+    private static Task<HttpResponseMessage> Ok(byte[] body) =>
+        Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(body) });
+
+    [Test]
+    public async Task FetchCatalog_RequestsCatalogJsonAtSiteRoot()
+    {
+        var handler = new StubHandler((_, _) => Ok([1, 2, 3]));
+
+        var bytes = await Adapter(handler).FetchCatalogAsync();
+
+        Assert.That(bytes, Is.EqualTo(new byte[] { 1, 2, 3 }));
+        Assert.That(handler.Requests.Single().AbsoluteUri, Is.EqualTo("https://boxingtrainer-data.pages.dev/catalog.json"));
+    }
+
+    [Test]
+    public async Task FetchWorkout_RequestsPathRelativeToSite()
+    {
+        var handler = new StubHandler((_, _) => Ok([9]));
+
+        await Adapter(handler).FetchWorkoutAsync("workouts/a-v1.json");
+
+        Assert.That(handler.Requests.Single().AbsoluteUri, Is.EqualTo("https://boxingtrainer-data.pages.dev/workouts/a-v1.json"));
+    }
+
+    [Test]
+    public async Task Fetch_ReturnsNullForErrorStatus()
+    {
+        var handler = new StubHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound)));
+
+        Assert.That(await Adapter(handler).FetchCatalogAsync(), Is.Null);
+    }
+
+    [Test]
+    public async Task Fetch_ReturnsNullWhenNetworkFails()
+    {
+        var handler = new StubHandler((_, _) => throw new HttpRequestException("no route"));
+
+        Assert.That(await Adapter(handler).FetchCatalogAsync(), Is.Null);
+    }
+
+    [Test]
+    public async Task Fetch_ReturnsNullOnTimeout()
+    {
+        var handler = new StubHandler(async (_, ct) =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(30), ct);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        });
+
+        Assert.That(await Adapter(handler, TimeSpan.FromMilliseconds(50)).FetchCatalogAsync(), Is.Null);
+    }
+
+    [Test]
+    public void Fetch_PropagatesCallerCancellation()
+    {
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        var handler = new StubHandler(async (_, ct) =>
+        {
+            await Task.Delay(TimeSpan.FromSeconds(30), ct);
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        });
+
+        Assert.CatchAsync<OperationCanceledException>(() => Adapter(handler).FetchCatalogAsync(cts.Token));
+    }
+
+    [Test]
+    public async Task Fetch_ReturnsNullForBodyAboveLimit()
+    {
+        var handler = new StubHandler((_, _) => Ok(new byte[HttpCuratedCatalogSourceAdapter.MaxCatalogBytes + 1]));
+
+        Assert.That(await Adapter(handler).FetchCatalogAsync(), Is.Null);
+    }
+
+    [TestCase("https://evil.example/x.json")]
+    [TestCase("//evil.example/x.json")]
+    public async Task FetchWorkout_RefusesPathsThatLeaveTheDataHostWithoutRequesting(string path)
+    {
+        var handler = new StubHandler((_, _) => Ok([1]));
+
+        Assert.That(await Adapter(handler).FetchWorkoutAsync(path), Is.Null);
+        Assert.That(handler.Requests, Is.Empty);
+    }
+
+    [Test]
+    public async Task Fetch_ReturnsNullWhenRedirectedToAnotherHost()
+    {
+        var handler = new StubHandler((request, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new ByteArrayContent([1]),
+            RequestMessage = new HttpRequestMessage(HttpMethod.Get, "https://evil.example/catalog.json"),
+        }));
+
+        Assert.That(await Adapter(handler).FetchCatalogAsync(), Is.Null);
+    }
+}

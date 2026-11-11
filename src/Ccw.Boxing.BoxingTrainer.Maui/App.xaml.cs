@@ -1,4 +1,5 @@
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Privacy.Views;
+using Ccw.Boxing.BoxingTrainer.Maui.UiServices.CuratedCatalog;
 using Ccw.Boxing.BoxingTrainer.Maui.UiServices.Notifications;
 using Ccw.Boxing.BoxingTrainer.Maui.UiServices.Privacy;
 using Ccw.Foundation.Abstractions;
@@ -72,6 +73,7 @@ public partial class App : Microsoft.Maui.Controls.Application
             return;
         }
 
+        _services.GetRequiredService<CuratedCatalogLaunchSync>().Start();
         _services.GetRequiredService<NotificationRouteNavigator>().Attach();
         _services.GetRequiredService<NotificationAppLifecycle>().Attach(window);
     }
