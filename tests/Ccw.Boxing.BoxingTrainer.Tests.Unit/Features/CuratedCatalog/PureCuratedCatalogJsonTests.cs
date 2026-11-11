@@ -55,6 +55,8 @@ public sealed class PureCuratedCatalogJsonTests
     [TestCase("https://evil.example/x.json")]
     [TestCase("a\\b.json")]
     [TestCase("a.json?x=1")]
+    [TestCase("workouts/%2e%2e/x.json")]
+    [TestCase("a b.json")]
     [TestCase("a.txt")]
     [TestCase("")]
     public void Entry_RejectsUnsafePaths(string path)

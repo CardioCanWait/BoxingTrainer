@@ -131,4 +131,37 @@ public sealed class HttpCuratedCatalogSourceAdapterTests
         Assert.That(await Adapter(handler).FetchWorkoutAsync("//boxingtrainer-data.pages.dev:8443/x.json"), Is.Null);
         Assert.That(handler.Requests, Is.Empty);
     }
+
+    /// <summary>A body that delivers nothing until cancelled, standing in for a connection that stalls after the headers.</summary>
+    private sealed class StalledStream : Stream
+    {
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return 0;
+        }
+    }
+
+    [Test]
+    public async Task Fetch_ReturnsNullWhenTheBodyStallsAfterTheHeaders()
+    {
+        var handler = new StubHandler((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(new StalledStream()) }));
+
+        var started = DateTime.UtcNow;
+        var bytes = await Adapter(handler, TimeSpan.FromMilliseconds(100)).FetchCatalogAsync();
+
+        Assert.That(bytes, Is.Null);
+        Assert.That(DateTime.UtcNow - started, Is.LessThan(TimeSpan.FromSeconds(10)));
+    }
 }

@@ -2,8 +2,8 @@ namespace Ccw.Boxing.BoxingTrainer.Primitives.Features.CuratedCatalog;
 
 /// <summary>
 /// Validation of the strings a remote catalog controls before they are used to build a download URL or a cache file
-/// name: a path must be a plain relative forward-slash path to a <c>.json</c> file (no scheme, no leading slash, no
-/// backslash, no dot segments), and a hash must be 64 lowercase hex digits. This keeps a malicious or broken catalog from
+/// name: a path must be a plain relative forward-slash path to a <c>.json</c> file made of ASCII letters, digits, '-', '_', '.' and '/'
+/// (so no scheme, port, query, percent-encoding, backslash or control character) with no empty or dot segments, and a hash must be 64 lowercase hex digits. This keeps a malicious or broken catalog from
 /// steering the client to another host or out of the cache directory.
 /// </summary>
 internal static class PureCuratedCatalogPaths
@@ -34,11 +34,7 @@ internal static class PureCuratedCatalogPaths
     {
         if (string.IsNullOrWhiteSpace(path)
             || path.StartsWith('/')
-            || path.Contains('\\')
-            || path.Contains(':')
-            || path.Contains('?')
-            || path.Contains('#')
-            || path.Any(char.IsControl)
+            || !path.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or '/')
             || !path.EndsWith(".json", StringComparison.Ordinal)
             || path.Split('/').Any(segment => segment.Length == 0 || segment is "." or ".."))
         {

@@ -44,7 +44,14 @@ public sealed class HttpCuratedCatalogSourceAdapter(HttpClient http, ILogger<Htt
                 return null;
             }
 
-            using var response = await http.GetAsync(target, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
+            // HttpClient.Timeout stops applying once the headers have arrived (ResponseHeadersRead), so the same limit is armed here to cover the body read too.
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            if (http.Timeout != Timeout.InfiniteTimeSpan)
+            {
+                limit.CancelAfter(http.Timeout);
+            }
+
+            using var response = await http.GetAsync(target, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
                 // Redirects are not followed (the composition root disables them), so a 3xx arrives here as a refusal and nothing leaves the data host.
@@ -58,7 +65,7 @@ public sealed class HttpCuratedCatalogSourceAdapter(HttpClient http, ILogger<Htt
                 return null;
             }
 
-            return await ReadLimitedAsync(response, maxBytes, ct).ConfigureAwait(false);
+            return await ReadLimitedAsync(response, maxBytes, limit.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
