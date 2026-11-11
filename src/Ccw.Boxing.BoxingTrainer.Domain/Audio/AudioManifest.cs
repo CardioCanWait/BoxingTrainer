@@ -17,7 +17,7 @@ public sealed class AudioManifest
     public AudioManifest(string voiceId, string locale, IEnumerable<KeyValuePair<AudioFragmentKey, AudioFragmentTiming>> entries)
     {
         VoiceId = Guard.NotBlank(voiceId, nameof(voiceId));
-        Locale = Guard.NotBlank(locale, nameof(locale));
+        Locale = ValidateLocale(locale);
         ArgumentNullException.ThrowIfNull(entries);
 
         var map = new Dictionary<AudioFragmentKey, AudioFragmentTiming>();
@@ -40,7 +40,7 @@ public sealed class AudioManifest
     /// <summary>Stable identifier of the voice pack.</summary>
     public string VoiceId { get; }
 
-    /// <summary>BCP-47 language tag the pack is spoken in.</summary>
+    /// <summary>BCP-47 language tag the pack is spoken in, for example <c>en-US</c> or <c>zh-Hans</c>; the structure is validated, not membership in the IANA registry.</summary>
     public string Locale { get; }
 
     /// <summary>Number of fragments in the pack.</summary>
@@ -70,5 +70,18 @@ public sealed class AudioManifest
     {
         ArgumentNullException.ThrowIfNull(required);
         return required.Where(k => !_entries.ContainsKey(k)).Distinct().ToArray();
+    }
+
+    private static string ValidateLocale(string locale)
+    {
+        Guard.NotBlank(locale, nameof(locale));
+        var subtags = locale.Split('-');
+        var valid = subtags[0].Length is >= 2 and <= 3 && subtags[0].All(char.IsAsciiLetter);
+        foreach (var subtag in subtags.Skip(1))
+        {
+            valid &= subtag.Length is >= 1 and <= 8 && subtag.All(char.IsAsciiLetterOrDigit);
+        }
+
+        return valid ? locale : throw new DomainValidationException($"{nameof(locale)} '{locale}' is not a well-formed BCP-47 language tag.");
     }
 }

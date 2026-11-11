@@ -78,6 +78,22 @@ public sealed class AudioManifestTests
         });
     }
 
+    [TestCase("en")]
+    [TestCase("en-US")]
+    [TestCase("zh-Hans-CN")]
+    [TestCase("fil")]
+    public void Manifest_WellFormedLocale_IsAccepted(string locale) =>
+        Assert.That(new AudioManifest("v", locale, []).Locale, Is.EqualTo(locale));
+
+    [TestCase("not a locale")]
+    [TestCase("en_US")]
+    [TestCase("e")]
+    [TestCase("en-")]
+    [TestCase("en--US")]
+    [TestCase("12")]
+    public void Manifest_MalformedLocale_Throws(string locale) =>
+        Assert.Throws<DomainValidationException>(() => new AudioManifest("v", locale, []));
+
     [Test]
     public void Manifest_SnapshotsEntries()
     {
