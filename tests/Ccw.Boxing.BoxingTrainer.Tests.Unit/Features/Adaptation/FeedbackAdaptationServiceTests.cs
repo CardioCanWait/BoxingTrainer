@@ -110,6 +110,55 @@ public sealed class FeedbackAdaptationServiceTests
     }
 
     [Test]
+    public async Task Submit_ReplayAfterManyNewerSessions_IsEitherRejectedOrIgnored_NeverAppliedTwice()
+    {
+        const int total = AdaptationProfile.MaxRememberedFeedbackEntries + 10;
+        for (var i = 0; i < total; i++)
+        {
+            await _history.AppendAsync(UserDataFixtures.History($"h{i}", UserDataFixtures.Noon.AddMinutes(i)));
+        }
+
+        for (var i = 0; i < total; i++)
+        {
+            try
+            {
+                await _service.Handle(Submit($"h{i}"));
+            }
+            catch (DomainValidationException)
+            {
+                // too old to attach feedback: acceptable, nothing is applied
+            }
+        }
+
+        var countAfterFirstPass = _store.Stored!.FeedbackCount;
+        for (var i = 0; i < total; i++)
+        {
+            try
+            {
+                await _service.Handle(Submit($"h{i}"));
+            }
+            catch (DomainValidationException)
+            {
+            }
+        }
+
+        Assert.That(_store.Stored.FeedbackCount, Is.EqualTo(countAfterFirstPass));
+        Assert.That(countAfterFirstPass, Is.EqualTo(AdaptationProfile.MaxRememberedFeedbackEntries));
+    }
+
+    [Test]
+    public async Task Submit_SessionOlderThanTheNewestFifty_IsRejected()
+    {
+        for (var i = 0; i < AdaptationProfile.MaxRememberedFeedbackEntries + 1; i++)
+        {
+            await _history.AppendAsync(UserDataFixtures.History($"h{i}", UserDataFixtures.Noon.AddMinutes(i)));
+        }
+
+        Assert.ThrowsAsync<DomainValidationException>(() => _service.Handle(Submit("h0")));
+        Assert.That(_store.Stored, Is.Null);
+    }
+
+    [Test]
     public async Task StorageFailure_PropagatesToCaller()
     {
         await _history.AppendAsync(UserDataFixtures.History("h1"));
