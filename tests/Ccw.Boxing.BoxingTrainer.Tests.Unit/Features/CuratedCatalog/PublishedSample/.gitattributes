@@ -1,0 +1,3 @@
+# Hashed catalog content: line endings must never change, or size and SHA-256 no longer match catalog.json.
+*.json text eol=lf
+_headers text eol=lf

@@ -2,7 +2,10 @@ using System.Globalization;
 using Ccw.Boxing.BoxingTrainer.Maui;
 using Ccw.Boxing.BoxingTrainer.Maui.Composition;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Navigation.ViewModels;
+using Ccw.Boxing.BoxingTrainer.Application.Features.CuratedCatalog.Services;
+using Ccw.Boxing.BoxingTrainer.Maui.UiServices.CuratedCatalog;
 using Ccw.Boxing.BoxingTrainer.Maui.UiServices.Navigation;
+using Ccw.Boxing.BoxingTrainer.Tests.Unit.Features.CuratedCatalog;
 using Ccw.Boxing.BoxingTrainer.Maui.UiServices.Privacy;
 using Ccw.Boxing.BoxingTrainer.Maui.UiServices.Notifications;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Notifications.Services;
@@ -131,6 +134,8 @@ public sealed class MauiStartupCompositionTests
         serviceProvider.GetService(typeof(AppShell)).Returns(_ => shellFactory());
         serviceProvider.GetService(typeof(NotificationAppLifecycle)).Returns(lifecycle);
         serviceProvider.GetService(typeof(NotificationRouteNavigator)).Returns(routeNavigator);
+        serviceProvider.GetService(typeof(CuratedCatalogLaunchSync)).Returns(new CuratedCatalogLaunchSync(
+            new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()), Substitute.For<IAppLogger>()));
         var policy = privacyPolicy ?? new PrivacyPolicyService(
             Substitute.For<ISettings>(),
             new AppLanguageService(Substitute.For<ISettings>(), new AppLanguageOptions(_ => { }, [], () => LanguagePickerTexts.Default)),

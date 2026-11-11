@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": 1,
+  "workouts": [
+    {
+      "id": "boxing-foundations-shadow",
+      "version": 1,
+      "path": "workouts/boxing-foundations-shadow-v1.json",
+      "sha256": "afb868946a069bc5935f811065377f0589f55e752997512b1d8efbdeba0fb0cb",
+      "sizeBytes": 8191
+    },
+    {
+      "id": "kickboxing-combos-bag",
+      "version": 1,
+      "path": "workouts/kickboxing-combos-bag-v1.json",
+      "sha256": "b834798fdba2d4c2646238eabc2db4976836b97ca7ed1cac2cb78660ea213209",
+      "sizeBytes": 8759
+    },
+    {
+      "id": "muay-thai-bag-power",
+      "version": 1,
+      "path": "workouts/muay-thai-bag-power-v1.json",
+      "sha256": "f97bba95bcf4a01d4a8adc2ef76f503ebe8eee849415c1a8e0da6c6f22f83e61",
+      "sizeBytes": 11122
+    }
+  ]
+}

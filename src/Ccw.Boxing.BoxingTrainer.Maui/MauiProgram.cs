@@ -116,6 +116,7 @@ public static partial class MauiProgram
         AddAdRegistry(builder.Services);
 
         builder.Services.AddAppServices();
+        builder.Services.AddCuratedCatalogFeature();
 
         // App Head
         builder.Services.AddSingleton<AppMenuViewModel>();
