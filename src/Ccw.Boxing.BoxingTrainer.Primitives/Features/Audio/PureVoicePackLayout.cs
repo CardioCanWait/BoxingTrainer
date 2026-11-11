@@ -14,9 +14,10 @@ public static class PureVoicePackLayout
     public const string RootFolder = "voices";
 
     private static readonly string[] Extensions = [".m4a", ".mp3", ".ogg", ".wav"];
+    private static readonly IReadOnlyList<string> ExtensionsView = Array.AsReadOnly(Extensions);
 
     /// <summary>Audio extensions a recording may have, in preference order.</summary>
-    public static IReadOnlyList<string> SupportedExtensions => Extensions;
+    public static IReadOnlyList<string> SupportedExtensions => ExtensionsView;
 
     /// <summary>Relative path (forward slashes) of the fragment without extension.</summary>
     /// <exception cref="ArgumentException">The voice id is not a safe single path segment.</exception>
