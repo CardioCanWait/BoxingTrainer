@@ -7,7 +7,7 @@ namespace Ccw.Boxing.BoxingTrainer.Tests.Unit.Support;
 /// Hardware-free <see cref="IAudioPlayerPort"/> for deterministic tests. "Playing" a fragment waits for its manifest
 /// duration on a <see cref="VirtualAudioClock"/>, records when it started and whether it finished or was cancelled, and
 /// flags any moment at which two fragments play at once, which is what the scheduler must never allow. Fragments missing
-/// from the manifest fail like a real player that cannot find a recording.
+/// from the manifest, or requests for another voice pack than the manifest's, fail like a real player that cannot find a recording.
 /// </summary>
 public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock clock) : IAudioPlayerPort
 {
@@ -24,14 +24,19 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
     public int ActivePlays => _active;
 
     /// <inheritdoc />
-    public async Task PlayAsync(AudioFragmentKey key, CancellationToken cancellationToken)
+    public async Task PlayAsync(string voiceId, AudioFragmentKey key, CancellationToken cancellationToken)
     {
+        if (voiceId != manifest.VoiceId)
+        {
+            throw new InvalidOperationException($"Mock player has voice pack '{manifest.VoiceId}', not '{voiceId}'.");
+        }
+
         if (!manifest.TryGetTiming(key, out var timing))
         {
             throw new InvalidOperationException($"Mock voice pack has no fragment '{key}'.");
         }
 
-        var play = new PlayedFragment(key, clock.Elapsed);
+        var play = new PlayedFragment(voiceId, key, clock.Elapsed);
         _plays.Add(play);
         if (++_active > 1)
         {
@@ -55,8 +60,11 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
     }
 
     /// <summary>Record of one play request.</summary>
-    public sealed class PlayedFragment(AudioFragmentKey key, TimeSpan start)
+    public sealed class PlayedFragment(string voiceId, AudioFragmentKey key, TimeSpan start)
     {
+        /// <summary>Voice pack the fragment was requested from.</summary>
+        public string VoiceId { get; } = voiceId;
+
         /// <summary>Fragment requested.</summary>
         public AudioFragmentKey Key { get; } = key;
 

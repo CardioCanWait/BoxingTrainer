@@ -13,7 +13,7 @@ public sealed class MockAudioPlayerTests
         var clock = new VirtualAudioClock();
         var player = new MockAudioPlayer(Basic(), clock);
 
-        var task = player.PlayAsync(Technique("jab"), CancellationToken.None);
+        var task = player.PlayAsync("test-voice", Technique("jab"), CancellationToken.None);
         clock.Advance(TimeSpan.FromMilliseconds(399));
         var before = task.IsCompleted;
         clock.Advance(TimeSpan.FromMilliseconds(1));
@@ -34,8 +34,8 @@ public sealed class MockAudioPlayerTests
         var clock = new VirtualAudioClock();
         var player = new MockAudioPlayer(Basic(), clock);
 
-        _ = player.PlayAsync(Technique("jab"), CancellationToken.None);
-        _ = player.PlayAsync(Technique("cross"), CancellationToken.None);
+        _ = player.PlayAsync("test-voice", Technique("jab"), CancellationToken.None);
+        _ = player.PlayAsync("test-voice", Technique("cross"), CancellationToken.None);
 
         Assert.Multiple(() =>
         {
@@ -51,7 +51,7 @@ public sealed class MockAudioPlayerTests
         var player = new MockAudioPlayer(Basic(), clock);
         using var cts = new CancellationTokenSource();
 
-        var task = player.PlayAsync(Technique("jab"), cts.Token);
+        var task = player.PlayAsync("test-voice", Technique("jab"), cts.Token);
         cts.Cancel();
 
         Assert.Multiple(() =>
@@ -68,7 +68,30 @@ public sealed class MockAudioPlayerTests
     {
         var player = new MockAudioPlayer(Basic(), new VirtualAudioClock());
 
-        Assert.ThrowsAsync<InvalidOperationException>(() => player.PlayAsync(Technique("nope"), CancellationToken.None));
+        Assert.ThrowsAsync<InvalidOperationException>(() => player.PlayAsync("test-voice", Technique("nope"), CancellationToken.None));
+    }
+
+    [Test]
+    public void PlayAsync_OtherVoicePack_Fails()
+    {
+        var player = new MockAudioPlayer(Basic(), new VirtualAudioClock());
+
+        Assert.ThrowsAsync<InvalidOperationException>(() => player.PlayAsync("other-voice", Technique("jab"), CancellationToken.None));
+    }
+
+    [Test]
+    public void Clock_ElapsedTimeFollowsAdvance()
+    {
+        var clock = new VirtualAudioClock();
+        var start = clock.GetTimestamp();
+
+        clock.Advance(TimeSpan.FromMinutes(5));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(clock.GetElapsedTime(start), Is.EqualTo(TimeSpan.FromMinutes(5)));
+            Assert.That(clock.GetUtcNow() - new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Is.EqualTo(TimeSpan.FromMinutes(5)));
+        });
     }
 
     [Test]

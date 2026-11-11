@@ -18,6 +18,12 @@ public sealed class VirtualAudioClock : TimeProvider
     /// <inheritdoc />
     public override DateTimeOffset GetUtcNow() => _origin + _elapsed;
 
+    /// <summary>Ticks per second of <see cref="GetTimestamp"/>; equal to <see cref="TimeSpan.TicksPerSecond"/> so one timestamp tick is one virtual tick.</summary>
+    public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+    /// <summary>Virtual monotonic timestamp, so <see cref="TimeProvider.GetElapsedTime(long)"/> follows <see cref="Advance"/> instead of the wall clock.</summary>
+    public override long GetTimestamp() => _elapsed.Ticks;
+
     /// <inheritdoc />
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
     {
