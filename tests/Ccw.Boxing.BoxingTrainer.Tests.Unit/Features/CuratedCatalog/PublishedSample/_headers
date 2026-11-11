@@ -1,0 +1,18 @@
+# Cloudflare Pages response headers for BoxingTrainer-Data.
+# The mobile apps fetch these files with plain HTTPS GET; CORS is open because the content is public and read-only.
+
+/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+
+# The catalog is the only mutable file: clients re-check it on every launch, so keep edge caching short.
+/catalog.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=300, must-revalidate
+
+# Workout files are immutable per version (the file name carries the version): cache for a year.
+/workouts/*
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=31536000, immutable
