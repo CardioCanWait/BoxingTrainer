@@ -13,11 +13,12 @@ namespace Ccw.Boxing.BoxingTrainer.Domain.Generation;
 public sealed record CombinationRequest
 {
     /// <summary>Creates a validated request.</summary>
-    public CombinationRequest(int minLength, int maxLength, bool loopable, IEnumerable<TechniqueDefinition>? required = null)
+    public CombinationRequest(int minLength, int maxLength, bool loopable, IEnumerable<TechniqueDefinition>? required = null, bool loopablePrefixes = false)
     {
         MinLength = Guard.InRange(minLength, 1, 12, nameof(minLength));
         MaxLength = Guard.InRange(maxLength, minLength, 12, nameof(maxLength));
-        Loopable = loopable;
+        LoopablePrefixes = loopablePrefixes;
+        Loopable = loopable || loopablePrefixes;
         Required = [.. (required ?? []).DistinctBy(t => t.Id)];
     }
 
@@ -29,6 +30,12 @@ public sealed record CombinationRequest
 
     /// <summary>Whether last-to-first must also be a valid transition.</summary>
     public bool Loopable { get; }
+
+    /// <summary>
+    /// Whether every prefix of two or more techniques must also flow from its last technique into the first; used by
+    /// progressive expansion, where each prefix is a drill the coach repeats. Implies <see cref="Loopable"/>.
+    /// </summary>
+    public bool LoopablePrefixes { get; }
 
     /// <summary>Techniques that must appear.</summary>
     public ImmutableArray<TechniqueDefinition> Required { get; }

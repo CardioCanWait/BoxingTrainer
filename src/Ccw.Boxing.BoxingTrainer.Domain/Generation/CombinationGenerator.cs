@@ -145,6 +145,11 @@ public sealed class CombinationGenerator
                     continue;
                 }
 
+                if (request.LoopablePrefixes && index >= 1 && !_matrix.IsValid(candidate.Id, chosen[0].Id))
+                {
+                    continue;
+                }
+
                 chosen[index] = candidate;
                 if (Search(index + 1, run))
                 {
