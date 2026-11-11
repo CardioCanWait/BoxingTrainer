@@ -313,6 +313,17 @@ public sealed class PureWorkoutRecommenderTests
     }
 
     [Test]
+    public void Recommend_CuratedWorkoutsOfSeveralLevels_PrefersTheOneClosestToTheUsersLevel()
+    {
+        var easy = Curated("aerobic-01-beginner", WorkoutObjective.AerobicConditioning);
+        var fitting = Curated("aerobic-02-intermediate", WorkoutObjective.AerobicConditioning, skill: SkillLevel.Intermediate);
+
+        var result = PureWorkoutRecommender.Recommend(Input(Intermediate, [Entry("a", 1, WorkoutObjective.Technique)], [easy, fitting]));
+
+        Assert.That(result.Plan!.Id, Is.EqualTo("aerobic-02-intermediate"));
+    }
+
+    [Test]
     public void Recommend_NullInput_Throws() =>
         Assert.Throws<ArgumentNullException>(() => PureWorkoutRecommender.Recommend(null!));
 }

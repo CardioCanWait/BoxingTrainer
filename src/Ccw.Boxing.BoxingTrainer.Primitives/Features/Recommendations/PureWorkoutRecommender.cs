@@ -16,7 +16,7 @@ namespace Ccw.Boxing.BoxingTrainer.Primitives.Features.Recommendations;
 /// recommendations in a row differ.</item>
 /// <item>The specification takes sport and mode from the preferences and intensity, complexity and pace from the profile (intensity nudged by the objective).</item>
 /// <item>A curated workout that matches the specification (sport, mode, objective, level not above the estimate, none of the excluded techniques) is preferred,
-/// the one done least recently first; otherwise the specification is returned for a generator to realise.</item>
+/// the one closest to the user's level first, then the one done least recently; otherwise the specification is returned for a generator to realise.</item>
 /// </list>
 /// </summary>
 public static class PureWorkoutRecommender
@@ -153,7 +153,8 @@ public static class PureWorkoutRecommender
                 && c.Plan.SkillLevel <= spec.SkillLevel
                 && !UsesExcludedTechnique(c.Plan, excluded)
                 && AllLegal(c.Plan, ruleset))
-            .OrderBy(c => LastDone(input.History, c.Plan.Id))
+            .OrderByDescending(c => c.Plan.SkillLevel)
+            .ThenBy(c => LastDone(input.History, c.Plan.Id))
             .ThenBy(c => c.Plan.Id, StringComparer.Ordinal)
             .FirstOrDefault();
     }

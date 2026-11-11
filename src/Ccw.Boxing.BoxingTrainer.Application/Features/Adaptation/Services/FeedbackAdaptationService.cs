@@ -23,8 +23,11 @@ public sealed class FeedbackAdaptationService(ITrainingProfilePort profileStore,
 
     /// <summary>Returns the stored profile, or the starter profile when none was stored.</summary>
     /// <exception cref="UserDataStoreException">The stored profile cannot be read.</exception>
-    public async Task<AdaptationProfile> Handle(GetAdaptationProfileQuery query, CancellationToken ct = default) =>
-        await profileStore.LoadAsync(ct).ConfigureAwait(false) ?? AdaptationProfile.Starter;
+    public async Task<AdaptationProfile> Handle(GetAdaptationProfileQuery query, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return await profileStore.LoadAsync(ct).ConfigureAwait(false) ?? AdaptationProfile.Starter;
+    }
 
     /// <summary>Applies the feedback and returns what changed; nothing changes when this session's feedback was already applied.</summary>
     /// <exception cref="DomainValidationException">The feedback refers to a session that is not in the history or is older than the newest <see cref="AdaptationProfile.MaxRememberedFeedbackEntries"/> sessions.</exception>
@@ -32,7 +35,7 @@ public sealed class FeedbackAdaptationService(ITrainingProfilePort profileStore,
     public async Task<AdaptationOutcome> Handle(SubmitWorkoutFeedbackCommand command, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var feedback = command.Feedback;
+        var feedback = command.Feedback ?? throw new ArgumentException("The command has no feedback.", nameof(command));
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {

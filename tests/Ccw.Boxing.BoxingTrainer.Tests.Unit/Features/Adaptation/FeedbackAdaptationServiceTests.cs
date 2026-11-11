@@ -89,6 +89,14 @@ public sealed class FeedbackAdaptationServiceTests
     }
 
     [Test]
+    public void NullArguments_AreRejectedBeforeAnyWork()
+    {
+        Assert.ThrowsAsync<ArgumentNullException>(() => _service.Handle((SubmitWorkoutFeedbackCommand)null!));
+        Assert.ThrowsAsync<ArgumentException>(() => _service.Handle(new SubmitWorkoutFeedbackCommand(null!)));
+        Assert.ThrowsAsync<ArgumentNullException>(() => _service.Handle((GetAdaptationProfileQuery)null!));
+    }
+
+    [Test]
     public async Task Submit_UnknownSession_ThrowsAndStoresNothing()
     {
         Assert.ThrowsAsync<DomainValidationException>(() => _service.Handle(Submit("missing")));

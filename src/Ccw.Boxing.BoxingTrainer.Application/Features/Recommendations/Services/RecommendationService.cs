@@ -28,6 +28,7 @@ public sealed class RecommendationService(
     /// <exception cref="UserDataStoreException">The preferences, profile or history cannot be read.</exception>
     public async Task<WorkoutRecommendation> Handle(GetRecommendedWorkoutQuery query, CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(query);
         var input = new RecommendationInput(
             await preferences.Handle(new GetUserPreferencesQuery(), ct).ConfigureAwait(false),
             await adaptation.Handle(new GetAdaptationProfileQuery(), ct).ConfigureAwait(false),
