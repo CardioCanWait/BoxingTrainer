@@ -63,6 +63,13 @@ public sealed record WorkoutPlan : IEquatable<WorkoutPlan>
         {
             throw new DomainValidationException($"Round id '{duplicate.Key}' is used more than once in workout '{Id}'.");
         }
+
+        var duplicateDrill = Sequence().SelectMany(round => round.Drills).Select(drill => drill.Id)
+            .GroupBy(x => x, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
+        if (duplicateDrill is not null)
+        {
+            throw new DomainValidationException($"Drill id '{duplicateDrill.Key}' is used more than once in workout '{Id}'.");
+        }
     }
 
     /// <summary>Workout identifier.</summary>

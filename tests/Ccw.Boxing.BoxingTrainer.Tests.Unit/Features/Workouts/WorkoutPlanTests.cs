@@ -61,6 +61,11 @@ public sealed class WorkoutPlanTests
         Assert.Throws<DomainValidationException>(() => WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("x")], warmUp: WorkoutPlanFixtures.Round("x")));
     }
 
+    [Test]
+    public void Constructor_DuplicateDrillIdsAcrossRounds_Throw() =>
+        Assert.Throws<DomainValidationException>(() => WorkoutPlanFixtures.Workout(
+            [WorkoutPlanFixtures.Round("r1", 180, 0, WorkoutPlanFixtures.Drill("same")), WorkoutPlanFixtures.Round("r2", 180, 0, WorkoutPlanFixtures.Drill("same"))]));
+
     [TestCase(CombatSport.Boxing)]
     [TestCase(CombatSport.Kickboxing)]
     [TestCase(CombatSport.MuayThai)]
