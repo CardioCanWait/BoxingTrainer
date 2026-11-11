@@ -141,7 +141,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
 
             try
             {
-                cue.Complete(IsStale(cue) ? AudioCueResult.Of(AudioCueOutcome.Dropped) : await PlayCueAsync(cue));
+                cue.Complete(await PlayCueAsync(cue));
             }
             finally
             {
@@ -193,14 +193,37 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
     {
         try
         {
+            // A stop request wins over staleness whenever it arrived first, so each check below looks at cancellation before the deadline.
+            if (cue.PlaybackToken.IsCancellationRequested)
+            {
+                return AudioCueResult.Of(AudioCueOutcome.Cancelled);
+            }
+
+            if (IsStale(cue))
+            {
+                return AudioCueResult.Of(AudioCueOutcome.Dropped);
+            }
+
             var manifest = await manifests.GetManifestAsync(cue.PlaybackToken);
+            if (cue.PlaybackToken.IsCancellationRequested)
+            {
+                return AudioCueResult.Of(AudioCueOutcome.Cancelled);
+            }
+
             if (!PureAudioCueTiming.TryMeasure(cue.Command.Fragments, manifest, out _, out var missing))
             {
                 return new AudioCueResult(AudioCueOutcome.Unspeakable, missing);
             }
 
+            // The manifest lookup counts towards the start delay: a cue that went stale while it was loading must not start speaking.
+            if (IsStale(cue))
+            {
+                return AudioCueResult.Of(AudioCueOutcome.Dropped);
+            }
+
             foreach (var fragment in cue.Command.Fragments)
             {
+                cue.PlaybackToken.ThrowIfCancellationRequested();
                 await player.PlayAsync(manifest.VoiceId, fragment, cue.PlaybackToken);
             }
 
@@ -222,6 +245,8 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
 
     private sealed class PendingCue
     {
+        // Deliberately never disposed: a plain source (no timer, no linked registration) holds no resources to release, and
+        // disposing it could race with a concurrent Cancel from a stop request. Its token doubles as the cue's "stop requested" flag.
         private readonly CancellationTokenSource _playback = new();
 
         public PendingCue(EnqueueAudioCueCommand command, long enqueuedTimestamp)
@@ -240,23 +265,12 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
 
         public TaskCompletionSource<AudioCueResult> Completion { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public void StopPlayback()
-        {
-            try
-            {
-                _playback.Cancel();
-            }
-            catch (ObjectDisposedException)
-            {
-                // The cue already ended and released its resources; there is nothing left to stop.
-            }
-        }
+        public void StopPlayback() => _playback.Cancel();
 
         public void Complete(AudioCueResult result)
         {
             CancellationRegistration.Dispose();
             Completion.TrySetResult(result);
-            _playback.Dispose();
         }
     }
 }

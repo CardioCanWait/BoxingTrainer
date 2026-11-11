@@ -294,6 +294,88 @@ public sealed class AudioInstructionServiceTests
         Assert.That(voices, Is.EqualTo(new[] { "voice-a", "voice-a", "voice-b", "voice-b" }));
     }
 
+    private (AudioInstructionService Service, TaskCompletionSource<AudioManifest> ManifestGate) ServiceWithSlowManifest()
+    {
+        var gate = new TaskCompletionSource<AudioManifest>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var manifests = Substitute.For<IAudioManifestPort>();
+        manifests.GetManifestAsync(Arg.Any<CancellationToken>()).Returns(_ => new ValueTask<AudioManifest>(gate.Task));
+        return (new AudioInstructionService(_player, manifests, _clock), gate);
+    }
+
+    [Test]
+    public async Task CueThatGoesStaleDuringManifestLookup_IsDroppedWithoutPlaying()
+    {
+        var (service, gate) = ServiceWithSlowManifest();
+        var task = service.Handle(new EnqueueAudioCueCommand([Technique("jab")], MaxStartDelay: Ms(100)), CancellationToken.None);
+
+        _clock.Advance(Ms(200));
+        gate.SetResult(Basic());
+        var result = await Done(task);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Outcome, Is.EqualTo(AudioCueOutcome.Dropped));
+            Assert.That(_player.Plays, Is.Empty);
+        });
+    }
+
+    [Test]
+    public async Task CueCancelledDuringManifestLookup_IsCancelledNotDroppedEvenIfStale()
+    {
+        var (service, gate) = ServiceWithSlowManifest();
+        using var cts = new CancellationTokenSource();
+        var task = service.Handle(new EnqueueAudioCueCommand([Technique("jab")], MaxStartDelay: Ms(100)), cts.Token);
+
+        _clock.Advance(Ms(200));
+        cts.Cancel();
+        gate.SetResult(Basic());
+        var result = await Done(task);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Outcome, Is.EqualTo(AudioCueOutcome.Cancelled));
+            Assert.That(_player.Plays, Is.Empty);
+        });
+    }
+
+    [Test]
+    public async Task StopRequestedWhileFragmentFinishes_DoesNotStartNextFragment()
+    {
+        var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var player = Substitute.For<IAudioPlayerPort>();
+        player.PlayAsync(Arg.Any<string>(), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>()).Returns(_ => gate.Task);
+        var manifests = Substitute.For<IAudioManifestPort>();
+        manifests.GetManifestAsync(Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult(Basic()));
+        var service = new AudioInstructionService(player, manifests, _clock);
+        var task = service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")]), CancellationToken.None);
+
+        service.Handle(new CancelPendingAudioCommand(StopCurrent: true));
+        gate.SetResult(); // the player ignores the stop and finishes its fragment anyway
+        var result = await Done(task);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Outcome, Is.EqualTo(AudioCueOutcome.Cancelled));
+            _ = player.Received(1).PlayAsync(Arg.Any<string>(), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>());
+        });
+    }
+
+    [Test]
+    public async Task StopCurrentRepeatedlyWhileCuesComplete_NeverOverlapsOrThrows()
+    {
+        for (var i = 0; i < 50; i++)
+        {
+            var task = Enqueue(["jab"]);
+            _clock.Advance(Ms(399));
+            _service.Handle(new CancelPendingAudioCommand(StopCurrent: true));
+            _clock.Advance(Ms(1));
+            await Done(task);
+            _clock.Advance(Gap);
+        }
+
+        Assert.That(_player.OverlapDetected, Is.False);
+    }
+
     [Test]
     public void InvalidCommands_Throw()
     {
