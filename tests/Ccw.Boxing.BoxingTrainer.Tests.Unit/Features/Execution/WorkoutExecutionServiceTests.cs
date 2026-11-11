@@ -218,4 +218,55 @@ public sealed class WorkoutExecutionServiceTests
         Assert.Throws<ArgumentNullException>(() => rig.Engine.Handle((StartWorkoutCommand)null!));
         Assert.Throws<ArgumentNullException>(() => rig.Engine.Handle(new StartWorkoutCommand(null!)));
     }
+
+    [Test]
+    public async Task StartIsRefusedUntilTheClosingAnnouncementHasFinished()
+    {
+        var rig = new ExecutionTestRig();
+        var first = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 4))));
+        for (var i = 0; i < 400 && rig.Engine.Snapshot!.State != WorkoutExecutionState.Completed; i++)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        // Completed is reported while "workout complete" is still being spoken (400 ms): the run is not over yet.
+        Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Completed));
+        Assert.That(first.IsCompleted, Is.False);
+        Assert.Throws<InvalidOperationException>(() => rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r2", 4)))));
+        await rig.PumpUntilDone(first, Limit);
+        Assert.DoesNotThrow(() => rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r3", 4)))));
+    }
+
+    [Test]
+    public async Task PauseRacingWithTheCueQueue_NeverLetsSpeechStartWhilePaused()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 30))));
+        // Pause and resume at many different instants, including mid-cue and right at command boundaries.
+        for (var i = 0; i < 40; i++)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(130));
+            Assert.That(rig.Engine.Handle(new PauseWorkoutCommand()), Is.True);
+            var plays = rig.Player.Plays.Count;
+            await rig.Pump(TimeSpan.FromMilliseconds(1000), TimeSpan.FromMilliseconds(250));
+            Assert.That(rig.Player.Plays.Count, Is.EqualTo(plays), $"speech started while paused (iteration {i})");
+            Assert.That(rig.Engine.Handle(new ResumeWorkoutCommand()), Is.True);
+        }
+
+        var summary = await rig.PumpUntilDone(run, Limit);
+        Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
+        Assert.That(rig.Player.OverlapDetected, Is.False);
+    }
+
+    [Test]
+    public async Task UnspeakableAnnouncement_DoesNotStopTheWorkoutAndTheCountdownStartsWithoutIt()
+    {
+        var rig = new ExecutionTestRig("cross");
+        var plan = Plan(WorkoutPlanFixtures.Round("r1", 30, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 30)));
+        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
+
+        Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
+        Assert.That(rig.Plays("30-seconds").Count(), Is.EqualTo(0));
+        Assert.That(summary.TrainingElapsed, Is.EqualTo(TimeSpan.FromSeconds(30)).Within(150).Milliseconds);
+    }
 }

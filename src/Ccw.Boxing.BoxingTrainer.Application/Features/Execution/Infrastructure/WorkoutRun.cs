@@ -52,18 +52,6 @@ internal sealed class WorkoutRun
         _clock = new TrainingClock(time, TimeSpan.Zero);
     }
 
-    /// <summary>True once the run reached Completed or Interrupted.</summary>
-    public bool IsFinished
-    {
-        get
-        {
-            lock (_gate)
-            {
-                return PureExecutionStateMachine.IsTerminal(_state);
-            }
-        }
-    }
-
     /// <summary>Current view of the run.</summary>
     public WorkoutExecutionSnapshot Snapshot()
     {
@@ -92,9 +80,12 @@ internal sealed class WorkoutRun
             _resumed = NewSignal();
             SignalWake();
             snapshot = BuildSnapshot();
+
+            // Inside the lock: a cue can only be queued while not paused (see Enqueue), so no cue can slip in between the state change and the cut-off,
+            // and a resume cannot run before the cut-off and have it stop audio after the workout went on.
+            _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
         }
 
-        _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
         _publish(snapshot);
         return true;
     }
@@ -344,10 +335,22 @@ internal sealed class WorkoutRun
         await WaitUntilAsync(drillEnd);
     }
 
-    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay) =>
-        _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay), _ct);
+    /// <summary>Queues a cue unless the workout is paused, in which case it is reported as cancelled without reaching the audio scheduler.</summary>
+    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay)
+    {
+        lock (_gate)
+        {
+            return _state == WorkoutExecutionState.Paused
+                ? Task.FromResult(AudioCueResult.Of(AudioCueOutcome.Cancelled))
+                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay), _ct);
+        }
+    }
 
-    /// <summary>Speaks a cue and waits for it; if a pause cut it off, speaks it again after the resume.</summary>
+    /// <summary>
+    /// Speaks a cue and waits for it; if a pause cut it off (or refused it), speaks it again after the resume. A cue that
+    /// cannot be spoken at all (voice pack lacks a fragment, player failure) does not stop the workout: the caller carries on
+    /// without that announcement, because nothing is playing that its timers would have to wait for.
+    /// </summary>
     private async Task SpeakAndWaitAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority)
     {
         while (true)
@@ -355,16 +358,18 @@ internal sealed class WorkoutRun
             _ct.ThrowIfCancellationRequested();
             await GateAsync();
             int pausesBefore;
+            Task<AudioCueResult> cue;
             lock (_gate)
             {
                 pausesBefore = _pauseCount;
+                cue = Enqueue(fragments, priority, null);
             }
 
-            var result = await Enqueue(fragments, priority, null);
+            var result = await cue;
             bool pausedMeanwhile;
             lock (_gate)
             {
-                pausedMeanwhile = _pauseCount != pausesBefore;
+                pausedMeanwhile = _pauseCount != pausesBefore || _state == WorkoutExecutionState.Paused;
             }
 
             if (!(result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))

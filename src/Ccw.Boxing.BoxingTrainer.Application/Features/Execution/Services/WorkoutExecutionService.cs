@@ -9,12 +9,13 @@ namespace Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Services;
 /// <see cref="Snapshot"/> and <see cref="SnapshotChanged"/> let the screen show state, position and pace. The actual
 /// timing, speech and state machine live in an internal per-run object, so a finished workout leaves nothing behind. Speech
 /// goes through the shared <see cref="AudioInstructionService"/> and all time comes from <see cref="TimeProvider"/>, so tests
-/// drive a whole workout with a virtual clock. Register as a singleton; starting while another workout is running is refused.
+/// drive a whole workout with a virtual clock. Register as a singleton; starting is refused until the previous run has completely finished, including its closing announcement and audio clean-up, so two runs never share the audio queue.
 /// </summary>
 public sealed class WorkoutExecutionService(AudioInstructionService audio, TimeProvider timeProvider)
 {
     private readonly object _gate = new();
     private WorkoutRun? _run;
+    private Task<WorkoutRunSummary>? _runTask;
 
     /// <summary>Raised after every state or position change, from whichever thread caused it.</summary>
     public event EventHandler<WorkoutExecutionSnapshot>? SnapshotChanged;
@@ -43,16 +44,16 @@ public sealed class WorkoutExecutionService(AudioInstructionService audio, TimeP
         WorkoutRun run;
         lock (_gate)
         {
-            if (_run is { IsFinished: false })
+            if (_runTask is { IsCompleted: false })
             {
                 throw new InvalidOperationException("A workout is already running.");
             }
 
             run = new WorkoutRun(command.Plan, audio, timeProvider, snapshot => SnapshotChanged?.Invoke(this, snapshot), cancellationToken);
             _run = run;
+            _runTask = run.ExecuteAsync();
+            return _runTask;
         }
-
-        return run.ExecuteAsync();
     }
 
     /// <summary>Pauses the running workout; false when there is none or its state cannot pause.</summary>

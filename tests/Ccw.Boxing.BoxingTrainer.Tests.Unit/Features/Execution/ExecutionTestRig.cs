@@ -16,11 +16,11 @@ namespace Ccw.Boxing.BoxingTrainer.Tests.Unit.Features.Execution;
 /// </summary>
 internal sealed class ExecutionTestRig
 {
-    public ExecutionTestRig()
+    public ExecutionTestRig(params string[] techniquesMissingFromVoicePack)
     {
         Clock = new VirtualAudioClock();
         var keys = PureAudioVocabulary.FixedKeys()
-            .Concat(new[] { "jab", "cross", "rear-low-kick" }.Select(n => new AudioFragmentKey(AudioFragmentCategory.Technique, n)));
+            .Concat(new[] { "jab", "cross", "rear-low-kick" }.Except(techniquesMissingFromVoicePack).Select(n => new AudioFragmentKey(AudioFragmentCategory.Technique, n)));
         var manifest = new AudioManifest("test-voice", "en-US", keys.Select(k => KeyValuePair.Create(k, new AudioFragmentTiming(TimeSpan.FromMilliseconds(400)))));
         Player = new MockAudioPlayer(manifest, Clock);
         var manifests = Substitute.For<IAudioManifestPort>();
