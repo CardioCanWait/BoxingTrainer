@@ -1,0 +1,89 @@
+namespace Ccw.Boxing.BoxingTrainer.Tests.Unit.Support;
+
+/// <summary>
+/// A <see cref="TimeProvider"/> whose time only moves when a test calls <see cref="Advance"/>. Timers (and therefore
+/// <c>Task.Delay(..., clock)</c>) fire in due-time order while time advances, running their continuations inline on the
+/// calling thread, so audio tests are fully deterministic without real waiting. Shared by <see cref="MockAudioPlayer"/>
+/// and the scheduler under test so both observe the same virtual time.
+/// </summary>
+public sealed class VirtualAudioClock : TimeProvider
+{
+    private readonly DateTimeOffset _origin = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+    private readonly List<VirtualTimer> _timers = [];
+    private TimeSpan _elapsed;
+
+    /// <summary>Virtual time since the clock was created.</summary>
+    public TimeSpan Elapsed => _elapsed;
+
+    /// <inheritdoc />
+    public override DateTimeOffset GetUtcNow() => _origin + _elapsed;
+
+    /// <inheritdoc />
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+    {
+        var timer = new VirtualTimer(this, callback, state);
+        timer.Change(dueTime, period);
+        return timer;
+    }
+
+    /// <summary>Moves virtual time forward by <paramref name="span"/>, firing every timer that comes due, earliest first.</summary>
+    public void Advance(TimeSpan span)
+    {
+        var target = _elapsed + span;
+        while (true)
+        {
+            var next = _timers.Where(t => t.Due <= target).OrderBy(t => t.Due).FirstOrDefault();
+            if (next is null)
+            {
+                break;
+            }
+
+            _elapsed = next.Due > _elapsed ? next.Due : _elapsed;
+            next.Fire();
+        }
+
+        _elapsed = target;
+    }
+
+    private sealed class VirtualTimer(VirtualAudioClock clock, TimerCallback callback, object? state) : ITimer
+    {
+        private TimeSpan _period = Timeout.InfiniteTimeSpan;
+
+        public TimeSpan Due { get; private set; } = TimeSpan.MaxValue;
+
+        public bool Change(TimeSpan dueTime, TimeSpan period)
+        {
+            clock._timers.Remove(this);
+            _period = period;
+            if (dueTime == Timeout.InfiniteTimeSpan)
+            {
+                Due = TimeSpan.MaxValue;
+                return true;
+            }
+
+            Due = clock._elapsed + dueTime;
+            clock._timers.Add(this);
+            return true;
+        }
+
+        public void Fire()
+        {
+            clock._timers.Remove(this);
+            if (_period != Timeout.InfiniteTimeSpan && _period > TimeSpan.Zero)
+            {
+                Due += _period;
+                clock._timers.Add(this);
+            }
+
+            callback(state);
+        }
+
+        public void Dispose() => clock._timers.Remove(this);
+
+        public ValueTask DisposeAsync()
+        {
+            Dispose();
+            return ValueTask.CompletedTask;
+        }
+    }
+}
