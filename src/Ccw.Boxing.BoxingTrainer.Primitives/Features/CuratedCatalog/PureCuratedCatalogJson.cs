@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 
 namespace Ccw.Boxing.BoxingTrainer.Primitives.Features.CuratedCatalog;
@@ -31,6 +32,20 @@ public static class PureCuratedCatalogJson
         };
 
         return JsonSerializer.Serialize(document, CuratedCatalogJsonContext.Default.CuratedCatalogDocumentV1);
+    }
+
+    /// <summary>Reads a catalog from UTF-8 bytes (strict decoding) of any supported schema version.</summary>
+    /// <exception cref="CuratedCatalogException">The bytes are not valid UTF-8 or the document is rejected as by <see cref="Deserialize(string)"/>.</exception>
+    public static CuratedCatalogManifest Deserialize(ReadOnlySpan<byte> utf8)
+    {
+        try
+        {
+            return Deserialize(new UTF8Encoding(false, throwOnInvalidBytes: true).GetString(utf8));
+        }
+        catch (DecoderFallbackException ex)
+        {
+            throw new CuratedCatalogException(CuratedCatalogError.Malformed, "The document is not valid UTF-8.", ex);
+        }
     }
 
     /// <summary>Reads a catalog of any supported schema version.</summary>

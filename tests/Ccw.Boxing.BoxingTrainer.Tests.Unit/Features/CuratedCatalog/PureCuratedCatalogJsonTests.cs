@@ -107,4 +107,12 @@ public sealed class PureCuratedCatalogJsonTests
 
         Assert.Throws<CuratedCatalogException>(() => new CuratedCatalogManifest(1, [entry, entry]));
     }
+
+    [Test]
+    public void DeserializeBytes_RejectsInvalidUtf8AsMalformed()
+    {
+        var ex = Assert.Throws<CuratedCatalogException>(() => PureCuratedCatalogJson.Deserialize([0xFF, 0xFE]));
+
+        Assert.That(ex!.Error, Is.EqualTo(CuratedCatalogError.Malformed));
+    }
 }
