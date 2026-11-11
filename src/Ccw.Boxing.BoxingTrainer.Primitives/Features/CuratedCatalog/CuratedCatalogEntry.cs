@@ -16,7 +16,7 @@ public sealed record CuratedCatalogEntry
     /// <exception cref="CuratedCatalogException">A value is blank, out of range or an unsafe path.</exception>
     public CuratedCatalogEntry(string id, int version, string path, string sha256, long sizeBytes)
     {
-        Id = RequireText(id, nameof(id));
+        Id = PureCuratedCatalogPaths.RequireSafeId(id);
         Version = version >= 1
             ? version
             : throw Invalid($"Entry '{Id}': version must be at least 1.");
@@ -41,9 +41,6 @@ public sealed record CuratedCatalogEntry
 
     /// <summary>Size of the workout file in bytes.</summary>
     public long SizeBytes { get; }
-
-    private static string RequireText(string value, string name) =>
-        string.IsNullOrWhiteSpace(value) ? throw Invalid($"'{name}' is required.") : value;
 
     private static CuratedCatalogException Invalid(string message) => new(CuratedCatalogError.InvalidContent, message);
 }

@@ -8,6 +8,28 @@ namespace Ccw.Boxing.BoxingTrainer.Primitives.Features.CuratedCatalog;
 /// </summary>
 internal static class PureCuratedCatalogPaths
 {
+    /// <summary>Longest accepted workout id.</summary>
+    public const int MaxIdLength = 64;
+
+    /// <summary>
+    /// A workout id doubles as the cache key and file name, so it is limited to ASCII letters, digits, underscore and hyphen
+    /// (first character a letter or digit): no separators, dots or control characters can reach the file system.
+    /// </summary>
+    public static string RequireSafeId(string? id)
+    {
+        if (string.IsNullOrEmpty(id)
+            || id.Length > MaxIdLength
+            || !char.IsAsciiLetterOrDigit(id[0])
+            || !id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
+        {
+            throw new CuratedCatalogException(
+                CuratedCatalogError.InvalidContent,
+                $"Workout id must be 1-{MaxIdLength} ASCII letters, digits, '-' or '_' and start with a letter or digit.");
+        }
+
+        return id;
+    }
+
     public static string RequireSafeRelativePath(string? path, string entryId)
     {
         if (string.IsNullOrWhiteSpace(path)

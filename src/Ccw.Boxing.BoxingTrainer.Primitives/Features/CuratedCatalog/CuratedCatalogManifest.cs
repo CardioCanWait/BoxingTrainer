@@ -9,10 +9,15 @@ namespace Ccw.Boxing.BoxingTrainer.Primitives.Features.CuratedCatalog;
 public sealed record CuratedCatalogManifest
 {
     /// <summary>Creates a validated catalog.</summary>
-    /// <exception cref="CuratedCatalogException">An id appears more than once.</exception>
-    public CuratedCatalogManifest(IEnumerable<CuratedCatalogEntry> entries)
+    /// <param name="catalogVersion">Publication revision of the whole catalog, starting at 1 and increasing with every publication.</param>
+    /// <param name="entries">Published workouts.</param>
+    /// <exception cref="CuratedCatalogException">The version is below 1 or an id appears more than once.</exception>
+    public CuratedCatalogManifest(int catalogVersion, IEnumerable<CuratedCatalogEntry> entries)
     {
         ArgumentNullException.ThrowIfNull(entries);
+        CatalogVersion = catalogVersion >= 1
+            ? catalogVersion
+            : throw new CuratedCatalogException(CuratedCatalogError.InvalidContent, "'catalogVersion' must be at least 1.");
         Entries = [.. entries];
         var duplicate = Entries.GroupBy(e => e.Id, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
         if (duplicate is not null)
@@ -20,6 +25,9 @@ public sealed record CuratedCatalogManifest
             throw new CuratedCatalogException(CuratedCatalogError.InvalidContent, $"Workout id '{duplicate.Key}' is listed more than once.");
         }
     }
+
+    /// <summary>Publication revision of the catalog.</summary>
+    public int CatalogVersion { get; }
 
     /// <summary>Published workouts.</summary>
     public ImmutableArray<CuratedCatalogEntry> Entries { get; }

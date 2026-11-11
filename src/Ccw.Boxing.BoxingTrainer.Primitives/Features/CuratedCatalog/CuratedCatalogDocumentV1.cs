@@ -12,6 +12,8 @@ internal sealed class CuratedCatalogDocumentV1
 {
     public int SchemaVersion { get; set; }
 
+    public int? CatalogVersion { get; set; }
+
     public List<CuratedCatalogEntryDtoV1?>? Workouts { get; set; }
 }
 

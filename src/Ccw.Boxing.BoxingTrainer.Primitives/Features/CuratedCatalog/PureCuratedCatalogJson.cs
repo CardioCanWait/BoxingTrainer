@@ -19,6 +19,7 @@ public static class PureCuratedCatalogJson
         var document = new CuratedCatalogDocumentV1
         {
             SchemaVersion = CurrentSchemaVersion,
+            CatalogVersion = catalog.CatalogVersion,
             Workouts = catalog.Entries.Select(e => (CuratedCatalogEntryDtoV1?)new CuratedCatalogEntryDtoV1
             {
                 Id = e.Id,
@@ -61,7 +62,9 @@ public static class PureCuratedCatalogJson
     private static CuratedCatalogManifest FromV1(CuratedCatalogDocumentV1 document)
     {
         var dtos = document.Workouts ?? throw Missing("workouts");
-        return new CuratedCatalogManifest(dtos.Select(FromDto).ToList());
+        return new CuratedCatalogManifest(
+            document.CatalogVersion ?? throw Missing("catalogVersion"),
+            dtos.Select(FromDto).ToList());
     }
 
     private static CuratedCatalogEntry FromDto(CuratedCatalogEntryDtoV1? dto)
