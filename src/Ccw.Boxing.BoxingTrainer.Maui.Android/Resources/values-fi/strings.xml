@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android accessibility label for the toolbar back/up button. Used by SafeShellToolbarTracker. -->
+    <string name="navigation_up">Siirry ylos</string>
+    <!-- Android accessibility label for the toolbar hamburger/open drawer button. Used by SafeShellToolbarTracker. -->
+    <string name="navigation_open_drawer">Avaa navigointivalikko</string>
+    <!-- Name of the sample home-screen widget. Shown in the launcher's widget picker and as the title inside the widget. -->
+    <string name="widget_provider_label">Esimerkkiwidget</string>
+    <!-- One-line description of the sample widget shown in the launcher's widget picker below its name. -->
+    <string name="widget_sample_description">Näyttää, kuinka usein ja milloin widget päivittyi.</string>
+    <!-- Small label under the big number inside the sample widget; the number says how many times the widget refreshed. -->
+    <string name="widget_sample_refreshes_label">Päivitykset</string>
+    <!-- Accessibility description of the small clock icon next to the time of the widget's last refresh. -->
+    <string name="widget_data_time_content_description">Viimeisimmän päivityksen aika</string>
+    <!-- Short message shown after the sample widget was added to the home screen from inside the app. -->
+    <string name="widget_added_toast">Widget lisättiin aloitusnäyttöön</string>
+</resources>

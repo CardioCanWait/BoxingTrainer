@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android accessibility label for the toolbar back/up button. Used by SafeShellToolbarTracker. -->
+    <string name="navigation_up">위로 이동</string>
+    <!-- Android accessibility label for the toolbar hamburger/open drawer button. Used by SafeShellToolbarTracker. -->
+    <string name="navigation_open_drawer">탐색 서랍 열기</string>
+    <!-- Name of the sample home-screen widget. Shown in the launcher's widget picker and as the title inside the widget. -->
+    <string name="widget_provider_label">샘플 위젯</string>
+    <!-- One-line description of the sample widget shown in the launcher's widget picker below its name. -->
+    <string name="widget_sample_description">위젯이 몇 번, 언제 새로고침되었는지 표시합니다.</string>
+    <!-- Small label under the big number inside the sample widget; the number says how many times the widget refreshed. -->
+    <string name="widget_sample_refreshes_label">새로고침</string>
+    <!-- Accessibility description of the small clock icon next to the time of the widget's last refresh. -->
+    <string name="widget_data_time_content_description">마지막 새로고침 시간</string>
+    <!-- Short message shown after the sample widget was added to the home screen from inside the app. -->
+    <string name="widget_added_toast">위젯을 홈 화면에 추가했습니다</string>
+</resources>

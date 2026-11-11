@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Real ad units of the Google Play build (AdMob console names: Google-MainInterstitial, Google-WidgetUnlock, Google-SettingsPageBanner). -->
+    <string name="ccw_admob_interstitial_unit" translatable="false">ca-app-pub-REPLACE_WITH_ADMOB_APP_ID/REPLACE_GOOGLE_INTERSTITIAL</string>
+    <string name="ccw_admob_widget_unlock_rewarded_unit" translatable="false">ca-app-pub-REPLACE_WITH_ADMOB_APP_ID/REPLACE_GOOGLE_REWARDED</string>
+    <string name="ccw_admob_widget_settings_banner_unit" translatable="false">ca-app-pub-REPLACE_WITH_ADMOB_APP_ID/REPLACE_GOOGLE_BANNER</string>
+</resources>

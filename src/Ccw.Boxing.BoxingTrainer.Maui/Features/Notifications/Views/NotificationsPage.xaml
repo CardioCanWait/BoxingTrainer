@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui"
+             xmlns:vm="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.Notifications.ViewModels"
+             x:Class="Ccw.Boxing.BoxingTrainer.Maui.Features.Notifications.Views.NotificationsPage"
+             x:DataType="vm:NotificationsViewModel"
+             Title="{x:Static res:AppResources.NotificationsTitle}">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="20">
+            <Label Text="{x:Static res:AppResources.NotificationsTitle}" FontSize="28" FontAttributes="Bold" />
+            <Label Text="{x:Static res:AppResources.NotificationsDescription}" FontSize="16" />
+            <Label Text="{Binding PermissionMessage}" FontSize="14">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding IsPermissionWarning}" Value="True">
+                        <Setter Property="TextColor" Value="#B54708" />
+                        <Setter Property="FontAttributes" Value="Bold" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+            <Button Text="{x:Static res:AppResources.OpenNotificationSettings}"
+                    IsVisible="{Binding IsSettingsButtonVisible}"
+                    Clicked="OnOpenNotificationSettingsClicked" />
+            <Label Text="{x:Static res:AppResources.NotificationRulesEmptyState}"
+                   IsVisible="{Binding IsEmptyStateVisible}"
+                   FontSize="14" />
+            <Border Padding="16" StrokeShape="RoundRectangle 12">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                    <Label Text="{x:Static res:AppResources.SampleNotificationRuleLabel}" FontSize="17" FontAttributes="Bold" />
+                    <Switch Grid.Column="1" Grid.RowSpan="2" IsToggled="{Binding IsSampleRuleEnabled, Mode=OneWay}" Toggled="OnSampleRuleToggled" />
+                    <Label Grid.Row="1" Text="{x:Static res:AppResources.SampleNotificationRuleDescription}" FontSize="14" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

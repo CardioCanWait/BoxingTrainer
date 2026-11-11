@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:local="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui"
+       xmlns:res="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui"
+       xmlns:menu="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.Navigation.ViewModels"
+       x:Class="Ccw.Boxing.BoxingTrainer.Maui.AppShell"
+       x:DataType="menu:AppMenuViewModel"
+       FlyoutBehavior="Flyout"
+       Title="{x:Static res:AppResources.MainPageHeading}">
+
+    <!-- Drawer: flyout content containing neutral app-wide actions -->
+    <Shell.FlyoutContent>
+        <VerticalStackLayout Padding="0,16,0,0">
+            <Label Text="{x:Static res:AppResources.MainPageHeading}"
+                   FontSize="20"
+                   FontAttributes="Bold"
+                   Margin="24,16,24,16" />
+            <Grid ColumnDefinitions="48,*" HeightRequest="48" Margin="16,4,16,4">
+                <Label Text="🛡️" FontSize="20" VerticalOptions="Center" HorizontalOptions="Center" />
+                <Label Grid.Column="1"
+                       Text="{x:Static res:AppResources.PrivacySettingsLink}"
+                       FontSize="16"
+                       VerticalOptions="Center" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenPrivacySettingsCommand}" />
+                </Grid.GestureRecognizers>
+            </Grid>
+            <Grid ColumnDefinitions="48,*" HeightRequest="48" Margin="16,4,16,4">
+                <Label Text="🔔" FontSize="20" VerticalOptions="Center" HorizontalOptions="Center" />
+                <Label Grid.Column="1"
+                       Text="{x:Static res:AppResources.NotificationsLink}"
+                       FontSize="16"
+                       VerticalOptions="Center" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenNotificationsCommand}" />
+                </Grid.GestureRecognizers>
+            </Grid>
+            <Grid ColumnDefinitions="48,*" HeightRequest="48" Margin="16,4,16,4">
+                <Label Text="🧩" FontSize="20" VerticalOptions="Center" HorizontalOptions="Center" />
+                <Label Grid.Column="1"
+                       Text="{x:Static res:AppResources.WidgetsLink}"
+                       FontSize="16"
+                       VerticalOptions="Center" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenWidgetsCommand}" />
+                </Grid.GestureRecognizers>
+            </Grid>
+            <Grid ColumnDefinitions="48,*,Auto" HeightRequest="48" Margin="16,4,16,4">
+                <Label Text="🌐" FontSize="20" VerticalOptions="Center" HorizontalOptions="Center" />
+                <Label Grid.Column="1"
+                       Text="{x:Static res:AppResources.LanguageSettingsLink}"
+                       FontSize="16"
+                       VerticalOptions="Center" />
+                <Label Grid.Column="2"
+                       Text="{Binding LanguageFlag}"
+                       FontSize="20"
+                       Margin="8,0,16,0"
+                       VerticalOptions="Center"
+                       AutomationProperties.IsInAccessibleTree="False" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenLanguagePickerCommand}" />
+                </Grid.GestureRecognizers>
+            </Grid>
+        </VerticalStackLayout>
+    </Shell.FlyoutContent>
+
+    <ShellContent
+        Title="{x:Static res:AppResources.MainPageHeading}"
+        ContentTemplate="{DataTemplate local:MainPage}"
+        Route="{x:Static local:AppShell.HomeRoute}" />
+</Shell>

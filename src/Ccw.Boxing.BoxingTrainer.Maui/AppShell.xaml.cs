@@ -1,0 +1,51 @@
+using Ccw.Boxing.BoxingTrainer.Maui.Features.Navigation.ViewModels;
+using Ccw.Boxing.BoxingTrainer.Maui.Features.Notifications.Views;
+using Ccw.Boxing.BoxingTrainer.Maui.Features.Widgets.Views;
+
+namespace Ccw.Boxing.BoxingTrainer.Maui;
+
+/// <summary>
+/// The app's navigation frame: hosts the main pages and provides a flyout drawer menu with
+/// Privacy settings and in-app Language selection whose actions are bound to <see cref="AppMenuViewModel"/>.
+/// </summary>
+public partial class AppShell : Shell
+{
+    /// <summary>Registered Shell route for the app's primary page.</summary>
+    public const string HomeRoute = nameof(MainPage);
+
+    /// <summary>Registered Shell route for app notification settings.</summary>
+    public const string NotificationsRoute = nameof(NotificationsPage);
+
+    /// <summary>Registered Shell route for the widgets page.</summary>
+    public const string WidgetsRoute = nameof(WidgetSettingsPage);
+
+    public AppShell(AppMenuViewModel menu)
+    {
+        InitializeComponent();
+        BindingContext = menu;
+        Routing.RegisterRoute(NotificationsRoute, typeof(NotificationsPage));
+        Routing.RegisterRoute(WidgetsRoute, typeof(WidgetSettingsPage));
+    }
+
+    /// <summary>
+    /// Refreshes the language row's flag each time the drawer opens. The language is chosen in a modal picker
+    /// opened from the (then closed) drawer and the picker has no change event, so opening the drawer is the first
+    /// moment the new flag becomes visible.
+    /// </summary>
+    protected override void OnPropertyChanged(string? propertyName = null)
+    {
+        base.OnPropertyChanged(propertyName);
+        if (propertyName == FlyoutIsPresentedProperty.PropertyName && FlyoutIsPresented)
+            (BindingContext as AppMenuViewModel)?.RefreshLanguageFlagCommand.Execute(null);
+    }
+
+    /// <summary>Closes an open drawer first, as users expect from the system Back action, before leaving the app.</summary>
+    protected override bool OnBackButtonPressed()
+    {
+        if (!FlyoutIsPresented)
+            return base.OnBackButtonPressed();
+
+        FlyoutIsPresented = false;
+        return true;
+    }
+}

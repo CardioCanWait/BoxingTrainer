@@ -1,0 +1,64 @@
+<Project>
+  <!-- Invoke Xcode each time: its dependency graph tracks sources, resources and frameworks.
+       SDK, signing or package changes must not be hidden behind an MSBuild timestamp. -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <CcwAppleWidgetsRepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</CcwAppleWidgetsRepositoryRoot>
+    <CcwAppleWidgetsEntitlements>$(CcwAppleWidgetsRepositoryRoot)/native/AppleWidgets/SampleWidgets/SampleWidgets.entitlements</CcwAppleWidgetsEntitlements>
+    <!-- Builk exposes an app-independent extension profile input; retain an explicit
+         app override for local signed builds. -->
+    <CcwAppleWidgetsProvisioningProfile Condition="'$(CcwAppleWidgetsProvisioningProfile)' == ''">$(AppleExtensionProvisioningProfile)</CcwAppleWidgetsProvisioningProfile>
+    <CodesignConfigureDependsOn>$(CodesignConfigureDependsOn);CcwResolveAppleWidgetRuntime</CodesignConfigureDependsOn>
+  </PropertyGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <_CcwAppleWidgetsInput Include="$(CcwAppleWidgetsRepositoryRoot)/native/AppleWidgets/SampleWidgets/**/*;$(CcwAppleWidgetsRepositoryRoot)/native/AppleWidgets/AppleWidgets.xcodeproj/**/*" />
+  </ItemGroup>
+  <!-- The SDK may infer RuntimeIdentifier after this project import is evaluated.
+       Resolve its native mapping during execution, before signing detection and Xcode,
+       so both explicit and SDK-inferred supported RIDs follow the same build path. -->
+  <Target Name="CcwResolveAppleWidgetRuntime" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$(IsCrossTargetingBuild)' != 'true'">
+    <PropertyGroup>
+      <CcwAppleWidgetsSdk Condition="'$(RuntimeIdentifier)' == 'ios-arm64'">iphoneos</CcwAppleWidgetsSdk>
+      <CcwAppleWidgetsSdk Condition="'$(RuntimeIdentifier)' == 'iossimulator-arm64' Or '$(RuntimeIdentifier)' == 'iossimulator-x64'">iphonesimulator</CcwAppleWidgetsSdk>
+      <CcwAppleWidgetsArchitecture Condition="'$(RuntimeIdentifier)' == 'ios-arm64' Or '$(RuntimeIdentifier)' == 'iossimulator-arm64'">arm64</CcwAppleWidgetsArchitecture>
+      <CcwAppleWidgetsArchitecture Condition="'$(RuntimeIdentifier)' == 'iossimulator-x64'">x86_64</CcwAppleWidgetsArchitecture>
+      <CcwAppleWidgetsBuildOutput>Build/Products/$(Configuration)-$(CcwAppleWidgetsSdk)</CcwAppleWidgetsBuildOutput>
+      <!-- Retain the SDK's ad-hoc simulator signing while avoiding device provisioning. -->
+      <CodesignRequireProvisioningProfile Condition="'$(RuntimeIdentifier)' == 'iossimulator-arm64' Or '$(RuntimeIdentifier)' == 'iossimulator-x64'">false</CodesignRequireProvisioningProfile>
+    </PropertyGroup>
+  </Target>
+  <Target Name="CcwBuildAppleWidgets" DependsOnTargets="CcwResolveAppleWidgetRuntime" BeforeTargets="_ExtendAppExtensionReferences" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' And '$(IsCrossTargetingBuild)' != 'true'">
+    <!-- Package buildTransitive props are absent during fresh restore evaluation. Resolve
+         package-dependent paths only when executing the native build, after restore. -->
+    <PropertyGroup>
+    <CcwAppleWidgetsDerivedData>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)apple-widgets', '$(MSBuildProjectDirectory)'))</CcwAppleWidgetsDerivedData>
+    <CcwAppleWidgetsCompiledEntitlements>$(CcwAppleWidgetsDerivedData)/Build/Intermediates.noindex/AppleWidgets.build/$(Configuration)-iphoneos/SampleWidgets.build/SampleWidgets.appex.xcent</CcwAppleWidgetsCompiledEntitlements>
+    <CcwAppleWidgetsFrameworkSlice Condition="'$(CcwAppleWidgetsSdk)' == 'iphoneos'">$(CcwWidgetsNativeFrameworkDirectory)/ios-arm64</CcwAppleWidgetsFrameworkSlice>
+    <CcwAppleWidgetsFrameworkSlice Condition="'$(CcwAppleWidgetsSdk)' == 'iphonesimulator'">$(CcwWidgetsNativeFrameworkDirectory)/ios-arm64_x86_64-simulator</CcwAppleWidgetsFrameworkSlice>
+    <CcwAppleWidgetsSigningArguments Condition="'$(CcwAppleWidgetsSdk)' == 'iphonesimulator'">CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=&quot;-&quot;</CcwAppleWidgetsSigningArguments>
+    <CcwAppleWidgetsDestination Condition="'$(CcwAppleWidgetsSdk)' == 'iphonesimulator'">generic/platform=iOS Simulator</CcwAppleWidgetsDestination>
+    <CcwAppleWidgetsDestination Condition="'$(CcwAppleWidgetsSdk)' == 'iphoneos'">generic/platform=iOS</CcwAppleWidgetsDestination>
+    <CcwAppleWidgetsSigningArguments Condition="'$(CcwAppleWidgetsSdk)' == 'iphoneos'">CODE_SIGNING_ALLOWED=YES DEVELOPMENT_TEAM=&quot;$(CodesignTeamId)&quot; CODE_SIGN_IDENTITY=&quot;$(CodesignKey)&quot; PROVISIONING_PROFILE_SPECIFIER=&quot;$(CcwAppleWidgetsProvisioningProfile)&quot;</CcwAppleWidgetsSigningArguments>
+    </PropertyGroup>
+    <Error Condition="'$(CcwAppleWidgetsSdk)' == '' Or '$(CcwAppleWidgetsArchitecture)' == ''" Text="Unsupported Apple widget RuntimeIdentifier '$(RuntimeIdentifier)'. Supported: ios-arm64, iossimulator-arm64, iossimulator-x64." />
+    <Error Condition="'$(CcwWidgetsNativeFrameworkDirectory)' == '' Or !Exists('$(CcwAppleWidgetsFrameworkSlice)/Widgets.framework/Widgets')" Text="Restore the published Foundation Widgets.iOS package before building Apple widgets; the package-owned framework slice is missing." />
+    <Error Condition="'$(CcwAppleWidgetsSdk)' == 'iphoneos' And ('$(CcwAppleWidgetsProvisioningProfile)' == '' Or '$(CodesignKey)' == '' Or '$(CodesignTeamId)' == '')" Text="Device widget builds require CodesignKey, CodesignTeamId and CcwAppleWidgetsProvisioningProfile for the registered extension/App Group." />
+    <ItemGroup>
+    <AdditionalAppExtensions Include="$(CcwAppleWidgetsDerivedData)">
+      <Name>SampleWidgets</Name>
+      <BuildOutput>$(CcwAppleWidgetsBuildOutput)</BuildOutput>
+      <!-- MAUI re-signs the embedded extension without merging its provisioning profile.
+           Device builds must retain Xcode's complete profile-derived entitlements, including
+           application/team identity; the source document defines only the shared App Group. -->
+      <CodesignEntitlements Condition="'$(CcwAppleWidgetsSdk)' == 'iphoneos'">$(CcwAppleWidgetsCompiledEntitlements)</CodesignEntitlements>
+      <CodesignEntitlements Condition="'$(CcwAppleWidgetsSdk)' == 'iphonesimulator'">$(CcwAppleWidgetsEntitlements)</CodesignEntitlements>
+    </AdditionalAppExtensions>
+      <!-- Validation above guarantees this wildcard cannot expand to the drive root. -->
+      <_CcwAppleWidgetsInput Include="$(CcwWidgetsNativeFrameworkDirectory)/**/*" />
+    </ItemGroup>
+    <MakeDir Directories="$(CcwAppleWidgetsDerivedData)" />
+    <WriteLinesToFile File="$(CcwAppleWidgetsDerivedData)/tracked-inputs.txt" Lines="@(_CcwAppleWidgetsInput)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <Exec Command="xcodebuild -project &quot;$(CcwAppleWidgetsRepositoryRoot)/native/AppleWidgets/AppleWidgets.xcodeproj&quot; -scheme SampleWidgets -configuration &quot;$(Configuration)&quot; -sdk $(CcwAppleWidgetsSdk) -destination &quot;$(CcwAppleWidgetsDestination)&quot; -derivedDataPath &quot;$(CcwAppleWidgetsDerivedData)&quot; ARCHS=$(CcwAppleWidgetsArchitecture) ONLY_ACTIVE_ARCH=YES IPHONEOS_DEPLOYMENT_TARGET=17.0 PRODUCT_BUNDLE_IDENTIFIER=&quot;$(ApplicationId).widgets&quot; CURRENT_PROJECT_VERSION=&quot;$(ApplicationVersion)&quot; MARKETING_VERSION=&quot;$(ApplicationDisplayVersion)&quot; CCW_WIDGETS_FRAMEWORK_SLICE=&quot;$(CcwAppleWidgetsFrameworkSlice)&quot; $(CcwAppleWidgetsSigningArguments) build" />
+    <Error Condition="'$(CcwAppleWidgetsSdk)' == 'iphoneos' And !Exists('$(CcwAppleWidgetsCompiledEntitlements)')" Text="Xcode did not produce the complete device widget signing entitlements; refusing to embed an extension without its profile-derived identity." />
+    <Error Condition="!Exists('$(CcwAppleWidgetsDerivedData)/$(CcwAppleWidgetsBuildOutput)/SampleWidgets.appex/Info.plist')" Text="Xcode did not produce SampleWidgets.appex; refusing stale or absent widget embedding." />
+  </Target>
+</Project>

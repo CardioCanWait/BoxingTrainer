@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ╔══════════════════════════════════════════════════════════════════════╗
+    ║  ARCHITECTURE TEST COMPATIBILITY                                    ║
+    ║  This project multi-targets so the plain .NET leg (net10.0) can be ║
+    ║  loaded by Tests.Architecture without the Android SDK.             ║
+    ║  The net10.0 leg compiles as Library (not Exe) for this purpose.  ║
+    ║  Microsoft.Maui.Controls is included unconditionally (both legs)   ║
+    ║  so that all files compile without <Compile Remove> exclusions.    ║
+    ╚══════════════════════════════════════════════════════════════════════╝
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android;net10.0-ios;net10.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Ccw.Boxing.BoxingTrainer.Maui</AssemblyName>
+    <RootNamespace>Ccw.Boxing.BoxingTrainer.Maui</RootNamespace>
+    <UseMaui Condition="'$(TargetFramework)' == 'net10.0-android'">true</UseMaui>
+    <UseMaui Condition="'$(TargetFramework)' == 'net10.0-ios'">true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">17.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</TargetPlatformMinVersion>
+    <CcwStoreFlavor Condition="'$(CcwStoreFlavor)' == ''">Google</CcwStoreFlavor>
+    <CcwAdsMode Condition="'$(CcwAdsMode)' == ''">Disabled</CcwAdsMode>
+  </PropertyGroup>
+  <!-- CcwEnvironment is required (Dev|Prod) with no default; CcwValidateEnvironment below fails the build when it is
+       missing or invalid. Environment-specific values are data selected here, never preprocessor symbols.
+       Dev Android and iOS app identities are distinct from Prod; the Apple extension inherits the host id. -->
+  <PropertyGroup Condition="'$(CcwEnvironment)' == 'Dev'">
+    <_CcwEnvironmentFolder>dev</_CcwEnvironmentFolder>
+    <ApplicationTitle Condition="'$(TargetFramework)' == 'net10.0-android'">Boxing Trainer (Dev)</ApplicationTitle>
+    <ApplicationTitle Condition="'$(TargetFramework)' != 'net10.0-android'">Boxing Trainer</ApplicationTitle>
+    <ApplicationId>com.cardiocanwait.boxing.boxingtrainer.dev</ApplicationId>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CcwEnvironment)' == 'Prod'">
+    <_CcwEnvironmentFolder>prod</_CcwEnvironmentFolder>
+    <ApplicationTitle>Boxing Trainer</ApplicationTitle>
+    <ApplicationId>com.cardiocanwait.boxing.boxingtrainer</ApplicationId>
+  </PropertyGroup>
+  <Target Name="CcwValidateEnvironment" BeforeTargets="PrepareForBuild;_CheckForInvalidConfigurationAndPlatform">
+    <Error Condition="'$(CcwEnvironment)' != 'Dev' And '$(CcwEnvironment)' != 'Prod'"
+           Text="CcwEnvironment must be set to 'Dev' or 'Prod' (got '$(CcwEnvironment)'). Pass -p:CcwEnvironment=Dev|Prod or set it in Directory.Build.User.props." />
+  </Target>
+  <!-- CCW631: These store/ads DefineConstants must be declared here in Maui.csproj (not only in
+     Directory.Build.props) because the architecture rule inspects the Maui project file directly. -->
+  <PropertyGroup Condition="'$(CcwStoreFlavor)' == 'Apple'">
+    <DefineConstants>$(DefineConstants);CCW_STORE_APPLE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CcwStoreFlavor)' == 'Google'">
+    <DefineConstants>$(DefineConstants);CCW_STORE_GOOGLE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CcwStoreFlavor)' == 'Samsung'">
+    <DefineConstants>$(DefineConstants);CCW_STORE_SAMSUNG</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CcwStoreFlavor)' == 'Huawei'">
+    <DefineConstants>$(DefineConstants);CCW_STORE_HUAWEI</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CcwAdsMode)' == 'Disabled'">
+    <DefineConstants>$(DefineConstants);CCW_ADS_DISABLED</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CcwAdsMode)' == 'AdMob'">
+    <DefineConstants>$(DefineConstants);CCW_ADS_ADMOB</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CcwAdsMode)' == 'Huawei'">
+    <DefineConstants>$(DefineConstants);CCW_ADS_HUAWEI</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
+    <OutputType>Library</OutputType>
+    <!-- NU1702/MSB3277: expected cross-version fallback warnings on non-Android legs; not errors -->
+    <NoWarn>$(NoWarn);NU1702;MSB3277</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)'=='Release|net10.0-android'">
+    <AndroidLinkTool>r8</AndroidLinkTool>
+    <AndroidEnableProguard>true</AndroidEnableProguard>
+    <AndroidNativeDebugSymbolLevel>full</AndroidNativeDebugSymbolLevel>
+  </PropertyGroup>
+  <!-- ═══ END ARCHITECTURE TEST COMPATIBILITY ═══ -->
+
+  <!-- EmbeddedResource for localization -->
+  <ItemGroup>
+    <EmbeddedResource Update="Resources\Strings\AppResources.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>AppResources.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Resources\Strings\AppResources.*.resx">
+      <DependentUpon>AppResources.resx</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#24252A" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#24252A" BaseSize="256,256" />
+    <MauiFont Include="Resources\Fonts\OpenSans-Regular.ttf" Alias="OpenSansRegular" />
+    <MauiFont Include="Resources\Fonts\OpenSans-Semibold.ttf" Alias="OpenSansSemibold" />
+    <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Maui" Version="13.0.0" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="CardioCanWait.Foundation" Version="1.20.10116" />
+    <PackageReference Include="CardioCanWait.Foundation.Language" Version="1.20.10116" />
+    <PackageReference Include="CardioCanWait.Foundation.Ads.AdMob" Version="1.20.10116" />
+    <PackageReference Include="CardioCanWait.Foundation.WhatsNew" Version="1.20.10116" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="Shiny.Hosting.Maui" Version="6.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ccw.Boxing.BoxingTrainer.CompositionRoot\Ccw.Boxing.BoxingTrainer.CompositionRoot.csproj" />
+  </ItemGroup>
+
+  <!--
+    ╔══════════════════════════════════════════════════════════════════════╗
+    ║  ARTIFACT BUILD CONDITIONALS                                        ║
+    ║  Select the platform composition project for each native head.     ║
+    ║  Those roots own store/ads provider packages and registrations.    ║
+    ║  Foundation defaults precede platform overrides in MauiProgram.   ║
+    ║  Native roots are absent from the plain architecture-test leg.    ║
+    ╚══════════════════════════════════════════════════════════════════════╝
+  -->
+  <!-- Debug-only developer tooling (Microsoft MAUI DevFlow agent for inspecting/driving the app, used by developers and LLM
+       agents). Release builds, which include the Dev and Prod distribution tracks, never reference it. The package registers
+       itself through Foundation, so no app code is needed. -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <PackageReference Include="CardioCanWait.Foundation.DevTooling" Version="1.20.10116" />
+  </ItemGroup>
+  <!-- Debug-only App Check debug provider: lets Debug builds (and the iOS simulator, which has no App Attest) get tokens that are registered as debug tokens in the
+       Firebase console. The packages select the provider themselves, so no app code is needed; Release builds, including Dev and Prod tracks, attest with Play Integrity
+       or App Attest. -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug' And '$(TargetFramework)' == 'net10.0-android' And ('$(CcwStoreFlavor)' == 'Google' Or '$(CcwStoreFlavor)' == 'Samsung')">
+    <PackageReference Include="CardioCanWait.Foundation.AppCheck.Firebase.Android.Debug" Version="1.20.10116" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'Debug' And '$(TargetFramework)' == 'net10.0-ios' And '$(CcwStoreFlavor)' == 'Apple'">
+    <PackageReference Include="CardioCanWait.Foundation.AppCheck.Firebase.iOS.Debug" Version="1.20.10116" />
+  </ItemGroup>
+  <!-- One manifest per variant under Platforms/Android/Manifests (there is deliberately no Platforms/Android/AndroidManifest.xml:
+       the MAUI SDK would override this property with it). Default carries no Google Mobile Services entries; AdMob (Google and
+       Samsung stores) adds the Google Mobile Ads application id and the AD_ID permission; Huawei adds the AppGallery package
+       query. Keep the manifests in sync. Forward slashes are required: the MAUI SDK probes the path with Exists(). -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
+    <AndroidManifest>Platforms/Android/Manifests/Default/AndroidManifest.xml</AndroidManifest>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-android' And '$(CcwAdsMode)' == 'AdMob' And ('$(CcwStoreFlavor)' == 'Google' Or '$(CcwStoreFlavor)' == 'Samsung')">
+    <AndroidManifest>Platforms/Android/Manifests/AdMob/AndroidManifest.xml</AndroidManifest>
+  </PropertyGroup>
+  <!-- Android 11+ package visibility for AppGallery (com.huawei.appmarket), which the Foundation review library cannot ship. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-android' And '$(CcwStoreFlavor)' == 'Huawei'">
+    <AndroidManifest>Platforms/Android/Manifests/Huawei/AndroidManifest.xml</AndroidManifest>
+  </PropertyGroup>
+
+  <!-- Environment- and store-specific Android resources are data selected by CcwEnvironment (Dev|Prod) and CcwStoreFlavor.
+       ccw_environment.xml (environment name + AdMob app id) is needed by every Android build because the manifest
+       references @string/admob_app_id. ccw_ads.xml (ad-unit ids) exists only for the AdMob stores and is read at runtime
+       by CompositionRoot.Android through Android.Content.Res.Resources. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
+    <AndroidResource Include="Platforms\Android\Environments\$(CcwEnvironment)\values\ccw_environment.xml" Link="Resources\values\ccw_environment.xml" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android' And ('$(CcwStoreFlavor)' == 'Google' Or '$(CcwStoreFlavor)' == 'Samsung')">
+    <AndroidResource Include="Platforms\Android\Environments\$(CcwEnvironment)\$(CcwStoreFlavor)\values\ccw_ads.xml" Link="Resources\values\ccw_ads.xml" />
+  </ItemGroup>
+
+  <!--
+    MSB6002: The command-line for the R8 task may exceed 32 000 characters when the dependency graph is large.
+    The task uses response files internally and finishes successfully, but MSBuild pre-flight checks can trigger
+    MSB6002 on Android builds. Suppressed here scoped specifically to the Android target platform.
+  -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <NoWarn>$(NoWarn);MSB6002</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android' And '$(CcwStoreFlavor)' == 'Huawei' And Exists('..\..\huawei\$(_CcwEnvironmentFolder)\android\agconnect-services.json')">
+    <AndroidAsset Include="..\..\huawei\$(_CcwEnvironmentFolder)\android\agconnect-services.json" Link="agconnect-services.json" />
+  </ItemGroup>
+  <!-- Huawei Sentry crash reporting is supplied with its DSN per environment via a git-ignored file
+       (huawei/<env>/android/sentry-dsn.txt, git-ignored); without it the Huawei build runs with crash reporting idle. Packaged only where the Sentry provider is
+       registered (Huawei store + Huawei ads). -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android' And '$(CcwStoreFlavor)' == 'Huawei' And '$(CcwAdsMode)' == 'Huawei' And Exists('..\..\huawei\$(_CcwEnvironmentFolder)\android\sentry-dsn.txt')">
+    <AndroidAsset Include="..\..\huawei\$(_CcwEnvironmentFolder)\android\sentry-dsn.txt" Link="sentry-dsn.txt" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
+    <ProjectReference Include="..\Ccw.Boxing.BoxingTrainer.CompositionRoot.Android\Ccw.Boxing.BoxingTrainer.CompositionRoot.Android.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-ios'">
+    <ProjectReference Include="..\Ccw.Boxing.BoxingTrainer.CompositionRoot.iOS\Ccw.Boxing.BoxingTrainer.CompositionRoot.iOS.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-ios'">
+    <!-- Environment values are bundled data; native source selection remains SDK-owned. -->
+    <PartialAppManifest Include="Platforms\iOS\Environments\$(CcwEnvironment)\Configuration.plist" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-ios'">
+    <AppBundleManifest>Platforms/iOS/Info.plist</AppBundleManifest>
+    <CodesignEntitlements>Platforms/iOS/Entitlements.plist</CodesignEntitlements>
+  </PropertyGroup>
+  <!-- App Attest environment: development for Debug builds, production for everything that can reach TestFlight or the App Store. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-ios' And '$(Configuration)' == 'Debug'">
+    <CodesignEntitlements>Platforms/iOS/Entitlements.Debug.plist</CodesignEntitlements>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-ios'">
+    <CodesignRequireProvisioningProfile Condition="'$(Configuration)' == 'Debug'">false</CodesignRequireProvisioningProfile>
+    <!-- Use the binding's upload-symbols target only for signed Apple distribution artifacts. -->
+    <FirebaseCrashlyticsUploadSymbolsEnabled>false</FirebaseCrashlyticsUploadSymbolsEnabled>
+    <FirebaseCrashlyticsUploadSymbolsEnabled Condition="'$(Configuration)' == 'Release' And '$(RuntimeIdentifier)' == 'ios-arm64' And '$(ArchiveOnBuild)' == 'true' And '$(CcwStoreFlavor)' == 'Apple' And '$(CcwAdsMode)' == 'AdMob'">true</FirebaseCrashlyticsUploadSymbolsEnabled>
+    <FirebaseCrashlyticsUploadSymbolsContinueOnError>false</FirebaseCrashlyticsUploadSymbolsContinueOnError>
+  </PropertyGroup>
+  <Import Project="../../build/HuaweiArtifacts.targets" Condition="'$(TargetFramework)' == 'net10.0-android' And '$(CcwStoreFlavor)' == 'Huawei'" />
+  <!-- Builds the Swift WidgetKit extension with Xcode and embeds it into the iOS app (native/AppleWidgets). -->
+  <Import Project="../../build/AppleWidgets.targets" Condition="'$(TargetFramework)' == 'net10.0-ios'" />
+  <!-- ═══ END ARTIFACT BUILD CONDITIONALS ═══ -->
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>Ccw.Boxing.BoxingTrainer.Tests.Unit</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+</Project>

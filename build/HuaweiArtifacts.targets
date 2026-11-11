@@ -1,0 +1,6 @@
+<Project>
+  <!-- Inspect the final merger output, never the source or pre-merge manifest. Build is a public fallback if SDK target names change; runs on incremental builds too. Python 3 is a documented build prerequisite. -->
+  <Target Name="CcwValidateHuaweiArtifacts" AfterTargets="_ManifestMerger;Build">
+    <Exec Command="python3 &quot;$(MSBuildThisFileDirectory)../scripts/validate-huawei-artifacts.py&quot; --assets &quot;$(ProjectAssetsFile)&quot; --manifest &quot;$(IntermediateOutputPath)android/AndroidManifest.xml&quot;" />
+  </Target>
+</Project>

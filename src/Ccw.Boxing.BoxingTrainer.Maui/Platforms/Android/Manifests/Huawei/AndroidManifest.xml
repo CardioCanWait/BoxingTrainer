@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- An HMS library manifest declares allowBackup=false; the app keeps its own value (tools:replace). -->
+    <application tools:replace="android:allowBackup" android:allowBackup="true" android:localeConfig="@xml/locales_config" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true" />
+    <queries>
+        <package android:name="com.huawei.appmarket" />
+    </queries>
+    <!-- An HMS library merges the Google advertising ID permission; Huawei builds must carry no Google Mobile Services entries (see build/HuaweiArtifacts.targets). -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+</manifest>

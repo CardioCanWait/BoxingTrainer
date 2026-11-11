@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Google's published sample ad units (https://developers.google.com/admob/android/test-ads): safe to click, never reported to the real AdMob account. -->
+    <string name="ccw_admob_interstitial_unit" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+    <string name="ccw_admob_widget_unlock_rewarded_unit" translatable="false">ca-app-pub-3940256099942544/5224354917</string>
+    <string name="ccw_admob_widget_settings_banner_unit" translatable="false">ca-app-pub-3940256099942544/9214589741</string>
+</resources>

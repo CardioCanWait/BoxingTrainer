@@ -1,0 +1,302 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MainPageHeading" xml:space="preserve">
+    <value>Boxing Trainer</value>
+    <comment>Main heading shown on the home page. This is the application name — treat as an invariant brand name and keep the same value across localized resx files.</comment>
+  </data>
+  <data name="ReviewPromptTitle" xml:space="preserve">
+    <value>Bạn có thích ứng dụng không?</value>
+    <comment>Title of the in-app review prompt dialog shown to eligible users after multiple opens.</comment>
+  </data>
+  <data name="ReviewPromptMessage" xml:space="preserve">
+    <value>Bạn có muốn đánh giá chúng tôi không? Điều đó rất có ích!</value>
+    <comment>Body text of the in-app review prompt dialog asking the user to rate the app.</comment>
+  </data>
+  <data name="ReviewPromptRateButton" xml:space="preserve">
+    <value>Đánh giá ngay</value>
+    <comment>Affirmative action button label in the review prompt dialog — user accepts to rate the app.</comment>
+  </data>
+  <data name="ReviewPromptLaterButton" xml:space="preserve">
+    <value>Có lẽ sau</value>
+    <comment>Dismissal button label in the review prompt dialog — user defers rating to a later time.</comment>
+  </data>
+  <data name="OpenDevConsoleButton" xml:space="preserve">
+    <value>Open Developer Console</value>
+    <comment>Label for the button on the main page that opens the developer/debug console.</comment>
+  </data>
+  <data name="TelemetryOptOutTitle" xml:space="preserve">
+    <value>Dữ liệu sử dụng và sự cố</value>
+    <comment>Title of the dialog asking whether the app may collect anonymous usage and crash data.</comment>
+  </data>
+  <data name="TelemetryOptOutMessage" xml:space="preserve">
+    <value>Chia sẻ thống kê sử dụng ẩn danh và báo cáo sự cố để giúp cải thiện ứng dụng? Một số cài đặt của ứng dụng, chẳng hạn như tần suất hiển thị quảng cáo, được cập nhật từ xa; điều này không phụ thuộc vào lựa chọn của bạn.</value>
+    <comment>Body of the dialog asking whether to share anonymous usage statistics and crash reports. The second sentence informs (not asks) that some settings such as ad frequency are configured remotely and that this happens regardless of the user's answer; translate it as a neutral statement, not as part of the question.</comment>
+  </data>
+  <data name="TelemetryOptOutAllow" xml:space="preserve">
+    <value>Cho phép</value>
+    <comment>Short dialog button that accepts sharing usage and crash data. Keep it to one or two words.</comment>
+  </data>
+  <data name="TelemetryOptOutDeny" xml:space="preserve">
+    <value>Không cho phép</value>
+    <comment>Short dialog button that declines sharing usage and crash data. Keep it to one or two words.</comment>
+  </data>
+  <data name="AdLoadingMessage" xml:space="preserve">
+    <value>Đang chuẩn bị quảng cáo hạng nhất dành riêng cho ngài...</value>
+    <comment>Shown on a loading screen while an ad that was not preloaded is fetched. Deliberately tongue-in-cheek.</comment>
+  </data>
+  <data name="PrivacySettingsLink" xml:space="preserve">
+    <value>Cài đặt quyền riêng tư</value>
+    <comment>Link in the navigation drawer that opens the ad and analytics privacy choices. Keep it short.</comment>
+  </data>
+  <data name="LanguageSettingsLink" xml:space="preserve">
+    <value>Ngôn ngữ</value>
+    <comment>Link in the navigation drawer that opens the in-app language picker.</comment>
+  </data>
+  <data name="LanguagePickerSearchPlaceholder" xml:space="preserve">
+    <value>Tìm ngôn ngữ</value>
+  </data>
+  <data name="LanguagePickerSystemDefault" xml:space="preserve">
+    <value>Mặc định hệ thống</value>
+  </data>
+  <data name="PickLanguageLabel" xml:space="preserve">
+    <value>Chọn ngôn ngữ</value>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Hủy</value>
+  </data>
+  <data name="LanguageSavedTitle" xml:space="preserve">
+    <value>Đã lưu ngôn ngữ</value>
+  </data>
+  <data name="LanguageSavedMessage" xml:space="preserve">
+    <value>Khởi động lại ứng dụng để áp dụng ngôn ngữ mới.</value>
+  </data>
+  <data name="LanguageSavedOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+
+  <data name="NotificationsLink" xml:space="preserve">
+    <value>Thông báo</value>
+  </data>
+  <data name="NotificationsTitle" xml:space="preserve">
+    <value>Thông báo</value>
+  </data>
+  <data name="NotificationsDescription" xml:space="preserve">
+    <value>Quản lý cài đặt và cảnh báo mẫu của ứng dụng này.</value>
+  </data>
+  <data name="SampleNotificationRuleLabel" xml:space="preserve">
+    <value>Cảnh báo mẫu</value>
+  </data>
+  <data name="SampleNotificationRuleDescription" xml:space="preserve">
+    <value>Bật cảnh báo này để kiểm tra thông báo có được gửi hay không.</value>
+  </data>
+  <data name="NotificationPermissionGranted" xml:space="preserve">
+    <value>Thông báo được cho phép.</value>
+  </data>
+  <data name="NotificationPermissionNotDetermined" xml:space="preserve">
+    <value>Chưa yêu cầu quyền gửi thông báo.</value>
+  </data>
+  <data name="NotificationPermissionDenied" xml:space="preserve">
+    <value>Thông báo bị chặn. Hãy đổi trong cài đặt hệ thống.</value>
+  </data>
+  <data name="NotificationPermissionUnavailable" xml:space="preserve">
+    <value>Thiết bị này không hỗ trợ thông báo.</value>
+  </data>
+  <data name="NotificationChannelName" xml:space="preserve">
+    <value>Thông báo ứng dụng</value>
+  </data>
+  <data name="NotificationChannelDescription" xml:space="preserve">
+    <value>Cảnh báo do ứng dụng này gửi.</value>
+  </data>
+  <data name="SampleNotificationTitle" xml:space="preserve">
+    <value>Thông báo mẫu</value>
+  </data>
+  <data name="SampleNotificationBody" xml:space="preserve">
+    <value>Cài đặt thông báo đang hoạt động.</value>
+  </data>
+
+  <data name="OpenNotificationSettings" xml:space="preserve">
+    <value>Mở cài đặt</value>
+  </data>
+  <data name="NotificationRulesEmptyState" xml:space="preserve">
+    <value>Chưa có cảnh báo nào bật. Bật cảnh báo mẫu bên dưới để thử thông báo.</value>
+  </data>
+  <data name="WhatsNewTitle" xml:space="preserve">
+    <value>Xem điểm mới</value>
+    <comment>Heading of the "What's new" popup shown once after an app update, above the list of release notes.</comment>
+  </data>
+  <data name="WhatsNewDismissButton" xml:space="preserve">
+    <value>Đã hiểu</value>
+    <comment>Button that closes the "What's new" popup after the user has read the release notes. Short confirmation such as "Got it".</comment>
+  </data>
+
+  <data name="HuaweiConsentTitle" xml:space="preserve">
+    <value>Quảng cáo và dữ liệu của bạn</value>
+    <comment>Title of the notice asking the user to allow ads from Huawei Ads (Huawei AppGallery build only). Keep Huawei Ads unchanged. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="HuaweiConsentMessage" xml:space="preserve">
+    <value>Ứng dụng này hiển thị quảng cáo từ Huawei Ads. Để hiển thị, Huawei Ads thu thập mã nhận dạng thiết bị của bạn (gồm mã nhận dạng quảng cáo) và thông tin mạng, rồi dùng để cá nhân hóa quảng cáo. Nếu bạn từ chối, sẽ không có quảng cáo nào hiển thị. Bạn có thể đổi lại sau trong Cài đặt quyền riêng tư.</value>
+    <comment>Body of the notice asking for consent to Huawei Ads. Names Huawei Ads as the recipient of the device identifiers (including the advertising ID) and network information, says what it is used for, that declining shows no ads, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Huawei Ads unchanged. ccw-localization-max-chars: 380</comment>
+  </data>
+  <data name="HuaweiConsentAllow" xml:space="preserve">
+    <value>Cho phép</value>
+    <comment>Short notice button that accepts ads from Huawei Ads. Use the same wording as TelemetryOptOutAllow. ccw-localization-max-chars: 15</comment>
+  </data>
+  <data name="HuaweiConsentDeny" xml:space="preserve">
+    <value>Không cho phép</value>
+    <comment>Short notice button that declines ads from Huawei Ads. Use the same wording as TelemetryOptOutDeny. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="PrivacyPolicyPromptTitle" xml:space="preserve">
+    <value>Chính sách quyền riêng tư</value>
+    <comment>Title of the dialog shown on first launch that asks the user to read the privacy policy (Huawei AppGallery build). Use the same wording as PrivacyPolicyLink. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="PrivacyPolicyPromptMessage" xml:space="preserve">
+    <value>Chào mừng bạn đến với Boxing Trainer. Trước khi tiếp tục, vui lòng đọc Chính sách quyền riêng tư. Ứng dụng miễn phí và hiển thị quảng cáo từ Huawei Ads. Nếu bạn cho phép cá nhân hóa, Huawei Ads dùng mã nhận dạng thiết bị (gồm ID quảng cáo) và thông tin mạng để cá nhân hóa quảng cáo. Nếu không, bạn vẫn thấy quảng cáo nhưng không được cá nhân hóa. Bạn có thể đổi sau trong Cài đặt quyền riêng tư.</value>
+    <comment>Body of the single first-launch privacy notice (Huawei AppGallery build), the only privacy notice the user sees. It welcomes the user to the app, asks them to read the privacy policy, says the app is free and shows ads from Huawei Ads, that allowing personalization lets Huawei Ads use device identifiers (including the advertising ID) and network information to personalize ads, that without it ads are still shown but are not personalized, and that the choice can be changed later in Privacy settings. Keep the app name Boxing Trainer and Huawei Ads unchanged. The localized names of the privacy policy and of the Privacy settings link are inserted for the policy and the settings link; use the same wording as PrivacyPolicyLink and PrivacySettingsLink. ccw-localization-max-chars: 520</comment>
+  </data>
+  <data name="PrivacyPolicyPromptLink" xml:space="preserve">
+    <value>Đọc chính sách</value>
+    <comment>Tappable link in the first-launch dialog that opens the privacy policy web page. It is an invitation to read the policy. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="PrivacyPolicyPromptCrashReports" xml:space="preserve">
+    <value>Gửi thêm báo cáo sự cố và số lần dùng ẩn danh tới Sentry (Đức)</value>
+    <comment>Label of the opt-in switch (off by default) on the first-launch privacy notice (Huawei AppGallery build): allows sending crash reports and anonymous usage counts to Sentry, a crash reporting service with servers in Germany. Keep Sentry unchanged. Sits next to a switch, so keep it one short sentence. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="PrivacyPolicyPromptAgreePersonalized" xml:space="preserve">
+    <value>Đồng ý và cá nhân hóa</value>
+    <comment>Primary button of the first-launch privacy notice: agrees to the privacy policy and allows personalized ads. Short. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="PrivacyPolicyPromptAgreeBasic" xml:space="preserve">
+    <value>Đồng ý, không cá nhân hóa</value>
+    <comment>Secondary button of the first-launch privacy notice: agrees to the privacy policy but does not allow ad personalization (ads are still shown). Short. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="PrivacySettingsAdsPersonalization" xml:space="preserve">
+    <value>Quảng cáo cá nhân hóa từ Huawei Ads</value>
+    <comment>Label of the switch on the Privacy settings screen (Huawei AppGallery build) that lets Huawei Ads personalize ads; ads are shown either way. Sits next to a switch, so keep it short. Keep Huawei Ads unchanged. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="SaveSettingsButton" xml:space="preserve">
+    <value>Luu cai dat</value>
+  </data>
+  <data name="HuaweiTelemetryConsentTitle" xml:space="preserve">
+    <value>Sự cố và dữ liệu sử dụng</value>
+    <comment>Title of the notice asking the user to allow crash reports and anonymous usage counts to be sent to Sentry (Huawei AppGallery build only). Keep Sentry unchanged. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="HuaweiTelemetryConsentMessage" xml:space="preserve">
+    <value>Để tìm và khắc phục sự cố cũng như xem tính năng nào được dùng, ứng dụng này có thể gửi báo cáo sự cố và số lượt sử dụng ẩn danh tới Sentry (máy chủ tại Đức). Báo cáo gồm phiên bản ứng dụng, mẫu thiết bị, phiên bản Android và các thao tác gần nhất. Ứng dụng không thu thập tên, email hay mã nhận dạng quảng cáo của bạn. Nếu bạn từ chối, sẽ không có gì được gửi. Bạn có thể đổi lại sau trong Cài đặt quyền riêng tư.</value>
+    <comment>Body of the notice asking for consent to send crash reports and anonymous usage counts to Sentry. Names Sentry as the recipient and Germany as the server location, says what it is used for (finding and fixing crashes and seeing which features are used), lists what reports contain (app version, device model, Android version, latest app actions) and that the app does not collect name, email or advertising ID (state what the app does not collect; do not promise that reports can never contain such data), that declining sends nothing, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Sentry unchanged. ccw-localization-max-chars: 500</comment>
+  </data>
+  <data name="AddWidgetButton" xml:space="preserve">
+    <value>Them tien ich</value><comment>Button label that shows instructions for adding a home-screen widget. ccw-localization-max-chars: 20</comment></data>
+  <data name="WidgetGalleryTitle" xml:space="preserve">
+    <value>Widget có sẵn</value><comment>Section label above the gallery of widget previews on the widget settings page. Names what the cards below show: the home-screen widgets the app offers. ccw-localization-max-chars: 30</comment></data>
+  <data name="WidgetGalleryIntro" xml:space="preserve">
+    <value>Xem từng widget trông thế nào trước khi thêm.</value><comment>One sentence under the gallery label telling the user the cards show what each widget looks like before adding it. ccw-localization-max-chars: 60</comment></data>
+  <data name="WidgetGalleryResizeHint" xml:space="preserve">
+    <value>Mẹo: bạn có thể đổi kích thước bất kỳ widget nào sau khi thêm.</value><comment>One-sentence tip under the widget gallery intro on Android: after a widget is added to the home screen it can be resized with the launcher's resize handles. Shown on Android only. ccw-localization-max-chars: 75</comment></data>
+  <data name="WidgetSettingsTitle" xml:space="preserve">
+    <value>Cai dat tien ich</value><comment>Navigation bar title for the widget settings page. ccw-localization-max-chars: 25</comment></data>
+  <data name="AutoRefreshLabel" xml:space="preserve">
+    <value>Tu dong lam moi (ap dung cho tat ca tien ich)</value><comment>Section label for the auto-refresh interval setting. Clarifies the setting affects every widget, not just one. ccw-localization-max-chars: 60</comment></data>
+  <data name="RefreshIntervalFormat" xml:space="preserve">
+    <value>Tu dong lam moi moi {0:F0} phut</value><comment>Dynamic label showing the selected auto-refresh interval. {0} is replaced by a number — preserve it exactly. ccw-localization-max-chars: 55</comment></data>
+  <data name="AppearanceLabel" xml:space="preserve">
+    <value>Giao dien (ap dung cho tat ca tien ich)</value><comment>Section label for widget appearance settings. Clarifies the setting affects every widget. ccw-localization-max-chars: 50</comment></data>
+  <data name="BackgroundColorLabel" xml:space="preserve">
+    <value>Mau nen</value><comment>Sub-label above the color palette picker for the widget background color. ccw-localization-max-chars: 25</comment></data>
+  <data name="PaletteInstructions" xml:space="preserve">
+    <value>Cham vao bat ky dau trong bang mau de chon mau.</value><comment>Instruction text below the color palette. Tells the user how to select a color. ccw-localization-max-chars: 65</comment></data>
+  <data name="TransparencyFormat" xml:space="preserve">
+    <value>Do trong suot: {0:F2}</value><comment>Dynamic label showing the selected transparency value (0.00–1.00). {0} is replaced by a number — preserve it exactly. ccw-localization-max-chars: 25</comment></data>
+  <data name="WidgetSettingsSavedMessage" xml:space="preserve"><value>Đã lưu cài đặt widget.</value><comment>Message in the dialog shown after the user saves the widget settings (background colour, transparency, refresh interval). Short confirmation sentence.</comment></data>
+  <data name="WidgetPreviewSampleText" xml:space="preserve">
+    <value>Tien ich cua ban se hien thi nhu the nay</value><comment>Sample text shown inside the widget color preview box. Gives the user a sense of readability against the chosen background. ccw-localization-max-chars: 45</comment></data>
+  <data name="AppleWidgetSystemAppearance" xml:space="preserve">
+    <value>Giao diện hệ thống</value>
+    <comment>Apple-only widget appearance selector: adaptive standard system background and foreground.</comment>
+  </data>
+  <data name="AppleWidgetCustomColor" xml:space="preserve">
+    <value>Màu tùy chỉnh</value>
+    <comment>Apple-only widget appearance selector: chosen RGB is fully opaque in normal full-color mode.</comment>
+  </data>
+  <data name="AppleWidgetSystemPreview" xml:space="preserve">
+    <value>Bản xem trước nền sáng/tối tiêu chuẩn. Giao diện trong suốt hoặc phủ màu thực tế được chọn trên Màn hình chính.</value>
+    <comment>Honest app preview description: standard light/dark only; real Clear/Tinted presentation is chosen by the OS on the Home Screen.</comment>
+  </data>
+  <data name="AppleWidgetInstructions" xml:space="preserve"><value>Chạm và giữ Màn hình chính, mở thư viện tiện ích, tìm Boxing Trainer, chọn một tiện ích rồi chạm Thêm tiện ích.</value><comment>Instructions for adding an iPhone or iPad Home Screen widget. Keep the product name Boxing Trainer unchanged.</comment></data>
+  <data name="AndroidWidgetInstructions" xml:space="preserve"><value>Cách thêm:
+1) Nhấn giữ màn hình chính.
+2) Chạm vào Widget.
+3) Tìm Boxing Trainer.
+4) Kéo một widget ra màn hình chính.</value><comment>Instructions shown on Android for adding a home-screen widget. Lists the available widgets (Fear and Greed value, Fear and Greed chart, Bitcoin dominance, top movers heatmap, coin price) and four numbered steps; keep line breaks, bullets and numbering. Keep the product name Boxing Trainer unchanged; translate the word Widgets exactly as the Android launcher names it in the language.</comment></data>
+  <data name="WidgetsUnavailableMessage" xml:space="preserve"><value>Widget không khả dụng trên thiết bị này.</value><comment>Message in the dialog shown when the user opens the widget instructions on a device that does not support home-screen widgets. Short sentence.</comment></data>
+  <data name="WidgetInstructionsDismiss" xml:space="preserve"><value>OK</value><comment>Dismisses the widget installation instructions dialog.</comment></data>
+  <data name="WidgetsLink" xml:space="preserve">
+    <value>Widget</value>
+    <comment>Label of the drawer menu entry that opens the widgets page, where users pick, add and style home-screen widgets. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="WidgetSampleName" xml:space="preserve">
+    <value>Widget mẫu</value>
+    <comment>Name of the sample home-screen widget on the widgets page; the same name the system widget picker shows. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="WidgetSampleDescription" xml:space="preserve">
+    <value>Hiển thị số lần và thời điểm widget được làm mới.</value>
+    <comment>One-line description of the sample widget on the widgets page; the same text the system widget picker shows. ccw-localization-max-chars: 80</comment>
+  </data>
+</root>

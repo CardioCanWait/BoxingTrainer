@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Environment name reported to telemetry and used to tell builds apart. Identifier, not user-facing text. -->
+    <string name="ccw_environment_name" translatable="false">prod</string>
+    <!-- Real AdMob application id, shared by the Google Play and Samsung Galaxy Store builds (one AdMob app, several stores). Read by the manifest meta-data and by AdMobAdIds. -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-REPLACE_WITH_ADMOB_APP_ID~REPLACE</string>
+</resources>

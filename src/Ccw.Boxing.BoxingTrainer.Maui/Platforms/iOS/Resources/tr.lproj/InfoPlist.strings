@@ -1,0 +1,2 @@
+/* Translator context: Apple ATT system prompt. Explain optional cross-app advertising tracking; refusal does not restrict app access. */
+"NSUserTrackingUsageDescription" = "İzniniz, alakalı reklamlar göstermemize ve performanslarını ölçmemize yardımcı olur. Takibe izin vermeden uygulamayı kullanabilirsiniz.";

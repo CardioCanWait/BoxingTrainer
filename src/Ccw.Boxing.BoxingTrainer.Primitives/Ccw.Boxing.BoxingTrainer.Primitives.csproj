@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Ccw.Boxing.BoxingTrainer.Primitives</AssemblyName>
+    <RootNamespace>Ccw.Boxing.BoxingTrainer.Primitives</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ccw.Boxing.BoxingTrainer.Domain\Ccw.Boxing.BoxingTrainer.Domain.csproj" />
+  </ItemGroup>
+</Project>

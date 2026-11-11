@@ -1,0 +1,141 @@
+using System.Xml.Linq;
+using NUnit.Framework;
+
+namespace Ccw.Boxing.BoxingTrainer.Tests.Architecture;
+
+/// <summary>
+/// Guards the template's platform startup topology so generated apps retain neutral
+/// core wiring and SDK bootstraps select native provider registrations explicitly.
+/// </summary>
+[TestFixture]
+public sealed class PlatformCompositionTopologyTests
+{
+    [TestCase("Android")]
+    [TestCase("iOS")]
+    public void PlatformProviders_AreOwnedByDedicatedCompositionRoot(string platform)
+    {
+        var root = ReadProject($"CompositionRoot.{platform}");
+        Assert.That(root.Descendants("ProjectReference").Select(x => (string?)x.Attribute("Include")),
+            Has.Some.Contains("BoxingTrainer.CompositionRoot.csproj"));
+        var bootstrap = ReadSource($"Maui/Platforms/{platform}/MauiProgram.{platform}.cs");
+        Assert.That(bootstrap, Does.Contain($"CompositionRoot.{platform}."));
+        Assert.That(bootstrap, Does.Not.Contain("AddAdMobAds"));
+        Assert.That(bootstrap, Does.Not.Contain("AddAppleReview"));
+        Assert.That(bootstrap, Does.Not.Contain("AddGoogleReview"));
+    }
+
+    [Test]
+    public void NeutralRoot_HasNoNativeTargetsOrProviderDependencies()
+    {
+        var root = ReadProject("CompositionRoot");
+        var targets = root.Descendants().Where(x => x.Name.LocalName is "TargetFramework" or "TargetFrameworks")
+            .Select(x => x.Value).ToArray();
+        Assert.That(targets, Is.EqualTo(new[] { "net10.0" }));
+        var packages = root.Descendants("PackageReference")
+            .Select(reference => (string?)reference.Attribute("Include")).ToArray();
+        Assert.That(packages, Has.None.Contains(".Review."));
+        Assert.That(packages, Has.None.Contains(".Ads."));
+    }
+
+    [Test]
+    public void NativeAdapters_DoNotReferenceApplicationOrCompositionProjects()
+    {
+        var references = ReadProject("Maui.Android").Descendants("ProjectReference")
+            .Select(reference => (string?)reference.Attribute("Include")).ToArray();
+        Assert.That(references, Has.None.Contains("BoxingTrainer.Application"));
+        Assert.That(references, Has.None.Contains("BoxingTrainer.CompositionRoot"));
+        Assert.That(references, Has.None.Contains("BoxingTrainer.Maui.csproj"));
+    }
+
+    [Test]
+    public void SharedStartup_RegistersPlatformOverridesAfterFoundationDefaults()
+    {
+        var startup = ReadSource("Maui/MauiProgram.cs");
+        var defaults = startup.IndexOf("builder.Services.AddFoundation(", StringComparison.Ordinal);
+        var platform = startup.IndexOf("RegisterPlatformProviders(builder.Services)", StringComparison.Ordinal);
+        var application = startup.IndexOf("builder.Services.AddAppServices()", StringComparison.Ordinal);
+        Assert.That(defaults, Is.GreaterThanOrEqualTo(0));
+        Assert.That(platform, Is.GreaterThan(defaults));
+        Assert.That(application, Is.GreaterThan(platform));
+        Assert.That(startup, Does.Contain("builder.UseMauiCommunityToolkit();"));
+    }
+
+    [Test]
+    public void HuaweiFlavor_ReplacesNoOpConsentAndDeclaresAudienceTags()
+    {
+        var source = ReadSource("CompositionRoot.Android/PlatformCompositionExtensions.cs");
+        Assert.That(source, Does.Contain("Consent.Huawei.HuaweiConsentProvider"));
+        Assert.That(source, Does.Contain("AndroidDeviceRegion.Get"));
+        Assert.That(source, Does.Contain("TagForChildProtection: false"));
+        Assert.That(source, Does.Contain("TagForUnderAgeOfPromise: false"));
+        var packages = ReadProject("CompositionRoot.Android").Descendants("ItemGroup")
+            .Where(group => ((string?)group.Attribute("Condition"))?.Contains("'$(CcwStoreFlavor)' == 'Huawei'") == true)
+            .SelectMany(group => group.Descendants("PackageReference"))
+            .Select(reference => (string?)reference.Attribute("Include")).ToArray();
+        Assert.That(packages, Does.Contain("CardioCanWait.Foundation.Consent.Huawei"));
+        Assert.That(packages, Does.Contain("CardioCanWait.Foundation.Consent.Huawei.Android"));
+    }
+
+    [Test]
+    public void HuaweiFlavor_RegistersRemoteConfigOnly()
+    {
+        var source = ReadSource("CompositionRoot.Android/PlatformCompositionExtensions.cs");
+        Assert.That(source, Does.Contain("HuaweiRemoteConfigCompositionExtensions.AddHuaweiRemoteConfig"));
+        Assert.That(source, Does.Not.Contain("Telemetry.Huawei"));
+        var project = ReadProject("CompositionRoot.Android");
+        var huaweiPackages = project.Descendants("ItemGroup")
+            .Where(group => ((string?)group.Attribute("Condition")) == "'$(CcwStoreFlavor)' == 'Huawei'")
+            .SelectMany(group => group.Descendants("PackageReference"))
+            .Select(reference => (string?)reference.Attribute("Include")).ToArray();
+        Assert.That(huaweiPackages, Has.None.Contain("Telemetry.Huawei"));
+        Assert.That(huaweiPackages, Does.Contain("CardioCanWait.Foundation.RemoteConfig.Huawei.Android"));
+        var otherPackages = project.Descendants("ItemGroup")
+            .Where(group => ((string?)group.Attribute("Condition"))?.Contains("'$(CcwStoreFlavor)' == 'Huawei'") != true)
+            .SelectMany(group => group.Descendants("PackageReference"))
+            .Select(reference => (string?)reference.Attribute("Include")).ToArray();
+        Assert.That(otherPackages, Has.None.Contain("Huawei.Android"));
+    }
+
+    [Test]
+    public void AppleAdMobFlavor_RegistersFirebaseRemoteConfig()
+    {
+        var source = ReadSource("CompositionRoot.iOS/PlatformCompositionExtensions.cs");
+        Assert.That(source, Does.Contain("FirebaseRemoteConfigCompositionExtensions.AddFirebaseRemoteConfig"));
+        var project = ReadProject("CompositionRoot.iOS");
+        var packages = project.Descendants("ItemGroup")
+            .Where(group => ((string?)group.Attribute("Condition"))?.Contains("'$(CcwStoreFlavor)' == 'Apple'") == true)
+            .SelectMany(group => group.Descendants("PackageReference"))
+            .Select(reference => (string?)reference.Attribute("Include")).ToArray();
+        Assert.That(packages, Does.Contain("CardioCanWait.Foundation.RemoteConfig.Firebase.iOS"));
+    }
+
+    [Test]
+    public void HuaweiAgConnectConfigAndWhatsNew_AreGitIgnoredAndAgcPackagedOnlyForHuawei()
+    {
+        var ignore = File.ReadAllText(Path.Combine(RepositoryRoot, ".gitignore"));
+        Assert.That(ignore, Does.Contain("huawei/**/agconnect-services.json"));
+        Assert.That(ignore, Does.Contain("src/Ccw.Boxing.BoxingTrainer.Maui/Resources/Raw/whats-new.txt"));
+
+        var csprojText = File.ReadAllText(Path.Combine(RepositoryRoot, "src", "Ccw.Boxing.BoxingTrainer.Maui", "Ccw.Boxing.BoxingTrainer.Maui.csproj"));
+        var group = XDocument.Parse(csprojText).Descendants("ItemGroup")
+            .Single(g => g.Descendants("AndroidAsset").Any(a => ((string?)a.Attribute("Include"))?.Contains("agconnect-services.json") == true));
+
+        var condition = (string?)group.Attribute("Condition");
+        Assert.That(condition, Does.Contain("net10.0-android"));
+        Assert.That(condition, Does.Contain("'$(CcwStoreFlavor)' == 'Huawei'"));
+        Assert.That(condition, Does.Contain("Exists("));
+    }
+
+    private static XDocument ReadProject(string suffix)
+    {
+        var path = Path.Combine(RepositoryRoot, "src", $"Ccw.Boxing.BoxingTrainer.{suffix}", $"Ccw.Boxing.BoxingTrainer.{suffix}.csproj");
+        Assert.That(File.Exists(path), Is.True, $"Missing composition project: {path}");
+        return XDocument.Load(path);
+    }
+
+    private static string ReadSource(string path) => File.ReadAllText(Path.Combine(
+        RepositoryRoot, "src", "Ccw.Boxing.BoxingTrainer." + path));
+
+    private static string RepositoryRoot => Path.GetFullPath(Path.Combine(
+        TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", ".."));
+}
