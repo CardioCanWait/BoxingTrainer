@@ -1,0 +1,55 @@
+namespace Ccw.Boxing.BoxingTrainer.Domain.Workouts;
+
+/// <summary>Internal invariant checks shared by the workout-plan types; all failures raise <see cref="DomainValidationException"/>.</summary>
+internal static class Guard
+{
+    public static string NotBlank(string? value, string name)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            throw new DomainValidationException($"{name} must not be blank.");
+        }
+
+        return value;
+    }
+
+    public static T Defined<T>(T value, string name) where T : struct, Enum
+    {
+        if (!Enum.IsDefined(value))
+        {
+            throw new DomainValidationException($"{name} has an undefined value '{value}'.");
+        }
+
+        return value;
+    }
+
+    public static TimeSpan Positive(TimeSpan value, string name)
+    {
+        if (value <= TimeSpan.Zero)
+        {
+            throw new DomainValidationException($"{name} must be greater than zero.");
+        }
+
+        return value;
+    }
+
+    public static TimeSpan NotNegative(TimeSpan value, string name)
+    {
+        if (value < TimeSpan.Zero)
+        {
+            throw new DomainValidationException($"{name} must not be negative.");
+        }
+
+        return value;
+    }
+
+    public static int InRange(int value, int min, int max, string name)
+    {
+        if (value < min || value > max)
+        {
+            throw new DomainValidationException($"{name} must be between {min} and {max} but was {value}.");
+        }
+
+        return value;
+    }
+}

@@ -13,6 +13,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ccw.Boxing.BoxingTrainer.Adapters.Driven\Ccw.Boxing.BoxingTrainer.Adapters.Driven.csproj" />
+    <ProjectReference Include="..\..\src\Ccw.Boxing.BoxingTrainer.Domain\Ccw.Boxing.BoxingTrainer.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Ccw.Boxing.BoxingTrainer.Primitives\Ccw.Boxing.BoxingTrainer.Primitives.csproj" />
     <ProjectReference Include="..\..\src\Ccw.Boxing.BoxingTrainer.Application\Ccw.Boxing.BoxingTrainer.Application.csproj" />
     <ProjectReference Include="..\..\src\Ccw.Boxing.BoxingTrainer.Maui\Ccw.Boxing.BoxingTrainer.Maui.csproj" />
   </ItemGroup>
