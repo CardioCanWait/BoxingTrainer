@@ -9,10 +9,10 @@ namespace Ccw.Boxing.BoxingTrainer.Primitives.Features.Privacy;
 public static class PurePrivacyPolicyUrl
 {
     /// <summary>Address of the English privacy policy, also the fallback for languages without their own page.</summary>
-    public const string English = "https://cardiocanwait.com/appccw/privacy.html";
+    public const string English = "https://cardiocanwait.com/boxingtrainer/privacy.html";
 
     /// <summary>Address of the Simplified Chinese privacy policy.</summary>
-    public const string SimplifiedChinese = "https://cardiocanwait.com/appccw/zh-hans/privacy.html";
+    public const string SimplifiedChinese = "https://cardiocanwait.com/boxingtrainer/zh-hans/privacy.html";
 
     /// <summary>
     /// Returns the policy address for <paramref name="cultureName"/> (for example "zh-CN", "zh-Hant-TW", "pt-BR");

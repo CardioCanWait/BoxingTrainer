@@ -33,26 +33,20 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Observability", "Observabil
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{F4F15C58-7557-4E8A-9D07-86B4116F3B55}"
 	ProjectSection(SolutionItems) = preProject
-		docs\design-draft.md = docs\design-draft.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "superpowers", "superpowers", "{0CE2419C-C53A-45E5-9494-D1357D36BC30}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "plans", "plans", "{2476F84A-C489-478F-8B9A-A0188E1A30CD}"
 	ProjectSection(SolutionItems) = preProject
-		docs\superpowers\plans\2026-03-29-starterkit-refactor-modular-maui.md = docs\superpowers\plans\2026-03-29-starterkit-refactor-modular-maui.md
-		docs\superpowers\plans\2026-03-30-starterkit-platform-parity.md = docs\superpowers\plans\2026-03-30-starterkit-platform-parity.md
-		docs\superpowers\plans\2026-04-01-template-parity-gap-summary-vs-crypto.md = docs\superpowers\plans\2026-04-01-template-parity-gap-summary-vs-crypto.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "specs", "specs", "{BAB8E4DC-D776-4DC4-8D7A-1A6D68F16E9A}"
 	ProjectSection(SolutionItems) = preProject
-		docs\superpowers\specs\2026-03-29-starterkit-refactor-modular-maui.md = docs\superpowers\specs\2026-03-29-starterkit-refactor-modular-maui.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "spec-driven-dev", "spec-driven-dev", "{D4560BC2-E0A8-4277-AE38-B626266D286B}"
 	ProjectSection(SolutionItems) = preProject
-		docs\spec-driven-dev\.keep = docs\spec-driven-dev\.keep
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{05D46C38-FB97-46CA-8D52-4E259EF75247}"
