@@ -176,7 +176,7 @@ public sealed class PureAdaptationEngineTests
     {
         var outcome = Apply(Mid, Feedback(id: "session-7"));
 
-        Assert.That(outcome.Profile.LastFeedbackEntryId, Is.EqualTo("session-7"));
+        Assert.That(outcome.Profile.HasApplied("session-7"), Is.True);
         Assert.That(outcome.Profile.FeedbackCount, Is.EqualTo(1));
     }
 
@@ -191,6 +191,23 @@ public sealed class PureAdaptationEngineTests
         Assert.That(twice.Profile, Is.EqualTo(once));
         Assert.That(twice.IntensityChange, Is.EqualTo(0));
     }
+
+    [Test]
+    public void Resubmitting_an_older_session_after_a_newer_one_changes_nothing()
+    {
+        var first = Feedback(1, id: "h1");
+        var afterFirst = Apply(Mid, first).Profile;
+        var afterSecond = Apply(afterFirst, Feedback(10, id: "h2")).Profile;
+
+        var again = Apply(afterSecond, first);
+
+        Assert.That(again.Profile, Is.EqualTo(afterSecond));
+        Assert.That(again.IntensityChange, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void Undefined_completion_status_is_rejected() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => Apply(Mid, Feedback(1), (WorkoutCompletionStatus)99));
 
     [Test]
     public void Engine_is_deterministic()

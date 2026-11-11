@@ -16,7 +16,7 @@ public sealed class AdaptationProfileTests
         Assert.That(starter.PacePercent, Is.EqualTo(100));
         Assert.That(starter.Complexity, Is.EqualTo(2));
         Assert.That(starter.FeedbackCount, Is.EqualTo(0));
-        Assert.That(starter.LastFeedbackEntryId, Is.Null);
+        Assert.That(starter.AppliedFeedbackEntryIds, Is.Empty);
     }
 
     [TestCase(0.99, 100, 2)]
@@ -44,13 +44,26 @@ public sealed class AdaptationProfileTests
     public void Constructor_InvalidBookkeeping_Throws()
     {
         Assert.Throws<DomainValidationException>(() => new AdaptationProfile(4, 100, 2, feedbackCount: -1));
-        Assert.Throws<DomainValidationException>(() => new AdaptationProfile(4, 100, 2, lastFeedbackEntryId: " "));
+        Assert.Throws<DomainValidationException>(() => new AdaptationProfile(4, 100, 2, appliedFeedbackEntryIds: [" "]));
         Assert.Throws<DomainValidationException>(() => new AdaptationProfile(4, 100, 2, lastIntensityDirection: (AdaptationDirection)7));
     }
 
     [Test]
     public void Equality_IsStructural() =>
         Assert.That(
-            new AdaptationProfile(5, 105, 3, feedbackCount: 2, lastFeedbackEntryId: "a"),
-            Is.EqualTo(new AdaptationProfile(5, 105, 3, feedbackCount: 2, lastFeedbackEntryId: "a")));
+            new AdaptationProfile(5, 105, 3, feedbackCount: 2, appliedFeedbackEntryIds: ["a"]),
+            Is.EqualTo(new AdaptationProfile(5, 105, 3, feedbackCount: 2, appliedFeedbackEntryIds: ["a"])));
+
+    [Test]
+    public void Constructor_NormalizesAppliedIds_TrimsDistinctAndKeepsNewest()
+    {
+        var many = Enumerable.Range(0, 60).Select(i => $" id{i} ").Append("id59").ToList();
+
+        var profile = new AdaptationProfile(4, 100, 2, appliedFeedbackEntryIds: many);
+
+        Assert.That(profile.AppliedFeedbackEntryIds, Has.Length.EqualTo(AdaptationProfile.MaxRememberedFeedbackEntries));
+        Assert.That(profile.AppliedFeedbackEntryIds[^1], Is.EqualTo("id59"));
+        Assert.That(profile.HasApplied("id10"), Is.True);
+        Assert.That(profile.HasApplied("id9"), Is.False);
+    }
 }

@@ -37,15 +37,21 @@ public static class PureAdaptationEngine
     private const double ExertionSpan = 3;
 
     /// <summary>
-    /// Applies the feedback of one finished session. If the profile already processed this session's feedback (same <see cref="WorkoutFeedback.HistoryEntryId"/>
-    /// as <see cref="AdaptationProfile.LastFeedbackEntryId"/>) it is returned unchanged with zero changes.
+    /// Applies the feedback of one finished session. If the profile already processed this session's feedback (<see cref="AdaptationProfile.HasApplied"/>
+    /// for the <see cref="WorkoutFeedback.HistoryEntryId"/>) it is returned unchanged with zero changes.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="status"/> is not a defined completion status.</exception>
     public static AdaptationOutcome Apply(AdaptationProfile profile, WorkoutFeedback feedback, WorkoutCompletionStatus status)
     {
         ArgumentNullException.ThrowIfNull(profile);
         ArgumentNullException.ThrowIfNull(feedback);
 
-        if (string.Equals(profile.LastFeedbackEntryId, feedback.HistoryEntryId, StringComparison.Ordinal))
+        if (!Enum.IsDefined(status))
+        {
+            throw new ArgumentOutOfRangeException(nameof(status), status, "Undefined completion status.");
+        }
+
+        if (profile.HasApplied(feedback.HistoryEntryId))
         {
             return new AdaptationOutcome(profile, 0, 0, 0);
         }
@@ -66,7 +72,7 @@ public static class PureAdaptationEngine
             pace.Direction,
             complexity.Direction,
             profile.FeedbackCount + 1,
-            feedback.HistoryEntryId);
+            profile.AppliedFeedbackEntryIds.Add(feedback.HistoryEntryId));
 
         return new AdaptationOutcome(
             updated,
