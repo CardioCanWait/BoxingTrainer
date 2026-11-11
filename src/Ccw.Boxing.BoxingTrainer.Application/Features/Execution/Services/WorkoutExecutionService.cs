@@ -1,80 +1,71 @@
 using Ccw.Boxing.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Infrastructure;
+using Ccw.Boxing.BoxingTrainer.Domain.Execution;
+using Ccw.Boxing.BoxingTrainer.Ports.Contracts.Driven;
+using Ccw.Boxing.BoxingTrainer.Primitives.Features.Execution;
 
 namespace Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Services;
 
 /// <summary>
-/// Entry point of the workout runtime. It starts one workout at a time and exposes pause and resume plus live state:
-/// <see cref="Snapshot"/> and <see cref="SnapshotChanged"/> let the screen show state, position and pace. The actual
-/// timing, speech and state machine live in an internal per-run object, so a finished workout leaves nothing behind. Speech
-/// goes through the shared <see cref="AudioInstructionService"/> and all time comes from <see cref="TimeProvider"/>, so tests
-/// drive a whole workout with a virtual clock. Register as a singleton; starting is refused until the previous run has completely finished, including its closing announcement and audio clean-up, so two runs never share the audio queue.
+/// Starts a workout run: from the beginning, or from a checkpoint to continue an interrupted workout (the run then begins paused
+/// so nothing is spoken before the user is ready). The run itself (training clock, spoken commands through
+/// <see cref="AudioInstructionService"/>, state machine, history recording, checkpointing) is an internal object registered in the
+/// <see cref="ActiveWorkoutRegistry"/>; pause/resume/pace live in <see cref="WorkoutPlaybackControlService"/>, the two-step stop in
+/// <see cref="WorkoutStopService"/> and checkpoint lookup in <see cref="WorkoutRecoveryService"/>. All time comes from
+/// <see cref="TimeProvider"/>, so tests drive a whole workout with a virtual clock. Register as a singleton.
 /// </summary>
-public sealed class WorkoutExecutionService(AudioInstructionService audio, TimeProvider timeProvider)
+public sealed class WorkoutExecutionService(
+    AudioInstructionService audio,
+    IWorkoutHistoryPort history,
+    IWorkoutCheckpointPort checkpoints,
+    ActiveWorkoutRegistry registry,
+    TimeProvider timeProvider)
 {
-    private readonly object _gate = new();
-    private WorkoutRun? _run;
-    private Task<WorkoutRunSummary>? _runTask;
-
-    /// <summary>Raised after every state or position change, from whichever thread caused it.</summary>
-    public event EventHandler<WorkoutExecutionSnapshot>? SnapshotChanged;
-
-    /// <summary>The current (or last) run's state; null before the first start.</summary>
-    public WorkoutExecutionSnapshot? Snapshot
+    /// <summary>Raised after every state or position change of the run (see <see cref="ActiveWorkoutRegistry.SnapshotChanged"/>).</summary>
+    public event EventHandler<WorkoutExecutionSnapshot>? SnapshotChanged
     {
-        get
-        {
-            lock (_gate)
-            {
-                return _run?.Snapshot();
-            }
-        }
+        add => registry.SnapshotChanged += value;
+        remove => registry.SnapshotChanged -= value;
     }
+
+    /// <summary>State of the current (or last) run; null before the first start.</summary>
+    public WorkoutExecutionSnapshot? Snapshot => registry.Snapshot;
 
     /// <summary>
     /// Runs the workout and completes when it reaches Completed or Interrupted. Cancelling <paramref name="cancellationToken"/>
-    /// interrupts it (the returned task still completes normally with an Interrupted summary).
+    /// interrupts it (the returned task still completes normally with an Interrupted summary; the last checkpoint is kept).
     /// </summary>
-    /// <exception cref="InvalidOperationException">Another workout is still running.</exception>
+    /// <exception cref="InvalidOperationException">The previous workout has not completely finished.</exception>
+    /// <exception cref="ArgumentException">The checkpoint belongs to another plan or does not fit this plan.</exception>
     public Task<WorkoutRunSummary> Handle(StartWorkoutCommand command, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Plan);
-        WorkoutRun run;
-        lock (_gate)
-        {
-            if (_runTask is { IsCompleted: false })
-            {
-                throw new InvalidOperationException("A workout is already running.");
-            }
+        ValidateResume(command);
+        return registry.Begin(publish => new WorkoutRun(command.Plan, command.ResumeFrom, audio, history, checkpoints, timeProvider, publish, cancellationToken));
+    }
 
-            run = new WorkoutRun(command.Plan, audio, timeProvider, snapshot => SnapshotChanged?.Invoke(this, snapshot), cancellationToken);
-            _run = run;
-            _runTask = run.ExecuteAsync();
-            return _runTask;
+    private static void ValidateResume(StartWorkoutCommand command)
+    {
+        var resume = command.ResumeFrom;
+        if (resume is null)
+        {
+            return;
         }
-    }
 
-    /// <summary>Pauses the running workout; false when there is none or its state cannot pause.</summary>
-    public bool Handle(PauseWorkoutCommand command)
-    {
-        ArgumentNullException.ThrowIfNull(command);
-        return Current()?.Pause() ?? false;
-    }
-
-    /// <summary>Resumes a paused workout; false when none is paused.</summary>
-    public bool Handle(ResumeWorkoutCommand command)
-    {
-        ArgumentNullException.ThrowIfNull(command);
-        return Current()?.Resume() ?? false;
-    }
-
-    private WorkoutRun? Current()
-    {
-        lock (_gate)
+        var blocks = PureWorkoutTimeline.Blocks(command.Plan);
+        if (resume.WorkoutPlanId != command.Plan.Id)
         {
-            return _run;
+            throw new ArgumentException("The checkpoint belongs to a different workout plan.", nameof(command));
+        }
+
+        if (resume.BlockIndex >= blocks.Count
+            || resume.TrainingElapsed < resume.ElapsedInSegment
+            || (resume.State == WorkoutExecutionState.Resting && blocks[resume.BlockIndex].RestAfter == TimeSpan.Zero)
+            || resume.ElapsedInSegment > (resume.State == WorkoutExecutionState.Resting ? blocks[resume.BlockIndex].RestAfter : blocks[resume.BlockIndex].Round.Duration))
+        {
+            throw new ArgumentException("The checkpoint does not fit the workout plan.", nameof(command));
         }
     }
 }

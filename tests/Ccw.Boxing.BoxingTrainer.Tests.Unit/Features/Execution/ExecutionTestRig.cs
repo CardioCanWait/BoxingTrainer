@@ -1,9 +1,11 @@
 using Ccw.Boxing.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Execution;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Infrastructure;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Services;
 using Ccw.Boxing.BoxingTrainer.Domain.Audio;
 using Ccw.Boxing.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Boxing.BoxingTrainer.Primitives.Features.Audio;
+using Ccw.Boxing.BoxingTrainer.Tests.Unit.Features.UserData;
 using Ccw.Boxing.BoxingTrainer.Tests.Unit.Support;
 using NSubstitute;
 
@@ -26,17 +28,33 @@ internal sealed class ExecutionTestRig
         var manifests = Substitute.For<IAudioManifestPort>();
         manifests.GetManifestAsync(Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult(manifest));
         Audio = new AudioInstructionService(Player, manifests, Clock);
-        Engine = new WorkoutExecutionService(Audio, Clock);
+        History = new InMemoryWorkoutHistoryPort();
+        Checkpoints = new InMemoryCheckpointPort();
+        var registry = new ActiveWorkoutRegistry();
+        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock);
+        Control = new WorkoutPlaybackControlService(registry);
+        Stop = new WorkoutStopService(registry);
+        Recovery = new WorkoutRecoveryService(Checkpoints);
         Engine.SnapshotChanged += (_, s) => Snapshots.Add(s);
     }
 
     public VirtualAudioClock Clock { get; }
+
+    public WorkoutPlaybackControlService Control { get; }
+
+    public WorkoutStopService Stop { get; }
+
+    public WorkoutRecoveryService Recovery { get; }
 
     public MockAudioPlayer Player { get; }
 
     public AudioInstructionService Audio { get; }
 
     public WorkoutExecutionService Engine { get; }
+
+    public InMemoryWorkoutHistoryPort History { get; }
+
+    public InMemoryCheckpointPort Checkpoints { get; }
 
     public List<WorkoutExecutionSnapshot> Snapshots { get; } = [];
 

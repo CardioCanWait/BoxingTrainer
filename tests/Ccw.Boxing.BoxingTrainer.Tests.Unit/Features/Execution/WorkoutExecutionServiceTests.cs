@@ -72,7 +72,7 @@ public sealed class WorkoutExecutionServiceTests
         await rig.Pump(TimeSpan.FromSeconds(4));
         var elapsedBefore = rig.Engine.Snapshot!.TrainingElapsed;
 
-        Assert.That(rig.Engine.Handle(new PauseWorkoutCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new PauseWorkoutCommand()), Is.True);
         var playsAtPause = rig.Player.Plays.Count;
         await rig.Pump(TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(1));
         var paused = rig.Engine.Snapshot!;
@@ -83,16 +83,16 @@ public sealed class WorkoutExecutionServiceTests
             Assert.That(paused.PausedFrom, Is.EqualTo(WorkoutExecutionState.Active));
             Assert.That(paused.TrainingElapsed, Is.EqualTo(elapsedBefore).Within(100).Milliseconds);
             Assert.That(rig.Player.Plays.Count, Is.EqualTo(playsAtPause));
-            Assert.That(rig.Engine.Handle(new PauseWorkoutCommand()), Is.False);
+            Assert.That(rig.Control.Handle(new PauseWorkoutCommand()), Is.False);
         });
 
-        Assert.That(rig.Engine.Handle(new ResumeWorkoutCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new ResumeWorkoutCommand()), Is.True);
         var summary = await rig.PumpUntilDone(run, Limit);
         Assert.Multiple(() =>
         {
             Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
             Assert.That(summary.TrainingElapsed, Is.EqualTo(TimeSpan.FromSeconds(10)).Within(150).Milliseconds);
-            Assert.That(rig.Engine.Handle(new ResumeWorkoutCommand()), Is.False);
+            Assert.That(rig.Control.Handle(new ResumeWorkoutCommand()), Is.False);
         });
     }
 
@@ -104,10 +104,10 @@ public sealed class WorkoutExecutionServiceTests
         await rig.Pump(TimeSpan.FromSeconds(7));
         Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Resting));
 
-        Assert.That(rig.Engine.Handle(new PauseWorkoutCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new PauseWorkoutCommand()), Is.True);
         await rig.Pump(TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(1));
         Assert.That(rig.Engine.Snapshot!.PausedFrom, Is.EqualTo(WorkoutExecutionState.Resting));
-        Assert.That(rig.Engine.Handle(new ResumeWorkoutCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new ResumeWorkoutCommand()), Is.True);
         Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Resting));
 
         var summary = await rig.PumpUntilDone(run, Limit);
@@ -120,10 +120,10 @@ public sealed class WorkoutExecutionServiceTests
         var rig = new ExecutionTestRig();
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 4))));
         await rig.Pump(TimeSpan.FromMilliseconds(100));
-        Assert.That(rig.Engine.Handle(new PauseWorkoutCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new PauseWorkoutCommand()), Is.True);
         await rig.Pump(TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(1));
         Assert.That(rig.Engine.Snapshot!.PausedFrom, Is.EqualTo(WorkoutExecutionState.Preparing));
-        Assert.That(rig.Engine.Handle(new ResumeWorkoutCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new ResumeWorkoutCommand()), Is.True);
         var summary = await rig.PumpUntilDone(run, Limit);
 
         Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
@@ -213,8 +213,8 @@ public sealed class WorkoutExecutionServiceTests
     {
         var rig = new ExecutionTestRig();
         Assert.That(rig.Engine.Snapshot, Is.Null);
-        Assert.That(rig.Engine.Handle(new PauseWorkoutCommand()), Is.False);
-        Assert.That(rig.Engine.Handle(new ResumeWorkoutCommand()), Is.False);
+        Assert.That(rig.Control.Handle(new PauseWorkoutCommand()), Is.False);
+        Assert.That(rig.Control.Handle(new ResumeWorkoutCommand()), Is.False);
         Assert.Throws<ArgumentNullException>(() => rig.Engine.Handle((StartWorkoutCommand)null!));
         Assert.Throws<ArgumentNullException>(() => rig.Engine.Handle(new StartWorkoutCommand(null!)));
     }
@@ -246,11 +246,11 @@ public sealed class WorkoutExecutionServiceTests
         for (var i = 0; i < 40; i++)
         {
             await rig.Pump(TimeSpan.FromMilliseconds(130));
-            Assert.That(rig.Engine.Handle(new PauseWorkoutCommand()), Is.True);
+            Assert.That(rig.Control.Handle(new PauseWorkoutCommand()), Is.True);
             var plays = rig.Player.Plays.Count;
             await rig.Pump(TimeSpan.FromMilliseconds(1000), TimeSpan.FromMilliseconds(250));
             Assert.That(rig.Player.Plays.Count, Is.EqualTo(plays), $"speech started while paused (iteration {i})");
-            Assert.That(rig.Engine.Handle(new ResumeWorkoutCommand()), Is.True);
+            Assert.That(rig.Control.Handle(new ResumeWorkoutCommand()), Is.True);
         }
 
         var summary = await rig.PumpUntilDone(run, Limit);

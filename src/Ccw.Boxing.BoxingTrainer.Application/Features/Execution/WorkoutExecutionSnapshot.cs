@@ -16,6 +16,7 @@ namespace Ccw.Boxing.BoxingTrainer.Application.Features.Execution;
 /// <param name="SegmentElapsed">Time inside the current block or rest.</param>
 /// <param name="SegmentDuration">Length of the current block or rest.</param>
 /// <param name="PacePercent">Pace as percent of nominal.</param>
+/// <param name="StopRequested">True while an early stop awaits the user's confirmation (the workout is paused meanwhile).</param>
 public sealed record WorkoutExecutionSnapshot(
     WorkoutExecutionState State,
     WorkoutExecutionState? PausedFrom,
@@ -25,4 +26,5 @@ public sealed record WorkoutExecutionSnapshot(
     TimeSpan TrainingElapsed,
     TimeSpan SegmentElapsed,
     TimeSpan SegmentDuration,
-    int PacePercent);
+    int PacePercent,
+    bool StopRequested = false);
