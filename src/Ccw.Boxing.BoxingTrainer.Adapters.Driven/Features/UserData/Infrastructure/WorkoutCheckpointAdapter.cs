@@ -9,8 +9,9 @@ namespace Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.UserData.Infrastruct
 /// <see cref="IWorkoutCheckpointPort"/> over a single JSON file (<c>workout-checkpoint.json</c>) in the <see cref="UserDataStorageLocation"/>.
 /// Serialization and schema versioning are done by <see cref="PureWorkoutCheckpointJson"/>; this class only does the file I/O through
 /// <see cref="JsonDocumentFile"/>. Clearing writes the empty-slot document instead of deleting the file, so every change is one atomic replace.
-/// A slot that cannot be read (corrupt, or written by a newer app version) loads as null so it can never block starting a workout; the next
-/// save replaces it. Fully offline. Register as a singleton: it owns the lock that serialises access to its file.
+/// A slot whose content cannot be understood (corrupt, invalid, or written by a newer app version) loads as null so it can never block starting a
+/// workout; the next save replaces it. A slot that cannot be read at all (I/O or access failure) throws <see cref="UserDataStoreException"/> with
+/// <see cref="UserDataStoreError.Unavailable"/>. Fully offline. Register as a singleton: it owns the lock that serialises access to its file.
 /// </summary>
 public sealed class WorkoutCheckpointAdapter(UserDataStorageLocation location) : IWorkoutCheckpointPort
 {
@@ -26,8 +27,10 @@ public sealed class WorkoutCheckpointAdapter(UserDataStorageLocation location) :
         {
             return await _file.ReadAsync<WorkoutCheckpoint?>(PureWorkoutCheckpointJson.Deserialize, null, cancellationToken).ConfigureAwait(false);
         }
-        catch (UserDataStoreException)
+        catch (UserDataStoreException ex) when (ex.Error != UserDataStoreError.Unavailable)
         {
+            // Unreadable content (corrupt, invalid, or written by a newer schema) is "nothing to recover"; a store that cannot be read at all is
+            // reported to the caller, so an existing interrupted workout is never mistaken for an empty slot.
             return null;
         }
     }

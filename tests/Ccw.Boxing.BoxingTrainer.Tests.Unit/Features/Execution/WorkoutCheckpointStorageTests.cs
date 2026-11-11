@@ -109,4 +109,13 @@ public sealed class WorkoutCheckpointStorageTests
         Assert.That(ex!.Error, Is.EqualTo(UserDataStoreError.UnsupportedSchemaVersion));
         Assert.That(await File.ReadAllTextAsync(path), Is.EqualTo("{\"schemaVersion\":99}"));
     }
+
+    [Test]
+    public void Adapter_UnreadableStorageIsReportedNotMistakenForAnEmptySlot()
+    {
+        // A directory where the file should be makes the read fail with an I/O error rather than a content error.
+        Directory.CreateDirectory(Path.Combine(_dir, WorkoutCheckpointAdapter.FileName));
+        var ex = Assert.ThrowsAsync<UserDataStoreException>(() => new WorkoutCheckpointAdapter(_location).LoadAsync());
+        Assert.That(ex!.Error, Is.EqualTo(UserDataStoreError.Unavailable));
+    }
 }

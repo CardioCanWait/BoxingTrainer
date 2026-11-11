@@ -12,6 +12,7 @@ namespace Ccw.Boxing.BoxingTrainer.Ports.Contracts.Driven;
 public interface IWorkoutCheckpointPort
 {
     /// <summary>Loads the stored checkpoint, or null when there is none.</summary>
+    /// <exception cref="UserDataStoreException">The slot cannot be read at all (storage unavailable).</exception>
     Task<WorkoutCheckpoint?> LoadAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Stores the checkpoint, replacing any previous one.</summary>

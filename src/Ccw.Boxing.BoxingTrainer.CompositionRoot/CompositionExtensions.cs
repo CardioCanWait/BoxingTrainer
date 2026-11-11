@@ -85,8 +85,8 @@ public static class CompositionExtensions
     /// <summary>
     /// Registers the workout runtime: the shared audio scheduler (one queue for the whole app, hence a singleton), the registry of the running
     /// workout and the execution, playback-control, stop and recovery services. The audio ports (<c>IAudioPlayerPort</c>, <c>IAudioManifestPort</c>) are
-    /// supplied by the platform audio composition; until a head registers them these services cannot be resolved, which keeps a missing voice
-    /// adapter an explicit startup error instead of a silent workout.
+    /// supplied by the platform audio composition (not part of the shared root); until a head registers them, resolving these services throws, so a missing
+    /// voice adapter fails loudly the first time a workout is requested instead of running silently.
     /// </summary>
     private static void AddWorkoutExecution(IServiceCollection services)
     {
