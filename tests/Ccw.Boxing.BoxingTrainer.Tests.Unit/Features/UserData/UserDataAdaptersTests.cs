@@ -144,6 +144,18 @@ public sealed class UserDataAdaptersTests
     }
 
     [Test]
+    public async Task History_ConcurrentAppendsThroughSeparateInstances_LoseNothing()
+    {
+        var first = new WorkoutHistoryAdapter(_location);
+        var second = new WorkoutHistoryAdapter(_location);
+
+        await Task.WhenAll(Enumerable.Range(0, 30).Select(i =>
+            (i % 2 == 0 ? first : second).AppendAsync(UserDataFixtures.History($"h{i:00}", UserDataFixtures.Noon.AddMinutes(i)))));
+
+        Assert.That(await new WorkoutHistoryAdapter(_location).ListAsync(), Has.Count.EqualTo(30));
+    }
+
+    [Test]
     public async Task History_ReadsStoredGoldenV1File()
     {
         Directory.CreateDirectory(_dir);
@@ -254,6 +266,24 @@ public sealed class UserDataAdaptersTests
         var ex = await AssertThrowsAsync(() => new UserPreferencesAdapter(_location).SaveAsync(UserDataFixtures.Preferences()));
 
         Assert.That(ex.Error, Is.EqualTo(UserDataStoreError.Unavailable));
+    }
+
+    [Test]
+    public async Task FailedWrite_KeepsThePreviousDocumentReadable()
+    {
+        var adapter = new UserPreferencesAdapter(_location);
+        await adapter.SaveAsync(UserDataFixtures.Preferences());
+        var path = Path.Combine(_dir, UserPreferencesAdapter.FileName);
+        var before = await File.ReadAllTextAsync(path);
+
+        // A folder squatting on the temp file name makes the write fail before the rename, exactly where a crash would leave the old file in place.
+        Directory.CreateDirectory(path + ".tmp");
+        var ex = await AssertThrowsAsync(() => adapter.SaveAsync(UserPreferences.Default));
+        Directory.Delete(path + ".tmp");
+
+        Assert.That(ex.Error, Is.EqualTo(UserDataStoreError.Unavailable));
+        Assert.That(await File.ReadAllTextAsync(path), Is.EqualTo(before));
+        Assert.That(await adapter.LoadAsync(), Is.EqualTo(UserDataFixtures.Preferences()));
     }
 
     [Test]
