@@ -5,7 +5,7 @@ namespace Ccw.Boxing.BoxingTrainer.Ports.Contracts.Driven;
 /// <summary>
 /// External boundary to the on-device collection of the user's <see cref="FavoriteWorkout"/>s. Each favourite keeps the complete serialized
 /// workout plan, so it is restored exactly as it was saved. Fully offline. Failures surface as <see cref="UserDataStoreException"/>; a failed read
-/// never overwrites the stored data.
+/// never overwrites the stored data, and a write never destroys a document of a newer schema version; a corrupt document is moved aside to a <c>.corrupt</c> copy before being replaced.
 /// </summary>
 public interface IFavoriteWorkoutsPort
 {
@@ -18,10 +18,10 @@ public interface IFavoriteWorkoutsPort
     Task<FavoriteWorkout?> FindAsync(string id, CancellationToken cancellationToken = default);
 
     /// <summary>Adds the favourite, or replaces the stored one with the same id.</summary>
-    /// <exception cref="UserDataStoreException">The store cannot be written, or holds a document this build cannot read and must not overwrite.</exception>
+    /// <exception cref="UserDataStoreException">The store cannot be written, or holds a document of a newer schema version that this build must not overwrite.</exception>
     Task SaveAsync(FavoriteWorkout favorite, CancellationToken cancellationToken = default);
 
     /// <summary>Removes the favourite with the given id; false when there was none.</summary>
-    /// <exception cref="UserDataStoreException">The store cannot be written, or holds a document this build cannot read and must not overwrite.</exception>
+    /// <exception cref="UserDataStoreException">The store cannot be written, or holds a document of a newer schema version that this build must not overwrite.</exception>
     Task<bool> RemoveAsync(string id, CancellationToken cancellationToken = default);
 }
