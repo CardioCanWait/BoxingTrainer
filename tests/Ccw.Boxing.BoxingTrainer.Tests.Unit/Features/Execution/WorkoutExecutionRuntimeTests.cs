@@ -242,8 +242,8 @@ public sealed class WorkoutExecutionRuntimeTests
         Assert.That(rig.Checkpoints.Saves.Select(c => c.TrainingElapsed), Is.Ordered);
     }
 
-    private static WorkoutCheckpoint CheckpointAt(int block, WorkoutExecutionState state, double inSegment, double training, int pace = 80, bool paused = true) =>
-        new("w1", DateTimeOffset.UnixEpoch, block, state, paused, TimeSpan.FromSeconds(inSegment), TimeSpan.FromSeconds(training), pace, [new PaceAdjustment(TimeSpan.FromSeconds(2), pace)]);
+    private static WorkoutCheckpoint CheckpointAt(int block, WorkoutExecutionState state, double inSegment, double training, int pace = 80, bool paused = true, int drill = 0, double inDrill = 0) =>
+        new("w1", DateTimeOffset.UnixEpoch, block, state, paused, TimeSpan.FromSeconds(inSegment), drill, TimeSpan.FromSeconds(inDrill), TimeSpan.FromSeconds(training), pace, [new PaceAdjustment(TimeSpan.FromSeconds(2), pace)]);
 
     [Test]
     public async Task ResumeFromCheckpoint_StartsPaused_ContinuesMidBlockAtTheSavedPaceAndKeepsTheAdjustments()
@@ -294,7 +294,7 @@ public sealed class WorkoutExecutionRuntimeTests
     {
         var rig = new ExecutionTestRig();
         var round = WorkoutPlanFixtures.Round("r1", 40, 0, WorkoutPlanFixtures.Drill("a", seconds: 20), WorkoutPlanFixtures.Drill("b", DrillExecutionMode.ContinuousSequence, 20));
-        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(round), CheckpointAt(0, WorkoutExecutionState.Active, 25, 25, 100)));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(round), CheckpointAt(0, WorkoutExecutionState.Active, 25, 25, 100, drill: 1, inDrill: 5)));
         rig.Control.Handle(new ResumeWorkoutCommand());
         var summary = await rig.PumpUntilDone(run, Limit);
 
@@ -307,12 +307,14 @@ public sealed class WorkoutExecutionRuntimeTests
     {
         var rig = new ExecutionTestRig();
         var plan = Plan(SimpleRound("r1", 10));
-        var other = new WorkoutCheckpoint("other", DateTimeOffset.UnixEpoch, 0, WorkoutExecutionState.Active, false, TimeSpan.Zero, TimeSpan.Zero, 100);
+        var other = new WorkoutCheckpoint("other", DateTimeOffset.UnixEpoch, 0, WorkoutExecutionState.Active, false, TimeSpan.Zero, 0, TimeSpan.Zero, TimeSpan.Zero, 100);
         Assert.Throws<ArgumentException>(() => rig.Engine.Handle(new StartWorkoutCommand(plan, other)));
         Assert.Throws<ArgumentException>(() => rig.Engine.Handle(new StartWorkoutCommand(plan, CheckpointAt(3, WorkoutExecutionState.Active, 1, 1))));
         Assert.Throws<ArgumentException>(() => rig.Engine.Handle(new StartWorkoutCommand(plan, CheckpointAt(0, WorkoutExecutionState.Resting, 1, 1))));
         Assert.Throws<ArgumentException>(() => rig.Engine.Handle(new StartWorkoutCommand(plan, CheckpointAt(0, WorkoutExecutionState.Active, 11, 11))));
         Assert.Throws<ArgumentException>(() => rig.Engine.Handle(new StartWorkoutCommand(plan, CheckpointAt(0, WorkoutExecutionState.Active, 5, 2))));
+        Assert.Throws<ArgumentException>(() => rig.Engine.Handle(new StartWorkoutCommand(plan, CheckpointAt(0, WorkoutExecutionState.Active, 5, 5, drill: 2))));
+        Assert.Throws<ArgumentException>(() => rig.Engine.Handle(new StartWorkoutCommand(plan, CheckpointAt(0, WorkoutExecutionState.Active, 5, 5, drill: 0, inDrill: 11))));
         Assert.That(rig.Engine.Snapshot, Is.Null, "a rejected start leaves no run behind");
     }
 
@@ -335,5 +337,58 @@ public sealed class WorkoutExecutionRuntimeTests
         var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 6)))), Limit);
         Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
         Assert.That(summary.HistoryRecorded, Is.True);
+    }
+
+    [Test]
+    public async Task ResumeNearTheEndOfASpokenIntroDrill_RestartsThatDrillInsteadOfSkippingToTheNext()
+    {
+        var rig = new ExecutionTestRig();
+        var round = WorkoutPlanFixtures.Round("r1", 40, 0, WorkoutPlanFixtures.Drill("a", DrillExecutionMode.Conditioning, 20), WorkoutPlanFixtures.Drill("b", seconds: 20));
+        // Round time 21 s is still inside drill "a" (announcement 1.2 s + 20 s countdown): 19 s of its countdown are used.
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(round), CheckpointAt(0, WorkoutExecutionState.Active, 21, 21, 100, drill: 0, inDrill: 19)));
+        rig.Control.Handle(new ResumeWorkoutCommand());
+        var summary = await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(rig.Plays("30-seconds").Count() + rig.Plays("20-seconds").Count(), Is.EqualTo(1), "the interrupted drill is announced again");
+        Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(40).Within(0.3));
+    }
+
+    [Test]
+    public async Task Checkpoints_RecordTheDrillAndItsCountdown_AndStayFreshThroughALongSilentDrill()
+    {
+        var rig = new ExecutionTestRig();
+        var plan = Plan(WorkoutPlanFixtures.Round("r1", 40, 0, WorkoutPlanFixtures.Drill("a", DrillExecutionMode.TimedSelfPacedRepetition, 30), WorkoutPlanFixtures.Drill("b", seconds: 10)));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
+        await rig.PumpUntilDone(run, Limit);
+
+        var silent = rig.Checkpoints.Saves.Where(c => c.DrillIndex == 0 && c.ElapsedInSegment > TimeSpan.FromSeconds(2)).ToList();
+        Assert.That(silent.Count, Is.GreaterThanOrEqualTo(4), "a periodic save at least every 5 s while the coach is silent");
+        Assert.That(silent.Select(c => c.ElapsedInDrill), Is.Ordered);
+        Assert.That(silent.Max(c => c.ElapsedInDrill).TotalSeconds, Is.InRange(20, 31));
+        Assert.That(rig.Checkpoints.Saves.Any(c => c.DrillIndex == 1), Is.True);
+    }
+
+    [Test]
+    public async Task Checkpoints_StayFreshThroughALongRest()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 4, 30), SimpleRound("r2", 4))));
+        await rig.PumpUntilDone(run, Limit);
+        var restSaves = rig.Checkpoints.Saves.Where(c => c.State == WorkoutExecutionState.Resting).ToList();
+        Assert.That(restSaves.Count, Is.GreaterThanOrEqualTo(5));
+        Assert.That(restSaves.Max(c => c.ElapsedInSegment).TotalSeconds, Is.GreaterThan(20));
+    }
+
+    [Test]
+    public async Task FailingHistoryStore_KeepsTheCheckpointSoTheSessionIsNotLost()
+    {
+        var rig = new ExecutionTestRig();
+        rig.History.Failing = true;
+        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 6)))), Limit);
+
+        Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
+        Assert.That(summary.HistoryRecorded, Is.False);
+        Assert.That(rig.Checkpoints.Stored, Is.Not.Null);
+        Assert.That(rig.Checkpoints.ClearCalls, Is.EqualTo(0));
     }
 }

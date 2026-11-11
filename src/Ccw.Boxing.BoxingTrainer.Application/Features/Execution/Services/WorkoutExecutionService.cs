@@ -60,12 +60,22 @@ public sealed class WorkoutExecutionService(
             throw new ArgumentException("The checkpoint belongs to a different workout plan.", nameof(command));
         }
 
-        if (resume.BlockIndex >= blocks.Count
-            || resume.TrainingElapsed < resume.ElapsedInSegment
-            || (resume.State == WorkoutExecutionState.Resting && blocks[resume.BlockIndex].RestAfter == TimeSpan.Zero)
-            || resume.ElapsedInSegment > (resume.State == WorkoutExecutionState.Resting ? blocks[resume.BlockIndex].RestAfter : blocks[resume.BlockIndex].Round.Duration))
+        if (resume.BlockIndex >= blocks.Count || resume.TrainingElapsed < resume.ElapsedInSegment || !FitsBlock(resume, blocks[resume.BlockIndex]))
         {
             throw new ArgumentException("The checkpoint does not fit the workout plan.", nameof(command));
         }
+    }
+
+    private static bool FitsBlock(WorkoutCheckpoint resume, WorkoutBlock block)
+    {
+        if (resume.State == WorkoutExecutionState.Resting)
+        {
+            return block.RestAfter > TimeSpan.Zero && resume.ElapsedInSegment <= block.RestAfter;
+        }
+
+        var drills = block.Round.Drills;
+        return resume.ElapsedInSegment <= block.Round.Duration
+            && resume.DrillIndex <= drills.Length
+            && (resume.DrillIndex == drills.Length ? resume.ElapsedInDrill == TimeSpan.Zero : resume.ElapsedInDrill <= drills[resume.DrillIndex].Duration);
     }
 }

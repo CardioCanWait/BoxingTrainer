@@ -28,7 +28,7 @@ internal sealed class ExecutionTestRig
         var manifests = Substitute.For<IAudioManifestPort>();
         manifests.GetManifestAsync(Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult(manifest));
         Audio = new AudioInstructionService(Player, manifests, Clock);
-        History = new InMemoryWorkoutHistoryPort();
+        History = new FailableHistoryPort();
         Checkpoints = new InMemoryCheckpointPort();
         var registry = new ActiveWorkoutRegistry();
         Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock);
@@ -52,7 +52,7 @@ internal sealed class ExecutionTestRig
 
     public WorkoutExecutionService Engine { get; }
 
-    public InMemoryWorkoutHistoryPort History { get; }
+    public FailableHistoryPort History { get; }
 
     public InMemoryCheckpointPort Checkpoints { get; }
 

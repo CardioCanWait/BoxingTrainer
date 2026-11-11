@@ -44,6 +44,9 @@ internal sealed class WorkoutRun
     private int _blockIndex = -1;
     private WorkoutBlockKind? _blockKind;
     private int _drillIndex = -1;
+    private int _drillCount;
+    private bool _pastDrills;
+    private TimeSpan? _countdownOrigin;
     private TimeSpan _segmentStart;
     private TimeSpan _segmentEnd;
     private int _pacePercent = PurePaceLadder.NominalPercent;
@@ -312,11 +315,13 @@ internal sealed class WorkoutRun
 
         // Completed and confirmed stops are final: the checkpoint is removed. An interruption nobody confirmed (app shutdown, failure)
         // keeps its last checkpoint so the workout can be offered again, and records no history yet.
-        await CloseCheckpointsAsync(clear: completed || confirmedStop);
-        var recorded = completed || confirmedStop ? await RecordHistoryAsync() : false;
+        // The session is written to the history before the checkpoint is removed: if that write fails, the checkpoint stays as the only
+        // way to get the session back (continuing it records it again).
+        var outcome = completed || confirmedStop ? await RecordHistoryAsync() : HistoryOutcome.NotFinal;
+        await CloseCheckpointsAsync(clear: outcome is HistoryOutcome.Recorded or HistoryOutcome.NothingToRecord);
         lock (_gate)
         {
-            return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], recorded);
+            return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded);
         }
     }
 
@@ -361,14 +366,22 @@ internal sealed class WorkoutRun
         }
     }
 
-    private async Task<bool> RecordHistoryAsync()
+    private enum HistoryOutcome
+    {
+        NotFinal,
+        NothingToRecord,
+        Recorded,
+        Failed,
+    }
+
+    private async Task<HistoryOutcome> RecordHistoryAsync()
     {
         WorkoutHistoryEntry entry;
         lock (_gate)
         {
             if (_clock.Elapsed <= TimeSpan.Zero)
             {
-                return false;
+                return HistoryOutcome.NothingToRecord;
             }
 
             try
@@ -385,18 +398,18 @@ internal sealed class WorkoutRun
             }
             catch (DomainValidationException)
             {
-                return false;
+                return HistoryOutcome.Failed;
             }
         }
 
         try
         {
             await _history.AppendAsync(entry, CancellationToken.None);
-            return true;
+            return HistoryOutcome.Recorded;
         }
         catch (UserDataStoreException)
         {
-            return false;
+            return HistoryOutcome.Failed;
         }
     }
 
@@ -451,7 +464,10 @@ internal sealed class WorkoutRun
         }
 
         var elapsed = _clock.Elapsed;
-        return new WorkoutCheckpoint(_plan.Id, _time.GetUtcNow(), _blockIndex, running, paused, elapsed - _segmentStart, elapsed, _pacePercent, _adjustments);
+        var resting = running == WorkoutExecutionState.Resting;
+        var drillIndex = resting ? 0 : _drillIndex >= 0 ? _drillIndex : _pastDrills ? _drillCount : 0;
+        var inDrill = resting || _drillIndex < 0 || _countdownOrigin is null ? TimeSpan.Zero : elapsed - _countdownOrigin.Value;
+        return new WorkoutCheckpoint(_plan.Id, _time.GetUtcNow(), _blockIndex, running, paused, elapsed - _segmentStart, drillIndex, inDrill < TimeSpan.Zero ? TimeSpan.Zero : inDrill, elapsed, _pacePercent, _adjustments);
     }
 
     private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -499,14 +515,17 @@ internal sealed class WorkoutRun
         _publish(snapshot);
     }
 
-    private void SetSegment(int blockIndex, WorkoutBlockKind kind, int drillIndex, TimeSpan start, TimeSpan end)
+    private void SetSegment(int blockIndex, WorkoutBlockKind kind, int drillCount, TimeSpan start, TimeSpan end)
     {
         WorkoutExecutionSnapshot snapshot;
         lock (_gate)
         {
             _blockIndex = blockIndex;
             _blockKind = kind;
-            _drillIndex = drillIndex;
+            _drillIndex = -1;
+            _drillCount = drillCount;
+            _pastDrills = false;
+            _countdownOrigin = null;
             _segmentStart = start;
             _segmentEnd = end;
             snapshot = BuildSnapshot();
@@ -515,12 +534,15 @@ internal sealed class WorkoutRun
         _publish(snapshot);
     }
 
+    /// <summary>Marks the drill now running (its countdown has not started), or, with -1, that every drill of the block is used up.</summary>
     private void SetDrill(int drillIndex)
     {
         WorkoutExecutionSnapshot snapshot;
         lock (_gate)
         {
             _drillIndex = drillIndex;
+            _pastDrills = drillIndex < 0;
+            _countdownOrigin = null;
             snapshot = BuildSnapshot();
         }
 
@@ -545,7 +567,7 @@ internal sealed class WorkoutRun
         {
             var start = Elapsed - resumeElapsed;
             var end = start + round.Duration;
-            SetSegment(block.Index, block.Kind, -1, start, end);
+            SetSegment(block.Index, block.Kind, round.Drills.Length, start, end);
             await SaveCheckpointAsync(force: true);
             if (block.Kind == WorkoutBlockKind.Round && resumePoint is null)
             {
@@ -553,13 +575,13 @@ internal sealed class WorkoutRun
                 await SpeakAndWaitAsync([PureAudioVocabulary.ForTransition(AudioTransitionCue.RoundStart)], AudioCuePriority.High);
             }
 
-            // A recovered block restarts the cues of the drill that contained the interruption, with only that drill's remaining time.
-            var position = PureWorkoutTimeline.LocateDrill(round, resumeElapsed);
-            for (var i = position.DrillIndex; i < round.Drills.Length && Elapsed < end; i++)
+            // A recovered block restarts the cues of the checkpointed drill, with only that drill's remaining countdown.
+            var firstDrill = resumePoint?.DrillIndex ?? 0;
+            for (var i = firstDrill; i < round.Drills.Length && Elapsed < end; i++)
             {
                 SetDrill(i);
                 await SaveCheckpointAsync(force: true);
-                await RunDrillAsync(round.Drills[i], end, i == position.DrillIndex ? position.OffsetInDrill : TimeSpan.Zero);
+                await RunDrillAsync(round.Drills[i], end, i == firstDrill ? resumePoint?.ElapsedInDrill ?? TimeSpan.Zero : TimeSpan.Zero);
             }
 
             SetDrill(-1);
@@ -578,7 +600,7 @@ internal sealed class WorkoutRun
         {
             Transition(ExecutionTrigger.StartRest);
             var restStart = Elapsed - resumeElapsed;
-            SetSegment(block.Index, block.Kind, -1, restStart, restStart + block.RestAfter);
+            SetSegment(block.Index, block.Kind, 0, restStart, restStart + block.RestAfter);
             await SaveCheckpointAsync(force: true);
             if (resumePoint?.State != WorkoutExecutionState.Resting)
             {
@@ -598,6 +620,11 @@ internal sealed class WorkoutRun
         {
             await SpeakAndWaitAsync(cues.Intro, AudioCuePriority.Normal);
             countdownStart = Elapsed;
+        }
+
+        lock (_gate)
+        {
+            _countdownOrigin = countdownStart - offsetInDrill;
         }
 
         var drillEnd = countdownStart + (drill.Duration - offsetInDrill);
@@ -644,6 +671,7 @@ internal sealed class WorkoutRun
                 }
 
                 await WaitStepAsync(now >= due ? null : due, cue);
+                await SaveCheckpointAsync(force: false);
             }
         }
 
@@ -702,11 +730,14 @@ internal sealed class WorkoutRun
         }
     }
 
+    /// <summary>Waits until the training clock reaches <paramref name="target"/>, keeping the checkpoint fresh on long silent stretches (rests, self-paced drills).</summary>
     private async Task WaitUntilAsync(TimeSpan target)
     {
         while (Elapsed < target)
         {
-            await WaitStepAsync(target, null);
+            var step = Elapsed + CheckpointInterval;
+            await WaitStepAsync(step < target ? step : target, null);
+            await SaveCheckpointAsync(force: false);
         }
     }
 
