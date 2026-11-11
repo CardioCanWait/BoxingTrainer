@@ -199,6 +199,14 @@ public sealed class PureWorkoutPlanJsonTests
     }
 
     [Test]
+    public void Deserialize_NullCollectionItems_FailAsInvalidContent()
+    {
+        AssertFails(GoldenV1.Replace("\"rounds\": [", "\"rounds\": [null,"), WorkoutPlanJsonError.InvalidContent);
+        AssertFails(GoldenV1.Replace("\"drills\": [", "\"drills\": [null,"), WorkoutPlanJsonError.InvalidContent);
+        AssertFails(GoldenV1.Replace("\"techniques\": [", "\"techniques\": [null,"), WorkoutPlanJsonError.InvalidContent);
+    }
+
+    [Test]
     public void Serialize_Null_Throws() =>
         Assert.Throws<ArgumentNullException>(() => PureWorkoutPlanJson.Serialize(null!));
 

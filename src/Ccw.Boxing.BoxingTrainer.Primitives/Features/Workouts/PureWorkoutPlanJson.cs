@@ -133,7 +133,9 @@ public static class PureWorkoutPlanJson
             randomSeed: w.RandomSeed);
     }
 
-    private static RoundPlan FromDto(RoundDtoV1 r) => new(
+    private static RoundPlan FromDto(RoundDtoV1? r) => FromDtoCore(r ?? throw Missing("round"));
+
+    private static RoundPlan FromDtoCore(RoundDtoV1 r) => new(
         id: r.Id ?? throw Missing("round.id"),
         focus: PureWorkoutPlanWireNames.ParseObjective(r.Focus, "round.focus"),
         duration: FromMs(r.DurationMs, "round.durationMs"),
@@ -147,7 +149,9 @@ public static class PureWorkoutPlanJson
                 FromMs(r.Intervals.RestMs, "intervals.restMs"),
                 r.Intervals.Repetitions ?? throw Missing("intervals.repetitions")));
 
-    private static DrillPlan FromDto(DrillDtoV1 d) => new(
+    private static DrillPlan FromDto(DrillDtoV1? d) => FromDtoCore(d ?? throw Missing("drill"));
+
+    private static DrillPlan FromDtoCore(DrillDtoV1 d) => new(
         id: d.Id ?? throw Missing("drill.id"),
         focus: PureWorkoutPlanWireNames.ParseObjective(d.Focus, "drill.focus"),
         executionMode: PureWorkoutPlanWireNames.ParseExecutionMode(d.ExecutionMode),
@@ -157,7 +161,9 @@ public static class PureWorkoutPlanJson
         repeatInterval: d.RepeatIntervalMs is { } repeat ? FromMs(repeat, "drill.repeatIntervalMs") : null,
         isFinisher: d.IsFinisher ?? throw Missing("drill.isFinisher"));
 
-    private static TechniqueCall FromDto(TechniqueDtoV1 t) => new(
+    private static TechniqueCall FromDto(TechniqueDtoV1? t) => FromDtoCore(t ?? throw Missing("technique"));
+
+    private static TechniqueCall FromDtoCore(TechniqueDtoV1 t) => new(
         t.Id ?? throw Missing("technique.id"),
         PureWorkoutPlanWireNames.ParseCategory(t.Category),
         PureWorkoutPlanWireNames.ParseLimb(t.Limb),
