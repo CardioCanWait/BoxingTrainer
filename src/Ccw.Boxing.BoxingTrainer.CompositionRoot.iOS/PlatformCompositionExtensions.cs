@@ -1,6 +1,8 @@
 using Ccw.Foundation.Ads;
 using Ccw.Foundation.Ads.Maui.iOS;
+using Ccw.Boxing.BoxingTrainer.Maui.iOS.Features.Audio;
 using Ccw.Boxing.BoxingTrainer.Maui.iOS.Features.Widgets.Infrastructure;
+using Ccw.Boxing.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Boxing.BoxingTrainer.Ports.Contracts.Driving;
 using Ccw.Boxing.BoxingTrainer.Primitives.Features.Notifications;
 using Ccw.Boxing.BoxingTrainer.Primitives.Features.Widgets;
@@ -60,6 +62,7 @@ public static class PlatformCompositionExtensions
         Ccw.Foundation.Review.Apple.AppleReviewCompositionExtensions.AddAppleReview(services);
 #endif
         AddWidgets(services);
+        AddAudio(services);
         AddAds(services);
         services.AddShinyNotificationPresentation();
         services.AddIosNotificationTrigger(new IosBackgroundRefreshOptions(NotificationPlatformIds.IosRefreshTaskIdentifier));
@@ -82,6 +85,17 @@ public static class PlatformCompositionExtensions
             envelope => PureSampleWidgetSnapshot.ValidateEnvelope(envelope.Payload, envelope.SourceRevision, envelope.FetchedAtUtc, envelope.PublishedAtUtc)));
         services.AddSingleton<IosWidgetSettingsWriter>();
         services.AddSingleton<IWidgetUpdaterPort, IosWidgetUpdaterAdapter>();
+    }
+
+    /// <summary>
+    /// Registers the iOS audio output: one audio session controller that is both the workout audio session and the ducking owner of the AVAudioPlayer-based
+    /// player. The audio manifest port and the scheduler are registered by the workout engine's wiring.
+    /// </summary>
+    private static void AddAudio(IServiceCollection services)
+    {
+        services.AddSingleton<IosAudioSessionController>();
+        services.AddSingleton<IAudioSessionPort>(sp => sp.GetRequiredService<IosAudioSessionController>());
+        services.AddSingleton<IAudioPlayerPort, IosAudioPlayerAdapter>();
     }
 
     private static void AddAds(IServiceCollection services)

@@ -2,7 +2,6 @@ using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
-using Ccw.Boxing.BoxingTrainer.Maui.Android.Features.Widgets.Infrastructure;
 
 [assembly: UsesPermission(global::Android.Manifest.Permission.WakeLock)]
 [assembly: UsesPermission(global::Android.Manifest.Permission.ForegroundService)]
@@ -41,6 +40,13 @@ public sealed class AudioPlaybackService : Service
         return StartCommandResult.NotSticky;
     }
 
+    /// <summary>Looks the string up by name in the running package (store and environment flavours generate different resource ids); the name itself when missing so a gap is visible.</summary>
+    private string GetResourceString(string name)
+    {
+        var id = Resources?.GetIdentifier(name, "string", PackageName) ?? 0;
+        return id <= 0 ? name : GetString(id) ?? name;
+    }
+
     private Notification BuildNotification()
     {
         if (OperatingSystem.IsAndroidVersionAtLeast(26))
@@ -48,7 +54,7 @@ public sealed class AudioPlaybackService : Service
             using var manager = (NotificationManager)GetSystemService(NotificationService)!;
             using var channel = new NotificationChannel(
                 ChannelId,
-                WidgetAndroidResources.GetString(this, "audio_session_channel_name"),
+                GetResourceString("audio_session_channel_name"),
                 NotificationImportance.Low);
             manager.CreateNotificationChannel(channel);
         }
@@ -60,15 +66,15 @@ public sealed class AudioPlaybackService : Service
         var builder = OperatingSystem.IsAndroidVersionAtLeast(26)
             ? new Notification.Builder(this, ChannelId)
             : new Notification.Builder(this);
-        var smallIcon = WidgetAndroidResources.Resolve(this, "ic_stat_alert", "drawable");
+        var smallIcon = Resources?.GetIdentifier("ic_stat_alert", "drawable", PackageName) ?? 0;
         if (smallIcon > 0)
         {
             builder.SetSmallIcon(smallIcon);
         }
 
         return builder
-            .SetContentTitle(WidgetAndroidResources.GetString(this, "audio_session_notification_title"))!
-            .SetContentText(WidgetAndroidResources.GetString(this, "audio_session_notification_text"))!
+            .SetContentTitle(GetResourceString("audio_session_notification_title"))!
+            .SetContentText(GetResourceString("audio_session_notification_text"))!
             .SetOngoing(true)!
             .SetContentIntent(contentIntent)!
             .Build()!;
