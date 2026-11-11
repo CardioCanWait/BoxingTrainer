@@ -99,6 +99,19 @@ public sealed class UserDataServicesTests
     }
 
     [Test]
+    public async Task Favorites_OverlappingSavesOfTheSamePlan_YieldOneFavorite()
+    {
+        var port = new InMemoryFavoriteWorkoutsPort();
+        var service = new FavoriteWorkoutsService(port, new FixedClock(UserDataFixtures.Noon));
+        var plan = WorkoutPlanFixtures.Workout();
+
+        var saved = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => service.Handle(new SaveFavoriteWorkoutCommand(plan))));
+
+        Assert.That(saved.Select(f => f.Id).Distinct().Count(), Is.EqualTo(1));
+        Assert.That(await new FavoriteWorkoutsLookupService(port).Handle(new GetFavoriteWorkoutsQuery()), Has.Count.EqualTo(1));
+    }
+
+    [Test]
     public async Task Favorites_Remove_ReportsWhetherSomethingWasRemoved()
     {
         var port = new InMemoryFavoriteWorkoutsPort();

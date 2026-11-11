@@ -39,6 +39,19 @@ public static class PureUserDataCollections
         return OrderFavorites(existing.Where(f => f.Id != favorite.Id).Append(favorite));
     }
 
+    /// <summary>
+    /// Adds <paramref name="candidate"/> unless a favourite for the same workout plan (same <c>Plan.Id</c>) is present. Returns the resulting list in canonical
+    /// order and the favourite that represents the plan afterwards (the existing one, or the candidate).
+    /// </summary>
+    public static (IReadOnlyList<FavoriteWorkout> Favorites, FavoriteWorkout Stored) AddFavoriteIfPlanAbsent(IEnumerable<FavoriteWorkout> existing, FavoriteWorkout candidate)
+    {
+        ArgumentNullException.ThrowIfNull(existing);
+        ArgumentNullException.ThrowIfNull(candidate);
+        var list = existing.ToList();
+        var present = list.FirstOrDefault(f => f.Plan.Id == candidate.Plan.Id);
+        return present is not null ? (OrderFavorites(list), present) : (UpsertFavorite(list, candidate), candidate);
+    }
+
     /// <summary>Returns <paramref name="existing"/> without the favourite of the given id, preserving the canonical order.</summary>
     public static IReadOnlyList<FavoriteWorkout> RemoveFavorite(IEnumerable<FavoriteWorkout> existing, string id)
     {

@@ -41,6 +41,24 @@ public sealed class FavoriteWorkoutsAdapter(UserDataStorageLocation location) : 
     }
 
     /// <inheritdoc />
+    public async Task<FavoriteWorkout> AddIfPlanAbsentAsync(FavoriteWorkout candidate, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(candidate);
+        var stored = candidate;
+        await _file.UpdateAsync(
+            PureFavoriteWorkoutsJson.Deserialize,
+            Empty,
+            current =>
+            {
+                var (favorites, kept) = PureUserDataCollections.AddFavoriteIfPlanAbsent(current, candidate);
+                stored = kept;
+                return PureFavoriteWorkoutsJson.Serialize(favorites);
+            },
+            cancellationToken).ConfigureAwait(false);
+        return stored;
+    }
+
+    /// <inheritdoc />
     public async Task<bool> RemoveAsync(string id, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(id);

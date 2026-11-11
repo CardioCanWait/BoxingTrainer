@@ -59,6 +59,18 @@ internal sealed class InMemoryFavoriteWorkoutsPort : IFavoriteWorkoutsPort
         return Task.CompletedTask;
     }
 
+    public Task<FavoriteWorkout> AddIfPlanAbsentAsync(FavoriteWorkout candidate, CancellationToken cancellationToken = default)
+    {
+        var (favorites, stored) = PureUserDataCollections.AddFavoriteIfPlanAbsent(_favorites, candidate);
+        if (ReferenceEquals(stored, candidate))
+        {
+            SaveCalls++;
+        }
+
+        _favorites = favorites;
+        return Task.FromResult(stored);
+    }
+
     public Task<bool> RemoveAsync(string id, CancellationToken cancellationToken = default)
     {
         var had = _favorites.Any(f => f.Id == id);

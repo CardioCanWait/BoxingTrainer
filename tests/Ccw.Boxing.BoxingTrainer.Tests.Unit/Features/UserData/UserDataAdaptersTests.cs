@@ -2,6 +2,7 @@ using Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.UserData.Infrastructure;
 using Ccw.Boxing.BoxingTrainer.Domain.UserData;
 using Ccw.Boxing.BoxingTrainer.Domain.Workouts;
 using Ccw.Boxing.BoxingTrainer.Primitives.Features.UserData;
+using Ccw.Boxing.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
 
 namespace Ccw.Boxing.BoxingTrainer.Tests.Unit.Features.UserData;
@@ -234,6 +235,21 @@ public sealed class UserDataAdaptersTests
     }
 
     [Test]
+    public async Task Favorites_AddIfPlanAbsent_KeepsExistingAndIsAtomicUnderOverlap()
+    {
+        var plan = WorkoutPlanFixtures.Workout();
+        var first = new FavoriteWorkoutsAdapter(_location);
+        var second = new FavoriteWorkoutsAdapter(_location);
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 20).Select(i =>
+            (i % 2 == 0 ? first : second).AddIfPlanAbsentAsync(new FavoriteWorkout($"f{i:00}", UserDataFixtures.Noon.AddMinutes(i), plan))));
+
+        var all = await first.ListAsync();
+        Assert.That(all, Has.Count.EqualTo(1));
+        Assert.That(results.Select(r => r.Id).Distinct(), Is.EqualTo(new[] { all[0].Id }));
+    }
+
+    [Test]
     public async Task Favorites_FileOfNewerSchema_IsNeverOverwrittenBySaveOrRemove()
     {
         const string newer = """{ "schemaVersion": 3, "favorites": [] }""";
@@ -244,6 +260,7 @@ public sealed class UserDataAdaptersTests
 
         Assert.That((await AssertThrowsAsync(() => adapter.SaveAsync(UserDataFixtures.Favorite()))).Error, Is.EqualTo(UserDataStoreError.UnsupportedSchemaVersion));
         Assert.That((await AssertThrowsAsync(() => adapter.RemoveAsync("f1"))).Error, Is.EqualTo(UserDataStoreError.UnsupportedSchemaVersion));
+        Assert.That((await AssertThrowsAsync(() => adapter.AddIfPlanAbsentAsync(UserDataFixtures.Favorite()))).Error, Is.EqualTo(UserDataStoreError.UnsupportedSchemaVersion));
         Assert.That(await File.ReadAllTextAsync(path), Is.EqualTo(newer));
     }
 
