@@ -26,6 +26,9 @@ public enum CombinationSlot
 
     /// <summary>A footwork cue.</summary>
     Footwork = 6,
+
+    /// <summary>Any technique except conditioning (used by the generator's unrestricted fallback search).</summary>
+    Any = 7,
 }
 
 /// <summary>Matching between slot kinds and technique definitions.</summary>
@@ -43,6 +46,7 @@ public static class CombinationSlots
             CombinationSlot.Elbow => technique.Category == TechniqueCategory.Elbow,
             CombinationSlot.Defense => technique.Category == TechniqueCategory.Defense,
             CombinationSlot.Footwork => technique.Category == TechniqueCategory.Footwork,
+            CombinationSlot.Any => technique.Category != TechniqueCategory.Conditioning,
             _ => false,
         };
     }

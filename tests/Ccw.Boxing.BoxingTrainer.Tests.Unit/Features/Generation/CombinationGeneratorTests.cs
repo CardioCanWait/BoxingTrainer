@@ -157,7 +157,39 @@ public sealed class CombinationGeneratorTests
         }
 
         Assert.That(used, Is.SupersetOf(CombinationGrammar.Patterns.Select(p => p.Name)));
-        Assert.That(used, Does.Not.Contain("fallback-walk"));
+        Assert.That(used, Does.Not.Contain("free-walk"));
+    }
+
+    [Test]
+    public void RequiredTechniqueExcludedByEmphasis_IsRejected()
+    {
+        var emphasis = EmphasisProfile.Default.With("cross", TechniqueEmphasis.Excluded);
+        var options = Options(SportRuleset.Boxing, SkillLevel.Beginner, WorkoutObjective.Technique, 1, emphasis);
+        var cross = Catalog.Get("cross");
+
+        Assert.Throws<DomainValidationException>(() => new CombinationGenerator(options).Generate(new CombinationRequest(2, 4, false, [cross]), options.CreateRandom("e")));
+    }
+
+    [Test]
+    public void FreeSlotSearch_HonoursLengthLoopAndRecoveryWhenPatternsCannotFit()
+    {
+        // Min length 9 exceeds every pattern's maximum, forcing the unrestricted search.
+        var options = Options(SportRuleset.MuayThai, SkillLevel.Advanced, WorkoutObjective.Power, 4);
+        var combination = new CombinationGenerator(options).Generate(new CombinationRequest(9, 10, true), options.CreateRandom("f"));
+        var run = 0;
+        foreach (var t in combination.Techniques)
+        {
+            run = t.Cadence == TechniqueCadence.Committed ? run + 1 : 0;
+            Assert.That(run, Is.LessThanOrEqualTo(3));
+        }
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(combination.PatternName, Is.EqualTo("free-walk"));
+            Assert.That(combination.Techniques.Length, Is.InRange(9, 10));
+            Assert.That(new SequenceValidator(options.Matrix).Validate(combination.Ids, Catalog).IsValid, Is.True);
+            Assert.That(options.Matrix.IsValid(combination.Techniques[^1].Id, combination.Techniques[0].Id), Is.True);
+        });
     }
 
     [Test]
