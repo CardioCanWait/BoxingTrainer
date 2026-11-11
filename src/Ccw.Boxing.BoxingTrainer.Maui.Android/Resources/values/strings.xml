@@ -14,4 +14,10 @@
     <string name="widget_data_time_content_description">Time of last refresh</string>
     <!-- Short message shown after the sample widget was added to the home screen from inside the app. ccw-localization-max-chars: 56 -->
     <string name="widget_added_toast">Widget added to your home screen</string>
+    <!-- Notification channel name for the ongoing notification shown while a workout's voice coaching keeps running with the screen off. Used by AudioPlaybackService. ccw-localization-max-chars: 28 -->
+    <string name="audio_session_channel_name">Workout audio</string>
+    <!-- Title of the ongoing notification shown while a workout is running and voice coaching is active in the background. Used by AudioPlaybackService. ccw-localization-max-chars: 32 -->
+    <string name="audio_session_notification_title">Workout in progress</string>
+    <!-- Second line of the ongoing workout notification; tells the user the voice coach is active. Used by AudioPlaybackService. ccw-localization-max-chars: 48 -->
+    <string name="audio_session_notification_text">Voice coaching is active</string>
 </resources>

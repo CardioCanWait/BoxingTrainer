@@ -14,4 +14,10 @@
     <string name="widget_data_time_content_description">上次刷新时间</string>
     <!-- Short message shown after the sample widget was added to the home screen from inside the app. -->
     <string name="widget_added_toast">小组件已添加到主屏幕</string>
+    <!-- Notification channel name for the ongoing notification shown while a workout's voice coaching keeps running with the screen off. Used by AudioPlaybackService. -->
+    <string name="audio_session_channel_name">训练语音</string>
+    <!-- Title of the ongoing notification shown while a workout is running and voice coaching is active in the background. Used by AudioPlaybackService. -->
+    <string name="audio_session_notification_title">训练进行中</string>
+    <!-- Second line of the ongoing workout notification; tells the user the voice coach is active. Used by AudioPlaybackService. -->
+    <string name="audio_session_notification_text">语音指导已开启</string>
 </resources>

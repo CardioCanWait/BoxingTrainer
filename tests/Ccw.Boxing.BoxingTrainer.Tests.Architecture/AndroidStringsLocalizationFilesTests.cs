@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace Ccw.Boxing.BoxingTrainer.Tests.Architecture;
 
-/// <summary>Verifies that the native toolbar adapter's accessibility labels and the sample widget's strings exist in every supported language.</summary>
+/// <summary>Verifies that the native toolbar adapter's accessibility labels, the sample widget's strings and the workout audio notification exist in every supported language.</summary>
 [TestFixture]
 public sealed class AndroidStringsLocalizationFilesTests
 {
@@ -45,6 +45,9 @@ public sealed class AndroidStringsLocalizationFilesTests
     /// <summary>The navigation accessibility labels of the toolbar adapter and the strings of the sample widget; every language file carries exactly these.</summary>
     private static readonly string[] ExpectedStringNames =
     [
+        "audio_session_channel_name",
+        "audio_session_notification_text",
+        "audio_session_notification_title",
         "navigation_open_drawer",
         "navigation_up",
         "widget_added_toast",

@@ -27,6 +27,6 @@ internal static class WidgetAndroidResources
         return id <= 0 ? name : context.GetString(id) ?? name;
     }
 
-    private static int Resolve(Context context, string name, string type)
+    internal static int Resolve(Context context, string name, string type)
         => context.Resources?.GetIdentifier(name, type, context.PackageName) ?? 0;
 }

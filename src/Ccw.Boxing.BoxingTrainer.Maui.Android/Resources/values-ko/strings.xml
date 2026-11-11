@@ -14,4 +14,10 @@
     <string name="widget_data_time_content_description">마지막 새로고침 시간</string>
     <!-- Short message shown after the sample widget was added to the home screen from inside the app. -->
     <string name="widget_added_toast">위젯을 홈 화면에 추가했습니다</string>
+    <!-- Notification channel name for the ongoing notification shown while a workout's voice coaching keeps running with the screen off. Used by AudioPlaybackService. -->
+    <string name="audio_session_channel_name">운동 오디오</string>
+    <!-- Title of the ongoing notification shown while a workout is running and voice coaching is active in the background. Used by AudioPlaybackService. -->
+    <string name="audio_session_notification_title">운동 진행 중</string>
+    <!-- Second line of the ongoing workout notification; tells the user the voice coach is active. Used by AudioPlaybackService. -->
+    <string name="audio_session_notification_text">음성 코칭이 활성화됨</string>
 </resources>
