@@ -23,6 +23,14 @@ internal static class Guard
         return value;
     }
 
+    private static void WholeMilliseconds(TimeSpan value, string name)
+    {
+        if (value.Ticks % TimeSpan.TicksPerMillisecond != 0)
+        {
+            throw new DomainValidationException($"{name} must be a whole number of milliseconds.");
+        }
+    }
+
     public static TimeSpan Positive(TimeSpan value, string name)
     {
         if (value <= TimeSpan.Zero)
@@ -34,6 +42,8 @@ internal static class Guard
         {
             throw new DomainValidationException($"{name} must not exceed {MaxDuration}.");
         }
+
+        WholeMilliseconds(value, name);
 
         return value;
     }
@@ -52,6 +62,8 @@ internal static class Guard
         {
             throw new DomainValidationException($"{name} must not exceed {MaxDuration}.");
         }
+
+        WholeMilliseconds(value, name);
 
         return value;
     }

@@ -39,6 +39,10 @@ public sealed class IntervalScheduleTests
     }
 
     [Test]
+    public void Constructor_SubMillisecondDuration_Throws() =>
+        Assert.Throws<DomainValidationException>(() => new IntervalSchedule(TimeSpan.FromTicks(TimeSpan.TicksPerMillisecond + 1), TimeSpan.Zero, 1));
+
+    [Test]
     public void Equality_IsStructural() =>
         Assert.That(new IntervalSchedule(TimeSpan.FromSeconds(1), TimeSpan.Zero, 2), Is.EqualTo(new IntervalSchedule(TimeSpan.FromSeconds(1), TimeSpan.Zero, 2)));
 }
