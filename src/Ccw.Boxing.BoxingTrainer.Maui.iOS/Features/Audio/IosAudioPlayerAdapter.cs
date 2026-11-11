@@ -47,9 +47,9 @@ public sealed class IosAudioPlayerAdapter(IosAudioSessionController session) : I
         }
 
         var roots = new[] { Microsoft.Maui.Storage.FileSystem.AppDataDirectory, NSBundle.MainBundle.BundlePath };
-        foreach (var relative in PureVoicePackLayout.Candidates(voiceId, key))
+        foreach (var root in roots)
         {
-            foreach (var root in roots)
+            foreach (var relative in PureVoicePackLayout.Candidates(voiceId, key))
             {
                 var path = Path.Combine(root, relative);
                 if (File.Exists(path))

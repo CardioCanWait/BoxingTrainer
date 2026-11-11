@@ -96,11 +96,13 @@ internal sealed class AndroidAudioFocus : Java.Lang.Object, AudioManager.IOnAudi
             return;
         }
 
-        if (signal is AudioFocusSignal.Lost)
+        if (signal is AudioFocusSignal.Lost or AudioFocusSignal.LostTransient)
         {
-            // Permanent loss: the system already dropped our request, so there is nothing left to abandon later.
+            // The system no longer counts us as the focus owner, so the next fragment must ask again instead of trusting a stale flag.
             lock (_gate)
             {
+                _abandonTimer?.Dispose();
+                _abandonTimer = null;
                 _held = false;
             }
         }

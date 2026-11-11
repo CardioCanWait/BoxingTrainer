@@ -67,10 +67,7 @@ public sealed class AudioPlaybackService : Service
             ? new Notification.Builder(this, ChannelId)
             : new Notification.Builder(this);
         var smallIcon = Resources?.GetIdentifier("ic_stat_alert", "drawable", PackageName) ?? 0;
-        if (smallIcon > 0)
-        {
-            builder.SetSmallIcon(smallIcon);
-        }
+        builder.SetSmallIcon(smallIcon > 0 ? smallIcon : global::Android.Resource.Drawable.IcMediaPlay);
 
         return builder
             .SetContentTitle(GetResourceString("audio_session_notification_title"))!

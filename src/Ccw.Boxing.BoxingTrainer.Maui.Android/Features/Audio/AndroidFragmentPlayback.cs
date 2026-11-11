@@ -46,7 +46,14 @@ internal sealed class AndroidFragmentPlayback : IDisposable
                 _player = player;
                 player.SetAudioAttributes(attributes);
                 player.SetWakeMode(context, global::Android.OS.WakeLockFlags.Partial);
-                player.SetDataSource(source.FileDescriptor, source.StartOffset, source.Length);
+                if (source.Length < 0)
+                {
+                    player.SetDataSource(source.FileDescriptor);
+                }
+                else
+                {
+                    player.SetDataSource(source.FileDescriptor, source.StartOffset, source.Length);
+                }
                 player.Prepared += (_, _) => Start();
                 player.Completion += (_, _) => Finish(null);
                 player.Error += (_, args) =>

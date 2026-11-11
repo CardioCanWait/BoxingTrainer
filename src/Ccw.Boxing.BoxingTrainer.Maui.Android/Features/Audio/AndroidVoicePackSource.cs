@@ -35,7 +35,7 @@ internal static class AndroidVoicePackSource
                     return new AssetFileDescriptor(
                         global::Android.OS.ParcelFileDescriptor.Open(file, global::Android.OS.ParcelFileMode.ReadOnly)!,
                         0,
-                        AssetFileDescriptor.UnknownLength);
+                        file.Length());
                 }
             }
         }
