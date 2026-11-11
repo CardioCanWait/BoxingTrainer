@@ -4,4 +4,7 @@
     <AssemblyName>Ccw.Boxing.BoxingTrainer.Ports</AssemblyName>
     <RootNamespace>Ccw.Boxing.BoxingTrainer.Ports</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ccw.Boxing.BoxingTrainer.Domain\Ccw.Boxing.BoxingTrainer.Domain.csproj" />
+  </ItemGroup>
 </Project>
