@@ -1,0 +1,63 @@
+using Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.AppCheck.Infrastructure;
+using Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.Widgets.Infrastructure;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Review.Infrastructure;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Notifications;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Notifications.Services;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Widgets.Services;
+using Ccw.Boxing.BoxingTrainer.Ports.Contracts.Driven;
+using Ccw.Boxing.BoxingTrainer.Ports.Contracts.Driving;
+using Ccw.Foundation.Abstractions;
+using Ccw.Foundation.AppCheck;
+using Ccw.Foundation;
+using Ccw.Foundation.Notifications;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace Ccw.Boxing.BoxingTrainer.CompositionRoot;
+
+/// <summary>
+/// Provides app-specific DI wiring for the generated app's own driven adapters.
+/// Foundation-level infrastructure is registered separately via
+/// <c>Ccw.Foundation.FoundationExtensions.AddFoundation</c>.
+/// Generated apps should extend <see cref="AddAppServices"/> with their own driven
+/// adapter registrations (API clients, device adapters, etc.).
+/// </summary>
+public static class CompositionExtensions
+{
+    /// <summary>
+    /// Registers app-owned services that remain outside Foundation after extraction.
+    /// Notification use cases, StarterKit's sample rule, and App Check device attestation are registered here;
+    /// Foundation's notification module and localized text providers are supplied by the MAUI startup composition.
+    /// </summary>
+    public static IServiceCollection AddAppServices(
+        this IServiceCollection services)
+    {
+        services.AddAppCheck();
+        services.AddSingleton<IAppCheckPort, AppCheckAdapter>();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<INotificationRuleType, SampleNotificationRuleType>());
+        services.TryAddTransient<NotificationRulesService>();
+        services.TryAddTransient<NotificationStatusService>();
+        services.TryAddTransient<NotificationRunService>();
+        AddWidgets(services);
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the widget feature: the pin and appearance use cases and no-op platform ports. TryAdd keeps a platform composition root's real adapters
+    /// (registered before or after) in place, so heads without widgets still resolve every widget dependency.
+    /// </summary>
+    private static void AddWidgets(IServiceCollection services)
+    {
+        services.TryAddSingleton<WidgetPinService>();
+        services.TryAddSingleton<WidgetAppearanceService>();
+        services.TryAddSingleton<IWidgetPinPort, NoOpWidgetPinAdapter>();
+        services.TryAddSingleton<IWidgetUpdaterPort, NoOpWidgetUpdaterAdapter>();
+    }
+
+    /// <summary>
+    /// Creates the app-owned review-state provider that feeds Foundation's DevConsole review page
+    /// from the same persisted keys the app's review feature already uses.
+    /// </summary>
+    public static IDevConsoleReviewInfoProvider CreateDevConsoleReviewInfoProvider()
+        => new AppReviewInfoProvider(new MauiSettings());
+}

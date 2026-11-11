@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Inset that keeps widget content clear of the rounded widget corners on Android 11 and older. -->
+    <dimen name="widget_corner_safe_inset">8dp</dimen>
+</resources>

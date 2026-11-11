@@ -1,0 +1,302 @@
+<?xml version='1.0' encoding='utf-8'?>
+<root xmlns:ns1="urn:schemas-microsoft-com:xml-msdata" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:schema id="root">
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xs:element name="root" ns1:IsDataSet="true">
+      <xs:complexType>
+        <xs:choice maxOccurs="unbounded">
+          <xs:element name="metadata">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" />
+              </xs:sequence>
+              <xs:attribute name="name" use="required" type="xsd:string" />
+              <xs:attribute name="type" type="xsd:string" />
+              <xs:attribute name="mimetype" type="xsd:string" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="assembly">
+            <xs:complexType>
+              <xs:attribute name="alias" type="xsd:string" />
+              <xs:attribute name="name" type="xsd:string" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="data">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+                <xs:element name="comment" type="xsd:string" minOccurs="0" ns1:Ordinal="2" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" ns1:Ordinal="1" />
+              <xs:attribute name="type" type="xsd:string" ns1:Ordinal="3" />
+              <xs:attribute name="mimetype" type="xsd:string" ns1:Ordinal="4" />
+              <xs:attribute ref="xml:space" />
+            </xs:complexType>
+          </xs:element>
+          <xs:element name="resheader">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="value" type="xsd:string" minOccurs="0" ns1:Ordinal="1" />
+              </xs:sequence>
+              <xs:attribute name="name" type="xsd:string" use="required" />
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MainPageHeading" xml:space="preserve">
+    <value>Boxing Trainer</value>
+    <comment>Main heading shown on the home page. This is the application name — treat as an invariant brand name and keep the same value across localized resx files.</comment>
+  </data>
+  <data name="ReviewPromptTitle" xml:space="preserve">
+    <value>Ti piace l'app?</value>
+    <comment>Title of the in-app review prompt dialog shown to eligible users after multiple opens.</comment>
+  </data>
+  <data name="ReviewPromptMessage" xml:space="preserve">
+    <value>Vorresti valutarci? Ci aiuta molto!</value>
+    <comment>Body text of the in-app review prompt dialog asking the user to rate the app.</comment>
+  </data>
+  <data name="ReviewPromptRateButton" xml:space="preserve">
+    <value>Valuta ora</value>
+    <comment>Affirmative action button label in the review prompt dialog — user accepts to rate the app.</comment>
+  </data>
+  <data name="ReviewPromptLaterButton" xml:space="preserve">
+    <value>Forse più tardi</value>
+    <comment>Dismissal button label in the review prompt dialog — user defers rating to a later time.</comment>
+  </data>
+  <data name="OpenDevConsoleButton" xml:space="preserve">
+    <value>Open Developer Console</value>
+    <comment>Label for the button on the main page that opens the developer/debug console.</comment>
+  </data>
+  <data name="TelemetryOptOutTitle" xml:space="preserve">
+    <value>Dati di utilizzo e arresti anomali</value>
+    <comment>Title of the dialog asking whether the app may collect anonymous usage and crash data.</comment>
+  </data>
+  <data name="TelemetryOptOutMessage" xml:space="preserve">
+    <value>Condividere statistiche di utilizzo anonime e segnalazioni di arresti anomali per migliorare l'app? Alcune impostazioni dell'app, come la frequenza con cui compaiono gli annunci, vengono aggiornate da remoto; questo non dipende dalla tua scelta.</value>
+    <comment>Body of the dialog asking whether to share anonymous usage statistics and crash reports. The second sentence informs (not asks) that some settings such as ad frequency are configured remotely and that this happens regardless of the user's answer; translate it as a neutral statement, not as part of the question.</comment>
+  </data>
+  <data name="TelemetryOptOutAllow" xml:space="preserve">
+    <value>Consenti</value>
+    <comment>Short dialog button that accepts sharing usage and crash data. Keep it to one or two words.</comment>
+  </data>
+  <data name="TelemetryOptOutDeny" xml:space="preserve">
+    <value>Non consentire</value>
+    <comment>Short dialog button that declines sharing usage and crash data. Keep it to one or two words.</comment>
+  </data>
+  <data name="AdLoadingMessage" xml:space="preserve">
+    <value>Confezioniamo per lei una pubblicità di prim'ordine, signore...</value>
+    <comment>Shown on a loading screen while an ad that was not preloaded is fetched. Deliberately tongue-in-cheek.</comment>
+  </data>
+  <data name="PrivacySettingsLink" xml:space="preserve">
+    <value>Impostazioni sulla privacy</value>
+    <comment>Link in the navigation drawer that opens the ad and analytics privacy choices. Keep it short.</comment>
+  </data>
+  <data name="LanguageSettingsLink" xml:space="preserve">
+    <value>Lingua</value>
+    <comment>Link in the navigation drawer that opens the in-app language picker.</comment>
+  </data>
+  <data name="LanguagePickerSearchPlaceholder" xml:space="preserve">
+    <value>Cerca lingue</value>
+  </data>
+  <data name="LanguagePickerSystemDefault" xml:space="preserve">
+    <value>Predefinito di sistema</value>
+  </data>
+  <data name="PickLanguageLabel" xml:space="preserve">
+    <value>Scegli una lingua</value>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="LanguageSavedTitle" xml:space="preserve">
+    <value>Lingua salvata</value>
+  </data>
+  <data name="LanguageSavedMessage" xml:space="preserve">
+    <value>Riavvia l'app per applicare la nuova lingua.</value>
+  </data>
+  <data name="LanguageSavedOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+
+  <data name="NotificationsLink" xml:space="preserve">
+    <value>Notifiche</value>
+  </data>
+  <data name="NotificationsTitle" xml:space="preserve">
+    <value>Notifiche</value>
+  </data>
+  <data name="NotificationsDescription" xml:space="preserve">
+    <value>Gestisci le impostazioni e gli avvisi di esempio dell’app.</value>
+  </data>
+  <data name="SampleNotificationRuleLabel" xml:space="preserve">
+    <value>Avviso di prova</value>
+  </data>
+  <data name="SampleNotificationRuleDescription" xml:space="preserve">
+    <value>Attiva questo avviso per verificare la ricezione delle notifiche.</value>
+  </data>
+  <data name="NotificationPermissionGranted" xml:space="preserve">
+    <value>Le notifiche sono consentite.</value>
+  </data>
+  <data name="NotificationPermissionNotDetermined" xml:space="preserve">
+    <value>Il permesso per le notifiche non è stato ancora richiesto.</value>
+  </data>
+  <data name="NotificationPermissionDenied" xml:space="preserve">
+    <value>Le notifiche sono bloccate. Modifica l’impostazione di sistema.</value>
+  </data>
+  <data name="NotificationPermissionUnavailable" xml:space="preserve">
+    <value>Le notifiche non sono disponibili su questo dispositivo.</value>
+  </data>
+  <data name="NotificationChannelName" xml:space="preserve">
+    <value>Notifiche dell’app</value>
+  </data>
+  <data name="NotificationChannelDescription" xml:space="preserve">
+    <value>Avvisi inviati da questa app.</value>
+  </data>
+  <data name="SampleNotificationTitle" xml:space="preserve">
+    <value>Notifica di prova</value>
+  </data>
+  <data name="SampleNotificationBody" xml:space="preserve">
+    <value>La configurazione delle notifiche funziona.</value>
+  </data>
+
+  <data name="OpenNotificationSettings" xml:space="preserve">
+    <value>Apri impostazioni</value>
+  </data>
+  <data name="NotificationRulesEmptyState" xml:space="preserve">
+    <value>Nessun avviso è attivo. Attiva l’avviso di prova per testare le notifiche.</value>
+  </data>
+  <data name="WhatsNewTitle" xml:space="preserve">
+    <value>Scopri le novità</value>
+    <comment>Heading of the "What's new" popup shown once after an app update, above the list of release notes.</comment>
+  </data>
+  <data name="WhatsNewDismissButton" xml:space="preserve">
+    <value>Ho capito</value>
+    <comment>Button that closes the "What's new" popup after the user has read the release notes. Short confirmation such as "Got it".</comment>
+  </data>
+
+  <data name="HuaweiConsentTitle" xml:space="preserve">
+    <value>Annunci e i tuoi dati</value>
+    <comment>Title of the notice asking the user to allow ads from Huawei Ads (Huawei AppGallery build only). Keep Huawei Ads unchanged. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="HuaweiConsentMessage" xml:space="preserve">
+    <value>Questa app mostra annunci di Huawei Ads. Per mostrarli, Huawei Ads raccoglie gli identificatori del tuo dispositivo (incluso l'ID pubblicitario) e le informazioni di rete e li usa per personalizzare gli annunci. Se rifiuti, non verrà mostrato alcun annuncio. Puoi cambiare scelta più tardi in Impostazioni sulla privacy.</value>
+    <comment>Body of the notice asking for consent to Huawei Ads. Names Huawei Ads as the recipient of the device identifiers (including the advertising ID) and network information, says what it is used for, that declining shows no ads, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Huawei Ads unchanged. ccw-localization-max-chars: 380</comment>
+  </data>
+  <data name="HuaweiConsentAllow" xml:space="preserve">
+    <value>Consenti</value>
+    <comment>Short notice button that accepts ads from Huawei Ads. Use the same wording as TelemetryOptOutAllow. ccw-localization-max-chars: 15</comment>
+  </data>
+  <data name="HuaweiConsentDeny" xml:space="preserve">
+    <value>Non consentire</value>
+    <comment>Short notice button that declines ads from Huawei Ads. Use the same wording as TelemetryOptOutDeny. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="PrivacyPolicyPromptTitle" xml:space="preserve">
+    <value>Informativa sulla privacy</value>
+    <comment>Title of the dialog shown on first launch that asks the user to read the privacy policy (Huawei AppGallery build). Use the same wording as PrivacyPolicyLink. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="PrivacyPolicyPromptMessage" xml:space="preserve">
+    <value>Benvenuto in Boxing Trainer. Prima di continuare, leggi l’Informativa sulla privacy. L’app è gratuita e mostra annunci di Huawei Ads. Se consenti la personalizzazione, Huawei Ads usa gli identificatori del tuo dispositivo (incluso l’ID pubblicità) e le informazioni di rete per personalizzarli. Altrimenti vedrai comunque annunci, ma non personalizzati. Puoi cambiare scelta in seguito in Impostazioni sulla privacy.</value>
+    <comment>Body of the single first-launch privacy notice (Huawei AppGallery build), the only privacy notice the user sees. It welcomes the user to the app, asks them to read the privacy policy, says the app is free and shows ads from Huawei Ads, that allowing personalization lets Huawei Ads use device identifiers (including the advertising ID) and network information to personalize ads, that without it ads are still shown but are not personalized, and that the choice can be changed later in Privacy settings. Keep the app name Boxing Trainer and Huawei Ads unchanged. The localized names of the privacy policy and of the Privacy settings link are inserted for the policy and the settings link; use the same wording as PrivacyPolicyLink and PrivacySettingsLink. ccw-localization-max-chars: 520</comment>
+  </data>
+  <data name="PrivacyPolicyPromptLink" xml:space="preserve">
+    <value>Leggi l’informativa</value>
+    <comment>Tappable link in the first-launch dialog that opens the privacy policy web page. It is an invitation to read the policy. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="PrivacyPolicyPromptCrashReports" xml:space="preserve">
+    <value>Invia anche segnalazioni di arresti anomali e conteggi d’uso anonimi a Sentry (Germania)</value>
+    <comment>Label of the opt-in switch (off by default) on the first-launch privacy notice (Huawei AppGallery build): allows sending crash reports and anonymous usage counts to Sentry, a crash reporting service with servers in Germany. Keep Sentry unchanged. Sits next to a switch, so keep it one short sentence. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="PrivacyPolicyPromptAgreePersonalized" xml:space="preserve">
+    <value>Accetta e personalizza</value>
+    <comment>Primary button of the first-launch privacy notice: agrees to the privacy policy and allows personalized ads. Short. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="PrivacyPolicyPromptAgreeBasic" xml:space="preserve">
+    <value>Accetta senza personalizzare</value>
+    <comment>Secondary button of the first-launch privacy notice: agrees to the privacy policy but does not allow ad personalization (ads are still shown). Short. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="PrivacySettingsAdsPersonalization" xml:space="preserve">
+    <value>Annunci personalizzati di Huawei Ads</value>
+    <comment>Label of the switch on the Privacy settings screen (Huawei AppGallery build) that lets Huawei Ads personalize ads; ads are shown either way. Sits next to a switch, so keep it short. Keep Huawei Ads unchanged. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="SaveSettingsButton" xml:space="preserve">
+    <value>Salva impostazioni</value>
+  </data>
+  <data name="HuaweiTelemetryConsentTitle" xml:space="preserve">
+    <value>Crash e dati di utilizzo</value>
+    <comment>Title of the notice asking the user to allow crash reports and anonymous usage counts to be sent to Sentry (Huawei AppGallery build only). Keep Sentry unchanged. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="HuaweiTelemetryConsentMessage" xml:space="preserve">
+    <value>Per trovare e correggere i crash e vedere quali funzioni vengono usate, questa app può inviare report dei crash e conteggi d'uso anonimi a Sentry (server in Germania). I report contengono la versione dell'app, il modello del dispositivo, la versione di Android e le ultime azioni. L'app non raccoglie il tuo nome, la tua e-mail né l'ID pubblicitario. Se rifiuti, non viene inviato nulla. Puoi cambiare scelta più tardi in Impostazioni sulla privacy.</value>
+    <comment>Body of the notice asking for consent to send crash reports and anonymous usage counts to Sentry. Names Sentry as the recipient and Germany as the server location, says what it is used for (finding and fixing crashes and seeing which features are used), lists what reports contain (app version, device model, Android version, latest app actions) and that the app does not collect name, email or advertising ID (state what the app does not collect; do not promise that reports can never contain such data), that declining sends nothing, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Sentry unchanged. ccw-localization-max-chars: 500</comment>
+  </data>
+  <data name="AddWidgetButton" xml:space="preserve">
+    <value>Aggiungi widget</value><comment>Button label that shows instructions for adding a home-screen widget. ccw-localization-max-chars: 20</comment></data>
+  <data name="WidgetGalleryTitle" xml:space="preserve">
+    <value>Widget disponibili</value><comment>Section label above the gallery of widget previews on the widget settings page. Names what the cards below show: the home-screen widgets the app offers. ccw-localization-max-chars: 30</comment></data>
+  <data name="WidgetGalleryIntro" xml:space="preserve">
+    <value>Guarda come appare ogni widget prima di aggiungerlo.</value><comment>One sentence under the gallery label telling the user the cards show what each widget looks like before adding it. ccw-localization-max-chars: 60</comment></data>
+  <data name="WidgetGalleryResizeHint" xml:space="preserve">
+    <value>Suggerimento: puoi ridimensionare qualsiasi widget dopo averlo aggiunto.</value><comment>One-sentence tip under the widget gallery intro on Android: after a widget is added to the home screen it can be resized with the launcher's resize handles. Shown on Android only. ccw-localization-max-chars: 75</comment></data>
+  <data name="WidgetSettingsTitle" xml:space="preserve">
+    <value>Impostazioni widget</value><comment>Navigation bar title for the widget settings page. ccw-localization-max-chars: 25</comment></data>
+  <data name="AutoRefreshLabel" xml:space="preserve">
+    <value>Aggiornamento automatico (si applica a tutti i widget)</value><comment>Section label for the auto-refresh interval setting. Clarifies the setting affects every widget, not just one. ccw-localization-max-chars: 60</comment></data>
+  <data name="RefreshIntervalFormat" xml:space="preserve">
+    <value>Aggiorna automaticamente ogni {0:F0} minuti</value><comment>Dynamic label showing the selected auto-refresh interval. {0} is replaced by a number — preserve it exactly. ccw-localization-max-chars: 55</comment></data>
+  <data name="AppearanceLabel" xml:space="preserve">
+    <value>Aspetto (si applica a tutti i widget)</value><comment>Section label for widget appearance settings. Clarifies the setting affects every widget. ccw-localization-max-chars: 50</comment></data>
+  <data name="BackgroundColorLabel" xml:space="preserve">
+    <value>Colore di sfondo</value><comment>Sub-label above the color palette picker for the widget background color. ccw-localization-max-chars: 25</comment></data>
+  <data name="PaletteInstructions" xml:space="preserve">
+    <value>Tocca un punto qualsiasi della tavolozza per scegliere un colore.</value><comment>Instruction text below the color palette. Tells the user how to select a color. ccw-localization-max-chars: 65</comment></data>
+  <data name="TransparencyFormat" xml:space="preserve">
+    <value>Trasparenza: {0:F2}</value><comment>Dynamic label showing the selected transparency value (0.00–1.00). {0} is replaced by a number — preserve it exactly. ccw-localization-max-chars: 25</comment></data>
+  <data name="WidgetSettingsSavedMessage" xml:space="preserve"><value>Impostazioni dei widget salvate.</value><comment>Message in the dialog shown after the user saves the widget settings (background colour, transparency, refresh interval). Short confirmation sentence.</comment></data>
+  <data name="WidgetPreviewSampleText" xml:space="preserve">
+    <value>Il tuo widget apparira cosi</value><comment>Sample text shown inside the widget color preview box. Gives the user a sense of readability against the chosen background. ccw-localization-max-chars: 45</comment></data>
+  <data name="AppleWidgetSystemAppearance" xml:space="preserve">
+    <value>Aspetto del sistema</value>
+    <comment>Apple-only widget appearance selector: adaptive standard system background and foreground.</comment>
+  </data>
+  <data name="AppleWidgetCustomColor" xml:space="preserve">
+    <value>Colore personalizzato</value>
+    <comment>Apple-only widget appearance selector: chosen RGB is fully opaque in normal full-color mode.</comment>
+  </data>
+  <data name="AppleWidgetSystemPreview" xml:space="preserve">
+    <value>Anteprima dello sfondo standard chiaro/scuro. L’aspetto trasparente o con tinta si sceglie nella schermata Home.</value>
+    <comment>Honest app preview description: standard light/dark only; real Clear/Tinted presentation is chosen by the OS on the Home Screen.</comment>
+  </data>
+  <data name="AppleWidgetInstructions" xml:space="preserve"><value>Tieni premuta la schermata Home, apri la galleria dei widget, cerca Boxing Trainer, scegli un widget e tocca Aggiungi widget.</value><comment>Instructions for adding an iPhone or iPad Home Screen widget. Keep the product name Boxing Trainer unchanged.</comment></data>
+  <data name="AndroidWidgetInstructions" xml:space="preserve"><value>Come aggiungerli:
+1) Tieni premuta la schermata Home.
+2) Tocca Widget.
+3) Trova Boxing Trainer.
+4) Trascina un widget sulla schermata Home.</value><comment>Instructions shown on Android for adding a home-screen widget. Lists the available widgets (Fear and Greed value, Fear and Greed chart, Bitcoin dominance, top movers heatmap, coin price) and four numbered steps; keep line breaks, bullets and numbering. Keep the product name Boxing Trainer unchanged; translate the word Widgets exactly as the Android launcher names it in the language.</comment></data>
+  <data name="WidgetsUnavailableMessage" xml:space="preserve"><value>I widget non sono disponibili su questo dispositivo.</value><comment>Message in the dialog shown when the user opens the widget instructions on a device that does not support home-screen widgets. Short sentence.</comment></data>
+  <data name="WidgetInstructionsDismiss" xml:space="preserve"><value>OK</value><comment>Dismisses the widget installation instructions dialog.</comment></data>
+  <data name="WidgetsLink" xml:space="preserve">
+    <value>Widget</value>
+    <comment>Label of the drawer menu entry that opens the widgets page, where users pick, add and style home-screen widgets. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="WidgetSampleName" xml:space="preserve">
+    <value>Widget di esempio</value>
+    <comment>Name of the sample home-screen widget on the widgets page; the same name the system widget picker shows. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="WidgetSampleDescription" xml:space="preserve">
+    <value>Mostra quante volte e quando il widget è stato aggiornato.</value>
+    <comment>One-line description of the sample widget on the widgets page; the same text the system widget picker shows. ccw-localization-max-chars: 80</comment>
+  </data>
+</root>

@@ -1,0 +1,46 @@
+{
+  "comment": "Which source files define how each widget preview looks, per platform: the top-level image/sources are the Android widget, 'ios' is the Apple widget. scripts/widget-previews.py (re)computes every sourceHash after the preview images were regenerated (scripts/regenerate-widget-previews.sh for Android, scripts/regenerate-apple-widget-previews.sh for iOS); WidgetPreviewFingerprintTests fails when a hash no longer matches. The optional 'strings' lists the English resource keys whose text is drawn into the image (the key and its English value are hashed too, so rewording a shown string forces a regeneration while editing an unrelated string does not). Edit 'sources' or 'strings' by hand when a widget's look starts depending on another file or string.",
+  "widgets": [
+    {
+      "kind": "SampleWidget",
+      "image": "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Resources/drawable-nodpi/widget_preview_sample.png",
+      "sources": [
+        "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Features/Widgets/Infrastructure/WidgetPreviewFactory.cs",
+        "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Features/Widgets/Infrastructure/WidgetStyleSettings.cs",
+        "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Features/Widgets/Infrastructure/WidgetAndroidResources.cs",
+        "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Features/Widgets/Infrastructure/SampleWidgetProvider.cs",
+        "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Resources/layout/sample_widget.axml",
+        "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Resources/values/dimens.xml",
+        "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Resources/values-v31/dimens.xml",
+        "src/Ccw.Boxing.BoxingTrainer.Primitives/Features/Widgets/PureWidgetPreviewSample.cs",
+        "src/Ccw.Boxing.BoxingTrainer.Primitives/Features/Widgets/PureWidgetAppearanceSettings.cs"
+      ],
+      "sourceHash": "83dfe9ca757fde7fdb2aec0ef510750ce45048db6a36af81e5fc02e9c766d0f6",
+      "strings": {
+        "file": "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Resources/values/strings.xml",
+        "keys": [
+          "widget_provider_label",
+          "widget_sample_refreshes_label"
+        ]
+      },
+      "ios": {
+        "image": "src/Ccw.Boxing.BoxingTrainer.Maui/Platforms/iOS/Resources/widget_preview_sample.png",
+        "sources": [
+          "native/AppleWidgets/SampleWidgets/SampleWidget.swift",
+          "native/AppleWidgets/SampleWidgets/SampleWidgetTimelineProvider.swift",
+          "native/AppleWidgets/SampleWidgets/WidgetSettings.swift",
+          "native/AppleWidgets/SampleWidgetsTests/SamplePreviewExportTests.swift"
+        ],
+        "sourceHash": "be18794edd6af97255a34353f945ea5efc4a6a3d20d67ac28e51a3488039722e",
+        "strings": {
+          "file": "native/AppleWidgets/SampleWidgets/Localizable.xcstrings",
+          "keys": [
+            "widget_provider_label",
+            "widget_sample_refreshes_label",
+            "widget_updated_format %@"
+          ]
+        }
+      }
+    }
+  ]
+}

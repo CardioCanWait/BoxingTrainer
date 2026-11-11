@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android accessibility label for the toolbar back/up button. Used by SafeShellToolbarTracker. ccw-localization-max-chars: 25 -->
+    <string name="navigation_up">Navigate up</string>
+    <!-- Android accessibility label for the toolbar hamburger/open drawer button. Used by SafeShellToolbarTracker. ccw-localization-max-chars: 32 -->
+    <string name="navigation_open_drawer">Open navigation drawer</string>
+    <!-- Name of the sample home-screen widget. Shown in the launcher's widget picker and as the title inside the widget. ccw-localization-max-chars: 24 -->
+    <string name="widget_provider_label">Sample widget</string>
+    <!-- One-line description of the sample widget shown in the launcher's widget picker below its name. ccw-localization-max-chars: 80 -->
+    <string name="widget_sample_description">Shows how often the widget refreshed and when.</string>
+    <!-- Small label under the big number inside the sample widget; the number says how many times the widget refreshed. ccw-localization-max-chars: 18 -->
+    <string name="widget_sample_refreshes_label">Refreshes</string>
+    <!-- Accessibility description of the small clock icon next to the time of the widget's last refresh. ccw-localization-max-chars: 40 -->
+    <string name="widget_data_time_content_description">Time of last refresh</string>
+    <!-- Short message shown after the sample widget was added to the home screen from inside the app. ccw-localization-max-chars: 56 -->
+    <string name="widget_added_toast">Widget added to your home screen</string>
+</resources>

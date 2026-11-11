@@ -1,0 +1,14 @@
+{
+  "comment": "Documents the sample widget's snapshot payload as the host (C# PureSampleWidgetSnapshot) and the extension (Swift SampleSnapshotValidation) must judge them. Both test suites read this file; change a rule in one language and these vectors fail in the other.",
+  "vectors": [
+    { "name": "first refresh", "valid": true, "json": { "payloadVersion": 1, "observationUnixSeconds": 1762776000, "refreshCount": 1 } },
+    { "name": "many refreshes", "valid": true, "json": { "payloadVersion": 1, "observationUnixSeconds": 1762776000, "refreshCount": 4096 } },
+    { "name": "epoch", "valid": true, "json": { "payloadVersion": 1, "observationUnixSeconds": 0, "refreshCount": 1 } },
+    { "name": "future schema version", "valid": false, "json": { "payloadVersion": 2, "observationUnixSeconds": 1762776000, "refreshCount": 1 } },
+    { "name": "negative observation time", "valid": false, "json": { "payloadVersion": 1, "observationUnixSeconds": -1, "refreshCount": 1 } },
+    { "name": "negative counter", "valid": false, "json": { "payloadVersion": 1, "observationUnixSeconds": 1762776000, "refreshCount": -1 } },
+    { "name": "zero counter", "valid": false, "json": { "payloadVersion": 1, "observationUnixSeconds": 1762776000, "refreshCount": 0 } },
+    { "name": "fractional counter", "valid": false, "json": { "payloadVersion": 1, "observationUnixSeconds": 1762776000, "refreshCount": 1.5 } },
+    { "name": "missing counter", "valid": false, "json": { "payloadVersion": 1, "observationUnixSeconds": 1762776000 } }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+    // VS Code debug configurations for the StarterKit MAUI solution.
+    // This file is a VS Code workspace artifact — it is NOT part of the .sln/MSBuild system.
+    // To regenerate: Command Palette → ".NET: Generate Assets for Build and Debug"
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug Android",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/src/Ccw.Boxing.BoxingTrainer.Maui/Ccw.Boxing.BoxingTrainer.Maui.csproj",
+            "targetFramework": "net10.0-android"
+        }
+    ]
+}

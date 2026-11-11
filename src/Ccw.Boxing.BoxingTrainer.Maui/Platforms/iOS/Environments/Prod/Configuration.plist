@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CcwEnvironment</key>
+	<string>prod</string>
+	<key>CcwAdMobInterstitial</key>
+	<string>ca-app-pub-REPLACE_WITH_IOS_APP_ID/REPLACE_IOS_INTERSTITIAL</string>
+	<key>CcwAdMobRewarded</key>
+	<string>ca-app-pub-REPLACE_WITH_IOS_APP_ID/REPLACE_IOS_REWARDED</string>
+	<key>CcwAdMobBanner</key>
+	<string>ca-app-pub-REPLACE_WITH_IOS_APP_ID/REPLACE_IOS_BANNER</string>
+</dict>
+</plist>

@@ -1,0 +1,349 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="0" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="0" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="MainPageHeading" xml:space="preserve">
+    <value>Boxing Trainer</value>
+    <comment>Main heading shown on the home page. This is the application name — treat as an invariant brand name and keep the same value across localized resx files. ccw-localization-invariant: Keep this name identical across all locales.</comment>
+  </data>
+  <data name="ReviewPromptTitle" xml:space="preserve">
+    <value>Enjoying the app?</value>
+    <comment>Title of the in-app review prompt dialog shown to eligible users after multiple opens. ccw-localization-max-chars: 35</comment>
+  </data>
+  <data name="ReviewPromptMessage" xml:space="preserve">
+    <value>Would you like to rate us? It helps a lot!</value>
+    <comment>Body text of the in-app review prompt dialog asking the user to rate the app. ccw-localization-max-chars: 65</comment>
+  </data>
+  <data name="ReviewPromptRateButton" xml:space="preserve">
+    <value>Rate now</value>
+    <comment>Affirmative action button label in the review prompt dialog — user accepts to rate the app. ccw-localization-max-chars: 25</comment>
+  </data>
+  <data name="ReviewPromptLaterButton" xml:space="preserve">
+    <value>Maybe later</value>
+    <comment>Dismissal button label in the review prompt dialog — user defers rating to a later time. ccw-localization-max-chars: 25</comment>
+  </data>
+  <data name="OpenDevConsoleButton" xml:space="preserve">
+    <value>Open Developer Console</value>
+    <comment>Label for the button on the main page that opens the developer/debug console. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TelemetryOptOutTitle" xml:space="preserve">
+    <value>Usage &amp; crash data</value>
+    <comment>Title of the dialog asking whether the app may collect anonymous usage and crash data. ccw-localization-max-chars: 45</comment>
+  </data>
+  <data name="TelemetryOptOutMessage" xml:space="preserve">
+    <value>Share anonymous usage statistics and crash reports to help improve the app? Some app settings, such as how often ads appear, are updated remotely; this doesn't depend on your choice.</value>
+    <comment>Body of the dialog asking whether to share anonymous usage statistics and crash reports. The second sentence informs (not asks) that some settings such as ad frequency are configured remotely and that this happens regardless of the user's answer; translate it as a neutral statement, not as part of the question. ccw-localization-max-chars: 280</comment>
+  </data>
+  <data name="TelemetryOptOutAllow" xml:space="preserve">
+    <value>Allow</value>
+    <comment>Short dialog button that accepts sharing usage and crash data. Keep it to one or two words. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="TelemetryOptOutDeny" xml:space="preserve">
+    <value>Don't allow</value>
+    <comment>Short dialog button that declines sharing usage and crash data. Keep it to one or two words. ccw-localization-max-chars: 25</comment>
+  </data>
+  <data name="AdLoadingMessage" xml:space="preserve">
+    <value>Tailoring some top class advertisementship for you, sir...</value>
+    <comment>Shown on a loading screen while an ad that was not preloaded is fetched. Deliberately tongue-in-cheek. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="PrivacySettingsLink" xml:space="preserve">
+    <value>Privacy settings</value>
+    <comment>Link in the navigation drawer that opens the ad and analytics privacy choices. Keep it short. ccw-localization-max-chars: 35</comment>
+  </data>
+  <data name="LanguageSettingsLink" xml:space="preserve">
+    <value>Language</value>
+    <comment>Link in the navigation drawer that opens the in-app language picker. ccw-localization-max-chars: 15</comment>
+  </data>
+  <data name="LanguagePickerSearchPlaceholder" xml:space="preserve">
+    <value>Search languages</value>
+    <comment>Placeholder of the search box in the language picker; typing filters the list by language name or culture code. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="LanguagePickerSystemDefault" xml:space="preserve">
+    <value>System default</value>
+    <comment>Language picker entry that removes the in-app language choice and follows the device language. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="PickLanguageLabel" xml:space="preserve">
+    <value>Pick a language</value>
+    <comment>Label of the app menu row at the bottom of the drawer that opens the language picker. ccw-localization-max-chars: 25</comment>
+  </data>
+  <data name="CancelButton" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Label of the button that closes a selection list (for example the sort options list) without choosing anything. ccw-localization-max-chars: 15</comment>
+  </data>
+  <data name="LanguageSavedTitle" xml:space="preserve">
+    <value>Language saved</value>
+    <comment>Title of the notice shown after a language is picked in the language picker. ccw-localization-max-chars: 25</comment>
+  </data>
+  <data name="LanguageSavedMessage" xml:space="preserve">
+    <value>Restart the app to apply the new language.</value>
+    <comment>Body of the language saved notice; tells the user the new language takes effect after a restart. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="LanguageSavedOk" xml:space="preserve">
+    <value>OK</value>
+    <comment>Dismiss button of the language saved notice. ccw-localization-max-chars: 10</comment>
+  </data>
+
+  <data name="NotificationsLink" xml:space="preserve">
+    <value>Notifications</value>
+    <comment>Navigation label for the app drawer entry that opens notification settings. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="NotificationsTitle" xml:space="preserve">
+    <value>Notifications</value>
+    <comment>Title displayed at the top of the notifications settings page. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="NotificationsDescription" xml:space="preserve">
+    <value>Manage notification settings and sample alerts from this app.</value>
+    <comment>Short introduction explaining that this page manages app notification settings. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="SampleNotificationRuleLabel" xml:space="preserve">
+    <value>Sample alert</value>
+    <comment>Title of the sample notification rule switch. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="SampleNotificationRuleDescription" xml:space="preserve">
+    <value>Enable this sample alert to check that notifications are delivered.</value>
+    <comment>Short description of the sample rule and why a user might enable it. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="NotificationPermissionGranted" xml:space="preserve">
+    <value>Notifications are allowed.</value>
+    <comment>Status text shown when the operating system permits notifications. ccw-localization-max-chars: 50</comment>
+  </data>
+  <data name="NotificationPermissionNotDetermined" xml:space="preserve">
+    <value>Notification permission has not been requested yet.</value>
+    <comment>Status text shown before the app has requested notification permission. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="NotificationPermissionDenied" xml:space="preserve">
+    <value>Notifications are blocked. Change permission in system settings.</value>
+    <comment>Status text shown after notification permission was denied, with system settings guidance. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="NotificationPermissionUnavailable" xml:space="preserve">
+    <value>Notifications are not available on this device.</value>
+    <comment>Status text shown when notification permission is unavailable on this device or build. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="NotificationChannelName" xml:space="preserve">
+    <value>App notifications</value>
+    <comment>Name of the operating system notification channel. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="NotificationChannelDescription" xml:space="preserve">
+    <value>Alerts sent by this app.</value>
+    <comment>Description of the operating system notification channel. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="SampleNotificationTitle" xml:space="preserve">
+    <value>Sample notification</value>
+    <comment>Title shown in the sample local notification. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="SampleNotificationBody" xml:space="preserve">
+    <value>Your notification setup is working.</value>
+    <comment>Body shown in the sample local notification. ccw-localization-max-chars: 60</comment>
+  </data>
+
+  <data name="OpenNotificationSettings" xml:space="preserve">
+    <value>Open settings</value>
+    <comment>Button that opens this app’s notification permission page in operating system settings. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="NotificationRulesEmptyState" xml:space="preserve">
+    <value>No alert is enabled yet. Enable the sample alert below to try notifications.</value>
+    <comment>Empty-state text shown when the sample alert is disabled; invites the user to enable it. ccw-localization-max-chars: 110</comment>
+  </data>
+  <data name="WhatsNewTitle" xml:space="preserve">
+    <value>See what's new</value>
+    <comment>Heading of the "What's new" popup shown once after an app update, above the list of release notes. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="WhatsNewDismissButton" xml:space="preserve">
+    <value>Got it</value>
+    <comment>Button that closes the "What's new" popup after the user has read the release notes. Short confirmation such as "Got it". ccw-localization-max-chars: 12</comment>
+  </data>
+
+  <data name="HuaweiConsentTitle" xml:space="preserve">
+    <value>Ads and your data</value>
+    <comment>Title of the notice asking the user to allow ads from Huawei Ads (Huawei AppGallery build only). Keep Huawei Ads unchanged. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="HuaweiConsentMessage" xml:space="preserve">
+    <value>This app shows ads from Huawei Ads. To show them, Huawei Ads collects your device identifiers (including the advertising ID) and network information and uses them to personalize ads. If you decline, no ads are shown. You can change this later in Privacy settings.</value>
+    <comment>Body of the notice asking for consent to Huawei Ads. Names Huawei Ads as the recipient of the device identifiers (including the advertising ID) and network information, says what it is used for, that declining shows no ads, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Huawei Ads unchanged. ccw-localization-max-chars: 380</comment>
+  </data>
+  <data name="HuaweiConsentAllow" xml:space="preserve">
+    <value>Allow</value>
+    <comment>Short notice button that accepts ads from Huawei Ads. Use the same wording as TelemetryOptOutAllow. ccw-localization-max-chars: 15</comment>
+  </data>
+  <data name="HuaweiConsentDeny" xml:space="preserve">
+    <value>Don't allow</value>
+    <comment>Short notice button that declines ads from Huawei Ads. Use the same wording as TelemetryOptOutDeny. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="PrivacyPolicyPromptTitle" xml:space="preserve">
+    <value>Privacy policy</value>
+    <comment>Title of the dialog shown on first launch that asks the user to read the privacy policy (Huawei AppGallery build). Use the same wording as PrivacyPolicyLink. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="PrivacyPolicyPromptMessage" xml:space="preserve">
+    <value>Welcome to Boxing Trainer. Before you continue, please read the Privacy policy. The app is free and shows ads from Huawei Ads. If you allow personalization, Huawei Ads uses your device identifiers (including the advertising ID) and network information to personalize them. If you don't, you still see ads, but they are not personalized. You can change this later in Privacy settings.</value>
+    <comment>Body of the single first-launch privacy notice (Huawei AppGallery build), the only privacy notice the user sees. It welcomes the user to the app, asks them to read the privacy policy, says the app is free and shows ads from Huawei Ads, that allowing personalization lets Huawei Ads use device identifiers (including the advertising ID) and network information to personalize ads, that without it ads are still shown but are not personalized, and that the choice can be changed later in Privacy settings. Keep the app name Boxing Trainer and Huawei Ads unchanged. The localized names of the privacy policy and of the Privacy settings link are inserted for the policy and the settings link; use the same wording as PrivacyPolicyLink and PrivacySettingsLink. ccw-localization-max-chars: 520</comment>
+  </data>
+  <data name="PrivacyPolicyPromptLink" xml:space="preserve">
+    <value>Read the Privacy Policy</value>
+    <comment>Tappable link in the first-launch dialog that opens the privacy policy web page. It is an invitation to read the policy. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="PrivacyPolicyPromptCrashReports" xml:space="preserve">
+    <value>Also send crash reports and anonymous usage counts to Sentry (Germany)</value>
+    <comment>Label of the opt-in switch (off by default) on the first-launch privacy notice (Huawei AppGallery build): allows sending crash reports and anonymous usage counts to Sentry, a crash reporting service with servers in Germany. Keep Sentry unchanged. Sits next to a switch, so keep it one short sentence. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="PrivacyPolicyPromptAgreePersonalized" xml:space="preserve">
+    <value>Agree and personalize ads</value>
+    <comment>Primary button of the first-launch privacy notice: agrees to the privacy policy and allows personalized ads. Short. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="PrivacyPolicyPromptAgreeBasic" xml:space="preserve">
+    <value>Agree, no personalization</value>
+    <comment>Secondary button of the first-launch privacy notice: agrees to the privacy policy but does not allow ad personalization (ads are still shown). Short. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="PrivacySettingsAdsPersonalization" xml:space="preserve">
+    <value>Personalized ads from Huawei Ads</value>
+    <comment>Label of the switch on the Privacy settings screen (Huawei AppGallery build) that lets Huawei Ads personalize ads; ads are shown either way. Sits next to a switch, so keep it short. Keep Huawei Ads unchanged. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="SaveSettingsButton" xml:space="preserve">
+    <value>Save settings</value>
+    <comment>Button that persists the widget appearance settings. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="HuaweiTelemetryConsentTitle" xml:space="preserve">
+    <value>Crash and usage data</value>
+    <comment>Title of the notice asking the user to allow crash reports and anonymous usage counts to be sent to Sentry (Huawei AppGallery build only). Keep Sentry unchanged. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="HuaweiTelemetryConsentMessage" xml:space="preserve">
+    <value>To find and fix crashes and see which features are used, this app can send crash reports and anonymous usage counts to Sentry (servers in Germany). Reports contain the app version, device model, Android version and the latest app actions. The app does not collect your name, email or advertising ID. If you decline, nothing is sent. You can change this later in Privacy settings.</value>
+    <comment>Body of the notice asking for consent to send crash reports and anonymous usage counts to Sentry. Names Sentry as the recipient and Germany as the server location, says what it is used for (finding and fixing crashes and seeing which features are used), lists what reports contain (app version, device model, Android version, latest app actions) and that the app does not collect name, email or advertising ID (state what the app does not collect; do not promise that reports can never contain such data), that declining sends nothing, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Sentry unchanged. ccw-localization-max-chars: 500</comment>
+  </data>
+  <data name="AddWidgetButton" xml:space="preserve">
+    <value>Add widget</value>
+    <comment>Button label that shows instructions for adding a home-screen widget. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="WidgetGalleryTitle" xml:space="preserve">
+    <value>Available widgets</value>
+    <comment>Section label above the gallery of widget previews on the widget settings page. Names what the cards below show: the home-screen widgets the app offers. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="WidgetGalleryIntro" xml:space="preserve">
+    <value>See how each widget looks before you add it.</value>
+    <comment>One sentence under the gallery label telling the user the cards show what each widget looks like before adding it. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="WidgetGalleryResizeHint" xml:space="preserve">
+    <value>Tip: you can resize any widget after adding it.</value>
+    <comment>One-sentence tip under the widget gallery intro on Android: after a widget is added to the home screen it can be resized with the launcher's resize handles. Shown on Android only. ccw-localization-max-chars: 75</comment>
+  </data>
+  <data name="WidgetSettingsTitle" xml:space="preserve">
+    <value>Widget settings</value>
+    <comment>Navigation bar title for the widget settings page. ccw-localization-max-chars: 25</comment>
+  </data>
+  <data name="AutoRefreshLabel" xml:space="preserve">
+    <value>Auto-refresh (applies to all widgets)</value>
+    <comment>Section label for the auto-refresh interval setting. Clarifies the setting affects every widget, not just one. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="RefreshIntervalFormat" xml:space="preserve">
+    <value>Refresh automatically every {0:F0} minutes</value>
+    <comment>Dynamic label showing the selected auto-refresh interval. {0} is replaced by a number — preserve it exactly. ccw-localization-max-chars: 55</comment>
+  </data>
+  <data name="AppearanceLabel" xml:space="preserve">
+    <value>Appearance (applies to all widgets)</value>
+    <comment>Section label for widget appearance settings. Clarifies the setting affects every widget. ccw-localization-max-chars: 50</comment>
+  </data>
+  <data name="BackgroundColorLabel" xml:space="preserve">
+    <value>Background color</value>
+    <comment>Sub-label above the color palette picker for the widget background color. ccw-localization-max-chars: 25</comment>
+  </data>
+  <data name="PaletteInstructions" xml:space="preserve">
+    <value>Tap anywhere on the palette to pick a color.</value>
+    <comment>Instruction text below the color palette. Tells the user how to select a color. ccw-localization-max-chars: 65</comment>
+  </data>
+  <data name="TransparencyFormat" xml:space="preserve">
+    <value>Transparency: {0:F2}</value>
+    <comment>Dynamic label showing the selected transparency value (0.00–1.00). {0} is replaced by a number — preserve it exactly. ccw-localization-max-chars: 25</comment>
+  </data>
+  <data name="WidgetSettingsSavedMessage" xml:space="preserve"><value>Widget settings saved.</value><comment>Message in the dialog shown after the user saves the widget settings (background colour, transparency, refresh interval). Short confirmation sentence. ccw-localization-max-chars: 50</comment></data>
+  <data name="WidgetPreviewSampleText" xml:space="preserve">
+    <value>This is how your widget will look like</value>
+    <comment>Sample text shown inside the widget color preview box. Gives the user a sense of readability against the chosen background. ccw-localization-max-chars: 45</comment>
+  </data>
+  <data name="AppleWidgetSystemAppearance" xml:space="preserve">
+    <value>System appearance</value>
+    <comment>Apple-only widget appearance selector: adaptive standard system background and foreground. ccw-localization-max-chars: 25</comment>
+  </data>
+  <data name="AppleWidgetCustomColor" xml:space="preserve">
+    <value>Custom color</value>
+    <comment>Apple-only widget appearance selector: chosen RGB is fully opaque in normal full-color mode. ccw-localization-max-chars: 25</comment>
+  </data>
+  <data name="AppleWidgetSystemPreview" xml:space="preserve">
+    <value>Preview of the standard light/dark background. Actual Clear or Tinted appearance is selected on the Home Screen.</value>
+    <comment>Honest app preview description: standard light/dark only; real Clear/Tinted presentation is chosen by the OS on the Home Screen. ccw-localization-max-chars: 130</comment>
+  </data>
+  <data name="AppleWidgetInstructions" xml:space="preserve"><value>Touch and hold the Home Screen, open the widget gallery, find Boxing Trainer, choose a widget and tap Add Widget.</value><comment>Instructions for adding an iPhone or iPad Home Screen widget. Keep the product name Boxing Trainer unchanged. ccw-localization-max-chars: 165</comment></data>
+  <data name="AndroidWidgetInstructions" xml:space="preserve"><value>How to add:
+1) Long-press your home screen.
+2) Tap Widgets.
+3) Find Boxing Trainer.
+4) Drag a widget to your home screen.</value><comment>Instructions shown on Android for adding a home-screen widget by hand (the widget gallery above them shows which widgets exist): a short heading and four numbered steps; keep line breaks and numbering. Keep the product name Boxing Trainer unchanged; translate the word Widgets exactly as the Android launcher names it in the language. ccw-localization-max-chars: 190</comment></data>
+  <data name="WidgetsUnavailableMessage" xml:space="preserve"><value>Widgets are not available on this device.</value><comment>Message in the dialog shown when the user opens the widget instructions on a device that does not support home-screen widgets. Short sentence. ccw-localization-max-chars: 60</comment></data>
+  <data name="WidgetInstructionsDismiss" xml:space="preserve"><value>OK</value><comment>Dismisses the widget installation instructions dialog. ccw-localization-max-chars: 10</comment></data>
+  <data name="WidgetsLink" xml:space="preserve">
+    <value>Widgets</value>
+    <comment>Label of the drawer menu entry that opens the widgets page, where users pick, add and style home-screen widgets. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="WidgetSampleName" xml:space="preserve">
+    <value>Sample widget</value>
+    <comment>Name of the sample home-screen widget on the widgets page; the same name the system widget picker shows. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="WidgetSampleDescription" xml:space="preserve">
+    <value>Shows how often the widget refreshed and when.</value>
+    <comment>One-line description of the sample widget on the widgets page; the same text the system widget picker shows. ccw-localization-max-chars: 80</comment>
+  </data>
+</root>

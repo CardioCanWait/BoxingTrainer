@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 and newer: use the system's own inner corner radius so content follows the launcher's widget shape. -->
+    <dimen name="widget_corner_safe_inset">@android:dimen/system_app_widget_inner_radius</dimen>
+</resources>

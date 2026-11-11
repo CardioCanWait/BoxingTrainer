@@ -1,0 +1,117 @@
+// NOTE: This hand-written accessor is a temporary scaffold — it satisfies the arch tests
+// until Task 12 runs ResXFileCodeGenerator (Visual Studio) to produce AppResources.Designer.cs.
+// Once AppResources.Designer.cs is generated, DELETE this file to avoid a compile-time
+// duplicate class error.
+using System.Globalization;
+using System.Resources;
+
+namespace Ccw.Boxing.BoxingTrainer.Maui;
+
+/// <summary>
+/// Provides strongly-typed access to localized application resources from Resources/Strings/AppResources.resx.
+/// </summary>
+public static class AppResources
+{
+    private static readonly ResourceManager ResourceManager =
+        new("Ccw.Boxing.BoxingTrainer.Maui.Resources.Strings.AppResources", typeof(AppResources).Assembly);
+
+    private static CultureInfo? _culture;
+
+    /// <summary>Gets or sets the culture used for resource lookups. Null means the current UI culture is used.</summary>
+    public static CultureInfo? Culture
+    {
+        get => _culture;
+        set => _culture = value;
+    }
+
+    private static string Get(string key) =>
+        ResourceManager.GetString(key, _culture) ?? key;
+
+    // ═══ Main Page ═══
+    public static string MainPageHeading => Get(nameof(MainPageHeading));
+    public static string OpenDevConsoleButton => Get(nameof(OpenDevConsoleButton));
+
+    // ═══ Review Prompt ═══
+    public static string ReviewPromptTitle => Get(nameof(ReviewPromptTitle));
+    public static string ReviewPromptMessage => Get(nameof(ReviewPromptMessage));
+    public static string ReviewPromptRateButton => Get(nameof(ReviewPromptRateButton));
+    public static string ReviewPromptLaterButton => Get(nameof(ReviewPromptLaterButton));
+
+    // ═══ What's New ═══
+    public static string WhatsNewTitle => Get(nameof(WhatsNewTitle));
+    public static string WhatsNewDismissButton => Get(nameof(WhatsNewDismissButton));
+
+    // ═══ Ad Prompt ═══
+    public static string AdLoadingMessage => Get(nameof(AdLoadingMessage));
+
+    // ═══ Privacy & Telemetry ═══
+    public static string TelemetryOptOutTitle => Get(nameof(TelemetryOptOutTitle));
+    public static string TelemetryOptOutMessage => Get(nameof(TelemetryOptOutMessage));
+    public static string TelemetryOptOutAllow => Get(nameof(TelemetryOptOutAllow));
+    public static string TelemetryOptOutDeny => Get(nameof(TelemetryOptOutDeny));
+    public static string HuaweiConsentTitle => Get(nameof(HuaweiConsentTitle));
+    public static string HuaweiConsentMessage => Get(nameof(HuaweiConsentMessage));
+    public static string HuaweiConsentAllow => Get(nameof(HuaweiConsentAllow));
+    public static string HuaweiConsentDeny => Get(nameof(HuaweiConsentDeny));
+    public static string HuaweiTelemetryConsentTitle => Get(nameof(HuaweiTelemetryConsentTitle));
+    public static string HuaweiTelemetryConsentMessage => Get(nameof(HuaweiTelemetryConsentMessage));
+    public static string PrivacySettingsLink => Get(nameof(PrivacySettingsLink));
+    public static string PrivacySettingsAdsPersonalization => Get(nameof(PrivacySettingsAdsPersonalization));
+    public static string PrivacyPolicyPromptTitle => Get(nameof(PrivacyPolicyPromptTitle));
+    public static string PrivacyPolicyPromptMessage => Get(nameof(PrivacyPolicyPromptMessage));
+    public static string PrivacyPolicyPromptLink => Get(nameof(PrivacyPolicyPromptLink));
+    public static string PrivacyPolicyPromptAgreePersonalized => Get(nameof(PrivacyPolicyPromptAgreePersonalized));
+    public static string PrivacyPolicyPromptAgreeBasic => Get(nameof(PrivacyPolicyPromptAgreeBasic));
+    public static string PrivacyPolicyPromptCrashReports => Get(nameof(PrivacyPolicyPromptCrashReports));
+    public static string SaveSettingsButton => Get(nameof(SaveSettingsButton));
+
+    // ═══ Language & Settings ═══
+    public static string LanguageSettingsLink => Get(nameof(LanguageSettingsLink));
+    public static string PickLanguageLabel => Get(nameof(PickLanguageLabel));
+    public static string LanguagePickerSearchPlaceholder => Get(nameof(LanguagePickerSearchPlaceholder));
+    public static string LanguagePickerSystemDefault => Get(nameof(LanguagePickerSystemDefault));
+    public static string CancelButton => Get(nameof(CancelButton));
+    public static string LanguageSavedTitle => Get(nameof(LanguageSavedTitle));
+    public static string LanguageSavedMessage => Get(nameof(LanguageSavedMessage));
+    public static string LanguageSavedOk => Get(nameof(LanguageSavedOk));
+
+    // ═══ Notifications ═══
+    public static string NotificationsLink => Get(nameof(NotificationsLink));
+    public static string NotificationsTitle => Get(nameof(NotificationsTitle));
+    public static string NotificationsDescription => Get(nameof(NotificationsDescription));
+    public static string SampleNotificationRuleLabel => Get(nameof(SampleNotificationRuleLabel));
+    public static string SampleNotificationRuleDescription => Get(nameof(SampleNotificationRuleDescription));
+    public static string NotificationPermissionGranted => Get(nameof(NotificationPermissionGranted));
+    public static string NotificationPermissionNotDetermined => Get(nameof(NotificationPermissionNotDetermined));
+    public static string NotificationPermissionDenied => Get(nameof(NotificationPermissionDenied));
+    public static string NotificationPermissionUnavailable => Get(nameof(NotificationPermissionUnavailable));
+    public static string NotificationChannelName => Get(nameof(NotificationChannelName));
+    public static string NotificationChannelDescription => Get(nameof(NotificationChannelDescription));
+    public static string SampleNotificationTitle => Get(nameof(SampleNotificationTitle));
+    public static string SampleNotificationBody => Get(nameof(SampleNotificationBody));
+    public static string OpenNotificationSettings => Get(nameof(OpenNotificationSettings));
+    public static string NotificationRulesEmptyState => Get(nameof(NotificationRulesEmptyState));
+    public static string AddWidgetButton => Get(nameof(AddWidgetButton));
+    public static string WidgetGalleryTitle => Get(nameof(WidgetGalleryTitle));
+    public static string WidgetGalleryIntro => Get(nameof(WidgetGalleryIntro));
+    public static string WidgetGalleryResizeHint => Get(nameof(WidgetGalleryResizeHint));
+    public static string WidgetSettingsTitle => Get(nameof(WidgetSettingsTitle));
+    public static string AutoRefreshLabel => Get(nameof(AutoRefreshLabel));
+    public static string RefreshIntervalFormat => Get(nameof(RefreshIntervalFormat));
+    public static string AppearanceLabel => Get(nameof(AppearanceLabel));
+    public static string BackgroundColorLabel => Get(nameof(BackgroundColorLabel));
+    public static string PaletteInstructions => Get(nameof(PaletteInstructions));
+    public static string TransparencyFormat => Get(nameof(TransparencyFormat));
+    public static string WidgetSettingsSavedMessage => Get(nameof(WidgetSettingsSavedMessage));
+    public static string WidgetPreviewSampleText => Get(nameof(WidgetPreviewSampleText));
+    public static string AppleWidgetSystemAppearance => Get(nameof(AppleWidgetSystemAppearance));
+    public static string AppleWidgetCustomColor => Get(nameof(AppleWidgetCustomColor));
+    public static string AppleWidgetSystemPreview => Get(nameof(AppleWidgetSystemPreview));
+    public static string AppleWidgetInstructions => Get(nameof(AppleWidgetInstructions));
+    public static string AndroidWidgetInstructions => Get(nameof(AndroidWidgetInstructions));
+    public static string WidgetsUnavailableMessage => Get(nameof(WidgetsUnavailableMessage));
+    public static string WidgetInstructionsDismiss => Get(nameof(WidgetInstructionsDismiss));
+    public static string WidgetsLink => Get(nameof(WidgetsLink));
+    public static string WidgetSampleName => Get(nameof(WidgetSampleName));
+    public static string WidgetSampleDescription => Get(nameof(WidgetSampleDescription));
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Real ad units of the Samsung Galaxy Store build, kept separate so AdMob reports Samsung revenue apart from Google Play inside the same AdMob app (AdMob console names: Samsung-MainInterstitial, Samsung-WidgetUnlock, Samsung-SettingsPageBanner). -->
+    <string name="ccw_admob_interstitial_unit" translatable="false">ca-app-pub-REPLACE_WITH_ADMOB_APP_ID/REPLACE_SAMSUNG_INTERSTITIAL</string>
+    <string name="ccw_admob_widget_unlock_rewarded_unit" translatable="false">ca-app-pub-REPLACE_WITH_ADMOB_APP_ID/REPLACE_SAMSUNG_REWARDED</string>
+    <string name="ccw_admob_widget_settings_banner_unit" translatable="false">ca-app-pub-REPLACE_WITH_ADMOB_APP_ID/REPLACE_SAMSUNG_BANNER</string>
+</resources>

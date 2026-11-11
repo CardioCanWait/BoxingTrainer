@@ -1,0 +1,80 @@
+<Project>
+  <!--
+    Developer-local overrides (gitignored).
+    Create Directory.Build.User.props next to this file to set per-machine defaults, e.g.:
+      <Project><PropertyGroup><CcwAdsMode>AdMob</CcwAdsMode></PropertyGroup></Project>
+    CLI / CI always wins because they pass -p: flags which take priority over this file.
+  -->
+  <Import Project="Directory.Build.User.props" Condition="Exists('Directory.Build.User.props')" />
+
+  <PropertyGroup>
+    <MauiVersion>10.0.120</MauiVersion>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <WarningsAsErrors>nullable</WarningsAsErrors>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Store / Ads build-flavor defaults (overridden via -p: on CLI or Directory.Build.User.props) -->
+    <CcwStoreFlavor Condition="'$(CcwStoreFlavor)' == ''">Google</CcwStoreFlavor>
+    <CcwAdsMode Condition="'$(CcwAdsMode)' == ''">Disabled</CcwAdsMode>
+
+    <!--
+      Intermediate-path strategy:
+      - non-Windows: repo-local _obj\{CcwEnvironment}\{ProjectName}\
+      - Windows: force a short root (C:\_ccwobj\{CcwEnvironment}\{ProjectName}\) to avoid
+        Android/R8 command-line path-length failures in Release publish.
+      Every CcwEnvironment (Dev|Prod) has its own intermediate tree. The pipeline compiles the app as Dev in the shared
+      Build step and the store pack steps then publish it as Prod from a copy of that workspace; incremental Android
+      targets (merged manifest, compiled resources) would otherwise reuse the Dev package id and Dev ad units for the
+      Prod release (Google Play rejected such an AAB: "APK has the wrong package name").
+    -->
+    <_CcwIntermediateRoot>$(MSBuildThisFileDirectory)_obj\</_CcwIntermediateRoot>
+    <_CcwIntermediateRoot Condition="'$(OS)' == 'Windows_NT'">$(SystemDrive)\_ccwobj\</_CcwIntermediateRoot>
+    <_CcwEnvironmentSegment>$(CcwEnvironment)</_CcwEnvironmentSegment>
+    <_CcwEnvironmentSegment Condition="'$(_CcwEnvironmentSegment)' == ''">NoEnvironment</_CcwEnvironmentSegment>
+    <BaseIntermediateOutputPath>$(_CcwIntermediateRoot)$(_CcwEnvironmentSegment)\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+    <!-- iOS bundle resources are copied incrementally by timestamp. Dev needs its own final output as well as
+         intermediates, or a preceding Prod build can leave the production Firebase plist in the Dev app.
+         Prod retains the bin/Release path consumed by the Apple packaging pipeline. -->
+    <BaseOutputPath Condition="'$(CcwEnvironment)' == 'Dev' And '$(TargetFramework)' == 'net10.0-ios'">bin/Dev/</BaseOutputPath>
+    <!-- Keep stale in-project obj trees out of SDK globs when intermediates are redirected to _obj. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);**\obj\**</DefaultItemExcludes>
+    <DefaultExcludesInProjectFolder>$(DefaultExcludesInProjectFolder);obj\**</DefaultExcludesInProjectFolder>
+  </PropertyGroup>
+
+  <!-- VS solution builds can skip some SDK-style project-reference edges in multi-target graphs. -->
+  <PropertyGroup Condition="'$(BuildingInsideVisualStudio)' == 'true'">
+    <BuildProjectReferences>true</BuildProjectReferences>
+  </PropertyGroup>
+
+  <!-- Store flavor → preprocessor constant -->
+  <PropertyGroup Condition="'$(CcwStoreFlavor)' == 'Google'">
+    <DefineConstants>$(DefineConstants);CCW_STORE_GOOGLE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CcwStoreFlavor)' == 'Samsung'">
+    <DefineConstants>$(DefineConstants);CCW_STORE_SAMSUNG</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CcwStoreFlavor)' == 'Huawei'">
+    <DefineConstants>$(DefineConstants);CCW_STORE_HUAWEI</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CcwStoreFlavor)' == 'Apple'">
+    <DefineConstants>$(DefineConstants);CCW_STORE_APPLE</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Ads mode → preprocessor constant -->
+  <PropertyGroup Condition="'$(CcwAdsMode)' == 'Disabled'">
+    <DefineConstants>$(DefineConstants);CCW_ADS_DISABLED</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CcwAdsMode)' == 'AdMob'">
+    <DefineConstants>$(DefineConstants);CCW_ADS_ADMOB</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CcwAdsMode)' == 'Huawei'">
+    <DefineConstants>$(DefineConstants);CCW_ADS_HUAWEI</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CardioCanWait.ArchiTools.Analyzers" Version="0.2.27" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
