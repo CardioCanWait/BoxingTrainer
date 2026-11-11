@@ -85,6 +85,17 @@ public sealed class UserDataModelTests
     }
 
     [Test]
+    public void HistoryEntry_PaceAdjustments_MustBeChronologicalAndWithinDuration()
+    {
+        WorkoutHistoryEntry Build(params PaceAdjustment[] adjustments) =>
+            new("h", UserDataFixtures.Noon, CombatSport.Boxing, WorkoutObjective.Power, TimeSpan.FromMinutes(5), WorkoutCompletionStatus.Completed, adjustments);
+
+        Assert.DoesNotThrow(() => Build(new PaceAdjustment(TimeSpan.Zero, 90), new PaceAdjustment(TimeSpan.FromMinutes(2), 100), new PaceAdjustment(TimeSpan.FromMinutes(2), 110), new PaceAdjustment(TimeSpan.FromMinutes(5), 100)));
+        Assert.Throws<DomainValidationException>(() => Build(new PaceAdjustment(TimeSpan.FromMinutes(5) + TimeSpan.FromMilliseconds(1), 100)));
+        Assert.Throws<DomainValidationException>(() => Build(new PaceAdjustment(TimeSpan.FromMinutes(3), 100), new PaceAdjustment(TimeSpan.FromMinutes(2), 90)));
+    }
+
+    [Test]
     public void Favorite_KeepsTheExactPlan()
     {
         var plan = WorkoutPlanFixtures.Workout();

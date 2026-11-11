@@ -139,6 +139,8 @@ public sealed class UserDataJsonTests
         AssertInvalid(() => PureWorkoutHistoryJson.Deserialize(HistoryV1.Replace("1260000", "-5")));
         AssertInvalid(() => PureWorkoutHistoryJson.Deserialize(HistoryV1.Replace("1260000", "999999999999")));
         AssertInvalid(() => PureWorkoutHistoryJson.Deserialize(HistoryV1.Replace("\"pacePercent\": 80", "\"pacePercent\": 5")));
+        AssertInvalid(() => PureWorkoutHistoryJson.Deserialize(HistoryV1.Replace("\"offsetMs\": 600000", "\"offsetMs\": 1260001")));
+        AssertInvalid(() => PureWorkoutHistoryJson.Deserialize(HistoryV1.Replace("\"offsetMs\": 95000", "\"offsetMs\": 700000")));
         AssertInvalid(() => PureWorkoutHistoryJson.Deserialize(HistoryV1.Replace("1794398400000", "9223372036854775807")));
         AssertInvalid(() => PureWorkoutHistoryJson.Deserialize(HistoryV1.Replace("\"durationMs\": 1260000,", "")));
     }

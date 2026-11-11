@@ -28,8 +28,29 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
         Objective = Guard.Defined(objective, nameof(objective));
         Duration = Guard.Positive(duration, nameof(duration));
         Status = Guard.Defined(status, nameof(status));
-        PaceAdjustments = ImmutableLists.Snapshot(paceAdjustments ?? [], nameof(paceAdjustments), requireNonEmpty: false);
+        PaceAdjustments = ValidateTimeline(ImmutableLists.Snapshot(paceAdjustments ?? [], nameof(paceAdjustments), requireNonEmpty: false), Duration);
         WorkoutPlanId = workoutPlanId is null ? null : Guard.NotBlank(workoutPlanId, nameof(workoutPlanId));
+    }
+
+    private static ImmutableArray<PaceAdjustment> ValidateTimeline(ImmutableArray<PaceAdjustment> adjustments, TimeSpan duration)
+    {
+        var previous = TimeSpan.Zero;
+        foreach (var adjustment in adjustments)
+        {
+            if (adjustment.Offset > duration)
+            {
+                throw new DomainValidationException($"paceAdjustments offset {adjustment.Offset} lies beyond the session duration {duration}.");
+            }
+
+            if (adjustment.Offset < previous)
+            {
+                throw new DomainValidationException("paceAdjustments must be in chronological order.");
+            }
+
+            previous = adjustment.Offset;
+        }
+
+        return adjustments;
     }
 
     /// <summary>Unique id of the entry.</summary>
@@ -50,7 +71,7 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
     /// <summary>Whether the plan was finished.</summary>
     public WorkoutCompletionStatus Status { get; }
 
-    /// <summary>Pace changes in the order they happened.</summary>
+    /// <summary>Pace changes in chronological order; every offset lies within <see cref="Duration"/> (both are measured on the same elapsed-training-time clock).</summary>
     public ImmutableArray<PaceAdjustment> PaceAdjustments { get; }
 
     /// <summary>Id of the <see cref="WorkoutPlan"/> that was trained, when known.</summary>
