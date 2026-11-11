@@ -6,9 +6,9 @@ namespace Ccw.Boxing.BoxingTrainer.Domain.Execution;
 
 /// <summary>
 /// Snapshot of a running workout that is enough to offer to continue it after the app was killed: which plan, which
-/// block (warm-up, rounds and cooldown numbered in order), whether the user was in the block or in its rest, how far
+/// block (warm-up, rounds and cooldown numbered in order), the running state (preparing, in the block, or in its rest) and whether it was paused, how far
 /// into that segment, the total training time so far, the pace in force and every pace change made. The checkpoint
-/// holds no copy of the plan; <see cref="WorkoutPlanId"/> links to it. Immutable and validated; timestamps are
+/// holds no copy of the plan and no audio position (after a kill the interrupted cue is gone): recovery restarts the cues of the drill that the elapsed time falls in; <see cref="WorkoutPlanId"/> links to it. Immutable and validated; timestamps are
 /// normalised to UTC with whole milliseconds. Written by the execution engine through <c>IWorkoutCheckpointPort</c>.
 /// </summary>
 public sealed record WorkoutCheckpoint : IEquatable<WorkoutCheckpoint>
@@ -18,7 +18,8 @@ public sealed record WorkoutCheckpoint : IEquatable<WorkoutCheckpoint>
         string workoutPlanId,
         DateTimeOffset savedAt,
         int blockIndex,
-        bool inRest,
+        WorkoutExecutionState state,
+        bool isPaused,
         TimeSpan elapsedInSegment,
         TimeSpan trainingElapsed,
         int pacePercent,
@@ -27,7 +28,10 @@ public sealed record WorkoutCheckpoint : IEquatable<WorkoutCheckpoint>
         WorkoutPlanId = Guard.NotBlank(workoutPlanId, nameof(workoutPlanId));
         SavedAt = Guard.UtcMilliseconds(savedAt);
         BlockIndex = Guard.InRange(blockIndex, 0, 10_000, nameof(blockIndex));
-        InRest = inRest;
+        State = state is WorkoutExecutionState.Preparing or WorkoutExecutionState.Active or WorkoutExecutionState.Resting
+            ? state
+            : throw new DomainValidationException("A checkpoint records a running state (Preparing, Active or Resting); pausing is recorded by isPaused.");
+        IsPaused = isPaused;
         ElapsedInSegment = Guard.NotNegative(elapsedInSegment, nameof(elapsedInSegment));
         TrainingElapsed = Guard.NotNegative(trainingElapsed, nameof(trainingElapsed));
         PacePercent = Guard.InRange(pacePercent, PaceAdjustment.MinPacePercent, PaceAdjustment.MaxPacePercent, nameof(pacePercent));
@@ -43,8 +47,11 @@ public sealed record WorkoutCheckpoint : IEquatable<WorkoutCheckpoint>
     /// <summary>Zero-based position among warm-up, rounds and cooldown.</summary>
     public int BlockIndex { get; }
 
-    /// <summary>True when the user was in the rest that follows the block, false when inside the block.</summary>
-    public bool InRest { get; }
+    /// <summary>The running state at the time: Preparing, Active (inside the block) or Resting (in the rest after the block). When <see cref="IsPaused"/> is set, it is the state that was paused.</summary>
+    public WorkoutExecutionState State { get; }
+
+    /// <summary>True when the user had paused; recovery then comes back paused in <see cref="State"/>.</summary>
+    public bool IsPaused { get; }
 
     /// <summary>Time spent so far inside the current block or rest.</summary>
     public TimeSpan ElapsedInSegment { get; }
@@ -62,10 +69,10 @@ public sealed record WorkoutCheckpoint : IEquatable<WorkoutCheckpoint>
     public bool Equals(WorkoutCheckpoint? other) =>
         other is not null
         && WorkoutPlanId == other.WorkoutPlanId && SavedAt == other.SavedAt && BlockIndex == other.BlockIndex
-        && InRest == other.InRest && ElapsedInSegment == other.ElapsedInSegment && TrainingElapsed == other.TrainingElapsed
+        && State == other.State && IsPaused == other.IsPaused && ElapsedInSegment == other.ElapsedInSegment && TrainingElapsed == other.TrainingElapsed
         && PacePercent == other.PacePercent && ImmutableLists.SequenceEqual(PaceAdjustments, other.PaceAdjustments);
 
     /// <inheritdoc />
     public override int GetHashCode() =>
-        HashCode.Combine(WorkoutPlanId, SavedAt, BlockIndex, InRest, ElapsedInSegment, TrainingElapsed, PacePercent, ImmutableLists.Hash(PaceAdjustments));
+        HashCode.Combine(WorkoutPlanId, SavedAt, BlockIndex, State, IsPaused, ElapsedInSegment, HashCode.Combine(TrainingElapsed, PacePercent, ImmutableLists.Hash(PaceAdjustments)));
 }

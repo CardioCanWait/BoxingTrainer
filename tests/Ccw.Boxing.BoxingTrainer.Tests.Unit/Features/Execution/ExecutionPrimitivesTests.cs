@@ -82,10 +82,12 @@ public sealed class ExecutionPrimitivesTests
         Assert.That(p, Is.EqualTo(125));
         Assert.That(PurePaceLadder.TryStep(100, PaceDirection.Slower, out p), Is.True);
         Assert.That(p, Is.EqualTo(80));
-        Assert.That(PurePaceLadder.TryStep(200, PaceDirection.Faster, out p), Is.False);
-        Assert.That(p, Is.EqualTo(200));
-        Assert.That(PurePaceLadder.TryStep(50, PaceDirection.Slower, out p), Is.False);
-        Assert.That(p, Is.EqualTo(50));
+        Assert.That(PurePaceLadder.TryStep(400, PaceDirection.Faster, out p), Is.False);
+        Assert.That(p, Is.EqualTo(400));
+        Assert.That(PurePaceLadder.TryStep(25, PaceDirection.Slower, out p), Is.False);
+        Assert.That(p, Is.EqualTo(25));
+        Assert.That(PurePaceLadder.AllSteps()[0], Is.EqualTo(PaceAdjustment.MinPacePercent));
+        Assert.That(PurePaceLadder.AllSteps()[^1], Is.EqualTo(PaceAdjustment.MaxPacePercent));
     }
 
     [Test]
@@ -95,8 +97,8 @@ public sealed class ExecutionPrimitivesTests
         PurePaceLadder.TryStep(90, PaceDirection.Slower, out var down);
         Assert.That(up, Is.EqualTo(100));
         Assert.That(down, Is.EqualTo(80));
-        PurePaceLadder.TryStep(300, PaceDirection.Slower, out var fromHigh);
-        Assert.That(fromHigh, Is.EqualTo(200));
+        PurePaceLadder.TryStep(350, PaceDirection.Slower, out var fromHigh);
+        Assert.That(fromHigh, Is.EqualTo(300));
     }
 
     [Test]
@@ -206,15 +208,20 @@ public sealed class ExecutionPrimitivesTests
     public void Checkpoint_ValidatesAndComparesStructurally()
     {
         var saved = new DateTimeOffset(2026, 3, 1, 10, 0, 0, 123, TimeSpan.FromHours(2));
-        WorkoutCheckpoint Make(int pace = 80) => new("w1", saved, 2, true, TimeSpan.FromSeconds(12), TimeSpan.FromMinutes(7), pace, [new PaceAdjustment(TimeSpan.FromMinutes(1), 80)]);
+        WorkoutCheckpoint Make(int pace = 80) => new("w1", saved, 2, WorkoutExecutionState.Resting, true, TimeSpan.FromSeconds(12), TimeSpan.FromMinutes(7), pace, [new PaceAdjustment(TimeSpan.FromMinutes(1), 80)]);
         var a = Make();
         Assert.That(a, Is.EqualTo(Make()));
         Assert.That(a.GetHashCode(), Is.EqualTo(Make().GetHashCode()));
         Assert.That(a, Is.Not.EqualTo(Make(100)));
         Assert.That(a.SavedAt.Offset, Is.EqualTo(TimeSpan.Zero));
-        Assert.Throws<DomainValidationException>(() => _ = new WorkoutCheckpoint(" ", saved, 0, false, TimeSpan.Zero, TimeSpan.Zero, 100));
-        Assert.Throws<DomainValidationException>(() => _ = new WorkoutCheckpoint("w", saved, -1, false, TimeSpan.Zero, TimeSpan.Zero, 100));
-        Assert.Throws<DomainValidationException>(() => _ = new WorkoutCheckpoint("w", saved, 0, false, TimeSpan.FromSeconds(-1), TimeSpan.Zero, 100));
-        Assert.Throws<DomainValidationException>(() => _ = new WorkoutCheckpoint("w", saved, 0, false, TimeSpan.Zero, TimeSpan.Zero, 5));
+        Assert.Throws<DomainValidationException>(() => _ = new WorkoutCheckpoint(" ", saved, 0, WorkoutExecutionState.Active, false, TimeSpan.Zero, TimeSpan.Zero, 100));
+        Assert.Throws<DomainValidationException>(() => _ = new WorkoutCheckpoint("w", saved, -1, WorkoutExecutionState.Active, false, TimeSpan.Zero, TimeSpan.Zero, 100));
+        Assert.Throws<DomainValidationException>(() => _ = new WorkoutCheckpoint("w", saved, 0, WorkoutExecutionState.Active, false, TimeSpan.FromSeconds(-1), TimeSpan.Zero, 100));
+        Assert.Throws<DomainValidationException>(() => _ = new WorkoutCheckpoint("w", saved, 0, WorkoutExecutionState.Active, false, TimeSpan.Zero, TimeSpan.Zero, 5));
+        Assert.Throws<DomainValidationException>(() => _ = new WorkoutCheckpoint("w", saved, 0, WorkoutExecutionState.Paused, false, TimeSpan.Zero, TimeSpan.Zero, 100));
+        Assert.Throws<DomainValidationException>(() => _ = new WorkoutCheckpoint("w", saved, 0, WorkoutExecutionState.Completed, false, TimeSpan.Zero, TimeSpan.Zero, 100));
+        var paused = Make();
+        Assert.That(paused.IsPaused && paused.State == WorkoutExecutionState.Resting, Is.True);
+        Assert.That(paused, Is.Not.EqualTo(new WorkoutCheckpoint("w1", saved, 2, WorkoutExecutionState.Resting, false, TimeSpan.FromSeconds(12), TimeSpan.FromMinutes(7), 80, [new PaceAdjustment(TimeSpan.FromMinutes(1), 80)])));
     }
 }

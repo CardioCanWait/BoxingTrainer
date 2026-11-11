@@ -5,7 +5,7 @@ namespace Ccw.Boxing.BoxingTrainer.Primitives.Features.Execution;
 
 /// <summary>
 /// The discrete pace steps behind the Slower / Faster buttons. Pace is a percentage of the planned command speed
-/// (100 = as planned, 50 = half speed so gaps are twice as long). Each press moves one step along a fixed ladder, never
+/// (100 = as planned, 50 = half speed so gaps are twice as long; 25 to 400 spans the whole range accepted by <see cref="PaceAdjustment"/>). Each press moves one step along a fixed ladder, never
 /// beyond its ends, and a pace that is not on the ladder (for example restored from older data) moves to the nearest step
 /// in the requested direction. All values stay inside the range accepted by <see cref="PaceAdjustment"/>.
 /// </summary>
@@ -14,7 +14,7 @@ public static class PurePaceLadder
     /// <summary>The nominal pace, i.e. the plan as written.</summary>
     public const int NominalPercent = 100;
 
-    private static readonly int[] Steps = [50, 65, 80, 100, 125, 150, 200];
+    private static readonly int[] Steps = [25, 35, 50, 65, 80, 100, 125, 150, 200, 300, 400];
 
     /// <summary>All ladder steps, ascending.</summary>
     public static IReadOnlyList<int> AllSteps() => Steps;
