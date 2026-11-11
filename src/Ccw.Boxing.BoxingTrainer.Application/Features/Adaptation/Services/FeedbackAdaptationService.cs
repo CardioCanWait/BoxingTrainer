@@ -1,0 +1,55 @@
+using Ccw.Boxing.BoxingTrainer.Application.Features.Adaptation.Commands;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Adaptation.Queries;
+using Ccw.Boxing.BoxingTrainer.Domain.Adaptation;
+using Ccw.Boxing.BoxingTrainer.Domain.UserData;
+using Ccw.Boxing.BoxingTrainer.Domain.Workouts;
+using Ccw.Boxing.BoxingTrainer.Ports.Contracts.Driven;
+using Ccw.Boxing.BoxingTrainer.Primitives.Features.Adaptation;
+
+namespace Ccw.Boxing.BoxingTrainer.Application.Features.Adaptation.Services;
+
+/// <summary>
+/// The app's way of learning from post-workout feedback: looks up the finished session the feedback is about (to know whether it was completed or ended
+/// early), applies it to the stored <see cref="AdaptationProfile"/> through <see cref="PureAdaptationEngine"/> and stores the result. The read-modify-write
+/// is serialised, so two quick submissions never lose an update, and feedback for a session that was already applied changes nothing. Reads fall back to
+/// <see cref="AdaptationProfile.Starter"/> for a new user. Storage problems (<see cref="UserDataStoreException"/>) propagate to the caller.
+/// Persistence is the <see cref="ITrainingProfilePort"/> and the <see cref="IWorkoutHistoryPort"/>. Register as a singleton: it owns the lock.
+/// </summary>
+public sealed class FeedbackAdaptationService(ITrainingProfilePort profileStore, IWorkoutHistoryPort history)
+{
+    private readonly SemaphoreSlim _gate = new(1, 1);
+
+    /// <summary>Returns the stored profile, or the starter profile when none was stored.</summary>
+    /// <exception cref="UserDataStoreException">The stored profile cannot be read.</exception>
+    public async Task<AdaptationProfile> Handle(GetAdaptationProfileQuery query, CancellationToken ct = default) =>
+        await profileStore.LoadAsync(ct).ConfigureAwait(false) ?? AdaptationProfile.Starter;
+
+    /// <summary>Applies the feedback and returns what changed; nothing changes when this session's feedback was already applied.</summary>
+    /// <exception cref="DomainValidationException">The feedback refers to a session that is not in the history.</exception>
+    /// <exception cref="UserDataStoreException">The history or the profile cannot be read or stored.</exception>
+    public async Task<AdaptationOutcome> Handle(SubmitWorkoutFeedbackCommand command, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var feedback = command.Feedback;
+        await _gate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            var entries = await history.ListAsync(ct).ConfigureAwait(false);
+            var entry = entries.FirstOrDefault(e => string.Equals(e.Id, feedback.HistoryEntryId, StringComparison.Ordinal))
+                ?? throw new DomainValidationException($"No recorded workout with id '{feedback.HistoryEntryId}' to attach feedback to.");
+
+            var profile = await profileStore.LoadAsync(ct).ConfigureAwait(false) ?? AdaptationProfile.Starter;
+            var outcome = PureAdaptationEngine.Apply(profile, feedback, entry.Status);
+            if (!ReferenceEquals(outcome.Profile, profile))
+            {
+                await profileStore.SaveAsync(outcome.Profile, ct).ConfigureAwait(false);
+            }
+
+            return outcome;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+}

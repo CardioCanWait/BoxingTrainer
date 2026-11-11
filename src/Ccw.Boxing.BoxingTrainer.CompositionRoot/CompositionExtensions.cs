@@ -48,6 +48,7 @@ public static class CompositionExtensions
         AddWidgets(services);
         AddUserData(services);
         AddWorkoutExecution(services);
+        services.AddAdaptationFeature();
         return services;
     }
 
