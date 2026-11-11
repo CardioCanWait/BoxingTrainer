@@ -229,7 +229,15 @@ internal sealed class WorkoutRun
         }
 
         _publish(snapshot);
-        _cts.Cancel();
+        try
+        {
+            _cts.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // The run had already finished and released its token source; there is nothing left to cancel.
+        }
+
         return true;
     }
 
@@ -319,6 +327,7 @@ internal sealed class WorkoutRun
         // way to get the session back (continuing it records it again).
         var outcome = completed || confirmedStop ? await RecordHistoryAsync() : HistoryOutcome.NotFinal;
         await CloseCheckpointsAsync(clear: outcome is HistoryOutcome.Recorded or HistoryOutcome.NothingToRecord);
+        _cts.Dispose();
         lock (_gate)
         {
             return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded);

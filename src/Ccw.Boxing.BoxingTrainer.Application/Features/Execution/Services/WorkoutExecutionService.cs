@@ -68,6 +68,11 @@ public sealed class WorkoutExecutionService(
 
     private static bool FitsBlock(WorkoutCheckpoint resume, WorkoutBlock block)
     {
+        if (resume.State == WorkoutExecutionState.Preparing)
+        {
+            return false;
+        }
+
         if (resume.State == WorkoutExecutionState.Resting)
         {
             return block.RestAfter > TimeSpan.Zero && resume.ElapsedInSegment <= block.RestAfter;

@@ -315,6 +315,7 @@ public sealed class WorkoutExecutionRuntimeTests
         Assert.Throws<ArgumentException>(() => rig.Engine.Handle(new StartWorkoutCommand(plan, CheckpointAt(0, WorkoutExecutionState.Active, 5, 2))));
         Assert.Throws<ArgumentException>(() => rig.Engine.Handle(new StartWorkoutCommand(plan, CheckpointAt(0, WorkoutExecutionState.Active, 5, 5, drill: 2))));
         Assert.Throws<ArgumentException>(() => rig.Engine.Handle(new StartWorkoutCommand(plan, CheckpointAt(0, WorkoutExecutionState.Active, 5, 5, drill: 0, inDrill: 11))));
+        Assert.Throws<ArgumentException>(() => rig.Engine.Handle(new StartWorkoutCommand(plan, CheckpointAt(0, WorkoutExecutionState.Preparing, 0, 0))));
         Assert.That(rig.Engine.Snapshot, Is.Null, "a rejected start leaves no run behind");
     }
 
