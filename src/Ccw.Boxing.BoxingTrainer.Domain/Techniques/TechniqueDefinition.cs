@@ -79,6 +79,16 @@ public sealed class TechniqueDefinition
 
         DefendsAgainst = (defendsAgainst ?? []).Distinct().OrderBy(c => c).ToImmutableArray();
         DefendsLevels = (defendsLevels ?? []).Distinct().OrderBy(l => l).ToImmutableArray();
+        foreach (var covered in DefendsAgainst)
+        {
+            Guard.Defined(covered, nameof(defendsAgainst));
+        }
+
+        foreach (var level in DefendsLevels)
+        {
+            Guard.Defined(level, nameof(defendsLevels));
+        }
+
         ValidateConsistency();
     }
 
@@ -192,7 +202,7 @@ public sealed class TechniqueDefinition
             throw new DomainValidationException($"Non-strike '{Id}' must not have a target level.");
         }
 
-        if (!IsStrike && Category != TechniqueCategory.Footwork && Limb != StanceLimb.None)
+        if (!IsStrike && Limb != StanceLimb.None)
         {
             throw new DomainValidationException($"Technique '{Id}' must not name a limb.");
         }

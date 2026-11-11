@@ -159,6 +159,9 @@ public sealed class TechniqueCatalogTests
             Assert.Throws<DomainValidationException>(() => Defense(against: [], levels: [TargetLevel.High]));
             Assert.Throws<DomainValidationException>(() => Defense(against: [TechniqueCategory.Footwork], levels: [TargetLevel.High]));
             Assert.Throws<DomainValidationException>(() => Defense(against: [TechniqueCategory.Punch], levels: [TargetLevel.None]));
+            Assert.Throws<DomainValidationException>(() => Defense(against: [(TechniqueCategory)99], levels: [TargetLevel.High]));
+            Assert.Throws<DomainValidationException>(() => Defense(against: [TechniqueCategory.Punch], levels: [(TargetLevel)99]));
+            Assert.Throws<DomainValidationException>(() => Footwork(StanceLimb.LeadHand));
         });
     }
 
@@ -189,6 +192,10 @@ public sealed class TechniqueCatalogTests
         TechniqueCategory[]? defends = null) =>
         new("test", category, limb, level, TechniqueRange.Long, weight, audioKey, SkillLevel.Beginner, TechniqueCadence.Quick, effect, true,
             sports ?? [CombatSport.Boxing], defends);
+
+    private static TechniqueDefinition Footwork(StanceLimb limb) =>
+        new("test", TechniqueCategory.Footwork, limb, TargetLevel.None, TechniqueRange.Mid, 10, "technique.test", SkillLevel.Beginner,
+            TechniqueCadence.Quick, StanceEffect.None, true, [CombatSport.Boxing]);
 
     private static TechniqueDefinition Defense(TechniqueCategory[] against, TargetLevel[] levels) =>
         new("test", TechniqueCategory.Defense, StanceLimb.None, TargetLevel.None, TechniqueRange.Mid, 10, "technique.test", SkillLevel.Beginner,
