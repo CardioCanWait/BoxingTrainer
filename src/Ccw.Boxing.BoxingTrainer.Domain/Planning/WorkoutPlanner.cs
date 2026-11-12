@@ -11,7 +11,7 @@ namespace Ccw.Boxing.BoxingTrainer.Domain.Planning;
 /// objective (explicit per round or the request objective) and rotates through technique themes (straight punches, hooks, kicks where the ruleset allows
 /// them, defence and counters, mixed). With <see cref="ProgressionStrategy.TechnicalProgression"/> the rounds map onto six stages: introduce jab and cross,
 /// add hooks, introduce defence, combine what was learned, raise execution demands, and a mixed finale with a short speed finisher; earlier techniques are
-/// reinforced by being part of the later pools and by anchors repeating them. Rest after rounds comes from <see cref="RestSchedulePolicy"/>, warm-up and
+/// reinforced by being part of the later pools and by anchors repeating them. Rest after a round comes from <see cref="RestSchedulePolicy"/> using the round's own (stage-adjusted) intensity, warm-up and
 /// cooldown from <see cref="WarmUpCoolDownPlanner"/>. If a themed pool is too small for the round length the planner relaxes the theme rather than failing.
 /// The result is fully deterministic for a request and respects <see cref="WorkoutDurationCaps"/>.
 /// </summary>
@@ -139,7 +139,10 @@ public sealed class WorkoutPlanner
         _ => RoundTheme.Mixed,
     };
 
-    /// <summary>Anchors of a stage; the combine and demand stages repeat the first hook and the first defence introduced earlier.</summary>
+    /// <summary>
+    /// Anchors of a stage. Stages 0 to 2 introduce jab and cross, a hook and a defence; the combine and demand stages (3 and 4) carry all three forward,
+    /// and the finale (5) revisits the hook and the defence, so earlier techniques keep recurring.
+    /// </summary>
     private static IReadOnlyList<string> StageAnchors(int stage, TransitionMatrix matrix, int seed)
     {
         IReadOnlyList<string> Introduced(int introducingStage) =>
@@ -147,11 +150,10 @@ public sealed class WorkoutPlanner
 
         return stage switch
         {
-            0 => Introduced(0),
-            1 => Introduced(1),
+            0 or 1 => Introduced(stage),
             2 => RoundThemes.Anchors(RoundTheme.DefenceAndCounters, matrix, new GenerationRandom(seed).Fork("stage:2")),
-            3 or 4 => [.. Introduced(1).Take(1).Concat(RoundThemes.Anchors(RoundTheme.DefenceAndCounters, matrix, new GenerationRandom(seed).Fork("stage:2")).Take(1))],
-            _ => [],
+            3 or 4 => [.. Introduced(0), .. Introduced(1), .. StageAnchors(2, matrix, seed)],
+            _ => [.. Introduced(1), .. StageAnchors(2, matrix, seed)],
         };
     }
 
@@ -170,7 +172,7 @@ public sealed class WorkoutPlanner
         var last = roundIndex == request.RoundCount - 1;
         var rest = last
             ? (request.IncludeCoolDown ? RestSchedulePolicy.TransitionRest : TimeSpan.Zero)
-            : Min(RestSchedulePolicy.RestAfterRound(objective, request.Intensity, request.Skill), request.Caps.MaxRest);
+            : Min(RestSchedulePolicy.RestAfterRound(objective, intensity, request.Skill), request.Caps.MaxRest);
 
         // Themed with anchors first; relax to themed only, then to the user's own emphasis, when the pool or round is too small.
         var attempts = new (RoundTheme Theme, IReadOnlyList<string> Anchors)[] { (theme, anchors), (theme, []), (RoundTheme.Mixed, []) };

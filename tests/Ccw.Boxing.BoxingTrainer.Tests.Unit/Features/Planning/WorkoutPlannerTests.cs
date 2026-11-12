@@ -156,6 +156,32 @@ public sealed class WorkoutPlannerTests
     }
 
     [Test]
+    public void TechnicalProgression_KeepsRevisitingEarlierTechniquesAndRestsByRoundIntensity()
+    {
+        var plan = Planner.Plan(Request(strategy: ProgressionStrategy.TechnicalProgression, rounds: 6, minutes: 5, intensity: 6, objective: WorkoutObjective.Power));
+
+        foreach (var index in new[] { 3, 4 })
+        {
+            Assert.That(Ids(plan.Rounds[index]), Does.Contain("jab").And.Contain("cross"), $"round {index + 1}");
+        }
+
+        var hooks = Ids(plan.Rounds[1]).Where(id => id.Contains("hook", StringComparison.Ordinal) || id.Contains("uppercut", StringComparison.Ordinal)).Distinct().ToList();
+        Assert.That(hooks, Is.Not.Empty);
+        foreach (var index in new[] { 3, 4, 5 })
+        {
+            Assert.That(Ids(plan.Rounds[index]).Intersect(hooks), Is.Not.Empty, $"round {index + 1} reinforces the hook");
+            Assert.That(Ids(plan.Rounds[index]).Select(id => Catalog.Get(id).Category), Does.Contain(TechniqueCategory.Defense), $"round {index + 1} reinforces defence");
+        }
+
+        foreach (var round in plan.Rounds.Take(5))
+        {
+            Assert.That(round.RestAfter, Is.EqualTo(RestSchedulePolicy.RestAfterRound(round.Focus, round.RelativeDifficulty, SkillLevel.Intermediate)));
+        }
+
+        Assert.That(plan.Rounds[0].RestAfter, Is.Not.EqualTo(plan.Rounds[4].RestAfter));
+    }
+
+    [Test]
     public void TechnicalProgression_EndsWithShortSpeedFinisher()
     {
         var plan = Planner.Plan(Request(strategy: ProgressionStrategy.TechnicalProgression, rounds: 6, minutes: 3));
