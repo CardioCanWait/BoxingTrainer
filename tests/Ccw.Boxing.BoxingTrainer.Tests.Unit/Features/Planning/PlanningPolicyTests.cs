@@ -130,6 +130,10 @@ public sealed class PlanningPolicyTests
     }
 
     [Test]
+    public void Caps_RejectAWorkoutShorterThanOneRound() =>
+        Assert.Throws<DomainValidationException>(() => new WorkoutDurationCaps(TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(10), 5, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(4)));
+
+    [Test]
     public void Caps_RejectWarmUpAndCoolDownBelowTheMinimum()
     {
         Assert.Throws<DomainValidationException>(() => new WorkoutDurationCaps(TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(10), 5, TimeSpan.FromSeconds(1), TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(30)));

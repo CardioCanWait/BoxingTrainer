@@ -35,6 +35,10 @@ public sealed record WorkoutDurationCaps
         MaxCoolDown = AtLeast(maxCoolDown, MinWarmUpOrCoolDown, nameof(maxCoolDown));
         MaxRest = Guard.Positive(maxRest, nameof(maxRest));
         MaxWorkout = Guard.Positive(maxWorkout, nameof(maxWorkout));
+        if (MaxWorkout < MinRound)
+        {
+            throw new DomainValidationException("maxWorkout must be at least minRound.");
+        }
     }
 
     /// <summary>The product defaults: rounds 30 s to 10 min, at most 20 rounds, warm-up and cooldown up to 15 min, rests up to 5 min, workout up to 90 min.</summary>

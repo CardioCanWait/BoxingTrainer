@@ -183,9 +183,25 @@ public sealed class WorkoutPlanner
             {
                 var emphasis = RoundThemes.Emphasis(attemptTheme, matrix, request.Emphasis, attemptAnchors, request.AllowConditioning);
                 var options = new GenerationOptions(matrix, objective, intensity, request.Seed, emphasis, request.TrainingMode, request.AllowConditioning);
-                var duration = finisher && request.RoundDuration >= MinRoundForFinisher ? request.RoundDuration - FinisherDuration : request.RoundDuration;
-                var round = new RoundDrillGenerator(options).Generate(roundId, duration, rest, style);
-                return finisher && duration < request.RoundDuration ? WithFinisher(round, request, matrix, intensity) : round;
+                var generator = new RoundDrillGenerator(options);
+                if (finisher && CanHaveFinisher(request, matrix))
+                {
+                    try
+                    {
+                        var core = generator.Generate(roundId, request.RoundDuration - FinisherDuration, rest, style);
+                        var withFinisher = WithFinisher(core, request, matrix, intensity);
+                        if (withFinisher is not null)
+                        {
+                            return withFinisher;
+                        }
+                    }
+                    catch (DomainValidationException)
+                    {
+                        // The shortened core does not fit this pool; the full-length round below is tried before any theme relaxation.
+                    }
+                }
+
+                return generator.Generate(roundId, request.RoundDuration, rest, style);
             }
             catch (DomainValidationException ex)
             {
@@ -196,17 +212,25 @@ public sealed class WorkoutPlanner
         throw new DomainValidationException($"Round '{roundId}' cannot be planned: {failure?.Message}");
     }
 
-    /// <summary>Adds a short maximum-speed straight-punch finisher after the round's drills (the round keeps the requested length).</summary>
-    private static RoundPlan WithFinisher(RoundPlan round, WorkoutPlanRequest request, TransitionMatrix matrix, int intensity)
+    /// <summary>Whether a finisher is feasible: the round is long enough and jab and cross exist and are not excluded by the user.</summary>
+    private static bool CanHaveFinisher(WorkoutPlanRequest request, TransitionMatrix matrix) =>
+        request.RoundDuration >= MinRoundForFinisher
+        && new[] { "jab", "cross" }.All(id => matrix.Contains(id) && request.Emphasis.IsAllowed(id));
+
+    /// <summary>
+    /// Adds a short maximum-speed straight-punch finisher after the round's drills, bringing the round back to the requested length.
+    /// Returns <see langword="null"/> when no finisher can be generated, so the caller regenerates the round at full length instead.
+    /// </summary>
+    private static RoundPlan? WithFinisher(RoundPlan round, WorkoutPlanRequest request, TransitionMatrix matrix, int intensity)
     {
-        var straight = new[] { "jab", "cross" }.Where(matrix.Contains).Select(matrix.Get).ToList();
-        if (straight.Count < 2 || round.Intervals is not null)
+        if (round.Intervals is not null)
         {
-            return round;
+            return null;
         }
 
         try
         {
+            var straight = new[] { "jab", "cross" }.Select(matrix.Get).ToList();
             var emphasis = RoundThemes.Emphasis(RoundTheme.StraightPunches, matrix, request.Emphasis, [], allowConditioning: false);
             var options = new GenerationOptions(matrix, WorkoutObjective.SpeedAndExplosiveness, Math.Min(RoundPlan.MaxDifficulty, intensity + 2), request.Seed, emphasis, request.TrainingMode, allowConditioning: false);
             var drill = new SelfPacedDrillGenerator(options).Generate(round.Id + "-finisher", FinisherDuration, straight);
@@ -215,7 +239,7 @@ public sealed class WorkoutPlanner
         }
         catch (DomainValidationException)
         {
-            return round;
+            return null;
         }
     }
 

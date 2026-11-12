@@ -221,6 +221,17 @@ public sealed class WorkoutPlannerTests
     }
 
     [Test]
+    public void TechnicalProgression_WithoutAvailableFinisher_KeepsTheRequestedRoundLength()
+    {
+        var emphasis = EmphasisProfile.Default.With("cross", TechniqueEmphasis.Excluded);
+        var plan = Planner.Plan(Request(strategy: ProgressionStrategy.TechnicalProgression, rounds: 6, minutes: 3, emphasis: emphasis));
+
+        Assert.That(plan.Rounds.Select(r => r.Duration), Is.All.EqualTo(TimeSpan.FromMinutes(3)));
+        Assert.That(plan.Rounds.SelectMany(r => r.Drills).Any(d => d.IsFinisher), Is.False);
+        AssertLegal(plan);
+    }
+
+    [Test]
     public void DisallowingConditioning_KeepsConditioningExercisesOut()
     {
         foreach (var strategy in Enum.GetValues<ProgressionStrategy>())
