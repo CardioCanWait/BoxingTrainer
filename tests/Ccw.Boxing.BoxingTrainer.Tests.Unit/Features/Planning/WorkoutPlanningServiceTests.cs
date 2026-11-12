@@ -155,6 +155,22 @@ public sealed class WorkoutPlanningServiceTests
     }
 
     [Test]
+    public void BatchSpec_IdsAreAlwaysSafeLeafFileNames()
+    {
+        var hostile = new SportRuleset(CombatSport.Boxing, "../../etc/pass wd", [TechniqueCategory.Punch], allowsLowKicks: false);
+        var spec = new WorkoutBatchSpec([hostile], [SkillLevel.Beginner], [ProgressionStrategy.IndependentFocusRounds], [WorkoutObjective.Technique], [3], [1], TimeSpan.FromMinutes(3), 5);
+
+        foreach (var (id, _) in spec.Expand())
+        {
+            Assert.That(id, Does.Match("^[a-z0-9-]+$"));
+        }
+
+        var export = Service.Handle(new ExportWorkoutBatchQuery(spec));
+        Assert.That(export.Items, Is.Empty);
+        Assert.That(export.Failures[0].Id, Does.Match("^[a-z0-9-]+$"));
+    }
+
+    [Test]
     public void BatchSpec_ValidatesDimensionsAndSize()
     {
         Assert.Throws<DomainValidationException>(() => new WorkoutBatchSpec([], [SkillLevel.Beginner], [ProgressionStrategy.IndependentFocusRounds], [WorkoutObjective.Technique], [3], [1], TimeSpan.FromMinutes(3), 5));

@@ -6,7 +6,7 @@ namespace Ccw.Boxing.BoxingTrainer.Domain.Planning;
 
 /// <summary>
 /// A matrix of workouts to plan in one go: every combination of ruleset, skill level, progression strategy, objective, round count and seed, all with the
-/// same round length and intensity. <see cref="Expand"/> turns it into <see cref="WorkoutPlanRequest"/>s in a fixed nesting order with stable identifiers,
+/// same round length and intensity. <see cref="Expand"/> turns it into <see cref="WorkoutPlanRequest"/>s in a fixed nesting order with stable identifiers that are safe file names (letters, digits and hyphens only),
 /// so the same spec always names and plans the same workouts. Used by the batch export that produces files for LLM-assisted sports-science review.
 /// </summary>
 public sealed record WorkoutBatchSpec
@@ -89,7 +89,7 @@ public sealed record WorkoutBatchSpec
                         {
                             foreach (var seed in Seeds)
                             {
-                                var id = $"{ruleset.Sport}-{ruleset.Id}-{skill}-{strategy}-{objective}-r{rounds}-i{Intensity}-s{seed}".ToLowerInvariant();
+                                var id = SafeId($"{ruleset.Sport}-{ruleset.Id}-{skill}-{strategy}-{objective}-r{rounds}-i{Intensity}-s{seed}");
                                 yield return (id, new WorkoutPlanRequest(ruleset.Sport, skill, objective, strategy, rounds, RoundDuration, Intensity, seed, ruleset.Id));
                             }
                         }
@@ -98,6 +98,10 @@ public sealed record WorkoutBatchSpec
             }
         }
     }
+
+    /// <summary>Lower-cases the id and replaces everything but letters, digits and hyphens, so an id is always a safe leaf file name.</summary>
+    private static string SafeId(string raw) =>
+        string.Concat(raw.ToLowerInvariant().Select(c => c is >= 'a' and <= 'z' or >= '0' and <= '9' or '-' ? c : '-'));
 
     private static ImmutableArray<T> Distinct<T>(IEnumerable<T> values, string name)
     {
