@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Ccw.Boxing.BoxingTrainer.Tools.WorkoutExport</AssemblyName>
+    <RootNamespace>Ccw.Boxing.BoxingTrainer.Tools.WorkoutExport</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ccw.Boxing.BoxingTrainer.Domain\Ccw.Boxing.BoxingTrainer.Domain.csproj" />
+    <ProjectReference Include="..\Ccw.Boxing.BoxingTrainer.Primitives\Ccw.Boxing.BoxingTrainer.Primitives.csproj" />
+    <ProjectReference Include="..\Ccw.Boxing.BoxingTrainer.Application\Ccw.Boxing.BoxingTrainer.Application.csproj" />
+  </ItemGroup>
+</Project>
