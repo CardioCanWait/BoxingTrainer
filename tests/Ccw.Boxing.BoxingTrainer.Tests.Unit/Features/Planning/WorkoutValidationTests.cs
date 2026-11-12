@@ -185,7 +185,7 @@ public sealed class WorkoutValidationTests
         Assert.That(a.Components, Is.EqualTo(b.Components));
         Assert.That(a.Total, Is.InRange(0d, 100d));
         Assert.That(a.Components.Sum(c => c.Weight), Is.EqualTo(100));
-        Assert.That(a.Components.Select(c => c.Name), Is.EqualTo(new[] { "validity", "variety", "balance", "progression", "work-rest", "timing" }));
+        Assert.That(a.Components.Select(c => c.Name), Is.EqualTo(new[] { "validity", "safety", "variety", "balance", "progression", "work-rest", "timing" }));
         Assert.That(a.Components.All(c => c.Score is >= 0 and <= 100), Is.True);
     }
 
@@ -201,6 +201,21 @@ public sealed class WorkoutValidationTests
         var report = Validator.Validate(broken);
         Assert.That(report.IsValid, Is.False);
         Assert.That(WorkoutQualityScorer.Score(broken, report).Total, Is.LessThanOrEqualTo(WorkoutQualityScorer.ErrorCeiling));
+    }
+
+    [Test]
+    public void Score_SeparatesMovementSafetyFromGeneralValidity()
+    {
+        var kick = Catalog.All.First(t => t.Category == TechniqueCategory.Kick).Id;
+        var illegal = Plan([Round("r1", [Drill("d1", ["jab", kick])])]);
+        var illegalScore = WorkoutQualityScorer.Score(illegal, Validator.Validate(illegal));
+        Assert.That(illegalScore.Components.Single(c => c.Name == "safety").Score, Is.LessThan(100d));
+        Assert.That(illegalScore.Components.Single(c => c.Name == "validity").Score, Is.EqualTo(100d));
+
+        var idle = Plan([Round("r1", [Drill("d1", ["jab", "cross"], TimeSpan.FromSeconds(20))], Minute)]);
+        var idleScore = WorkoutQualityScorer.Score(idle, Validator.Validate(idle));
+        Assert.That(idleScore.Components.Single(c => c.Name == "safety").Score, Is.EqualTo(100d));
+        Assert.That(idleScore.Components.Single(c => c.Name == "validity").Score, Is.LessThan(100d));
     }
 
     [Test]

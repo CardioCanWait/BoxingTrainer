@@ -5,8 +5,9 @@ using Ccw.Boxing.BoxingTrainer.Domain.Workouts;
 namespace Ccw.Boxing.BoxingTrainer.Domain.Validation;
 
 /// <summary>
-/// Scores a workout from 0 to 100 using only deterministic structural measurements, never anything the app cannot observe. Six weighted components:
-/// <c>validity</c> (30; errors and warnings of the <see cref="WorkoutValidationReport"/>), <c>variety</c> (15; distinct techniques against what the skill level
+/// Scores a workout from 0 to 100 using only deterministic structural measurements, never anything the app cannot observe. Seven weighted components:
+/// <c>validity</c> (20; duration-cap and timing findings of the <see cref="WorkoutValidationReport"/>), <c>safety</c> (10; movement-legality findings and
+/// warm-ups or cooldowns that are too hard), <c>variety</c> (15; distinct techniques against what the skill level
 /// can use), <c>balance</c> (15; no single technique dominating), <c>progression</c> (15; difficulty not falling and earlier techniques revisited),
 /// <c>work-rest</c> (15; rests close to <see cref="RestSchedulePolicy"/> for the round) and <c>timing</c> (10; little idle time inside rounds). A workout with
 /// validation errors can never score above 49. The score supports ranking and LLM-assisted review; it is not a claim about physiological benefit.
@@ -28,6 +29,7 @@ public static class WorkoutQualityScorer
         ImmutableArray<QualityComponent> components =
         [
             Validity(report),
+            Safety(report),
             Variety(plan, metrics),
             Balance(metrics),
             Progression(plan),
@@ -44,8 +46,21 @@ public static class WorkoutQualityScorer
         return new WorkoutQualityScore(Round(total), components, metrics);
     }
 
+    private static bool IsSafetyIssue(WorkoutValidationIssue issue) =>
+        issue.Code >= WorkoutIssueCode.UnknownRuleset || issue.Code == WorkoutIssueCode.EasyBlockTooHard;
+
     private static QualityComponent Validity(WorkoutValidationReport report) =>
-        new("validity", Round(Math.Clamp(100d - (40d * report.ErrorCount) - (5d * report.WarningCount), 0d, 100d)), 30, $"{report.ErrorCount} error(s), {report.WarningCount} warning(s).");
+        Penalised("validity", 20, report.Issues.Where(i => !IsSafetyIssue(i)).ToList(), "cap and timing");
+
+    private static QualityComponent Safety(WorkoutValidationReport report) =>
+        Penalised("safety", 10, report.Issues.Where(IsSafetyIssue).ToList(), "movement legality and easy-block");
+
+    private static QualityComponent Penalised(string name, int weight, IReadOnlyList<WorkoutValidationIssue> issues, string what)
+    {
+        var errors = issues.Count(i => i.Severity == WorkoutIssueSeverity.Error);
+        var warnings = issues.Count - errors;
+        return new(name, Round(Math.Clamp(100d - (40d * errors) - (5d * warnings), 0d, 100d)), weight, $"{errors} {what} error(s), {warnings} warning(s).");
+    }
 
     private static QualityComponent Variety(WorkoutPlan plan, WorkoutMetrics metrics)
     {
