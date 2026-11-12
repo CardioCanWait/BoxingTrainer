@@ -15,6 +15,7 @@ namespace Ccw.Boxing.BoxingTrainer.Primitives.Features.UserData;
 [JsonSerializable(typeof(UserPreferencesDocumentV1))]
 [JsonSerializable(typeof(WorkoutHistoryDocumentV1))]
 [JsonSerializable(typeof(FavoriteWorkoutsDocumentV1))]
+[JsonSerializable(typeof(WorkoutCheckpointDocumentV1))]
 internal sealed partial class UserDataJsonContext : JsonSerializerContext
 {
 }

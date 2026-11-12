@@ -1,0 +1,807 @@
+using Ccw.Boxing.BoxingTrainer.Application.Features.Audio;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Audio.Commands;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Audio.Services;
+using Ccw.Boxing.BoxingTrainer.Domain.Audio;
+using Ccw.Boxing.BoxingTrainer.Domain.Execution;
+using Ccw.Boxing.BoxingTrainer.Domain.UserData;
+using Ccw.Boxing.BoxingTrainer.Domain.Workouts;
+using Ccw.Boxing.BoxingTrainer.Ports.Contracts.Driven;
+using Ccw.Boxing.BoxingTrainer.Primitives.Features.Audio;
+using Ccw.Boxing.BoxingTrainer.Primitives.Features.Execution;
+
+namespace Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Infrastructure;
+
+/// <summary>
+/// One execution of a <see cref="WorkoutPlan"/>. It walks the blocks of the plan on a <see cref="TrainingClock"/>: the
+/// round length is fixed on that clock, drills run inside it, spoken commands go through <see cref="AudioInstructionService"/>
+/// one cue at a time, and the exercise countdown of a drill with an opening announcement starts only when that announcement
+/// has finished. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
+/// and wakes on every state change so it can re-evaluate. Every state change goes through
+/// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
+/// all mutable state is guarded by one lock.
+/// </summary>
+internal sealed class WorkoutRun
+{
+    private readonly WorkoutPlan _plan;
+    private readonly AudioInstructionService _audio;
+    private readonly TimeProvider _time;
+    private readonly CancellationTokenSource _cts;
+    private readonly CancellationToken _ct;
+    private readonly IWorkoutHistoryPort _history;
+    private readonly IWorkoutCheckpointPort _checkpoints;
+    private readonly WorkoutCheckpoint? _resume;
+    private readonly SemaphoreSlim _checkpointGate = new(1, 1);
+    private readonly Action<WorkoutExecutionSnapshot> _publish;
+    private readonly object _gate = new();
+    private readonly TrainingClock _clock;
+    private readonly List<PaceAdjustment> _adjustments = [];
+
+    private WorkoutExecutionState _state = WorkoutExecutionState.Preparing;
+    private WorkoutExecutionState? _pausedFrom;
+    private TaskCompletionSource _wake = NewSignal();
+    private TaskCompletionSource _resumed = NewSignal();
+    private int _pauseCount;
+    private int _blockIndex = -1;
+    private WorkoutBlockKind? _blockKind;
+    private int _drillIndex = -1;
+    private int _drillCount;
+    private bool _pastDrills;
+    private TimeSpan? _countdownOrigin;
+    private TimeSpan _segmentStart;
+    private TimeSpan _segmentEnd;
+    private int _pacePercent = PurePaceLadder.NominalPercent;
+    private bool _stopRequested;
+    private bool _pausedByStopRequest;
+    private bool _stopConfirmed;
+    private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
+
+    private bool _checkpointsClosed;
+    private long _lastCheckpointTimestamp;
+
+    public WorkoutRun(
+        WorkoutPlan plan,
+        WorkoutCheckpoint? resumeFrom,
+        AudioInstructionService audio,
+        IWorkoutHistoryPort history,
+        IWorkoutCheckpointPort checkpoints,
+        TimeProvider time,
+        Action<WorkoutExecutionSnapshot> publish,
+        CancellationToken cancellationToken)
+    {
+        _plan = plan;
+        _resume = resumeFrom;
+        _audio = audio;
+        _history = history;
+        _checkpoints = checkpoints;
+        _time = time;
+        _publish = publish;
+        _cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        _ct = _cts.Token;
+        _clock = new TrainingClock(time, resumeFrom?.TrainingElapsed ?? TimeSpan.Zero);
+        if (resumeFrom is not null)
+        {
+            _pacePercent = resumeFrom.PacePercent;
+            _adjustments.AddRange(resumeFrom.PaceAdjustments);
+
+            // A recovered workout waits for the user: it starts paused out of the lead-in.
+            _state = WorkoutExecutionState.Paused;
+            _pausedFrom = WorkoutExecutionState.Preparing;
+            _pauseCount = 1;
+            _resumed = NewSignal();
+        }
+    }
+
+    /// <summary>Current view of the run.</summary>
+    public WorkoutExecutionSnapshot Snapshot()
+    {
+        lock (_gate)
+        {
+            return BuildSnapshot();
+        }
+    }
+
+    /// <summary>Pauses; false when the state does not allow it.</summary>
+    public bool Pause()
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            if (!PauseLocked())
+            {
+                return false;
+            }
+
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+        _ = SaveCheckpointAsync(force: true);
+        return true;
+    }
+
+    /// <summary>Resumes; false when not paused. A resume also withdraws a pending stop request.</summary>
+    public bool Resume()
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            if (!ResumeLocked())
+            {
+                return false;
+            }
+
+            _stopRequested = false;
+            _pausedByStopRequest = false;
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+        _ = SaveCheckpointAsync(force: true);
+        return true;
+    }
+
+    /// <summary>Moves the pace one step; returns the new pace, or null when the state does not allow it or the ladder end was reached.</summary>
+    public int? AdjustPace(PaceDirection direction)
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            if (_state is not (WorkoutExecutionState.Active or WorkoutExecutionState.Resting)
+                || !PurePaceLadder.TryStep(_pacePercent, direction, out var pace))
+            {
+                return null;
+            }
+
+            _pacePercent = pace;
+            _adjustments.Add(new PaceAdjustment(_clock.Elapsed, pace));
+            SignalWake();
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+        return snapshot.PacePercent;
+    }
+
+    /// <summary>Pauses (if running) and flags the stop as awaiting confirmation; false when the workout is over or a request is already pending.</summary>
+    public bool RequestStop()
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            if (PureExecutionStateMachine.IsTerminal(_state) || _stopRequested)
+            {
+                return false;
+            }
+
+            _pausedByStopRequest = PauseLocked();
+            _stopRequested = true;
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+        _ = SaveCheckpointAsync(force: true);
+        return true;
+    }
+
+    /// <summary>Withdraws a pending stop request, resuming if the request had paused the workout; false without a request.</summary>
+    public bool CancelStop()
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            if (!_stopRequested)
+            {
+                return false;
+            }
+
+            _stopRequested = false;
+            if (_pausedByStopRequest)
+            {
+                ResumeLocked();
+            }
+
+            _pausedByStopRequest = false;
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+        _ = SaveCheckpointAsync(force: true);
+        return true;
+    }
+
+    /// <summary>Ends the workout early after a stop request; false without a request.</summary>
+    public bool ConfirmStop()
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            if (!_stopRequested || !PureExecutionStateMachine.TryApply(_state, ExecutionTrigger.Interrupt, null, out var next))
+            {
+                return false;
+            }
+
+            _stopConfirmed = true;
+            _state = next;
+            _pausedFrom = null;
+            _stopRequested = false;
+            _clock.Stop();
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+        try
+        {
+            _cts.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // The run had already finished and released its token source; there is nothing left to cancel.
+        }
+
+        return true;
+    }
+
+    private bool PauseLocked()
+    {
+        var previous = _state;
+        if (!PureExecutionStateMachine.TryApply(_state, ExecutionTrigger.Pause, null, out var next))
+        {
+            return false;
+        }
+
+        _state = next;
+        _pausedFrom = previous;
+        _pauseCount++;
+        _clock.Stop();
+        _resumed = NewSignal();
+        SignalWake();
+
+        // Inside the lock: a cue can only be queued while not paused (see Enqueue), so no cue can slip in between the state change and the cut-off,
+        // and a resume cannot run before the cut-off and have it stop audio after the workout went on.
+        _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
+        return true;
+    }
+
+    private bool ResumeLocked()
+    {
+        if (!PureExecutionStateMachine.TryApply(_state, ExecutionTrigger.Resume, _pausedFrom, out var next))
+        {
+            return false;
+        }
+
+        _state = next;
+        _pausedFrom = null;
+        if (next != WorkoutExecutionState.Preparing)
+        {
+            _clock.Start();
+        }
+
+        _resumed.TrySetResult();
+        SignalWake();
+        return true;
+    }
+
+    /// <summary>Runs the whole workout and returns how it ended.</summary>
+    public async Task<WorkoutRunSummary> ExecuteAsync()
+    {
+        try
+        {
+            _publish(Snapshot());
+            await SpeakAndWaitAsync([PureAudioVocabulary.ForTransition(AudioTransitionCue.GetReady)], AudioCuePriority.High);
+            Transition(ExecutionTrigger.Begin, startClock: true);
+
+            var blocks = PureWorkoutTimeline.Blocks(_plan);
+            for (var i = _resume?.BlockIndex ?? 0; i < blocks.Count; i++)
+            {
+                await RunBlockAsync(blocks[i], isLast: i == blocks.Count - 1, resumePoint: i == _resume?.BlockIndex ? _resume : null);
+            }
+
+            Transition(ExecutionTrigger.Finish, stopClock: true);
+            await SpeakAndWaitAsync([PureAudioVocabulary.ForTransition(AudioTransitionCue.WorkoutComplete)], AudioCuePriority.High);
+        }
+        catch (OperationCanceledException) when (_ct.IsCancellationRequested)
+        {
+            await InterruptAsync();
+        }
+        catch
+        {
+            await InterruptAsync();
+            throw;
+        }
+        finally
+        {
+            _audio.Handle(new CancelPendingAudioCommand(StopCurrent: false));
+        }
+
+        bool completed;
+        bool confirmedStop;
+        lock (_gate)
+        {
+            completed = _state == WorkoutExecutionState.Completed;
+            confirmedStop = _stopConfirmed;
+        }
+
+        // Completed and confirmed stops are final: the checkpoint is removed. An interruption nobody confirmed (app shutdown, failure)
+        // keeps its last checkpoint so the workout can be offered again, and records no history yet.
+        // The session is written to the history before the checkpoint is removed: if that write fails, the checkpoint stays as the only
+        // way to get the session back (continuing it records it again).
+        var outcome = completed || confirmedStop ? await RecordHistoryAsync() : HistoryOutcome.NotFinal;
+        await CloseCheckpointsAsync(clear: outcome is HistoryOutcome.Recorded or HistoryOutcome.NothingToRecord);
+        _cts.Dispose();
+        lock (_gate)
+        {
+            return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded);
+        }
+    }
+
+    private async Task InterruptAsync()
+    {
+        bool confirmed;
+        lock (_gate)
+        {
+            confirmed = _stopConfirmed;
+        }
+
+        if (!confirmed)
+        {
+            await SaveCheckpointAsync(force: true);
+        }
+
+        Transition(ExecutionTrigger.Interrupt, stopClock: true);
+    }
+
+    private async Task CloseCheckpointsAsync(bool clear)
+    {
+        await _checkpointGate.WaitAsync();
+        try
+        {
+            lock (_gate)
+            {
+                _checkpointsClosed = true;
+            }
+
+            if (clear)
+            {
+                await _checkpoints.ClearAsync(CancellationToken.None);
+            }
+        }
+        catch (UserDataStoreException)
+        {
+            // A stale checkpoint is harmless: the next start overwrites or discards it.
+        }
+        finally
+        {
+            _checkpointGate.Release();
+        }
+    }
+
+    private enum HistoryOutcome
+    {
+        NotFinal,
+        NothingToRecord,
+        Recorded,
+        Failed,
+    }
+
+    private async Task<HistoryOutcome> RecordHistoryAsync()
+    {
+        WorkoutHistoryEntry entry;
+        lock (_gate)
+        {
+            if (_clock.Elapsed <= TimeSpan.Zero)
+            {
+                return HistoryOutcome.NothingToRecord;
+            }
+
+            try
+            {
+                entry = new WorkoutHistoryEntry(
+                    Guid.NewGuid().ToString("N"),
+                    _time.GetUtcNow(),
+                    _plan.Sport,
+                    _plan.Objective,
+                    _clock.Elapsed,
+                    _state == WorkoutExecutionState.Completed ? WorkoutCompletionStatus.Completed : WorkoutCompletionStatus.EndedEarly,
+                    _adjustments,
+                    _plan.Id);
+            }
+            catch (DomainValidationException)
+            {
+                return HistoryOutcome.Failed;
+            }
+        }
+
+        try
+        {
+            await _history.AppendAsync(entry, CancellationToken.None);
+            return HistoryOutcome.Recorded;
+        }
+        catch (UserDataStoreException)
+        {
+            return HistoryOutcome.Failed;
+        }
+    }
+
+    /// <summary>Stores a checkpoint of the current position. Throttled to one per 5 s unless forced; store failures are ignored (a missed checkpoint only costs recovery precision).</summary>
+    private async Task SaveCheckpointAsync(bool force)
+    {
+        await _checkpointGate.WaitAsync();
+        try
+        {
+            WorkoutCheckpoint? checkpoint;
+            lock (_gate)
+            {
+                if (_checkpointsClosed || (!force && _time.GetElapsedTime(_lastCheckpointTimestamp) < CheckpointInterval))
+                {
+                    return;
+                }
+
+                checkpoint = BuildCheckpoint();
+                if (checkpoint is not null)
+                {
+                    _lastCheckpointTimestamp = _time.GetTimestamp();
+                }
+            }
+
+            if (checkpoint is not null)
+            {
+                await _checkpoints.SaveAsync(checkpoint, CancellationToken.None);
+            }
+        }
+        catch (UserDataStoreException)
+        {
+            // Non-fatal by contract.
+        }
+        finally
+        {
+            _checkpointGate.Release();
+        }
+    }
+
+    private WorkoutCheckpoint? BuildCheckpoint()
+    {
+        if (_blockIndex < 0 || PureExecutionStateMachine.IsTerminal(_state))
+        {
+            return null;
+        }
+
+        var paused = _state == WorkoutExecutionState.Paused;
+        var running = paused ? _pausedFrom ?? WorkoutExecutionState.Active : _state;
+        if (running == WorkoutExecutionState.Preparing)
+        {
+            return null;
+        }
+
+        var elapsed = _clock.Elapsed;
+        var resting = running == WorkoutExecutionState.Resting;
+        var drillIndex = resting ? 0 : _drillIndex >= 0 ? _drillIndex : _pastDrills ? _drillCount : 0;
+        var inDrill = resting || _drillIndex < 0 || _countdownOrigin is null ? TimeSpan.Zero : elapsed - _countdownOrigin.Value;
+        return new WorkoutCheckpoint(_plan.Id, _time.GetUtcNow(), _blockIndex, running, paused, elapsed - _segmentStart, drillIndex, inDrill < TimeSpan.Zero ? TimeSpan.Zero : inDrill, elapsed, _pacePercent, _adjustments);
+    }
+
+    private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    private void SignalWake()
+    {
+        var old = _wake;
+        _wake = NewSignal();
+        old.TrySetResult();
+    }
+
+    private WorkoutExecutionSnapshot BuildSnapshot() =>
+        new(_state, _pausedFrom, _blockIndex, _blockKind, _drillIndex, _clock.Elapsed, _clock.Elapsed - _segmentStart, _segmentEnd - _segmentStart, _pacePercent, _stopRequested);
+
+    private void Transition(ExecutionTrigger trigger, bool startClock = false, bool stopClock = false)
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            if (!PureExecutionStateMachine.TryApply(_state, trigger, _pausedFrom, out var next))
+            {
+                if (trigger == ExecutionTrigger.Interrupt)
+                {
+                    return;
+                }
+
+                throw new InvalidOperationException($"Illegal execution transition {_state} + {trigger}.");
+            }
+
+            _state = next;
+            _pausedFrom = null;
+            if (startClock)
+            {
+                _clock.Start();
+            }
+
+            if (stopClock)
+            {
+                _clock.Stop();
+            }
+
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+    }
+
+    private void SetSegment(int blockIndex, WorkoutBlockKind kind, int drillCount, TimeSpan start, TimeSpan end)
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            _blockIndex = blockIndex;
+            _blockKind = kind;
+            _drillIndex = -1;
+            _drillCount = drillCount;
+            _pastDrills = false;
+            _countdownOrigin = null;
+            _segmentStart = start;
+            _segmentEnd = end;
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+    }
+
+    /// <summary>Marks the drill now running (its countdown has not started), or, with -1, that every drill of the block is used up.</summary>
+    private void SetDrill(int drillIndex)
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            _drillIndex = drillIndex;
+            _pastDrills = drillIndex < 0;
+            _countdownOrigin = null;
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+    }
+
+    private (TimeSpan Elapsed, int Pace) Now()
+    {
+        lock (_gate)
+        {
+            return (_clock.Elapsed, _pacePercent);
+        }
+    }
+
+    private TimeSpan Elapsed => Now().Elapsed;
+
+    private async Task RunBlockAsync(WorkoutBlock block, bool isLast, WorkoutCheckpoint? resumePoint)
+    {
+        var round = block.Round;
+        var resumeElapsed = resumePoint?.ElapsedInSegment ?? TimeSpan.Zero;
+        if (resumePoint?.State != WorkoutExecutionState.Resting)
+        {
+            var start = Elapsed - resumeElapsed;
+            var end = start + round.Duration;
+            SetSegment(block.Index, block.Kind, round.Drills.Length, start, end);
+            await SaveCheckpointAsync(force: true);
+            if (block.Kind == WorkoutBlockKind.Round && resumePoint is null)
+            {
+                // Spoken inside the round time; the first drill starts when it has finished so command spacing is measured from real speech.
+                await SpeakAndWaitAsync([PureAudioVocabulary.ForTransition(AudioTransitionCue.RoundStart)], AudioCuePriority.High);
+            }
+
+            // A recovered block restarts the cues of the checkpointed drill, with only that drill's remaining countdown.
+            var firstDrill = resumePoint?.DrillIndex ?? 0;
+            for (var i = firstDrill; i < round.Drills.Length && Elapsed < end; i++)
+            {
+                SetDrill(i);
+                await SaveCheckpointAsync(force: true);
+                await RunDrillAsync(round.Drills[i], end, i == firstDrill ? resumePoint?.ElapsedInDrill ?? TimeSpan.Zero : TimeSpan.Zero);
+            }
+
+            SetDrill(-1);
+            await WaitUntilAsync(end);
+            _audio.Handle(new CancelPendingAudioCommand(StopCurrent: false));
+            if (isLast)
+            {
+                return;
+            }
+
+            _ = Enqueue([PureAudioVocabulary.ForTransition(AudioTransitionCue.RoundEnd)], AudioCuePriority.High, null);
+            resumeElapsed = TimeSpan.Zero;
+        }
+
+        if (block.RestAfter > TimeSpan.Zero)
+        {
+            Transition(ExecutionTrigger.StartRest);
+            var restStart = Elapsed - resumeElapsed;
+            SetSegment(block.Index, block.Kind, 0, restStart, restStart + block.RestAfter);
+            await SaveCheckpointAsync(force: true);
+            if (resumePoint?.State != WorkoutExecutionState.Resting)
+            {
+                _ = Enqueue([PureAudioVocabulary.ForTransition(AudioTransitionCue.RestStart)], AudioCuePriority.High, null);
+            }
+
+            await WaitUntilAsync(restStart + block.RestAfter);
+            Transition(ExecutionTrigger.EndRest);
+        }
+    }
+
+    private async Task RunDrillAsync(DrillPlan drill, TimeSpan blockEnd, TimeSpan offsetInDrill)
+    {
+        var cues = PureDrillCuePlan.Create(drill);
+        var countdownStart = Elapsed;
+        if (cues.Intro.Count > 0)
+        {
+            await SpeakAndWaitAsync(cues.Intro, AudioCuePriority.Normal);
+            countdownStart = Elapsed;
+        }
+
+        lock (_gate)
+        {
+            _countdownOrigin = countdownStart - offsetInDrill;
+        }
+
+        var drillEnd = countdownStart + (drill.Duration - offsetInDrill);
+        if (drillEnd > blockEnd)
+        {
+            drillEnd = blockEnd;
+        }
+
+        var unitIndex = 0;
+        var exhausted = false;
+        while (!exhausted && cues.Units.Count > 0 && Elapsed < drillEnd)
+        {
+            var unit = cues.UnitAt(unitIndex++)!;
+            await SaveCheckpointAsync(force: false);
+            var (lastStart, pace) = Now();
+            var maxDelay = PureCommandSchedule.ScaledInterval(cues.UnitInterval, pace);
+            var cue = Enqueue(unit, AudioCuePriority.Normal, maxDelay > TimeSpan.Zero ? maxDelay : null);
+            TimeSpan? cueEnd = null;
+            while (true)
+            {
+                _ct.ThrowIfCancellationRequested();
+                TimeSpan now;
+                TimeSpan due;
+                lock (_gate)
+                {
+                    now = _clock.Elapsed;
+                    if (cueEnd is null && cue.IsCompleted)
+                    {
+                        cueEnd = now;
+                    }
+
+                    due = PureCommandSchedule.NextDue(lastStart, cueEnd ?? lastStart, cues.UnitInterval, _pacePercent);
+                }
+
+                if (!PureCommandSchedule.StartsBefore(due, drillEnd))
+                {
+                    exhausted = true;
+                    break;
+                }
+
+                if (now >= due && cueEnd is not null)
+                {
+                    break;
+                }
+
+                await WaitStepAsync(now >= due ? null : due, cue);
+                await SaveCheckpointAsync(force: false);
+            }
+        }
+
+        await WaitUntilAsync(drillEnd);
+    }
+
+    /// <summary>Queues a cue unless the workout is paused, in which case it is reported as cancelled without reaching the audio scheduler.</summary>
+    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay)
+    {
+        lock (_gate)
+        {
+            return _state == WorkoutExecutionState.Paused
+                ? Task.FromResult(AudioCueResult.Of(AudioCueOutcome.Cancelled))
+                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay), _ct);
+        }
+    }
+
+    /// <summary>
+    /// Speaks a cue and waits for it; if a pause cut it off (or refused it), speaks it again after the resume. A cue that
+    /// cannot be spoken at all (voice pack lacks a fragment, player failure) does not stop the workout: the caller carries on
+    /// without that announcement, because nothing is playing that its timers would have to wait for.
+    /// </summary>
+    private async Task SpeakAndWaitAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority)
+    {
+        while (true)
+        {
+            _ct.ThrowIfCancellationRequested();
+            await GateAsync();
+            int pausesBefore;
+            Task<AudioCueResult> cue;
+            lock (_gate)
+            {
+                pausesBefore = _pauseCount;
+                cue = Enqueue(fragments, priority, null);
+            }
+
+            var result = await cue;
+            bool pausedMeanwhile;
+            lock (_gate)
+            {
+                pausedMeanwhile = _pauseCount != pausesBefore || _state == WorkoutExecutionState.Paused;
+            }
+
+            if (!(result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
+            {
+                return;
+            }
+        }
+    }
+
+    private Task GateAsync()
+    {
+        lock (_gate)
+        {
+            return _state == WorkoutExecutionState.Paused ? _resumed.Task.WaitAsync(_ct) : Task.CompletedTask;
+        }
+    }
+
+    /// <summary>Waits until the training clock reaches <paramref name="target"/>, keeping the checkpoint fresh on long silent stretches (rests, self-paced drills).</summary>
+    private async Task WaitUntilAsync(TimeSpan target)
+    {
+        while (Elapsed < target)
+        {
+            var step = Elapsed + CheckpointInterval;
+            await WaitStepAsync(step < target ? step : target, null);
+            await SaveCheckpointAsync(force: false);
+        }
+    }
+
+    /// <summary>
+    /// One wait step: blocks while paused, then sleeps until the training clock reaches <paramref name="target"/>, the optional
+    /// <paramref name="alsoWaitFor"/> task finishes, or any state change wakes it. Callers loop and re-evaluate.
+    /// </summary>
+    private async Task WaitStepAsync(TimeSpan? target, Task? alsoWaitFor)
+    {
+        _ct.ThrowIfCancellationRequested();
+        await GateAsync();
+        Task wake;
+        TimeSpan remaining = Timeout.InfiniteTimeSpan;
+        lock (_gate)
+        {
+            wake = _wake.Task;
+            if (target is { } t)
+            {
+                remaining = t - _clock.Elapsed;
+            }
+        }
+
+        if (target is not null && remaining <= TimeSpan.Zero)
+        {
+            return;
+        }
+
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(_ct);
+        var waits = new List<Task> { wake };
+        Task? delay = null;
+        if (target is not null)
+        {
+            delay = Task.Delay(remaining, _time, cts.Token);
+            waits.Add(delay);
+        }
+
+        if (alsoWaitFor is not null)
+        {
+            waits.Add(alsoWaitFor);
+        }
+
+        await Task.WhenAny(waits);
+        await cts.CancelAsync();
+        if (delay is not null)
+        {
+            try
+            {
+                await delay;
+            }
+            catch (OperationCanceledException)
+            {
+                // The sleep was cut short on purpose; the caller re-checks the clock.
+            }
+        }
+
+        _ct.ThrowIfCancellationRequested();
+    }
+}

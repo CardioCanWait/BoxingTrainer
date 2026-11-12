@@ -1,0 +1,60 @@
+using Ccw.Boxing.BoxingTrainer.Application.Features.Audio.Services;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Infrastructure;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Services;
+using Ccw.Boxing.BoxingTrainer.CompositionRoot;
+using Ccw.Boxing.BoxingTrainer.Ports.Contracts.Driven;
+using Microsoft.Extensions.DependencyInjection;
+using NSubstitute;
+using NUnit.Framework;
+
+namespace Ccw.Boxing.BoxingTrainer.Tests.Unit.Features.Execution;
+
+/// <summary>Checks that the shared composition root wires the workout runtime: one shared audio queue and run registry, resolvable services once the platform audio ports exist.</summary>
+[TestFixture]
+public sealed class WorkoutExecutionCompositionTests
+{
+    private static ServiceProvider Build(bool withAudioPorts)
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton(Substitute.For<IWorkoutHistoryPort>());
+        services.AddSingleton(Substitute.For<IWorkoutCheckpointPort>());
+        if (withAudioPorts)
+        {
+            services.AddSingleton(Substitute.For<IAudioPlayerPort>());
+            services.AddSingleton(Substitute.For<IAudioManifestPort>());
+        }
+
+        services.AddAppServices();
+        return services.BuildServiceProvider();
+    }
+
+    [Test]
+    public void RuntimeServicesResolveAndShareOneAudioQueueAndOneRegistry()
+    {
+        using var provider = Build(withAudioPorts: true);
+
+        Assert.That(provider.GetRequiredService<WorkoutExecutionService>(), Is.SameAs(provider.GetRequiredService<WorkoutExecutionService>()));
+        Assert.That(provider.GetRequiredService<AudioInstructionService>(), Is.SameAs(provider.GetRequiredService<AudioInstructionService>()));
+        Assert.That(provider.GetRequiredService<ActiveWorkoutRegistry>(), Is.SameAs(provider.GetRequiredService<ActiveWorkoutRegistry>()));
+        Assert.That(provider.GetRequiredService<WorkoutPlaybackControlService>(), Is.Not.Null);
+        Assert.That(provider.GetRequiredService<WorkoutStopService>(), Is.Not.Null);
+        Assert.That(provider.GetRequiredService<WorkoutRecoveryService>(), Is.Not.Null);
+    }
+
+    [Test]
+    public void WithoutAPlatformVoiceAdapter_TheRuntimeFailsExplicitlyInsteadOfRunningSilently()
+    {
+        using var provider = Build(withAudioPorts: false);
+        Assert.Throws<InvalidOperationException>(() => provider.GetRequiredService<WorkoutExecutionService>());
+    }
+
+    [Test]
+    public void TheFileBackedCheckpointPortIsRegisteredByDefault()
+    {
+        var services = new ServiceCollection();
+        services.AddAppServices();
+        var descriptor = services.Single(d => d.ServiceType == typeof(IWorkoutCheckpointPort));
+        Assert.That(descriptor.ImplementationType, Is.EqualTo(typeof(Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.UserData.Infrastructure.WorkoutCheckpointAdapter)));
+        Assert.That(descriptor.Lifetime, Is.EqualTo(ServiceLifetime.Singleton));
+    }
+}

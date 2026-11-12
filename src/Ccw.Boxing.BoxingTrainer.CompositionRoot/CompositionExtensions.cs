@@ -1,6 +1,9 @@
 using Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.AppCheck.Infrastructure;
 using Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.UserData.Infrastructure;
 using Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.Widgets.Infrastructure;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Audio.Services;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Infrastructure;
+using Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Services;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Favorites.Services;
 using Ccw.Boxing.BoxingTrainer.Application.Features.History.Services;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Preferences.Services;
@@ -44,6 +47,7 @@ public static class CompositionExtensions
         services.TryAddTransient<NotificationRunService>();
         AddWidgets(services);
         AddUserData(services);
+        AddWorkoutExecution(services);
         return services;
     }
 
@@ -71,10 +75,27 @@ public static class CompositionExtensions
         services.TryAddSingleton<IUserPreferencesPort, UserPreferencesAdapter>();
         services.TryAddSingleton<IWorkoutHistoryPort, WorkoutHistoryAdapter>();
         services.TryAddSingleton<IFavoriteWorkoutsPort, FavoriteWorkoutsAdapter>();
+        services.TryAddSingleton<IWorkoutCheckpointPort, WorkoutCheckpointAdapter>();
         services.TryAddSingleton<UserPreferencesService>();
         services.TryAddSingleton<WorkoutHistoryService>();
         services.TryAddSingleton<FavoriteWorkoutsService>();
         services.TryAddSingleton<FavoriteWorkoutsLookupService>();
+    }
+
+    /// <summary>
+    /// Registers the workout runtime: the shared audio scheduler (one queue for the whole app, hence a singleton), the registry of the running
+    /// workout and the execution, playback-control, stop and recovery services. The audio ports (<c>IAudioPlayerPort</c>, <c>IAudioManifestPort</c>) are
+    /// supplied by the platform audio composition (not part of the shared root); until a head registers them, resolving these services throws, so a missing
+    /// voice adapter fails loudly the first time a workout is requested instead of running silently.
+    /// </summary>
+    private static void AddWorkoutExecution(IServiceCollection services)
+    {
+        services.TryAddSingleton<AudioInstructionService>();
+        services.TryAddSingleton<ActiveWorkoutRegistry>();
+        services.TryAddSingleton<WorkoutExecutionService>();
+        services.TryAddSingleton<WorkoutPlaybackControlService>();
+        services.TryAddSingleton<WorkoutStopService>();
+        services.TryAddSingleton<WorkoutRecoveryService>();
     }
 
     /// <summary>
