@@ -1,3 +1,4 @@
+using Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.Audio.Infrastructure;
 using Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.AppCheck.Infrastructure;
 using Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.UserData.Infrastructure;
 using Ccw.Boxing.BoxingTrainer.Adapters.Driven.Features.Widgets.Infrastructure;
@@ -49,6 +50,8 @@ public static class CompositionExtensions
         AddUserData(services);
         AddWorkoutExecution(services);
         services.AddAdaptationFeature();
+        // No voice packs exist yet; the empty manifest keeps the audio scheduler resolvable. The platform roots supply the players.
+        services.TryAddSingleton<IAudioManifestPort, NoVoicePackAudioManifestAdapter>();
         return services;
     }
 
