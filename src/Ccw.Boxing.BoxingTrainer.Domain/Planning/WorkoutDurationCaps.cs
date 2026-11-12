@@ -10,7 +10,10 @@ namespace Ccw.Boxing.BoxingTrainer.Domain.Planning;
 /// </summary>
 public sealed record WorkoutDurationCaps
 {
-    /// <summary>Creates caps; every value must be positive and the minimum round must not exceed the maximum round.</summary>
+    /// <summary>Smallest accepted warm-up or cooldown cap: each block is split into steps of at least one generated self-paced drill.</summary>
+    public static readonly TimeSpan MinWarmUpOrCoolDown = TimeSpan.FromMinutes(1);
+
+    /// <summary>Creates caps; every value must be positive (warm-up and cooldown at least one minute) and the minimum round must not exceed the maximum round.</summary>
     public WorkoutDurationCaps(
         TimeSpan minRound,
         TimeSpan maxRound,
@@ -28,8 +31,8 @@ public sealed record WorkoutDurationCaps
         }
 
         MaxRounds = Guard.InRange(maxRounds, 1, 100, nameof(maxRounds));
-        MaxWarmUp = Guard.Positive(maxWarmUp, nameof(maxWarmUp));
-        MaxCoolDown = Guard.Positive(maxCoolDown, nameof(maxCoolDown));
+        MaxWarmUp = AtLeast(maxWarmUp, MinWarmUpOrCoolDown, nameof(maxWarmUp));
+        MaxCoolDown = AtLeast(maxCoolDown, MinWarmUpOrCoolDown, nameof(maxCoolDown));
         MaxRest = Guard.Positive(maxRest, nameof(maxRest));
         MaxWorkout = Guard.Positive(maxWorkout, nameof(maxWorkout));
     }
@@ -43,6 +46,12 @@ public sealed record WorkoutDurationCaps
         TimeSpan.FromMinutes(15),
         TimeSpan.FromMinutes(5),
         TimeSpan.FromMinutes(90));
+
+    private static TimeSpan AtLeast(TimeSpan value, TimeSpan minimum, string name)
+    {
+        Guard.Positive(value, name);
+        return value >= minimum ? value : throw new DomainValidationException($"{name} must be at least {minimum} but was {value}.");
+    }
 
     /// <summary>Shortest allowed training round.</summary>
     public TimeSpan MinRound { get; }

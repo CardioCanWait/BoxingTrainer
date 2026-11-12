@@ -110,4 +110,29 @@ public sealed class PlanningPolicyTests
     [Test]
     public void Caps_RejectInconsistentValues() =>
         Assert.Throws<DomainValidationException>(() => new WorkoutDurationCaps(TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(1), 5, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(30)));
+
+    [Test]
+    public void SmallestAcceptedCaps_StillProduceGeneratableWarmUpAndCoolDown()
+    {
+        var smallest = new WorkoutDurationCaps(TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(10), 5, WorkoutDurationCaps.MinWarmUpOrCoolDown, WorkoutDurationCaps.MinWarmUpOrCoolDown, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(30));
+        foreach (var ruleset in SportRuleset.All)
+        {
+            foreach (var skill in Enum.GetValues<SkillLevel>())
+            {
+                for (var intensity = 1; intensity <= 10; intensity++)
+                {
+                    var planner = new WarmUpCoolDownPlanner(Matrix(ruleset, skill), intensity, smallest);
+                    Assert.That(planner.WarmUp("w", intensity, TimeSpan.Zero).Duration, Is.LessThanOrEqualTo(smallest.MaxWarmUp), $"{ruleset}@{skill}/{intensity}");
+                    Assert.That(planner.CoolDown("c", intensity).Duration, Is.LessThanOrEqualTo(smallest.MaxCoolDown), $"{ruleset}@{skill}/{intensity}");
+                }
+            }
+        }
+    }
+
+    [Test]
+    public void Caps_RejectWarmUpAndCoolDownBelowTheMinimum()
+    {
+        Assert.Throws<DomainValidationException>(() => new WorkoutDurationCaps(TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(10), 5, TimeSpan.FromSeconds(1), TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(30)));
+        Assert.Throws<DomainValidationException>(() => new WorkoutDurationCaps(TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(10), 5, TimeSpan.FromMinutes(1), TimeSpan.FromSeconds(59), TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(30)));
+    }
 }
