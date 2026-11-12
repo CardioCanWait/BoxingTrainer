@@ -24,6 +24,23 @@ public sealed class PlatformCompositionTopologyTests
         Assert.That(bootstrap, Does.Not.Contain("AddGoogleReview"));
     }
 
+    [TestCase("Android")]
+    [TestCase("iOS")]
+    public void PlatformRoot_RegistersAudioPlayerAndSessionPorts(string platform)
+    {
+        var source = ReadSource($"CompositionRoot.{platform}/PlatformCompositionExtensions.cs");
+        Assert.That(source, Does.Contain("IAudioPlayerPort"));
+        Assert.That(source, Does.Contain("IAudioSessionPort"));
+    }
+
+    [Test]
+    public void NativeAudioAdapters_LiveInPlatformProjectsOnly()
+    {
+        var neutral = ReadSource("CompositionRoot/CompositionExtensions.cs");
+        Assert.That(neutral, Does.Not.Contain("<IAudioPlayerPort"));
+        Assert.That(neutral, Does.Not.Contain("<IAudioSessionPort"));
+    }
+
     [Test]
     public void NeutralRoot_HasNoNativeTargetsOrProviderDependencies()
     {

@@ -1,4 +1,5 @@
 using Ccw.Boxing.BoxingTrainer.CompositionRoot;
+using Ccw.Boxing.BoxingTrainer.Maui.Android.Features.Audio;
 using Ccw.Boxing.BoxingTrainer.Maui.Android.Features.Notifications;
 using Ccw.Boxing.BoxingTrainer.Maui.Android.Features.Platform;
 using Ccw.Boxing.BoxingTrainer.Maui.Android.Features.Platform.Handlers;
@@ -155,6 +156,17 @@ public static class PlatformCompositionExtensions
 #endif
         services.AddAndroidNotificationTrigger();
         AddWidgets(services);
+        AddAudio(services);
+    }
+
+    /// <summary>
+    /// Registers the Android audio output: the MediaPlayer-based player with may-duck audio focus and the foreground-service session that keeps
+    /// workout speech alive with the screen off. The audio manifest port and the scheduler are registered by the workout engine's wiring.
+    /// </summary>
+    private static void AddAudio(IServiceCollection services)
+    {
+        services.AddSingleton<IAudioPlayerPort, AndroidAudioPlayerAdapter>();
+        services.AddSingleton<IAudioSessionPort, AndroidAudioSessionAdapter>();
     }
 
     /// <summary>
