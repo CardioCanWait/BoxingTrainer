@@ -12,54 +12,50 @@
        x:Class="Ccw.Boxing.BoxingTrainer.Maui.AppShell"
        x:DataType="menu:AppMenuViewModel"
        FlyoutBehavior="Flyout"
+       FlyoutBackgroundColor="{StaticResource SurfaceBar}"
        Title="{x:Static res:AppResources.MainPageHeading}">
 
     <!-- Drawer: flyout content containing neutral app-wide actions -->
     <Shell.FlyoutContent>
         <VerticalStackLayout Padding="0,16,0,0">
             <Label Text="{x:Static res:AppResources.MainPageHeading}"
-                   FontSize="20"
-                   FontAttributes="Bold"
+                   Style="{StaticResource CardTitle}"
                    Margin="24,16,24,16" />
-            <Grid ColumnDefinitions="48,*" HeightRequest="48" Margin="16,4,16,4">
-                <Label Text="🛡️" FontSize="20" VerticalOptions="Center" HorizontalOptions="Center" />
+            <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
+                <Label Text="{StaticResource IconPrivacy}" Style="{StaticResource IconLabel}" />
                 <Label Grid.Column="1"
                        Text="{x:Static res:AppResources.PrivacySettingsLink}"
-                       FontSize="16"
-                       VerticalOptions="Center" />
+                       Style="{StaticResource NavRowLabel}" />
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding OpenPrivacySettingsCommand}" />
                 </Grid.GestureRecognizers>
             </Grid>
-            <Grid ColumnDefinitions="48,*" HeightRequest="48" Margin="16,4,16,4">
-                <Label Text="🔔" FontSize="20" VerticalOptions="Center" HorizontalOptions="Center" />
+            <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
+                <Label Text="{StaticResource IconNotifications}" Style="{StaticResource IconLabel}" />
                 <Label Grid.Column="1"
                        Text="{x:Static res:AppResources.NotificationsLink}"
-                       FontSize="16"
-                       VerticalOptions="Center" />
+                       Style="{StaticResource NavRowLabel}" />
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding OpenNotificationsCommand}" />
                 </Grid.GestureRecognizers>
             </Grid>
-            <Grid ColumnDefinitions="48,*" HeightRequest="48" Margin="16,4,16,4">
-                <Label Text="🧩" FontSize="20" VerticalOptions="Center" HorizontalOptions="Center" />
+            <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
+                <Label Text="{StaticResource IconWidgets}" Style="{StaticResource IconLabel}" />
                 <Label Grid.Column="1"
                        Text="{x:Static res:AppResources.WidgetsLink}"
-                       FontSize="16"
-                       VerticalOptions="Center" />
+                       Style="{StaticResource NavRowLabel}" />
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding OpenWidgetsCommand}" />
                 </Grid.GestureRecognizers>
             </Grid>
-            <Grid ColumnDefinitions="48,*,Auto" HeightRequest="48" Margin="16,4,16,4">
-                <Label Text="🌐" FontSize="20" VerticalOptions="Center" HorizontalOptions="Center" />
+            <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*,Auto">
+                <Label Text="{StaticResource IconLanguage}" Style="{StaticResource IconLabel}" />
                 <Label Grid.Column="1"
                        Text="{x:Static res:AppResources.LanguageSettingsLink}"
-                       FontSize="16"
-                       VerticalOptions="Center" />
+                       Style="{StaticResource NavRowLabel}" />
                 <Label Grid.Column="2"
                        Text="{Binding LanguageFlag}"
-                       FontSize="20"
+                       FontSize="{StaticResource FontSizeIcon}"
                        Margin="8,0,16,0"
                        VerticalOptions="Center"
                        AutomationProperties.IsInAccessibleTree="False" />
@@ -77,7 +73,7 @@
             ContentTemplate="{DataTemplate homeViews:HomePage}"
             Route="{x:Static local:AppShell.HomeRoute}">
             <ShellContent.Icon>
-                <FontImageSource Glyph="🏠" Size="22" />
+                <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconHome}" Size="{StaticResource FontSizeIcon}" />
             </ShellContent.Icon>
         </ShellContent>
         <ShellContent
@@ -85,7 +81,7 @@
             ContentTemplate="{DataTemplate catalogViews:CatalogPage}"
             Route="CatalogTab">
             <ShellContent.Icon>
-                <FontImageSource Glyph="📋" Size="22" />
+                <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconTemplates}" Size="{StaticResource FontSizeIcon}" />
             </ShellContent.Icon>
         </ShellContent>
         <ShellContent
@@ -93,7 +89,7 @@
             ContentTemplate="{DataTemplate curatedViews:CuratedPage}"
             Route="CuratedTab">
             <ShellContent.Icon>
-                <FontImageSource Glyph="🏆" Size="22" />
+                <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconTrophy}" Size="{StaticResource FontSizeIcon}" />
             </ShellContent.Icon>
         </ShellContent>
         <ShellContent
@@ -101,7 +97,7 @@
             ContentTemplate="{DataTemplate favoritesViews:FavoritesPage}"
             Route="FavoritesTab">
             <ShellContent.Icon>
-                <FontImageSource Glyph="⭐" Size="22" />
+                <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconStar}" Size="{StaticResource FontSizeIcon}" />
             </ShellContent.Icon>
         </ShellContent>
         <ShellContent
@@ -109,7 +105,7 @@
             ContentTemplate="{DataTemplate historyViews:HistoryPage}"
             Route="HistoryTab">
             <ShellContent.Icon>
-                <FontImageSource Glyph="🕒" Size="22" />
+                <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconHistory}" Size="{StaticResource FontSizeIcon}" />
             </ShellContent.Icon>
         </ShellContent>
     </TabBar>

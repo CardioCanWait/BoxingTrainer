@@ -12,7 +12,7 @@
 
             <!-- One tap anywhere on the card starts the recommended workout. -->
             <Border IsVisible="{Binding HasRecommendation}"
-                    BackgroundColor="{StaticResource Primary}"
+                    BackgroundColor="{StaticResource AccentPrimary}"
                     StrokeThickness="0"
                     Padding="24"
                     StrokeShape="RoundRectangle 24"
@@ -22,17 +22,17 @@
                 </Border.GestureRecognizers>
                 <VerticalStackLayout Spacing="8">
                     <Label Text="{x:Static res:AppResources.HomeRecommendedHeading}"
-                           TextColor="{StaticResource Secondary}"
+                           TextColor="{StaticResource AccentSoft}"
                            FontSize="14"
                            FontAttributes="Bold"
                            SemanticProperties.HeadingLevel="Level1" />
                     <Label Text="{Binding CardTitle}" TextColor="White" FontSize="30" FontAttributes="Bold" />
                     <Label Text="{Binding CardSummary}" TextColor="White" FontSize="18" />
-                    <Label Text="{Binding CardReason}" TextColor="{StaticResource Secondary}" FontSize="14" Margin="0,0,0,12" />
+                    <Label Text="{Binding CardReason}" TextColor="{StaticResource AccentSoft}" FontSize="14" Margin="0,0,0,12" />
                     <Button Text="{x:Static res:AppResources.HomeStartButton}"
                             Command="{Binding StartRecommendedCommand}"
                             BackgroundColor="White"
-                            TextColor="{StaticResource Primary}"
+                            TextColor="{StaticResource AccentPrimary}"
                             FontSize="20"
                             FontAttributes="Bold"
                             HeightRequest="60"
@@ -43,9 +43,9 @@
             <Button Text="{x:Static res:AppResources.HomeCustomizeButton}"
                     Command="{Binding OpenCustomizeCommand}"
                     BackgroundColor="Transparent"
-                    BorderColor="{StaticResource Primary}"
+                    BorderColor="{StaticResource AccentPrimary}"
                     BorderWidth="2"
-                    TextColor="{StaticResource Primary}"
+                    TextColor="{StaticResource AccentPrimary}"
                     HeightRequest="52"
                     CornerRadius="26" />
 
@@ -57,7 +57,7 @@
             <Button Text="{x:Static res:AppResources.OpenDevConsoleButton}"
                     Clicked="OnOpenDevConsoleClicked"
                     BackgroundColor="Transparent"
-                    TextColor="{StaticResource Gray500}"
+                    TextColor="{StaticResource TextMuted}"
                     FontSize="12"
                     HorizontalOptions="Center" />
         </VerticalStackLayout>

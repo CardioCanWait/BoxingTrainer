@@ -12,22 +12,22 @@
         <CollectionView Grid.Row="1" ItemsSource="{Binding Sections}" IsGrouped="True" SelectionMode="None">
             <CollectionView.GroupHeaderTemplate>
                 <DataTemplate x:DataType="ui:TemplateSection">
-                    <Label Text="{Binding Heading}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource Primary}"
+                    <Label Text="{Binding Heading}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource AccentPrimary}"
                            Padding="20,16,20,4" SemanticProperties.HeadingLevel="Level2" />
                 </DataTemplate>
             </CollectionView.GroupHeaderTemplate>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="ui:TemplateEntry">
-                    <Border Margin="16,6" Padding="16" StrokeShape="RoundRectangle 16" Stroke="{StaticResource Gray200}">
+                    <Border Margin="16,6" Padding="16" StrokeShape="RoundRectangle 16" Stroke="{StaticResource Outline}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatalogViewModel}}, Path=StartTemplateCommand}"
                                                   CommandParameter="{Binding .}" />
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12">
                             <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" />
-                            <Label Grid.Row="1" Text="{Binding Description}" FontSize="14" TextColor="{StaticResource Gray500}" />
-                            <Label Grid.Row="2" Text="{Binding Summary}" FontSize="13" TextColor="{StaticResource Primary}" Margin="0,6,0,0" />
-                            <Label Grid.RowSpan="3" Grid.Column="1" Text="▶" FontSize="22" TextColor="{StaticResource Primary}" VerticalOptions="Center"
+                            <Label Grid.Row="1" Text="{Binding Description}" FontSize="14" TextColor="{StaticResource TextMuted}" />
+                            <Label Grid.Row="2" Text="{Binding Summary}" FontSize="13" TextColor="{StaticResource AccentPrimary}" Margin="0,6,0,0" />
+                            <Label Grid.RowSpan="3" Grid.Column="1" Text="▶" FontSize="22" TextColor="{StaticResource AccentPrimary}" VerticalOptions="Center"
                                    AutomationProperties.IsInAccessibleTree="False" />
                         </Grid>
                     </Border>

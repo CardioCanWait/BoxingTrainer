@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Semantic color tokens: role-named colors (plus the brushes built from them) that screens, controls and components consume.
+    This is the ONLY place raw color values are written down; XAML cannot alias one Color to another, so there is no separate raw palette layer.
+    Re-theming (for example a future light theme) only changes this file.
+    Dark navy surfaces with a single blue accent. Contrast (WCAG AA): TextPrimary, TextSecondary and TextMuted on SurfaceCard are above 4.5:1; OnAccent on AccentPrimary is above 4.5:1.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Surfaces, darkest to lightest -->
+    <Color x:Key="Background">#070B14</Color>
+    <Color x:Key="SurfaceBar">#0D1320</Color>
+    <Color x:Key="SurfaceCard">#141C2E</Color>
+    <Color x:Key="SurfaceRaised">#1C2740</Color>
+    <Color x:Key="Outline">#2A3857</Color>
+
+    <!-- Accent -->
+    <Color x:Key="AccentPrimary">#2563EB</Color>
+    <Color x:Key="AccentPrimaryPressed">#1D4ED8</Color>
+    <Color x:Key="AccentBright">#60A5FA</Color>
+    <Color x:Key="AccentSoft">#93C5FD</Color>
+    <Color x:Key="OnAccent">#FFFFFF</Color>
+
+    <!-- Text -->
+    <Color x:Key="TextPrimary">#F8FAFC</Color>
+    <Color x:Key="TextSecondary">#CBD5E1</Color>
+    <Color x:Key="TextMuted">#94A3B8</Color>
+    <Color x:Key="TextDisabled">#64748B</Color>
+
+    <!-- Status -->
+    <Color x:Key="Success">#22C55E</Color>
+    <Color x:Key="Warning">#F59E0B</Color>
+    <Color x:Key="Danger">#B91C1C</Color>
+    <Color x:Key="DangerText">#EF4444</Color>
+    <Color x:Key="OnDanger">#FFFFFF</Color>
+
+    <!-- Workout pace tones and combo highlight -->
+    <Color x:Key="PaceFaster">#FB923C</Color>
+    <Color x:Key="PaceSlower">#38BDF8</Color>
+    <Color x:Key="ComboHighlight">#60A5FA</Color>
+
+    <!-- Brushes for properties that take a Brush (Border.Stroke, Border.Background) -->
+    <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource Background}" />
+    <SolidColorBrush x:Key="SurfaceCardBrush" Color="{StaticResource SurfaceCard}" />
+    <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="{StaticResource SurfaceRaised}" />
+    <SolidColorBrush x:Key="OutlineBrush" Color="{StaticResource Outline}" />
+    <SolidColorBrush x:Key="AccentPrimaryBrush" Color="{StaticResource AccentPrimary}" />
+    <SolidColorBrush x:Key="AccentBrightBrush" Color="{StaticResource AccentBright}" />
+</ResourceDictionary>

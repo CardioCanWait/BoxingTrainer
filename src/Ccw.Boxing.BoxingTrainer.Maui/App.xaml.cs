@@ -26,6 +26,8 @@ public partial class App : Microsoft.Maui.Controls.Application
         _services = services;
         LegacyLanguageOverride.Clear(settings);
         languageService.ApplySaved();
+        // The design system is dark-only (see Resources/Styles/Semantic.xaml); native chrome such as dialogs and pickers must follow it whatever the system theme is.
+        UserAppTheme = AppTheme.Dark;
         InitializeComponent();
     }
 
