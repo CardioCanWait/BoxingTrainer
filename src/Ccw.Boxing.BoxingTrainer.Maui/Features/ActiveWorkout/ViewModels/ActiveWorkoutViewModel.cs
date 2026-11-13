@@ -1,8 +1,11 @@
 using Ccw.Boxing.BoxingTrainer.Domain.Execution;
 using Ccw.Boxing.BoxingTrainer.Domain.Workouts;
+using Ccw.Boxing.BoxingTrainer.Domain.UserData;
+using Ccw.Boxing.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Boxing.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Boxing.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Foundation.UserPromptCoordination;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -25,10 +28,13 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private readonly WorkoutTexts _workoutTexts;
     private readonly IAppLogger _logger;
     private readonly TimeProvider _time;
+    private readonly AppNavigationService _navigation;
+    private readonly IAlertDisplay _alerts;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
     private WorkoutPlan? _plan;
     private IReadOnlyList<WorkoutBlock> _blocks = [];
     private bool _started;
+    private bool _ending;
 
     [ObservableProperty]
     private string workoutTitle = string.Empty;
@@ -58,10 +64,19 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private bool isPaused;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowControls))]
     private bool isFinished;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowControls))]
     private bool hasFailed;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowControls))]
+    private bool hasWorkout;
+
+    [ObservableProperty]
+    private string pauseResumeText = string.Empty;
 
     [ObservableProperty]
     private bool canAdjustPace;
@@ -70,15 +85,20 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private bool canSkip;
 
     /// <summary>Creates the view model.</summary>
-    public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, IAppLogger logger, TimeProvider time)
+    public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, AppNavigationService navigation, IAlertDisplay alerts, IAppLogger logger, TimeProvider time)
     {
         _workout = workout;
         _launcher = launcher;
         _texts = texts;
         _workoutTexts = workoutTexts;
+        _navigation = navigation;
+        _alerts = alerts;
         _logger = logger;
         _time = time;
     }
+
+    /// <summary>True while the live controls (pause, pace, skip, end) are offered: a workout is loaded and has not ended or failed.</summary>
+    public bool ShowControls => HasWorkout && !IsFinished && !HasFailed;
 
     /// <summary>The summary of the finished run; null while it runs.</summary>
     public WorkoutRunSummary? Summary { get; private set; }
@@ -104,6 +124,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
         _plan = plan;
         _blocks = PureWorkoutTimeline.Blocks(plan);
+        HasWorkout = true;
         WorkoutTitle = _workoutTexts.CreateCard(plan).Title;
         await RunAsync(plan);
     }
@@ -114,7 +135,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         _workout.SnapshotChanged += OnSnapshotChanged;
         try
         {
-            var run = _workout.StartAsync(plan, null, CancellationToken.None);
+            var checkpoint = await OfferRecoveryAsync(plan);
+            var run = _workout.StartAsync(plan, checkpoint, CancellationToken.None);
             var ticker = TickAsync(refresh.Token);
             Refresh();
             Summary = await run;
@@ -185,6 +207,34 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         IsPaused = snapshot.State == WorkoutExecutionState.Paused;
         CanAdjustPace = live;
         CanSkip = snapshot.State == WorkoutExecutionState.Active && snapshot.DrillIndex >= 0;
+        PauseResumeText = _texts.PauseResume(IsPaused);
+    }
+
+    /// <summary>When the stored checkpoint belongs to this plan, asks whether to continue it; declining throws the checkpoint away. Storage problems are logged and mean a fresh start.</summary>
+    private async Task<WorkoutCheckpoint?> OfferRecoveryAsync(WorkoutPlan plan)
+    {
+        try
+        {
+            var checkpoint = await _workout.PendingCheckpointAsync(CancellationToken.None);
+            if (checkpoint is null || checkpoint.WorkoutPlanId != plan.Id)
+            {
+                return null;
+            }
+
+            var dialog = _texts.RecoverDialog;
+            if (await _alerts.ConfirmAsync(dialog.Title, dialog.Message, dialog.Continue, dialog.StartOver))
+            {
+                return checkpoint;
+            }
+
+            await _workout.DiscardCheckpointAsync(CancellationToken.None);
+            return null;
+        }
+        catch (UserDataStoreException exception)
+        {
+            _logger.Error(LogCategory, "The stored workout checkpoint could not be used.", exception);
+            return null;
+        }
     }
 
     private string CurrentCombo(WorkoutExecutionSnapshot snapshot) =>
@@ -223,4 +273,49 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         _ = _workout.SkipDrill();
         Refresh();
     }
+
+    /// <summary>
+    /// The End button and the back action. While the workout runs it pauses the workout and asks for confirmation before anything is ended, so a stray tap or an
+    /// accidental back gesture can never cancel a session; declining carries on. After the workout ended, failed or without a workout it simply leaves the screen.
+    /// </summary>
+    [RelayCommand]
+    private async Task EndAsync()
+    {
+        if (!ShowControls)
+        {
+            await CloseAsync();
+            return;
+        }
+
+        if (_ending || !_workout.RequestStop())
+        {
+            return;
+        }
+
+        _ending = true;
+        try
+        {
+            _logger.Info(LogCategory, "UserAction: End");
+            Refresh();
+            var dialog = _texts.EndDialog;
+            if (await _alerts.ConfirmAsync(dialog.Title, dialog.Message, dialog.Confirm, dialog.Cancel))
+            {
+                _ = _workout.ConfirmStop();
+            }
+            else
+            {
+                _ = _workout.CancelStop();
+            }
+
+            Refresh();
+        }
+        finally
+        {
+            _ending = false;
+        }
+    }
+
+    /// <summary>The Done button after the workout ended.</summary>
+    [RelayCommand]
+    private Task CloseAsync() => _navigation.NavigateBackAsync();
 }

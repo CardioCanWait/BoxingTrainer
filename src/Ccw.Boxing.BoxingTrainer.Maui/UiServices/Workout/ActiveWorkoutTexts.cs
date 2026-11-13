@@ -53,6 +53,17 @@ public sealed class ActiveWorkoutTexts
     /// <summary>The localized "no workout" message.</summary>
     public string NoWorkout => AppResources.ActiveWorkoutNoWorkout;
 
+    /// <summary>The label of the pause/resume button for the given state.</summary>
+    public string PauseResume(bool isPaused) => isPaused ? AppResources.ActiveWorkoutResumeButton : AppResources.ActiveWorkoutPauseButton;
+
+    /// <summary>The "end the workout?" question: title, message, confirm and cancel buttons.</summary>
+    public (string Title, string Message, string Confirm, string Cancel) EndDialog =>
+        (AppResources.ActiveWorkoutEndDialogTitle, AppResources.ActiveWorkoutEndDialogMessage, AppResources.ActiveWorkoutEndDialogConfirm, AppResources.ActiveWorkoutEndDialogCancel);
+
+    /// <summary>The "continue the interrupted workout?" question: title, message, continue and start-over buttons.</summary>
+    public (string Title, string Message, string Continue, string StartOver) RecoverDialog =>
+        (AppResources.ActiveWorkoutRecoverDialogTitle, AppResources.ActiveWorkoutRecoverDialogMessage, AppResources.ActiveWorkoutRecoverDialogYes, AppResources.ActiveWorkoutRecoverDialogNo);
+
     private static string BlockHeadline(WorkoutExecutionSnapshot snapshot, WorkoutPlan plan) => snapshot.BlockKind switch
     {
         WorkoutBlockKind.WarmUp => AppResources.ActiveWorkoutPhaseWarmUp,

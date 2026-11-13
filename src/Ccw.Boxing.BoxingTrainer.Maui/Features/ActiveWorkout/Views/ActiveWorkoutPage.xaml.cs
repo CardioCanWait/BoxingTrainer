@@ -17,6 +17,22 @@ public partial class ActiveWorkoutPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+
+        // The workout is read from a distance with no touching, so the screen must not time out while it is open.
+        DeviceDisplay.Current.KeepScreenOn = true;
         await _viewModel.LoadCommand.ExecuteAsync(null);
+    }
+
+    protected override void OnDisappearing()
+    {
+        DeviceDisplay.Current.KeepScreenOn = false;
+        base.OnDisappearing();
+    }
+
+    /// <summary>The system Back action asks for confirmation (through the view model) instead of leaving a running workout.</summary>
+    protected override bool OnBackButtonPressed()
+    {
+        _viewModel.EndCommand.Execute(null);
+        return true;
     }
 }

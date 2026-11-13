@@ -615,4 +615,68 @@
     <value>선택된 운동 없음</value>
     <comment>Message on the workout screen when it was opened without a workout to run. ccw-localization-max-chars: 40</comment>
   </data>
+  <data name="ActiveWorkoutPauseButton" xml:space="preserve">
+    <value>일시정지</value>
+    <comment>Large button on the workout screen that pauses the workout. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="ActiveWorkoutResumeButton" xml:space="preserve">
+    <value>계속</value>
+    <comment>Large button on the workout screen that continues a paused workout. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="ActiveWorkoutSlowerButton" xml:space="preserve">
+    <value>느리게</value>
+    <comment>Large button on the workout screen: the trainer should give the commands more slowly. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="ActiveWorkoutFasterButton" xml:space="preserve">
+    <value>빠르게</value>
+    <comment>Large button on the workout screen: the trainer should give the commands more quickly. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="ActiveWorkoutSkipButton" xml:space="preserve">
+    <value>드릴 건너뛰기</value>
+    <comment>Button on the workout screen that skips the current drill (one exercise combination) and moves on to the next one. ccw-localization-max-chars: 22</comment>
+  </data>
+  <data name="ActiveWorkoutEndButton" xml:space="preserve">
+    <value>종료</value>
+    <comment>Button on the workout screen that ends the workout early (a confirmation follows). ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="ActiveWorkoutDoneButton" xml:space="preserve">
+    <value>완료</value>
+    <comment>Button on the workout screen shown after the workout ended; it closes the screen. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="ActiveWorkoutEndDialogTitle" xml:space="preserve">
+    <value>운동을 종료할까요?</value>
+    <comment>Title of the question asked before a workout is ended early. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ActiveWorkoutEndDialogMessage" xml:space="preserve">
+    <value>지금까지의 운동은 저장됩니다.</value>
+    <comment>Message of the question asked before a workout is ended early; reassures that the part already trained is kept. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="ActiveWorkoutEndDialogConfirm" xml:space="preserve">
+    <value>종료</value>
+    <comment>Button that confirms ending the workout early. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ActiveWorkoutEndDialogCancel" xml:space="preserve">
+    <value>계속하기</value>
+    <comment>Button that cancels the question and carries on with the workout. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ActiveWorkoutRecoverDialogTitle" xml:space="preserve">
+    <value>운동을 이어서 할까요?</value>
+    <comment>Title of the question asked when a workout that was stopped part-way can be continued. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ActiveWorkoutRecoverDialogMessage" xml:space="preserve">
+    <value>이 운동이 중간에 멈췄습니다. 이어서 할까요?</value>
+    <comment>Message of the question asked when a workout that was stopped part-way (for example the app was closed) can be continued from where it stopped. ccw-localization-max-chars: 100</comment>
+  </data>
+  <data name="ActiveWorkoutRecoverDialogYes" xml:space="preserve">
+    <value>이어하기</value>
+    <comment>Button that continues the workout that was stopped part-way. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ActiveWorkoutRecoverDialogNo" xml:space="preserve">
+    <value>처음부터</value>
+    <comment>Button that throws away the half-finished workout and starts it from the beginning. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ActiveWorkoutFailed" xml:space="preserve">
+    <value>운동이 예기치 않게 중단되었습니다.</value>
+    <comment>Message on the workout screen when the workout run failed with an unexpected error. ccw-localization-max-chars: 64</comment>
+  </data>
 </root>

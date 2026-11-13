@@ -201,4 +201,22 @@ public static class AppResources
     public static string ActiveWorkoutDrillFormat => Get(nameof(ActiveWorkoutDrillFormat));
     public static string ActiveWorkoutPaceFormat => Get(nameof(ActiveWorkoutPaceFormat));
     public static string ActiveWorkoutNoWorkout => Get(nameof(ActiveWorkoutNoWorkout));
+
+    // ═══ Active workout controls and dialogs ═══
+    public static string ActiveWorkoutPauseButton => Get(nameof(ActiveWorkoutPauseButton));
+    public static string ActiveWorkoutResumeButton => Get(nameof(ActiveWorkoutResumeButton));
+    public static string ActiveWorkoutSlowerButton => Get(nameof(ActiveWorkoutSlowerButton));
+    public static string ActiveWorkoutFasterButton => Get(nameof(ActiveWorkoutFasterButton));
+    public static string ActiveWorkoutSkipButton => Get(nameof(ActiveWorkoutSkipButton));
+    public static string ActiveWorkoutEndButton => Get(nameof(ActiveWorkoutEndButton));
+    public static string ActiveWorkoutDoneButton => Get(nameof(ActiveWorkoutDoneButton));
+    public static string ActiveWorkoutEndDialogTitle => Get(nameof(ActiveWorkoutEndDialogTitle));
+    public static string ActiveWorkoutEndDialogMessage => Get(nameof(ActiveWorkoutEndDialogMessage));
+    public static string ActiveWorkoutEndDialogConfirm => Get(nameof(ActiveWorkoutEndDialogConfirm));
+    public static string ActiveWorkoutEndDialogCancel => Get(nameof(ActiveWorkoutEndDialogCancel));
+    public static string ActiveWorkoutRecoverDialogTitle => Get(nameof(ActiveWorkoutRecoverDialogTitle));
+    public static string ActiveWorkoutRecoverDialogMessage => Get(nameof(ActiveWorkoutRecoverDialogMessage));
+    public static string ActiveWorkoutRecoverDialogYes => Get(nameof(ActiveWorkoutRecoverDialogYes));
+    public static string ActiveWorkoutRecoverDialogNo => Get(nameof(ActiveWorkoutRecoverDialogNo));
+    public static string ActiveWorkoutFailed => Get(nameof(ActiveWorkoutFailed));
 }
