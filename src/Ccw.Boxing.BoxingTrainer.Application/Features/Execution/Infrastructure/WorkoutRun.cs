@@ -55,6 +55,7 @@ internal sealed class WorkoutRun
     private bool _pausedByStopRequest;
     private bool _stopConfirmed;
     private bool _skipRequested;
+    private bool _drillRunning;
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
 
     private bool _checkpointsClosed;
@@ -175,7 +176,7 @@ internal sealed class WorkoutRun
         WorkoutExecutionSnapshot snapshot;
         lock (_gate)
         {
-            if (_state != WorkoutExecutionState.Active || _drillIndex < 0 || _pastDrills || _skipRequested)
+            if (_state != WorkoutExecutionState.Active || !_drillRunning || _skipRequested)
             {
                 return false;
             }
@@ -312,9 +313,9 @@ internal sealed class WorkoutRun
     /// <summary>Runs the whole workout and returns how it ended.</summary>
     public async Task<WorkoutRunSummary> ExecuteAsync()
     {
-        await BeginSessionAsync();
         try
         {
+            await BeginSessionAsync();
             _publish(Snapshot());
             await SpeakAndWaitAsync([PureAudioVocabulary.ForTransition(AudioTransitionCue.GetReady)], AudioCuePriority.High);
             Transition(ExecutionTrigger.Begin, startClock: true);
@@ -596,6 +597,7 @@ internal sealed class WorkoutRun
             _drillIndex = -1;
             _drillCount = drillCount;
             _pastDrills = false;
+            _drillRunning = false;
             _skipRequested = false;
             _countdownOrigin = null;
             _segmentStart = start;
@@ -614,6 +616,7 @@ internal sealed class WorkoutRun
         {
             _drillIndex = drillIndex;
             _pastDrills = drillIndex < 0;
+            _drillRunning = drillIndex >= 0;
             _skipRequested = false;
             _countdownOrigin = null;
             snapshot = BuildSnapshot();
@@ -655,6 +658,7 @@ internal sealed class WorkoutRun
                 SetDrill(i);
                 await SaveCheckpointAsync(force: true);
                 await RunDrillAsync(round.Drills[i], end, i == firstDrill ? resumePoint?.ElapsedInDrill ?? TimeSpan.Zero : TimeSpan.Zero);
+                EndDrill();
             }
 
             SetDrill(-1);
@@ -756,6 +760,16 @@ internal sealed class WorkoutRun
         }
 
         await WaitUntilAsync(drillEnd, endOnSkip: true);
+    }
+
+    /// <summary>Marks the drill as over, so a skip arriving between two drills is refused instead of being accepted and then erased by the next drill.</summary>
+    private void EndDrill()
+    {
+        lock (_gate)
+        {
+            _drillRunning = false;
+            _skipRequested = false;
+        }
     }
 
     private bool IsSkipRequested()
