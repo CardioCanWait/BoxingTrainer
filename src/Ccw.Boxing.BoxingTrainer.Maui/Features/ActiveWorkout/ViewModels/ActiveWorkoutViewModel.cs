@@ -127,6 +127,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         _plan = plan;
         _blocks = PureWorkoutTimeline.Blocks(plan);
         HasWorkout = true;
+        PauseResumeText = _texts.PauseResume(false);
         WorkoutTitle = _workoutTexts.CreateCard(plan).Title;
         await RunAsync(plan);
     }

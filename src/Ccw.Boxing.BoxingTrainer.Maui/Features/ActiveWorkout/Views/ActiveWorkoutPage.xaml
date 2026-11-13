@@ -7,6 +7,10 @@
              x:Class="Ccw.Boxing.BoxingTrainer.Maui.Features.ActiveWorkout.Views.ActiveWorkoutPage"
              x:DataType="vm:ActiveWorkoutViewModel"
              BackgroundColor="Black"
+             Shell.TabBarIsVisible="False"
+             Shell.BackgroundColor="Black"
+             Shell.ForegroundColor="White"
+             Shell.TitleColor="White"
              Title="{x:Static res:AppResources.ActiveWorkoutTitle}">
     <!-- Built to be read from a few metres away while training: black background, white and yellow text, one huge countdown and large buttons. -->
     <Shell.BackButtonBehavior>
