@@ -13,11 +13,17 @@ public sealed class WorkoutLaunchService(AppNavigationService navigation)
     /// <summary>The plan that the workout screen should run next, or <see langword="null"/> before any start.</summary>
     public WorkoutPlan? Pending { get; private set; }
 
-    /// <summary>Remembers the plan and opens the workout screen.</summary>
-    public Task StartAsync(WorkoutPlan plan)
+    /// <summary>Remembers the plan as the one to run next without opening anything (the screen that is already open picks it up).</summary>
+    public void Prepare(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
         Pending = plan;
+    }
+
+    /// <summary>Remembers the plan and opens the workout screen.</summary>
+    public Task StartAsync(WorkoutPlan plan)
+    {
+        Prepare(plan);
         return navigation.NavigateToActiveWorkoutAsync();
     }
 }

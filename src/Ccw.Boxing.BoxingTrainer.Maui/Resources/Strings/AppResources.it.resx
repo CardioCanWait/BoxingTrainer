@@ -371,10 +371,6 @@
     <value>Allenamento</value>
     <comment>Title of the screen opened when a workout starts. ccw-localization-max-chars: 20</comment>
   </data>
-  <data name="ActiveWorkoutReadyMessage" xml:space="preserve">
-    <value>Il tuo allenamento è pronto. La schermata di allenamento guidato arriverà con il prossimo aggiornamento.</value>
-    <comment>Message on the workout screen telling the user that the guided workout screen is not available yet. ccw-localization-max-chars: 110</comment>
-  </data>
   <data name="TabTemplates" xml:space="preserve">
     <value>Modelli</value>
     <comment>Title of the bottom tab and screen that lists ready-made workout templates grouped by training objective. ccw-localization-max-chars: 14</comment>
@@ -574,5 +570,49 @@
   <data name="CustomizeFailed" xml:space="preserve">
     <value>Con queste scelte non si può creare un allenamento. Escludi meno movimenti.</value>
     <comment>Error message when the chosen options cannot be turned into a workout, for example because too many technique families were left out. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="ActiveWorkoutPhaseGetReady" xml:space="preserve">
+    <value>Preparati</value>
+    <comment>Big status line on the workout screen during the short lead-in before the first round starts. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ActiveWorkoutPhaseWarmUp" xml:space="preserve">
+    <value>Riscaldamento</value>
+    <comment>Big status line on the workout screen while the warm-up part of the workout runs. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ActiveWorkoutRoundFormat" xml:space="preserve">
+    <value>Round {0} di {1}</value>
+    <comment>Big status line on the workout screen during a boxing round: {0} is the number of the round that is running, {1} the number of rounds in the workout. Keep both placeholders. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="ActiveWorkoutPhaseRest" xml:space="preserve">
+    <value>Riposo</value>
+    <comment>Big status line on the workout screen during the rest between two rounds. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ActiveWorkoutPhaseCoolDown" xml:space="preserve">
+    <value>Defaticamento</value>
+    <comment>Big status line on the workout screen while the cooldown part of the workout runs. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ActiveWorkoutPhasePaused" xml:space="preserve">
+    <value>In pausa</value>
+    <comment>Big status line on the workout screen while the workout is paused. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ActiveWorkoutPhaseComplete" xml:space="preserve">
+    <value>Allenamento completato</value>
+    <comment>Big status line on the workout screen when the whole workout was finished. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ActiveWorkoutPhaseEnded" xml:space="preserve">
+    <value>Allenamento terminato</value>
+    <comment>Big status line on the workout screen when the user ended the workout before its end. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ActiveWorkoutDrillFormat" xml:space="preserve">
+    <value>Esercizio {0} di {1}</value>
+    <comment>Small line on the workout screen: {0} is the number of the drill (one exercise combination) that is running in the current round, {1} the number of drills in the round. Keep both placeholders. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="ActiveWorkoutPaceFormat" xml:space="preserve">
+    <value>Ritmo {0}</value>
+    <comment>Label on the workout screen showing how fast the commands are given compared to the plan: {0} is a percentage such as 125%. Keep the placeholder. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="ActiveWorkoutNoWorkout" xml:space="preserve">
+    <value>Nessun allenamento scelto</value>
+    <comment>Message on the workout screen when it was opened without a workout to run. ccw-localization-max-chars: 40</comment>
   </data>
 </root>

@@ -55,6 +55,7 @@ internal sealed class WorkoutRun
     private bool _pausedByStopRequest;
     private bool _stopConfirmed;
     private bool _skipRequested;
+    private string? _recordedEntryId;
     private bool _drillRunning;
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
 
@@ -361,7 +362,7 @@ internal sealed class WorkoutRun
         _cts.Dispose();
         lock (_gate)
         {
-            return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded);
+            return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded, outcome == HistoryOutcome.Recorded ? _recordedEntryId : null);
         }
     }
 
@@ -477,6 +478,7 @@ internal sealed class WorkoutRun
         try
         {
             await _history.AppendAsync(entry, CancellationToken.None);
+            _recordedEntryId = entry.Id;
             return HistoryOutcome.Recorded;
         }
         catch (UserDataStoreException)

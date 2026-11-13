@@ -134,7 +134,6 @@ public static class AppResources
     public static string ReasonNotTrainedYet => Get(nameof(ReasonNotTrainedYet));
     public static string ReasonLongestSinceTrained => Get(nameof(ReasonLongestSinceTrained));
     public static string ActiveWorkoutTitle => Get(nameof(ActiveWorkoutTitle));
-    public static string ActiveWorkoutReadyMessage => Get(nameof(ActiveWorkoutReadyMessage));
 
     // ═══ Template catalog, curated, favorites and history ═══
     public static string TabTemplates => Get(nameof(TabTemplates));
@@ -189,4 +188,17 @@ public static class AppResources
     public static string CustomizeSkipDefense => Get(nameof(CustomizeSkipDefense));
     public static string CustomizeStartButton => Get(nameof(CustomizeStartButton));
     public static string CustomizeFailed => Get(nameof(CustomizeFailed));
+
+    // ═══ Active workout screen ═══
+    public static string ActiveWorkoutPhaseGetReady => Get(nameof(ActiveWorkoutPhaseGetReady));
+    public static string ActiveWorkoutPhaseWarmUp => Get(nameof(ActiveWorkoutPhaseWarmUp));
+    public static string ActiveWorkoutRoundFormat => Get(nameof(ActiveWorkoutRoundFormat));
+    public static string ActiveWorkoutPhaseRest => Get(nameof(ActiveWorkoutPhaseRest));
+    public static string ActiveWorkoutPhaseCoolDown => Get(nameof(ActiveWorkoutPhaseCoolDown));
+    public static string ActiveWorkoutPhasePaused => Get(nameof(ActiveWorkoutPhasePaused));
+    public static string ActiveWorkoutPhaseComplete => Get(nameof(ActiveWorkoutPhaseComplete));
+    public static string ActiveWorkoutPhaseEnded => Get(nameof(ActiveWorkoutPhaseEnded));
+    public static string ActiveWorkoutDrillFormat => Get(nameof(ActiveWorkoutDrillFormat));
+    public static string ActiveWorkoutPaceFormat => Get(nameof(ActiveWorkoutPaceFormat));
+    public static string ActiveWorkoutNoWorkout => Get(nameof(ActiveWorkoutNoWorkout));
 }

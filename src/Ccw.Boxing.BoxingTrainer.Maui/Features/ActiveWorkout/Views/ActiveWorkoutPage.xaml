@@ -7,8 +7,11 @@
              x:DataType="vm:ActiveWorkoutViewModel"
              Title="{x:Static res:AppResources.ActiveWorkoutTitle}">
     <VerticalStackLayout Padding="24" Spacing="12" VerticalOptions="Center">
-        <Label Text="{Binding WorkoutTitle}" FontSize="30" FontAttributes="Bold" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1" />
-        <Label Text="{Binding WorkoutSummary}" FontSize="18" HorizontalTextAlignment="Center" />
-        <Label Text="{x:Static res:AppResources.ActiveWorkoutReadyMessage}" FontSize="14" HorizontalTextAlignment="Center" Margin="0,16,0,0" />
+        <Label Text="{Binding WorkoutTitle}" FontSize="20" HorizontalTextAlignment="Center" />
+        <Label Text="{Binding Headline}" FontSize="36" FontAttributes="Bold" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1" />
+        <Label Text="{Binding ClockText}" FontSize="72" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+        <Label Text="{Binding Detail}" FontSize="20" HorizontalTextAlignment="Center" />
+        <Label Text="{Binding ComboText}" FontSize="28" HorizontalTextAlignment="Center" />
+        <Label Text="{Binding PaceText}" FontSize="20" HorizontalTextAlignment="Center" />
     </VerticalStackLayout>
 </ContentPage>

@@ -2,7 +2,7 @@ using Ccw.Boxing.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels;
 
 namespace Ccw.Boxing.BoxingTrainer.Maui.Features.ActiveWorkout.Views;
 
-/// <summary>Interim destination of every workout start: names the started workout. Replaced by the guided workout screen in a later story.</summary>
+/// <summary>Destination of every workout start: runs the handed-over workout on the execution engine and shows its progress.</summary>
 public partial class ActiveWorkoutPage : ContentPage
 {
     private readonly ActiveWorkoutViewModel _viewModel;
@@ -14,9 +14,9 @@ public partial class ActiveWorkoutPage : ContentPage
         BindingContext = _viewModel = viewModel;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        _viewModel.LoadCommand.Execute(null);
+        await _viewModel.LoadCommand.ExecuteAsync(null);
     }
 }
