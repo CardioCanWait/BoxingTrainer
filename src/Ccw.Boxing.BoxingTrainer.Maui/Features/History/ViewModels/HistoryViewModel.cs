@@ -19,9 +19,13 @@ public partial class HistoryViewModel(WorkoutHistoryService history, WorkoutText
     [ObservableProperty]
     private bool isEmpty;
 
+    [ObservableProperty]
+    private bool hasFailed;
+
     [RelayCommand]
     private async Task LoadAsync()
     {
+        HasFailed = false;
         try
         {
             Rows = texts.CreateHistoryRows(await history.Handle(new GetWorkoutHistoryQuery(MaxEntries), CancellationToken.None));
@@ -30,8 +34,9 @@ public partial class HistoryViewModel(WorkoutHistoryService history, WorkoutText
         {
             logger.Error(LogCategory, "Loading the workout history failed.", exception);
             Rows = [];
+            HasFailed = true;
         }
 
-        IsEmpty = Rows.Count == 0;
+        IsEmpty = !HasFailed && Rows.Count == 0;
     }
 }

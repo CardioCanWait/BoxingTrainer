@@ -30,9 +30,13 @@ public partial class CuratedViewModel(
     [ObservableProperty]
     private bool isEmpty;
 
+    [ObservableProperty]
+    private bool hasFailed;
+
     [RelayCommand]
     private async Task LoadAsync()
     {
+        HasFailed = false;
         try
         {
             var workouts = await curated.Handle(new GetCuratedWorkoutsQuery(), CancellationToken.None);
@@ -43,9 +47,10 @@ public partial class CuratedViewModel(
         {
             logger.Error(LogCategory, "Loading curated workouts failed.", exception);
             Rows = [];
+            HasFailed = true;
         }
 
-        IsEmpty = Rows.Count == 0;
+        IsEmpty = !HasFailed && Rows.Count == 0;
     }
 
     [RelayCommand]

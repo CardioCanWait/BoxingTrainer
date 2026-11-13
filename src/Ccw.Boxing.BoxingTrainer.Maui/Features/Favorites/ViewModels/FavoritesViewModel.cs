@@ -24,9 +24,13 @@ public partial class FavoritesViewModel(
     [ObservableProperty]
     private bool isEmpty;
 
+    [ObservableProperty]
+    private bool hasFailed;
+
     [RelayCommand]
     private async Task LoadAsync()
     {
+        HasFailed = false;
         try
         {
             Rows = texts.CreateFavoriteRows(await lookup.Handle(new GetFavoriteWorkoutsQuery(), CancellationToken.None));
@@ -35,9 +39,10 @@ public partial class FavoritesViewModel(
         {
             logger.Error(LogCategory, "Loading favorites failed.", exception);
             Rows = [];
+            HasFailed = true;
         }
 
-        IsEmpty = Rows.Count == 0;
+        IsEmpty = !HasFailed && Rows.Count == 0;
     }
 
     [RelayCommand]

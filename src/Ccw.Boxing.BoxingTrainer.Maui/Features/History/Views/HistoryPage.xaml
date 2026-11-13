@@ -8,6 +8,10 @@
              x:DataType="vm:HistoryViewModel"
              Title="{x:Static res:AppResources.TabHistory}">
     <Grid>
+        <VerticalStackLayout IsVisible="{Binding HasFailed}" Spacing="12" Margin="32" VerticalOptions="Center">
+            <Label Text="{x:Static res:AppResources.HomeLoadFailed}" FontSize="16" HorizontalTextAlignment="Center" />
+            <Button Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
         <Label IsVisible="{Binding IsEmpty}" Text="{x:Static res:AppResources.HistoryEmpty}" Margin="32" FontSize="16"
                HorizontalTextAlignment="Center" VerticalOptions="Center" TextColor="{StaticResource Gray500}" />
         <CollectionView ItemsSource="{Binding Rows}" SelectionMode="None">
