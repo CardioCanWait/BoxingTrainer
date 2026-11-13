@@ -114,4 +114,79 @@ public static class AppResources
     public static string WidgetsLink => Get(nameof(WidgetsLink));
     public static string WidgetSampleName => Get(nameof(WidgetSampleName));
     public static string WidgetSampleDescription => Get(nameof(WidgetSampleDescription));
+
+    // ═══ Home and workout texts ═══
+    public static string HomeTitle => Get(nameof(HomeTitle));
+    public static string HomeRecommendedHeading => Get(nameof(HomeRecommendedHeading));
+    public static string HomeStartButton => Get(nameof(HomeStartButton));
+    public static string HomeLoadFailed => Get(nameof(HomeLoadFailed));
+    public static string HomeRetryButton => Get(nameof(HomeRetryButton));
+    public static string WorkoutSummaryFormat => Get(nameof(WorkoutSummaryFormat));
+    public static string ObjectiveTechnique => Get(nameof(ObjectiveTechnique));
+    public static string ObjectiveCoordination => Get(nameof(ObjectiveCoordination));
+    public static string ObjectiveSpeed => Get(nameof(ObjectiveSpeed));
+    public static string ObjectivePower => Get(nameof(ObjectivePower));
+    public static string ObjectiveAerobic => Get(nameof(ObjectiveAerobic));
+    public static string ObjectiveHighIntensity => Get(nameof(ObjectiveHighIntensity));
+    public static string ObjectiveFight => Get(nameof(ObjectiveFight));
+    public static string ObjectiveMixed => Get(nameof(ObjectiveMixed));
+    public static string ReasonFirstSession => Get(nameof(ReasonFirstSession));
+    public static string ReasonNotTrainedYet => Get(nameof(ReasonNotTrainedYet));
+    public static string ReasonLongestSinceTrained => Get(nameof(ReasonLongestSinceTrained));
+    public static string ActiveWorkoutTitle => Get(nameof(ActiveWorkoutTitle));
+    public static string ActiveWorkoutReadyMessage => Get(nameof(ActiveWorkoutReadyMessage));
+
+    // ═══ Template catalog, curated, favorites and history ═══
+    public static string TabTemplates => Get(nameof(TabTemplates));
+    public static string TabCurated => Get(nameof(TabCurated));
+    public static string TabFavorites => Get(nameof(TabFavorites));
+    public static string TabHistory => Get(nameof(TabHistory));
+    public static string GroupTechnique => Get(nameof(GroupTechnique));
+    public static string GroupSpeed => Get(nameof(GroupSpeed));
+    public static string GroupConditioning => Get(nameof(GroupConditioning));
+    public static string GroupFighting => Get(nameof(GroupFighting));
+    public static string TemplateTechniqueBasicsName => Get(nameof(TemplateTechniqueBasicsName));
+    public static string TemplateTechniqueBasicsDescription => Get(nameof(TemplateTechniqueBasicsDescription));
+    public static string TemplateTechniqueCombinationsName => Get(nameof(TemplateTechniqueCombinationsName));
+    public static string TemplateTechniqueCombinationsDescription => Get(nameof(TemplateTechniqueCombinationsDescription));
+    public static string TemplateCoordinationFlowName => Get(nameof(TemplateCoordinationFlowName));
+    public static string TemplateCoordinationFlowDescription => Get(nameof(TemplateCoordinationFlowDescription));
+    public static string TemplateSpeedHandsName => Get(nameof(TemplateSpeedHandsName));
+    public static string TemplateSpeedHandsDescription => Get(nameof(TemplateSpeedHandsDescription));
+    public static string TemplatePowerRoundsName => Get(nameof(TemplatePowerRoundsName));
+    public static string TemplatePowerRoundsDescription => Get(nameof(TemplatePowerRoundsDescription));
+    public static string TemplateAerobicBaseName => Get(nameof(TemplateAerobicBaseName));
+    public static string TemplateAerobicBaseDescription => Get(nameof(TemplateAerobicBaseDescription));
+    public static string TemplateIntervalBurnerName => Get(nameof(TemplateIntervalBurnerName));
+    public static string TemplateIntervalBurnerDescription => Get(nameof(TemplateIntervalBurnerDescription));
+    public static string TemplateMixedConditioningName => Get(nameof(TemplateMixedConditioningName));
+    public static string TemplateMixedConditioningDescription => Get(nameof(TemplateMixedConditioningDescription));
+    public static string TemplateFightSimulationName => Get(nameof(TemplateFightSimulationName));
+    public static string TemplateFightSimulationDescription => Get(nameof(TemplateFightSimulationDescription));
+    public static string CuratedEmpty => Get(nameof(CuratedEmpty));
+    public static string FavoriteToggleDescription => Get(nameof(FavoriteToggleDescription));
+    public static string FavoritesEmpty => Get(nameof(FavoritesEmpty));
+    public static string FavoriteRemoveButton => Get(nameof(FavoriteRemoveButton));
+    public static string HistoryEmpty => Get(nameof(HistoryEmpty));
+    public static string HistoryStatusCompleted => Get(nameof(HistoryStatusCompleted));
+    public static string HistoryStatusEndedEarly => Get(nameof(HistoryStatusEndedEarly));
+    public static string HistoryEntryFormat => Get(nameof(HistoryEntryFormat));
+
+    // ═══ Customization ═══
+    public static string CustomizeTitle => Get(nameof(CustomizeTitle));
+    public static string HomeCustomizeButton => Get(nameof(HomeCustomizeButton));
+    public static string CustomizeObjectiveLabel => Get(nameof(CustomizeObjectiveLabel));
+    public static string CustomizeEquipmentLabel => Get(nameof(CustomizeEquipmentLabel));
+    public static string CustomizeHeavyBag => Get(nameof(CustomizeHeavyBag));
+    public static string CustomizeShadowboxing => Get(nameof(CustomizeShadowboxing));
+    public static string CustomizeRoundsFormat => Get(nameof(CustomizeRoundsFormat));
+    public static string CustomizeRoundLengthFormat => Get(nameof(CustomizeRoundLengthFormat));
+    public static string CustomizeRestFormat => Get(nameof(CustomizeRestFormat));
+    public static string CustomizeSkipHeading => Get(nameof(CustomizeSkipHeading));
+    public static string CustomizeSkipKicks => Get(nameof(CustomizeSkipKicks));
+    public static string CustomizeSkipKnees => Get(nameof(CustomizeSkipKnees));
+    public static string CustomizeSkipElbows => Get(nameof(CustomizeSkipElbows));
+    public static string CustomizeSkipDefense => Get(nameof(CustomizeSkipDefense));
+    public static string CustomizeStartButton => Get(nameof(CustomizeStartButton));
+    public static string CustomizeFailed => Get(nameof(CustomizeFailed));
 }

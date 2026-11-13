@@ -299,4 +299,280 @@
     <value>Mostra quante volte e quando il widget è stato aggiornato.</value>
     <comment>One-line description of the sample widget on the widgets page; the same text the system widget picker shows. ccw-localization-max-chars: 80</comment>
   </data>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>Home</value>
+    <comment>Title of the home screen and its bottom tab, the first screen of the app with the recommended workout. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="HomeRecommendedHeading" xml:space="preserve">
+    <value>Consigliato per te</value>
+    <comment>Small heading of the prominent card on the home screen that offers one workout picked for the user; tapping the card starts it. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="HomeStartButton" xml:space="preserve">
+    <value>Inizia</value>
+    <comment>Large button on the recommended workout card that starts the workout immediately. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="HomeLoadFailed" xml:space="preserve">
+    <value>Impossibile preparare l'allenamento. Riprova.</value>
+    <comment>Message on the home screen when no workout could be prepared; a retry button follows it. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="HomeRetryButton" xml:space="preserve">
+    <value>Riprova</value>
+    <comment>Button under the home screen error message that tries to prepare the recommended workout again. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="WorkoutSummaryFormat" xml:space="preserve">
+    <value>{0} riprese · {1} min</value>
+    <comment>Summary line of a workout shown on cards and lists. {0} is the number of rounds, {1} the total length in minutes; keep both placeholders. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="ObjectiveTechnique" xml:space="preserve">
+    <value>Tecnica</value>
+    <comment>Name of a training objective: practising clean technique. Used as a workout title and section heading. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ObjectiveCoordination" xml:space="preserve">
+    <value>Coordinazione</value>
+    <comment>Name of a training objective: coordination and flow between moves. Used as a workout title. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ObjectiveSpeed" xml:space="preserve">
+    <value>Velocità ed esplosività</value>
+    <comment>Name of a training objective: fast and explosive strikes. Used as a workout title. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ObjectivePower" xml:space="preserve">
+    <value>Potenza</value>
+    <comment>Name of a training objective: hitting hard. Used as a workout title. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ObjectiveAerobic" xml:space="preserve">
+    <value>Condizionamento aerobico</value>
+    <comment>Name of a training objective: steady cardio endurance work. Used as a workout title. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ObjectiveHighIntensity" xml:space="preserve">
+    <value>Intervalli ad alta intensità</value>
+    <comment>Name of a training objective: short hard intervals with rests. Used as a workout title. ccw-localization-max-chars: 36</comment>
+  </data>
+  <data name="ObjectiveFight" xml:space="preserve">
+    <value>Simulazione di combattimento</value>
+    <comment>Name of a training objective: rounds that imitate a real fight. Used as a workout title. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ObjectiveMixed" xml:space="preserve">
+    <value>Condizionamento misto</value>
+    <comment>Name of a training objective: a mix of cardio and strength conditioning. Used as a workout title. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ReasonFirstSession" xml:space="preserve">
+    <value>Un inizio dolce</value>
+    <comment>Short reason under the recommended workout for a user who has not trained yet. ccw-localization-max-chars: 50</comment>
+  </data>
+  <data name="ReasonNotTrainedYet" xml:space="preserve">
+    <value>Non ti sei ancora allenato su questo</value>
+    <comment>Short reason under the recommended workout when the user has never trained this objective. ccw-localization-max-chars: 50</comment>
+  </data>
+  <data name="ReasonLongestSinceTrained" xml:space="preserve">
+    <value>È da un po' che non ti alleni su questo</value>
+    <comment>Short reason under the recommended workout when this objective was trained the longest time ago. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="ActiveWorkoutTitle" xml:space="preserve">
+    <value>Allenamento</value>
+    <comment>Title of the screen opened when a workout starts. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ActiveWorkoutReadyMessage" xml:space="preserve">
+    <value>Il tuo allenamento è pronto. La schermata di allenamento guidato arriverà con il prossimo aggiornamento.</value>
+    <comment>Message on the workout screen telling the user that the guided workout screen is not available yet. ccw-localization-max-chars: 110</comment>
+  </data>
+  <data name="TabTemplates" xml:space="preserve">
+    <value>Modelli</value>
+    <comment>Title of the bottom tab and screen that lists ready-made workout templates grouped by training objective. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="TabCurated" xml:space="preserve">
+    <value>Selezione</value>
+    <comment>Title of the bottom tab and screen that lists workouts curated by the app team. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="TabFavorites" xml:space="preserve">
+    <value>Preferiti</value>
+    <comment>Title of the bottom tab and screen that lists the workouts the user saved. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="TabHistory" xml:space="preserve">
+    <value>Cronologia</value>
+    <comment>Title of the bottom tab and screen that lists the workouts the user already did. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="GroupTechnique" xml:space="preserve">
+    <value>Tecnica e coordinazione</value>
+    <comment>Section heading in the template list for technique and coordination workouts. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="GroupSpeed" xml:space="preserve">
+    <value>Velocità e potenza</value>
+    <comment>Section heading in the template list for speed and power workouts. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="GroupConditioning" xml:space="preserve">
+    <value>Condizionamento</value>
+    <comment>Section heading in the template list for cardio and conditioning workouts. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="GroupFighting" xml:space="preserve">
+    <value>Combattimento</value>
+    <comment>Section heading in the template list for workouts that imitate fighting. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateTechniqueBasicsName" xml:space="preserve">
+    <value>Basi della tecnica</value>
+    <comment>Name of a beginner workout template that teaches basic punches and defence. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateTechniqueBasicsDescription" xml:space="preserve">
+    <value>Impara colpi base puliti e difesa passo dopo passo.</value>
+    <comment>One-line description of the Technique Basics workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateTechniqueCombinationsName" xml:space="preserve">
+    <value>Combinazioni di tecnica</value>
+    <comment>Name of an intermediate workout template that links moves into combinations. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateTechniqueCombinationsDescription" xml:space="preserve">
+    <value>Collega i movimenti in combinazioni fluide.</value>
+    <comment>One-line description of the Technique Combinations workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateCoordinationFlowName" xml:space="preserve">
+    <value>Flusso di coordinazione</value>
+    <comment>Name of a workout template that builds rhythm and balance between moves. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateCoordinationFlowDescription" xml:space="preserve">
+    <value>Riprese che costruiscono ritmo ed equilibrio.</value>
+    <comment>One-line description of the Coordination Flow workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateSpeedHandsName" xml:space="preserve">
+    <value>Mani veloci</value>
+    <comment>Name of a workout template for fast, explosive strikes. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateSpeedHandsDescription" xml:space="preserve">
+    <value>Riprese brevi e secche per colpi rapidi ed esplosivi.</value>
+    <comment>One-line description of the Speed Hands workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplatePowerRoundsName" xml:space="preserve">
+    <value>Riprese di potenza</value>
+    <comment>Name of a workout template for hard, committed strikes. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplatePowerRoundsDescription" xml:space="preserve">
+    <value>Meno colpi, più duri e con piena convinzione.</value>
+    <comment>One-line description of the Power Rounds workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateAerobicBaseName" xml:space="preserve">
+    <value>Base aerobica</value>
+    <comment>Name of a workout template that builds steady cardio endurance. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateAerobicBaseDescription" xml:space="preserve">
+    <value>Riprese costanti per costruire resistenza.</value>
+    <comment>One-line description of the Aerobic Base workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateIntervalBurnerName" xml:space="preserve">
+    <value>Brucia intervalli</value>
+    <comment>Name of a workout template with hard bursts and short rests. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateIntervalBurnerDescription" xml:space="preserve">
+    <value>Sforzi intensi e pause brevi per bruciare energia.</value>
+    <comment>One-line description of the Interval Burner workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateMixedConditioningName" xml:space="preserve">
+    <value>Condizionamento misto</value>
+    <comment>Name of a workout template that mixes cardio and strength work. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateMixedConditioningDescription" xml:space="preserve">
+    <value>Un mix bilanciato di cardio e forza.</value>
+    <comment>One-line description of the Mixed Conditioning workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateFightSimulationName" xml:space="preserve">
+    <value>Simulazione di combattimento</value>
+    <comment>Name of an advanced workout template with fight-pace rounds. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateFightSimulationDescription" xml:space="preserve">
+    <value>Riprese a ritmo da combattimento con difesa e contrattacchi.</value>
+    <comment>One-line description of the Fight Simulation workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="CuratedEmpty" xml:space="preserve">
+    <value>Ancora nessun allenamento in selezione. Connettiti a internet una volta per scaricarli.</value>
+    <comment>Message on the curated workouts screen when none have been downloaded yet. ccw-localization-max-chars: 100</comment>
+  </data>
+  <data name="FavoriteToggleDescription" xml:space="preserve">
+    <value>Salva o rimuovi preferito</value>
+    <comment>Spoken description (screen reader) of the star button that saves a workout to favorites or removes it. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="FavoritesEmpty" xml:space="preserve">
+    <value>Ancora nulla di salvato. Tocca la stella su un allenamento.</value>
+    <comment>Message on the favorites screen when the user has not saved any workout. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="FavoriteRemoveButton" xml:space="preserve">
+    <value>Rimuovi</value>
+    <comment>Button on a saved workout that removes it from the favorites. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>Ancora nessun allenamento. Completane uno e comparirà qui.</value>
+    <comment>Message on the history screen when the user has not finished any workout. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="HistoryStatusCompleted" xml:space="preserve">
+    <value>Completato</value>
+    <comment>Label on a history entry for a workout that was finished. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="HistoryStatusEndedEarly" xml:space="preserve">
+    <value>Terminato prima</value>
+    <comment>Label on a history entry for a workout the user stopped before the end. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="HistoryEntryFormat" xml:space="preserve">
+    <value>{0} · {1} min</value>
+    <comment>Summary line of a history entry. {0} is the date of the workout, {1} its length in minutes; keep both placeholders. ccw-localization-max-chars: 36</comment>
+  </data>
+  <data name="CustomizeTitle" xml:space="preserve">
+    <value>Personalizza</value>
+    <comment>Title of the optional screen where the user adjusts a workout before starting it. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="HomeCustomizeButton" xml:space="preserve">
+    <value>Personalizza un allenamento</value>
+    <comment>Secondary button on the home screen that opens the optional screen for adjusting a workout. ccw-localization-max-chars: 36</comment>
+  </data>
+  <data name="CustomizeObjectiveLabel" xml:space="preserve">
+    <value>Obiettivo</value>
+    <comment>Small heading above the picker for the training focus (technique, speed, conditioning and so on). ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeEquipmentLabel" xml:space="preserve">
+    <value>Attrezzatura</value>
+    <comment>Small heading above the choice between training on a heavy bag or shadowboxing without equipment. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeHeavyBag" xml:space="preserve">
+    <value>Sacco pesante</value>
+    <comment>Option: train on a heavy punching bag. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeShadowboxing" xml:space="preserve">
+    <value>Shadowboxing</value>
+    <comment>Option: shadowboxing, training without a bag or partner. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeRoundsFormat" xml:space="preserve">
+    <value>Riprese: {0}</value>
+    <comment>Label of the slider for the number of rounds. {0} is the chosen number; keep the placeholder. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="CustomizeRoundLengthFormat" xml:space="preserve">
+    <value>Durata ripresa: {0} min</value>
+    <comment>Label of the slider for the length of one round. {0} is the chosen number of minutes; keep the placeholder. ccw-localization-max-chars: 36</comment>
+  </data>
+  <data name="CustomizeRestFormat" xml:space="preserve">
+    <value>Pausa: {0} s</value>
+    <comment>Label of the slider for the rest between rounds. {0} is the chosen number of seconds; keep the placeholder. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="CustomizeSkipHeading" xml:space="preserve">
+    <value>Escludi</value>
+    <comment>Small heading above checkboxes for the technique families to leave out of the workout. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeSkipKicks" xml:space="preserve">
+    <value>Calci</value>
+    <comment>Checkbox label: leave kicks out of the workout. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="CustomizeSkipKnees" xml:space="preserve">
+    <value>Ginocchiate</value>
+    <comment>Checkbox label: leave knee strikes out of the workout. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="CustomizeSkipElbows" xml:space="preserve">
+    <value>Gomitate</value>
+    <comment>Checkbox label: leave elbow strikes out of the workout. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="CustomizeSkipDefense" xml:space="preserve">
+    <value>Difesa</value>
+    <comment>Checkbox label: leave defensive moves (slips, blocks) out of the workout. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="CustomizeStartButton" xml:space="preserve">
+    <value>Avvia allenamento</value>
+    <comment>Large button on the customization screen that starts the customized workout. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="CustomizeFailed" xml:space="preserve">
+    <value>Con queste scelte non si può creare un allenamento. Escludi meno movimenti.</value>
+    <comment>Error message when the chosen options cannot be turned into a workout, for example because too many technique families were left out. ccw-localization-max-chars: 90</comment>
+  </data>
 </root>

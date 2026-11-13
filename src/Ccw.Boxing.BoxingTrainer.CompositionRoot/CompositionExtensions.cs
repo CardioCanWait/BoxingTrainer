@@ -53,6 +53,7 @@ public static class CompositionExtensions
         // No voice packs exist yet; the empty manifest keeps the audio scheduler resolvable. The platform roots supply the players.
         services.TryAddSingleton<IAudioManifestPort, NoVoicePackAudioManifestAdapter>();
         services.AddWorkoutPlanningFeature();
+        services.AddHomeFeature();
         return services;
     }
 

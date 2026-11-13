@@ -122,9 +122,7 @@ public static partial class MauiProgram
         builder.Services.AddSingleton<AppMenuViewModel>();
         builder.Services.AddSingleton<AppShell>();
         builder.Services.AddSingleton<AppNavigationService>();
-        builder.Services.AddWidgetsFeature();
-        builder.Services.AddPrivacy();
-        builder.Services.AddSingleton<MainPage>();
+        builder.Services.AddPresentation();
         ConfigureNotificationServices(builder.Services);
 
         // Runs Foundation's startup sequence (consent, then telemetry and ad SDK initialization).

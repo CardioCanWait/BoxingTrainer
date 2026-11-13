@@ -299,4 +299,280 @@
     <value>Viser hvor ofte og når widgeten ble oppdatert.</value>
     <comment>One-line description of the sample widget on the widgets page; the same text the system widget picker shows. ccw-localization-max-chars: 80</comment>
   </data>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>Hjem</value>
+    <comment>Title of the home screen and its bottom tab, the first screen of the app with the recommended workout. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="HomeRecommendedHeading" xml:space="preserve">
+    <value>Anbefalt for deg</value>
+    <comment>Small heading of the prominent card on the home screen that offers one workout picked for the user; tapping the card starts it. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="HomeStartButton" xml:space="preserve">
+    <value>Start</value>
+    <comment>Large button on the recommended workout card that starts the workout immediately. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="HomeLoadFailed" xml:space="preserve">
+    <value>Vi kunne ikke klargjøre en økt. Prøv igjen.</value>
+    <comment>Message on the home screen when no workout could be prepared; a retry button follows it. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="HomeRetryButton" xml:space="preserve">
+    <value>Prøv igjen</value>
+    <comment>Button under the home screen error message that tries to prepare the recommended workout again. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="WorkoutSummaryFormat" xml:space="preserve">
+    <value>{0} runder · {1} min</value>
+    <comment>Summary line of a workout shown on cards and lists. {0} is the number of rounds, {1} the total length in minutes; keep both placeholders. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="ObjectiveTechnique" xml:space="preserve">
+    <value>Teknikk</value>
+    <comment>Name of a training objective: practising clean technique. Used as a workout title and section heading. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ObjectiveCoordination" xml:space="preserve">
+    <value>Koordinasjon</value>
+    <comment>Name of a training objective: coordination and flow between moves. Used as a workout title. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ObjectiveSpeed" xml:space="preserve">
+    <value>Fart og eksplosivitet</value>
+    <comment>Name of a training objective: fast and explosive strikes. Used as a workout title. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ObjectivePower" xml:space="preserve">
+    <value>Kraft</value>
+    <comment>Name of a training objective: hitting hard. Used as a workout title. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ObjectiveAerobic" xml:space="preserve">
+    <value>Aerob kondisjon</value>
+    <comment>Name of a training objective: steady cardio endurance work. Used as a workout title. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ObjectiveHighIntensity" xml:space="preserve">
+    <value>Høyintensive intervaller</value>
+    <comment>Name of a training objective: short hard intervals with rests. Used as a workout title. ccw-localization-max-chars: 36</comment>
+  </data>
+  <data name="ObjectiveFight" xml:space="preserve">
+    <value>Kampsimulering</value>
+    <comment>Name of a training objective: rounds that imitate a real fight. Used as a workout title. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ObjectiveMixed" xml:space="preserve">
+    <value>Blandet kondisjon</value>
+    <comment>Name of a training objective: a mix of cardio and strength conditioning. Used as a workout title. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ReasonFirstSession" xml:space="preserve">
+    <value>En myk start</value>
+    <comment>Short reason under the recommended workout for a user who has not trained yet. ccw-localization-max-chars: 50</comment>
+  </data>
+  <data name="ReasonNotTrainedYet" xml:space="preserve">
+    <value>Du har ikke trent dette ennå</value>
+    <comment>Short reason under the recommended workout when the user has never trained this objective. ccw-localization-max-chars: 50</comment>
+  </data>
+  <data name="ReasonLongestSinceTrained" xml:space="preserve">
+    <value>Det er en stund siden du trente dette</value>
+    <comment>Short reason under the recommended workout when this objective was trained the longest time ago. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="ActiveWorkoutTitle" xml:space="preserve">
+    <value>Økt</value>
+    <comment>Title of the screen opened when a workout starts. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ActiveWorkoutReadyMessage" xml:space="preserve">
+    <value>Økten din er klar. Skjermen for veiledet trening kommer i neste oppdatering.</value>
+    <comment>Message on the workout screen telling the user that the guided workout screen is not available yet. ccw-localization-max-chars: 110</comment>
+  </data>
+  <data name="TabTemplates" xml:space="preserve">
+    <value>Maler</value>
+    <comment>Title of the bottom tab and screen that lists ready-made workout templates grouped by training objective. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="TabCurated" xml:space="preserve">
+    <value>Utvalgte</value>
+    <comment>Title of the bottom tab and screen that lists workouts curated by the app team. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="TabFavorites" xml:space="preserve">
+    <value>Favoritter</value>
+    <comment>Title of the bottom tab and screen that lists the workouts the user saved. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="TabHistory" xml:space="preserve">
+    <value>Historikk</value>
+    <comment>Title of the bottom tab and screen that lists the workouts the user already did. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="GroupTechnique" xml:space="preserve">
+    <value>Teknikk og koordinasjon</value>
+    <comment>Section heading in the template list for technique and coordination workouts. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="GroupSpeed" xml:space="preserve">
+    <value>Fart og kraft</value>
+    <comment>Section heading in the template list for speed and power workouts. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="GroupConditioning" xml:space="preserve">
+    <value>Kondisjon</value>
+    <comment>Section heading in the template list for cardio and conditioning workouts. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="GroupFighting" xml:space="preserve">
+    <value>Kamp</value>
+    <comment>Section heading in the template list for workouts that imitate fighting. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateTechniqueBasicsName" xml:space="preserve">
+    <value>Teknikkgrunnlag</value>
+    <comment>Name of a beginner workout template that teaches basic punches and defence. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateTechniqueBasicsDescription" xml:space="preserve">
+    <value>Lær rene grunnslag og forsvar trinn for trinn.</value>
+    <comment>One-line description of the Technique Basics workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateTechniqueCombinationsName" xml:space="preserve">
+    <value>Teknikkombinasjoner</value>
+    <comment>Name of an intermediate workout template that links moves into combinations. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateTechniqueCombinationsDescription" xml:space="preserve">
+    <value>Sett bevegelser sammen til flytende kombinasjoner.</value>
+    <comment>One-line description of the Technique Combinations workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateCoordinationFlowName" xml:space="preserve">
+    <value>Koordinasjonsflyt</value>
+    <comment>Name of a workout template that builds rhythm and balance between moves. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateCoordinationFlowDescription" xml:space="preserve">
+    <value>Runder som bygger rytme og balanse.</value>
+    <comment>One-line description of the Coordination Flow workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateSpeedHandsName" xml:space="preserve">
+    <value>Raske hender</value>
+    <comment>Name of a workout template for fast, explosive strikes. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateSpeedHandsDescription" xml:space="preserve">
+    <value>Korte, skarpe runder for raske og eksplosive slag.</value>
+    <comment>One-line description of the Speed Hands workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplatePowerRoundsName" xml:space="preserve">
+    <value>Kraftrunder</value>
+    <comment>Name of a workout template for hard, committed strikes. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplatePowerRoundsDescription" xml:space="preserve">
+    <value>Færre, hardere slag med full innsats.</value>
+    <comment>One-line description of the Power Rounds workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateAerobicBaseName" xml:space="preserve">
+    <value>Aerob base</value>
+    <comment>Name of a workout template that builds steady cardio endurance. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateAerobicBaseDescription" xml:space="preserve">
+    <value>Jevne runder som bygger utholdenhet.</value>
+    <comment>One-line description of the Aerobic Base workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateIntervalBurnerName" xml:space="preserve">
+    <value>Intervallbrenner</value>
+    <comment>Name of a workout template with hard bursts and short rests. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateIntervalBurnerDescription" xml:space="preserve">
+    <value>Harde støt og korte pauser for rask forbrenning.</value>
+    <comment>One-line description of the Interval Burner workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateMixedConditioningName" xml:space="preserve">
+    <value>Blandet kondisjon</value>
+    <comment>Name of a workout template that mixes cardio and strength work. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateMixedConditioningDescription" xml:space="preserve">
+    <value>En balansert blanding av kondis og styrke.</value>
+    <comment>One-line description of the Mixed Conditioning workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateFightSimulationName" xml:space="preserve">
+    <value>Kampsimulering</value>
+    <comment>Name of an advanced workout template with fight-pace rounds. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateFightSimulationDescription" xml:space="preserve">
+    <value>Runder i kamptempo med forsvar og kontringer.</value>
+    <comment>One-line description of the Fight Simulation workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="CuratedEmpty" xml:space="preserve">
+    <value>Ingen utvalgte økter ennå. Koble til internett én gang for å laste dem ned.</value>
+    <comment>Message on the curated workouts screen when none have been downloaded yet. ccw-localization-max-chars: 100</comment>
+  </data>
+  <data name="FavoriteToggleDescription" xml:space="preserve">
+    <value>Lagre eller fjern favoritt</value>
+    <comment>Spoken description (screen reader) of the star button that saves a workout to favorites or removes it. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="FavoritesEmpty" xml:space="preserve">
+    <value>Ingenting lagret ennå. Trykk på stjernen på en økt.</value>
+    <comment>Message on the favorites screen when the user has not saved any workout. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="FavoriteRemoveButton" xml:space="preserve">
+    <value>Fjern</value>
+    <comment>Button on a saved workout that removes it from the favorites. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>Ingen økter ennå. Fullfør en, så vises den her.</value>
+    <comment>Message on the history screen when the user has not finished any workout. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="HistoryStatusCompleted" xml:space="preserve">
+    <value>Fullført</value>
+    <comment>Label on a history entry for a workout that was finished. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="HistoryStatusEndedEarly" xml:space="preserve">
+    <value>Avsluttet tidlig</value>
+    <comment>Label on a history entry for a workout the user stopped before the end. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="HistoryEntryFormat" xml:space="preserve">
+    <value>{0} · {1} min</value>
+    <comment>Summary line of a history entry. {0} is the date of the workout, {1} its length in minutes; keep both placeholders. ccw-localization-max-chars: 36</comment>
+  </data>
+  <data name="CustomizeTitle" xml:space="preserve">
+    <value>Tilpass</value>
+    <comment>Title of the optional screen where the user adjusts a workout before starting it. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="HomeCustomizeButton" xml:space="preserve">
+    <value>Tilpass en økt</value>
+    <comment>Secondary button on the home screen that opens the optional screen for adjusting a workout. ccw-localization-max-chars: 36</comment>
+  </data>
+  <data name="CustomizeObjectiveLabel" xml:space="preserve">
+    <value>Fokus</value>
+    <comment>Small heading above the picker for the training focus (technique, speed, conditioning and so on). ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeEquipmentLabel" xml:space="preserve">
+    <value>Utstyr</value>
+    <comment>Small heading above the choice between training on a heavy bag or shadowboxing without equipment. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeHeavyBag" xml:space="preserve">
+    <value>Sandsekk</value>
+    <comment>Option: train on a heavy punching bag. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeShadowboxing" xml:space="preserve">
+    <value>Skyggeboksing</value>
+    <comment>Option: shadowboxing, training without a bag or partner. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeRoundsFormat" xml:space="preserve">
+    <value>Runder: {0}</value>
+    <comment>Label of the slider for the number of rounds. {0} is the chosen number; keep the placeholder. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="CustomizeRoundLengthFormat" xml:space="preserve">
+    <value>Rundelengde: {0} min</value>
+    <comment>Label of the slider for the length of one round. {0} is the chosen number of minutes; keep the placeholder. ccw-localization-max-chars: 36</comment>
+  </data>
+  <data name="CustomizeRestFormat" xml:space="preserve">
+    <value>Pause: {0} s</value>
+    <comment>Label of the slider for the rest between rounds. {0} is the chosen number of seconds; keep the placeholder. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="CustomizeSkipHeading" xml:space="preserve">
+    <value>Utelat</value>
+    <comment>Small heading above checkboxes for the technique families to leave out of the workout. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeSkipKicks" xml:space="preserve">
+    <value>Spark</value>
+    <comment>Checkbox label: leave kicks out of the workout. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="CustomizeSkipKnees" xml:space="preserve">
+    <value>Kne</value>
+    <comment>Checkbox label: leave knee strikes out of the workout. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="CustomizeSkipElbows" xml:space="preserve">
+    <value>Albuer</value>
+    <comment>Checkbox label: leave elbow strikes out of the workout. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="CustomizeSkipDefense" xml:space="preserve">
+    <value>Forsvar</value>
+    <comment>Checkbox label: leave defensive moves (slips, blocks) out of the workout. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="CustomizeStartButton" xml:space="preserve">
+    <value>Start økt</value>
+    <comment>Large button on the customization screen that starts the customized workout. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="CustomizeFailed" xml:space="preserve">
+    <value>Disse valgene gir ingen økt. Utelat færre bevegelser.</value>
+    <comment>Error message when the chosen options cannot be turned into a workout, for example because too many technique families were left out. ccw-localization-max-chars: 90</comment>
+  </data>
 </root>
