@@ -1,5 +1,9 @@
+using System.Globalization;
 using Ccw.Boxing.BoxingTrainer.Domain.Recommendations;
+using Ccw.Boxing.BoxingTrainer.Domain.UserData;
 using Ccw.Boxing.BoxingTrainer.Domain.Workouts;
+using Ccw.Boxing.BoxingTrainer.Primitives.Features.Catalog;
+using Ccw.Boxing.BoxingTrainer.Primitives.Features.Favorites;
 using Ccw.Boxing.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Boxing.BoxingTrainer.Maui.UiServices.Workout;
@@ -37,9 +41,86 @@ public sealed class WorkoutTexts
     public string Summary(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return string.Format(AppResources.Culture ?? System.Globalization.CultureInfo.CurrentUICulture, AppResources.WorkoutSummaryFormat, plan.Rounds.Length, PureWorkoutSummary.Minutes(plan));
+        return string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSummaryFormat, plan.Rounds.Length, PureWorkoutSummary.Minutes(plan));
     }
 
     /// <summary>A card entry titled by the plan's objective.</summary>
     public WorkoutCard CreateCard(WorkoutPlan plan) => new(ObjectiveName(plan.Objective), Summary(plan), plan);
+
+    /// <summary>The localized heading of a template group.</summary>
+    public string GroupName(TemplateGroup group) => group switch
+    {
+        TemplateGroup.Technique => AppResources.GroupTechnique,
+        TemplateGroup.Speed => AppResources.GroupSpeed,
+        TemplateGroup.Conditioning => AppResources.GroupConditioning,
+        TemplateGroup.Fighting => AppResources.GroupFighting,
+        _ => throw new ArgumentOutOfRangeException(nameof(group), group, "Unknown group."),
+    };
+
+    /// <summary>Builds the catalog sections (heading plus localized entries) from the templates grouped by <see cref="TemplateGroup"/>.</summary>
+    public IReadOnlyList<TemplateSection> CreateTemplateSections(IEnumerable<IGrouping<TemplateGroup, WorkoutTemplate>> groups)
+    {
+        ArgumentNullException.ThrowIfNull(groups);
+        return [.. groups.Select(g => new TemplateSection(GroupName(g.Key), g.Select(CreateTemplateEntry)))];
+    }
+
+    /// <summary>Builds list rows for workouts; a plan found in <paramref name="favorites"/> gets that favorite's id so its star shows as set.</summary>
+    public IReadOnlyList<WorkoutRow> CreateRows(IEnumerable<WorkoutPlan> plans, IReadOnlyList<FavoriteWorkout> favorites)
+    {
+        ArgumentNullException.ThrowIfNull(plans);
+        ArgumentNullException.ThrowIfNull(favorites);
+        return [.. plans.Select(p => new WorkoutRow(ObjectiveName(p.Objective), Summary(p), p, PureFavoriteMatch.FavoriteIdFor(favorites, p)))];
+    }
+
+    /// <summary>Builds list rows for saved favorites, titled by the favorite's own name when it has one.</summary>
+    public IReadOnlyList<WorkoutRow> CreateFavoriteRows(IEnumerable<FavoriteWorkout> favorites)
+    {
+        ArgumentNullException.ThrowIfNull(favorites);
+        return [.. favorites.Select(f => new WorkoutRow(f.Name ?? ObjectiveName(f.Plan.Objective), Summary(f.Plan), f.Plan, f.Id))];
+    }
+
+    /// <summary>Builds the history list rows.</summary>
+    public IReadOnlyList<HistoryRow> CreateHistoryRows(IEnumerable<WorkoutHistoryEntry> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        var culture = AppResources.Culture ?? CultureInfo.CurrentUICulture;
+        return [.. entries.Select(e => new HistoryRow(
+            ObjectiveName(e.Objective),
+            string.Format(culture, AppResources.HistoryEntryFormat, e.CompletedAt.ToLocalTime().ToString("d", culture), PureWorkoutSummary.Minutes(e.Duration)),
+            e.Status == WorkoutCompletionStatus.Completed ? AppResources.HistoryStatusCompleted : AppResources.HistoryStatusEndedEarly))];
+    }
+
+    private TemplateEntry CreateTemplateEntry(WorkoutTemplate template) => new(
+        template.Id,
+        TemplateName(template.Id),
+        TemplateDescription(template.Id),
+        string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSummaryFormat, template.RoundCount, PureWorkoutSummary.Minutes(template.RoundDuration * template.RoundCount)));
+
+    private static string TemplateName(string id) => id switch
+    {
+        "technique-basics" => AppResources.TemplateTechniqueBasicsName,
+        "technique-combinations" => AppResources.TemplateTechniqueCombinationsName,
+        "coordination-flow" => AppResources.TemplateCoordinationFlowName,
+        "speed-hands" => AppResources.TemplateSpeedHandsName,
+        "power-rounds" => AppResources.TemplatePowerRoundsName,
+        "aerobic-base" => AppResources.TemplateAerobicBaseName,
+        "interval-burner" => AppResources.TemplateIntervalBurnerName,
+        "mixed-conditioning" => AppResources.TemplateMixedConditioningName,
+        "fight-simulation" => AppResources.TemplateFightSimulationName,
+        _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown template."),
+    };
+
+    private static string TemplateDescription(string id) => id switch
+    {
+        "technique-basics" => AppResources.TemplateTechniqueBasicsDescription,
+        "technique-combinations" => AppResources.TemplateTechniqueCombinationsDescription,
+        "coordination-flow" => AppResources.TemplateCoordinationFlowDescription,
+        "speed-hands" => AppResources.TemplateSpeedHandsDescription,
+        "power-rounds" => AppResources.TemplatePowerRoundsDescription,
+        "aerobic-base" => AppResources.TemplateAerobicBaseDescription,
+        "interval-burner" => AppResources.TemplateIntervalBurnerDescription,
+        "mixed-conditioning" => AppResources.TemplateMixedConditioningDescription,
+        "fight-simulation" => AppResources.TemplateFightSimulationDescription,
+        _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown template."),
+    };
 }

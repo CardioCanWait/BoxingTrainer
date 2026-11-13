@@ -4,6 +4,10 @@
        xmlns:local="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui"
        xmlns:res="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui"
        xmlns:homeViews="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.Home.Views"
+       xmlns:catalogViews="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.Catalog.Views"
+       xmlns:curatedViews="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.Curated.Views"
+       xmlns:favoritesViews="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.Favorites.Views"
+       xmlns:historyViews="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.History.Views"
        xmlns:menu="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.Navigation.ViewModels"
        x:Class="Ccw.Boxing.BoxingTrainer.Maui.AppShell"
        x:DataType="menu:AppMenuViewModel"
@@ -74,6 +78,38 @@
             Route="{x:Static local:AppShell.HomeRoute}">
             <ShellContent.Icon>
                 <FontImageSource Glyph="🏠" Size="22" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent
+            Title="{x:Static res:AppResources.TabTemplates}"
+            ContentTemplate="{DataTemplate catalogViews:CatalogPage}"
+            Route="CatalogTab">
+            <ShellContent.Icon>
+                <FontImageSource Glyph="📋" Size="22" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent
+            Title="{x:Static res:AppResources.TabCurated}"
+            ContentTemplate="{DataTemplate curatedViews:CuratedPage}"
+            Route="CuratedTab">
+            <ShellContent.Icon>
+                <FontImageSource Glyph="🏆" Size="22" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent
+            Title="{x:Static res:AppResources.TabFavorites}"
+            ContentTemplate="{DataTemplate favoritesViews:FavoritesPage}"
+            Route="FavoritesTab">
+            <ShellContent.Icon>
+                <FontImageSource Glyph="⭐" Size="22" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent
+            Title="{x:Static res:AppResources.TabHistory}"
+            ContentTemplate="{DataTemplate historyViews:HistoryPage}"
+            Route="HistoryTab">
+            <ShellContent.Icon>
+                <FontImageSource Glyph="🕒" Size="22" />
             </ShellContent.Icon>
         </ShellContent>
     </TabBar>

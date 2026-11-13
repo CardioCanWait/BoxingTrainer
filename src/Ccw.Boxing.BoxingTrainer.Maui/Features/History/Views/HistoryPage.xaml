@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui"
+             xmlns:vm="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.History.ViewModels"
+             xmlns:ui="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.UiServices.Workout"
+             x:Class="Ccw.Boxing.BoxingTrainer.Maui.Features.History.Views.HistoryPage"
+             x:DataType="vm:HistoryViewModel"
+             Title="{x:Static res:AppResources.TabHistory}">
+    <Grid>
+        <Label IsVisible="{Binding IsEmpty}" Text="{x:Static res:AppResources.HistoryEmpty}" Margin="32" FontSize="16"
+               HorizontalTextAlignment="Center" VerticalOptions="Center" TextColor="{StaticResource Gray500}" />
+        <CollectionView ItemsSource="{Binding Rows}" SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="ui:HistoryRow">
+                    <Border Margin="16,6" Padding="16" StrokeShape="RoundRectangle 16" Stroke="{StaticResource Gray200}">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                            <Label Text="{Binding Title}" FontSize="18" FontAttributes="Bold" />
+                            <Label Grid.Row="1" Text="{Binding Detail}" FontSize="14" TextColor="{StaticResource Gray500}" />
+                            <Label Grid.RowSpan="2" Grid.Column="1" Text="{Binding Status}" FontSize="13" TextColor="{StaticResource Primary}" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

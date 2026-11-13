@@ -135,4 +135,40 @@ public static class AppResources
     public static string ReasonLongestSinceTrained => Get(nameof(ReasonLongestSinceTrained));
     public static string ActiveWorkoutTitle => Get(nameof(ActiveWorkoutTitle));
     public static string ActiveWorkoutReadyMessage => Get(nameof(ActiveWorkoutReadyMessage));
+
+    // ═══ Template catalog, curated, favorites and history ═══
+    public static string TabTemplates => Get(nameof(TabTemplates));
+    public static string TabCurated => Get(nameof(TabCurated));
+    public static string TabFavorites => Get(nameof(TabFavorites));
+    public static string TabHistory => Get(nameof(TabHistory));
+    public static string GroupTechnique => Get(nameof(GroupTechnique));
+    public static string GroupSpeed => Get(nameof(GroupSpeed));
+    public static string GroupConditioning => Get(nameof(GroupConditioning));
+    public static string GroupFighting => Get(nameof(GroupFighting));
+    public static string TemplateTechniqueBasicsName => Get(nameof(TemplateTechniqueBasicsName));
+    public static string TemplateTechniqueBasicsDescription => Get(nameof(TemplateTechniqueBasicsDescription));
+    public static string TemplateTechniqueCombinationsName => Get(nameof(TemplateTechniqueCombinationsName));
+    public static string TemplateTechniqueCombinationsDescription => Get(nameof(TemplateTechniqueCombinationsDescription));
+    public static string TemplateCoordinationFlowName => Get(nameof(TemplateCoordinationFlowName));
+    public static string TemplateCoordinationFlowDescription => Get(nameof(TemplateCoordinationFlowDescription));
+    public static string TemplateSpeedHandsName => Get(nameof(TemplateSpeedHandsName));
+    public static string TemplateSpeedHandsDescription => Get(nameof(TemplateSpeedHandsDescription));
+    public static string TemplatePowerRoundsName => Get(nameof(TemplatePowerRoundsName));
+    public static string TemplatePowerRoundsDescription => Get(nameof(TemplatePowerRoundsDescription));
+    public static string TemplateAerobicBaseName => Get(nameof(TemplateAerobicBaseName));
+    public static string TemplateAerobicBaseDescription => Get(nameof(TemplateAerobicBaseDescription));
+    public static string TemplateIntervalBurnerName => Get(nameof(TemplateIntervalBurnerName));
+    public static string TemplateIntervalBurnerDescription => Get(nameof(TemplateIntervalBurnerDescription));
+    public static string TemplateMixedConditioningName => Get(nameof(TemplateMixedConditioningName));
+    public static string TemplateMixedConditioningDescription => Get(nameof(TemplateMixedConditioningDescription));
+    public static string TemplateFightSimulationName => Get(nameof(TemplateFightSimulationName));
+    public static string TemplateFightSimulationDescription => Get(nameof(TemplateFightSimulationDescription));
+    public static string CuratedEmpty => Get(nameof(CuratedEmpty));
+    public static string FavoriteToggleDescription => Get(nameof(FavoriteToggleDescription));
+    public static string FavoritesEmpty => Get(nameof(FavoritesEmpty));
+    public static string FavoriteRemoveButton => Get(nameof(FavoriteRemoveButton));
+    public static string HistoryEmpty => Get(nameof(HistoryEmpty));
+    public static string HistoryStatusCompleted => Get(nameof(HistoryStatusCompleted));
+    public static string HistoryStatusEndedEarly => Get(nameof(HistoryStatusEndedEarly));
+    public static string HistoryEntryFormat => Get(nameof(HistoryEntryFormat));
 }

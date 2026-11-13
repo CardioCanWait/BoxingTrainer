@@ -375,4 +375,140 @@
     <value>आपका वर्कआउट तैयार है। गाइडेड वर्कआउट स्क्रीन अगले अपडेट में आएगी।</value>
     <comment>Message on the workout screen telling the user that the guided workout screen is not available yet. ccw-localization-max-chars: 110</comment>
   </data>
+  <data name="TabTemplates" xml:space="preserve">
+    <value>टेम्पलेट</value>
+    <comment>Title of the bottom tab and screen that lists ready-made workout templates grouped by training objective. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="TabCurated" xml:space="preserve">
+    <value>चुने हुए</value>
+    <comment>Title of the bottom tab and screen that lists workouts curated by the app team. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="TabFavorites" xml:space="preserve">
+    <value>पसंदीदा</value>
+    <comment>Title of the bottom tab and screen that lists the workouts the user saved. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="TabHistory" xml:space="preserve">
+    <value>इतिहास</value>
+    <comment>Title of the bottom tab and screen that lists the workouts the user already did. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="GroupTechnique" xml:space="preserve">
+    <value>तकनीक और समन्वय</value>
+    <comment>Section heading in the template list for technique and coordination workouts. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="GroupSpeed" xml:space="preserve">
+    <value>गति और शक्ति</value>
+    <comment>Section heading in the template list for speed and power workouts. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="GroupConditioning" xml:space="preserve">
+    <value>कंडीशनिंग</value>
+    <comment>Section heading in the template list for cardio and conditioning workouts. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="GroupFighting" xml:space="preserve">
+    <value>मुकाबला</value>
+    <comment>Section heading in the template list for workouts that imitate fighting. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateTechniqueBasicsName" xml:space="preserve">
+    <value>तकनीक की बुनियाद</value>
+    <comment>Name of a beginner workout template that teaches basic punches and defence. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateTechniqueBasicsDescription" xml:space="preserve">
+    <value>साफ़ बुनियादी पंच और बचाव चरण-दर-चरण सीखें।</value>
+    <comment>One-line description of the Technique Basics workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateTechniqueCombinationsName" xml:space="preserve">
+    <value>तकनीक कॉम्बिनेशन</value>
+    <comment>Name of an intermediate workout template that links moves into combinations. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateTechniqueCombinationsDescription" xml:space="preserve">
+    <value>चालों को सहज कॉम्बिनेशन में जोड़ें।</value>
+    <comment>One-line description of the Technique Combinations workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateCoordinationFlowName" xml:space="preserve">
+    <value>समन्वय प्रवाह</value>
+    <comment>Name of a workout template that builds rhythm and balance between moves. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateCoordinationFlowDescription" xml:space="preserve">
+    <value>राउंड जो चालों के बीच लय और संतुलन बनाते हैं।</value>
+    <comment>One-line description of the Coordination Flow workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateSpeedHandsName" xml:space="preserve">
+    <value>तेज़ हाथ</value>
+    <comment>Name of a workout template for fast, explosive strikes. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateSpeedHandsDescription" xml:space="preserve">
+    <value>तेज़ और विस्फोटक वार के लिए छोटे राउंड।</value>
+    <comment>One-line description of the Speed Hands workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplatePowerRoundsName" xml:space="preserve">
+    <value>शक्ति राउंड</value>
+    <comment>Name of a workout template for hard, committed strikes. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplatePowerRoundsDescription" xml:space="preserve">
+    <value>कम लेकिन ज़ोरदार वार, पूरी ताक़त से।</value>
+    <comment>One-line description of the Power Rounds workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateAerobicBaseName" xml:space="preserve">
+    <value>एरोबिक आधार</value>
+    <comment>Name of a workout template that builds steady cardio endurance. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateAerobicBaseDescription" xml:space="preserve">
+    <value>सहनशक्ति बढ़ाने वाले स्थिर राउंड।</value>
+    <comment>One-line description of the Aerobic Base workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateIntervalBurnerName" xml:space="preserve">
+    <value>इंटरवल बर्नर</value>
+    <comment>Name of a workout template with hard bursts and short rests. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateIntervalBurnerDescription" xml:space="preserve">
+    <value>तेज़ ऊर्जा खपत के लिए ज़ोरदार दौर और छोटे ब्रेक।</value>
+    <comment>One-line description of the Interval Burner workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateMixedConditioningName" xml:space="preserve">
+    <value>मिश्रित कंडीशनिंग</value>
+    <comment>Name of a workout template that mixes cardio and strength work. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateMixedConditioningDescription" xml:space="preserve">
+    <value>कार्डियो और ताक़त का संतुलित मेल।</value>
+    <comment>One-line description of the Mixed Conditioning workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="TemplateFightSimulationName" xml:space="preserve">
+    <value>मुकाबला सिमुलेशन</value>
+    <comment>Name of an advanced workout template with fight-pace rounds. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="TemplateFightSimulationDescription" xml:space="preserve">
+    <value>बचाव और जवाबी वार के साथ मुकाबले की गति वाले राउंड।</value>
+    <comment>One-line description of the Fight Simulation workout template. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="CuratedEmpty" xml:space="preserve">
+    <value>अभी कोई चुना हुआ वर्कआउट नहीं। डाउनलोड के लिए एक बार इंटरनेट से जुड़ें।</value>
+    <comment>Message on the curated workouts screen when none have been downloaded yet. ccw-localization-max-chars: 100</comment>
+  </data>
+  <data name="FavoriteToggleDescription" xml:space="preserve">
+    <value>पसंदीदा सहेजें या हटाएँ</value>
+    <comment>Spoken description (screen reader) of the star button that saves a workout to favorites or removes it. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="FavoritesEmpty" xml:space="preserve">
+    <value>अभी कुछ सहेजा नहीं। वर्कआउट पर तारे को टैप करें।</value>
+    <comment>Message on the favorites screen when the user has not saved any workout. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="FavoriteRemoveButton" xml:space="preserve">
+    <value>हटाएँ</value>
+    <comment>Button on a saved workout that removes it from the favorites. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="HistoryEmpty" xml:space="preserve">
+    <value>अभी कोई वर्कआउट नहीं। एक पूरा करें, वह यहाँ दिखेगा।</value>
+    <comment>Message on the history screen when the user has not finished any workout. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="HistoryStatusCompleted" xml:space="preserve">
+    <value>पूरा हुआ</value>
+    <comment>Label on a history entry for a workout that was finished. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="HistoryStatusEndedEarly" xml:space="preserve">
+    <value>जल्दी रोका गया</value>
+    <comment>Label on a history entry for a workout the user stopped before the end. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="HistoryEntryFormat" xml:space="preserve">
+    <value>{0} · {1} मिनट</value>
+    <comment>Summary line of a history entry. {0} is the date of the workout, {1} its length in minutes; keep both placeholders. ccw-localization-max-chars: 36</comment>
+  </data>
 </root>
