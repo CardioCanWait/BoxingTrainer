@@ -3,6 +3,7 @@ using Ccw.Boxing.BoxingTrainer.Maui.Features.Customize.Views;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Home.Views;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Navigation.ViewModels;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Notifications.Views;
+using Ccw.Boxing.BoxingTrainer.Maui.Features.Survey.Views;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Widgets.Views;
 
 namespace Ccw.Boxing.BoxingTrainer.Maui;
@@ -28,6 +29,9 @@ public partial class AppShell : Shell
     /// <summary>Registered Shell route of the workout destination every workout start navigates to.</summary>
     public const string ActiveWorkoutRoute = nameof(ActiveWorkoutPage);
 
+    /// <summary>Registered Shell route of the post-workout survey.</summary>
+    public const string SurveyRoute = nameof(WorkoutSurveyPage);
+
     public AppShell(AppMenuViewModel menu)
     {
         InitializeComponent();
@@ -36,6 +40,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(WidgetsRoute, typeof(WidgetSettingsPage));
         Routing.RegisterRoute(CustomizeRoute, typeof(CustomizePage));
         Routing.RegisterRoute(ActiveWorkoutRoute, typeof(ActiveWorkoutPage));
+        Routing.RegisterRoute(SurveyRoute, typeof(WorkoutSurveyPage));
     }
 
     /// <summary>

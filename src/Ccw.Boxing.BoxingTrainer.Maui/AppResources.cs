@@ -219,4 +219,18 @@ public static class AppResources
     public static string ActiveWorkoutRecoverDialogYes => Get(nameof(ActiveWorkoutRecoverDialogYes));
     public static string ActiveWorkoutRecoverDialogNo => Get(nameof(ActiveWorkoutRecoverDialogNo));
     public static string ActiveWorkoutFailed => Get(nameof(ActiveWorkoutFailed));
+
+    // ═══ Post-workout survey ═══
+    public static string SurveyTitle => Get(nameof(SurveyTitle));
+    public static string SurveyExertionQuestion => Get(nameof(SurveyExertionQuestion));
+    public static string SurveyPacingQuestion => Get(nameof(SurveyPacingQuestion));
+    public static string SurveyDifficultyQuestion => Get(nameof(SurveyDifficultyQuestion));
+    public static string SurveyTooSlow => Get(nameof(SurveyTooSlow));
+    public static string SurveyJustRight => Get(nameof(SurveyJustRight));
+    public static string SurveyTooFast => Get(nameof(SurveyTooFast));
+    public static string SurveyTooSimple => Get(nameof(SurveyTooSimple));
+    public static string SurveyTooComplex => Get(nameof(SurveyTooComplex));
+    public static string SurveySubmitButton => Get(nameof(SurveySubmitButton));
+    public static string SurveySkipButton => Get(nameof(SurveySkipButton));
+    public static string SurveyFailed => Get(nameof(SurveyFailed));
 }

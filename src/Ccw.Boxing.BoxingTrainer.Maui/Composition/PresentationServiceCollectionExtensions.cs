@@ -5,6 +5,7 @@ using Ccw.Boxing.BoxingTrainer.Maui.Features.Customize;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Favorites;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.History;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Home;
+using Ccw.Boxing.BoxingTrainer.Maui.Features.Survey;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Widgets;
 using Ccw.Boxing.BoxingTrainer.Maui.UiServices.Privacy;
 using Ccw.Boxing.BoxingTrainer.Maui.UiServices.Workout;
@@ -29,6 +30,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddHistoryUi();
         services.AddCustomizeUi();
         services.AddActiveWorkoutUi();
+        services.AddSurveyUi();
         services.AddWidgetsFeature();
         services.AddPrivacy();
         return services;

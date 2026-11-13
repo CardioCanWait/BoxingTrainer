@@ -679,4 +679,52 @@
     <value>Η προπόνηση σταμάτησε απροσδόκητα.</value>
     <comment>Message on the workout screen when the workout run failed with an unexpected error. ccw-localization-max-chars: 64</comment>
   </data>
+  <data name="SurveyTitle" xml:space="preserve">
+    <value>Πώς ήταν η προπόνηση;</value>
+    <comment>Title of the short feedback page shown after a workout. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="SurveyExertionQuestion" xml:space="preserve">
+    <value>Πόσο δύσκολο; 1 = εύκολο, 10 = μέγιστο</value>
+    <comment>First question of the feedback page: the user rates their physical exertion on a scale of 1 to 10 using buttons numbered 1 to 10. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="SurveyPacingQuestion" xml:space="preserve">
+    <value>Πώς ήταν ο ρυθμός των εντολών;</value>
+    <comment>Second question of the feedback page: whether the trainer called the techniques too slowly, at the right speed, or too fast. ccw-localization-max-chars: 50</comment>
+  </data>
+  <data name="SurveyDifficultyQuestion" xml:space="preserve">
+    <value>Πόσο δύσκολοι ήταν οι συνδυασμοί;</value>
+    <comment>Third question of the feedback page: whether the technique combinations were too simple, about right or too complex. ccw-localization-max-chars: 50</comment>
+  </data>
+  <data name="SurveyTooSlow" xml:space="preserve">
+    <value>Πολύ αργά</value>
+    <comment>Answer to the pace question: the commands came too slowly. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="SurveyJustRight" xml:space="preserve">
+    <value>Ακριβώς σωστά</value>
+    <comment>Answer to the pace question and to the difficulty question: it was about right, no change wanted. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="SurveyTooFast" xml:space="preserve">
+    <value>Πολύ γρήγορα</value>
+    <comment>Answer to the pace question: the commands came too quickly. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="SurveyTooSimple" xml:space="preserve">
+    <value>Πολύ απλοί</value>
+    <comment>Answer to the difficulty question: the combinations were too easy. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="SurveyTooComplex" xml:space="preserve">
+    <value>Πολύ σύνθετοι</value>
+    <comment>Answer to the difficulty question: the combinations were too hard. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="SurveySubmitButton" xml:space="preserve">
+    <value>Υποβολή</value>
+    <comment>Large button on the feedback page that sends the three answers. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="SurveySkipButton" xml:space="preserve">
+    <value>Όχι τώρα</value>
+    <comment>Button on the feedback page that closes it without answering. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="SurveyFailed" xml:space="preserve">
+    <value>Οι απαντήσεις δεν αποθηκεύτηκαν. Δοκίμασε ξανά.</value>
+    <comment>Error shown on the feedback page when saving the answers failed; the user can press Submit again. ccw-localization-max-chars: 60</comment>
+  </data>
 </root>

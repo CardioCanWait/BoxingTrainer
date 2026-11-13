@@ -21,6 +21,9 @@ public sealed class AppNavigationService
 
     public Task NavigateToActiveWorkoutAsync() => Shell.Current.GoToAsync(AppShell.ActiveWorkoutRoute);
 
+    /// <summary>Replaces the finished workout screen with the post-workout survey, so going back from the survey returns to where the workout was started; does nothing before the Shell exists.</summary>
+    public Task NavigateToSurveyAsync() => Shell.Current is null ? Task.CompletedTask : Shell.Current.GoToAsync("../" + AppShell.SurveyRoute);
+
     /// <summary>Goes back one page; does nothing before the Shell exists.</summary>
     public Task NavigateBackAsync() => Shell.Current is null ? Task.CompletedTask : Shell.Current.GoToAsync("..");
 
