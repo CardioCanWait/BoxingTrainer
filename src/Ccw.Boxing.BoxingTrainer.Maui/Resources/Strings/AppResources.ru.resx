@@ -716,7 +716,7 @@
     <comment>Answer to the difficulty question: the combinations were too hard. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="SurveySubmitButton" xml:space="preserve">
-    <value>Надіслать</value>
+    <value>Отправить</value>
     <comment>Large button on the feedback page that sends the three answers. ccw-localization-max-chars: 16</comment>
   </data>
   <data name="SurveySkipButton" xml:space="preserve">
