@@ -1,3 +1,4 @@
+using Ccw.Boxing.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Queries;
 using Ccw.Boxing.BoxingTrainer.Domain.Audio;
@@ -22,7 +23,7 @@ public sealed class WorkoutExecutionRuntimeTests
 
     private static IEnumerable<TimeSpan> Starts(ExecutionTestRig rig, string name) => rig.Plays(name).Select(p => p.Start);
 
-    private static async Task<(ExecutionTestRig Rig, Application.Features.Execution.WorkoutRunSummary Summary)> RunWithTwoFasterPressesAsync()
+    private static async Task<(ExecutionTestRig Rig, Primitives.Features.Execution.WorkoutRunSummary Summary)> RunWithTwoFasterPressesAsync()
     {
         var rig = new ExecutionTestRig();
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 20))));
@@ -127,7 +128,7 @@ public sealed class WorkoutExecutionRuntimeTests
         Assert.That((await rig.PumpUntilDone(run, Limit)).FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
     }
 
-    private static async Task<(ExecutionTestRig Rig, Application.Features.Execution.WorkoutRunSummary Summary)> RunAndConfirmStopAsync()
+    private static async Task<(ExecutionTestRig Rig, Primitives.Features.Execution.WorkoutRunSummary Summary)> RunAndConfirmStopAsync()
     {
         var rig = new ExecutionTestRig();
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 20))));

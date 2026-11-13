@@ -1,3 +1,5 @@
+using Ccw.Boxing.BoxingTrainer.Primitives.Features.Execution;
+
 namespace Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Infrastructure;
 
 /// <summary>

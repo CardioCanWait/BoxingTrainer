@@ -134,7 +134,6 @@ public static class AppResources
     public static string ReasonNotTrainedYet => Get(nameof(ReasonNotTrainedYet));
     public static string ReasonLongestSinceTrained => Get(nameof(ReasonLongestSinceTrained));
     public static string ActiveWorkoutTitle => Get(nameof(ActiveWorkoutTitle));
-    public static string ActiveWorkoutReadyMessage => Get(nameof(ActiveWorkoutReadyMessage));
 
     // ═══ Template catalog, curated, favorites and history ═══
     public static string TabTemplates => Get(nameof(TabTemplates));
@@ -189,4 +188,49 @@ public static class AppResources
     public static string CustomizeSkipDefense => Get(nameof(CustomizeSkipDefense));
     public static string CustomizeStartButton => Get(nameof(CustomizeStartButton));
     public static string CustomizeFailed => Get(nameof(CustomizeFailed));
+
+    // ═══ Active workout screen ═══
+    public static string ActiveWorkoutPhaseGetReady => Get(nameof(ActiveWorkoutPhaseGetReady));
+    public static string ActiveWorkoutPhaseWarmUp => Get(nameof(ActiveWorkoutPhaseWarmUp));
+    public static string ActiveWorkoutRoundFormat => Get(nameof(ActiveWorkoutRoundFormat));
+    public static string ActiveWorkoutPhaseRest => Get(nameof(ActiveWorkoutPhaseRest));
+    public static string ActiveWorkoutPhaseCoolDown => Get(nameof(ActiveWorkoutPhaseCoolDown));
+    public static string ActiveWorkoutPhasePaused => Get(nameof(ActiveWorkoutPhasePaused));
+    public static string ActiveWorkoutPhaseComplete => Get(nameof(ActiveWorkoutPhaseComplete));
+    public static string ActiveWorkoutPhaseEnded => Get(nameof(ActiveWorkoutPhaseEnded));
+    public static string ActiveWorkoutDrillFormat => Get(nameof(ActiveWorkoutDrillFormat));
+    public static string ActiveWorkoutPaceFormat => Get(nameof(ActiveWorkoutPaceFormat));
+    public static string ActiveWorkoutNoWorkout => Get(nameof(ActiveWorkoutNoWorkout));
+
+    // ═══ Active workout controls and dialogs ═══
+    public static string ActiveWorkoutPauseButton => Get(nameof(ActiveWorkoutPauseButton));
+    public static string ActiveWorkoutResumeButton => Get(nameof(ActiveWorkoutResumeButton));
+    public static string ActiveWorkoutSlowerButton => Get(nameof(ActiveWorkoutSlowerButton));
+    public static string ActiveWorkoutFasterButton => Get(nameof(ActiveWorkoutFasterButton));
+    public static string ActiveWorkoutSkipButton => Get(nameof(ActiveWorkoutSkipButton));
+    public static string ActiveWorkoutEndButton => Get(nameof(ActiveWorkoutEndButton));
+    public static string ActiveWorkoutDoneButton => Get(nameof(ActiveWorkoutDoneButton));
+    public static string ActiveWorkoutEndDialogTitle => Get(nameof(ActiveWorkoutEndDialogTitle));
+    public static string ActiveWorkoutEndDialogMessage => Get(nameof(ActiveWorkoutEndDialogMessage));
+    public static string ActiveWorkoutEndDialogConfirm => Get(nameof(ActiveWorkoutEndDialogConfirm));
+    public static string ActiveWorkoutEndDialogCancel => Get(nameof(ActiveWorkoutEndDialogCancel));
+    public static string ActiveWorkoutRecoverDialogTitle => Get(nameof(ActiveWorkoutRecoverDialogTitle));
+    public static string ActiveWorkoutRecoverDialogMessage => Get(nameof(ActiveWorkoutRecoverDialogMessage));
+    public static string ActiveWorkoutRecoverDialogYes => Get(nameof(ActiveWorkoutRecoverDialogYes));
+    public static string ActiveWorkoutRecoverDialogNo => Get(nameof(ActiveWorkoutRecoverDialogNo));
+    public static string ActiveWorkoutFailed => Get(nameof(ActiveWorkoutFailed));
+
+    // ═══ Post-workout survey ═══
+    public static string SurveyTitle => Get(nameof(SurveyTitle));
+    public static string SurveyExertionQuestion => Get(nameof(SurveyExertionQuestion));
+    public static string SurveyPacingQuestion => Get(nameof(SurveyPacingQuestion));
+    public static string SurveyDifficultyQuestion => Get(nameof(SurveyDifficultyQuestion));
+    public static string SurveyTooSlow => Get(nameof(SurveyTooSlow));
+    public static string SurveyJustRight => Get(nameof(SurveyJustRight));
+    public static string SurveyTooFast => Get(nameof(SurveyTooFast));
+    public static string SurveyTooSimple => Get(nameof(SurveyTooSimple));
+    public static string SurveyTooComplex => Get(nameof(SurveyTooComplex));
+    public static string SurveySubmitButton => Get(nameof(SurveySubmitButton));
+    public static string SurveySkipButton => Get(nameof(SurveySkipButton));
+    public static string SurveyFailed => Get(nameof(SurveyFailed));
 }

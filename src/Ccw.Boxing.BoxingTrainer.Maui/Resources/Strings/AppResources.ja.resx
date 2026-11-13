@@ -371,10 +371,6 @@
     <value>ワークアウト</value>
     <comment>Title of the screen opened when a workout starts. ccw-localization-max-chars: 20</comment>
   </data>
-  <data name="ActiveWorkoutReadyMessage" xml:space="preserve">
-    <value>ワークアウトの準備ができました。ガイド付き画面は次のアップデートで登場します。</value>
-    <comment>Message on the workout screen telling the user that the guided workout screen is not available yet. ccw-localization-max-chars: 110</comment>
-  </data>
   <data name="TabTemplates" xml:space="preserve">
     <value>テンプレート</value>
     <comment>Title of the bottom tab and screen that lists ready-made workout templates grouped by training objective. ccw-localization-max-chars: 14</comment>
@@ -574,5 +570,161 @@
   <data name="CustomizeFailed" xml:space="preserve">
     <value>この設定ではワークアウトを作れません。除外する動きを減らしてください。</value>
     <comment>Error message when the chosen options cannot be turned into a workout, for example because too many technique families were left out. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="ActiveWorkoutPhaseGetReady" xml:space="preserve">
+    <value>準備してください</value>
+    <comment>Big status line on the workout screen during the short lead-in before the first round starts. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ActiveWorkoutPhaseWarmUp" xml:space="preserve">
+    <value>ウォームアップ</value>
+    <comment>Big status line on the workout screen while the warm-up part of the workout runs. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ActiveWorkoutRoundFormat" xml:space="preserve">
+    <value>ラウンド {0}/{1}</value>
+    <comment>Big status line on the workout screen during a boxing round: {0} is the number of the round that is running, {1} the number of rounds in the workout. Keep both placeholders. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="ActiveWorkoutPhaseRest" xml:space="preserve">
+    <value>休憩</value>
+    <comment>Big status line on the workout screen during the rest between two rounds. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ActiveWorkoutPhaseCoolDown" xml:space="preserve">
+    <value>クールダウン</value>
+    <comment>Big status line on the workout screen while the cooldown part of the workout runs. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ActiveWorkoutPhasePaused" xml:space="preserve">
+    <value>一時停止中</value>
+    <comment>Big status line on the workout screen while the workout is paused. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ActiveWorkoutPhaseComplete" xml:space="preserve">
+    <value>ワークアウト完了</value>
+    <comment>Big status line on the workout screen when the whole workout was finished. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ActiveWorkoutPhaseEnded" xml:space="preserve">
+    <value>ワークアウト終了</value>
+    <comment>Big status line on the workout screen when the user ended the workout before its end. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ActiveWorkoutDrillFormat" xml:space="preserve">
+    <value>ドリル {0}/{1}</value>
+    <comment>Small line on the workout screen: {0} is the number of the drill (one exercise combination) that is running in the current round, {1} the number of drills in the round. Keep both placeholders. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="ActiveWorkoutPaceFormat" xml:space="preserve">
+    <value>ペース {0}</value>
+    <comment>Label on the workout screen showing how fast the commands are given compared to the plan: {0} is a percentage such as 125%. Keep the placeholder. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="ActiveWorkoutNoWorkout" xml:space="preserve">
+    <value>ワークアウト未選択</value>
+    <comment>Message on the workout screen when it was opened without a workout to run. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="ActiveWorkoutPauseButton" xml:space="preserve">
+    <value>一時停止</value>
+    <comment>Large button on the workout screen that pauses the workout. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="ActiveWorkoutResumeButton" xml:space="preserve">
+    <value>再開</value>
+    <comment>Large button on the workout screen that continues a paused workout. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="ActiveWorkoutSlowerButton" xml:space="preserve">
+    <value>ゆっくり</value>
+    <comment>Large button on the workout screen: the trainer should give the commands more slowly. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="ActiveWorkoutFasterButton" xml:space="preserve">
+    <value>速く</value>
+    <comment>Large button on the workout screen: the trainer should give the commands more quickly. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="ActiveWorkoutSkipButton" xml:space="preserve">
+    <value>ドリルをスキップ</value>
+    <comment>Button on the workout screen that skips the current drill (one exercise combination) and moves on to the next one. ccw-localization-max-chars: 22</comment>
+  </data>
+  <data name="ActiveWorkoutEndButton" xml:space="preserve">
+    <value>終了</value>
+    <comment>Button on the workout screen that ends the workout early (a confirmation follows). ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="ActiveWorkoutDoneButton" xml:space="preserve">
+    <value>完了</value>
+    <comment>Button on the workout screen shown after the workout ended; it closes the screen. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="ActiveWorkoutEndDialogTitle" xml:space="preserve">
+    <value>ワークアウトを終了しますか？</value>
+    <comment>Title of the question asked before a workout is ended early. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ActiveWorkoutEndDialogMessage" xml:space="preserve">
+    <value>ここまでのトレーニングは保存されます。</value>
+    <comment>Message of the question asked before a workout is ended early; reassures that the part already trained is kept. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="ActiveWorkoutEndDialogConfirm" xml:space="preserve">
+    <value>終了する</value>
+    <comment>Button that confirms ending the workout early. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ActiveWorkoutEndDialogCancel" xml:space="preserve">
+    <value>続ける</value>
+    <comment>Button that cancels the question and carries on with the workout. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ActiveWorkoutRecoverDialogTitle" xml:space="preserve">
+    <value>ワークアウトを続けますか？</value>
+    <comment>Title of the question asked when a workout that was stopped part-way can be continued. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ActiveWorkoutRecoverDialogMessage" xml:space="preserve">
+    <value>このワークアウトは途中で中断されました。続きから再開しますか？</value>
+    <comment>Message of the question asked when a workout that was stopped part-way (for example the app was closed) can be continued from where it stopped. ccw-localization-max-chars: 100</comment>
+  </data>
+  <data name="ActiveWorkoutRecoverDialogYes" xml:space="preserve">
+    <value>続ける</value>
+    <comment>Button that continues the workout that was stopped part-way. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ActiveWorkoutRecoverDialogNo" xml:space="preserve">
+    <value>最初から</value>
+    <comment>Button that throws away the half-finished workout and starts it from the beginning. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ActiveWorkoutFailed" xml:space="preserve">
+    <value>ワークアウトが予期せず停止しました。</value>
+    <comment>Message on the workout screen when the workout run failed with an unexpected error. ccw-localization-max-chars: 64</comment>
+  </data>
+  <data name="SurveyTitle" xml:space="preserve">
+    <value>ワークアウトはどうでしたか？</value>
+    <comment>Title of the short feedback page shown after a workout. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="SurveyExertionQuestion" xml:space="preserve">
+    <value>きつさは？ 1＝楽、10＝最大</value>
+    <comment>First question of the feedback page: the user rates their physical exertion on a scale of 1 to 10 using buttons numbered 1 to 10. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="SurveyPacingQuestion" xml:space="preserve">
+    <value>指示のペースはどうでしたか？</value>
+    <comment>Second question of the feedback page: whether the trainer called the techniques too slowly, at the right speed, or too fast. ccw-localization-max-chars: 50</comment>
+  </data>
+  <data name="SurveyDifficultyQuestion" xml:space="preserve">
+    <value>コンビネーションの難しさは？</value>
+    <comment>Third question of the feedback page: whether the technique combinations were too simple, about right or too complex. ccw-localization-max-chars: 50</comment>
+  </data>
+  <data name="SurveyTooSlow" xml:space="preserve">
+    <value>遅すぎる</value>
+    <comment>Answer to the pace question: the commands came too slowly. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="SurveyJustRight" xml:space="preserve">
+    <value>ちょうどいい</value>
+    <comment>Answer to the pace question and to the difficulty question: it was about right, no change wanted. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="SurveyTooFast" xml:space="preserve">
+    <value>速すぎる</value>
+    <comment>Answer to the pace question: the commands came too quickly. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="SurveyTooSimple" xml:space="preserve">
+    <value>簡単すぎる</value>
+    <comment>Answer to the difficulty question: the combinations were too easy. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="SurveyTooComplex" xml:space="preserve">
+    <value>難しすぎる</value>
+    <comment>Answer to the difficulty question: the combinations were too hard. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="SurveySubmitButton" xml:space="preserve">
+    <value>送信</value>
+    <comment>Large button on the feedback page that sends the three answers. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="SurveySkipButton" xml:space="preserve">
+    <value>あとで</value>
+    <comment>Button on the feedback page that closes it without answering. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="SurveyFailed" xml:space="preserve">
+    <value>回答を保存できませんでした。もう一度お試しください。</value>
+    <comment>Error shown on the feedback page when saving the answers failed; the user can press Submit again. ccw-localization-max-chars: 60</comment>
   </data>
 </root>

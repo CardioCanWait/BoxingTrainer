@@ -1,7 +1,6 @@
 using Ccw.Boxing.BoxingTrainer.Domain.Execution;
-using Ccw.Boxing.BoxingTrainer.Primitives.Features.Execution;
 
-namespace Ccw.Boxing.BoxingTrainer.Application.Features.Execution;
+namespace Ccw.Boxing.BoxingTrainer.Primitives.Features.Execution;
 
 /// <summary>
 /// Point-in-time view of a running workout for the screen: state (and what a pause interrupted), position (block, kind,

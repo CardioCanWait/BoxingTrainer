@@ -9,7 +9,7 @@ namespace Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Services;
 
 /// <summary>
 /// Starts a workout run: from the beginning, or from a checkpoint to continue an interrupted workout (the run then begins paused
-/// so nothing is spoken before the user is ready). The run itself (training clock, spoken commands through
+/// so nothing is spoken before the user is ready). While a run lasts it holds the platform's <see cref="IAudioSessionPort"/> session, when the head provides one, so speech continues with the screen locked. The run itself (training clock, spoken commands through
 /// <see cref="AudioInstructionService"/>, state machine, history recording, checkpointing) is an internal object registered in the
 /// <see cref="ActiveWorkoutRegistry"/>; pause/resume/pace live in <see cref="WorkoutPlaybackControlService"/>, the two-step stop in
 /// <see cref="WorkoutStopService"/> and checkpoint lookup in <see cref="WorkoutRecoveryService"/>. All time comes from
@@ -20,7 +20,8 @@ public sealed class WorkoutExecutionService(
     IWorkoutHistoryPort history,
     IWorkoutCheckpointPort checkpoints,
     ActiveWorkoutRegistry registry,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IAudioSessionPort? audioSession = null)
 {
     /// <summary>Raised after every state or position change of the run (see <see cref="ActiveWorkoutRegistry.SnapshotChanged"/>).</summary>
     public event EventHandler<WorkoutExecutionSnapshot>? SnapshotChanged
@@ -43,7 +44,7 @@ public sealed class WorkoutExecutionService(
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Plan);
         ValidateResume(command);
-        return registry.Begin(publish => new WorkoutRun(command.Plan, command.ResumeFrom, audio, history, checkpoints, timeProvider, publish, cancellationToken));
+        return registry.Begin(publish => new WorkoutRun(command.Plan, command.ResumeFrom, audio, history, checkpoints, audioSession, timeProvider, publish, cancellationToken));
     }
 
     private static void ValidateResume(StartWorkoutCommand command)

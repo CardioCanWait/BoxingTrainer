@@ -29,6 +29,7 @@ internal sealed class WorkoutRun
     private readonly CancellationToken _ct;
     private readonly IWorkoutHistoryPort _history;
     private readonly IWorkoutCheckpointPort _checkpoints;
+    private readonly IAudioSessionPort? _session;
     private readonly WorkoutCheckpoint? _resume;
     private readonly SemaphoreSlim _checkpointGate = new(1, 1);
     private readonly Action<WorkoutExecutionSnapshot> _publish;
@@ -53,6 +54,9 @@ internal sealed class WorkoutRun
     private bool _stopRequested;
     private bool _pausedByStopRequest;
     private bool _stopConfirmed;
+    private bool _skipRequested;
+    private string? _recordedEntryId;
+    private bool _drillRunning;
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
 
     private bool _checkpointsClosed;
@@ -64,6 +68,7 @@ internal sealed class WorkoutRun
         AudioInstructionService audio,
         IWorkoutHistoryPort history,
         IWorkoutCheckpointPort checkpoints,
+        IAudioSessionPort? session,
         TimeProvider time,
         Action<WorkoutExecutionSnapshot> publish,
         CancellationToken cancellationToken)
@@ -73,6 +78,7 @@ internal sealed class WorkoutRun
         _audio = audio;
         _history = history;
         _checkpoints = checkpoints;
+        _session = session;
         _time = time;
         _publish = publish;
         _cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -159,7 +165,31 @@ internal sealed class WorkoutRun
         }
 
         _publish(snapshot);
+
+        // Confirms the button press out loud; High priority puts it ahead of the waiting commands, while the command being spoken still finishes.
+        _ = Enqueue([PureAudioVocabulary.ForFeedback(direction == PaceDirection.Slower ? AudioFeedbackCue.SlowingDown : AudioFeedbackCue.SpeedingUp)], AudioCuePriority.High, null);
         return snapshot.PacePercent;
+    }
+
+    /// <summary>Ends the drill being run so the next one starts at once; false when no drill is running (preparing, resting, paused, between drills or over).</summary>
+    public bool SkipDrill()
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            if (_state != WorkoutExecutionState.Active || !_drillRunning || _skipRequested)
+            {
+                return false;
+            }
+
+            _skipRequested = true;
+            SignalWake();
+            _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+        return true;
     }
 
     /// <summary>Pauses (if running) and flags the stop as awaiting confirmation; false when the workout is over or a request is already pending.</summary>
@@ -286,6 +316,7 @@ internal sealed class WorkoutRun
     {
         try
         {
+            await BeginSessionAsync();
             _publish(Snapshot());
             await SpeakAndWaitAsync([PureAudioVocabulary.ForTransition(AudioTransitionCue.GetReady)], AudioCuePriority.High);
             Transition(ExecutionTrigger.Begin, startClock: true);
@@ -311,6 +342,7 @@ internal sealed class WorkoutRun
         finally
         {
             _audio.Handle(new CancelPendingAudioCommand(StopCurrent: false));
+            await EndSessionAsync();
         }
 
         bool completed;
@@ -330,7 +362,39 @@ internal sealed class WorkoutRun
         _cts.Dispose();
         lock (_gate)
         {
-            return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded);
+            return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded, outcome == HistoryOutcome.Recorded ? _recordedEntryId : null);
+        }
+    }
+
+    /// <summary>Asks the platform to keep the app able to speak in the background. A refusal only costs that guarantee (the player works without a session), so the workout carries on.</summary>
+    private async Task BeginSessionAsync()
+    {
+        try
+        {
+            if (_session is not null)
+            {
+                await _session.BeginAsync(_ct);
+            }
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // Documented on IAudioSessionPort: playback still works in the foreground without a session.
+        }
+    }
+
+    /// <summary>Releases the platform audio session (and with it audio focus); it must run even when the run was cancelled, hence no token.</summary>
+    private async Task EndSessionAsync()
+    {
+        try
+        {
+            if (_session is not null)
+            {
+                await _session.EndAsync(CancellationToken.None);
+            }
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // Nothing left to release if the platform refuses; the run is over either way.
         }
     }
 
@@ -414,6 +478,7 @@ internal sealed class WorkoutRun
         try
         {
             await _history.AppendAsync(entry, CancellationToken.None);
+            _recordedEntryId = entry.Id;
             return HistoryOutcome.Recorded;
         }
         catch (UserDataStoreException)
@@ -534,6 +599,8 @@ internal sealed class WorkoutRun
             _drillIndex = -1;
             _drillCount = drillCount;
             _pastDrills = false;
+            _drillRunning = false;
+            _skipRequested = false;
             _countdownOrigin = null;
             _segmentStart = start;
             _segmentEnd = end;
@@ -551,6 +618,8 @@ internal sealed class WorkoutRun
         {
             _drillIndex = drillIndex;
             _pastDrills = drillIndex < 0;
+            _drillRunning = drillIndex >= 0;
+            _skipRequested = false;
             _countdownOrigin = null;
             snapshot = BuildSnapshot();
         }
@@ -591,6 +660,7 @@ internal sealed class WorkoutRun
                 SetDrill(i);
                 await SaveCheckpointAsync(force: true);
                 await RunDrillAsync(round.Drills[i], end, i == firstDrill ? resumePoint?.ElapsedInDrill ?? TimeSpan.Zero : TimeSpan.Zero);
+                EndDrill();
             }
 
             SetDrill(-1);
@@ -631,6 +701,11 @@ internal sealed class WorkoutRun
             countdownStart = Elapsed;
         }
 
+        if (IsSkipRequested())
+        {
+            return;
+        }
+
         lock (_gate)
         {
             _countdownOrigin = countdownStart - offsetInDrill;
@@ -644,7 +719,7 @@ internal sealed class WorkoutRun
 
         var unitIndex = 0;
         var exhausted = false;
-        while (!exhausted && cues.Units.Count > 0 && Elapsed < drillEnd)
+        while (!exhausted && cues.Units.Count > 0 && Elapsed < drillEnd && !IsSkipRequested())
         {
             var unit = cues.UnitAt(unitIndex++)!;
             await SaveCheckpointAsync(force: false);
@@ -657,8 +732,10 @@ internal sealed class WorkoutRun
                 _ct.ThrowIfCancellationRequested();
                 TimeSpan now;
                 TimeSpan due;
+                bool skipped;
                 lock (_gate)
                 {
+                    skipped = _skipRequested;
                     now = _clock.Elapsed;
                     if (cueEnd is null && cue.IsCompleted)
                     {
@@ -668,7 +745,7 @@ internal sealed class WorkoutRun
                     due = PureCommandSchedule.NextDue(lastStart, cueEnd ?? lastStart, cues.UnitInterval, _pacePercent);
                 }
 
-                if (!PureCommandSchedule.StartsBefore(due, drillEnd))
+                if (skipped || !PureCommandSchedule.StartsBefore(due, drillEnd))
                 {
                     exhausted = true;
                     break;
@@ -684,7 +761,25 @@ internal sealed class WorkoutRun
             }
         }
 
-        await WaitUntilAsync(drillEnd);
+        await WaitUntilAsync(drillEnd, endOnSkip: true);
+    }
+
+    /// <summary>Marks the drill as over, so a skip arriving between two drills is refused instead of being accepted and then erased by the next drill.</summary>
+    private void EndDrill()
+    {
+        lock (_gate)
+        {
+            _drillRunning = false;
+            _skipRequested = false;
+        }
+    }
+
+    private bool IsSkipRequested()
+    {
+        lock (_gate)
+        {
+            return _skipRequested;
+        }
     }
 
     /// <summary>Queues a cue unless the workout is paused, in which case it is reported as cancelled without reaching the audio scheduler.</summary>
@@ -740,9 +835,9 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Waits until the training clock reaches <paramref name="target"/>, keeping the checkpoint fresh on long silent stretches (rests, self-paced drills).</summary>
-    private async Task WaitUntilAsync(TimeSpan target)
+    private async Task WaitUntilAsync(TimeSpan target, bool endOnSkip = false)
     {
-        while (Elapsed < target)
+        while (Elapsed < target && !(endOnSkip && IsSkipRequested()))
         {
             var step = Elapsed + CheckpointInterval;
             await WaitStepAsync(step < target ? step : target, null);
