@@ -1,0 +1,145 @@
+# BoxingTrainer: English voice script (voice pack input)
+
+Source of truth: `PureAudioVocabulary` (Primitives), `AudioInstructionCue` / `AudioTransitionCue` / `AudioFeedbackCue` (Domain/Audio),
+`DefaultTechniqueVocabulary` (Domain/Techniques), `PureVoicePackLayout` (Primitives), as of master `efb1f4c`.
+Total: **72 recordings** = 42 technique + 6 instruction + 7 transition + 6 feedback + 11 duration.
+Technique phrases and the spoken wording of durations are proposals; the instruction, transition and feedback phrases are fixed by the code comments.
+
+## Output rules for the generating agent
+
+- Language/locale: English, `en-US`. Suggested voice id: `en-us-coach` (1 to 64 chars of letters, digits, `-`, `_`, `.`; must not start with a dot).
+- One file per row below. Path (no extension in the table): `voices/{voiceId}/{category}/{name}`, with category lowercase (`technique`, `instruction`, `duration`, `transition`, `feedback`).
+  Example: `voices/en-us-coach/technique/lead-hook.m4a`. Allowed extensions, in preference order: `.m4a`, `.mp3`, `.ogg`, `.wav`.
+- Key = `category.name` (for example `technique.lead-hook`). Names are lowercase kebab-case and must not be changed.
+- Voice: a single consistent coach voice, clear, firm, energetic, loud enough to be heard over music and gym noise. Same voice, pace and loudness for every file.
+- Each file is ONE short phrase, spoken exactly as written in the "Spoken text" column, with no extra words and no sentence-final trailing breath or noise.
+- Trim silence tightly: about 50 ms or less of leading silence and about 100 ms or less of trailing silence. The scheduler concatenates fragments (for example `technique.jab` + `technique.cross` + `technique.lead-hook`), so techniques must sound natural when chained, with neutral intonation and no falling "end of sentence" tone. Techniques are commands, spoken as short punchy calls.
+- Durations are whole phrases and are never built from digit fragments.
+- Techniques are also used in drill announcements, for example "Burpees" followed by "Thirty seconds!", so conditioning names are spoken in a form that works as both a command and an announcement.
+- Deliver a manifest alongside the audio with, for each fragment, the total duration, the leading silence and the trailing silence (measured from the trimmed file), plus voice id and locale `en-US`. No file paths or URLs go in the manifest.
+- Do not add recordings that are not listed. Do not rename keys.
+
+## 1. Techniques (42): `voices/{voiceId}/technique/{name}`
+
+Stance-relative: "lead" is the front hand or leg, "rear" the back hand or leg. This works for orthodox and southpaw alike, so never say "left" or "right".
+
+### Punches (10)
+| Key | Spoken text |
+|---|---|
+| technique.jab | Jab |
+| technique.cross | Cross |
+| technique.lead-hook | Lead hook |
+| technique.rear-hook | Rear hook |
+| technique.lead-uppercut | Lead uppercut |
+| technique.rear-uppercut | Rear uppercut |
+| technique.body-jab | Body jab |
+| technique.body-cross | Body cross |
+| technique.lead-body-hook | Lead body hook |
+| technique.rear-body-hook | Rear body hook |
+
+### Kicks (9)
+| Key | Spoken text |
+|---|---|
+| technique.lead-teep | Lead teep |
+| technique.rear-teep | Rear teep |
+| technique.lead-low-kick | Lead low kick |
+| technique.rear-low-kick | Rear low kick |
+| technique.lead-middle-kick | Lead middle kick |
+| technique.rear-middle-kick | Rear middle kick |
+| technique.lead-high-kick | Lead high kick |
+| technique.rear-high-kick | Rear high kick |
+| technique.switch-kick | Switch kick |
+
+### Knees and elbows (5)
+| Key | Spoken text |
+|---|---|
+| technique.lead-knee | Lead knee |
+| technique.rear-knee | Rear knee |
+| technique.lead-elbow | Lead elbow |
+| technique.rear-elbow | Rear elbow |
+| technique.downward-elbow | Downward elbow |
+
+### Defences (8)
+| Key | Spoken text |
+|---|---|
+| technique.slip | Slip |
+| technique.duck | Duck |
+| technique.roll | Roll |
+| technique.lean-back | Lean back |
+| technique.parry | Parry |
+| technique.block-high | Block high |
+| technique.block-body | Block body |
+| technique.check-kick | Check the kick |
+
+### Footwork (5)
+| Key | Spoken text |
+|---|---|
+| technique.step-back | Step back |
+| technique.step-forward | Step forward |
+| technique.pivot | Pivot |
+| technique.sidestep | Sidestep |
+| technique.switch-stance | Switch stance |
+
+### Conditioning (5)
+| Key | Spoken text |
+|---|---|
+| technique.sprawl | Sprawls |
+| technique.pushup | Push-ups |
+| technique.squat-jump | Squat jumps |
+| technique.mountain-climber | Mountain climbers |
+| technique.burpee | Burpees |
+
+## 2. Instructions (6): `voices/{voiceId}/instruction/{name}`
+| Key | Spoken text |
+|---|---|
+| instruction.keep-guard-up | Hands up! |
+| instruction.reset-stance | Reset your stance |
+| instruction.switch-stance | Switch stance |
+| instruction.combine | Combine |
+| instruction.breathe | Breathe |
+| instruction.move-around | Keep moving |
+
+Note: `instruction.switch-stance` and `technique.switch-stance` are two separate recordings with the same wording; the instruction is a coaching cue, the technique is a drilled movement. Record both, and they may be identical.
+
+## 3. Transitions (7): `voices/{voiceId}/transition/{name}`
+| Key | Spoken text |
+|---|---|
+| transition.get-ready | Get ready |
+| transition.round-start | Fight! |
+| transition.round-end | Time! Stop |
+| transition.rest-start | Rest |
+| transition.ten-seconds-left | Ten seconds left |
+| transition.last-round | Last round |
+| transition.workout-complete | Workout complete |
+
+## 4. Feedback (6): `voices/{voiceId}/feedback/{name}`
+| Key | Spoken text | Context |
+|---|---|---|
+| feedback.good | Good! | encouragement |
+| feedback.keep-going | Keep going! | encouragement |
+| feedback.stay-sharp | Stay sharp! | correction |
+| feedback.well-done | Well done! | encouragement |
+| feedback.slowing-down | Okay, slowing down! | spoken right after the user pressed Slower |
+| feedback.speeding-up | Speeding up! | spoken right after the user pressed Faster |
+
+## 5. Durations (11): `voices/{voiceId}/duration/{name}`
+Whole phrases, used in drill announcements after the technique name(s).
+| Key | Spoken text |
+|---|---|
+| duration.5-seconds | Five seconds! |
+| duration.10-seconds | Ten seconds! |
+| duration.15-seconds | Fifteen seconds! |
+| duration.20-seconds | Twenty seconds! |
+| duration.30-seconds | Thirty seconds! |
+| duration.45-seconds | Forty-five seconds! |
+| duration.1-minute | One minute! |
+| duration.90-seconds | Ninety seconds! |
+| duration.2-minutes | Two minutes! |
+| duration.3-minutes | Three minutes! |
+| duration.5-minutes | Five minutes! |
+
+## Checklist for the agent
+1. Produce all 72 files with exactly the paths above.
+2. Produce the manifest (voice id, `en-US`, per-fragment duration, leading and trailing silence).
+3. Verify there are no missing or extra keys: 42 technique, 6 instruction, 7 transition, 6 feedback, 11 duration.
+4. Listen-check or measure that no file clips the first or last word.
