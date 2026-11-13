@@ -38,7 +38,7 @@ public partial class WorkoutSurveyViewModel : ObservableObject
         _navigation = navigation;
         _logger = logger;
         Title = texts.Title;
-        Exertion = new SurveyQuestion(texts.ExertionQuestion, Enumerable.Range(WorkoutFeedback.MinExertion, WorkoutFeedback.MaxExertion).Select(n => (n.ToString(System.Globalization.CultureInfo.InvariantCulture), n)));
+        Exertion = new SurveyQuestion(texts.ExertionQuestion, Enumerable.Range(WorkoutFeedback.MinExertion, WorkoutFeedback.MaxExertion - WorkoutFeedback.MinExertion + 1).Select(n => (n.ToString(System.Globalization.CultureInfo.InvariantCulture), n)));
         Pacing = new SurveyQuestion(
             texts.PacingQuestion,
             Enum.GetValues<PacingFeedback>().Select(a => (texts.PacingAnswer(a), (int)a)),
@@ -70,7 +70,10 @@ public partial class WorkoutSurveyViewModel : ObservableObject
         if (_entryId is null)
         {
             await _navigation.NavigateBackAsync();
+            return;
         }
+
+        SubmitCommand.NotifyCanExecuteChanged();
     }
 
     private bool CanSubmit() => _entryId is not null && Exertion.SelectedValue is not null;
