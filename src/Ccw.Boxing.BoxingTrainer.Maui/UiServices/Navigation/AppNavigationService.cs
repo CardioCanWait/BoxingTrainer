@@ -17,6 +17,8 @@ public sealed class AppNavigationService
     /// <summary>Opens the widgets page, where users pick, add and style the app's home-screen widgets.</summary>
     public Task NavigateToWidgetsAsync() => Shell.Current.GoToAsync(AppShell.WidgetsRoute);
 
+    public Task NavigateToCustomizeAsync() => Shell.Current.GoToAsync(AppShell.CustomizeRoute);
+
     public Task NavigateToActiveWorkoutAsync() => Shell.Current.GoToAsync(AppShell.ActiveWorkoutRoute);
 
     /// <summary>Goes back one page; does nothing before the Shell exists.</summary>

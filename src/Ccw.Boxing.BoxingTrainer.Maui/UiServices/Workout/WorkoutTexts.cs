@@ -44,6 +44,26 @@ public sealed class WorkoutTexts
         return string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSummaryFormat, plan.Rounds.Length, PureWorkoutSummary.Minutes(plan));
     }
 
+    /// <summary>The localized summary line for a given number of rounds and total minutes.</summary>
+    public string Summary(int rounds, int minutes) =>
+        string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSummaryFormat, rounds, minutes);
+
+    /// <summary>The localized names of the given objectives, in order.</summary>
+    public IReadOnlyList<string> ObjectiveNames(IEnumerable<WorkoutObjective> objectives)
+    {
+        ArgumentNullException.ThrowIfNull(objectives);
+        return [.. objectives.Select(ObjectiveName)];
+    }
+
+    /// <summary>The localized label of the rounds stepper, for example "Rounds: 4".</summary>
+    public string RoundsLabel(int rounds) => string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.CustomizeRoundsFormat, rounds);
+
+    /// <summary>The localized label of the round length stepper, for example "Round length: 3 min".</summary>
+    public string RoundLengthLabel(int minutes) => string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.CustomizeRoundLengthFormat, minutes);
+
+    /// <summary>The localized label of the rest stepper, for example "Rest: 60 s".</summary>
+    public string RestLabel(int seconds) => string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.CustomizeRestFormat, seconds);
+
     /// <summary>A card entry titled by the plan's objective.</summary>
     public WorkoutCard CreateCard(WorkoutPlan plan) => new(ObjectiveName(plan.Objective), Summary(plan), plan);
 

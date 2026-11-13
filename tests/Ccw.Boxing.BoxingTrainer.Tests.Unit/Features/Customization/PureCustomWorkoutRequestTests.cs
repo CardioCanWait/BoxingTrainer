@@ -26,9 +26,16 @@ public sealed class PureCustomWorkoutRequestTests
         Assert.That(clamped.Intensity, Is.EqualTo(RoundPlan.MaxDifficulty));
     }
 
-    [Test]
-    public void TotalMinutes_AddsRoundsAndRestsBetweenThem() =>
-        Assert.That(PureCustomWorkoutRequest.TotalMinutes(Options(rounds: 4, roundMinutes: 3, restSeconds: 60)), Is.EqualTo(15));
+    [TestCase(1, 1, 15)]
+    [TestCase(4, 3, 60)]
+    [TestCase(12, 5, 120)]
+    public void TotalMinutes_MatchesTheLengthOfThePlannedWorkout(int rounds, int roundMinutes, int restSeconds)
+    {
+        var options = PureCustomWorkoutRequest.Clamp(Options(rounds, roundMinutes, restSeconds));
+        var planned = PureWorkoutRestOverride.Apply(new WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(options, 4)), options.Rest);
+
+        Assert.That(PureCustomWorkoutRequest.TotalMinutes(options), Is.EqualTo((int)Math.Round(planned.TotalDuration.TotalMinutes, MidpointRounding.AwayFromZero)));
+    }
 
     [Test]
     public void RestrictedTechniqueIds_ListsOnlyTheRestrictedFamilies()
@@ -81,5 +88,22 @@ public sealed class PureCustomWorkoutRequestTests
         Assert.That(changed.WarmUp, Is.EqualTo(plan.WarmUp));
         Assert.That(changed.CoolDown, Is.EqualTo(plan.CoolDown));
         Assert.That(changed.Id, Is.EqualTo(plan.Id));
+    }
+
+    [Test]
+    public void Compose_AppliesTheControlsOnTopOfTheDefaultsAndClamps()
+    {
+        var defaults = Options();
+
+        var options = PureCustomWorkoutRequest.Compose(defaults, objectiveIndex: 99, shadowboxing: false, rounds: 20, roundMinutes: 2.4, restSeconds: 50,
+            skipKicks: true, skipKnees: false, skipElbows: true, skipDefense: false);
+
+        Assert.That(options.Objective, Is.EqualTo(PureCustomWorkoutRequest.Objectives[^1]));
+        Assert.That(options.TrainingMode, Is.EqualTo(TrainingMode.HeavyBag));
+        Assert.That(options.RoundCount, Is.EqualTo(PureCustomWorkoutRequest.MaxRounds));
+        Assert.That(options.RoundDuration, Is.EqualTo(TimeSpan.FromMinutes(2)));
+        Assert.That(options.Rest, Is.EqualTo(TimeSpan.FromSeconds(45)));
+        Assert.That(options.Restrictions, Is.EqualTo(new[] { RestrictableCategory.Kicks, RestrictableCategory.Elbows }));
+        Assert.That(options.Sport, Is.EqualTo(defaults.Sport));
     }
 }

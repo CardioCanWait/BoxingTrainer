@@ -1,6 +1,7 @@
 using Ccw.Boxing.BoxingTrainer.Application.Features.Home.Queries;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Home.Services;
 using Ccw.Boxing.BoxingTrainer.Domain.Workouts;
+using Ccw.Boxing.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Boxing.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Foundation.Logging.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -12,7 +13,7 @@ namespace Ccw.Boxing.BoxingTrainer.Maui.Features.Home.ViewModels;
 /// View model of the home screen. It asks <see cref="HomeService"/> for the recommended workout, shows it as the prominent "Recommended for You" card and
 /// starts it with one tap through <see cref="WorkoutLaunchService"/>. A failure to prepare a workout shows a retry prompt instead of an empty card.
 /// </summary>
-public partial class HomeViewModel(HomeService home, WorkoutTexts texts, WorkoutLaunchService launcher, IAppLogger logger) : ObservableObject
+public partial class HomeViewModel(HomeService home, WorkoutTexts texts, WorkoutLaunchService launcher, AppNavigationService navigation, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Home";
 
@@ -73,5 +74,12 @@ public partial class HomeViewModel(HomeService home, WorkoutTexts texts, Workout
 
         logger.Info(LogCategory, "UserAction: StartRecommended");
         await launcher.StartAsync(_plan);
+    }
+
+    [RelayCommand]
+    private Task OpenCustomizeAsync()
+    {
+        logger.Info(LogCategory, "UserAction: OpenCustomize");
+        return navigation.NavigateToCustomizeAsync();
     }
 }

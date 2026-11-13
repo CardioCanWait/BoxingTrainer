@@ -40,6 +40,15 @@
                 </VerticalStackLayout>
             </Border>
 
+            <Button Text="{x:Static res:AppResources.HomeCustomizeButton}"
+                    Command="{Binding OpenCustomizeCommand}"
+                    BackgroundColor="Transparent"
+                    BorderColor="{StaticResource Primary}"
+                    BorderWidth="2"
+                    TextColor="{StaticResource Primary}"
+                    HeightRequest="52"
+                    CornerRadius="26" />
+
             <VerticalStackLayout IsVisible="{Binding HasFailed}" Spacing="12">
                 <Label Text="{x:Static res:AppResources.HomeLoadFailed}" FontSize="16" HorizontalTextAlignment="Center" />
                 <Button Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />

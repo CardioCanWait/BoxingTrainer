@@ -171,4 +171,22 @@ public static class AppResources
     public static string HistoryStatusCompleted => Get(nameof(HistoryStatusCompleted));
     public static string HistoryStatusEndedEarly => Get(nameof(HistoryStatusEndedEarly));
     public static string HistoryEntryFormat => Get(nameof(HistoryEntryFormat));
+
+    // ═══ Customization ═══
+    public static string CustomizeTitle => Get(nameof(CustomizeTitle));
+    public static string HomeCustomizeButton => Get(nameof(HomeCustomizeButton));
+    public static string CustomizeObjectiveLabel => Get(nameof(CustomizeObjectiveLabel));
+    public static string CustomizeEquipmentLabel => Get(nameof(CustomizeEquipmentLabel));
+    public static string CustomizeHeavyBag => Get(nameof(CustomizeHeavyBag));
+    public static string CustomizeShadowboxing => Get(nameof(CustomizeShadowboxing));
+    public static string CustomizeRoundsFormat => Get(nameof(CustomizeRoundsFormat));
+    public static string CustomizeRoundLengthFormat => Get(nameof(CustomizeRoundLengthFormat));
+    public static string CustomizeRestFormat => Get(nameof(CustomizeRestFormat));
+    public static string CustomizeSkipHeading => Get(nameof(CustomizeSkipHeading));
+    public static string CustomizeSkipKicks => Get(nameof(CustomizeSkipKicks));
+    public static string CustomizeSkipKnees => Get(nameof(CustomizeSkipKnees));
+    public static string CustomizeSkipElbows => Get(nameof(CustomizeSkipElbows));
+    public static string CustomizeSkipDefense => Get(nameof(CustomizeSkipDefense));
+    public static string CustomizeStartButton => Get(nameof(CustomizeStartButton));
+    public static string CustomizeFailed => Get(nameof(CustomizeFailed));
 }

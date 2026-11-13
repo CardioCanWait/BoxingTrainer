@@ -37,6 +37,55 @@ public static class PureCustomWorkoutRequest
         new(sport, trainingMode, WorkoutObjective.MixedConditioning, SkillLevel.Intermediate, 5, 4, TimeSpan.FromMinutes(3), TimeSpan.FromSeconds(60),
             [], [.. excludedTechniqueIds]);
 
+    /// <summary>
+    /// Builds the options from the raw controls of the customization screen on top of the defaults (which carry sport, skill, intensity and excluded techniques):
+    /// the picked objective, equipment mode, stepper values and the ticked restrictions, clamped into the offered ranges.
+    /// </summary>
+    public static CustomWorkoutOptions Compose(
+        CustomWorkoutOptions defaults,
+        int objectiveIndex,
+        bool shadowboxing,
+        double rounds,
+        double roundMinutes,
+        double restSeconds,
+        bool skipKicks,
+        bool skipKnees,
+        bool skipElbows,
+        bool skipDefense)
+    {
+        ArgumentNullException.ThrowIfNull(defaults);
+        var restrictions = new List<RestrictableCategory>();
+        if (skipKicks)
+        {
+            restrictions.Add(RestrictableCategory.Kicks);
+        }
+
+        if (skipKnees)
+        {
+            restrictions.Add(RestrictableCategory.Knees);
+        }
+
+        if (skipElbows)
+        {
+            restrictions.Add(RestrictableCategory.Elbows);
+        }
+
+        if (skipDefense)
+        {
+            restrictions.Add(RestrictableCategory.Defense);
+        }
+
+        return Clamp(defaults with
+        {
+            Objective = Objectives[Math.Clamp(objectiveIndex, 0, Objectives.Count - 1)],
+            TrainingMode = shadowboxing ? TrainingMode.Shadowboxing : TrainingMode.HeavyBag,
+            RoundCount = (int)Math.Round(rounds),
+            RoundDuration = TimeSpan.FromMinutes(Math.Round(roundMinutes)),
+            Rest = TimeSpan.FromSeconds(Math.Round(restSeconds)),
+            Restrictions = [.. restrictions],
+        });
+    }
+
     /// <summary>Clamps every numeric choice into the range the planner and the screen accept.</summary>
     public static CustomWorkoutOptions Clamp(CustomWorkoutOptions options)
     {
@@ -52,12 +101,17 @@ public static class PureCustomWorkoutRequest
         };
     }
 
-    /// <summary>Total training time in whole minutes (rounds plus rests) for the summary line of the screen.</summary>
+    /// <summary>
+    /// Total workout time in whole minutes for the summary line: the planner adds a warm-up and a cool-down (with their transition rests) around the chosen
+    /// rounds and rests, so the estimate includes them and matches the planned workout's length.
+    /// </summary>
     public static int TotalMinutes(CustomWorkoutOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        var total = (options.RoundDuration * options.RoundCount) + (options.Rest * Math.Max(0, options.RoundCount - 1));
-        return (int)Math.Round(total.TotalMinutes, MidpointRounding.AwayFromZero);
+        var rounds = (options.RoundDuration * options.RoundCount) + (options.Rest * Math.Max(0, options.RoundCount - 1));
+        var wrap = WarmUpCoolDownPlanner.WarmUpDuration(options.Skill, options.Intensity) + WarmUpCoolDownPlanner.CoolDownDuration(options.Intensity)
+            + (RestSchedulePolicy.TransitionRest * 2);
+        return (int)Math.Round((rounds + wrap).TotalMinutes, MidpointRounding.AwayFromZero);
     }
 
     /// <summary>The ids of the catalog techniques that belong to the restricted families, in ordinal order.</summary>

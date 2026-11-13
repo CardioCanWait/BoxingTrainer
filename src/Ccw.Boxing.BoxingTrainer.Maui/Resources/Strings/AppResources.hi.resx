@@ -511,4 +511,68 @@
     <value>{0} · {1} मिनट</value>
     <comment>Summary line of a history entry. {0} is the date of the workout, {1} its length in minutes; keep both placeholders. ccw-localization-max-chars: 36</comment>
   </data>
+  <data name="CustomizeTitle" xml:space="preserve">
+    <value>अनुकूलित करें</value>
+    <comment>Title of the optional screen where the user adjusts a workout before starting it. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="HomeCustomizeButton" xml:space="preserve">
+    <value>वर्कआउट अनुकूलित करें</value>
+    <comment>Secondary button on the home screen that opens the optional screen for adjusting a workout. ccw-localization-max-chars: 36</comment>
+  </data>
+  <data name="CustomizeObjectiveLabel" xml:space="preserve">
+    <value>फ़ोकस</value>
+    <comment>Small heading above the picker for the training focus (technique, speed, conditioning and so on). ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeEquipmentLabel" xml:space="preserve">
+    <value>उपकरण</value>
+    <comment>Small heading above the choice between training on a heavy bag or shadowboxing without equipment. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeHeavyBag" xml:space="preserve">
+    <value>हैवी बैग</value>
+    <comment>Option: train on a heavy punching bag. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeShadowboxing" xml:space="preserve">
+    <value>शैडोबॉक्सिंग</value>
+    <comment>Option: shadowboxing, training without a bag or partner. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeRoundsFormat" xml:space="preserve">
+    <value>राउंड: {0}</value>
+    <comment>Label of the slider for the number of rounds. {0} is the chosen number; keep the placeholder. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="CustomizeRoundLengthFormat" xml:space="preserve">
+    <value>राउंड की अवधि: {0} मिनट</value>
+    <comment>Label of the slider for the length of one round. {0} is the chosen number of minutes; keep the placeholder. ccw-localization-max-chars: 36</comment>
+  </data>
+  <data name="CustomizeRestFormat" xml:space="preserve">
+    <value>आराम: {0} से.</value>
+    <comment>Label of the slider for the rest between rounds. {0} is the chosen number of seconds; keep the placeholder. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="CustomizeSkipHeading" xml:space="preserve">
+    <value>छोड़ें</value>
+    <comment>Small heading above checkboxes for the technique families to leave out of the workout. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeSkipKicks" xml:space="preserve">
+    <value>किक</value>
+    <comment>Checkbox label: leave kicks out of the workout. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="CustomizeSkipKnees" xml:space="preserve">
+    <value>घुटने</value>
+    <comment>Checkbox label: leave knee strikes out of the workout. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="CustomizeSkipElbows" xml:space="preserve">
+    <value>कोहनी</value>
+    <comment>Checkbox label: leave elbow strikes out of the workout. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="CustomizeSkipDefense" xml:space="preserve">
+    <value>बचाव</value>
+    <comment>Checkbox label: leave defensive moves (slips, blocks) out of the workout. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="CustomizeStartButton" xml:space="preserve">
+    <value>वर्कआउट शुरू करें</value>
+    <comment>Large button on the customization screen that starts the customized workout. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="CustomizeFailed" xml:space="preserve">
+    <value>इन विकल्पों से वर्कआउट नहीं बन सकता। कम चालें छोड़कर देखें।</value>
+    <comment>Error message when the chosen options cannot be turned into a workout, for example because too many technique families were left out. ccw-localization-max-chars: 90</comment>
+  </data>
 </root>

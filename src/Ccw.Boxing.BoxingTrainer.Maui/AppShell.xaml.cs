@@ -1,4 +1,5 @@
 using Ccw.Boxing.BoxingTrainer.Maui.Features.ActiveWorkout.Views;
+using Ccw.Boxing.BoxingTrainer.Maui.Features.Customize.Views;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Home.Views;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Navigation.ViewModels;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Notifications.Views;
@@ -21,6 +22,9 @@ public partial class AppShell : Shell
     /// <summary>Registered Shell route for the widgets page.</summary>
     public const string WidgetsRoute = nameof(WidgetSettingsPage);
 
+    /// <summary>Registered Shell route of the optional workout customization screen.</summary>
+    public const string CustomizeRoute = nameof(CustomizePage);
+
     /// <summary>Registered Shell route of the workout destination every workout start navigates to.</summary>
     public const string ActiveWorkoutRoute = nameof(ActiveWorkoutPage);
 
@@ -30,6 +34,7 @@ public partial class AppShell : Shell
         BindingContext = menu;
         Routing.RegisterRoute(NotificationsRoute, typeof(NotificationsPage));
         Routing.RegisterRoute(WidgetsRoute, typeof(WidgetSettingsPage));
+        Routing.RegisterRoute(CustomizeRoute, typeof(CustomizePage));
         Routing.RegisterRoute(ActiveWorkoutRoute, typeof(ActiveWorkoutPage));
     }
 
