@@ -1,4 +1,3 @@
-using Ccw.Boxing.BoxingTrainer.Application.Features.Execution;
 using Ccw.Boxing.BoxingTrainer.Domain.Execution;
 using Ccw.Boxing.BoxingTrainer.Domain.Workouts;
 using Ccw.Boxing.BoxingTrainer.Maui.UiServices.Workout;

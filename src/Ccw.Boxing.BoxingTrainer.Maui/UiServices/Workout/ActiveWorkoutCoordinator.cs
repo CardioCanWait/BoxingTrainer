@@ -1,4 +1,4 @@
-using Ccw.Boxing.BoxingTrainer.Application.Features.Execution;
+using Ccw.Boxing.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Queries;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Execution.Services;

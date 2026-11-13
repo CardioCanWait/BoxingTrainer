@@ -1,7 +1,7 @@
 using Ccw.Boxing.BoxingTrainer.Domain.Execution;
 using Ccw.Boxing.BoxingTrainer.Domain.UserData;
 
-namespace Ccw.Boxing.BoxingTrainer.Application.Features.Execution;
+namespace Ccw.Boxing.BoxingTrainer.Primitives.Features.Execution;
 
 /// <summary>How a workout run ended: the plan, the terminal state, the training time and every pace change.</summary>
 /// <param name="WorkoutPlanId">Id of the plan that was run.</param>
