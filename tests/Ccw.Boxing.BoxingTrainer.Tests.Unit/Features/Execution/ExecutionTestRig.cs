@@ -18,6 +18,8 @@ namespace Ccw.Boxing.BoxingTrainer.Tests.Unit.Features.Execution;
 /// </summary>
 internal sealed class ExecutionTestRig
 {
+    private WorkoutDrillService? _drills;
+
     public ExecutionTestRig(params string[] techniquesMissingFromVoicePack)
     {
         Clock = new VirtualAudioClock();
@@ -30,8 +32,10 @@ internal sealed class ExecutionTestRig
         Audio = new AudioInstructionService(Player, manifests, Clock);
         History = new FailableHistoryPort();
         Checkpoints = new InMemoryCheckpointPort();
-        var registry = new ActiveWorkoutRegistry();
-        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock);
+        Registry = new ActiveWorkoutRegistry();
+        var registry = Registry;
+        AudioSession = new RecordingAudioSession();
+        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession);
         Control = new WorkoutPlaybackControlService(registry);
         Stop = new WorkoutStopService(registry);
         Recovery = new WorkoutRecoveryService(Checkpoints);
@@ -40,7 +44,14 @@ internal sealed class ExecutionTestRig
 
     public VirtualAudioClock Clock { get; }
 
+    public RecordingAudioSession AudioSession { get; }
+
     public WorkoutPlaybackControlService Control { get; }
+
+    public ActiveWorkoutRegistry Registry { get; }
+
+    /// <summary>Skip-drill control; created on first use.</summary>
+    public WorkoutDrillService Drills => _drills ??= new WorkoutDrillService(Registry);
 
     public WorkoutStopService Stop { get; }
 
@@ -90,4 +101,26 @@ internal sealed class ExecutionTestRig
     }
 
     public IEnumerable<MockAudioPlayer.PlayedFragment> Plays(string name) => Player.Plays.Where(p => p.Key.Name == name);
+}
+
+/// <summary>Counts how often a workout began and ended the platform audio session, and can be told to refuse.</summary>
+internal sealed class RecordingAudioSession : IAudioSessionPort
+{
+    public int Begins { get; private set; }
+
+    public int Ends { get; private set; }
+
+    public bool FailBegin { get; set; }
+
+    public Task BeginAsync(CancellationToken cancellationToken)
+    {
+        Begins++;
+        return FailBegin ? Task.FromException(new InvalidOperationException("session refused")) : Task.CompletedTask;
+    }
+
+    public Task EndAsync(CancellationToken cancellationToken)
+    {
+        Ends++;
+        return Task.CompletedTask;
+    }
 }

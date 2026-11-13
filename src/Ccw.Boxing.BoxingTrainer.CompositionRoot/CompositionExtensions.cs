@@ -100,6 +100,7 @@ public static class CompositionExtensions
         services.TryAddSingleton<ActiveWorkoutRegistry>();
         services.TryAddSingleton<WorkoutExecutionService>();
         services.TryAddSingleton<WorkoutPlaybackControlService>();
+        services.TryAddSingleton<WorkoutDrillService>();
         services.TryAddSingleton<WorkoutStopService>();
         services.TryAddSingleton<WorkoutRecoveryService>();
     }

@@ -86,6 +86,8 @@ public static class PureAudioVocabulary
         AudioFeedbackCue.KeepGoing => "keep-going",
         AudioFeedbackCue.StaySharp => "stay-sharp",
         AudioFeedbackCue.WellDone => "well-done",
+        AudioFeedbackCue.SlowingDown => "slowing-down",
+        AudioFeedbackCue.SpeedingUp => "speeding-up",
         _ => throw Unmapped(cue),
     });
 

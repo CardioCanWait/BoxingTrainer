@@ -14,4 +14,10 @@ public enum AudioFeedbackCue
 
     /// <summary>Spoken as "Well done!".</summary>
     WellDone = 4,
+
+    /// <summary>Spoken as "Okay, slowing down!" right after the user pressed Slower.</summary>
+    SlowingDown = 5,
+
+    /// <summary>Spoken as "Speeding up!" right after the user pressed Faster.</summary>
+    SpeedingUp = 6,
 }
