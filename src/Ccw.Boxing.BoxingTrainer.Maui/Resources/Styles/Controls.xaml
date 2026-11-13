@@ -217,7 +217,7 @@
 
     <Style TargetType="Slider">
         <Setter Property="MinimumTrackColor" Value="{StaticResource AccentBright}" />
-        <Setter Property="MaximumTrackColor" Value="{StaticResource Outline}" />
+        <Setter Property="MaximumTrackColor" Value="{StaticResource TrackInactive}" />
         <Setter Property="ThumbColor" Value="{StaticResource AccentBright}" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
@@ -226,7 +226,7 @@
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
                             <Setter Property="MinimumTrackColor" Value="{StaticResource TextDisabled}" />
-                            <Setter Property="MaximumTrackColor" Value="{StaticResource Outline}" />
+                            <Setter Property="MaximumTrackColor" Value="{StaticResource TrackInactive}" />
                             <Setter Property="ThumbColor" Value="{StaticResource TextDisabled}" />
                         </VisualState.Setters>
                     </VisualState>

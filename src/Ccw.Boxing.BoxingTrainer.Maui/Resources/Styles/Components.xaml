@@ -132,7 +132,7 @@
     </Style>
 
     <Style x:Key="HeroCard" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{StaticResource AccentPrimary}" />
+        <Setter Property="Background" Value="{StaticResource HeroBrush}" />
         <Setter Property="StrokeShape" Value="RoundRectangle 24" />
         <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="Padding" Value="{StaticResource HeroCardPadding}" />
@@ -154,6 +154,107 @@
     <Style x:Key="ChipSelected" TargetType="Border" BasedOn="{StaticResource Chip}">
         <Setter Property="BackgroundColor" Value="{StaticResource AccentPrimary}" />
         <Setter Property="Stroke" Value="{StaticResource AccentPrimaryBrush}" />
+    </Style>
+
+    <!-- Hero card content: light text on the hero gradient -->
+    <Style x:Key="HeroCaption" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
+        <Setter Property="CharacterSpacing" Value="1" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+    </Style>
+
+    <Style x:Key="HeroTitle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
+    </Style>
+
+    <Style x:Key="HeroBody" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+    </Style>
+
+    <Style x:Key="HeroButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="BackgroundColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="TextColor" Value="{StaticResource AccentPrimaryPressed}" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="BackgroundColor" Value="{StaticResource TextSecondary}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="TextColor" Value="{StaticResource TextDisabled}" />
+                            <Setter Property="BackgroundColor" Value="{StaticResource SurfaceRaised}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Form fields -->
+    <Style x:Key="FieldLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+    </Style>
+
+    <!-- Segmented choice: a SegmentTrack Border holding a Grid of RadioButtons styled SegmentRadio (one radio group, bound as usual). -->
+    <Style x:Key="SegmentTrack" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource Background}" />
+        <Setter Property="Stroke" Value="{StaticResource OutlineBrush}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
+        <Setter Property="Padding" Value="4" />
+    </Style>
+
+    <Style x:Key="SegmentRadio" TargetType="RadioButton">
+        <Setter Property="ControlTemplate">
+            <ControlTemplate>
+                <Border x:Name="SegmentBorder"
+                        BackgroundColor="Transparent"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="12,0"
+                        MinimumHeightRequest="{StaticResource ControlHeightCompact}">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroupList>
+                            <VisualStateGroup x:Name="CheckedStates">
+                                <VisualState x:Name="Unchecked" />
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Property="BackgroundColor" Value="{StaticResource AccentPrimary}" />
+                                        <Setter TargetName="SegmentLabel" Property="Label.TextColor" Value="{StaticResource OnAccent}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateGroupList>
+                    </VisualStateManager.VisualStateGroups>
+                    <Label x:Name="SegmentLabel"
+                           x:DataType="RadioButton"
+                           Text="{Binding Content, Source={RelativeSource TemplatedParent}}"
+                           TextColor="{StaticResource TextMuted}"
+                           FontFamily="{StaticResource FontSemiBold}"
+                           FontSize="{StaticResource FontSizeBody}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           HorizontalTextAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- Bottom action bar that stays visible under a scrolling form -->
+    <Style x:Key="BottomBar" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceBar}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="20,12,20,16" />
     </Style>
 
     <!-- Navigation rows (flyout) -->

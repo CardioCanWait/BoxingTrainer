@@ -15,6 +15,7 @@
     <Color x:Key="SurfaceCard">#141C2E</Color>
     <Color x:Key="SurfaceRaised">#1C2740</Color>
     <Color x:Key="Outline">#2A3857</Color>
+    <Color x:Key="TrackInactive">#5A6C91</Color>
 
     <!-- Accent -->
     <Color x:Key="AccentPrimary">#2563EB</Color>
@@ -48,4 +49,10 @@
     <SolidColorBrush x:Key="OutlineBrush" Color="{StaticResource Outline}" />
     <SolidColorBrush x:Key="AccentPrimaryBrush" Color="{StaticResource AccentPrimary}" />
     <SolidColorBrush x:Key="AccentBrightBrush" Color="{StaticResource AccentBright}" />
+
+    <!-- Hero card background: accent fading into the raised surface keeps light text above 4.5:1 across the whole card. -->
+    <LinearGradientBrush x:Key="HeroBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{StaticResource AccentPrimaryPressed}" Offset="0" />
+        <GradientStop Color="{StaticResource SurfaceRaised}" Offset="1" />
+    </LinearGradientBrush>
 </ResourceDictionary>
