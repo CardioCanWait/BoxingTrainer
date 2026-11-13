@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui"
+             xmlns:vm="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.Home.ViewModels"
+             x:Class="Ccw.Boxing.BoxingTrainer.Maui.Features.Home.Views.HomePage"
+             x:DataType="vm:HomeViewModel"
+             Title="{x:Static res:AppResources.HomeTitle}">
+    <ScrollView>
+        <VerticalStackLayout Padding="20,16,20,24" Spacing="20">
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="48" />
+
+            <!-- One tap anywhere on the card starts the recommended workout. -->
+            <Border IsVisible="{Binding HasRecommendation}"
+                    BackgroundColor="{StaticResource Primary}"
+                    StrokeThickness="0"
+                    Padding="24"
+                    StrokeShape="RoundRectangle 24"
+                    SemanticProperties.Description="{Binding CardTitle}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding StartRecommendedCommand}" />
+                </Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{x:Static res:AppResources.HomeRecommendedHeading}"
+                           TextColor="{StaticResource Secondary}"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           SemanticProperties.HeadingLevel="Level1" />
+                    <Label Text="{Binding CardTitle}" TextColor="White" FontSize="30" FontAttributes="Bold" />
+                    <Label Text="{Binding CardSummary}" TextColor="White" FontSize="18" />
+                    <Label Text="{Binding CardReason}" TextColor="{StaticResource Secondary}" FontSize="14" Margin="0,0,0,12" />
+                    <Button Text="{x:Static res:AppResources.HomeStartButton}"
+                            Command="{Binding StartRecommendedCommand}"
+                            BackgroundColor="White"
+                            TextColor="{StaticResource Primary}"
+                            FontSize="20"
+                            FontAttributes="Bold"
+                            HeightRequest="60"
+                            CornerRadius="30" />
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout IsVisible="{Binding HasFailed}" Spacing="12">
+                <Label Text="{x:Static res:AppResources.HomeLoadFailed}" FontSize="16" HorizontalTextAlignment="Center" />
+                <Button Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <Button Text="{x:Static res:AppResources.OpenDevConsoleButton}"
+                    Clicked="OnOpenDevConsoleClicked"
+                    BackgroundColor="Transparent"
+                    TextColor="{StaticResource Gray500}"
+                    FontSize="12"
+                    HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

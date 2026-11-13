@@ -114,4 +114,25 @@ public static class AppResources
     public static string WidgetsLink => Get(nameof(WidgetsLink));
     public static string WidgetSampleName => Get(nameof(WidgetSampleName));
     public static string WidgetSampleDescription => Get(nameof(WidgetSampleDescription));
+
+    // ═══ Home and workout texts ═══
+    public static string HomeTitle => Get(nameof(HomeTitle));
+    public static string HomeRecommendedHeading => Get(nameof(HomeRecommendedHeading));
+    public static string HomeStartButton => Get(nameof(HomeStartButton));
+    public static string HomeLoadFailed => Get(nameof(HomeLoadFailed));
+    public static string HomeRetryButton => Get(nameof(HomeRetryButton));
+    public static string WorkoutSummaryFormat => Get(nameof(WorkoutSummaryFormat));
+    public static string ObjectiveTechnique => Get(nameof(ObjectiveTechnique));
+    public static string ObjectiveCoordination => Get(nameof(ObjectiveCoordination));
+    public static string ObjectiveSpeed => Get(nameof(ObjectiveSpeed));
+    public static string ObjectivePower => Get(nameof(ObjectivePower));
+    public static string ObjectiveAerobic => Get(nameof(ObjectiveAerobic));
+    public static string ObjectiveHighIntensity => Get(nameof(ObjectiveHighIntensity));
+    public static string ObjectiveFight => Get(nameof(ObjectiveFight));
+    public static string ObjectiveMixed => Get(nameof(ObjectiveMixed));
+    public static string ReasonFirstSession => Get(nameof(ReasonFirstSession));
+    public static string ReasonNotTrainedYet => Get(nameof(ReasonNotTrainedYet));
+    public static string ReasonLongestSinceTrained => Get(nameof(ReasonLongestSinceTrained));
+    public static string ActiveWorkoutTitle => Get(nameof(ActiveWorkoutTitle));
+    public static string ActiveWorkoutReadyMessage => Get(nameof(ActiveWorkoutReadyMessage));
 }

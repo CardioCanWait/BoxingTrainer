@@ -299,4 +299,80 @@
     <value>显示小组件刷新的次数和时间。</value>
     <comment>One-line description of the sample widget on the widgets page; the same text the system widget picker shows. ccw-localization-max-chars: 80</comment>
   </data>
+  <data name="HomeTitle" xml:space="preserve">
+    <value>首页</value>
+    <comment>Title of the home screen and its bottom tab, the first screen of the app with the recommended workout. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="HomeRecommendedHeading" xml:space="preserve">
+    <value>为你推荐</value>
+    <comment>Small heading of the prominent card on the home screen that offers one workout picked for the user; tapping the card starts it. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="HomeStartButton" xml:space="preserve">
+    <value>开始</value>
+    <comment>Large button on the recommended workout card that starts the workout immediately. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="HomeLoadFailed" xml:space="preserve">
+    <value>无法准备训练，请重试。</value>
+    <comment>Message on the home screen when no workout could be prepared; a retry button follows it. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="HomeRetryButton" xml:space="preserve">
+    <value>重试</value>
+    <comment>Button under the home screen error message that tries to prepare the recommended workout again. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="WorkoutSummaryFormat" xml:space="preserve">
+    <value>{0}回合 · {1}分钟</value>
+    <comment>Summary line of a workout shown on cards and lists. {0} is the number of rounds, {1} the total length in minutes; keep both placeholders. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="ObjectiveTechnique" xml:space="preserve">
+    <value>技术</value>
+    <comment>Name of a training objective: practising clean technique. Used as a workout title and section heading. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ObjectiveCoordination" xml:space="preserve">
+    <value>协调</value>
+    <comment>Name of a training objective: coordination and flow between moves. Used as a workout title. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ObjectiveSpeed" xml:space="preserve">
+    <value>速度与爆发力</value>
+    <comment>Name of a training objective: fast and explosive strikes. Used as a workout title. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ObjectivePower" xml:space="preserve">
+    <value>力量</value>
+    <comment>Name of a training objective: hitting hard. Used as a workout title. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ObjectiveAerobic" xml:space="preserve">
+    <value>有氧体能</value>
+    <comment>Name of a training objective: steady cardio endurance work. Used as a workout title. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ObjectiveHighIntensity" xml:space="preserve">
+    <value>高强度间歇</value>
+    <comment>Name of a training objective: short hard intervals with rests. Used as a workout title. ccw-localization-max-chars: 36</comment>
+  </data>
+  <data name="ObjectiveFight" xml:space="preserve">
+    <value>实战模拟</value>
+    <comment>Name of a training objective: rounds that imitate a real fight. Used as a workout title. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ObjectiveMixed" xml:space="preserve">
+    <value>综合体能</value>
+    <comment>Name of a training objective: a mix of cardio and strength conditioning. Used as a workout title. ccw-localization-max-chars: 30</comment>
+  </data>
+  <data name="ReasonFirstSession" xml:space="preserve">
+    <value>轻松起步</value>
+    <comment>Short reason under the recommended workout for a user who has not trained yet. ccw-localization-max-chars: 50</comment>
+  </data>
+  <data name="ReasonNotTrainedYet" xml:space="preserve">
+    <value>你还没练过这个</value>
+    <comment>Short reason under the recommended workout when the user has never trained this objective. ccw-localization-max-chars: 50</comment>
+  </data>
+  <data name="ReasonLongestSinceTrained" xml:space="preserve">
+    <value>你已经很久没练这个了</value>
+    <comment>Short reason under the recommended workout when this objective was trained the longest time ago. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="ActiveWorkoutTitle" xml:space="preserve">
+    <value>训练</value>
+    <comment>Title of the screen opened when a workout starts. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ActiveWorkoutReadyMessage" xml:space="preserve">
+    <value>训练已准备好。引导式训练界面将在下次更新中推出。</value>
+    <comment>Message on the workout screen telling the user that the guided workout screen is not available yet. ccw-localization-max-chars: 110</comment>
+  </data>
 </root>

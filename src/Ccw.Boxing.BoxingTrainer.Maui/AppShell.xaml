@@ -3,6 +3,7 @@
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
        xmlns:local="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui"
        xmlns:res="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui"
+       xmlns:homeViews="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.Home.Views"
        xmlns:menu="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.Navigation.ViewModels"
        x:Class="Ccw.Boxing.BoxingTrainer.Maui.AppShell"
        x:DataType="menu:AppMenuViewModel"
@@ -65,8 +66,15 @@
         </VerticalStackLayout>
     </Shell.FlyoutContent>
 
-    <ShellContent
-        Title="{x:Static res:AppResources.MainPageHeading}"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="{x:Static local:AppShell.HomeRoute}" />
+    <!-- Bottom tabs: the app's primary destinations. -->
+    <TabBar>
+        <ShellContent
+            Title="{x:Static res:AppResources.HomeTitle}"
+            ContentTemplate="{DataTemplate homeViews:HomePage}"
+            Route="{x:Static local:AppShell.HomeRoute}">
+            <ShellContent.Icon>
+                <FontImageSource Glyph="🏠" Size="22" />
+            </ShellContent.Icon>
+        </ShellContent>
+    </TabBar>
 </Shell>

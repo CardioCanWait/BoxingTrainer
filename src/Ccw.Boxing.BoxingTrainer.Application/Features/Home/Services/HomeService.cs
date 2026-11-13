@@ -1,4 +1,3 @@
-using Ccw.Boxing.BoxingTrainer.Application.Features.Home.Models;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Home.Queries;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Planning.Queries;
 using Ccw.Boxing.BoxingTrainer.Application.Features.Planning.Services;

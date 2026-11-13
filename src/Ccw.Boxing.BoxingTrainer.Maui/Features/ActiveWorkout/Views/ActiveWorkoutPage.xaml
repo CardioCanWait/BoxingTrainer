@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui"
+             xmlns:vm="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels"
+             x:Class="Ccw.Boxing.BoxingTrainer.Maui.Features.ActiveWorkout.Views.ActiveWorkoutPage"
+             x:DataType="vm:ActiveWorkoutViewModel"
+             Title="{x:Static res:AppResources.ActiveWorkoutTitle}">
+    <VerticalStackLayout Padding="24" Spacing="12" VerticalOptions="Center">
+        <Label Text="{Binding WorkoutTitle}" FontSize="30" FontAttributes="Bold" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1" />
+        <Label Text="{Binding WorkoutSummary}" FontSize="18" HorizontalTextAlignment="Center" />
+        <Label Text="{x:Static res:AppResources.ActiveWorkoutReadyMessage}" FontSize="14" HorizontalTextAlignment="Center" Margin="0,16,0,0" />
+    </VerticalStackLayout>
+</ContentPage>

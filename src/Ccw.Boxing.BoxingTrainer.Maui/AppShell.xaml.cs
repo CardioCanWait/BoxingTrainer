@@ -1,3 +1,5 @@
+using Ccw.Boxing.BoxingTrainer.Maui.Features.ActiveWorkout.Views;
+using Ccw.Boxing.BoxingTrainer.Maui.Features.Home.Views;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Navigation.ViewModels;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Notifications.Views;
 using Ccw.Boxing.BoxingTrainer.Maui.Features.Widgets.Views;
@@ -11,7 +13,7 @@ namespace Ccw.Boxing.BoxingTrainer.Maui;
 public partial class AppShell : Shell
 {
     /// <summary>Registered Shell route for the app's primary page.</summary>
-    public const string HomeRoute = nameof(MainPage);
+    public const string HomeRoute = nameof(HomePage);
 
     /// <summary>Registered Shell route for app notification settings.</summary>
     public const string NotificationsRoute = nameof(NotificationsPage);
@@ -19,12 +21,16 @@ public partial class AppShell : Shell
     /// <summary>Registered Shell route for the widgets page.</summary>
     public const string WidgetsRoute = nameof(WidgetSettingsPage);
 
+    /// <summary>Registered Shell route of the workout destination every workout start navigates to.</summary>
+    public const string ActiveWorkoutRoute = nameof(ActiveWorkoutPage);
+
     public AppShell(AppMenuViewModel menu)
     {
         InitializeComponent();
         BindingContext = menu;
         Routing.RegisterRoute(NotificationsRoute, typeof(NotificationsPage));
         Routing.RegisterRoute(WidgetsRoute, typeof(WidgetSettingsPage));
+        Routing.RegisterRoute(ActiveWorkoutRoute, typeof(ActiveWorkoutPage));
     }
 
     /// <summary>

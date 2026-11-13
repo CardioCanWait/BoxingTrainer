@@ -1,7 +1,7 @@
 using Ccw.Boxing.BoxingTrainer.Domain.Recommendations;
 using Ccw.Boxing.BoxingTrainer.Domain.Workouts;
 
-namespace Ccw.Boxing.BoxingTrainer.Application.Features.Home.Models;
+namespace Ccw.Boxing.BoxingTrainer.Primitives.Features.Recommendations;
 
 /// <summary>The recommendation shown on the home screen together with the concrete plan that starts when the user taps the card.</summary>
 /// <param name="Recommendation">Why and from where the workout was recommended.</param>
