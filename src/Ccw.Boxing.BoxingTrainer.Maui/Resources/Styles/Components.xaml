@@ -37,10 +37,6 @@
         <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
     </Style>
 
-    <Style x:Key="MutedText" TargetType="Label">
-        <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
-    </Style>
-
     <Style x:Key="CaptionText" TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
@@ -72,8 +68,6 @@
     </Style>
 
     <!-- Buttons: the implicit Button style is the primary action; these are variants. -->
-    <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}" />
-
     <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
         <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
         <Setter Property="Shadow" Value="{x:Null}" />
@@ -157,9 +151,9 @@
         </Setter>
     </Style>
 
-    <!-- Cards and chips.
+    <!-- Cards and tiles.
          StrokeShape cannot take a token: a Setter converts the literal "RoundRectangle N" string only at XAML parse time, and a shared shape instance in a style is unreliable on Border.
-         Keep the literal radii below equal to RadiusSm (10), RadiusMd (16), RadiusLg (24) and the chip radius (22) in Dimensions.xaml; they live only in this file. -->
+         The literal radii below (10, 12, 16, 24) stay in this file, next to RadiusMd (16) in Dimensions.xaml, so a shape change is made in one place. -->
     <Style x:Key="CardBorder" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource FormSurfaceBrush}" />
         <Setter Property="Stroke" Value="{StaticResource GlassEdgeBrush}" />
@@ -195,22 +189,12 @@
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
 
-    <Style x:Key="FormGroup" TargetType="Border" BasedOn="{StaticResource CardBorder}">
-        <Setter Property="Padding" Value="{StaticResource FormGroupPadding}" />
-        <Setter Property="Background" Value="{StaticResource FormSurfaceBrush}" />
-    </Style>
-
     <Style x:Key="FormField" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{StaticResource SurfaceRaised}" />
         <Setter Property="Stroke" Value="{StaticResource OutlineBrush}" />
         <Setter Property="StrokeShape" Value="RoundRectangle 10" />
         <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
         <Setter Property="Padding" Value="0" />
-    </Style>
-
-    <Style x:Key="FormSection" TargetType="VerticalStackLayout">
-        <Setter Property="Padding" Value="{StaticResource FormSectionPadding}" />
-        <Setter Property="Spacing" Value="{StaticResource SpacingSm}" />
     </Style>
 
     <Style x:Key="FormSectionHeading" TargetType="Label" BasedOn="{StaticResource SectionHeader}">
@@ -308,19 +292,6 @@
         <Setter Property="MaxLines" Value="2" />
         <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
         <Setter Property="VerticalOptions" Value="Center" />
-    </Style>
-
-    <Style x:Key="Chip" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceRaised}" />
-        <Setter Property="Stroke" Value="{StaticResource OutlineBrush}" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 22" />
-        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
-        <Setter Property="Padding" Value="{StaticResource ChipPadding}" />
-    </Style>
-
-    <Style x:Key="ChipSelected" TargetType="Border" BasedOn="{StaticResource Chip}">
-        <Setter Property="BackgroundColor" Value="{StaticResource AccentPrimary}" />
-        <Setter Property="Stroke" Value="{StaticResource AccentPrimaryBrush}" />
     </Style>
 
     <!-- Hero card content: light text over the dark image scrim -->
@@ -471,11 +442,6 @@
         <Setter Property="VerticalTextAlignment" Value="Center" />
     </Style>
 
-    <Style x:Key="WarningText" TargetType="Label">
-        <Setter Property="TextColor" Value="{StaticResource Warning}" />
-        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
-    </Style>
-
     <!-- Survey answers: an outlined tile that fills with the accent while it is the selected answer -->
     <Style x:Key="ChoiceTile" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
@@ -514,56 +480,6 @@
     <Style x:Key="FieldLabel" TargetType="Label">
         <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
-    </Style>
-
-    <!-- Segmented choice: a SegmentTrack Border holding a Grid of RadioButtons styled SegmentRadio (one radio group, bound as usual). -->
-    <Style x:Key="SegmentTrack" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{StaticResource Background}" />
-        <Setter Property="Stroke" Value="{StaticResource OutlineBrush}" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
-        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
-        <Setter Property="Padding" Value="4" />
-    </Style>
-
-    <Style x:Key="SegmentRadio" TargetType="RadioButton">
-        <Setter Property="ControlTemplate">
-            <ControlTemplate>
-                <Border x:Name="SegmentBorder"
-                        BackgroundColor="Transparent"
-                        StrokeThickness="0"
-                        StrokeShape="RoundRectangle 12"
-                        Padding="12,0"
-                        MinimumHeightRequest="{StaticResource ControlHeightCompact}">
-                    <VisualStateManager.VisualStateGroups>
-                        <VisualStateGroupList>
-                            <VisualStateGroup x:Name="CheckedStates">
-                                <VisualState x:Name="Unchecked" />
-                                <VisualState x:Name="Checked">
-                                    <VisualState.Setters>
-                                        <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
-                                        <Setter Property="Stroke" Value="{StaticResource AccentEdgeBrush}" />
-                                        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
-                                        <Setter Property="Shadow">
-                                            <Shadow Brush="{StaticResource AccentPrimaryBrush}" Offset="0,0" Radius="8" Opacity="0.5" />
-                                        </Setter>
-                                        <Setter TargetName="SegmentLabel" Property="Label.TextColor" Value="{StaticResource OnAccent}" />
-                                    </VisualState.Setters>
-                                </VisualState>
-                            </VisualStateGroup>
-                        </VisualStateGroupList>
-                    </VisualStateManager.VisualStateGroups>
-                    <Label x:Name="SegmentLabel"
-                           x:DataType="RadioButton"
-                           Text="{Binding Content, Source={RelativeSource TemplatedParent}}"
-                           TextColor="{StaticResource TextMuted}"
-                           FontFamily="{StaticResource FontSemiBold}"
-                           FontSize="{StaticResource FontSizeBody}"
-                           HorizontalOptions="Center"
-                           VerticalOptions="Center"
-                           HorizontalTextAlignment="Center" />
-                </Border>
-            </ControlTemplate>
-        </Setter>
     </Style>
 
     <!-- Bottom action bar that stays visible under a scrolling form -->

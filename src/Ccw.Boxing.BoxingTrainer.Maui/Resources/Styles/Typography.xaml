@@ -10,7 +10,6 @@
     <x:String x:Key="FontRegular">InterRegular</x:String>
     <x:String x:Key="FontMedium">InterMedium</x:String>
     <x:String x:Key="FontSemiBold">InterSemiBold</x:String>
-    <x:String x:Key="FontBold">InterBold</x:String>
     <!-- Display face (Barlow Condensed italic): titles, hero text and button labels, always shown in capitals. Latin only; other scripts fall back to the system font. -->
     <x:String x:Key="FontDisplay">DisplayBold</x:String>
     <x:String x:Key="FontDisplayMedium">DisplaySemiBold</x:String>

@@ -7,5 +7,7 @@
     <color name="ccw_accent_edge">#579FE4</color>
     <color name="ccw_track">#2B343E</color>
     <color name="ccw_thumb">#F4F7FB</color>
+    <color name="ccw_surface_card">#1E252D</color>
+    <color name="ccw_text_primary">#F8FAFC</color>
     <color name="ccw_nav_glow">#331768DC</color>
 </resources>

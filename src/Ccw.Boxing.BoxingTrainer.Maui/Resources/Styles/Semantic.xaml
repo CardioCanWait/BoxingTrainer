@@ -30,7 +30,6 @@
     <Color x:Key="AccentGradientBottom">#064192</Color>
     <Color x:Key="AccentEdge">#579FE4</Color>
     <Color x:Key="AccentBright">#60A5FA</Color>
-    <Color x:Key="AccentSoft">#93C5FD</Color>
     <Color x:Key="OnAccent">#FFFFFF</Color>
 
     <!-- Text -->
@@ -40,7 +39,6 @@
     <Color x:Key="TextDisabled">#64748B</Color>
 
     <!-- Status -->
-    <Color x:Key="Success">#22C55E</Color>
     <Color x:Key="Warning">#F59E0B</Color>
     <Color x:Key="Danger">#B91C1C</Color>
     <Color x:Key="DangerText">#EF4444</Color>
@@ -56,12 +54,10 @@
     <Color x:Key="HeroTextBackdrop">#F5090C10</Color>
 
     <!-- Brushes for properties that take a Brush (Border.Stroke, Border.Background) -->
-    <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource Background}" />
     <SolidColorBrush x:Key="SurfaceCardBrush" Color="{StaticResource SurfaceCard}" />
     <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="{StaticResource SurfaceRaised}" />
     <SolidColorBrush x:Key="OutlineBrush" Color="{StaticResource Outline}" />
     <SolidColorBrush x:Key="AccentPrimaryBrush" Color="{StaticResource AccentPrimary}" />
-    <SolidColorBrush x:Key="AccentBrightBrush" Color="{StaticResource AccentBright}" />
     <LinearGradientBrush x:Key="PageBackgroundBrush" StartPoint="0,0" EndPoint="0.9,1">
         <GradientStop Color="{StaticResource BackgroundLight}" Offset="0" />
         <GradientStop Color="{StaticResource Background}" Offset="0.5" />
