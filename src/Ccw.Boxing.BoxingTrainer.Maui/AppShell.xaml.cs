@@ -36,11 +36,36 @@ public partial class AppShell : Shell
     {
         InitializeComponent();
         BindingContext = menu;
+        Navigated += (_, _) => TrackCurrentPageTitle();
         Routing.RegisterRoute(NotificationsRoute, typeof(NotificationsPage));
         Routing.RegisterRoute(WidgetsRoute, typeof(WidgetSettingsPage));
         Routing.RegisterRoute(CustomizeRoute, typeof(CustomizePage));
         Routing.RegisterRoute(ActiveWorkoutRoute, typeof(ActiveWorkoutPage));
         Routing.RegisterRoute(SurveyRoute, typeof(WorkoutSurveyPage));
+    }
+
+    private Page? _titledPage;
+
+    /// <summary>
+    /// Mirrors the current page's Title into the title bar's display-face label, and keeps it in sync when that page's Title changes
+    /// (for example after an in-app language switch).
+    /// </summary>
+    private void TrackCurrentPageTitle()
+    {
+        if (_titledPage is not null)
+            _titledPage.PropertyChanged -= OnTitledPagePropertyChanged;
+
+        _titledPage = CurrentPage;
+        if (_titledPage is not null)
+            _titledPage.PropertyChanged += OnTitledPagePropertyChanged;
+
+        TitleLabel.Text = _titledPage?.Title;
+    }
+
+    private void OnTitledPagePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == Page.TitleProperty.PropertyName)
+            TitleLabel.Text = _titledPage?.Title;
     }
 
     /// <summary>

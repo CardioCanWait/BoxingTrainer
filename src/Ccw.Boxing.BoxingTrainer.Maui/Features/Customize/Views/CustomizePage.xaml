@@ -8,65 +8,134 @@
              Title="{x:Static res:AppResources.CustomizeTitle}">
     <Grid RowDefinitions="*,Auto">
         <ScrollView>
-            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpacingLg}">
-                <Border Style="{StaticResource FormGroup}">
-                    <VerticalStackLayout Spacing="0">
-                        <VerticalStackLayout Style="{StaticResource FormSection}">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
-                                <Label Text="{StaticResource IconFitness}" Style="{StaticResource IconLabel}" />
-                                <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeObjectiveLabel}" Style="{StaticResource FormSectionHeading}" />
-                            </Grid>
-                            <Border Style="{StaticResource FormField}">
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpacingMd}">
+
+                <!-- Objective: icon, label and a dropdown on one line -->
+                <Border Style="{StaticResource CompactCard}">
+                    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
+                        <Border Style="{StaticResource IconTile}">
+                            <Label Text="{StaticResource IconObjective}" Style="{StaticResource IconLabelAccent}" />
+                        </Border>
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeObjectiveLabel}" Style="{StaticResource FormSectionHeading}" />
+                        <Border Grid.Column="2" Style="{StaticResource DropdownField}">
+                            <Grid ColumnDefinitions="*,Auto">
                                 <Picker ItemsSource="{Binding ObjectiveNames}" SelectedIndex="{Binding ObjectiveIndex, Mode=TwoWay}"
                                         SemanticProperties.Description="{x:Static res:AppResources.CustomizeObjectiveLabel}" />
-                            </Border>
-                        </VerticalStackLayout>
-                        <BoxView Style="{StaticResource FormSeparator}" />
-                        <VerticalStackLayout Style="{StaticResource FormSection}">
-                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
-                                <Label Text="{StaticResource IconTune}" Style="{StaticResource IconLabel}" />
-                                <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeEquipmentLabel}" Style="{StaticResource FormSectionHeading}" />
+                                <Label Grid.Column="1" Text="{StaticResource IconExpand}" Style="{StaticResource IconLabel}" InputTransparent="True" />
                             </Grid>
-                            <Border Style="{StaticResource SegmentTrack}">
-                                <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpacingXs}" RadioButtonGroup.GroupName="Equipment">
-                                    <RadioButton Style="{StaticResource SegmentRadio}" Content="{x:Static res:AppResources.CustomizeHeavyBag}" IsChecked="{Binding IsHeavyBag, Mode=TwoWay}" />
-                                    <RadioButton Grid.Column="1" Style="{StaticResource SegmentRadio}" Content="{x:Static res:AppResources.CustomizeShadowboxing}" IsChecked="{Binding IsShadowboxing, Mode=OneWay}" />
-                                </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Equipment: heading line, then two icon toggles -->
+                <Border Style="{StaticResource CompactCard}">
+                    <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
+                            <Border Style="{StaticResource IconTile}">
+                                <Label Text="{StaticResource IconGlove}" Style="{StaticResource IconLabelAccent}" />
                             </Border>
-                        </VerticalStackLayout>
-                        <BoxView Style="{StaticResource FormSeparator}" />
-                        <VerticalStackLayout Style="{StaticResource FormSection}">
-                            <VerticalStackLayout Spacing="{StaticResource SpacingXs}">
-                                <Label Text="{Binding RoundsText}" Style="{StaticResource FieldLabel}" />
-                                <Slider Minimum="1" Maximum="12" Value="{Binding Rounds, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundsText}" />
-                            </VerticalStackLayout>
-                            <VerticalStackLayout Spacing="{StaticResource SpacingXs}">
-                                <Label Text="{Binding RoundLengthText}" Style="{StaticResource FieldLabel}" />
-                                <Slider Minimum="1" Maximum="5" Value="{Binding RoundMinutes, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundLengthText}" />
-                            </VerticalStackLayout>
-                            <VerticalStackLayout Spacing="{StaticResource SpacingXs}">
-                                <Label Text="{Binding RestText}" Style="{StaticResource FieldLabel}" />
-                                <Slider Minimum="15" Maximum="120" Value="{Binding RestSeconds, Mode=TwoWay}" SemanticProperties.Description="{Binding RestText}" />
-                            </VerticalStackLayout>
-                        </VerticalStackLayout>
+                            <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeEquipmentLabel}" Style="{StaticResource FormSectionHeading}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpacingSm}" RadioButtonGroup.GroupName="Equipment">
+                            <RadioButton Style="{StaticResource ToggleTileRadio}" IsChecked="{Binding IsHeavyBag, Mode=TwoWay}"
+                                         SemanticProperties.Description="{x:Static res:AppResources.CustomizeHeavyBag}">
+                                <RadioButton.Content>
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingSm}">
+                                        <Label Text="{StaticResource IconGlove}" Style="{StaticResource IconLabelAccent}" />
+                                        <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeHeavyBag}" Style="{StaticResource ToggleTileLabel}" />
+                                    </Grid>
+                                </RadioButton.Content>
+                            </RadioButton>
+                            <RadioButton Grid.Column="1" Style="{StaticResource ToggleTileRadio}" IsChecked="{Binding IsShadowboxing, Mode=OneWay}"
+                                         SemanticProperties.Description="{x:Static res:AppResources.CustomizeShadowboxing}">
+                                <RadioButton.Content>
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingSm}">
+                                        <Label Text="{StaticResource IconPerson}" Style="{StaticResource IconLabelAccent}" />
+                                        <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeShadowboxing}" Style="{StaticResource ToggleTileLabel}" />
+                                    </Grid>
+                                </RadioButton.Content>
+                            </RadioButton>
+                        </Grid>
                     </VerticalStackLayout>
                 </Border>
 
-                <Border Style="{StaticResource FormGroup}">
-                    <VerticalStackLayout Style="{StaticResource FormSection}">
+                <!-- Rounds, round length and rest: one icon-led row each -->
+                <Border Style="{StaticResource CompactCard}">
+                    <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
-                            <Label Text="{StaticResource IconClose}" Style="{StaticResource IconLabel}" />
+                            <Border Style="{StaticResource IconTile}">
+                                <Label Text="{StaticResource IconRounds}" Style="{StaticResource IconLabelAccent}" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="{Binding RoundsText}" Style="{StaticResource FieldLabel}" />
+                                <Slider Minimum="1" Maximum="12" Value="{Binding Rounds, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundsText}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <BoxView Style="{StaticResource FormSeparator}" />
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
+                            <Border Style="{StaticResource IconTile}">
+                                <Label Text="{StaticResource IconTimer}" Style="{StaticResource IconLabelAccent}" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="{Binding RoundLengthText}" Style="{StaticResource FieldLabel}" />
+                                <Slider Minimum="1" Maximum="5" Value="{Binding RoundMinutes, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundLengthText}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                        <BoxView Style="{StaticResource FormSeparator}" />
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
+                            <Border Style="{StaticResource IconTile}">
+                                <Label Text="{StaticResource IconRest}" Style="{StaticResource IconLabelAccent}" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="{Binding RestText}" Style="{StaticResource FieldLabel}" />
+                                <Slider Minimum="15" Maximum="120" Value="{Binding RestSeconds, Mode=TwoWay}" SemanticProperties.Description="{Binding RestText}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Skip: four icon tiles in one row -->
+                <Border Style="{StaticResource CompactCard}">
+                    <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
+                            <Border Style="{StaticResource IconTile}">
+                                <Label Text="{StaticResource IconBlock}" Style="{StaticResource IconLabelAccent}" />
+                            </Border>
                             <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeSkipHeading}" Style="{StaticResource FormSectionHeading}" />
                         </Grid>
-                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpacingSm}">
-                            <CheckBox IsChecked="{Binding SkipKicks, Mode=TwoWay}" SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipKicks}" />
-                            <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeSkipKicks}" VerticalOptions="Center" />
-                            <CheckBox Grid.Row="1" IsChecked="{Binding SkipKnees, Mode=TwoWay}" SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipKnees}" />
-                            <Label Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.CustomizeSkipKnees}" VerticalOptions="Center" />
-                            <CheckBox Grid.Row="2" IsChecked="{Binding SkipElbows, Mode=TwoWay}" SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipElbows}" />
-                            <Label Grid.Row="2" Grid.Column="1" Text="{x:Static res:AppResources.CustomizeSkipElbows}" VerticalOptions="Center" />
-                            <CheckBox Grid.Row="3" IsChecked="{Binding SkipDefense, Mode=TwoWay}" SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipDefense}" />
-                            <Label Grid.Row="3" Grid.Column="1" Text="{x:Static res:AppResources.CustomizeSkipDefense}" VerticalOptions="Center" />
+                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="{StaticResource SpacingSm}">
+                            <Border Style="{StaticResource OptionTile}">
+                                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource SpacingXs}">
+                                    <Label Grid.Row="1" Text="{StaticResource IconKick}" Style="{StaticResource IconLabelAccent}" HorizontalOptions="Center" />
+                                    <CheckBox Grid.Row="0" IsChecked="{Binding SkipKicks, Mode=TwoWay}" HorizontalOptions="Center"
+                                              SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipKicks}" />
+                                    <Label Grid.Row="2" Text="{x:Static res:AppResources.CustomizeSkipKicks}" Style="{StaticResource OptionTileLabel}" />
+                                </Grid>
+                            </Border>
+                            <Border Grid.Column="1" Style="{StaticResource OptionTile}">
+                                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource SpacingXs}">
+                                    <Label Grid.Row="1" Text="{StaticResource IconKnee}" Style="{StaticResource IconLabelAccent}" HorizontalOptions="Center" />
+                                    <CheckBox Grid.Row="0" IsChecked="{Binding SkipKnees, Mode=TwoWay}" HorizontalOptions="Center"
+                                              SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipKnees}" />
+                                    <Label Grid.Row="2" Text="{x:Static res:AppResources.CustomizeSkipKnees}" Style="{StaticResource OptionTileLabel}" />
+                                </Grid>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource OptionTile}">
+                                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource SpacingXs}">
+                                    <Label Grid.Row="1" Text="{StaticResource IconElbow}" Style="{StaticResource IconLabelAccent}" HorizontalOptions="Center" />
+                                    <CheckBox Grid.Row="0" IsChecked="{Binding SkipElbows, Mode=TwoWay}" HorizontalOptions="Center"
+                                              SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipElbows}" />
+                                    <Label Grid.Row="2" Text="{x:Static res:AppResources.CustomizeSkipElbows}" Style="{StaticResource OptionTileLabel}" />
+                                </Grid>
+                            </Border>
+                            <Border Grid.Column="3" Style="{StaticResource OptionTile}">
+                                <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="{StaticResource SpacingXs}">
+                                    <Label Grid.Row="1" Text="{StaticResource IconDefense}" Style="{StaticResource IconLabelAccent}" HorizontalOptions="Center" />
+                                    <CheckBox Grid.Row="0" IsChecked="{Binding SkipDefense, Mode=TwoWay}" HorizontalOptions="Center"
+                                              SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipDefense}" />
+                                    <Label Grid.Row="2" Text="{x:Static res:AppResources.CustomizeSkipDefense}" Style="{StaticResource OptionTileLabel}" />
+                                </Grid>
+                            </Border>
                         </Grid>
                     </VerticalStackLayout>
                 </Border>
@@ -75,14 +144,20 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <VerticalStackLayout Grid.Row="1">
-            <BoxView HeightRequest="{StaticResource BorderThin}" />
-            <Border Style="{StaticResource BottomBar}">
-                <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
-                    <Label Text="{Binding SummaryText}" Style="{StaticResource MutedText}" HorizontalTextAlignment="Center" />
+        <!-- Summary card and the start button stay visible under the scrolling form -->
+        <Border Grid.Row="1" Style="{StaticResource BottomBar}">
+            <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
+                <Border Style="{StaticResource CompactCard}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
+                        <Label Text="{StaticResource IconGlove}" Style="{StaticResource IconLabelAccent}" />
+                        <Label Grid.Column="1" Text="{Binding SummaryText}" Style="{StaticResource FieldLabel}" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
+                <Grid>
                     <Button Text="{x:Static res:AppResources.CustomizeStartButton}" Command="{Binding StartCommand}" />
-                </VerticalStackLayout>
-            </Border>
-        </VerticalStackLayout>
+                    <Label Text="{StaticResource IconPlay}" Style="{StaticResource ButtonIcon}" Margin="{StaticResource ButtonIconMargin}" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
     </Grid>
 </ContentPage>

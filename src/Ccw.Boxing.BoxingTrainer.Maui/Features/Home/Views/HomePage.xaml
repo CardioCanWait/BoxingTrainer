@@ -25,16 +25,22 @@
                         <Label Text="{Binding CardTitle}" Style="{StaticResource HeroTitle}" />
                         <Label Text="{Binding CardSummary}" Style="{StaticResource HeroBody}" />
                         <Label Text="{Binding CardReason}" Style="{StaticResource HeroBody}" />
-                        <Button Text="{x:Static res:AppResources.HomeStartButton}"
-                                Command="{Binding StartRecommendedCommand}"
-                                Style="{StaticResource HeroButton}" />
+                        <Grid>
+                            <Button Text="{x:Static res:AppResources.HomeStartButton}"
+                                    Command="{Binding StartRecommendedCommand}"
+                                    Style="{StaticResource HeroButton}" />
+                            <Label Text="{StaticResource IconPlay}" Style="{StaticResource ButtonIcon}" Margin="{StaticResource HeroButtonIconMargin}" />
+                        </Grid>
                     </VerticalStackLayout>
                 </Grid>
             </Border>
 
-            <Button Text="{x:Static res:AppResources.HomeCustomizeButton}"
-                    Command="{Binding OpenCustomizeCommand}"
-                    Style="{StaticResource SecondaryButton}" />
+            <Grid>
+                <Button Text="{x:Static res:AppResources.HomeCustomizeButton}"
+                        Command="{Binding OpenCustomizeCommand}"
+                        Style="{StaticResource SecondaryButton}" />
+                <Label Text="{StaticResource IconTune}" Style="{StaticResource ButtonIcon}" Margin="{StaticResource ButtonIconMargin}" />
+            </Grid>
 
             <VerticalStackLayout IsVisible="{Binding HasFailed}" Spacing="{StaticResource SpacingMd}">
                 <Label Text="{x:Static res:AppResources.HomeLoadFailed}" HorizontalTextAlignment="Center" />

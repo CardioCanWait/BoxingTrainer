@@ -15,6 +15,13 @@
        FlyoutBackgroundColor="{StaticResource SurfaceBar}"
        Title="{x:Static res:AppResources.MainPageHeading}">
 
+    <!-- Title bar: the current page's title in the display face (a Shell-level TitleView replaces the plain system title on every page). -->
+    <Shell.TitleView>
+        <Label x:Name="TitleLabel"
+               Style="{StaticResource CardTitle}"
+               VerticalOptions="Center" />
+    </Shell.TitleView>
+
     <!-- Drawer: flyout content containing neutral app-wide actions -->
     <Shell.FlyoutContent>
         <VerticalStackLayout Padding="0,16,0,0">

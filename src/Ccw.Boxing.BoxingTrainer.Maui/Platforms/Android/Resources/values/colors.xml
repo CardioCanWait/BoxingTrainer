@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Native chrome colors; keep in sync with Resources/Styles/Semantic.xaml (Background, SurfaceBar, AccentPrimary). -->
-    <color name="colorPrimary">#0D1320</color>
-    <color name="colorPrimaryDark">#070B14</color>
-    <color name="colorAccent">#2563EB</color>
+    <!-- Native chrome colors; keep in sync with Resources/Styles/Semantic.xaml (SurfaceBar, Background, AccentPrimary and the accent edge/track values). -->
+    <color name="colorPrimary">#101419</color>
+    <color name="colorPrimaryDark">#090C10</color>
+    <color name="colorAccent">#1768DC</color>
+    <color name="ccw_accent_edge">#579FE4</color>
+    <color name="ccw_track">#2B343E</color>
+    <color name="ccw_thumb">#F4F7FB</color>
+    <color name="ccw_nav_glow">#331768DC</color>
 </resources>

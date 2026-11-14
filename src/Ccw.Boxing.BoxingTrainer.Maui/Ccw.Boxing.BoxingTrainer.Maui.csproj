@@ -99,6 +99,8 @@
     <MauiFont Include="Resources\Fonts\Inter-Medium.ttf" Alias="InterMedium" />
     <MauiFont Include="Resources\Fonts\Inter-SemiBold.ttf" Alias="InterSemiBold" />
     <MauiFont Include="Resources\Fonts\Inter-Bold.ttf" Alias="InterBold" />
+    <MauiFont Include="Resources\Fonts\BarlowCondensed-SemiBoldItalic.ttf" Alias="DisplaySemiBold" />
+    <MauiFont Include="Resources\Fonts\BarlowCondensed-BoldItalic.ttf" Alias="DisplayBold" />
     <MauiFont Include="Resources\Fonts\AppIcons.ttf" Alias="AppIcons" />
     <!-- Original image generated for this app with OpenAI ImageGen. -->
     <MauiImage Include="Resources\Images\boxing_hero.jpg" />

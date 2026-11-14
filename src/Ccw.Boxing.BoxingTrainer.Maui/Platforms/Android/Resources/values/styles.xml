@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Extends the .NET MAUI base theme with the app's native widget looks, all resource-only (no platform code):
+        thick rounded slider track with a large thumb, a picker without the default underline, and an active-tab marker on the bottom bar.
+        Same-named styles in the app override the library's empty Maui.MainTheme, so every MAUI theme that derives from it picks these up.
+    -->
+    <style name="Maui.MainTheme" parent="Maui.MainTheme.Base">
+        <item name="seekBarStyle">@style/Ccw.SeekBar</item>
+        <item name="android:seekBarStyle">@style/Ccw.SeekBar.Native</item>
+        <item name="editTextBackground">@android:color/transparent</item>
+        <item name="colorControlNormal">@android:color/transparent</item>
+        <item name="bottomNavigationViewStyle">@style/Ccw.BottomNavigation</item>
+    </style>
+
+    <style name="Ccw.SeekBar" parent="Widget.AppCompat.SeekBar">
+        <item name="android:progressDrawable">@drawable/ccw_seekbar_progress</item>
+        <item name="android:thumb">@drawable/ccw_seekbar_thumb</item>
+        <item name="android:minHeight">28dp</item>
+        <item name="android:maxHeight">28dp</item>
+        <item name="android:thumbOffset">0dp</item>
+    </style>
+
+    <!-- MAUI creates the framework SeekBar, which reads the android: attribute rather than the AppCompat one. -->
+    <style name="Ccw.SeekBar.Native" parent="android:Widget.Material.SeekBar">
+        <item name="android:progressDrawable">@drawable/ccw_seekbar_progress</item>
+        <item name="android:thumb">@drawable/ccw_seekbar_thumb</item>
+        <item name="android:minHeight">28dp</item>
+        <item name="android:maxHeight">28dp</item>
+        <item name="android:thumbOffset">0dp</item>
+    </style>
+
+    <style name="Ccw.BottomNavigation" parent="Widget.Design.BottomNavigationView">
+        <item name="itemBackground">@drawable/ccw_nav_item_background</item>
+    </style>
+</resources>

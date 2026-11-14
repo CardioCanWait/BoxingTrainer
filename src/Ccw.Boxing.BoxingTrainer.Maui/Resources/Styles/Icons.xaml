@@ -31,4 +31,14 @@
     <x:String x:Key="IconStop">&#xe047;</x:String>
     <x:String x:Key="IconExpand">&#xe5cf;</x:String>
     <x:String x:Key="IconChart">&#xe26b;</x:String>
+    <x:String x:Key="IconObjective">&#xe719;</x:String>
+    <x:String x:Key="IconGlove">&#xea2c;</x:String>
+    <x:String x:Key="IconPerson">&#xf0d3;</x:String>
+    <x:String x:Key="IconRounds">&#xe53b;</x:String>
+    <x:String x:Key="IconRest">&#xf4bb;</x:String>
+    <x:String x:Key="IconBlock">&#xf08c;</x:String>
+    <x:String x:Key="IconKick">&#xeae9;</x:String>
+    <x:String x:Key="IconKnee">&#xe566;</x:String>
+    <x:String x:Key="IconElbow">&#xea34;</x:String>
+    <x:String x:Key="IconDefense">&#xe9e0;</x:String>
 </ResourceDictionary>

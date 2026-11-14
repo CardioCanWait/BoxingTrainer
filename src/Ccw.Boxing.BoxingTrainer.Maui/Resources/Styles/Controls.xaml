@@ -30,8 +30,10 @@
     <Style x:Key="BaseButton" TargetType="Button">
         <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
         <Setter Property="Background" Value="{StaticResource PrimaryActionBrush}" />
-        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeButton}" />
+        <Setter Property="CharacterSpacing" Value="1.5" />
+        <Setter Property="TextTransform" Value="Uppercase" />
         <Setter Property="BorderColor" Value="{StaticResource AccentEdge}" />
         <Setter Property="BorderWidth" Value="1" />
         <Setter Property="Shadow">
@@ -222,9 +224,9 @@
     </Style>
 
     <Style TargetType="Slider">
-        <Setter Property="MinimumTrackColor" Value="{StaticResource AccentBright}" />
-        <Setter Property="MaximumTrackColor" Value="{StaticResource TrackInactive}" />
-        <Setter Property="ThumbColor" Value="{StaticResource AccentBright}" />
+        <Setter Property="MinimumTrackColor" Value="{StaticResource AccentEdge}" />
+        <Setter Property="MaximumTrackColor" Value="{StaticResource Outline}" />
+        <Setter Property="ThumbColor" Value="{StaticResource TextPrimary}" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
                 <VisualStateGroup x:Name="CommonStates">
