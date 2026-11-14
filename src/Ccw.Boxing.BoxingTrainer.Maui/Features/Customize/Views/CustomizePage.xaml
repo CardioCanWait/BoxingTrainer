@@ -11,10 +11,10 @@
             <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpacingLg}">
                 <Border Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
-                        <HorizontalStackLayout Spacing="{StaticResource SpacingMd}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
                             <Label Text="{StaticResource IconFitness}" Style="{StaticResource IconLabel}" />
-                            <Label Text="{x:Static res:AppResources.CustomizeObjectiveLabel}" Style="{StaticResource SectionHeader}" VerticalOptions="Center" />
-                        </HorizontalStackLayout>
+                            <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeObjectiveLabel}" Style="{StaticResource SectionHeader}" VerticalOptions="Center" />
+                        </Grid>
                         <Picker ItemsSource="{Binding ObjectiveNames}" SelectedIndex="{Binding ObjectiveIndex, Mode=TwoWay}"
                                 SemanticProperties.Description="{x:Static res:AppResources.CustomizeObjectiveLabel}" />
                     </VerticalStackLayout>
@@ -22,10 +22,10 @@
 
                 <Border Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
-                        <HorizontalStackLayout Spacing="{StaticResource SpacingMd}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
                             <Label Text="{StaticResource IconTune}" Style="{StaticResource IconLabel}" />
-                            <Label Text="{x:Static res:AppResources.CustomizeEquipmentLabel}" Style="{StaticResource SectionHeader}" VerticalOptions="Center" />
-                        </HorizontalStackLayout>
+                            <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeEquipmentLabel}" Style="{StaticResource SectionHeader}" VerticalOptions="Center" />
+                        </Grid>
                         <Border Style="{StaticResource SegmentTrack}">
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpacingXs}" RadioButtonGroup.GroupName="Equipment">
                                 <RadioButton Style="{StaticResource SegmentRadio}" Content="{x:Static res:AppResources.CustomizeHeavyBag}" IsChecked="{Binding IsHeavyBag, Mode=TwoWay}" />
@@ -54,10 +54,10 @@
 
                 <Border Style="{StaticResource CardBorder}">
                     <VerticalStackLayout Spacing="{StaticResource SpacingXs}">
-                        <HorizontalStackLayout Spacing="{StaticResource SpacingMd}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
                             <Label Text="{StaticResource IconClose}" Style="{StaticResource IconLabel}" />
-                            <Label Text="{x:Static res:AppResources.CustomizeSkipHeading}" Style="{StaticResource SectionHeader}" VerticalOptions="Center" />
-                        </HorizontalStackLayout>
+                            <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeSkipHeading}" Style="{StaticResource SectionHeader}" VerticalOptions="Center" />
+                        </Grid>
                         <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="{StaticResource SpacingSm}">
                             <CheckBox IsChecked="{Binding SkipKicks, Mode=TwoWay}" SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipKicks}" />
                             <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeSkipKicks}" VerticalOptions="Center" />

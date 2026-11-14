@@ -156,7 +156,7 @@
         <Setter Property="Stroke" Value="{StaticResource AccentPrimaryBrush}" />
     </Style>
 
-    <!-- Hero card content: light text on the hero gradient -->
+    <!-- Hero card content: light text over the dark image scrim -->
     <Style x:Key="HeroCaption" TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
         <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />

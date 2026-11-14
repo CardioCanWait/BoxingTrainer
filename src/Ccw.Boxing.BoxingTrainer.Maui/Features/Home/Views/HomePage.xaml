@@ -20,7 +20,7 @@
                 <Grid MinimumHeightRequest="{StaticResource HeroImageHeight}">
                     <Image Source="boxing_hero.jpg" Aspect="AspectFill" HeightRequest="{StaticResource HeroImageHeight}" AutomationProperties.IsInAccessibleTree="False" />
                     <BoxView Background="{StaticResource HeroScrim}" AutomationProperties.IsInAccessibleTree="False" InputTransparent="True" />
-                    <VerticalStackLayout Padding="{StaticResource HeroCardPadding}" Spacing="{StaticResource SpacingSm}" VerticalOptions="End">
+                    <VerticalStackLayout Padding="{StaticResource HeroCardPadding}" Spacing="{StaticResource SpacingSm}" VerticalOptions="End" BackgroundColor="{StaticResource HeroTextBackdrop}">
                         <Label Text="{x:Static res:AppResources.HomeRecommendedHeading}" Style="{StaticResource HeroCaption}" />
                         <Label Text="{Binding CardTitle}" Style="{StaticResource HeroTitle}" />
                         <Label Text="{Binding CardSummary}" Style="{StaticResource HeroBody}" />

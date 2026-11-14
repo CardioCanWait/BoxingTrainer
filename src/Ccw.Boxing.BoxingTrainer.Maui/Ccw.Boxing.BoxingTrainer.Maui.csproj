@@ -100,6 +100,7 @@
     <MauiFont Include="Resources\Fonts\Inter-SemiBold.ttf" Alias="InterSemiBold" />
     <MauiFont Include="Resources\Fonts\Inter-Bold.ttf" Alias="InterBold" />
     <MauiFont Include="Resources\Fonts\AppIcons.ttf" Alias="AppIcons" />
+    <!-- Original image generated for this app with OpenAI ImageGen. -->
     <MauiImage Include="Resources\Images\boxing_hero.jpg" />
     <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>

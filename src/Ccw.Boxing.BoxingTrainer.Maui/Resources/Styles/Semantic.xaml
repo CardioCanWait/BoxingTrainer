@@ -43,6 +43,7 @@
     <Color x:Key="ComboHighlight">#60A5FA</Color>
     <Color x:Key="HeroScrimTop">#22070B10</Color>
     <Color x:Key="HeroScrimBottom">#F5090C10</Color>
+    <Color x:Key="HeroTextBackdrop">#E6090C10</Color>
 
     <!-- Brushes for properties that take a Brush (Border.Stroke, Border.Background) -->
     <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource Background}" />
@@ -56,9 +57,4 @@
         <GradientStop Color="{StaticResource HeroScrimBottom}" Offset="0.7" />
     </LinearGradientBrush>
 
-    <!-- Hero card background: accent fading into the raised surface keeps light text above 4.5:1 across the whole card. -->
-    <LinearGradientBrush x:Key="HeroBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="{StaticResource AccentPrimaryPressed}" Offset="0" />
-        <GradientStop Color="{StaticResource SurfaceRaised}" Offset="1" />
-    </LinearGradientBrush>
 </ResourceDictionary>
