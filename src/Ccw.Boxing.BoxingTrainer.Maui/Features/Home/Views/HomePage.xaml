@@ -7,50 +7,63 @@
              x:DataType="vm:HomeViewModel"
              Title="{x:Static res:AppResources.HomeTitle}">
     <ScrollView>
-        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpacingXl}">
+        <VerticalStackLayout Spacing="0">
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="{StaticResource ControlHeight}" />
 
-            <!-- One tap anywhere on the card starts the recommended workout. -->
-            <Border IsVisible="{Binding HasRecommendation}"
-                    Style="{StaticResource HeroCard}"
-                    SemanticProperties.Description="{Binding CardTitle}">
-                <Border.GestureRecognizers>
+            <!-- Full-bleed hero image fading into the page background; one tap on the hero starts the recommended workout. -->
+            <Grid IsVisible="{Binding HasRecommendation}"
+                  MinimumHeightRequest="{StaticResource HeroImageHeight}"
+                  SemanticProperties.Description="{Binding CardTitle}">
+                <Grid.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding StartRecommendedCommand}" />
-                </Border.GestureRecognizers>
-                <Grid MinimumHeightRequest="{StaticResource HeroImageHeight}">
-                    <Image Source="boxing_hero.jpg" Style="{StaticResource HeroImage}" />
-                    <BoxView Style="{StaticResource HeroOverlay}" />
-                    <VerticalStackLayout Style="{StaticResource HeroContent}">
-                        <Label Text="{x:Static res:AppResources.HomeRecommendedHeading}" Style="{StaticResource HeroCaption}" />
-                        <Label Text="{Binding CardTitle}" Style="{StaticResource HeroTitle}" />
-                        <Label Text="{Binding CardSummary}" Style="{StaticResource HeroBody}" />
-                        <Label Text="{Binding CardReason}" Style="{StaticResource HeroBody}" />
-                        <Grid>
-                            <Button Text="{x:Static res:AppResources.HomeStartButton}"
-                                    Command="{Binding StartRecommendedCommand}"
-                                    Style="{StaticResource HeroButton}" />
-                            <Label Text="{StaticResource IconPlay}" Style="{StaticResource ButtonIcon}" Margin="{StaticResource HeroButtonIconMargin}" />
-                        </Grid>
-                    </VerticalStackLayout>
-                </Grid>
-            </Border>
-
-            <Grid>
-                <Button Text="{x:Static res:AppResources.HomeCustomizeButton}"
-                        Command="{Binding OpenCustomizeCommand}"
-                        Style="{StaticResource SecondaryButton}" />
-                <Label Text="{StaticResource IconTune}" Style="{StaticResource ButtonIcon}" Margin="{StaticResource ButtonIconMargin}" />
+                </Grid.GestureRecognizers>
+                <Image Source="boxing_hero.jpg" Style="{StaticResource HeroImage}" />
+                <BoxView Style="{StaticResource HeroOverlay}" />
+                <BoxView Style="{StaticResource HeroBottomFade}" />
+                <VerticalStackLayout Padding="{StaticResource PagePadding}"
+                                     Spacing="{StaticResource SpacingSm}"
+                                     VerticalOptions="End">
+                    <BoxView Style="{StaticResource HeroAccentBar}" />
+                    <Label Text="{x:Static res:AppResources.HomeRecommendedHeading}" Style="{StaticResource HeroCaption}" />
+                    <Label Text="{Binding CardTitle}" Style="{StaticResource HeroTitle}" />
+                    <HorizontalStackLayout Spacing="{StaticResource SpacingSm}">
+                        <Label Text="{StaticResource IconTimer}" Style="{StaticResource HeroMetadataIcon}" />
+                        <Label Text="{Binding CardSummary}" Style="{StaticResource HeroMetadataText}" />
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding CardReason}" Style="{StaticResource CaptionText}" />
+                </VerticalStackLayout>
             </Grid>
 
-            <VerticalStackLayout IsVisible="{Binding HasFailed}" Spacing="{StaticResource SpacingMd}">
-                <Label Text="{x:Static res:AppResources.HomeLoadFailed}" HorizontalTextAlignment="Center" />
-                <Button Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
-            </VerticalStackLayout>
+            <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpacingMd}">
+                <Grid IsVisible="{Binding HasRecommendation}">
+                    <Button Command="{Binding StartRecommendedCommand}"
+                            SemanticProperties.Description="{x:Static res:AppResources.HomeStartButton}" />
+                    <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
+                        <Label Text="{StaticResource IconPlay}" Style="{StaticResource ButtonIconInline}" />
+                        <Label Text="{x:Static res:AppResources.HomeStartButton}" Style="{StaticResource ButtonOverlayLabel}" />
+                    </HorizontalStackLayout>
+                </Grid>
 
-            <Button Text="{x:Static res:AppResources.OpenDevConsoleButton}"
-                    Clicked="OnOpenDevConsoleClicked"
-                    Style="{StaticResource GhostButton}"
-                    HorizontalOptions="Center" />
+                <Grid>
+                    <Button Command="{Binding OpenCustomizeCommand}"
+                            Style="{StaticResource SecondaryButton}"
+                            SemanticProperties.Description="{x:Static res:AppResources.HomeCustomizeButton}" />
+                    <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
+                        <Label Text="{StaticResource IconTune}" Style="{StaticResource ButtonIconInline}" />
+                        <Label Text="{x:Static res:AppResources.HomeCustomizeButton}" Style="{StaticResource ButtonOverlayLabel}" />
+                    </HorizontalStackLayout>
+                </Grid>
+
+                <VerticalStackLayout IsVisible="{Binding HasFailed}" Spacing="{StaticResource SpacingMd}">
+                    <Label Text="{x:Static res:AppResources.HomeLoadFailed}" HorizontalTextAlignment="Center" />
+                    <Button Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+
+                <Button Text="{x:Static res:AppResources.OpenDevConsoleButton}"
+                        Clicked="OnOpenDevConsoleClicked"
+                        Style="{StaticResource GhostButton}"
+                        HorizontalOptions="Center" />
+            </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
