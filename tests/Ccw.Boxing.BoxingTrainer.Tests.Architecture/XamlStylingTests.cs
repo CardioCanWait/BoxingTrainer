@@ -20,6 +20,11 @@ public sealed class XamlStylingTests
         RegexOptions.Compiled,
         MatchTimeout);
 
+    private static readonly Regex SetterColorLiteral = new(
+        "Value=\"(?:#[0-9A-Fa-f]{3,8}|Black|White|Red|Green|Blue|Gray|Grey|Yellow|Orange|Transparent|Silver)\"",
+        RegexOptions.Compiled,
+        MatchTimeout);
+
     private static readonly Regex NumericFontSize = new("FontSize=\"[0-9]", RegexOptions.Compiled, MatchTimeout);
 
     private static readonly string[] StyleFiles = ["Semantic.xaml"];
@@ -28,7 +33,7 @@ public sealed class XamlStylingTests
     public void ScreenXaml_DoesNotRestateColoursOrFontSizes()
     {
         var offences = ScreenFiles()
-            .SelectMany(file => FindOffences(file, [HexColorLiteral, NamedColorLiteral, NumericFontSize]))
+            .SelectMany(file => FindOffences(file, [HexColorLiteral, NamedColorLiteral, SetterColorLiteral, NumericFontSize]))
             .ToArray();
 
         Assert.That(offences, Is.Empty, "Use a shared style or token from Resources/Styles instead of a literal:\n" + string.Join('\n', offences));
@@ -40,7 +45,7 @@ public sealed class XamlStylingTests
         var offences = Directory
             .GetFiles(Path.Combine(MauiRoot(), "Resources", "Styles"), "*.xaml")
             .Where(file => !StyleFiles.Contains(Path.GetFileName(file), StringComparer.Ordinal))
-            .SelectMany(file => FindOffences(file, [HexColorLiteral, NamedColorLiteral]))
+            .SelectMany(file => FindOffences(file, [HexColorLiteral, NamedColorLiteral, SetterColorLiteral]))
             .ToArray();
 
         Assert.That(offences, Is.Empty, "Raw colours belong in Resources/Styles/Semantic.xaml; reference a token elsewhere:\n" + string.Join('\n', offences));

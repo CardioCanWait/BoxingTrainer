@@ -78,7 +78,8 @@
     <SolidColorBrush x:Key="SegmentSelectedBorderBrush" Color="{StaticResource SegmentSelectedBorder}" />
     <SolidColorBrush x:Key="ValueBadgeFillBrush" Color="{StaticResource ValueBadgeFill}" />
     <SolidColorBrush x:Key="ValueBadgeBorderBrush" Color="{StaticResource ValueBadgeBorder}" />
-    <SolidColorBrush x:Key="TransparentBrush" Color="Transparent" />
+    <Color x:Key="TransparentColor">Transparent</Color>
+    <SolidColorBrush x:Key="TransparentBrush" Color="{StaticResource TransparentColor}" />
     <LinearGradientBrush x:Key="HeroBottomFadeBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource HeroTextFade}" Offset="0" />
         <GradientStop Color="{StaticResource HeroScrimBottom}" Offset="0.72" />
