@@ -14,6 +14,7 @@
     <Color x:Key="SurfaceBar">#101419</Color>
     <Color x:Key="SurfaceCard">#191F25</Color>
     <Color x:Key="SurfaceRaised">#252C34</Color>
+    <Color x:Key="SurfaceHighlight">#242B33</Color>
     <Color x:Key="Outline">#39434E</Color>
     <Color x:Key="TrackInactive">#5A6C91</Color>
 
@@ -43,7 +44,8 @@
     <Color x:Key="ComboHighlight">#60A5FA</Color>
     <Color x:Key="HeroScrimTop">#22070B10</Color>
     <Color x:Key="HeroScrimBottom">#F5090C10</Color>
-    <Color x:Key="HeroTextBackdrop">#E6090C10</Color>
+    <Color x:Key="HeroTextFade">#00090C10</Color>
+    <Color x:Key="HeroTextBackdrop">#F5090C10</Color>
 
     <!-- Brushes for properties that take a Brush (Border.Stroke, Border.Background) -->
     <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource Background}" />
@@ -55,6 +57,14 @@
     <LinearGradientBrush x:Key="HeroScrim" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource HeroScrimTop}" Offset="0" />
         <GradientStop Color="{StaticResource HeroScrimBottom}" Offset="0.7" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="HeroContentBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{StaticResource HeroTextFade}" Offset="0" />
+        <GradientStop Color="{StaticResource HeroTextBackdrop}" Offset="0.16" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FormSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{StaticResource SurfaceHighlight}" Offset="0" />
+        <GradientStop Color="{StaticResource SurfaceCard}" Offset="1" />
     </LinearGradientBrush>
 
 </ResourceDictionary>

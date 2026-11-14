@@ -18,17 +18,16 @@
                     <TapGestureRecognizer Command="{Binding StartRecommendedCommand}" />
                 </Border.GestureRecognizers>
                 <Grid MinimumHeightRequest="{StaticResource HeroImageHeight}">
-                    <Image Source="boxing_hero.jpg" Aspect="AspectFill" HeightRequest="{StaticResource HeroImageHeight}" AutomationProperties.IsInAccessibleTree="False" />
-                    <BoxView Background="{StaticResource HeroScrim}" AutomationProperties.IsInAccessibleTree="False" InputTransparent="True" />
-                    <VerticalStackLayout Padding="{StaticResource HeroCardPadding}" Spacing="{StaticResource SpacingSm}" VerticalOptions="End" BackgroundColor="{StaticResource HeroTextBackdrop}">
+                    <Image Source="boxing_hero.jpg" Style="{StaticResource HeroImage}" />
+                    <BoxView Style="{StaticResource HeroOverlay}" />
+                    <VerticalStackLayout Style="{StaticResource HeroContent}">
                         <Label Text="{x:Static res:AppResources.HomeRecommendedHeading}" Style="{StaticResource HeroCaption}" />
                         <Label Text="{Binding CardTitle}" Style="{StaticResource HeroTitle}" />
                         <Label Text="{Binding CardSummary}" Style="{StaticResource HeroBody}" />
                         <Label Text="{Binding CardReason}" Style="{StaticResource HeroBody}" />
                         <Button Text="{x:Static res:AppResources.HomeStartButton}"
                                 Command="{Binding StartRecommendedCommand}"
-                                Style="{StaticResource HeroButton}"
-                                Margin="0,12,0,0" />
+                                Style="{StaticResource HeroButton}" />
                     </VerticalStackLayout>
                 </Grid>
             </Border>

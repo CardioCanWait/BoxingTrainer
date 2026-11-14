@@ -138,6 +138,54 @@
         <Setter Property="Padding" Value="0" />
     </Style>
 
+    <Style x:Key="HeroContent" TargetType="VerticalStackLayout">
+        <Setter Property="Padding" Value="{StaticResource HeroContentPadding}" />
+        <Setter Property="Spacing" Value="{StaticResource SpacingSm}" />
+        <Setter Property="VerticalOptions" Value="End" />
+        <Setter Property="Background" Value="{StaticResource HeroContentBrush}" />
+    </Style>
+
+    <Style x:Key="HeroImage" TargetType="Image">
+        <Setter Property="Aspect" Value="AspectFill" />
+        <Setter Property="HeightRequest" Value="{StaticResource HeroImageHeight}" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="HeroOverlay" TargetType="BoxView">
+        <Setter Property="Background" Value="{StaticResource HeroScrim}" />
+        <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="FormGroup" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+        <Setter Property="Padding" Value="{StaticResource FormGroupPadding}" />
+        <Setter Property="Background" Value="{StaticResource FormSurfaceBrush}" />
+    </Style>
+
+    <Style x:Key="FormField" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceRaised}" />
+        <Setter Property="Stroke" Value="{StaticResource OutlineBrush}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
+        <Setter Property="Padding" Value="{StaticResource FormFieldPadding}" />
+    </Style>
+
+    <Style x:Key="FormSection" TargetType="VerticalStackLayout">
+        <Setter Property="Padding" Value="{StaticResource FormSectionPadding}" />
+        <Setter Property="Spacing" Value="{StaticResource SpacingSm}" />
+    </Style>
+
+    <Style x:Key="FormSectionHeading" TargetType="Label" BasedOn="{StaticResource SectionHeader}">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="CharacterSpacing" Value="0" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="FormSeparator" TargetType="BoxView">
+        <Setter Property="HeightRequest" Value="{StaticResource BorderThin}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Outline}" />
+    </Style>
+
     <Style x:Key="ListRow" TargetType="Border" BasedOn="{StaticResource CardBorder}">
         <Setter Property="Padding" Value="{StaticResource RowPadding}" />
         <Setter Property="Margin" Value="0,6" />
@@ -177,6 +225,7 @@
     </Style>
 
     <Style x:Key="HeroButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="Margin" Value="{StaticResource HeroButtonMargin}" />
         <Setter Property="BackgroundColor" Value="{StaticResource AccentPrimary}" />
         <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
         <Setter Property="VisualStateManager.VisualStateGroups">
