@@ -15,12 +15,16 @@
     <Color x:Key="SurfaceCard">#191F25</Color>
     <Color x:Key="SurfaceRaised">#252C34</Color>
     <Color x:Key="SurfaceHighlight">#242B33</Color>
+    <Color x:Key="BackgroundLight">#151C24</Color>
     <Color x:Key="Outline">#39434E</Color>
     <Color x:Key="TrackInactive">#5A6C91</Color>
 
     <!-- Accent -->
     <Color x:Key="AccentPrimary">#1768DC</Color>
     <Color x:Key="AccentPrimaryPressed">#1D4ED8</Color>
+    <Color x:Key="AccentGradientTop">#176FCE</Color>
+    <Color x:Key="AccentGradientBottom">#064192</Color>
+    <Color x:Key="AccentEdge">#579FE4</Color>
     <Color x:Key="AccentBright">#60A5FA</Color>
     <Color x:Key="AccentSoft">#93C5FD</Color>
     <Color x:Key="OnAccent">#FFFFFF</Color>
@@ -54,6 +58,18 @@
     <SolidColorBrush x:Key="OutlineBrush" Color="{StaticResource Outline}" />
     <SolidColorBrush x:Key="AccentPrimaryBrush" Color="{StaticResource AccentPrimary}" />
     <SolidColorBrush x:Key="AccentBrightBrush" Color="{StaticResource AccentBright}" />
+    <LinearGradientBrush x:Key="PageBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{StaticResource BackgroundLight}" Offset="0" />
+        <GradientStop Color="{StaticResource Background}" Offset="0.7" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PrimaryActionBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{StaticResource AccentGradientTop}" Offset="0" />
+        <GradientStop Color="{StaticResource AccentGradientBottom}" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PrimaryPressedBrush" Color="{StaticResource AccentPrimaryPressed}" />
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource Danger}" />
+    <SolidColorBrush x:Key="AccentEdgeBrush" Color="{StaticResource AccentEdge}" />
+    <SolidColorBrush x:Key="TransparentBrush" Color="Transparent" />
     <LinearGradientBrush x:Key="HeroScrim" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource HeroScrimTop}" Offset="0" />
         <GradientStop Color="{StaticResource HeroScrimBottom}" Offset="0.7" />

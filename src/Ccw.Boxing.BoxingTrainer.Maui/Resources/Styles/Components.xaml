@@ -60,7 +60,8 @@
     <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}" />
 
     <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
-        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
+        <Setter Property="Shadow" Value="{x:Null}" />
         <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
         <Setter Property="BorderColor" Value="{StaticResource Outline}" />
         <Setter Property="BorderWidth" Value="1" />
@@ -70,14 +71,14 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Pressed">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="{StaticResource SurfaceRaised}" />
+                            <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
                         </VisualState.Setters>
                     </VisualState>
                     <VisualState x:Name="Disabled">
                         <VisualState.Setters>
                             <Setter Property="TextColor" Value="{StaticResource TextDisabled}" />
                             <Setter Property="BorderColor" Value="{StaticResource Outline}" />
-                            <Setter Property="BackgroundColor" Value="Transparent" />
+                            <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
                         </VisualState.Setters>
                     </VisualState>
                 </VisualStateGroup>
@@ -86,7 +87,8 @@
     </Style>
 
     <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
-        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
+        <Setter Property="Shadow" Value="{x:Null}" />
         <Setter Property="TextColor" Value="{StaticResource DangerText}" />
         <Setter Property="BorderColor" Value="{StaticResource Danger}" />
         <Setter Property="BorderWidth" Value="2" />
@@ -96,7 +98,7 @@
                     <VisualState x:Name="Normal" />
                     <VisualState x:Name="Pressed">
                         <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="{StaticResource Danger}" />
+                            <Setter Property="Background" Value="{StaticResource DangerBrush}" />
                             <Setter Property="TextColor" Value="{StaticResource OnDanger}" />
                         </VisualState.Setters>
                     </VisualState>
@@ -112,18 +114,37 @@
     </Style>
 
     <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
-        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
+        <Setter Property="Shadow" Value="{x:Null}" />
+        <Setter Property="BorderWidth" Value="0" />
         <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
         <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
         <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeightCompact}" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="TextColor" Value="{StaticResource TextDisabled}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
     </Style>
 
     <!-- Cards and chips.
          StrokeShape cannot take a token: a Setter converts the literal "RoundRectangle N" string only at XAML parse time, and a shared shape instance in a style is unreliable on Border.
          Keep the literal radii below equal to RadiusSm (10), RadiusMd (16), RadiusLg (24) and the chip radius (22) in Dimensions.xaml; they live only in this file. -->
     <Style x:Key="CardBorder" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceCard}" />
+        <Setter Property="Background" Value="{StaticResource FormSurfaceBrush}" />
         <Setter Property="Stroke" Value="{StaticResource OutlineBrush}" />
         <Setter Property="StrokeShape" Value="RoundRectangle 16" />
         <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
@@ -227,26 +248,6 @@
 
     <Style x:Key="HeroButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
         <Setter Property="Margin" Value="{StaticResource HeroButtonMargin}" />
-        <Setter Property="BackgroundColor" Value="{StaticResource AccentPrimary}" />
-        <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
-        <Setter Property="VisualStateManager.VisualStateGroups">
-            <VisualStateGroupList>
-                <VisualStateGroup x:Name="CommonStates">
-                    <VisualState x:Name="Normal" />
-                    <VisualState x:Name="Pressed">
-                        <VisualState.Setters>
-                            <Setter Property="BackgroundColor" Value="{StaticResource AccentPrimaryPressed}" />
-                        </VisualState.Setters>
-                    </VisualState>
-                    <VisualState x:Name="Disabled">
-                        <VisualState.Setters>
-                            <Setter Property="TextColor" Value="{StaticResource TextDisabled}" />
-                            <Setter Property="BackgroundColor" Value="{StaticResource SurfaceRaised}" />
-                        </VisualState.Setters>
-                    </VisualState>
-                </VisualStateGroup>
-            </VisualStateGroupList>
-        </Setter>
     </Style>
 
     <!-- Form fields -->
@@ -279,7 +280,12 @@
                                 <VisualState x:Name="Unchecked" />
                                 <VisualState x:Name="Checked">
                                     <VisualState.Setters>
-                                        <Setter Property="BackgroundColor" Value="{StaticResource AccentPrimary}" />
+                                        <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
+                                        <Setter Property="Stroke" Value="{StaticResource AccentEdgeBrush}" />
+                                        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
+                                        <Setter Property="Shadow">
+                                            <Shadow Brush="{StaticResource AccentPrimaryBrush}" Offset="0,0" Radius="8" Opacity="0.5" />
+                                        </Setter>
                                         <Setter TargetName="SegmentLabel" Property="Label.TextColor" Value="{StaticResource OnAccent}" />
                                     </VisualState.Setters>
                                 </VisualState>
