@@ -17,16 +17,20 @@
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding StartRecommendedCommand}" />
                 </Border.GestureRecognizers>
-                <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
-                    <Label Text="{x:Static res:AppResources.HomeRecommendedHeading}" Style="{StaticResource HeroCaption}" />
-                    <Label Text="{Binding CardTitle}" Style="{StaticResource HeroTitle}" />
-                    <Label Text="{Binding CardSummary}" Style="{StaticResource HeroBody}" />
-                    <Label Text="{Binding CardReason}" Style="{StaticResource HeroBody}" />
-                    <Button Text="{x:Static res:AppResources.HomeStartButton}"
-                            Command="{Binding StartRecommendedCommand}"
-                            Style="{StaticResource HeroButton}"
-                            Margin="0,12,0,0" />
-                </VerticalStackLayout>
+                <Grid MinimumHeightRequest="{StaticResource HeroImageHeight}">
+                    <Image Source="boxing_hero.jpg" Aspect="AspectFill" HeightRequest="{StaticResource HeroImageHeight}" AutomationProperties.IsInAccessibleTree="False" />
+                    <BoxView Background="{StaticResource HeroScrim}" AutomationProperties.IsInAccessibleTree="False" InputTransparent="True" />
+                    <VerticalStackLayout Padding="{StaticResource HeroCardPadding}" Spacing="{StaticResource SpacingSm}" VerticalOptions="End">
+                        <Label Text="{x:Static res:AppResources.HomeRecommendedHeading}" Style="{StaticResource HeroCaption}" />
+                        <Label Text="{Binding CardTitle}" Style="{StaticResource HeroTitle}" />
+                        <Label Text="{Binding CardSummary}" Style="{StaticResource HeroBody}" />
+                        <Label Text="{Binding CardReason}" Style="{StaticResource HeroBody}" />
+                        <Button Text="{x:Static res:AppResources.HomeStartButton}"
+                                Command="{Binding StartRecommendedCommand}"
+                                Style="{StaticResource HeroButton}"
+                                Margin="0,12,0,0" />
+                    </VerticalStackLayout>
+                </Grid>
             </Border>
 
             <Button Text="{x:Static res:AppResources.HomeCustomizeButton}"

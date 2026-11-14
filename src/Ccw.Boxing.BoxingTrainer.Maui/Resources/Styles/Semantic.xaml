@@ -10,15 +10,15 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <!-- Surfaces, darkest to lightest -->
-    <Color x:Key="Background">#070B14</Color>
-    <Color x:Key="SurfaceBar">#0D1320</Color>
-    <Color x:Key="SurfaceCard">#141C2E</Color>
-    <Color x:Key="SurfaceRaised">#1C2740</Color>
-    <Color x:Key="Outline">#2A3857</Color>
+    <Color x:Key="Background">#090C10</Color>
+    <Color x:Key="SurfaceBar">#101419</Color>
+    <Color x:Key="SurfaceCard">#191F25</Color>
+    <Color x:Key="SurfaceRaised">#252C34</Color>
+    <Color x:Key="Outline">#39434E</Color>
     <Color x:Key="TrackInactive">#5A6C91</Color>
 
     <!-- Accent -->
-    <Color x:Key="AccentPrimary">#2563EB</Color>
+    <Color x:Key="AccentPrimary">#1768DC</Color>
     <Color x:Key="AccentPrimaryPressed">#1D4ED8</Color>
     <Color x:Key="AccentBright">#60A5FA</Color>
     <Color x:Key="AccentSoft">#93C5FD</Color>
@@ -41,6 +41,8 @@
     <Color x:Key="PaceFaster">#FB923C</Color>
     <Color x:Key="PaceSlower">#38BDF8</Color>
     <Color x:Key="ComboHighlight">#60A5FA</Color>
+    <Color x:Key="HeroScrimTop">#22070B10</Color>
+    <Color x:Key="HeroScrimBottom">#F5090C10</Color>
 
     <!-- Brushes for properties that take a Brush (Border.Stroke, Border.Background) -->
     <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource Background}" />
@@ -49,6 +51,10 @@
     <SolidColorBrush x:Key="OutlineBrush" Color="{StaticResource Outline}" />
     <SolidColorBrush x:Key="AccentPrimaryBrush" Color="{StaticResource AccentPrimary}" />
     <SolidColorBrush x:Key="AccentBrightBrush" Color="{StaticResource AccentBright}" />
+    <LinearGradientBrush x:Key="HeroScrim" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{StaticResource HeroScrimTop}" Offset="0" />
+        <GradientStop Color="{StaticResource HeroScrimBottom}" Offset="0.7" />
+    </LinearGradientBrush>
 
     <!-- Hero card background: accent fading into the raised surface keeps light text above 4.5:1 across the whole card. -->
     <LinearGradientBrush x:Key="HeroBrush" StartPoint="0,0" EndPoint="1,1">
