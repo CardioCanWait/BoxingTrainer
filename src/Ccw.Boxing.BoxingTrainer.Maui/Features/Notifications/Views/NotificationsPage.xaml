@@ -7,14 +7,14 @@
              x:DataType="vm:NotificationsViewModel"
              Title="{x:Static res:AppResources.NotificationsTitle}">
     <ScrollView>
-        <VerticalStackLayout Padding="24" Spacing="20">
-            <Label Text="{x:Static res:AppResources.NotificationsTitle}" FontSize="28" FontAttributes="Bold" />
-            <Label Text="{x:Static res:AppResources.NotificationsDescription}" FontSize="16" />
-            <Label Text="{Binding PermissionMessage}" FontSize="14">
+        <VerticalStackLayout Padding="{StaticResource DialogPagePadding}" Spacing="{StaticResource SpacingXl}">
+            <Label Text="{x:Static res:AppResources.NotificationsTitle}" Style="{StaticResource ScreenTitle}" />
+            <Label Text="{x:Static res:AppResources.NotificationsDescription}" Style="{StaticResource BodyText}" />
+            <Label Text="{Binding PermissionMessage}" Style="{StaticResource RowSubtitle}">
                 <Label.Triggers>
                     <DataTrigger TargetType="Label" Binding="{Binding IsPermissionWarning}" Value="True">
-                        <Setter Property="TextColor" Value="#B54708" />
-                        <Setter Property="FontAttributes" Value="Bold" />
+                        <Setter Property="TextColor" Value="{StaticResource Warning}" />
+                        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
                     </DataTrigger>
                 </Label.Triggers>
             </Label>
@@ -23,12 +23,12 @@
                     Clicked="OnOpenNotificationSettingsClicked" />
             <Label Text="{x:Static res:AppResources.NotificationRulesEmptyState}"
                    IsVisible="{Binding IsEmptyStateVisible}"
-                   FontSize="14" />
-            <Border Padding="16" StrokeShape="RoundRectangle 12">
-                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
-                    <Label Text="{x:Static res:AppResources.SampleNotificationRuleLabel}" FontSize="17" FontAttributes="Bold" />
+                   Style="{StaticResource RowSubtitle}" />
+            <Border Style="{StaticResource ListRow}">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}" RowSpacing="{StaticResource SpacingSm}">
+                    <Label Text="{x:Static res:AppResources.SampleNotificationRuleLabel}" Style="{StaticResource RowTitle}" />
                     <Switch Grid.Column="1" Grid.RowSpan="2" IsToggled="{Binding IsSampleRuleEnabled, Mode=OneWay}" Toggled="OnSampleRuleToggled" />
-                    <Label Grid.Row="1" Text="{x:Static res:AppResources.SampleNotificationRuleDescription}" FontSize="14" />
+                    <Label Grid.Row="1" Text="{x:Static res:AppResources.SampleNotificationRuleDescription}" Style="{StaticResource RowSubtitle}" />
                 </Grid>
             </Border>
         </VerticalStackLayout>

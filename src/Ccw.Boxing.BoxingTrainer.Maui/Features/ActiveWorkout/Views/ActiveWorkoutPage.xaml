@@ -3,58 +3,72 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:res="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels"
+             xmlns:views="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui.Features.ActiveWorkout.Views"
              xmlns:exec="clr-namespace:Ccw.Boxing.BoxingTrainer.Primitives.Features.Execution;assembly=Ccw.Boxing.BoxingTrainer.Primitives"
              x:Class="Ccw.Boxing.BoxingTrainer.Maui.Features.ActiveWorkout.Views.ActiveWorkoutPage"
              x:DataType="vm:ActiveWorkoutViewModel"
-             BackgroundColor="Black"
              Shell.TabBarIsVisible="False"
-             Shell.BackgroundColor="Black"
-             Shell.ForegroundColor="White"
-             Shell.TitleColor="White"
              Title="{x:Static res:AppResources.ActiveWorkoutTitle}">
-    <!-- Built to be read from a few metres away while training: black background, white and yellow text, one huge countdown and large buttons. -->
+    <ContentPage.Resources>
+    <Style x:Key="TimerRingStyle" TargetType="views:TimerRing">
+        <Setter Property="RingColor" Value="{StaticResource AccentEdge}" />
+        <Setter Property="TrackColor" Value="{StaticResource Outline}" />
+        <Setter Property="Thickness" Value="{StaticResource TimerRingThickness}" />
+        <Setter Property="WidthRequest" Value="{StaticResource TimerRingSize}" />
+        <Setter Property="HeightRequest" Value="{StaticResource TimerRingSize}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+    </ContentPage.Resources>
+
+    <!-- Built to be read from a few metres away while training: one big countdown inside a progress ring, large buttons, pace shown in colour. -->
     <Shell.BackButtonBehavior>
         <BackButtonBehavior Command="{Binding EndCommand}" />
     </Shell.BackButtonBehavior>
 
-    <Grid Padding="16,8,16,16" RowSpacing="8" RowDefinitions="Auto,Auto,Auto,*,Auto">
-        <Label Grid.Row="0" Text="{Binding WorkoutTitle}" TextColor="#B0B0B0" FontSize="16" HorizontalTextAlignment="Center" LineBreakMode="TailTruncation" />
+    <Grid Padding="{StaticResource PagePadding}" RowSpacing="{StaticResource SpacingMd}" RowDefinitions="Auto,Auto,Auto,*,Auto">
+        <Label Grid.Row="0" Text="{Binding WorkoutTitle}" Style="{StaticResource WorkoutTitleText}" />
 
-        <Label Grid.Row="1" Text="{Binding Headline}" TextColor="White" FontSize="44" FontAttributes="Bold" HorizontalTextAlignment="Center"
-               SemanticProperties.HeadingLevel="Level1" />
+        <Label Grid.Row="1" Text="{Binding Headline}" Style="{StaticResource WorkoutHeadline}" />
 
-        <Label Grid.Row="2" Text="{Binding Detail}" TextColor="#E0E0E0" FontSize="26" HorizontalTextAlignment="Center" />
+        <Label Grid.Row="2" Text="{Binding Detail}" Style="{StaticResource WorkoutDetail}" />
 
-        <VerticalStackLayout Grid.Row="3" VerticalOptions="Center" Spacing="8">
-            <Label Text="{Binding ClockText}" TextColor="White" FontSize="120" FontAttributes="Bold" HorizontalTextAlignment="Center" LineBreakMode="NoWrap" />
-            <Label Text="{Binding ComboText}" TextColor="#FFD400" FontSize="38" FontAttributes="Bold" HorizontalTextAlignment="Center" />
-            <Label Text="{Binding PaceText}" FontSize="26" FontAttributes="Bold" HorizontalTextAlignment="Center" TextColor="White">
+        <VerticalStackLayout Grid.Row="3" VerticalOptions="Center" Spacing="{StaticResource SpacingLg}">
+            <Grid HorizontalOptions="Center">
+                <views:TimerRing Style="{StaticResource TimerRingStyle}" Progress="{Binding ClockProgress}">
+                    <views:TimerRing.Triggers>
+                        <DataTrigger TargetType="views:TimerRing" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Faster}">
+                            <Setter Property="RingColor" Value="{StaticResource PaceFaster}" />
+                        </DataTrigger>
+                        <DataTrigger TargetType="views:TimerRing" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Slower}">
+                            <Setter Property="RingColor" Value="{StaticResource PaceSlower}" />
+                        </DataTrigger>
+                    </views:TimerRing.Triggers>
+                </views:TimerRing>
+                <Label Text="{Binding ClockText}" Style="{StaticResource ClockText}" />
+            </Grid>
+            <Label Text="{Binding ComboText}" Style="{StaticResource ComboText}" />
+            <Label Text="{Binding PaceText}" Style="{StaticResource PaceText}">
                 <Label.Triggers>
                     <DataTrigger TargetType="Label" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Faster}">
-                        <Setter Property="TextColor" Value="#FF8A3D" />
+                        <Setter Property="TextColor" Value="{StaticResource PaceFaster}" />
                     </DataTrigger>
                     <DataTrigger TargetType="Label" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Slower}">
-                        <Setter Property="TextColor" Value="#5CC8FF" />
+                        <Setter Property="TextColor" Value="{StaticResource PaceSlower}" />
                     </DataTrigger>
                 </Label.Triggers>
             </Label>
-            <Label Text="{x:Static res:AppResources.ActiveWorkoutFailed}" IsVisible="{Binding HasFailed}" TextColor="#FF6B6B" FontSize="22" HorizontalTextAlignment="Center" />
+            <Label Text="{x:Static res:AppResources.ActiveWorkoutFailed}" IsVisible="{Binding HasFailed}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
 
-        <Grid Grid.Row="4" RowSpacing="10" ColumnSpacing="10" ColumnDefinitions="*,*" RowDefinitions="96,84,64" IsVisible="{Binding ShowControls}">
-            <Button Grid.Row="0" Grid.ColumnSpan="2" Text="{Binding PauseResumeText}" Command="{Binding PauseOrResumeCommand}"
-                    BackgroundColor="#FFD400" TextColor="Black" FontSize="34" FontAttributes="Bold" CornerRadius="20" />
-            <Button Grid.Row="1" Grid.Column="0" Text="{x:Static res:AppResources.ActiveWorkoutSlowerButton}" Command="{Binding SlowerCommand}" IsEnabled="{Binding CanAdjustPace}"
-                    BackgroundColor="#1E6FA8" TextColor="White" FontSize="28" FontAttributes="Bold" CornerRadius="20" />
-            <Button Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutFasterButton}" Command="{Binding FasterCommand}" IsEnabled="{Binding CanAdjustPace}"
-                    BackgroundColor="#C2571A" TextColor="White" FontSize="28" FontAttributes="Bold" CornerRadius="20" />
-            <Button Grid.Row="2" Grid.Column="0" Text="{x:Static res:AppResources.ActiveWorkoutSkipButton}" Command="{Binding SkipDrillCommand}" IsEnabled="{Binding CanSkip}"
-                    BackgroundColor="#303030" TextColor="White" FontSize="20" CornerRadius="16" />
-            <Button Grid.Row="2" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutEndButton}" Command="{Binding EndCommand}"
-                    BackgroundColor="#7A1F1F" TextColor="White" FontSize="22" FontAttributes="Bold" CornerRadius="16" />
+        <Grid Grid.Row="4" RowSpacing="{StaticResource SpacingSm}" ColumnSpacing="{StaticResource SpacingSm}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" IsVisible="{Binding ShowControls}">
+            <Button Grid.Row="0" Grid.ColumnSpan="2" Text="{Binding PauseResumeText}" Command="{Binding PauseOrResumeCommand}" Style="{StaticResource LargeButton}" />
+            <Button Grid.Row="1" Grid.Column="0" Text="{x:Static res:AppResources.ActiveWorkoutSlowerButton}" Command="{Binding SlowerCommand}" IsEnabled="{Binding CanAdjustPace}" Style="{StaticResource PaceSlowerButton}" />
+            <Button Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutFasterButton}" Command="{Binding FasterCommand}" IsEnabled="{Binding CanAdjustPace}" Style="{StaticResource PaceFasterButton}" />
+            <Button Grid.Row="2" Grid.Column="0" Text="{x:Static res:AppResources.ActiveWorkoutSkipButton}" Command="{Binding SkipDrillCommand}" IsEnabled="{Binding CanSkip}" Style="{StaticResource SecondaryButton}" />
+            <Button Grid.Row="2" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutEndButton}" Command="{Binding EndCommand}" Style="{StaticResource DangerButton}" />
         </Grid>
 
-        <Button Grid.Row="4" Text="{x:Static res:AppResources.ActiveWorkoutDoneButton}" Command="{Binding CloseCommand}" IsVisible="{Binding IsFinished}"
-                BackgroundColor="#FFD400" TextColor="Black" FontSize="34" FontAttributes="Bold" HeightRequest="96" CornerRadius="20" />
+        <Button Grid.Row="4" Text="{x:Static res:AppResources.ActiveWorkoutDoneButton}" Command="{Binding CloseCommand}" IsVisible="{Binding IsFinished}" Style="{StaticResource LargeButton}" />
     </Grid>
 </ContentPage>

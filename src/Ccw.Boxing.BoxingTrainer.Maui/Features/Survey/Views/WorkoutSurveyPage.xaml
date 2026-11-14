@@ -10,20 +10,19 @@
     <ContentPage.Resources>
         <!-- One answer button: large, and filled with the brand colour while it is the selected answer. -->
         <DataTemplate x:Key="ChoiceTemplate" x:DataType="vm:SurveyChoice">
-            <Border StrokeThickness="2" Stroke="{StaticResource AccentPrimary}" BackgroundColor="Transparent" Padding="16,12" Margin="0,0,8,8" StrokeShape="RoundRectangle 16"
-                    MinimumWidthRequest="56">
+            <Border Style="{StaticResource ChoiceTile}" Margin="{StaticResource ChoiceTileMargin}" MinimumWidthRequest="{StaticResource TouchTarget}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding SelectCommand}" />
                 </Border.GestureRecognizers>
                 <Border.Triggers>
                     <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
-                        <Setter Property="BackgroundColor" Value="{StaticResource AccentPrimary}" />
+                        <Setter Property="Background" Value="{StaticResource PrimaryActionBrush}" />
                     </DataTrigger>
                 </Border.Triggers>
-                <Label Text="{Binding Label}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center">
+                <Label Text="{Binding Label}" Style="{StaticResource ChoiceLabel}">
                     <Label.Triggers>
                         <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
-                            <Setter Property="TextColor" Value="White" />
+                            <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
                         </DataTrigger>
                     </Label.Triggers>
                 </Label>
@@ -31,19 +30,19 @@
         </DataTemplate>
         <!-- A full-width answer row for the pace and difficulty questions, whose labels are too long to share a line in every language. -->
         <DataTemplate x:Key="WideChoiceTemplate" x:DataType="vm:SurveyChoice">
-            <Border StrokeThickness="2" Stroke="{StaticResource AccentPrimary}" BackgroundColor="Transparent" Padding="16,12" Margin="0,0,0,8" StrokeShape="RoundRectangle 16">
+            <Border Style="{StaticResource ChoiceTile}" Margin="{StaticResource ChoiceRowMargin}">
                 <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding SelectCommand}" />
                 </Border.GestureRecognizers>
                 <Border.Triggers>
                     <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
-                        <Setter Property="BackgroundColor" Value="{StaticResource AccentPrimary}" />
+                        <Setter Property="Background" Value="{StaticResource PrimaryActionBrush}" />
                     </DataTrigger>
                 </Border.Triggers>
-                <Label Text="{Binding Label}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center" VerticalTextAlignment="Center">
+                <Label Text="{Binding Label}" Style="{StaticResource ChoiceLabel}">
                     <Label.Triggers>
                         <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
-                            <Setter Property="TextColor" Value="White" />
+                            <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
                         </DataTrigger>
                     </Label.Triggers>
                 </Label>
@@ -52,22 +51,20 @@
     </ContentPage.Resources>
 
     <ScrollView>
-        <VerticalStackLayout Padding="20,16,20,24" Spacing="12">
-            <Label Text="{Binding Exertion.Text}" FontSize="20" FontAttributes="Bold" />
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpacingMd}">
+            <Label Text="{Binding Exertion.Text}" Style="{StaticResource SurveyQuestion}" />
             <FlexLayout BindableLayout.ItemsSource="{Binding Exertion.Choices}" BindableLayout.ItemTemplate="{StaticResource ChoiceTemplate}" Wrap="Wrap" />
 
-            <Label Text="{Binding Pacing.Text}" FontSize="20" FontAttributes="Bold" Margin="0,12,0,0" />
+            <Label Text="{Binding Pacing.Text}" Style="{StaticResource SurveyQuestion}" Margin="0,12,0,0" />
             <VerticalStackLayout BindableLayout.ItemsSource="{Binding Pacing.Choices}" BindableLayout.ItemTemplate="{StaticResource WideChoiceTemplate}" />
 
-            <Label Text="{Binding Difficulty.Text}" FontSize="20" FontAttributes="Bold" Margin="0,12,0,0" />
+            <Label Text="{Binding Difficulty.Text}" Style="{StaticResource SurveyQuestion}" Margin="0,12,0,0" />
             <VerticalStackLayout BindableLayout.ItemsSource="{Binding Difficulty.Choices}" BindableLayout.ItemTemplate="{StaticResource WideChoiceTemplate}" />
 
-            <Label Text="{x:Static res:AppResources.SurveyFailed}" IsVisible="{Binding HasFailed}" TextColor="Red" FontSize="16" />
+            <Label Text="{x:Static res:AppResources.SurveyFailed}" IsVisible="{Binding HasFailed}" Style="{StaticResource ErrorText}" />
 
-            <Button Text="{x:Static res:AppResources.SurveySubmitButton}" Command="{Binding SubmitCommand}" BackgroundColor="{StaticResource AccentPrimary}" TextColor="White"
-                    FontSize="22" FontAttributes="Bold" HeightRequest="64" CornerRadius="32" Margin="0,16,0,0" />
-            <Button Text="{x:Static res:AppResources.SurveySkipButton}" Command="{Binding SkipCommand}" BackgroundColor="Transparent" BorderColor="{StaticResource AccentPrimary}"
-                    BorderWidth="2" TextColor="{StaticResource AccentPrimary}" HeightRequest="52" CornerRadius="26" />
+            <Button Text="{x:Static res:AppResources.SurveySubmitButton}" Command="{Binding SubmitCommand}" Style="{StaticResource LargeButton}" Margin="0,16,0,0" />
+            <Button Text="{x:Static res:AppResources.SurveySkipButton}" Command="{Binding SkipCommand}" Style="{StaticResource SecondaryButton}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

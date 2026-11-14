@@ -52,6 +52,10 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     [ObservableProperty]
     private string elapsedText = string.Empty;
 
+    /// <summary>How far the current segment (round, rest, warm-up or cooldown) has run, from 0 to 1; drives the timer ring.</summary>
+    [ObservableProperty]
+    private double clockProgress;
+
     [ObservableProperty]
     private string comboText = string.Empty;
 
@@ -203,6 +207,12 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             : PureActiveWorkoutDisplay.FormatClock(snapshot.State is WorkoutExecutionState.Completed or WorkoutExecutionState.Interrupted
                 ? snapshot.TrainingElapsed
                 : PureActiveWorkoutDisplay.Remaining(snapshot.SegmentElapsed, snapshot.SegmentDuration));
+        ClockProgress = snapshot.State switch
+        {
+            WorkoutExecutionState.Preparing => 0,
+            WorkoutExecutionState.Completed or WorkoutExecutionState.Interrupted => 1,
+            _ => PureActiveWorkoutDisplay.Progress(snapshot.SegmentElapsed, snapshot.SegmentDuration),
+        };
         ElapsedText = PureActiveWorkoutDisplay.FormatClock(snapshot.TrainingElapsed);
         ComboText = CurrentCombo(snapshot);
         PaceText = _texts.Pace(snapshot.PacePercent);

@@ -4,43 +4,34 @@
   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
   xmlns:res="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui"
-  Shell.NavBarIsVisible="False"
-  BackgroundColor="{StaticResource Background}">
+  Shell.NavBarIsVisible="False">
 
   <!-- Scrollable so every choice stays reachable on short screens, in landscape and with large text; centered while it fits. -->
   <ScrollView VerticalOptions="Center">
-  <Grid Padding="24">
-    <Border Style="{StaticResource CardBorder}" Padding="20">
-      <VerticalStackLayout Spacing="14">
+  <Grid Padding="{StaticResource DialogPagePadding}">
+    <Border Style="{StaticResource CardBorder}">
+      <VerticalStackLayout Spacing="{StaticResource SpacingLg}">
         <Label
           Text="{x:Static res:AppResources.PrivacyPolicyPromptTitle}"
           Style="{StaticResource Headline}"
-          TextColor="{StaticResource TextPrimary}"
           SemanticProperties.HeadingLevel="Level1" />
         <Label
           Text="{x:Static res:AppResources.PrivacyPolicyPromptMessage}"
-          FontSize="15"
-          TextColor="{StaticResource TextPrimary}" />
+          Style="{StaticResource BodyText}" />
         <Label
           x:Name="PolicyLinkLabel"
           Text="{x:Static res:AppResources.PrivacyPolicyPromptLink}"
-          FontSize="15"
-          TextDecorations="Underline"
-          TextColor="{StaticResource AccentPrimary}"
-          SemanticProperties.Hint="{x:Static res:AppResources.PrivacyPolicyPromptLink}"
-          MinimumHeightRequest="44"
-          VerticalTextAlignment="Center">
+          Style="{StaticResource LinkText}"
+          SemanticProperties.Hint="{x:Static res:AppResources.PrivacyPolicyPromptLink}">
           <Label.GestureRecognizers>
             <TapGestureRecognizer Tapped="OnPolicyLinkTapped" />
           </Label.GestureRecognizers>
         </Label>
         <!-- Opt-in (off by default): crash reports and anonymous usage counts to the crash reporting service. -->
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="44">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingMd}" MinimumHeightRequest="{StaticResource ControlHeightCompact}">
           <Label
             Text="{x:Static res:AppResources.PrivacyPolicyPromptCrashReports}"
-            FontSize="14"
-            TextColor="{StaticResource TextPrimary}"
-            VerticalTextAlignment="Center" />
+            Style="{StaticResource SwitchLabel}" />
           <Switch
             x:Name="CrashReportsSwitch"
             Grid.Column="1"
@@ -50,15 +41,10 @@
         </Grid>
         <Button
           Text="{x:Static res:AppResources.PrivacyPolicyPromptAgreePersonalized}"
-          BackgroundColor="{StaticResource AccentPrimary}"
-          TextColor="{StaticResource OnAccent}"
           Clicked="OnAgreePersonalizedClicked" />
         <Button
           Text="{x:Static res:AppResources.PrivacyPolicyPromptAgreeBasic}"
-          BackgroundColor="Transparent"
-          BorderColor="{StaticResource AccentPrimary}"
-          BorderWidth="1"
-          TextColor="{StaticResource AccentPrimary}"
+          Style="{StaticResource SecondaryButton}"
           Clicked="OnAgreeBasicClicked" />
       </VerticalStackLayout>
     </Border>

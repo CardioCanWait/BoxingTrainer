@@ -8,20 +8,19 @@
              x:DataType="vm:HistoryViewModel"
              Title="{x:Static res:AppResources.TabHistory}">
     <Grid>
-        <VerticalStackLayout IsVisible="{Binding HasFailed}" Spacing="12" Margin="32" VerticalOptions="Center">
-            <Label Text="{x:Static res:AppResources.HomeLoadFailed}" FontSize="16" HorizontalTextAlignment="Center" />
+        <VerticalStackLayout IsVisible="{Binding HasFailed}" Spacing="{StaticResource SpacingMd}" Margin="{StaticResource EmptyStateMargin}" VerticalOptions="Center">
+            <Label Text="{x:Static res:AppResources.HomeLoadFailed}" Style="{StaticResource EmptyStateText}" />
             <Button Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
         </VerticalStackLayout>
-        <Label IsVisible="{Binding IsEmpty}" Text="{x:Static res:AppResources.HistoryEmpty}" Margin="32" FontSize="16"
-               HorizontalTextAlignment="Center" VerticalOptions="Center" TextColor="{StaticResource TextMuted}" />
+        <Label IsVisible="{Binding IsEmpty}" Text="{x:Static res:AppResources.HistoryEmpty}" Style="{StaticResource EmptyStateText}" />
         <CollectionView ItemsSource="{Binding Rows}" SelectionMode="None">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="ui:HistoryRow">
-                    <Border Margin="16,6" Padding="16" StrokeShape="RoundRectangle 16" Stroke="{StaticResource Outline}">
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
-                            <Label Text="{Binding Title}" FontSize="18" FontAttributes="Bold" />
-                            <Label Grid.Row="1" Text="{Binding Detail}" FontSize="14" TextColor="{StaticResource TextMuted}" />
-                            <Label Grid.RowSpan="2" Grid.Column="1" Text="{Binding Status}" FontSize="13" TextColor="{StaticResource AccentPrimary}" VerticalOptions="Center" />
+                    <Border Style="{StaticResource ListItemCard}">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}">
+                            <Label Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                            <Label Grid.Row="1" Text="{Binding Detail}" Style="{StaticResource RowSubtitle}" />
+                            <Label Grid.RowSpan="2" Grid.Column="1" Text="{Binding Status}" Style="{StaticResource RowMeta}" VerticalOptions="Center" />
                         </Grid>
                     </Border>
                 </DataTemplate>

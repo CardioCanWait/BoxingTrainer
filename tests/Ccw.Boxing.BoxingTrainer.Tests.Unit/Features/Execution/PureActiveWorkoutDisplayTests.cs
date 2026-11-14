@@ -25,6 +25,16 @@ public sealed class PureActiveWorkoutDisplayTests
         Assert.That(PureActiveWorkoutDisplay.Remaining(TimeSpan.FromSeconds(12), TimeSpan.FromSeconds(10)), Is.EqualTo(TimeSpan.Zero));
     }
 
+    [TestCase(0, 10, 0.0)]
+    [TestCase(4, 10, 0.4)]
+    [TestCase(10, 10, 1.0)]
+    [TestCase(12, 10, 1.0, TestName = "Progress_PastTheEnd_StaysAtOne")]
+    [TestCase(-3, 10, 0.0, TestName = "Progress_BeforeTheStart_StaysAtZero")]
+    [TestCase(5, 0, 0.0, TestName = "Progress_ZeroDuration_IsZero")]
+    [TestCase(5, -2, 0.0, TestName = "Progress_NegativeDuration_IsZero")]
+    public void Progress_IsTheElapsedShareOfTheSegmentClampedToZeroAndOne(double elapsedSeconds, double durationSeconds, double expected) =>
+        Assert.That(PureActiveWorkoutDisplay.Progress(TimeSpan.FromSeconds(elapsedSeconds), TimeSpan.FromSeconds(durationSeconds)), Is.EqualTo(expected).Within(1e-9));
+
     [Test]
     public void TryGetRound_CountsOnlyMainRounds()
     {

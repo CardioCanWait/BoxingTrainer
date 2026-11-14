@@ -348,6 +348,168 @@
         <Setter Property="Margin" Value="{StaticResource HeroButtonMargin}" />
     </Style>
 
+    <!-- Active workout: read from a few metres away. -->
+    <Style x:Key="WorkoutTitleText" TargetType="Label" BasedOn="{StaticResource HeroCaption}">
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="None" />
+    </Style>
+
+    <Style x:Key="WorkoutHeadline" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+    </Style>
+
+    <Style x:Key="WorkoutDetail" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="ClockText" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeClock}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+    </Style>
+
+    <Style x:Key="ComboText" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCombo}" />
+        <Setter Property="TextColor" Value="{StaticResource ComboHighlight}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="CharacterSpacing" Value="2" />
+    </Style>
+
+    <Style x:Key="PaceText" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="LargeButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeightLarge}" />
+    </Style>
+
+    <Style x:Key="PaceSlowerButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="TextColor" Value="{StaticResource PaceSlower}" />
+        <Setter Property="BorderColor" Value="{StaticResource PaceSlower}" />
+    </Style>
+
+    <Style x:Key="PaceFasterButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="TextColor" Value="{StaticResource PaceFaster}" />
+        <Setter Property="BorderColor" Value="{StaticResource PaceFaster}" />
+    </Style>
+
+    <!-- Lists: grouped headings and item cards shared by Templates, Selected, Favorites and History. -->
+    <Style x:Key="GroupHeader" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSubtitle}" />
+        <Setter Property="TextColor" Value="{StaticResource AccentBright}" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="CharacterSpacing" Value="1.5" />
+        <Setter Property="Padding" Value="{StaticResource ListHeaderPadding}" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+    </Style>
+
+    <Style x:Key="ListItemCard" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+        <Setter Property="Margin" Value="{StaticResource ListItemMargin}" />
+        <Setter Property="Padding" Value="{StaticResource ListItemPadding}" />
+    </Style>
+
+    <Style x:Key="RowTitle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+    </Style>
+
+    <Style x:Key="RowSubtitle" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+    </Style>
+
+    <Style x:Key="RowMeta" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource AccentBright}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
+    </Style>
+
+    <Style x:Key="RowChevron" TargetType="Label" BasedOn="{StaticResource IconLabelAccent}">
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="EmptyStateText" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Margin" Value="{StaticResource EmptyStateMargin}" />
+    </Style>
+
+    <Style x:Key="InlineAccentButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+        <Setter Property="TextColor" Value="{StaticResource AccentBright}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- Body copy, links and switch rows used by the privacy and notification pages -->
+    <Style x:Key="BodyText" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+    </Style>
+
+    <Style x:Key="LinkText" TargetType="Label" BasedOn="{StaticResource BodyText}">
+        <Setter Property="TextColor" Value="{StaticResource AccentBright}" />
+        <Setter Property="TextDecorations" Value="Underline" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeightCompact}" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="SwitchLabel" TargetType="Label" BasedOn="{StaticResource BodyText}">
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="WarningText" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource Warning}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+    </Style>
+
+    <!-- Survey answers: an outlined tile that fills with the accent while it is the selected answer -->
+    <Style x:Key="ChoiceTile" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource AccentEdgeBrush}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThick}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Padding" Value="{StaticResource ChoiceTilePadding}" />
+    </Style>
+
+    <Style x:Key="ChoiceLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="SurveyQuestion" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplayMedium}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSubtitle}" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="CharacterSpacing" Value="1" />
+    </Style>
+
+    <!-- Small action inside a card -->
+    <Style x:Key="CompactButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="CharacterSpacing" Value="1" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeightSmall}" />
+        <Setter Property="HeightRequest" Value="{StaticResource ControlHeightSmall}" />
+        <Setter Property="Padding" Value="{StaticResource CompactButtonPadding}" />
+        <Setter Property="Margin" Value="{StaticResource CompactButtonMargin}" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+    </Style>
+
     <!-- Form fields -->
     <Style x:Key="FieldLabel" TargetType="Label">
         <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />

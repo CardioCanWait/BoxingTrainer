@@ -8,27 +8,25 @@
              x:DataType="vm:CatalogViewModel"
              Title="{x:Static res:AppResources.TabTemplates}">
     <Grid RowDefinitions="Auto,*">
-        <Label IsVisible="{Binding HasFailed}" Text="{x:Static res:AppResources.HomeLoadFailed}" Margin="20,12" TextColor="#B54708" />
+        <Label IsVisible="{Binding HasFailed}" Text="{x:Static res:AppResources.HomeLoadFailed}" Style="{StaticResource ErrorText}" Margin="{StaticResource PagePadding}" />
         <CollectionView Grid.Row="1" ItemsSource="{Binding Sections}" IsGrouped="True" SelectionMode="None">
             <CollectionView.GroupHeaderTemplate>
                 <DataTemplate x:DataType="ui:TemplateSection">
-                    <Label Text="{Binding Heading}" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource AccentPrimary}"
-                           Padding="20,16,20,4" SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{Binding Heading}" Style="{StaticResource GroupHeader}" />
                 </DataTemplate>
             </CollectionView.GroupHeaderTemplate>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="ui:TemplateEntry">
-                    <Border Margin="16,6" Padding="16" StrokeShape="RoundRectangle 16" Stroke="{StaticResource Outline}">
+                    <Border Style="{StaticResource ListItemCard}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatalogViewModel}}, Path=StartTemplateCommand}"
                                                   CommandParameter="{Binding .}" />
                         </Border.GestureRecognizers>
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12">
-                            <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" />
-                            <Label Grid.Row="1" Text="{Binding Description}" FontSize="14" TextColor="{StaticResource TextMuted}" />
-                            <Label Grid.Row="2" Text="{Binding Summary}" FontSize="13" TextColor="{StaticResource AccentPrimary}" Margin="0,6,0,0" />
-                            <Label Grid.RowSpan="3" Grid.Column="1" Text="▶" FontSize="22" TextColor="{StaticResource AccentPrimary}" VerticalOptions="Center"
-                                   AutomationProperties.IsInAccessibleTree="False" />
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}">
+                            <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" />
+                            <Label Grid.Row="1" Text="{Binding Description}" Style="{StaticResource RowSubtitle}" />
+                            <Label Grid.Row="2" Text="{Binding Summary}" Style="{StaticResource RowMeta}" Margin="0,6,0,0" />
+                            <Label Grid.RowSpan="3" Grid.Column="1" Text="{StaticResource IconPlay}" Style="{StaticResource RowChevron}" />
                         </Grid>
                     </Border>
                 </DataTemplate>
