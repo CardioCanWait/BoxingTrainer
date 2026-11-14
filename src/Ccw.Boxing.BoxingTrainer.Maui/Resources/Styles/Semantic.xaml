@@ -11,24 +11,28 @@
 
     <!-- Surfaces, darkest to lightest -->
     <Color x:Key="Background">#0A0D12</Color>
-    <Color x:Key="SurfaceBar">#101419</Color>
-    <Color x:Key="SurfaceCard">#12171D</Color>
-    <Color x:Key="SurfaceRaised">#252C34</Color>
-    <Color x:Key="SurfaceHighlight">#2C353F</Color>
-    <Color x:Key="SurfaceMid">#1A2027</Color>
-    <Color x:Key="BackgroundLight">#1E2731</Color>
+    <Color x:Key="SurfaceBar">#0D1117</Color>
+    <Color x:Key="SurfaceCard">#10151C</Color>
+    <Color x:Key="SurfaceRaised">#18202A</Color>
+    <Color x:Key="SurfaceHighlight">#1D2530</Color>
+    <Color x:Key="SurfaceMid">#141A22</Color>
+    <Color x:Key="BackgroundLight">#161E28</Color>
     <Color x:Key="BackgroundDeep">#05070A</Color>
-    <Color x:Key="Outline">#39434E</Color>
-    <Color x:Key="GlassEdgeLight">#8A97A6</Color>
-    <Color x:Key="GlassEdgeDark">#262E37</Color>
-    <Color x:Key="TrackInactive">#5A6C91</Color>
+    <Color x:Key="Outline">#2A3340</Color>
+    <Color x:Key="GlassEdgeLight">#4A5666</Color>
+    <Color x:Key="GlassEdgeDark">#1A212B</Color>
+    <Color x:Key="TrackInactive">#2B3544</Color>
+    <Color x:Key="SegmentSelectedFill">#102647</Color>
+    <Color x:Key="SegmentSelectedBorder">#2B7FFF</Color>
+    <Color x:Key="ValueBadgeFill">#121820</Color>
+    <Color x:Key="ValueBadgeBorder">#2E3947</Color>
 
     <!-- Accent -->
-    <Color x:Key="AccentPrimary">#1768DC</Color>
-    <Color x:Key="AccentPrimaryPressed">#1D4ED8</Color>
-    <Color x:Key="AccentGradientTop">#176FCE</Color>
-    <Color x:Key="AccentGradientBottom">#064192</Color>
-    <Color x:Key="AccentEdge">#579FE4</Color>
+    <Color x:Key="AccentPrimary">#1D74F5</Color>
+    <Color x:Key="AccentPrimaryPressed">#1658C4</Color>
+    <Color x:Key="AccentGradientTop">#2279EB</Color>
+    <Color x:Key="AccentGradientBottom">#0B4DB3</Color>
+    <Color x:Key="AccentEdge">#60A5FA</Color>
     <Color x:Key="AccentBright">#60A5FA</Color>
     <Color x:Key="OnAccent">#FFFFFF</Color>
 
@@ -70,7 +74,16 @@
     <SolidColorBrush x:Key="PrimaryPressedBrush" Color="{StaticResource AccentPrimaryPressed}" />
     <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource Danger}" />
     <SolidColorBrush x:Key="AccentEdgeBrush" Color="{StaticResource AccentEdge}" />
+    <SolidColorBrush x:Key="SegmentSelectedBrush" Color="{StaticResource SegmentSelectedFill}" />
+    <SolidColorBrush x:Key="SegmentSelectedBorderBrush" Color="{StaticResource SegmentSelectedBorder}" />
+    <SolidColorBrush x:Key="ValueBadgeFillBrush" Color="{StaticResource ValueBadgeFill}" />
+    <SolidColorBrush x:Key="ValueBadgeBorderBrush" Color="{StaticResource ValueBadgeBorder}" />
     <SolidColorBrush x:Key="TransparentBrush" Color="Transparent" />
+    <LinearGradientBrush x:Key="HeroBottomFadeBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{StaticResource HeroTextFade}" Offset="0" />
+        <GradientStop Color="{StaticResource HeroScrimBottom}" Offset="0.72" />
+        <GradientStop Color="{StaticResource Background}" Offset="1" />
+    </LinearGradientBrush>
     <LinearGradientBrush x:Key="HeroScrim" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource HeroScrimTop}" Offset="0" />
         <GradientStop Color="{StaticResource HeroScrimBottom}" Offset="0.7" />

@@ -15,6 +15,7 @@
     <x:String x:Key="FontDisplayMedium">DisplaySemiBold</x:String>
     <x:String x:Key="FontIcons">AppIcons</x:String>
 
+    <x:Double x:Key="FontSizeMicro">11</x:Double>
     <x:Double x:Key="FontSizeCaption">12</x:Double>
     <x:Double x:Key="FontSizeBody">15</x:Double>
     <x:Double x:Key="FontSizeBodyLarge">17</x:Double>

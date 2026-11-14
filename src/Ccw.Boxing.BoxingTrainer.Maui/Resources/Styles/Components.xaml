@@ -29,6 +29,11 @@
         <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
     </Style>
 
+    <Style x:Key="NavBarTitle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSubtitle}" />
+    </Style>
+
     <Style x:Key="SectionHeader" TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
         <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
@@ -63,6 +68,30 @@
     <Style x:Key="ButtonIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
         <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
         <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="InputTransparent" Value="True" />
+    </Style>
+
+    <!-- Icon placed inline next to centered button text inside a HorizontalStackLayout overlay. -->
+    <Style x:Key="ButtonIconInline" TargetType="Label" BasedOn="{StaticResource IconLabel}">
+        <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="InputTransparent" Value="True" />
+    </Style>
+
+    <Style x:Key="ButtonOverlayContent" TargetType="HorizontalStackLayout">
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Spacing" Value="{StaticResource SpacingSm}" />
+        <Setter Property="InputTransparent" Value="True" />
+    </Style>
+
+    <Style x:Key="ButtonOverlayLabel" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeButton}" />
+        <Setter Property="CharacterSpacing" Value="1.5" />
+        <Setter Property="TextTransform" Value="Uppercase" />
         <Setter Property="VerticalOptions" Value="Center" />
         <Setter Property="InputTransparent" Value="True" />
     </Style>
@@ -189,6 +218,41 @@
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
 
+    <Style x:Key="HeroBottomFade" TargetType="BoxView">
+        <Setter Property="Background" Value="{StaticResource HeroBottomFadeBrush}" />
+        <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="HeroAccentBar" TargetType="BoxView">
+        <Setter Property="WidthRequest" Value="{StaticResource HeroAccentBarWidth}" />
+        <Setter Property="HeightRequest" Value="{StaticResource HeroAccentBarHeight}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource AccentPrimary}" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="HeroMetadataIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="HeroMetadataText" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="HeroMetadataDivider" TargetType="BoxView">
+        <Setter Property="WidthRequest" Value="{StaticResource BorderThin}" />
+        <Setter Property="HeightRequest" Value="{StaticResource SpacingLg}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Outline}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
     <Style x:Key="FormField" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{StaticResource SurfaceRaised}" />
         <Setter Property="Stroke" Value="{StaticResource OutlineBrush}" />
@@ -292,6 +356,84 @@
         <Setter Property="MaxLines" Value="2" />
         <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
         <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- Compact single-row segmented pill for Equipment: blue-tinted fill + bright blue border when selected, crisp dark pill when unselected. -->
+    <Style x:Key="SegmentPillRadio" TargetType="RadioButton">
+        <Setter Property="ControlTemplate">
+            <ControlTemplate>
+                <Border x:Name="PillBorder"
+                        Background="{StaticResource ValueBadgeFillBrush}"
+                        Stroke="{StaticResource OutlineBrush}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 10"
+                        Padding="{StaticResource ToggleTilePadding}"
+                        MinimumHeightRequest="{StaticResource ControlHeightSmall}">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroupList>
+                            <VisualStateGroup x:Name="CheckedStates">
+                                <VisualState x:Name="Unchecked" />
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Property="Background" Value="{StaticResource SegmentSelectedBrush}" />
+                                        <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
+                                        <Setter Property="Shadow">
+                                            <Shadow Brush="{StaticResource AccentPrimaryBrush}" Offset="0,0" Radius="8" Opacity="0.45" />
+                                        </Setter>
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateGroupList>
+                    </VisualStateManager.VisualStateGroups>
+                    <ContentPresenter HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- Value badge pill on the right of slider rows (e.g. "6", "3:00", "1:00"). -->
+    <Style x:Key="ValueBadge" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource ValueBadgeFillBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource ValueBadgeBorderBrush}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
+        <Setter Property="WidthRequest" Value="{StaticResource ValueBadgeWidth}" />
+        <Setter Property="HeightRequest" Value="{StaticResource ValueBadgeHeight}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style x:Key="ValueBadgeText" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="OptionTileCheckBox" TargetType="CheckBox">
+        <Setter Property="Color" Value="{StaticResource AccentBright}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource CheckboxBoxSize}" />
+        <Setter Property="MinimumWidthRequest" Value="{StaticResource CheckboxBoxSize}" />
+        <Setter Property="Scale" Value="0.78" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="VerticalOptions" Value="Start" />
+    </Style>
+
+    <Style x:Key="SummaryVerticalDivider" TargetType="BoxView">
+        <Setter Property="WidthRequest" Value="{StaticResource VerticalDividerWidth}" />
+        <Setter Property="HeightRequest" Value="{StaticResource VerticalDividerHeight}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Outline}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="SummaryCaption" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMicro}" />
+        <Setter Property="CharacterSpacing" Value="1" />
+        <Setter Property="TextTransform" Value="Uppercase" />
     </Style>
 
     <!-- Hero card content: light text over the dark image scrim -->

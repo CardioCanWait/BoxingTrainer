@@ -15,11 +15,17 @@
        FlyoutBackgroundColor="{StaticResource SurfaceBar}"
        Title="{x:Static res:AppResources.MainPageHeading}">
 
-    <!-- Title bar: the current page's title in the display face (a Shell-level TitleView replaces the plain system title on every page). -->
+    <!-- Title bar: Home shows the blue glove brand icon + condensed display title; inner pages show a clean Inter SemiBold title. -->
     <Shell.TitleView>
-        <Label x:Name="TitleLabel"
-               Style="{StaticResource CardTitle}"
-               VerticalOptions="Center" />
+        <HorizontalStackLayout Spacing="{StaticResource SpacingSm}" VerticalOptions="Center">
+            <Label x:Name="TitleBrandIcon"
+                   Text="{StaticResource IconGlove}"
+                   Style="{StaticResource IconLabelAccent}"
+                   VerticalOptions="Center" />
+            <Label x:Name="TitleLabel"
+                   Style="{StaticResource CardTitle}"
+                   VerticalOptions="Center" />
+        </HorizontalStackLayout>
     </Shell.TitleView>
 
     <!-- Drawer: flyout content containing neutral app-wide actions -->

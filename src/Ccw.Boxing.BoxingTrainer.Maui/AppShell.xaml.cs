@@ -60,12 +60,28 @@ public partial class AppShell : Shell
             _titledPage.PropertyChanged += OnTitledPagePropertyChanged;
 
         TitleLabel.Text = _titledPage?.Title;
+        var isHome = _titledPage is HomePage;
+        TitleBrandIcon.IsVisible = isHome;
+        var styleKey = isHome ? "CardTitle" : "NavBarTitle";
+        if (Microsoft.Maui.Controls.Application.Current?.Resources.TryGetValue(styleKey, out var styleObj) == true
+            && styleObj is Style titleStyle)
+        {
+            TitleLabel.Style = titleStyle;
+        }
     }
 
     private void OnTitledPagePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == Page.TitleProperty.PropertyName)
             TitleLabel.Text = _titledPage?.Title;
+        var isHome = _titledPage is HomePage;
+        TitleBrandIcon.IsVisible = isHome;
+        var styleKey = isHome ? "CardTitle" : "NavBarTitle";
+        if (Microsoft.Maui.Controls.Application.Current?.Resources.TryGetValue(styleKey, out var styleObj) == true
+            && styleObj is Style titleStyle)
+        {
+            TitleLabel.Style = titleStyle;
+        }
     }
 
     /// <summary>

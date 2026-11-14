@@ -224,8 +224,8 @@
     </Style>
 
     <Style TargetType="Slider">
-        <Setter Property="MinimumTrackColor" Value="{StaticResource AccentEdge}" />
-        <Setter Property="MaximumTrackColor" Value="{StaticResource Outline}" />
+        <Setter Property="MinimumTrackColor" Value="{StaticResource AccentPrimary}" />
+        <Setter Property="MaximumTrackColor" Value="{StaticResource TrackInactive}" />
         <Setter Property="ThumbColor" Value="{StaticResource TextPrimary}" />
         <Setter Property="VisualStateManager.VisualStateGroups">
             <VisualStateGroupList>
