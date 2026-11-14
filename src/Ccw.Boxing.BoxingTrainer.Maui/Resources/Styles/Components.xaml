@@ -94,6 +94,7 @@
         <Setter Property="TextTransform" Value="Uppercase" />
         <Setter Property="VerticalOptions" Value="Center" />
         <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
 
     <!-- Buttons: the implicit Button style is the primary action; these are variants. -->
