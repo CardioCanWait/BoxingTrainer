@@ -103,7 +103,7 @@
                                 <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource SpacingXs}">
                                     <CheckBox Grid.Row="0" IsChecked="{Binding SkipKicks, Mode=TwoWay}" Style="{StaticResource OptionTileCheckBox}"
                                               SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipKicks}" />
-                                    <Label Grid.Row="0" Text="{StaticResource IconKick}" Style="{StaticResource IconLabel}" TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" VerticalOptions="End" Margin="0,12,0,0" />
+                                    <Label Grid.Row="0" Text="{StaticResource IconKick}" Style="{StaticResource OptionTileIcon}" />
                                     <Label Grid.Row="1" Text="{x:Static res:AppResources.CustomizeSkipKicks}" Style="{StaticResource OptionTileLabel}" />
                                 </Grid>
                             </Border>
@@ -111,7 +111,7 @@
                                 <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource SpacingXs}">
                                     <CheckBox Grid.Row="0" IsChecked="{Binding SkipKnees, Mode=TwoWay}" Style="{StaticResource OptionTileCheckBox}"
                                               SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipKnees}" />
-                                    <Label Grid.Row="0" Text="{StaticResource IconKnee}" Style="{StaticResource IconLabel}" TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" VerticalOptions="End" Margin="0,12,0,0" />
+                                    <Label Grid.Row="0" Text="{StaticResource IconKnee}" Style="{StaticResource OptionTileIcon}" />
                                     <Label Grid.Row="1" Text="{x:Static res:AppResources.CustomizeSkipKnees}" Style="{StaticResource OptionTileLabel}" />
                                 </Grid>
                             </Border>
@@ -119,7 +119,7 @@
                                 <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource SpacingXs}">
                                     <CheckBox Grid.Row="0" IsChecked="{Binding SkipElbows, Mode=TwoWay}" Style="{StaticResource OptionTileCheckBox}"
                                               SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipElbows}" />
-                                    <Label Grid.Row="0" Text="{StaticResource IconElbow}" Style="{StaticResource IconLabel}" TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" VerticalOptions="End" Margin="0,12,0,0" />
+                                    <Label Grid.Row="0" Text="{StaticResource IconElbow}" Style="{StaticResource OptionTileIcon}" />
                                     <Label Grid.Row="1" Text="{x:Static res:AppResources.CustomizeSkipElbows}" Style="{StaticResource OptionTileLabel}" />
                                 </Grid>
                             </Border>
@@ -127,7 +127,7 @@
                                 <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource SpacingXs}">
                                     <CheckBox Grid.Row="0" IsChecked="{Binding SkipDefense, Mode=TwoWay}" Style="{StaticResource OptionTileCheckBox}"
                                               SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipDefense}" />
-                                    <Label Grid.Row="0" Text="{StaticResource IconDefense}" Style="{StaticResource IconLabel}" TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" VerticalOptions="End" Margin="0,12,0,0" />
+                                    <Label Grid.Row="0" Text="{StaticResource IconDefense}" Style="{StaticResource OptionTileIcon}" />
                                     <Label Grid.Row="1" Text="{x:Static res:AppResources.CustomizeSkipDefense}" Style="{StaticResource OptionTileLabel}" />
                                 </Grid>
                             </Border>

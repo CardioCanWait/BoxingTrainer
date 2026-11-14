@@ -84,6 +84,7 @@
         <Setter Property="VerticalOptions" Value="Center" />
         <Setter Property="Spacing" Value="{StaticResource SpacingSm}" />
         <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
 
     <Style x:Key="ButtonOverlayLabel" TargetType="Label">
@@ -410,6 +411,14 @@
         <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
         <Setter Property="HorizontalTextAlignment" Value="Center" />
         <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="OptionTileIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="End" />
+        <Setter Property="Margin" Value="{StaticResource OptionTileIconMargin}" />
     </Style>
 
     <Style x:Key="OptionTileCheckBox" TargetType="CheckBox">
