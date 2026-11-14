@@ -121,7 +121,7 @@
 
     <!-- Cards and chips.
          StrokeShape cannot take a token: a Setter converts the literal "RoundRectangle N" string only at XAML parse time, and a shared shape instance in a style is unreliable on Border.
-         Keep the literal radii below equal to RadiusMd (16), RadiusLg (24) and the chip radius (22) in Dimensions.xaml; they live only in this file. -->
+         Keep the literal radii below equal to RadiusSm (10), RadiusMd (16), RadiusLg (24) and the chip radius (22) in Dimensions.xaml; they live only in this file. -->
     <Style x:Key="CardBorder" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{StaticResource SurfaceCard}" />
         <Setter Property="Stroke" Value="{StaticResource OutlineBrush}" />
@@ -167,7 +167,7 @@
         <Setter Property="Stroke" Value="{StaticResource OutlineBrush}" />
         <Setter Property="StrokeShape" Value="RoundRectangle 10" />
         <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
-        <Setter Property="Padding" Value="{StaticResource FormFieldPadding}" />
+        <Setter Property="Padding" Value="0" />
     </Style>
 
     <Style x:Key="FormSection" TargetType="VerticalStackLayout">
@@ -184,6 +184,7 @@
     <Style x:Key="FormSeparator" TargetType="BoxView">
         <Setter Property="HeightRequest" Value="{StaticResource BorderThin}" />
         <Setter Property="BackgroundColor" Value="{StaticResource Outline}" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
 
     <Style x:Key="ListRow" TargetType="Border" BasedOn="{StaticResource CardBorder}">
