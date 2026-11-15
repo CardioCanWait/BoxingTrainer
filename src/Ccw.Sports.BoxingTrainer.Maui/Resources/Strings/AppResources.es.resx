@@ -59,7 +59,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="MainPageHeading" xml:space="preserve">
-    <value>Boxing Trainer</value>
+    <value>Drillio - Boxing Trainer</value>
     <comment>Main heading shown on the home page. This is the application name — treat as an invariant brand name and keep the same value across localized resx files.</comment>
   </data>
   <data name="ReviewPromptTitle" xml:space="preserve">

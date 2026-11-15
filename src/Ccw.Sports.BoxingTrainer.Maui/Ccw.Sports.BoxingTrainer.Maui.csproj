@@ -33,13 +33,13 @@
        Dev Android and iOS app identities are distinct from Prod; the Apple extension inherits the host id. -->
   <PropertyGroup Condition="'$(CcwEnvironment)' == 'Dev'">
     <_CcwEnvironmentFolder>dev</_CcwEnvironmentFolder>
-    <ApplicationTitle Condition="'$(TargetFramework)' == 'net10.0-android'">Boxing Trainer (Dev)</ApplicationTitle>
-    <ApplicationTitle Condition="'$(TargetFramework)' != 'net10.0-android'">Boxing Trainer</ApplicationTitle>
+    <ApplicationTitle Condition="'$(TargetFramework)' == 'net10.0-android'">Drillio - Boxing Trainer (Dev)</ApplicationTitle>
+    <ApplicationTitle Condition="'$(TargetFramework)' != 'net10.0-android'">Drillio - Boxing Trainer</ApplicationTitle>
     <ApplicationId>com.cardiocanwait.sports.boxingtrainer.dev</ApplicationId>
   </PropertyGroup>
   <PropertyGroup Condition="'$(CcwEnvironment)' == 'Prod'">
     <_CcwEnvironmentFolder>prod</_CcwEnvironmentFolder>
-    <ApplicationTitle>Boxing Trainer</ApplicationTitle>
+    <ApplicationTitle>Drillio - Boxing Trainer</ApplicationTitle>
     <ApplicationId>com.cardiocanwait.sports.boxingtrainer</ApplicationId>
   </PropertyGroup>
   <Target Name="CcwValidateEnvironment" BeforeTargets="PrepareForBuild;_CheckForInvalidConfigurationAndPlatform">
