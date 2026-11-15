@@ -432,12 +432,11 @@
     </Style>
 
     <Style x:Key="OptionTileCheckBox" TargetType="CheckBox">
-        <Setter Property="Color" Value="{StaticResource AccentBright}" />
+        <Setter Property="Opacity" Value="0.01" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <Setter Property="VerticalOptions" Value="Fill" />
         <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
         <Setter Property="MinimumWidthRequest" Value="{StaticResource TouchTarget}" />
-        <Setter Property="Scale" Value="0.78" />
-        <Setter Property="HorizontalOptions" Value="End" />
-        <Setter Property="VerticalOptions" Value="Start" />
     </Style>
 
     <Style x:Key="SummaryVerticalDivider" TargetType="BoxView">
