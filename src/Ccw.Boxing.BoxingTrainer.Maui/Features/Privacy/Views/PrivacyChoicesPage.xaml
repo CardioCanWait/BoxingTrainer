@@ -4,53 +4,42 @@
   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
   xmlns:res="clr-namespace:Ccw.Boxing.BoxingTrainer.Maui"
-  Shell.NavBarIsVisible="False"
-  BackgroundColor="{StaticResource BackgroundColor}">
+  Shell.NavBarIsVisible="False">
 
   <!-- One screen for both Huawei privacy answers, opened from Privacy settings; scrollable so it works on short screens and with large text. -->
   <ScrollView VerticalOptions="Center">
-  <Grid Padding="24">
-    <Border Style="{StaticResource CardBorder}" Padding="20">
-      <VerticalStackLayout Spacing="14">
+  <Grid Padding="{StaticResource DialogPagePadding}">
+    <Border Style="{StaticResource CardBorder}">
+      <VerticalStackLayout Spacing="{StaticResource SpacingLg}">
         <Label
           Text="{x:Static res:AppResources.PrivacySettingsLink}"
           Style="{StaticResource Headline}"
-          TextColor="{StaticResource PrimaryTextColor}"
           SemanticProperties.HeadingLevel="Level1" />
         <Label
           Text="{x:Static res:AppResources.HuaweiConsentMessage}"
-          FontSize="15"
-          TextColor="{StaticResource PrimaryTextColor}" />
+          Style="{StaticResource BodyText}" />
         <Label
           Text="{x:Static res:AppResources.PrivacyPolicyPromptLink}"
-          FontSize="15"
-          TextDecorations="Underline"
-          TextColor="{StaticResource AccentColor}"
-          SemanticProperties.Hint="{x:Static res:AppResources.PrivacyPolicyPromptLink}"
-          MinimumHeightRequest="44"
-          VerticalTextAlignment="Center">
+          Style="{StaticResource LinkText}"
+          SemanticProperties.Hint="{x:Static res:AppResources.PrivacyPolicyPromptLink}">
           <Label.GestureRecognizers>
             <TapGestureRecognizer Tapped="OnPolicyLinkTapped" />
           </Label.GestureRecognizers>
         </Label>
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="44">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingMd}" MinimumHeightRequest="{StaticResource ControlHeightCompact}">
           <Label
             Text="{x:Static res:AppResources.PrivacySettingsAdsPersonalization}"
-            FontSize="14"
-            TextColor="{StaticResource PrimaryTextColor}"
-            VerticalTextAlignment="Center" />
+            Style="{StaticResource SwitchLabel}" />
           <Switch
             x:Name="AdsSwitch"
             Grid.Column="1"
             VerticalOptions="Center"
             SemanticProperties.Description="{x:Static res:AppResources.PrivacySettingsAdsPersonalization}" />
         </Grid>
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" MinimumHeightRequest="44">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingMd}" MinimumHeightRequest="{StaticResource ControlHeightCompact}">
           <Label
             Text="{x:Static res:AppResources.PrivacyPolicyPromptCrashReports}"
-            FontSize="14"
-            TextColor="{StaticResource PrimaryTextColor}"
-            VerticalTextAlignment="Center" />
+            Style="{StaticResource SwitchLabel}" />
           <Switch
             x:Name="CrashReportsSwitch"
             Grid.Column="1"
@@ -59,13 +48,10 @@
         </Grid>
         <Button
           Text="{x:Static res:AppResources.SaveSettingsButton}"
-          BackgroundColor="{StaticResource AccentColor}"
-          TextColor="{StaticResource OnAccentColor}"
           Clicked="OnSaveClicked" />
         <Button
           Text="{x:Static res:AppResources.CancelButton}"
-          BackgroundColor="Transparent"
-          TextColor="{StaticResource SecondaryTextColor}"
+          Style="{StaticResource GhostButton}"
           Clicked="OnCancelClicked" />
       </VerticalStackLayout>
     </Border>

@@ -38,6 +38,17 @@ public static class PureActiveWorkoutDisplay
         return left < TimeSpan.Zero ? TimeSpan.Zero : left;
     }
 
+    /// <summary>How far a segment has run, from 0 (not started) to 1 (finished); 0 for a segment without a positive duration.</summary>
+    public static double Progress(TimeSpan elapsed, TimeSpan duration)
+    {
+        if (duration <= TimeSpan.Zero)
+        {
+            return 0;
+        }
+
+        return Math.Clamp(elapsed / duration, 0, 1);
+    }
+
     /// <summary>
     /// Finds which main round a block is: <paramref name="number"/> is one-based and <paramref name="total"/> the number of main rounds. False for the warm-up and
     /// the cooldown (and for a block index outside the workout), which are not counted as rounds.

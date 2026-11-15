@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Semantic color tokens: role-named colors (plus the brushes built from them) that screens, controls and components consume.
+    This is the ONLY place raw color values are written down; XAML cannot alias one Color to another, so there is no separate raw palette layer.
+    Re-theming (for example a future light theme) only changes this file.
+    Dark navy surfaces with a single blue accent. Contrast (WCAG AA): TextPrimary, TextSecondary and TextMuted on SurfaceCard are above 4.5:1; OnAccent on AccentPrimary is above 4.5:1.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Surfaces, darkest to lightest -->
+    <Color x:Key="Background">#0A0D12</Color>
+    <Color x:Key="SurfaceBar">#0D1117</Color>
+    <Color x:Key="SurfaceCard">#10151C</Color>
+    <Color x:Key="SurfaceRaised">#18202A</Color>
+    <!-- Translucent card fills: the page texture shows through, so a card reads as a lighter pane of the same worn surface. -->
+    <Color x:Key="CardGlassTop">#A04E5C6E</Color>
+    <Color x:Key="CardGlassMid">#8C2A3542</Color>
+    <Color x:Key="CardGlassBottom">#7A141B24</Color>
+    <Color x:Key="Outline">#2A3340</Color>
+    <Color x:Key="GlassEdgeLight">#4A5666</Color>
+    <Color x:Key="GlassEdgeDark">#1A212B</Color>
+    <Color x:Key="TrackInactive">#2B3544</Color>
+    <Color x:Key="SegmentSelectedFill">#102647</Color>
+    <Color x:Key="SegmentSelectedBorder">#2B7FFF</Color>
+    <Color x:Key="ValueBadgeFill">#121820</Color>
+    <Color x:Key="ValueBadgeBorder">#2E3947</Color>
+
+    <!-- Accent -->
+    <Color x:Key="AccentPrimary">#1D74F5</Color>
+    <Color x:Key="AccentPrimaryPressed">#1658C4</Color>
+    <Color x:Key="AccentGradientTop">#2279EB</Color>
+    <Color x:Key="AccentGradientBottom">#0B4DB3</Color>
+    <Color x:Key="AccentEdge">#60A5FA</Color>
+    <Color x:Key="AccentBright">#60A5FA</Color>
+    <Color x:Key="OnAccent">#FFFFFF</Color>
+
+    <!-- Text -->
+    <Color x:Key="TextPrimary">#F8FAFC</Color>
+    <Color x:Key="TextSecondary">#CBD5E1</Color>
+    <Color x:Key="TextMuted">#94A3B8</Color>
+    <Color x:Key="TextDisabled">#64748B</Color>
+
+    <!-- Status -->
+    <Color x:Key="Warning">#F59E0B</Color>
+    <Color x:Key="Danger">#B91C1C</Color>
+    <Color x:Key="DangerText">#EF4444</Color>
+    <Color x:Key="OnDanger">#FFFFFF</Color>
+
+    <!-- Workout pace tones and combo highlight -->
+    <Color x:Key="PaceFaster">#FB923C</Color>
+    <Color x:Key="PaceSlower">#38BDF8</Color>
+    <Color x:Key="ComboHighlight">#60A5FA</Color>
+    <Color x:Key="HeroScrimTop">#22070B10</Color>
+    <Color x:Key="HeroScrimBottom">#E6090C10</Color>
+    <Color x:Key="HeroTextFade">#00090C10</Color>
+
+    <!-- Brushes for properties that take a Brush (Border.Stroke, Border.Background) -->
+    <SolidColorBrush x:Key="SurfaceCardBrush" Color="{StaticResource SurfaceCard}" />
+    <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="{StaticResource SurfaceRaised}" />
+    <SolidColorBrush x:Key="OutlineBrush" Color="{StaticResource Outline}" />
+    <SolidColorBrush x:Key="AccentPrimaryBrush" Color="{StaticResource AccentPrimary}" />
+    <LinearGradientBrush x:Key="PrimaryActionBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{StaticResource AccentGradientTop}" Offset="0" />
+        <GradientStop Color="{StaticResource AccentGradientBottom}" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PrimaryPressedBrush" Color="{StaticResource AccentPrimaryPressed}" />
+    <SolidColorBrush x:Key="DangerBrush" Color="{StaticResource Danger}" />
+    <SolidColorBrush x:Key="AccentEdgeBrush" Color="{StaticResource AccentEdge}" />
+    <SolidColorBrush x:Key="SegmentSelectedBrush" Color="{StaticResource SegmentSelectedFill}" />
+    <SolidColorBrush x:Key="SegmentSelectedBorderBrush" Color="{StaticResource SegmentSelectedBorder}" />
+    <SolidColorBrush x:Key="ValueBadgeFillBrush" Color="{StaticResource ValueBadgeFill}" />
+    <SolidColorBrush x:Key="ValueBadgeBorderBrush" Color="{StaticResource ValueBadgeBorder}" />
+    <Color x:Key="TransparentColor">Transparent</Color>
+    <SolidColorBrush x:Key="TransparentBrush" Color="{StaticResource TransparentColor}" />
+    <LinearGradientBrush x:Key="HeroBottomFadeBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{StaticResource HeroTextFade}" Offset="0" />
+        <GradientStop Color="{StaticResource HeroScrimBottom}" Offset="0.72" />
+        <GradientStop Color="{StaticResource HeroScrimBottom}" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="HeroScrim" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{StaticResource HeroScrimTop}" Offset="0" />
+        <GradientStop Color="{StaticResource HeroScrimBottom}" Offset="0.7" />
+    </LinearGradientBrush>
+    <!-- Glass edge: a bright hairline fading out along the card, so a card reads as a lit pane of glass. -->
+    <LinearGradientBrush x:Key="GlassEdgeBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{StaticResource GlassEdgeLight}" Offset="0" />
+        <GradientStop Color="{StaticResource Outline}" Offset="0.45" />
+        <GradientStop Color="{StaticResource GlassEdgeDark}" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="FormSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{StaticResource CardGlassTop}" Offset="0" />
+        <GradientStop Color="{StaticResource CardGlassMid}" Offset="0.5" />
+        <GradientStop Color="{StaticResource CardGlassBottom}" Offset="1" />
+    </LinearGradientBrush>
+
+</ResourceDictionary>

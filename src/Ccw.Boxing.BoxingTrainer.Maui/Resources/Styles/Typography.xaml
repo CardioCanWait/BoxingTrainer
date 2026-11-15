@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Typography tokens: the font family aliases (registered in MauiProgram from Resources/Fonts) and the type scale.
+    Screens never write a numeric FontSize; they use a text style from Components.xaml or a size token from here.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <x:String x:Key="FontRegular">InterRegular</x:String>
+    <x:String x:Key="FontMedium">InterMedium</x:String>
+    <x:String x:Key="FontSemiBold">InterSemiBold</x:String>
+    <!-- Display face (Barlow Condensed italic): titles, hero text and button labels, always shown in capitals. Latin only; other scripts fall back to the system font. -->
+    <x:String x:Key="FontDisplay">DisplayBold</x:String>
+    <x:String x:Key="FontDisplayMedium">DisplaySemiBold</x:String>
+    <x:String x:Key="FontIcons">AppIcons</x:String>
+
+    <x:Double x:Key="FontSizeMicro">11</x:Double>
+    <x:Double x:Key="FontSizeCaption">12</x:Double>
+    <x:Double x:Key="FontSizeBody">15</x:Double>
+    <x:Double x:Key="FontSizeBodyLarge">17</x:Double>
+    <x:Double x:Key="FontSizeToggle">14</x:Double>
+    <x:Double x:Key="FontSizeSubtitle">20</x:Double>
+    <x:Double x:Key="FontSizeTitle">24</x:Double>
+    <x:Double x:Key="FontSizeHeadline">34</x:Double>
+    <x:Double x:Key="FontSizeDisplay">52</x:Double>
+    <x:Double x:Key="FontSizeClock">84</x:Double>
+    <x:Double x:Key="FontSizeCombo">34</x:Double>
+    <x:Double x:Key="FontSizeIcon">24</x:Double>
+    <x:Double x:Key="FontSizeButton">21</x:Double>
+</ResourceDictionary>

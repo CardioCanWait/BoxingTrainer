@@ -93,10 +93,18 @@
   </ItemGroup>
 
   <ItemGroup>
-    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#24252A" />
-    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#24252A" BaseSize="256,256" />
-    <MauiFont Include="Resources\Fonts\OpenSans-Regular.ttf" Alias="OpenSansRegular" />
-    <MauiFont Include="Resources\Fonts\OpenSans-Semibold.ttf" Alias="OpenSansSemibold" />
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#070B14" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#070B14" BaseSize="256,256" />
+    <MauiFont Include="Resources\Fonts\Inter-Regular.ttf" Alias="InterRegular" />
+    <MauiFont Include="Resources\Fonts\Inter-Medium.ttf" Alias="InterMedium" />
+    <MauiFont Include="Resources\Fonts\Inter-SemiBold.ttf" Alias="InterSemiBold" />
+    <MauiFont Include="Resources\Fonts\Inter-Bold.ttf" Alias="InterBold" />
+    <MauiFont Include="Resources\Fonts\BarlowCondensed-SemiBoldItalic.ttf" Alias="DisplaySemiBold" />
+    <MauiFont Include="Resources\Fonts\BarlowCondensed-BoldItalic.ttf" Alias="DisplayBold" />
+    <MauiFont Include="Resources\Fonts\AppIcons.ttf" Alias="AppIcons" />
+    <!-- Original image generated for this app with OpenAI ImageGen. -->
+    <MauiImage Include="Resources\Images\boxing_hero.jpg" />
+    <MauiImage Include="Resources\Images\page_texture.jpg" />
     <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 

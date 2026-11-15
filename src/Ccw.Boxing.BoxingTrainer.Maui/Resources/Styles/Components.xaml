@@ -1,0 +1,657 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Component styles: keyed, reusable building blocks (text roles, buttons, cards, chips, rows) that screens apply with Style="{StaticResource ...}".
+    Built only from the tokens in Semantic, Typography and Dimensions; screens never restate a color or size.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Text roles -->
+    <Style x:Key="ScreenTitle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+    </Style>
+
+    <Style x:Key="Headline" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeHeadline}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="CardTitle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
+    </Style>
+
+    <Style x:Key="NavBarTitle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSubtitle}" />
+    </Style>
+
+    <Style x:Key="SectionHeader" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
+        <Setter Property="CharacterSpacing" Value="1" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+    </Style>
+
+    <Style x:Key="CaptionText" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
+    </Style>
+
+    <Style x:Key="ErrorText" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource DangerText}" />
+    </Style>
+
+    <Style x:Key="IconLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontIcons}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeIcon}" />
+        <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="IconLabelAccent" TargetType="Label" BasedOn="{StaticResource IconLabel}">
+        <Setter Property="TextColor" Value="{StaticResource AccentBright}" />
+    </Style>
+
+    <!-- Icon laid over the start edge of a Button (Android ignores the tint of a Button's own icon image, so the icon is a real label on top; it never takes touches). -->
+    <Style x:Key="ButtonIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
+        <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="InputTransparent" Value="True" />
+    </Style>
+
+    <!-- Icon placed inline next to centered button text inside a HorizontalStackLayout overlay. -->
+    <Style x:Key="ButtonIconInline" TargetType="Label" BasedOn="{StaticResource IconLabel}">
+        <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="InputTransparent" Value="True" />
+    </Style>
+
+    <Style x:Key="ButtonOverlayContent" TargetType="HorizontalStackLayout">
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Spacing" Value="{StaticResource SpacingSm}" />
+        <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="ButtonOverlayLabel" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeButton}" />
+        <Setter Property="CharacterSpacing" Value="1.5" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <!-- Buttons: the implicit Button style is the primary action; these are variants. -->
+    <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
+        <Setter Property="Shadow" Value="{x:Null}" />
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="BorderColor" Value="{StaticResource Outline}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="TextColor" Value="{StaticResource TextDisabled}" />
+                            <Setter Property="BorderColor" Value="{StaticResource Outline}" />
+                            <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
+        <Setter Property="Shadow" Value="{x:Null}" />
+        <Setter Property="TextColor" Value="{StaticResource DangerText}" />
+        <Setter Property="BorderColor" Value="{StaticResource Danger}" />
+        <Setter Property="BorderWidth" Value="2" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="Background" Value="{StaticResource DangerBrush}" />
+                            <Setter Property="TextColor" Value="{StaticResource OnDanger}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="TextColor" Value="{StaticResource TextDisabled}" />
+                            <Setter Property="BorderColor" Value="{StaticResource Outline}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <Style x:Key="GhostButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
+        <Setter Property="Shadow" Value="{x:Null}" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="CharacterSpacing" Value="0" />
+        <Setter Property="TextTransform" Value="None" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeightCompact}" />
+        <Setter Property="VisualStateManager.VisualStateGroups">
+            <VisualStateGroupList>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualState x:Name="Normal" />
+                    <VisualState x:Name="Pressed">
+                        <VisualState.Setters>
+                            <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <VisualState.Setters>
+                            <Setter Property="TextColor" Value="{StaticResource TextDisabled}" />
+                        </VisualState.Setters>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateGroupList>
+        </Setter>
+    </Style>
+
+    <!-- Cards and tiles.
+         StrokeShape cannot take a token: a Setter converts the literal "RoundRectangle N" string only at XAML parse time, and a shared shape instance in a style is unreliable on Border.
+         The literal radii below (10, 12, 16, 24) stay in this file, next to RadiusMd (16) in Dimensions.xaml, so a shape change is made in one place. -->
+    <Style x:Key="CardBorder" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource FormSurfaceBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource GlassEdgeBrush}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
+        <Setter Property="Padding" Value="{StaticResource CardPadding}" />
+    </Style>
+
+    <Style x:Key="HeroCard" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceCard}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 24" />
+        <Setter Property="Stroke" Value="{StaticResource GlassEdgeBrush}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style x:Key="HeroImage" TargetType="Image">
+        <Setter Property="Aspect" Value="AspectFill" />
+        <Setter Property="HeightRequest" Value="{StaticResource HeroImageHeight}" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="HeroOverlay" TargetType="BoxView">
+        <Setter Property="Background" Value="{StaticResource HeroScrim}" />
+        <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="HeroBottomFade" TargetType="BoxView">
+        <Setter Property="Background" Value="{StaticResource HeroBottomFadeBrush}" />
+        <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="HeroAccentBar" TargetType="BoxView">
+        <Setter Property="WidthRequest" Value="{StaticResource HeroAccentBarWidth}" />
+        <Setter Property="HeightRequest" Value="{StaticResource HeroAccentBarHeight}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource AccentPrimary}" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="HeroMetadataIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="HeroMetadataText" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="HeroMetadataDivider" TargetType="BoxView">
+        <Setter Property="WidthRequest" Value="{StaticResource BorderThin}" />
+        <Setter Property="HeightRequest" Value="{StaticResource SpacingLg}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Outline}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="FormField" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceRaised}" />
+        <Setter Property="Stroke" Value="{StaticResource OutlineBrush}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style x:Key="FormSectionHeading" TargetType="Label" BasedOn="{StaticResource SectionHeader}">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="CharacterSpacing" Value="0" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="FormSeparator" TargetType="BoxView">
+        <Setter Property="HeightRequest" Value="{StaticResource BorderThin}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Outline}" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="ListRow" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+        <Setter Property="Padding" Value="{StaticResource RowPadding}" />
+        <Setter Property="Margin" Value="0,6" />
+    </Style>
+
+    <!-- Small rounded tile that holds a section icon. -->
+    <Style x:Key="IconTile" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource GlassEdgeBrush}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
+        <Setter Property="WidthRequest" Value="{StaticResource IconTileSize}" />
+        <Setter Property="HeightRequest" Value="{StaticResource IconTileSize}" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!-- Selectable option shown as a vertical tile: icon centered, label below, and a lit blue-bordered state when toggled on. -->
+    <Style x:Key="OptionTile" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource ValueBadgeFillBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource OutlineBrush}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
+        <Setter Property="Padding" Value="{StaticResource OptionTilePadding}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeightLarge}" />
+    </Style>
+
+    <Style x:Key="OptionTileSelected" TargetType="Border" BasedOn="{StaticResource OptionTile}">
+        <Setter Property="Background" Value="{StaticResource SegmentSelectedBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThick}" />
+        <Setter Property="Shadow">
+            <Shadow Brush="{StaticResource AccentPrimaryBrush}" Offset="0,0" Radius="8" Opacity="0.45" />
+        </Setter>
+    </Style>
+
+    <Style x:Key="OptionTileLabel" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+    </Style>
+
+    <!-- Compact glass card for a single settings row. -->
+    <Style x:Key="CompactCard" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+        <Setter Property="Padding" Value="{StaticResource CompactCardPadding}" />
+    </Style>
+
+    <!-- Dropdown field: a Picker (no native underline) with a chevron drawn over its end. -->
+    <Style x:Key="DropdownField" TargetType="Border" BasedOn="{StaticResource FormField}">
+        <Setter Property="HeightRequest" Value="{StaticResource DropdownHeight}" />
+        <Setter Property="Padding" Value="12,0,8,0" />
+    </Style>
+
+    <!-- Icon toggle: a RadioButton whose Content is a view (icon plus label); the chosen one is lit, the other dimmed. -->
+    <Style x:Key="ToggleTileRadio" TargetType="RadioButton">
+        <Setter Property="ControlTemplate">
+            <ControlTemplate>
+                <Border x:Name="ToggleBorder"
+                        Background="{StaticResource SurfaceCardBrush}"
+                        Stroke="{StaticResource OutlineBrush}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 12"
+                        Opacity="0.6"
+                        Padding="{StaticResource ToggleTilePadding}"
+                        MinimumHeightRequest="{StaticResource DropdownHeight}">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroupList>
+                            <VisualStateGroup x:Name="CheckedStates">
+                                <VisualState x:Name="Unchecked" />
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Property="Opacity" Value="1" />
+                                        <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
+                                        <Setter Property="Stroke" Value="{StaticResource AccentEdgeBrush}" />
+                                        <Setter Property="Shadow">
+                                            <Shadow Brush="{StaticResource AccentPrimaryBrush}" Offset="0,0" Radius="10" Opacity="0.6" />
+                                        </Setter>
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateGroupList>
+                    </VisualStateManager.VisualStateGroups>
+                    <ContentPresenter HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ToggleTileLabel" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="MaxLines" Value="2" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- Compact single-row segmented pill for Equipment: blue-tinted fill + bright blue border when selected, crisp dark pill when unselected. -->
+    <Style x:Key="SegmentPillRadio" TargetType="RadioButton">
+        <Setter Property="ControlTemplate">
+            <ControlTemplate>
+                <Border x:Name="PillBorder"
+                        Background="{StaticResource ValueBadgeFillBrush}"
+                        Stroke="{StaticResource OutlineBrush}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 10"
+                        Padding="{StaticResource ToggleTilePadding}"
+                        MinimumHeightRequest="{StaticResource ControlHeightSmall}">
+                    <VisualStateManager.VisualStateGroups>
+                        <VisualStateGroupList>
+                            <VisualStateGroup x:Name="CheckedStates">
+                                <VisualState x:Name="Unchecked" />
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Property="Background" Value="{StaticResource SegmentSelectedBrush}" />
+                                        <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
+                                        <Setter Property="Shadow">
+                                            <Shadow Brush="{StaticResource AccentPrimaryBrush}" Offset="0,0" Radius="8" Opacity="0.45" />
+                                        </Setter>
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateGroupList>
+                    </VisualStateManager.VisualStateGroups>
+                    <ContentPresenter HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- Value badge pill on the right of slider rows (e.g. "6", "3:00", "1:00"). -->
+    <Style x:Key="ValueBadge" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource ValueBadgeFillBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource ValueBadgeBorderBrush}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
+        <Setter Property="WidthRequest" Value="{StaticResource ValueBadgeWidth}" />
+        <Setter Property="HeightRequest" Value="{StaticResource ValueBadgeHeight}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style x:Key="ValueBadgeText" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="OptionTileIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="InputTransparent" Value="True" />
+    </Style>
+
+    <Style x:Key="OptionTileCheckBox" TargetType="CheckBox">
+        <Setter Property="Opacity" Value="0.01" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <Setter Property="VerticalOptions" Value="Fill" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+        <Setter Property="MinimumWidthRequest" Value="{StaticResource TouchTarget}" />
+    </Style>
+
+    <Style x:Key="SummaryVerticalDivider" TargetType="BoxView">
+        <Setter Property="WidthRequest" Value="{StaticResource VerticalDividerWidth}" />
+        <Setter Property="HeightRequest" Value="{StaticResource VerticalDividerHeight}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Outline}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="SummaryCaption" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMicro}" />
+        <Setter Property="CharacterSpacing" Value="1" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+    </Style>
+
+    <!-- Hero card content: light text over the dark image scrim -->
+    <Style x:Key="HeroCaption" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
+        <Setter Property="CharacterSpacing" Value="1" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+    </Style>
+
+    <Style x:Key="HeroTitle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}" />
+    </Style>
+
+    <Style x:Key="HeroBody" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+    </Style>
+
+    <Style x:Key="HeroButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="Margin" Value="{StaticResource HeroButtonMargin}" />
+    </Style>
+
+    <!-- Active workout: read from a few metres away. -->
+    <Style x:Key="WorkoutTitleText" TargetType="Label" BasedOn="{StaticResource HeroCaption}">
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="LineBreakMode" Value="TailTruncation" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="None" />
+    </Style>
+
+    <Style x:Key="WorkoutHeadline" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level1" />
+    </Style>
+
+    <Style x:Key="WorkoutDetail" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="ClockText" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeClock}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="LineBreakMode" Value="NoWrap" />
+    </Style>
+
+    <Style x:Key="ComboText" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCombo}" />
+        <Setter Property="TextColor" Value="{StaticResource ComboHighlight}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="CharacterSpacing" Value="2" />
+    </Style>
+
+    <Style x:Key="PaceText" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="LargeButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeightLarge}" />
+    </Style>
+
+    <Style x:Key="PaceSlowerButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="TextColor" Value="{StaticResource PaceSlower}" />
+        <Setter Property="BorderColor" Value="{StaticResource PaceSlower}" />
+    </Style>
+
+    <Style x:Key="PaceFasterButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="TextColor" Value="{StaticResource PaceFaster}" />
+        <Setter Property="BorderColor" Value="{StaticResource PaceFaster}" />
+    </Style>
+
+    <!-- Lists: grouped headings and item cards shared by Templates, Selected, Favorites and History. -->
+    <Style x:Key="GroupHeader" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSubtitle}" />
+        <Setter Property="TextColor" Value="{StaticResource AccentBright}" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="CharacterSpacing" Value="1.5" />
+        <Setter Property="Padding" Value="{StaticResource ListHeaderPadding}" />
+        <Setter Property="SemanticProperties.HeadingLevel" Value="Level2" />
+    </Style>
+
+    <Style x:Key="ListItemCard" TargetType="Border" BasedOn="{StaticResource CardBorder}">
+        <Setter Property="Margin" Value="{StaticResource ListItemMargin}" />
+        <Setter Property="Padding" Value="{StaticResource ListItemPadding}" />
+    </Style>
+
+    <Style x:Key="RowTitle" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+    </Style>
+
+    <Style x:Key="RowSubtitle" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+    </Style>
+
+    <Style x:Key="RowMeta" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource AccentBright}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
+    </Style>
+
+    <Style x:Key="RowChevron" TargetType="Label" BasedOn="{StaticResource IconLabelAccent}">
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="EmptyStateText" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="Margin" Value="{StaticResource EmptyStateMargin}" />
+    </Style>
+
+    <Style x:Key="InlineAccentButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+        <Setter Property="TextColor" Value="{StaticResource AccentBright}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- Body copy, links and switch rows used by the privacy and notification pages -->
+    <Style x:Key="BodyText" TargetType="Label">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+    </Style>
+
+    <Style x:Key="LinkText" TargetType="Label" BasedOn="{StaticResource BodyText}">
+        <Setter Property="TextColor" Value="{StaticResource AccentBright}" />
+        <Setter Property="TextDecorations" Value="Underline" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeightCompact}" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="SwitchLabel" TargetType="Label" BasedOn="{StaticResource BodyText}">
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+    </Style>
+
+    <!-- Survey answers: an outlined tile that fills with the accent while it is the selected answer -->
+    <Style x:Key="ChoiceTile" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource AccentEdgeBrush}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThick}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Padding" Value="{StaticResource ChoiceTilePadding}" />
+    </Style>
+
+    <Style x:Key="ChoiceLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="SurveyQuestion" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplayMedium}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSubtitle}" />
+        <Setter Property="TextTransform" Value="Uppercase" />
+        <Setter Property="CharacterSpacing" Value="1" />
+    </Style>
+
+    <!-- Small action inside a card -->
+    <Style x:Key="CompactButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="CharacterSpacing" Value="1" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeightSmall}" />
+        <Setter Property="HeightRequest" Value="{StaticResource ControlHeightSmall}" />
+        <Setter Property="Padding" Value="{StaticResource CompactButtonPadding}" />
+        <Setter Property="Margin" Value="{StaticResource CompactButtonMargin}" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+    </Style>
+
+    <!-- Form fields -->
+    <Style x:Key="FieldLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+    </Style>
+
+    <!-- Bottom action bar that stays visible under a scrolling form -->
+    <Style x:Key="BottomBar" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Padding" Value="20,12,20,16" />
+    </Style>
+
+    <!-- Navigation rows (flyout) -->
+    <Style x:Key="NavRow" TargetType="Grid">
+        <Setter Property="HeightRequest" Value="{StaticResource TouchTarget}" />
+        <Setter Property="Margin" Value="{StaticResource NavRowMargin}" />
+    </Style>
+
+    <Style x:Key="NavRowLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+</ResourceDictionary>

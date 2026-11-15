@@ -8,25 +8,23 @@
              x:DataType="vm:FavoritesViewModel"
              Title="{x:Static res:AppResources.TabFavorites}">
     <Grid>
-        <VerticalStackLayout IsVisible="{Binding HasFailed}" Spacing="12" Margin="32" VerticalOptions="Center">
-            <Label Text="{x:Static res:AppResources.HomeLoadFailed}" FontSize="16" HorizontalTextAlignment="Center" />
+        <VerticalStackLayout IsVisible="{Binding HasFailed}" Spacing="{StaticResource SpacingMd}" Margin="{StaticResource EmptyStateMargin}" VerticalOptions="Center">
+            <Label Text="{x:Static res:AppResources.HomeLoadFailed}" Style="{StaticResource EmptyStateText}" />
             <Button Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
         </VerticalStackLayout>
-        <Label IsVisible="{Binding IsEmpty}" Text="{x:Static res:AppResources.FavoritesEmpty}" Margin="32" FontSize="16"
-               HorizontalTextAlignment="Center" VerticalOptions="Center" TextColor="{StaticResource Gray500}" />
+        <Label IsVisible="{Binding IsEmpty}" Text="{x:Static res:AppResources.FavoritesEmpty}" Style="{StaticResource EmptyStateText}" />
         <CollectionView ItemsSource="{Binding Rows}" SelectionMode="None">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="ui:WorkoutRow">
-                    <Border Margin="16,6" Padding="16" StrokeShape="RoundRectangle 16" Stroke="{StaticResource Gray200}">
+                    <Border Style="{StaticResource ListItemCard}">
                         <Border.GestureRecognizers>
                             <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FavoritesViewModel}}, Path=StartCommand}"
                                                   CommandParameter="{Binding .}" />
                         </Border.GestureRecognizers>
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
-                            <Label Text="{Binding Title}" FontSize="18" FontAttributes="Bold" />
-                            <Label Grid.Row="1" Text="{Binding Subtitle}" FontSize="14" TextColor="{StaticResource Gray500}" />
-                            <Button Grid.RowSpan="2" Grid.Column="1" Text="{x:Static res:AppResources.FavoriteRemoveButton}" FontSize="13"
-                                    BackgroundColor="Transparent" TextColor="{StaticResource Primary}" VerticalOptions="Center"
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}">
+                            <Label Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                            <Label Grid.Row="1" Text="{Binding Subtitle}" Style="{StaticResource RowSubtitle}" />
+                            <Button Grid.RowSpan="2" Grid.Column="1" Text="{x:Static res:AppResources.FavoriteRemoveButton}" Style="{StaticResource InlineAccentButton}"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FavoritesViewModel}}, Path=RemoveCommand}"
                                     CommandParameter="{Binding .}" />
                         </Grid>

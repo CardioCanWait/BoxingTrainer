@@ -16,9 +16,9 @@
 
       <!-- Gallery: one card per widget with its preview picture, friendly name, description and an Add button (it pins where the device can and opens the written instructions where it cannot). -->
       <VerticalStackLayout Spacing="8">
-        <Label Text="{x:Static res:AppResources.WidgetGalleryTitle}" FontAttributes="Bold" FontSize="16" />
-        <Label Text="{x:Static res:AppResources.WidgetGalleryIntro}" FontSize="12" TextColor="{StaticResource SecondaryTextColor}" />
-        <Label Text="{x:Static res:AppResources.WidgetGalleryResizeHint}" IsVisible="{Binding ShowResizeHint}" FontSize="12" TextColor="{StaticResource SecondaryTextColor}" />
+        <Label Text="{x:Static res:AppResources.WidgetGalleryTitle}" Style="{StaticResource FormSectionHeading}" />
+        <Label Text="{x:Static res:AppResources.WidgetGalleryIntro}" Style="{StaticResource CaptionText}" />
+        <Label Text="{x:Static res:AppResources.WidgetGalleryResizeHint}" IsVisible="{Binding ShowResizeHint}" Style="{StaticResource CaptionText}" />
         <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding WidgetPreviews}">
           <BindableLayout.ItemTemplate>
             <DataTemplate x:DataType="viewmodels:WidgetPreviewCard">
@@ -27,16 +27,11 @@
                   <!-- The name and description beside the picture say everything it does, so screen readers skip the image. -->
                   <Image Grid.Column="0" Source="{Binding Image}" Aspect="AspectFit" MaximumHeightRequest="84" VerticalOptions="Center" AutomationProperties.IsInAccessibleTree="False" />
                   <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
-                    <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="14" TextColor="{StaticResource PrimaryTextColor}" />
-                    <Label Text="{Binding Description}" FontSize="11" TextColor="{StaticResource SecondaryTextColor}" />
+                    <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" />
+                    <Label Text="{Binding Description}" Style="{StaticResource CaptionText}" />
                     <Button
                       Text="{x:Static res:AppResources.AddWidgetButton}"
-                      FontSize="12"
-                      HeightRequest="32"
-                      MinimumHeightRequest="32"
-                      Padding="14,0"
-                      Margin="0,4,0,0"
-                      HorizontalOptions="Start"
+                      Style="{StaticResource CompactButton}"
                       Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:WidgetSettingsViewModel}}, Path=AddFromGalleryCommand, x:DataType=viewmodels:WidgetSettingsViewModel}"
                       CommandParameter="{Binding WidgetKind}" />
                   </VerticalStackLayout>
@@ -50,20 +45,18 @@
       <!-- Auto-refresh applies to Android widgets; Apple decides its own timing. -->
       <Border Style="{StaticResource CardBorder}" IsVisible="{Binding ShowRefreshInterval}">
         <VerticalStackLayout Spacing="6">
-          <Label Text="{x:Static res:AppResources.AutoRefreshLabel}" FontAttributes="Bold" FontSize="14" />
-          <Label Text="{Binding RefreshIntervalMinutes, StringFormat={x:Static res:AppResources.RefreshIntervalFormat}}" FontSize="12" TextColor="{StaticResource SecondaryTextColor}" />
+          <Label Text="{x:Static res:AppResources.AutoRefreshLabel}" Style="{StaticResource FormSectionHeading}" />
+          <Label Text="{Binding RefreshIntervalMinutes, StringFormat={x:Static res:AppResources.RefreshIntervalFormat}}" Style="{StaticResource CaptionText}" />
           <Slider
             Minimum="5"
             Maximum="720"
-            Value="{Binding RefreshIntervalMinutes, Mode=TwoWay}"
-            ThumbColor="{StaticResource AccentColor}"
-            MinimumTrackColor="{StaticResource AccentColor}" />
+            Value="{Binding RefreshIntervalMinutes, Mode=TwoWay}" />
         </VerticalStackLayout>
       </Border>
 
       <Border Style="{StaticResource CardBorder}">
         <VerticalStackLayout Spacing="12">
-          <Label Text="{x:Static res:AppResources.AppearanceLabel}" FontAttributes="Bold" FontSize="14" />
+          <Label Text="{x:Static res:AppResources.AppearanceLabel}" Style="{StaticResource FormSectionHeading}" />
 
           <!-- Apple: system look or one opaque custom colour. -->
           <Picker
@@ -75,12 +68,11 @@
           <Label
             IsVisible="{Binding ShowSystemPreview}"
             Text="{x:Static res:AppResources.AppleWidgetSystemPreview}"
-            FontSize="12"
-            TextColor="{StaticResource SecondaryTextColor}" />
+            Style="{StaticResource CaptionText}" />
 
           <VerticalStackLayout Spacing="6" IsVisible="{Binding ShowCustomControls}">
-            <Label Text="{x:Static res:AppResources.BackgroundColorLabel}" FontSize="12" TextColor="{StaticResource SecondaryTextColor}" />
-            <Label Text="{Binding PreviewDescription}" FontSize="10" TextColor="{StaticResource SecondaryTextColor}" />
+            <Label Text="{x:Static res:AppResources.BackgroundColorLabel}" Style="{StaticResource CaptionText}" />
+            <Label Text="{Binding PreviewDescription}" Style="{StaticResource CaptionText}" />
             <!-- The palette: touch or drag to pick a colour (hue left to right, brightness top to bottom). -->
             <GraphicsView
               x:Name="PaletteView"
@@ -88,20 +80,19 @@
               StartInteraction="OnPaletteTouched"
               DragInteraction="OnPaletteTouched"
               SemanticProperties.Description="{x:Static res:AppResources.BackgroundColorLabel}" />
-            <Label Text="{x:Static res:AppResources.PaletteInstructions}" FontSize="10" TextColor="{StaticResource SecondaryTextColor}" />
+            <Label Text="{x:Static res:AppResources.PaletteInstructions}" Style="{StaticResource CaptionText}" />
 
             <!-- Live preview of the chosen colour; on Android a chequerboard behind it shows the transparency. -->
             <Grid HeightRequest="56">
-              <Border Stroke="{StaticResource SecondaryTextColor}" StrokeThickness="1">
+              <Border Stroke="{StaticResource TextMuted}" StrokeThickness="1">
                 <Grid>
                   <GraphicsView x:Name="PreviewTransparencyGrid" IsVisible="{Binding IsAndroidAppearance}" />
-                  <Border BackgroundColor="{Binding PreviewColor}" Stroke="Transparent" StrokeThickness="0">
+                  <Border BackgroundColor="{Binding PreviewColor}" Stroke="{StaticResource TransparentBrush}" StrokeThickness="0">
                     <Label
                       Text="{x:Static res:AppResources.WidgetPreviewSampleText}"
                       HorizontalOptions="Center"
                       VerticalOptions="Center"
-                      FontSize="14"
-                      FontAttributes="Bold"
+                      Style="{StaticResource RowTitle}"
                       TextColor="{Binding PreviewTextColor}" />
                   </Border>
                 </Grid>
@@ -110,13 +101,11 @@
           </VerticalStackLayout>
 
           <VerticalStackLayout Spacing="6" IsVisible="{Binding IsAndroidAppearance}">
-            <Label Text="{Binding Transparency, StringFormat={x:Static res:AppResources.TransparencyFormat}}" FontSize="12" TextColor="{StaticResource SecondaryTextColor}" />
+            <Label Text="{Binding Transparency, StringFormat={x:Static res:AppResources.TransparencyFormat}}" Style="{StaticResource CaptionText}" />
             <Slider
               Minimum="0"
               Maximum="1"
-              Value="{Binding Transparency, Mode=TwoWay}"
-              ThumbColor="{StaticResource AccentColor}"
-              MinimumTrackColor="{StaticResource AccentColor}" />
+              Value="{Binding Transparency, Mode=TwoWay}" />
           </VerticalStackLayout>
 
           <Button

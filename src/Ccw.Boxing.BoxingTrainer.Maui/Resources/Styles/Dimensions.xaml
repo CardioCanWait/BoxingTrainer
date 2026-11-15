@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Dimension tokens: spacing scale, corner radii, control sizes and page padding.
+    Radii are Int32 because Button.CornerRadius is an int; spacing is Double for Spacing/HeightRequest.
+-->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <x:Double x:Key="SpacingXs">4</x:Double>
+    <x:Double x:Key="SpacingSm">8</x:Double>
+    <x:Double x:Key="SpacingMd">12</x:Double>
+    <x:Double x:Key="SpacingLg">16</x:Double>
+    <x:Double x:Key="SpacingXl">24</x:Double>
+
+    <Thickness x:Key="PagePadding">20,16,20,24</Thickness>
+    <Thickness x:Key="CardPadding">20</Thickness>
+    <Thickness x:Key="RowPadding">16,12</Thickness>
+    <Thickness x:Key="CompactCardPadding">16,12</Thickness>
+    <Thickness x:Key="OptionTilePadding">4,10,4,8</Thickness>
+    <Thickness x:Key="ToggleTilePadding">10,6</Thickness>
+    <Thickness x:Key="HeroButtonMargin">0,12,0,0</Thickness>
+    <Thickness x:Key="ButtonIconMargin">24,0,0,0</Thickness>
+    <Thickness x:Key="HeroButtonIconMargin">24,12,0,0</Thickness>
+    <Thickness x:Key="ButtonPadding">24,12</Thickness>
+    <Thickness x:Key="NavRowMargin">16,4</Thickness>
+    <Thickness x:Key="ListItemMargin">16,6</Thickness>
+    <Thickness x:Key="ListItemPadding">16</Thickness>
+    <Thickness x:Key="ListHeaderPadding">20,20,20,4</Thickness>
+    <Thickness x:Key="EmptyStateMargin">32</Thickness>
+    <Thickness x:Key="ChoiceTilePadding">16,12</Thickness>
+    <Thickness x:Key="ChoiceTileMargin">0,0,8,8</Thickness>
+    <Thickness x:Key="ChoiceRowMargin">0,0,0,8</Thickness>
+    <Thickness x:Key="DialogPagePadding">24</Thickness>
+    <x:Double x:Key="BorderThick">2</x:Double>
+
+    <x:Int32 x:Key="RadiusSm">8</x:Int32>
+    <x:Int32 x:Key="RadiusXs">10</x:Int32>
+    <x:Int32 x:Key="RadiusTile">12</x:Int32>
+    <x:Int32 x:Key="RadiusMd">16</x:Int32>
+    <x:Int32 x:Key="RadiusLg">24</x:Int32>
+
+    <x:Double x:Key="ControlHeight">56</x:Double>
+    <x:Double x:Key="ControlHeightCompact">44</x:Double>
+    <x:Double x:Key="TouchTarget">48</x:Double>
+    <x:Double x:Key="BorderThin">1</x:Double>
+    <x:Double x:Key="HeroImageHeight">500</x:Double>
+    <x:Double x:Key="IconTileSize">40</x:Double>
+    <x:Double x:Key="DropdownHeight">44</x:Double>
+    <x:Double x:Key="TimerRingSize">256</x:Double>
+    <x:Double x:Key="TimerRingThickness">14</x:Double>
+    <x:Double x:Key="ControlHeightLarge">68</x:Double>
+    <x:Double x:Key="ControlHeightSmall">36</x:Double>
+    <Thickness x:Key="CompactButtonPadding">14,0</Thickness>
+    <Thickness x:Key="CompactButtonMargin">0,4,0,0</Thickness>
+    <x:Double x:Key="HeroAccentBarWidth">28</x:Double>
+    <x:Double x:Key="HeroAccentBarHeight">3</x:Double>
+    <x:Double x:Key="ValueBadgeWidth">56</x:Double>
+    <x:Double x:Key="ValueBadgeHeight">32</x:Double>
+    <x:Double x:Key="VerticalDividerWidth">1</x:Double>
+    <x:Double x:Key="VerticalDividerHeight">32</x:Double>
+</ResourceDictionary>

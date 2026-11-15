@@ -61,6 +61,24 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
     private string restText = string.Empty;
 
     [ObservableProperty]
+    private string roundsTitleText = string.Empty;
+
+    [ObservableProperty]
+    private string roundLengthTitleText = string.Empty;
+
+    [ObservableProperty]
+    private string restTitleText = string.Empty;
+
+    [ObservableProperty]
+    private string roundsValueText = string.Empty;
+
+    [ObservableProperty]
+    private string roundLengthValueText = string.Empty;
+
+    [ObservableProperty]
+    private string restValueText = string.Empty;
+
+    [ObservableProperty]
     private string summaryText = string.Empty;
 
     [ObservableProperty]
@@ -130,6 +148,19 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
         RoundsText = texts.RoundsLabel(options.RoundCount);
         RoundLengthText = texts.RoundLengthLabel((int)options.RoundDuration.TotalMinutes);
         RestText = texts.RestLabel((int)options.Rest.TotalSeconds);
+        RoundsTitleText = ExtractLabelPrefix(RoundsText);
+        RoundLengthTitleText = ExtractLabelPrefix(RoundLengthText);
+        RestTitleText = ExtractLabelPrefix(RestText);
+        RoundsValueText = options.RoundCount.ToString(System.Globalization.CultureInfo.CurrentUICulture);
+        RoundLengthValueText = $"{(int)options.RoundDuration.TotalMinutes}:00";
+        var totalRestSeconds = (int)options.Rest.TotalSeconds;
+        RestValueText = $"{totalRestSeconds / 60}:{totalRestSeconds % 60:00}";
         SummaryText = texts.Summary(options.RoundCount, PureCustomWorkoutRequest.TotalMinutes(options));
+    }
+
+    private static string ExtractLabelPrefix(string formattedLabel)
+    {
+        var colonIndex = formattedLabel.IndexOfAny([':', '：']);
+        return colonIndex > 0 ? formattedLabel[..colonIndex].Trim() : formattedLabel;
     }
 }
