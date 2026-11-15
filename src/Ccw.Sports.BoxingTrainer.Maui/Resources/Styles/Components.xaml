@@ -79,6 +79,15 @@
         <Setter Property="InputTransparent" Value="True" />
     </Style>
 
+    <!-- Image (SVG) counterpart of ButtonIconInline for glyphs that are not in the icon font; tinted by the screen with IconTintColorBehavior. -->
+    <Style x:Key="ButtonImageInline" TargetType="Image">
+        <Setter Property="WidthRequest" Value="{StaticResource FontSizeIcon}" />
+        <Setter Property="HeightRequest" Value="{StaticResource FontSizeIcon}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
     <Style x:Key="ButtonOverlayContent" TargetType="HorizontalStackLayout">
         <Setter Property="HorizontalOptions" Value="Center" />
         <Setter Property="VerticalOptions" Value="Center" />
@@ -199,6 +208,17 @@
         <Setter Property="Stroke" Value="{StaticResource GlassEdgeBrush}" />
         <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
         <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!-- Square tile that frames the publisher logo on the About card; the logo's warm colours are kept intact and set off by the tile's thin edge. -->
+    <Style x:Key="PublisherLogoTile" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Stroke" Value="{StaticResource GlassEdgeBrush}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="WidthRequest" Value="{StaticResource PublisherLogoSize}" />
+        <Setter Property="HeightRequest" Value="{StaticResource PublisherLogoSize}" />
+        <Setter Property="VerticalOptions" Value="Center" />
     </Style>
 
     <Style x:Key="HeroImage" TargetType="Image">

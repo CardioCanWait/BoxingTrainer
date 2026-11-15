@@ -55,6 +55,16 @@ public static class AppResources
     public static string HuaweiConsentDeny => Get(nameof(HuaweiConsentDeny));
     public static string HuaweiTelemetryConsentTitle => Get(nameof(HuaweiTelemetryConsentTitle));
     public static string HuaweiTelemetryConsentMessage => Get(nameof(HuaweiTelemetryConsentMessage));
+    public static string AboutMoreApps => Get(nameof(AboutMoreApps));
+    public static string ChangesHeading => Get(nameof(ChangesHeading));
+    public static string ChangesEmpty => Get(nameof(ChangesEmpty));
+    public static string AboutAndPrivacyLink => Get(nameof(AboutAndPrivacyLink));
+    public static string AboutTab => Get(nameof(AboutTab));
+    public static string PrivacyTab => Get(nameof(PrivacyTab));
+    public static string AboutPublisherLink => Get(nameof(AboutPublisherLink));
+    public static string AboutVersionFormat => Get(nameof(AboutVersionFormat));
+    public static string AdaptPrivacySettingsButton => Get(nameof(AdaptPrivacySettingsButton));
+    public static string PrivacySettingsUnavailableMessage => Get(nameof(PrivacySettingsUnavailableMessage));
     public static string PrivacySettingsLink => Get(nameof(PrivacySettingsLink));
     public static string PrivacySettingsAdsPersonalization => Get(nameof(PrivacySettingsAdsPersonalization));
     public static string PrivacyPolicyPromptTitle => Get(nameof(PrivacyPolicyPromptTitle));

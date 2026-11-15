@@ -3,9 +3,7 @@ using Ccw.Sports.BoxingTrainer.Maui;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Navigation.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Language;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
-using Ccw.Sports.BoxingTrainer.Maui.UiServices.Privacy;
 using Ccw.Foundation.Abstractions;
-using Ccw.Foundation.Consent;
 using Ccw.Foundation.Language;
 using Ccw.Foundation.Logging.Abstractions;
 using NSubstitute;
@@ -14,15 +12,13 @@ using NUnit.Framework;
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Navigation;
 
 /// <summary>
-/// Verifies that <see cref="AppMenuViewModel"/> delegates privacy and language menu commands
+/// Verifies that <see cref="AppMenuViewModel"/> delegates language menu commands
 /// to their respective underlying services, emits expected telemetry/logs, and reflects the
 /// active language flag.
 /// </summary>
 [TestFixture]
 public sealed class AppMenuViewModelTests
 {
-    private IConsentService _consentService = null!;
-    private PrivacySettingsService _privacySettings = null!;
     private ILanguagePickerLauncher _languagePicker = null!;
     private ISettings _settings = null!;
     private AppLanguageService _appLanguage = null!;
@@ -34,8 +30,6 @@ public sealed class AppMenuViewModelTests
     [SetUp]
     public void SetUp()
     {
-        _consentService = Substitute.For<IConsentService>();
-        _privacySettings = new PrivacySettingsService(_consentService);
         _languagePicker = Substitute.For<ILanguagePickerLauncher>();
         _settings = Substitute.For<ISettings>();
         _appLanguage = new AppLanguageService(
@@ -48,18 +42,13 @@ public sealed class AppMenuViewModelTests
         _logger = Substitute.For<IAppLogger>();
         _navigation = new AppNavigationService();
 
-        _sut = new AppMenuViewModel(_navigation, _privacySettings, _languagePicker, _appLanguage, _systemCulture, _logger);
+        _sut = new AppMenuViewModel(_navigation, _languagePicker, _appLanguage, _systemCulture, _logger);
     }
 
     [Test]
-    public async Task OpenPrivacySettingsCommand_InvokesPrivacyService_AndLogsUserAction()
+    public void OpenAboutAndPrivacyCommand_IsAlwaysAvailable()
     {
-        _consentService.ShowPrivacyOptionsAsync().Returns(Task.CompletedTask);
-
-        await _sut.OpenPrivacySettingsCommand.ExecuteAsync(null);
-
-        await _consentService.Received(1).ShowPrivacyOptionsAsync();
-        _logger.Received(1).Info("Menu", "UserAction: OpenPrivacySettings", Arg.Any<string>(), Arg.Any<string>());
+        Assert.That(_sut.OpenAboutAndPrivacyCommand.CanExecute(null), Is.True);
     }
 
     [Test]
@@ -94,7 +83,7 @@ public sealed class AppMenuViewModelTests
     {
         Assert.Multiple(() =>
         {
-            Assert.That(AppResources.PrivacySettingsLink, Is.Not.Null.And.Not.Empty);
+            Assert.That(AppResources.AboutAndPrivacyLink, Is.Not.Null.And.Not.Empty);
             Assert.That(AppResources.LanguageSettingsLink, Is.Not.Null.And.Not.Empty);
             Assert.That(AppResources.PickLanguageLabel, Is.Not.Null.And.Not.Empty);
             Assert.That(AppResources.LanguagePickerSearchPlaceholder, Is.Not.Null.And.Not.Empty);

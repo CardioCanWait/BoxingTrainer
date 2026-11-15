@@ -37,24 +37,6 @@
                    Style="{StaticResource CardTitle}"
                    Margin="24,16,24,16" />
             <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
-                <Label Text="{StaticResource IconPrivacy}" Style="{StaticResource IconLabel}" />
-                <Label Grid.Column="1"
-                       Text="{x:Static res:AppResources.PrivacySettingsLink}"
-                       Style="{StaticResource NavRowLabel}" />
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding OpenPrivacySettingsCommand}" />
-                </Grid.GestureRecognizers>
-            </Grid>
-            <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
-                <Label Text="{StaticResource IconNotifications}" Style="{StaticResource IconLabel}" />
-                <Label Grid.Column="1"
-                       Text="{x:Static res:AppResources.NotificationsLink}"
-                       Style="{StaticResource NavRowLabel}" />
-                <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding OpenNotificationsCommand}" />
-                </Grid.GestureRecognizers>
-            </Grid>
-            <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
                 <Label Text="{StaticResource IconWidgets}" Style="{StaticResource IconLabel}" />
                 <Label Grid.Column="1"
                        Text="{x:Static res:AppResources.WidgetsLink}"
@@ -63,6 +45,7 @@
                     <TapGestureRecognizer Command="{Binding OpenWidgetsCommand}" />
                 </Grid.GestureRecognizers>
             </Grid>
+            <BoxView Style="{StaticResource FormSeparator}" Margin="24,8" />
             <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*,Auto">
                 <Label Text="{StaticResource IconLanguage}" Style="{StaticResource IconLabel}" />
                 <Label Grid.Column="1"
@@ -76,6 +59,24 @@
                        AutomationProperties.IsInAccessibleTree="False" />
                 <Grid.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding OpenLanguagePickerCommand}" />
+                </Grid.GestureRecognizers>
+            </Grid>
+            <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
+                <Label Text="{StaticResource IconNotifications}" Style="{StaticResource IconLabel}" />
+                <Label Grid.Column="1"
+                       Text="{x:Static res:AppResources.NotificationsLink}"
+                       Style="{StaticResource NavRowLabel}" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenNotificationsCommand}" />
+                </Grid.GestureRecognizers>
+            </Grid>
+            <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
+                <Label Text="{StaticResource IconPrivacy}" Style="{StaticResource IconLabel}" />
+                <Label Grid.Column="1"
+                       Text="{x:Static res:AppResources.AboutAndPrivacyLink}"
+                       Style="{StaticResource NavRowLabel}" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenAboutAndPrivacyCommand}" />
                 </Grid.GestureRecognizers>
             </Grid>
         </VerticalStackLayout>

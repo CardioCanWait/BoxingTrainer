@@ -45,6 +45,7 @@
     <x:Double x:Key="TouchTarget">48</x:Double>
     <x:Double x:Key="BorderThin">1</x:Double>
     <x:Double x:Key="HeroImageHeight">500</x:Double>
+    <x:Double x:Key="PublisherLogoSize">112</x:Double>
     <x:Double x:Key="IconTileSize">40</x:Double>
     <x:Double x:Key="DropdownHeight">44</x:Double>
     <x:Double x:Key="TimerRingSize">256</x:Double>
