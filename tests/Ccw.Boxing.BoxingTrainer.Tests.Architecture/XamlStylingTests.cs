@@ -1,4 +1,5 @@
-using System.Text.RegularExpressions;
+using System.Xml;
+using System.Xml.Linq;
 using NUnit.Framework;
 
 namespace Ccw.Boxing.BoxingTrainer.Tests.Architecture;
@@ -11,29 +12,21 @@ namespace Ccw.Boxing.BoxingTrainer.Tests.Architecture;
 [TestFixture]
 public sealed class XamlStylingTests
 {
-    private static readonly TimeSpan MatchTimeout = TimeSpan.FromSeconds(1);
-
-    private static readonly Regex HexColorLiteral = new("=\"#[0-9A-Fa-f]{3,8}\"", RegexOptions.Compiled, MatchTimeout);
-
-    private static readonly Regex NamedColorLiteral = new(
-        "(?:Color|Stroke|Background|Foreground)=\"(?:Black|White|Red|Green|Blue|Gray|Grey|Yellow|Orange|Transparent|Silver)\"",
-        RegexOptions.Compiled,
-        MatchTimeout);
-
-    private static readonly Regex SetterColorLiteral = new(
-        "Value=\"(?:#[0-9A-Fa-f]{3,8}|Black|White|Red|Green|Blue|Gray|Grey|Yellow|Orange|Transparent|Silver)\"",
-        RegexOptions.Compiled,
-        MatchTimeout);
-
-    private static readonly Regex NumericFontSize = new("FontSize=\"[0-9]", RegexOptions.Compiled, MatchTimeout);
-
     private static readonly string[] StyleFiles = ["Semantic.xaml"];
+
+    private static readonly HashSet<string> ColorProperties = new(StringComparer.Ordinal)
+    {
+        "Color",
+        "Stroke",
+        "Background",
+        "Foreground",
+    };
 
     [Test]
     public void ScreenXaml_DoesNotRestateColoursOrFontSizes()
     {
         var offences = ScreenFiles()
-            .SelectMany(file => FindOffences(file, [HexColorLiteral, NamedColorLiteral, SetterColorLiteral, NumericFontSize]))
+            .SelectMany(file => FindOffences(file, checkFontSize: true))
             .ToArray();
 
         Assert.That(offences, Is.Empty, "Use a shared style or token from Resources/Styles instead of a literal:\n" + string.Join('\n', offences));
@@ -45,7 +38,7 @@ public sealed class XamlStylingTests
         var offences = Directory
             .GetFiles(Path.Combine(MauiRoot(), "Resources", "Styles"), "*.xaml")
             .Where(file => !StyleFiles.Contains(Path.GetFileName(file), StringComparer.Ordinal))
-            .SelectMany(file => FindOffences(file, [HexColorLiteral, NamedColorLiteral, SetterColorLiteral]))
+            .SelectMany(file => FindOffences(file, checkFontSize: false))
             .ToArray();
 
         Assert.That(offences, Is.Empty, "Raw colours belong in Resources/Styles/Semantic.xaml; reference a token elsewhere:\n" + string.Join('\n', offences));
@@ -67,17 +60,63 @@ public sealed class XamlStylingTests
         return relative.Contains("bin", StringComparer.Ordinal) || relative.Contains("obj", StringComparer.Ordinal);
     }
 
-    private static IEnumerable<string> FindOffences(string file, Regex[] patterns)
+    private static IEnumerable<string> FindOffences(string file, bool checkFontSize)
     {
-        var lines = File.ReadAllLines(file);
-        for (var index = 0; index < lines.Length; index++)
+        var document = XDocument.Load(file, LoadOptions.SetLineInfo);
+        var relativePath = Path.GetRelativePath(MauiRoot(), file);
+
+        foreach (var element in document.Descendants())
         {
-            if (patterns.Any(pattern => pattern.IsMatch(lines[index])))
+            var line = ((IXmlLineInfo)element).LineNumber;
+
+            foreach (var attribute in element.Attributes())
             {
-                yield return $"{Path.GetRelativePath(MauiRoot(), file)}:{index + 1}: {lines[index].Trim()}";
+                var name = attribute.Name.LocalName;
+                var value = attribute.Value.Trim();
+
+                if (IsColorProperty(name) && IsLiteralValue(value))
+                {
+                    yield return $"{relativePath}:{line}: {name}=\"{value}\"";
+                }
+
+                if (checkFontSize && name == "FontSize" && IsNumericLiteral(value))
+                {
+                    yield return $"{relativePath}:{line}: FontSize=\"{value}\"";
+                }
+            }
+
+            if (element.Name.LocalName != "Setter")
+            {
+                continue;
+            }
+
+            var property = element.Attribute("Property")?.Value.Trim();
+            var setterValue = element.Attribute("Value")?.Value.Trim();
+            if (property is null || setterValue is null)
+            {
+                continue;
+            }
+
+            if (IsColorProperty(property) && IsLiteralValue(setterValue))
+            {
+                yield return $"{relativePath}:{line}: Setter {property}=\"{setterValue}\"";
+            }
+
+            if (checkFontSize && property == "FontSize" && IsNumericLiteral(setterValue))
+            {
+                yield return $"{relativePath}:{line}: Setter FontSize=\"{setterValue}\"";
             }
         }
     }
+
+    private static bool IsColorProperty(string propertyName) =>
+        propertyName.EndsWith("Color", StringComparison.Ordinal) || ColorProperties.Contains(propertyName);
+
+    private static bool IsLiteralValue(string value) =>
+        value.Length > 0 && !value.StartsWith('{');
+
+    private static bool IsNumericLiteral(string value) =>
+        value.Length > 0 && char.IsDigit(value[0]);
 
     private static string MauiRoot() =>
         Path.GetFullPath(Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", "..", "src", "Ccw.Boxing.BoxingTrainer.Maui"));
