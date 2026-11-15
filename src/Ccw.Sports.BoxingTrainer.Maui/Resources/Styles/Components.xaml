@@ -565,7 +565,6 @@
         <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
     </Style>
 
-
     <Style x:Key="EmptyStateText" TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
