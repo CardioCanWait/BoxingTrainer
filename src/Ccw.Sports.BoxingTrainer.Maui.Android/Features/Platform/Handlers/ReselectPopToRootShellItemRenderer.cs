@@ -23,12 +23,24 @@ public sealed class ReselectPopToRootShellItemRenderer : ShellItemRenderer, Navi
     {
     }
 
+    private BottomNavigationView? _bottomNavigation;
+
     /// <inheritdoc />
     public override AView OnCreateView(LayoutInflater inflater, ViewGroup? container, Bundle? savedInstanceState)
     {
         var view = base.OnCreateView(inflater, container, savedInstanceState);
-        FindBottomNavigation(view)?.SetOnItemReselectedListener(this);
+        _bottomNavigation = FindBottomNavigation(view);
+        _bottomNavigation?.SetOnItemReselectedListener(this);
         return view;
+    }
+
+    /// <inheritdoc />
+    public override void OnDestroyView()
+    {
+        // Detach first so a tap that arrives while the view is being torn down cannot reach this renderer.
+        _bottomNavigation?.SetOnItemReselectedListener(null);
+        _bottomNavigation = null;
+        base.OnDestroyView();
     }
 
     /// <inheritdoc />
@@ -44,9 +56,9 @@ public sealed class ReselectPopToRootShellItemRenderer : ShellItemRenderer, Navi
         {
             await navigation.PopToRootAsync();
         }
-        catch (InvalidOperationException)
+        catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException)
         {
-            // The stack changed while the tap was handled (for example the page was already closing); nothing is left to pop.
+            // The stack changed while the tap was handled (for example the page was already closing) or the view is gone; nothing is left to pop.
         }
     }
 
