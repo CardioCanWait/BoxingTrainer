@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.About.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.About.Views.AboutPrivacyPage"
              x:DataType="vm:AboutPrivacyViewModel"
              Title="{x:Static res:AppResources.AboutAndPrivacyLink}">
@@ -13,16 +14,16 @@
                     <TapGestureRecognizer Command="{Binding RegisterTapCommand}" />
                 </VerticalStackLayout.GestureRecognizers>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpacingMd}">
-                    <Button Text="{x:Static res:AppResources.AboutTab}" Command="{Binding ShowAboutCommand}" Style="{StaticResource SecondaryButton}">
+                    <Button Text="{x:Static res:AppResources.PrivacyTab}" Command="{Binding ShowPrivacyCommand}" Style="{StaticResource SecondaryButton}">
                         <Button.Triggers>
-                            <DataTrigger TargetType="Button" Binding="{Binding IsAboutTabSelected}" Value="True">
+                            <DataTrigger TargetType="Button" Binding="{Binding IsPrivacyTabSelected}" Value="True">
                                 <Setter Property="Style" Value="{StaticResource BaseButton}" />
                             </DataTrigger>
                         </Button.Triggers>
                     </Button>
-                    <Button Grid.Column="1" Text="{x:Static res:AppResources.PrivacyTab}" Command="{Binding ShowPrivacyCommand}" Style="{StaticResource SecondaryButton}">
+                    <Button Grid.Column="1" Text="{x:Static res:AppResources.AboutTab}" Command="{Binding ShowAboutCommand}" Style="{StaticResource SecondaryButton}">
                         <Button.Triggers>
-                            <DataTrigger TargetType="Button" Binding="{Binding IsPrivacyTabSelected}" Value="True">
+                            <DataTrigger TargetType="Button" Binding="{Binding IsAboutTabSelected}" Value="True">
                                 <Setter Property="Style" Value="{StaticResource BaseButton}" />
                             </DataTrigger>
                         </Button.Triggers>
@@ -43,14 +44,14 @@
                             <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource SpacingSm}" VerticalOptions="Center">
                                 <BoxView Style="{StaticResource HeroAccentBar}" />
                                 <Label Text="{x:Static res:AppResources.AboutPublisherLink}" Style="{StaticResource CardTitle}" />
-                                <Label Text="{Binding PublisherHost}" Style="{StaticResource RowMeta}" />
+                                <Label Text="{x:Static res:AppResources.AboutMoreApps}" Style="{StaticResource RowMeta}" />
                             </VerticalStackLayout>
                         </Grid>
                     </Border>
 
                     <!-- Change log: the installed version and the latest release notes (the app keeps only the latest). -->
                     <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
-                        <Label Text="{x:Static res:AppResources.ChangesHeading}" Style="{StaticResource SectionHeader}" />
+                        <Label Text="{x:Static res:AppResources.ChangesHeading}" Style="{StaticResource GroupHeader}" Padding="0" />
                         <Label Text="{Binding Version, StringFormat={x:Static res:AppResources.AboutVersionFormat}}" Style="{StaticResource RowMeta}" />
                         <Label Text="{x:Static res:AppResources.ChangesEmpty}" IsVisible="{Binding HasNoChanges}" Style="{StaticResource RowSubtitle}" />
                         <VerticalStackLayout BindableLayout.ItemsSource="{Binding Changes}" Spacing="{StaticResource SpacingSm}">
@@ -73,10 +74,20 @@
                 </VerticalStackLayout>
 
                 <VerticalStackLayout IsVisible="{Binding IsPrivacyTabSelected}" Spacing="{StaticResource SpacingMd}">
-                    <Button Text="{x:Static res:AppResources.PrivacyPolicyPromptLink}"
-                            Command="{Binding OpenPrivacyPolicyCommand}"
-                            Style="{StaticResource GhostButton}"
-                            HorizontalOptions="Start" />
+                    <!-- The policy opens in the system browser, which the icon says. -->
+                    <Grid>
+                        <Button Command="{Binding OpenPrivacyPolicyCommand}"
+                                Style="{StaticResource SecondaryButton}"
+                                SemanticProperties.Description="{x:Static res:AppResources.PrivacyPolicyPromptLink}" />
+                        <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
+                            <Label Text="{x:Static res:AppResources.PrivacyPolicyPromptLink}" Style="{StaticResource ButtonOverlayLabel}" />
+                            <Image Source="open_in_new.svg" Style="{StaticResource ButtonImageInline}">
+                                <Image.Behaviors>
+                                    <toolkit:IconTintColorBehavior TintColor="{StaticResource OnAccent}" />
+                                </Image.Behaviors>
+                            </Image>
+                        </HorizontalStackLayout>
+                    </Grid>
                     <Button Text="{x:Static res:AppResources.AdaptPrivacySettingsButton}" Command="{Binding AdaptPrivacySettingsCommand}" />
                     <Label Text="{x:Static res:AppResources.PrivacySettingsUnavailableMessage}"
                            IsVisible="{Binding IsPrivacyUnavailableMessageVisible}"

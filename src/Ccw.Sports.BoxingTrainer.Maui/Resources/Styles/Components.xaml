@@ -79,6 +79,15 @@
         <Setter Property="InputTransparent" Value="True" />
     </Style>
 
+    <!-- Image (SVG) counterpart of ButtonIconInline for glyphs that are not in the icon font; tinted by the screen with IconTintColorBehavior. -->
+    <Style x:Key="ButtonImageInline" TargetType="Image">
+        <Setter Property="WidthRequest" Value="{StaticResource FontSizeIcon}" />
+        <Setter Property="HeightRequest" Value="{StaticResource FontSizeIcon}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
     <Style x:Key="ButtonOverlayContent" TargetType="HorizontalStackLayout">
         <Setter Property="HorizontalOptions" Value="Center" />
         <Setter Property="VerticalOptions" Value="Center" />

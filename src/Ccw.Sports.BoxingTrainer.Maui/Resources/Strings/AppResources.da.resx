@@ -763,4 +763,8 @@
     <value>Der er endnu ingen udgivelsesnoter til denne version.</value>
     <comment>Shown on the About tab when no release notes are available for the installed version.</comment>
   </data>
+  <data name="AboutMoreApps" xml:space="preserve">
+    <value>Se flere af mine apps</value>
+    <comment>Small line under the publisher name on the About tab's publisher card, inviting the user to open the publisher's website to see its other apps. The card is tappable. Written in the publisher's voice (first person).</comment>
+  </data>
 </root>

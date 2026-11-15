@@ -763,4 +763,8 @@
     <value>이 버전의 릴리스 노트가 아직 없습니다.</value>
     <comment>Shown on the About tab when no release notes are available for the installed version.</comment>
   </data>
+  <data name="AboutMoreApps" xml:space="preserve">
+    <value>내 다른 앱 더 보기</value>
+    <comment>Small line under the publisher name on the About tab's publisher card, inviting the user to open the publisher's website to see its other apps. The card is tappable. Written in the publisher's voice (first person).</comment>
+  </data>
 </root>

@@ -763,4 +763,8 @@
     <value>Belum ada catatan rilis untuk versi ini.</value>
     <comment>Shown on the About tab when no release notes are available for the installed version.</comment>
   </data>
+  <data name="AboutMoreApps" xml:space="preserve">
+    <value>Lihat aplikasi saya lainnya</value>
+    <comment>Small line under the publisher name on the About tab's publisher card, inviting the user to open the publisher's website to see its other apps. The card is tappable. Written in the publisher's voice (first person).</comment>
+  </data>
 </root>

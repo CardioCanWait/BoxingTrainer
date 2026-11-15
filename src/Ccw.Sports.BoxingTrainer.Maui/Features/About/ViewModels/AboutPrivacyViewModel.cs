@@ -47,9 +47,6 @@ public partial class AboutPrivacyViewModel(
     /// <summary>True when no release notes are available for the installed version.</summary>
     public bool HasNoChanges => Changes.Count == 0;
 
-    /// <summary>The publisher's web address as shown on the publisher card.</summary>
-    public string PublisherHost => about.PublisherHost;
-
     /// <summary>True while the Privacy tab is selected.</summary>
     public bool IsPrivacyTabSelected => !IsAboutTabSelected;
 

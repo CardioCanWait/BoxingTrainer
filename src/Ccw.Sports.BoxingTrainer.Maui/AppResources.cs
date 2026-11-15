@@ -55,6 +55,7 @@ public static class AppResources
     public static string HuaweiConsentDeny => Get(nameof(HuaweiConsentDeny));
     public static string HuaweiTelemetryConsentTitle => Get(nameof(HuaweiTelemetryConsentTitle));
     public static string HuaweiTelemetryConsentMessage => Get(nameof(HuaweiTelemetryConsentMessage));
+    public static string AboutMoreApps => Get(nameof(AboutMoreApps));
     public static string ChangesHeading => Get(nameof(ChangesHeading));
     public static string ChangesEmpty => Get(nameof(ChangesEmpty));
     public static string AboutAndPrivacyLink => Get(nameof(AboutAndPrivacyLink));

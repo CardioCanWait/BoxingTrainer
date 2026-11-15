@@ -763,4 +763,8 @@
     <value>Încă nu există note pentru această versiune.</value>
     <comment>Shown on the About tab when no release notes are available for the installed version.</comment>
   </data>
+  <data name="AboutMoreApps" xml:space="preserve">
+    <value>Vezi mai multe aplicații de-ale mele</value>
+    <comment>Small line under the publisher name on the About tab's publisher card, inviting the user to open the publisher's website to see its other apps. The card is tappable. Written in the publisher's voice (first person).</comment>
+  </data>
 </root>

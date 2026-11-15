@@ -763,4 +763,8 @@
     <value>此版本暂无更新说明。</value>
     <comment>Shown on the About tab when no release notes are available for the installed version.</comment>
   </data>
+  <data name="AboutMoreApps" xml:space="preserve">
+    <value>查看我的更多应用</value>
+    <comment>Small line under the publisher name on the About tab's publisher card, inviting the user to open the publisher's website to see its other apps. The card is tappable. Written in the publisher's voice (first person).</comment>
+  </data>
 </root>

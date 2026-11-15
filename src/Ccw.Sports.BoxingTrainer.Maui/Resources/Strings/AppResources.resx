@@ -810,4 +810,8 @@
     <value>No release notes for this version yet.</value>
     <comment>Shown on the About tab when no release notes are available for the installed version. ccw-localization-max-chars: 60</comment>
   </data>
+  <data name="AboutMoreApps" xml:space="preserve">
+    <value>See more of my applications</value>
+    <comment>Small line under the publisher name on the About tab's publisher card, inviting the user to open the publisher's website to see its other apps. The card is tappable. Written in the publisher's voice (first person). ccw-localization-max-chars: 40</comment>
+  </data>
 </root>
