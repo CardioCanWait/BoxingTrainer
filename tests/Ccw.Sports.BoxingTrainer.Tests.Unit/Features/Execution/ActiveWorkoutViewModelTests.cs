@@ -1,0 +1,229 @@
+using System.Globalization;
+using Ccw.Sports.BoxingTrainer.Domain.Execution;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Maui;
+using Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
+using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Foundation.UserPromptCoordination;
+using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
+using NSubstitute;
+using NUnit.Framework;
+
+namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
+
+/// <summary>The active workout screen's view model driving the real execution engine on a virtual clock: what it shows and what its buttons do.</summary>
+[TestFixture]
+public sealed class ActiveWorkoutViewModelTests
+{
+    private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
+    private ExecutionTestRig _rig = null!;
+    private WorkoutLaunchService _launcher = null!;
+    private WorkoutSurveyLauncher _survey = null!;
+    private IAlertDisplay _alerts = null!;
+    private ActiveWorkoutViewModel _sut = null!;
+
+    [SetUp]
+    public void SetUp()
+    {
+        AppResources.Culture = CultureInfo.InvariantCulture;
+        _rig = new ExecutionTestRig();
+        _launcher = new WorkoutLaunchService(new AppNavigationService());
+        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Drills, _rig.Stop, _rig.Recovery);
+        _survey = new WorkoutSurveyLauncher(new AppNavigationService());
+        _alerts = Substitute.For<IAlertDisplay>();
+        _sut = new ActiveWorkoutViewModel(coordinator, _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), new AppNavigationService(), _survey, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
+    }
+
+    [TearDown]
+    public void TearDown() => AppResources.Culture = null;
+
+    private static readonly WorkoutPlan Plan = TwoRoundPlan();
+
+    private static WorkoutPlan TwoRoundPlan() => WorkoutPlanFixtures.Workout([
+        WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.IndividualCommands, 10), WorkoutPlanFixtures.Drill("d2", DrillExecutionMode.IndividualCommands, 10)),
+        WorkoutPlanFixtures.Round("r2", 10, 0, WorkoutPlanFixtures.Drill("d3", DrillExecutionMode.IndividualCommands, 10)),
+    ]);
+
+    private async Task<Task> StartAsync()
+    {
+        _launcher.Prepare(Plan);
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(3));
+        return load;
+    }
+
+    [Test]
+    public async Task WithoutAPendingWorkout_ShowsTheNoWorkoutMessage()
+    {
+        await _sut.LoadCommand.ExecuteAsync(null);
+        Assert.That(_sut.Headline, Is.EqualTo(AppResources.ActiveWorkoutNoWorkout));
+        Assert.That(_sut.IsFinished, Is.False);
+    }
+
+    [Test]
+    public async Task WhileTraining_ShowsRoundDrillCountdownComboAndPace()
+    {
+        var load = await StartAsync();
+
+        Assert.That(_sut.Headline, Is.EqualTo("Round 1 of 2"));
+        Assert.That(_sut.Detail, Is.EqualTo("Drill 1 of 2"));
+        Assert.That(_sut.ClockText, Is.EqualTo("0:17").Or.EqualTo("0:18"), "round time left, counted down");
+        Assert.That(_sut.ComboText, Is.Not.Empty);
+        Assert.That(_sut.PaceText, Is.EqualTo("Pace 100%"));
+        Assert.That(_sut.PaceTone, Is.EqualTo(PaceTone.Nominal));
+        Assert.That(_sut.CanAdjustPace && _sut.CanSkip, Is.True);
+        await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+    }
+
+    [Test]
+    public async Task PauseOrResume_TogglesThePausedState()
+    {
+        var load = await StartAsync();
+
+        _sut.PauseOrResumeCommand.Execute(null);
+        Assert.That(_sut.IsPaused, Is.True);
+        Assert.That(_sut.Headline, Is.EqualTo("Paused"));
+        Assert.That(_sut.Detail, Is.EqualTo("Round 1 of 2"));
+        Assert.That(_sut.CanAdjustPace, Is.False);
+
+        _sut.PauseOrResumeCommand.Execute(null);
+        Assert.That(_sut.IsPaused, Is.False);
+        Assert.That(_sut.Headline, Is.EqualTo("Round 1 of 2"));
+        await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+    }
+
+    [Test]
+    public async Task FasterAndSlower_ChangeThePaceShown()
+    {
+        var load = await StartAsync();
+
+        _sut.FasterCommand.Execute(null);
+        Assert.That(_sut.PaceText, Is.EqualTo("Pace 125%"));
+        Assert.That(_sut.PaceTone, Is.EqualTo(PaceTone.Faster));
+        _sut.SlowerCommand.Execute(null);
+        _sut.SlowerCommand.Execute(null);
+        Assert.That(_sut.PaceText, Is.EqualTo("Pace 80%"));
+        Assert.That(_sut.PaceTone, Is.EqualTo(PaceTone.Slower));
+        await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+    }
+
+    [Test]
+    public async Task SkipDrill_MovesToTheNextDrill()
+    {
+        var load = await StartAsync();
+
+        _sut.SkipDrillCommand.Execute(null);
+        await _rig.Pump(TimeSpan.FromMilliseconds(500));
+
+        Assert.That(_sut.Detail, Is.EqualTo("Drill 2 of 2"));
+        await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+    }
+
+    [Test]
+    public async Task WhenTheWorkoutEnds_IsFinishedAndTheSummaryIsAvailable()
+    {
+        var load = await StartAsync();
+        await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+
+        Assert.That(_sut.IsFinished, Is.True);
+        Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
+        Assert.That(_sut.Summary.HistoryEntryId, Is.Not.Null.And.Not.Empty);
+        Assert.That(_sut.Headline, Is.EqualTo("Workout complete"));
+    }
+
+    private Task<int> Finish(Task load) => _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+
+    [Test]
+    public async Task End_AsksFirst_AndWhenConfirmedEndsTheWorkoutAsInterrupted()
+    {
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+        var load = await StartAsync();
+
+        await _sut.EndCommand.ExecuteAsync(null);
+        await Finish(load);
+
+        await _alerts.Received(1).ConfirmAsync("End workout?", Arg.Any<string>(), "End workout", "Keep going");
+        Assert.That(_sut.IsFinished, Is.True);
+        Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
+        Assert.That(_sut.Headline, Is.EqualTo("Workout ended"));
+        Assert.That(_sut.ShowControls, Is.False);
+    }
+
+    [Test]
+    public async Task End_WhenDeclined_CarriesOnWithTheWorkout()
+    {
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(false);
+        var load = await StartAsync();
+
+        await _sut.EndCommand.ExecuteAsync(null);
+
+        Assert.That(_sut.IsPaused, Is.False);
+        Assert.That(_sut.IsFinished, Is.False);
+        Assert.That(_rig.Engine.Snapshot!.StopRequested, Is.False);
+        await Finish(load);
+        Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
+    }
+
+    private async Task LeaveACheckpointAsync()
+    {
+        using var cts = new CancellationTokenSource();
+        var first = _rig.Engine.Handle(new StartWorkoutCommand(Plan), cts.Token);
+        await _rig.Pump(TimeSpan.FromSeconds(3));
+        await cts.CancelAsync();
+        await _rig.PumpUntilDone(first, Limit);
+        Assert.That(await _rig.Recovery.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Execution.Queries.GetPendingCheckpointQuery()), Is.Not.Null);
+    }
+
+    [Test]
+    public async Task AnInterruptedWorkoutOfThisPlan_IsOfferedAndContinuedPaused()
+    {
+        await LeaveACheckpointAsync();
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+
+        var load = await StartAsync();
+
+        await _alerts.Received(1).ConfirmAsync("Continue workout?", Arg.Any<string>(), "Continue", "Start over");
+        Assert.That(_sut.Headline, Is.EqualTo("Paused"), "a continued workout waits for the user");
+        _sut.PauseOrResumeCommand.Execute(null);
+        await Finish(load);
+        Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
+    }
+
+    [Test]
+    public async Task DecliningTheOffer_DiscardsTheCheckpointAndStartsOver()
+    {
+        await LeaveACheckpointAsync();
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(false);
+
+        var load = await StartAsync();
+
+        Assert.That(_sut.Headline, Is.EqualTo("Round 1 of 2"));
+        await Finish(load);
+    }
+
+    [Test]
+    public async Task AfterTheWorkoutEnded_DoneOpensTheSurveyForTheRecordedSession()
+    {
+        var load = await StartAsync();
+        await Finish(load);
+
+        await _sut.CloseCommand.ExecuteAsync(null);
+
+        Assert.That(_survey.Take(), Is.EqualTo(_sut.Summary!.HistoryEntryId));
+    }
+
+    [Test]
+    public async Task AfterTheWorkoutEnded_EndJustLeavesWithoutAsking()
+    {
+        var load = await StartAsync();
+        await Finish(load);
+
+        await _sut.EndCommand.ExecuteAsync(null);
+
+        await _alerts.DidNotReceiveWithAnyArgs().ConfirmAsync(default!, default!, default!, default!);
+    }
+}

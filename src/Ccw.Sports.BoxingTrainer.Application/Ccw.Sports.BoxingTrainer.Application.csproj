@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Ccw.Sports.BoxingTrainer.Application</AssemblyName>
+    <RootNamespace>Ccw.Sports.BoxingTrainer.Application</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Domain\Ccw.Sports.BoxingTrainer.Domain.csproj" />
+    <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Ports\Ccw.Sports.BoxingTrainer.Ports.csproj" />
+    <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Primitives\Ccw.Sports.BoxingTrainer.Primitives.csproj" />
+    <PackageReference Include="CardioCanWait.Foundation.Abstractions" Version="1.20.10116" />
+    <PackageReference Include="CardioCanWait.Foundation.Notifications" Version="1.20.10116" />
+  </ItemGroup>
+</Project>

@@ -3,28 +3,28 @@
   "widgets": [
     {
       "kind": "SampleWidget",
-      "image": "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Resources/drawable-nodpi/widget_preview_sample.png",
+      "image": "src/Ccw.Sports.BoxingTrainer.Maui.Android/Resources/drawable-nodpi/widget_preview_sample.png",
       "sources": [
-        "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Features/Widgets/Infrastructure/WidgetPreviewFactory.cs",
-        "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Features/Widgets/Infrastructure/WidgetStyleSettings.cs",
-        "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Features/Widgets/Infrastructure/WidgetAndroidResources.cs",
-        "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Features/Widgets/Infrastructure/SampleWidgetProvider.cs",
-        "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Resources/layout/sample_widget.axml",
-        "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Resources/values/dimens.xml",
-        "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Resources/values-v31/dimens.xml",
-        "src/Ccw.Boxing.BoxingTrainer.Primitives/Features/Widgets/PureWidgetPreviewSample.cs",
-        "src/Ccw.Boxing.BoxingTrainer.Primitives/Features/Widgets/PureWidgetAppearanceSettings.cs"
+        "src/Ccw.Sports.BoxingTrainer.Maui.Android/Features/Widgets/Infrastructure/WidgetPreviewFactory.cs",
+        "src/Ccw.Sports.BoxingTrainer.Maui.Android/Features/Widgets/Infrastructure/WidgetStyleSettings.cs",
+        "src/Ccw.Sports.BoxingTrainer.Maui.Android/Features/Widgets/Infrastructure/WidgetAndroidResources.cs",
+        "src/Ccw.Sports.BoxingTrainer.Maui.Android/Features/Widgets/Infrastructure/SampleWidgetProvider.cs",
+        "src/Ccw.Sports.BoxingTrainer.Maui.Android/Resources/layout/sample_widget.axml",
+        "src/Ccw.Sports.BoxingTrainer.Maui.Android/Resources/values/dimens.xml",
+        "src/Ccw.Sports.BoxingTrainer.Maui.Android/Resources/values-v31/dimens.xml",
+        "src/Ccw.Sports.BoxingTrainer.Primitives/Features/Widgets/PureWidgetPreviewSample.cs",
+        "src/Ccw.Sports.BoxingTrainer.Primitives/Features/Widgets/PureWidgetAppearanceSettings.cs"
       ],
-      "sourceHash": "83dfe9ca757fde7fdb2aec0ef510750ce45048db6a36af81e5fc02e9c766d0f6",
+      "sourceHash": "68f22560713f088f5718b4f0bc13b830b170f9c05e516f47e7ad937d494e3751",
       "strings": {
-        "file": "src/Ccw.Boxing.BoxingTrainer.Maui.Android/Resources/values/strings.xml",
+        "file": "src/Ccw.Sports.BoxingTrainer.Maui.Android/Resources/values/strings.xml",
         "keys": [
           "widget_provider_label",
           "widget_sample_refreshes_label"
         ]
       },
       "ios": {
-        "image": "src/Ccw.Boxing.BoxingTrainer.Maui/Platforms/iOS/Resources/widget_preview_sample.png",
+        "image": "src/Ccw.Sports.BoxingTrainer.Maui/Platforms/iOS/Resources/widget_preview_sample.png",
         "sources": [
           "native/AppleWidgets/SampleWidgets/SampleWidget.swift",
           "native/AppleWidgets/SampleWidgets/SampleWidgetTimelineProvider.swift",

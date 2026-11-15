@@ -1,0 +1,127 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Customization.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Customization.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Home.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Home.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Recommendations.Services;
+using Ccw.Sports.BoxingTrainer.Domain.Planning;
+using Ccw.Sports.BoxingTrainer.Domain.Recommendations;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
+using Ccw.Sports.BoxingTrainer.Domain.Validation;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.CuratedCatalog;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Recommendations;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
+using NUnit.Framework;
+
+namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Home;
+
+/// <summary>The presentation-facing services must turn recommendations, templates and customization choices into plans that start immediately, offline.</summary>
+[TestFixture]
+public sealed class HomeServiceTests
+{
+    private InMemoryUserPreferencesPort _preferences = null!;
+    private InMemoryWorkoutHistoryPort _history = null!;
+    private InMemoryTrainingProfilePort _profile = null!;
+    private MutableClock _time = null!;
+    private HomeService _home = null!;
+    private WorkoutCatalogService _catalog = null!;
+    private CustomWorkoutService _custom = null!;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _preferences = new InMemoryUserPreferencesPort();
+        _history = new InMemoryWorkoutHistoryPort();
+        _profile = new InMemoryTrainingProfilePort();
+        _time = new MutableClock(new DateTimeOffset(2026, 11, 13, 9, 0, 0, TimeSpan.Zero));
+        var prefs = new UserPreferencesService(_preferences);
+        var planning = new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator());
+        var recommendations = new RecommendationService(
+            prefs,
+            new FeedbackAdaptationService(_profile, _history),
+            new WorkoutHistoryService(_history),
+            new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()));
+        _home = new HomeService(recommendations, planning, _time);
+        _catalog = new WorkoutCatalogService(prefs, planning, _time);
+        _custom = new CustomWorkoutService(prefs, planning, _time);
+    }
+
+    [Test]
+    public async Task RecommendedStart_NewUser_IsTheStarterPlan()
+    {
+        var start = await _home.Handle(new GetRecommendedStartQuery());
+
+        Assert.That(start.Recommendation.Source, Is.EqualTo(RecommendationSource.Starter));
+        Assert.That(start.Plan, Is.SameAs(start.Recommendation.Plan));
+    }
+
+    [Test]
+    public async Task RecommendedStart_ExperiencedUser_IsPlannedFromTheSpecWithItsRestAndIsStableWithinADay()
+    {
+        _profile.Stored = RecommendationFixtures.Advanced;
+        await _history.AppendAsync(RecommendationFixtures.Entry("a", 1, WorkoutObjective.Technique));
+
+        var first = await _home.Handle(new GetRecommendedStartQuery());
+        _time.Advance(TimeSpan.FromHours(5));
+        var sameDay = await _home.Handle(new GetRecommendedStartQuery());
+        _time.Advance(TimeSpan.FromDays(1));
+        var nextDay = await _home.Handle(new GetRecommendedStartQuery());
+
+        Assert.That(first.Recommendation.Source, Is.EqualTo(RecommendationSource.NeedsGeneration));
+        Assert.That(first.Plan.Objective, Is.EqualTo(first.Recommendation.Spec.Objective));
+        Assert.That(first.Plan.Rounds, Has.Length.EqualTo(first.Recommendation.Spec.RoundCount));
+        Assert.That(first.Plan.Rounds[0].RestAfter, Is.EqualTo(first.Recommendation.Spec.RestDuration));
+        Assert.That(sameDay.Plan, Is.EqualTo(first.Plan));
+        Assert.That(nextDay.Plan.Id, Is.Not.EqualTo(first.Plan.Id));
+    }
+
+    [Test]
+    public async Task PlanTemplate_UsesTheSportAndEquipmentModeFromPreferences()
+    {
+        _preferences.Stored = new UserPreferences(CombatSport.MuayThai, TrainingMode.Shadowboxing);
+
+        var plan = await _catalog.Handle(new PlanTemplateWorkoutQuery("speed-hands"));
+
+        Assert.That(plan.Sport, Is.EqualTo(CombatSport.MuayThai));
+        Assert.That(plan.TrainingMode, Is.EqualTo(TrainingMode.Shadowboxing));
+        Assert.That(plan.Objective, Is.EqualTo(WorkoutObjective.SpeedAndExplosiveness));
+    }
+
+    [Test]
+    public void PlanTemplate_UnknownId_Throws() =>
+        Assert.ThrowsAsync<ArgumentException>(() => _catalog.Handle(new PlanTemplateWorkoutQuery("nope")));
+
+    [Test]
+    public void Catalog_GroupsEveryTemplateExactlyOnce()
+    {
+        var groups = _catalog.Handle(new GetTemplateCatalogQuery());
+
+        Assert.That(groups.SelectMany(g => g).Count(), Is.EqualTo(Primitives.Features.Catalog.PureWorkoutTemplateCatalog.All.Length));
+    }
+
+    [Test]
+    public async Task Customization_DefaultsFollowPreferences_AndPlanHonoursChoices()
+    {
+        _preferences.Stored = new UserPreferences(CombatSport.Kickboxing, TrainingMode.Shadowboxing, excludedTechniqueIds: ["lead-hook"]);
+
+        var defaults = await _custom.Handle(new GetCustomWorkoutDefaultsQuery());
+        var plan = await _custom.Handle(new PlanCustomWorkoutQuery(defaults with { RoundCount = 3, Rest = TimeSpan.FromSeconds(30) }));
+
+        Assert.That(defaults.Sport, Is.EqualTo(CombatSport.Kickboxing));
+        Assert.That(defaults.TrainingMode, Is.EqualTo(TrainingMode.Shadowboxing));
+        Assert.That(defaults.ExcludedTechniqueIds, Is.EqualTo(new[] { "lead-hook" }));
+        Assert.That(plan.Rounds, Has.Length.EqualTo(3));
+        Assert.That(plan.Rounds[0].RestAfter, Is.EqualTo(TimeSpan.FromSeconds(30)));
+        Assert.That(plan.TrainingMode, Is.EqualTo(TrainingMode.Shadowboxing));
+    }
+}

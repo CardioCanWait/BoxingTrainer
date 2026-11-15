@@ -1,0 +1,87 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
+using Ccw.Sports.BoxingTrainer.Domain.Execution;
+using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
+
+namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
+
+/// <summary>
+/// Starts a workout run: from the beginning, or from a checkpoint to continue an interrupted workout (the run then begins paused
+/// so nothing is spoken before the user is ready). While a run lasts it holds the platform's <see cref="IAudioSessionPort"/> session, when the head provides one, so speech continues with the screen locked. The run itself (training clock, spoken commands through
+/// <see cref="AudioInstructionService"/>, state machine, history recording, checkpointing) is an internal object registered in the
+/// <see cref="ActiveWorkoutRegistry"/>; pause/resume/pace live in <see cref="WorkoutPlaybackControlService"/>, the two-step stop in
+/// <see cref="WorkoutStopService"/> and checkpoint lookup in <see cref="WorkoutRecoveryService"/>. All time comes from
+/// <see cref="TimeProvider"/>, so tests drive a whole workout with a virtual clock. Register as a singleton.
+/// </summary>
+public sealed class WorkoutExecutionService(
+    AudioInstructionService audio,
+    IWorkoutHistoryPort history,
+    IWorkoutCheckpointPort checkpoints,
+    ActiveWorkoutRegistry registry,
+    TimeProvider timeProvider,
+    IAudioSessionPort? audioSession = null)
+{
+    /// <summary>Raised after every state or position change of the run (see <see cref="ActiveWorkoutRegistry.SnapshotChanged"/>).</summary>
+    public event EventHandler<WorkoutExecutionSnapshot>? SnapshotChanged
+    {
+        add => registry.SnapshotChanged += value;
+        remove => registry.SnapshotChanged -= value;
+    }
+
+    /// <summary>State of the current (or last) run; null before the first start.</summary>
+    public WorkoutExecutionSnapshot? Snapshot => registry.Snapshot;
+
+    /// <summary>
+    /// Runs the workout and completes when it reaches Completed or Interrupted. Cancelling <paramref name="cancellationToken"/>
+    /// interrupts it (the returned task still completes normally with an Interrupted summary; the last checkpoint is kept).
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The previous workout has not completely finished.</exception>
+    /// <exception cref="ArgumentException">The checkpoint belongs to another plan or does not fit this plan.</exception>
+    public Task<WorkoutRunSummary> Handle(StartWorkoutCommand command, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        ArgumentNullException.ThrowIfNull(command.Plan);
+        ValidateResume(command);
+        return registry.Begin(publish => new WorkoutRun(command.Plan, command.ResumeFrom, audio, history, checkpoints, audioSession, timeProvider, publish, cancellationToken));
+    }
+
+    private static void ValidateResume(StartWorkoutCommand command)
+    {
+        var resume = command.ResumeFrom;
+        if (resume is null)
+        {
+            return;
+        }
+
+        var blocks = PureWorkoutTimeline.Blocks(command.Plan);
+        if (resume.WorkoutPlanId != command.Plan.Id)
+        {
+            throw new ArgumentException("The checkpoint belongs to a different workout plan.", nameof(command));
+        }
+
+        if (resume.BlockIndex >= blocks.Count || resume.TrainingElapsed < resume.ElapsedInSegment || !FitsBlock(resume, blocks[resume.BlockIndex]))
+        {
+            throw new ArgumentException("The checkpoint does not fit the workout plan.", nameof(command));
+        }
+    }
+
+    private static bool FitsBlock(WorkoutCheckpoint resume, WorkoutBlock block)
+    {
+        if (resume.State == WorkoutExecutionState.Preparing)
+        {
+            return false;
+        }
+
+        if (resume.State == WorkoutExecutionState.Resting)
+        {
+            return block.RestAfter > TimeSpan.Zero && resume.ElapsedInSegment <= block.RestAfter;
+        }
+
+        var drills = block.Round.Drills;
+        return resume.ElapsedInSegment <= block.Round.Duration
+            && resume.DrillIndex <= drills.Length
+            && (resume.DrillIndex == drills.Length ? resume.ElapsedInDrill == TimeSpan.Zero : resume.ElapsedInDrill <= drills[resume.DrillIndex].Duration);
+    }
+}

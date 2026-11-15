@@ -1,0 +1,27 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
+using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
+
+namespace Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
+
+/// <summary>
+/// The write side of the favourite workouts (reading is <see cref="FavoriteWorkoutsLookupService"/>). Saving stores the complete plan (so it can be repeated exactly) under a new favourite id stamped
+/// with the current time; a plan that is already a favourite (same plan id) is not duplicated, even when saves overlap, because the store decides atomically, and the existing favourite is returned. Storage
+/// problems (<see cref="UserDataStoreException"/>) propagate to the caller. Persistence is the <see cref="IFavoriteWorkoutsPort"/>.
+/// </summary>
+public sealed class FavoriteWorkoutsService(IFavoriteWorkoutsPort store, TimeProvider time)
+{
+    /// <summary>Saves the plan as a favourite and returns it (or the existing favourite of the same plan).</summary>
+    /// <exception cref="UserDataStoreException">The favourites cannot be read or stored.</exception>
+    public async Task<FavoriteWorkout> Handle(SaveFavoriteWorkoutCommand command, CancellationToken ct = default)
+    {
+        var candidate = new FavoriteWorkout(Guid.NewGuid().ToString("N"), time.GetUtcNow(), command.Plan, command.Name);
+        return await store.AddIfPlanAbsentAsync(candidate, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Removes the favourite; false when there was none with that id.</summary>
+    /// <exception cref="UserDataStoreException">The favourites cannot be stored.</exception>
+    public Task<bool> Handle(RemoveFavoriteWorkoutCommand command, CancellationToken ct = default) =>
+        store.RemoveAsync(command.FavoriteId, ct);
+
+}

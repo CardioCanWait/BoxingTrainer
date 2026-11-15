@@ -8,9 +8,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PROJECT="$ROOT/src/Ccw.Boxing.BoxingTrainer.Maui/Ccw.Boxing.BoxingTrainer.Maui.csproj"
+PROJECT="$ROOT/src/Ccw.Sports.BoxingTrainer.Maui/Ccw.Sports.BoxingTrainer.Maui.csproj"
 TARGET="$("$HOME/.ccw/bin/android-target" resolve)"
-OUT="$ROOT/src/Ccw.Boxing.BoxingTrainer.Maui.Android/Resources/drawable-nodpi"
+OUT="$ROOT/src/Ccw.Sports.BoxingTrainer.Maui.Android/Resources/drawable-nodpi"
 # The Dev flavour's application id, as the build computes it (it carries the app's own name, so it is not hard-coded here).
 PACKAGE="$(dotnet msbuild "$PROJECT" -getProperty:ApplicationId -p:CcwEnvironment=Dev -p:TargetFramework=net10.0-android -nologo)"
 DEVICE_DIR="/sdcard/Android/data/$PACKAGE/files/widget-previews"
