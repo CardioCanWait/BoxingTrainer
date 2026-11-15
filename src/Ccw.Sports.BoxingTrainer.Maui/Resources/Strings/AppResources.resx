@@ -799,8 +799,8 @@
     <comment>Button on the Privacy tab that opens the privacy choices (ad consent and analytics) so the user can change them. ccw-localization-max-chars: 35</comment>
   </data>
   <data name="PrivacySettingsUnavailableMessage" xml:space="preserve">
-    <value>Unable to change the settings. User tracking is not enabled, you are fully private and no data is gathered, stored or transferred.</value>
-    <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is enabled and no data is gathered, stored or transferred. ccw-localization-max-chars: 180</comment>
+    <value>Unable to change the settings. No tracking is happening at the moment.</value>
+    <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is happening at the moment; do not claim that no data at all is gathered or stored. ccw-localization-max-chars: 180</comment>
   </data>
   <data name="ChangesHeading" xml:space="preserve">
     <value>Changes</value>

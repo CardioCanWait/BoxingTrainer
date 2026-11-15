@@ -752,8 +752,8 @@
     <comment>Button on the Privacy tab that opens the privacy choices (ad consent and analytics) so the user can change them.</comment>
   </data>
   <data name="PrivacySettingsUnavailableMessage" xml:space="preserve">
-    <value>Impossibile modificare le impostazioni. Il tracciamento degli utenti non è attivo, sei completamente protetto e nessun dato viene raccolto, archiviato o trasferito.</value>
-    <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is enabled and no data is gathered, stored or transferred.</comment>
+    <value>Impossibile modificare le impostazioni. Al momento non è in corso alcun tracciamento.</value>
+    <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is happening at the moment; do not claim that no data at all is gathered or stored.</comment>
   </data>
   <data name="ChangesHeading" xml:space="preserve">
     <value>Novità</value>

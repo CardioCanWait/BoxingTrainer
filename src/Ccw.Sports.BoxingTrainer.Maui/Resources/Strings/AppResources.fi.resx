@@ -752,8 +752,8 @@
     <comment>Button on the Privacy tab that opens the privacy choices (ad consent and analytics) so the user can change them.</comment>
   </data>
   <data name="PrivacySettingsUnavailableMessage" xml:space="preserve">
-    <value>Asetuksia ei voi muuttaa. Käyttäjien seuranta ei ole käytössä, yksityisyytesi on täysin suojattu eikä tietoja kerätä, tallenneta tai siirretä.</value>
-    <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is enabled and no data is gathered, stored or transferred.</comment>
+    <value>Asetuksia ei voi muuttaa. Seurantaa ei tapahdu tällä hetkellä.</value>
+    <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is happening at the moment; do not claim that no data at all is gathered or stored.</comment>
   </data>
   <data name="ChangesHeading" xml:space="preserve">
     <value>Muutokset</value>

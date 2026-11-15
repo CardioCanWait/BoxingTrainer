@@ -752,8 +752,8 @@
     <comment>Button on the Privacy tab that opens the privacy choices (ad consent and analytics) so the user can change them.</comment>
   </data>
   <data name="PrivacySettingsUnavailableMessage" xml:space="preserve">
-    <value>无法更改设置。用户跟踪未启用，您的隐私完全受保护，不会收集、存储或传输任何数据。</value>
-    <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is enabled and no data is gathered, stored or transferred.</comment>
+    <value>无法更改设置。目前没有进行任何跟踪。</value>
+    <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is happening at the moment; do not claim that no data at all is gathered or stored.</comment>
   </data>
   <data name="ChangesHeading" xml:space="preserve">
     <value>更新内容</value>

@@ -752,8 +752,8 @@
     <comment>Button on the Privacy tab that opens the privacy choices (ad consent and analytics) so the user can change them.</comment>
   </data>
   <data name="PrivacySettingsUnavailableMessage" xml:space="preserve">
-    <value>設定を変更できません。ユーザートラッキングは無効で、プライバシーは完全に守られており、データの収集・保存・送信は一切行われていません。</value>
-    <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is enabled and no data is gathered, stored or transferred.</comment>
+    <value>設定を変更できません。現在、トラッキングは行われていません。</value>
+    <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is happening at the moment; do not claim that no data at all is gathered or stored.</comment>
   </data>
   <data name="ChangesHeading" xml:space="preserve">
     <value>変更点</value>
