@@ -16,6 +16,10 @@
     <Color x:Key="SurfaceRaised">#18202A</Color>
     <Color x:Key="SurfaceHighlight">#1D2530</Color>
     <Color x:Key="SurfaceMid">#141A22</Color>
+    <!-- Translucent card fills: the page texture shows through, so a card reads as a lighter pane of the same worn surface. -->
+    <Color x:Key="CardGlassTop">#A63A4757</Color>
+    <Color x:Key="CardGlassMid">#992A3542</Color>
+    <Color x:Key="CardGlassBottom">#8C1F2833</Color>
     <Color x:Key="Outline">#2A3340</Color>
     <Color x:Key="GlassEdgeLight">#4A5666</Color>
     <Color x:Key="GlassEdgeDark">#1A212B</Color>
@@ -93,9 +97,9 @@
         <GradientStop Color="{StaticResource GlassEdgeDark}" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="FormSurfaceBrush" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="{StaticResource SurfaceHighlight}" Offset="0" />
-        <GradientStop Color="{StaticResource SurfaceMid}" Offset="0.5" />
-        <GradientStop Color="{StaticResource SurfaceCard}" Offset="1" />
+        <GradientStop Color="{StaticResource CardGlassTop}" Offset="0" />
+        <GradientStop Color="{StaticResource CardGlassMid}" Offset="0.5" />
+        <GradientStop Color="{StaticResource CardGlassBottom}" Offset="1" />
     </LinearGradientBrush>
 
 </ResourceDictionary>
