@@ -85,6 +85,23 @@ public sealed class XamlStylingTests
                 }
             }
 
+            var dotIndex = element.Name.LocalName.IndexOf('.');
+            if (dotIndex > 0 && !element.HasElements)
+            {
+                var propertyName = element.Name.LocalName[(dotIndex + 1)..];
+                var elementValue = element.Value.Trim();
+
+                if (IsColorProperty(propertyName) && IsLiteralValue(elementValue))
+                {
+                    yield return $"{relativePath}:{line}: <{element.Name.LocalName}>{elementValue}</{element.Name.LocalName}>";
+                }
+
+                if (checkFontSize && propertyName == "FontSize" && IsNumericLiteral(elementValue))
+                {
+                    yield return $"{relativePath}:{line}: <{element.Name.LocalName}>{elementValue}</{element.Name.LocalName}>";
+                }
+            }
+
             if (element.Name.LocalName != "Setter")
             {
                 continue;
