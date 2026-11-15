@@ -727,4 +727,32 @@
     <value>Nie udało się zapisać odpowiedzi. Spróbuj ponownie.</value>
     <comment>Error shown on the feedback page when saving the answers failed; the user can press Submit again. ccw-localization-max-chars: 60</comment>
   </data>
+  <data name="AboutAndPrivacyLink" xml:space="preserve">
+    <value>O aplikacji i prywatność</value>
+    <comment>Entry in the navigation drawer and title of the page that has an About tab and a Privacy tab. Keep it short.</comment>
+  </data>
+  <data name="AboutTab" xml:space="preserve">
+    <value>O aplikacji</value>
+    <comment>Label of the tab that shows information about the app and its publisher. One word.</comment>
+  </data>
+  <data name="PrivacyTab" xml:space="preserve">
+    <value>Prywatność</value>
+    <comment>Label of the tab that shows the privacy policy link and the privacy settings button. One word.</comment>
+  </data>
+  <data name="AboutPublisherLink" xml:space="preserve">
+    <value>Stworzone przez Cardio Can Wait</value>
+    <comment>Tappable link on the About tab that opens the publisher's website; says the app was made by the publisher. Keep the brand name Cardio Can Wait unchanged.</comment>
+  </data>
+  <data name="AboutVersionFormat" xml:space="preserve">
+    <value>Wersja {0}</value>
+    <comment>Shows the installed app version on the About tab. {0} is the version number, for example 1.4.2; keep the placeholder unchanged.</comment>
+  </data>
+  <data name="AdaptPrivacySettingsButton" xml:space="preserve">
+    <value>Zmień ustawienia prywatności</value>
+    <comment>Button on the Privacy tab that opens the privacy choices (ad consent and analytics) so the user can change them.</comment>
+  </data>
+  <data name="PrivacySettingsUnavailableMessage" xml:space="preserve">
+    <value>Nie można zmienić ustawień. Śledzenie użytkownika jest wyłączone, Twoja prywatność jest w pełni chroniona, a żadne dane nie są zbierane, przechowywane ani przesyłane.</value>
+    <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is enabled and no data is gathered, stored or transferred.</comment>
+  </data>
 </root>

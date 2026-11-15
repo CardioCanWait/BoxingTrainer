@@ -1,6 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Language;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
-using Ccw.Sports.BoxingTrainer.Maui.UiServices.Privacy;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Language;
 using Ccw.Foundation.Language;
 using Ccw.Foundation.Logging.Abstractions;
@@ -11,14 +10,12 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Navigation.ViewModels;
 
 /// <summary>
 /// View-model of the app's drawer menu (the hamburger menu of the Shell). It manages app-wide destinations
-/// such as Privacy settings, Notifications, Widgets and the in-app Language picker, delegating to <see cref="PrivacySettingsService"/>,
-/// <see cref="ILanguagePickerLauncher"/>, and <see cref="AppNavigationService"/>. It also exposes the
+/// such as About &amp; Privacy, Notifications, Widgets and the in-app Language picker, delegating to <see cref="ILanguagePickerLauncher"/>, and <see cref="AppNavigationService"/>. It also exposes the
 /// flag of the language in effect for the language row; <see cref="RefreshLanguageFlagCommand"/> re-reads it whenever the
 /// drawer opens, because the picker (Foundation) offers no change notification.
 /// </summary>
 public partial class AppMenuViewModel(
     AppNavigationService navigation,
-    PrivacySettingsService privacySettings,
     ILanguagePickerLauncher languagePicker,
     AppLanguageService appLanguage,
     SystemUiCulture systemCulture,
@@ -36,12 +33,13 @@ public partial class AppMenuViewModel(
     private void RefreshLanguageFlag() => LanguageFlag = PureLanguageFlag.Resolve(
         appLanguage.Current.CultureCode, systemCulture.Name, LanguageFlags.For, LanguageFlags.Globe);
 
+    /// <summary>Closes the drawer and opens the About &amp; Privacy page.</summary>
     [RelayCommand]
-    private Task OpenPrivacySettingsAsync()
+    private Task OpenAboutAndPrivacyAsync()
     {
-        logger.Info(LogCategory, "UserAction: OpenPrivacySettings");
+        logger.Info(LogCategory, "UserAction: OpenAboutAndPrivacy");
         navigation.CloseFlyout();
-        return privacySettings.OpenAsync();
+        return navigation.NavigateToAboutAsync();
     }
 
     [RelayCommand]

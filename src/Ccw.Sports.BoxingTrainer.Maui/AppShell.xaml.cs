@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Maui.Features.About.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Home.Views;
@@ -10,7 +11,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui;
 
 /// <summary>
 /// The app's navigation frame: hosts the main pages and provides a flyout drawer menu with
-/// Privacy settings and in-app Language selection whose actions are bound to <see cref="AppMenuViewModel"/>.
+/// About &amp; Privacy and in-app Language selection whose actions are bound to <see cref="AppMenuViewModel"/>.
 /// </summary>
 public partial class AppShell : Shell
 {
@@ -26,6 +27,9 @@ public partial class AppShell : Shell
     /// <summary>Registered Shell route of the optional workout customization screen.</summary>
     public const string CustomizeRoute = nameof(CustomizePage);
 
+    /// <summary>Registered Shell route of the About &amp; Privacy page.</summary>
+    public const string AboutRoute = nameof(AboutPrivacyPage);
+
     /// <summary>Registered Shell route of the workout destination every workout start navigates to.</summary>
     public const string ActiveWorkoutRoute = nameof(ActiveWorkoutPage);
 
@@ -37,6 +41,7 @@ public partial class AppShell : Shell
         InitializeComponent();
         BindingContext = menu;
         Navigated += (_, _) => TrackCurrentPageTitle();
+        Routing.RegisterRoute(AboutRoute, typeof(AboutPrivacyPage));
         Routing.RegisterRoute(NotificationsRoute, typeof(NotificationsPage));
         Routing.RegisterRoute(WidgetsRoute, typeof(WidgetSettingsPage));
         Routing.RegisterRoute(CustomizeRoute, typeof(CustomizePage));

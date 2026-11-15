@@ -727,4 +727,32 @@
     <value>無法儲存你的回答，請重試。</value>
     <comment>Error shown on the feedback page when saving the answers failed; the user can press Submit again. ccw-localization-max-chars: 60</comment>
   </data>
+  <data name="AboutAndPrivacyLink" xml:space="preserve">
+    <value>關於與隱私</value>
+    <comment>Entry in the navigation drawer and title of the page that has an About tab and a Privacy tab. Keep it short.</comment>
+  </data>
+  <data name="AboutTab" xml:space="preserve">
+    <value>關於</value>
+    <comment>Label of the tab that shows information about the app and its publisher. One word.</comment>
+  </data>
+  <data name="PrivacyTab" xml:space="preserve">
+    <value>隱私</value>
+    <comment>Label of the tab that shows the privacy policy link and the privacy settings button. One word.</comment>
+  </data>
+  <data name="AboutPublisherLink" xml:space="preserve">
+    <value>開發者：Cardio Can Wait</value>
+    <comment>Tappable link on the About tab that opens the publisher's website; says the app was made by the publisher. Keep the brand name Cardio Can Wait unchanged.</comment>
+  </data>
+  <data name="AboutVersionFormat" xml:space="preserve">
+    <value>版本 {0}</value>
+    <comment>Shows the installed app version on the About tab. {0} is the version number, for example 1.4.2; keep the placeholder unchanged.</comment>
+  </data>
+  <data name="AdaptPrivacySettingsButton" xml:space="preserve">
+    <value>調整隱私設定</value>
+    <comment>Button on the Privacy tab that opens the privacy choices (ad consent and analytics) so the user can change them.</comment>
+  </data>
+  <data name="PrivacySettingsUnavailableMessage" xml:space="preserve">
+    <value>無法變更設定。使用者追蹤未啟用，您的隱私完全受到保護，不會收集、儲存或傳輸任何資料。</value>
+    <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is enabled and no data is gathered, stored or transferred.</comment>
+  </data>
 </root>

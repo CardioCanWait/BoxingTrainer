@@ -1,0 +1,110 @@
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.About;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Privacy;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Privacy;
+using Ccw.Foundation.Logging.Abstractions;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace Ccw.Sports.BoxingTrainer.Maui.Features.About.ViewModels;
+
+/// <summary>
+/// View model of the About &amp; Privacy page, which has two tabs. About shows the publisher link and the app version; Privacy
+/// links the privacy policy and offers "Adapt privacy settings", which runs <see cref="PrivacySettingsService"/> and, when the
+/// consent form cannot be shown, tells the user that no tracking is happening. The developer console button is hidden until
+/// <see cref="PureSecretTapGate.RequiredTaps"/> taps on the page (<see cref="RegisterTapCommand"/>); the reveal is never stored,
+/// so every new visit (<see cref="ResetCommand"/>) starts hidden again.
+/// </summary>
+public partial class AboutPrivacyViewModel(
+    AboutService about,
+    PrivacySettingsService privacySettings,
+    PrivacyPolicyService privacyPolicy,
+    AppNavigationService navigation,
+    IAppLogger logger) : ObservableObject
+{
+    private const string LogCategory = "AboutPrivacy";
+
+    private int _taps;
+
+    /// <summary>True while the About tab is selected; the Privacy tab is shown otherwise.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPrivacyTabSelected))]
+    private bool isAboutTabSelected = true;
+
+    /// <summary>True while the developer console button is revealed.</summary>
+    [ObservableProperty]
+    private bool isDevConsoleVisible;
+
+    /// <summary>True after "Adapt privacy settings" found the consent form unavailable.</summary>
+    [ObservableProperty]
+    private bool isPrivacyUnavailableMessageVisible;
+
+    /// <summary>True while the Privacy tab is selected.</summary>
+    public bool IsPrivacyTabSelected => !IsAboutTabSelected;
+
+    /// <summary>The installed app version.</summary>
+    public string Version => about.Version;
+
+    /// <summary>Starts a fresh visit: About tab, console hidden, tap count cleared, no stale message.</summary>
+    [RelayCommand]
+    private void Reset()
+    {
+        _taps = 0;
+        IsDevConsoleVisible = false;
+        IsPrivacyUnavailableMessageVisible = false;
+        IsAboutTabSelected = true;
+    }
+
+    /// <summary>Counts a tap on the page and reveals the developer console once enough taps were made.</summary>
+    [RelayCommand]
+    private void RegisterTap()
+    {
+        _taps = PureSecretTapGate.Register(_taps, out var unlocked);
+        if (unlocked && !IsDevConsoleVisible)
+        {
+            logger.Info(LogCategory, "DeveloperConsoleRevealed");
+            IsDevConsoleVisible = true;
+        }
+    }
+
+    /// <summary>Shows the About tab.</summary>
+    [RelayCommand]
+    private void ShowAbout() => IsAboutTabSelected = true;
+
+    /// <summary>Shows the Privacy tab.</summary>
+    [RelayCommand]
+    private void ShowPrivacy() => IsAboutTabSelected = false;
+
+    /// <summary>Opens the publisher's page.</summary>
+    [RelayCommand]
+    private Task OpenPublisherPageAsync()
+    {
+        logger.Info(LogCategory, "UserAction: OpenPublisherPage");
+        return about.OpenPublisherPageAsync();
+    }
+
+    /// <summary>Opens the privacy policy in the language in effect.</summary>
+    [RelayCommand]
+    private Task OpenPrivacyPolicyAsync() => privacyPolicy.OpenPolicyAsync();
+
+    /// <summary>Opens the privacy options flow, or shows the "no tracking" message when the consent form is unavailable.</summary>
+    [RelayCommand]
+    private async Task AdaptPrivacySettingsAsync()
+    {
+        logger.Info(LogCategory, "UserAction: AdaptPrivacySettings");
+        var shown = await privacySettings.OpenAsync();
+        IsPrivacyUnavailableMessageVisible = !shown;
+        if (!shown)
+        {
+            logger.Info(LogCategory, "PrivacyOptionsUnavailable");
+        }
+    }
+
+    /// <summary>Opens the developer console.</summary>
+    [RelayCommand]
+    private Task OpenDevConsoleAsync()
+    {
+        logger.Info(LogCategory, "UserAction: OpenDevConsole");
+        return navigation.NavigateToDevConsoleAsync();
+    }
+}

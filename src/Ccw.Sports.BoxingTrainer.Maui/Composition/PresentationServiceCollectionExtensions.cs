@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Maui.Features.About;
 using Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Curated;
@@ -32,6 +33,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddActiveWorkoutUi();
         services.AddSurveyUi();
         services.AddWidgetsFeature();
+        services.AddAboutUi();
         services.AddPrivacy();
         return services;
     }

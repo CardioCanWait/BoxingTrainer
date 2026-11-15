@@ -61,11 +61,6 @@
                     <Label Text="{x:Static res:AppResources.HomeLoadFailed}" HorizontalTextAlignment="Center" />
                     <Button Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
                 </VerticalStackLayout>
-
-                <Button Text="{x:Static res:AppResources.OpenDevConsoleButton}"
-                        Clicked="OnOpenDevConsoleClicked"
-                        Style="{StaticResource GhostButton}"
-                        HorizontalOptions="Center" />
             </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>

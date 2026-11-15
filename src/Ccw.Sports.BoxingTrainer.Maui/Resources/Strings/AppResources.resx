@@ -80,7 +80,7 @@
   </data>
   <data name="OpenDevConsoleButton" xml:space="preserve">
     <value>Open Developer Console</value>
-    <comment>Label for the button on the main page that opens the developer/debug console. ccw-localization-max-chars: 30</comment>
+    <comment>Label for the button on the About page that opens the developer/debug console; it only appears after tapping the page eight times. ccw-localization-max-chars: 30</comment>
   </data>
   <data name="TelemetryOptOutTitle" xml:space="preserve">
     <value>Usage &amp; crash data</value>
@@ -773,5 +773,33 @@
   <data name="SurveyFailed" xml:space="preserve">
     <value>Your answers could not be saved. Try again.</value>
     <comment>Error shown on the feedback page when saving the answers failed; the user can press Submit again. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="AboutAndPrivacyLink" xml:space="preserve">
+    <value>About &amp; Privacy</value>
+    <comment>Entry in the navigation drawer and title of the page that has an About tab and a Privacy tab. Keep it short. ccw-localization-max-chars: 35</comment>
+  </data>
+  <data name="AboutTab" xml:space="preserve">
+    <value>About</value>
+    <comment>Label of the tab that shows information about the app and its publisher. One word. ccw-localization-max-chars: 15</comment>
+  </data>
+  <data name="PrivacyTab" xml:space="preserve">
+    <value>Privacy</value>
+    <comment>Label of the tab that shows the privacy policy link and the privacy settings button. One word. ccw-localization-max-chars: 15</comment>
+  </data>
+  <data name="AboutPublisherLink" xml:space="preserve">
+    <value>Made by Cardio Can Wait</value>
+    <comment>Tappable link on the About tab that opens the publisher's website; says the app was made by the publisher. Keep the brand name Cardio Can Wait unchanged. ccw-localization-max-chars: 35</comment>
+  </data>
+  <data name="AboutVersionFormat" xml:space="preserve">
+    <value>Version {0}</value>
+    <comment>Shows the installed app version on the About tab. {0} is the version number, for example 1.4.2; keep the placeholder unchanged. ccw-localization-max-chars: 25</comment>
+  </data>
+  <data name="AdaptPrivacySettingsButton" xml:space="preserve">
+    <value>Adapt privacy settings</value>
+    <comment>Button on the Privacy tab that opens the privacy choices (ad consent and analytics) so the user can change them. ccw-localization-max-chars: 35</comment>
+  </data>
+  <data name="PrivacySettingsUnavailableMessage" xml:space="preserve">
+    <value>Unable to change the settings. User tracking is not enabled, you are fully private and no data is gathered, stored or transferred.</value>
+    <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is enabled and no data is gathered, stored or transferred. ccw-localization-max-chars: 180</comment>
   </data>
 </root>

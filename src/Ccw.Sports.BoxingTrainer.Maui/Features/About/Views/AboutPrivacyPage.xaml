@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
+             xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.About.ViewModels"
+             x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.About.Views.AboutPrivacyPage"
+             x:DataType="vm:AboutPrivacyViewModel"
+             Title="{x:Static res:AppResources.AboutAndPrivacyLink}">
+    <!-- Every tap on the page counts towards revealing the developer console (see AboutPrivacyViewModel.RegisterTapCommand). -->
+    <Grid>
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding RegisterTapCommand}" />
+        </Grid.GestureRecognizers>
+        <ScrollView>
+            <VerticalStackLayout Padding="{StaticResource DialogPagePadding}" Spacing="{StaticResource SpacingXl}">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpacingMd}">
+                    <Button Text="{x:Static res:AppResources.AboutTab}" Command="{Binding ShowAboutCommand}" Style="{StaticResource SecondaryButton}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsAboutTabSelected}" Value="True">
+                                <Setter Property="Style" Value="{StaticResource BaseButton}" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Grid.Column="1" Text="{x:Static res:AppResources.PrivacyTab}" Command="{Binding ShowPrivacyCommand}" Style="{StaticResource SecondaryButton}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IsPrivacyTabSelected}" Value="True">
+                                <Setter Property="Style" Value="{StaticResource BaseButton}" />
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </Grid>
+
+                <VerticalStackLayout IsVisible="{Binding IsAboutTabSelected}" Spacing="{StaticResource SpacingMd}">
+                    <Label Text="{x:Static res:AppResources.MainPageHeading}" Style="{StaticResource ScreenTitle}" />
+                    <Button Text="{x:Static res:AppResources.AboutPublisherLink}"
+                            Command="{Binding OpenPublisherPageCommand}"
+                            Style="{StaticResource GhostButton}"
+                            HorizontalOptions="Start" />
+                    <Label Text="{Binding Version, StringFormat={x:Static res:AppResources.AboutVersionFormat}}" Style="{StaticResource RowSubtitle}" />
+                    <Button Text="{x:Static res:AppResources.OpenDevConsoleButton}"
+                            IsVisible="{Binding IsDevConsoleVisible}"
+                            Command="{Binding OpenDevConsoleCommand}"
+                            Style="{StaticResource GhostButton}"
+                            HorizontalOptions="Start" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding IsPrivacyTabSelected}" Spacing="{StaticResource SpacingMd}">
+                    <Button Text="{x:Static res:AppResources.PrivacyPolicyPromptLink}"
+                            Command="{Binding OpenPrivacyPolicyCommand}"
+                            Style="{StaticResource GhostButton}"
+                            HorizontalOptions="Start" />
+                    <Button Text="{x:Static res:AppResources.AdaptPrivacySettingsButton}" Command="{Binding AdaptPrivacySettingsCommand}" />
+                    <Label Text="{x:Static res:AppResources.PrivacySettingsUnavailableMessage}"
+                           IsVisible="{Binding IsPrivacyUnavailableMessageVisible}"
+                           Style="{StaticResource BodyText}" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

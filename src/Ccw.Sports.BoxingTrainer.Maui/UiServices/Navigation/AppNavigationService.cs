@@ -8,8 +8,12 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 /// </summary>
 public sealed class AppNavigationService
 {
+    /// <summary>Opens the developer console.</summary>
     public Task NavigateToDevConsoleAsync()
         => Shell.Current.GoToAsync(nameof(DevConsolePage));
+
+    /// <summary>Opens the About &amp; Privacy page.</summary>
+    public Task NavigateToAboutAsync() => Shell.Current.GoToAsync(AppShell.AboutRoute);
 
     /// <summary>Opens the notification settings page.</summary>
     public Task NavigateToNotificationsAsync() => Shell.Current.GoToAsync(AppShell.NotificationsRoute);
