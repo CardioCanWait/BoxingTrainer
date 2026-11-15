@@ -18,6 +18,9 @@ public partial class AboutPrivacyPage : ContentPage
         BindingContext = _viewModel = viewModel;
     }
 
+    // The tap recognizer lives on the scrolled content, so the content is stretched to at least the visible height to let taps on empty space count too.
+    private void OnPageScrollSizeChanged(object? sender, EventArgs e) => PageContent.MinimumHeightRequest = PageScroll.Height;
+
     /// <inheritdoc />
     protected override void OnAppearing()
     {

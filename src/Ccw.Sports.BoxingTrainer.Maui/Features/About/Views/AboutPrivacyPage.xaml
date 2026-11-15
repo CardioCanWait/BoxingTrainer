@@ -7,12 +7,11 @@
              x:DataType="vm:AboutPrivacyViewModel"
              Title="{x:Static res:AppResources.AboutAndPrivacyLink}">
     <!-- Every tap on the page counts towards revealing the developer console (see AboutPrivacyViewModel.RegisterTapCommand). -->
-    <Grid>
-        <Grid.GestureRecognizers>
-            <TapGestureRecognizer Command="{Binding RegisterTapCommand}" />
-        </Grid.GestureRecognizers>
-        <ScrollView>
-            <VerticalStackLayout Padding="{StaticResource DialogPagePadding}" Spacing="{StaticResource SpacingXl}">
+    <ScrollView x:Name="PageScroll" SizeChanged="OnPageScrollSizeChanged">
+            <VerticalStackLayout x:Name="PageContent" BackgroundColor="{StaticResource TransparentColor}" Padding="{StaticResource DialogPagePadding}" Spacing="{StaticResource SpacingXl}">
+                <VerticalStackLayout.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding RegisterTapCommand}" />
+                </VerticalStackLayout.GestureRecognizers>
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpacingMd}">
                     <Button Text="{x:Static res:AppResources.AboutTab}" Command="{Binding ShowAboutCommand}" Style="{StaticResource SecondaryButton}">
                         <Button.Triggers>
@@ -55,6 +54,5 @@
                            Style="{StaticResource BodyText}" />
                 </VerticalStackLayout>
             </VerticalStackLayout>
-        </ScrollView>
-    </Grid>
+    </ScrollView>
 </ContentPage>
