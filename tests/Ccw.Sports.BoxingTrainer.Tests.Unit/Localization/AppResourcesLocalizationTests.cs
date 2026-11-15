@@ -49,7 +49,7 @@ public sealed class AppResourcesLocalizationTests
     {
         AppResources.Culture = CultureInfo.GetCultureInfo("en-US");
 
-        Assert.That(AppResources.MainPageHeading, Is.EqualTo("Boxing Trainer"));
+        Assert.That(AppResources.MainPageHeading, Is.EqualTo("Drillio - Boxing Trainer"));
     }
 
     [Test]
@@ -57,6 +57,6 @@ public sealed class AppResourcesLocalizationTests
     {
         AppResources.Culture = CultureInfo.GetCultureInfo("no");
 
-        Assert.That(AppResources.MainPageHeading, Is.EqualTo("Boxing Trainer"));
+        Assert.That(AppResources.MainPageHeading, Is.EqualTo("Drillio - Boxing Trainer"));
     }
 }

@@ -59,7 +59,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="MainPageHeading" xml:space="preserve">
-    <value>Boxing Trainer</value>
+    <value>Drillio - Boxing Trainer</value>
     <comment>Main heading shown on the home page. This is the application name — treat as an invariant brand name and keep the same value across localized resx files.</comment>
   </data>
   <data name="ReviewPromptTitle" xml:space="preserve">
@@ -208,8 +208,8 @@
     <comment>Title of the dialog shown on first launch that asks the user to read the privacy policy (Huawei AppGallery build). Use the same wording as PrivacyPolicyLink. ccw-localization-max-chars: 30</comment>
   </data>
   <data name="PrivacyPolicyPromptMessage" xml:space="preserve">
-    <value>مرحبًا بك في Boxing Trainer. قبل المتابعة، يُرجى قراءة سياسة الخصوصية. التطبيق مجاني ويعرض إعلانات من Huawei Ads. إذا سمحت بالتخصيص، تستخدم Huawei Ads معرّفات جهازك (بما في ذلك معرّف الإعلانات) ومعلومات الشبكة لتخصيص الإعلانات. وإن لم تسمح، ستظل ترى الإعلانات لكنها لن تكون مخصصة. يمكنك التغيير لاحقًا من إعدادات الخصوصية.</value>
-    <comment>Body of the single first-launch privacy notice (Huawei AppGallery build), the only privacy notice the user sees. It welcomes the user to the app, asks them to read the privacy policy, says the app is free and shows ads from Huawei Ads, that allowing personalization lets Huawei Ads use device identifiers (including the advertising ID) and network information to personalize ads, that without it ads are still shown but are not personalized, and that the choice can be changed later in Privacy settings. Keep the app name Boxing Trainer and Huawei Ads unchanged. The localized names of the privacy policy and of the Privacy settings link are inserted for the policy and the settings link; use the same wording as PrivacyPolicyLink and PrivacySettingsLink. ccw-localization-max-chars: 520</comment>
+    <value>مرحبًا بك في Drillio - Boxing Trainer. قبل المتابعة، يُرجى قراءة سياسة الخصوصية. التطبيق مجاني ويعرض إعلانات من Huawei Ads. إذا سمحت بالتخصيص، تستخدم Huawei Ads معرّفات جهازك (بما في ذلك معرّف الإعلانات) ومعلومات الشبكة لتخصيص الإعلانات. وإن لم تسمح، ستظل ترى الإعلانات لكنها لن تكون مخصصة. يمكنك التغيير لاحقًا من إعدادات الخصوصية.</value>
+    <comment>Body of the single first-launch privacy notice (Huawei AppGallery build), the only privacy notice the user sees. It welcomes the user to the app, asks them to read the privacy policy, says the app is free and shows ads from Huawei Ads, that allowing personalization lets Huawei Ads use device identifiers (including the advertising ID) and network information to personalize ads, that without it ads are still shown but are not personalized, and that the choice can be changed later in Privacy settings. Keep the app name Drillio - Boxing Trainer and Huawei Ads unchanged. The localized names of the privacy policy and of the Privacy settings link are inserted for the policy and the settings link; use the same wording as PrivacyPolicyLink and PrivacySettingsLink. ccw-localization-max-chars: 520</comment>
   </data>
   <data name="PrivacyPolicyPromptLink" xml:space="preserve">
     <value>قراءة سياسة الخصوصية</value>
@@ -279,12 +279,12 @@
     <value>معاينة للخلفية القياسية الفاتحة/الداكنة. يُختار المظهر الشفاف أو الملون من الشاشة الرئيسية.</value>
     <comment>Honest app preview description: standard light/dark only; real Clear/Tinted presentation is chosen by the OS on the Home Screen.</comment>
   </data>
-  <data name="AppleWidgetInstructions" xml:space="preserve"><value>اضغط مطولاً على الشاشة الرئيسية، وافتح معرض الأدوات، وابحث عن Boxing Trainer، ثم اختر أداة واضغط على إضافة أداة.</value><comment>Instructions for adding an iPhone or iPad Home Screen widget. Keep the product name Boxing Trainer unchanged.</comment></data>
+  <data name="AppleWidgetInstructions" xml:space="preserve"><value>اضغط مطولاً على الشاشة الرئيسية، وافتح معرض الأدوات، وابحث عن Drillio - Boxing Trainer، ثم اختر أداة واضغط على إضافة أداة.</value><comment>Instructions for adding an iPhone or iPad Home Screen widget. Keep the product name Drillio - Boxing Trainer unchanged.</comment></data>
   <data name="AndroidWidgetInstructions" xml:space="preserve"><value>طريقة الإضافة:
 1) اضغط مطولاً على الشاشة الرئيسية.
 2) اضغط على الودجات.
-3) ابحث عن Boxing Trainer.
-4) اسحب ودجة إلى الشاشة الرئيسية.</value><comment>Instructions shown on Android for adding a home-screen widget. Lists the available widgets (Fear and Greed value, Fear and Greed chart, Bitcoin dominance, top movers heatmap, coin price) and four numbered steps; keep line breaks, bullets and numbering. Keep the product name Boxing Trainer unchanged; translate the word Widgets exactly as the Android launcher names it in the language.</comment></data>
+3) ابحث عن Drillio - Boxing Trainer.
+4) اسحب ودجة إلى الشاشة الرئيسية.</value><comment>Instructions shown on Android for adding a home-screen widget. Lists the available widgets (Fear and Greed value, Fear and Greed chart, Bitcoin dominance, top movers heatmap, coin price) and four numbered steps; keep line breaks, bullets and numbering. Keep the product name Drillio - Boxing Trainer unchanged; translate the word Widgets exactly as the Android launcher names it in the language.</comment></data>
   <data name="WidgetsUnavailableMessage" xml:space="preserve"><value>الودجات غير متاحة على هذا الجهاز.</value><comment>Message in the dialog shown when the user opens the widget instructions on a device that does not support home-screen widgets. Short sentence.</comment></data>
   <data name="WidgetInstructionsDismiss" xml:space="preserve"><value>حسنًا</value><comment>Dismisses the widget installation instructions dialog.</comment></data>
   <data name="WidgetsLink" xml:space="preserve">

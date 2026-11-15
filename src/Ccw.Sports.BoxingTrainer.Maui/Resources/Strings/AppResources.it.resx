@@ -59,7 +59,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="MainPageHeading" xml:space="preserve">
-    <value>Boxing Trainer</value>
+    <value>Drillio - Boxing Trainer</value>
     <comment>Main heading shown on the home page. This is the application name — treat as an invariant brand name and keep the same value across localized resx files.</comment>
   </data>
   <data name="ReviewPromptTitle" xml:space="preserve">
@@ -208,8 +208,8 @@
     <comment>Title of the dialog shown on first launch that asks the user to read the privacy policy (Huawei AppGallery build). Use the same wording as PrivacyPolicyLink. ccw-localization-max-chars: 30</comment>
   </data>
   <data name="PrivacyPolicyPromptMessage" xml:space="preserve">
-    <value>Benvenuto in Boxing Trainer. Prima di continuare, leggi l’Informativa sulla privacy. L’app è gratuita e mostra annunci di Huawei Ads. Se consenti la personalizzazione, Huawei Ads usa gli identificatori del tuo dispositivo (incluso l’ID pubblicità) e le informazioni di rete per personalizzarli. Altrimenti vedrai comunque annunci, ma non personalizzati. Puoi cambiare scelta in seguito in Impostazioni sulla privacy.</value>
-    <comment>Body of the single first-launch privacy notice (Huawei AppGallery build), the only privacy notice the user sees. It welcomes the user to the app, asks them to read the privacy policy, says the app is free and shows ads from Huawei Ads, that allowing personalization lets Huawei Ads use device identifiers (including the advertising ID) and network information to personalize ads, that without it ads are still shown but are not personalized, and that the choice can be changed later in Privacy settings. Keep the app name Boxing Trainer and Huawei Ads unchanged. The localized names of the privacy policy and of the Privacy settings link are inserted for the policy and the settings link; use the same wording as PrivacyPolicyLink and PrivacySettingsLink. ccw-localization-max-chars: 520</comment>
+    <value>Benvenuto in Drillio - Boxing Trainer. Prima di continuare, leggi l’Informativa sulla privacy. L’app è gratuita e mostra annunci di Huawei Ads. Se consenti la personalizzazione, Huawei Ads usa gli identificatori del tuo dispositivo (incluso l’ID pubblicità) e le informazioni di rete per personalizzarli. Altrimenti vedrai comunque annunci, ma non personalizzati. Puoi cambiare scelta in seguito in Impostazioni sulla privacy.</value>
+    <comment>Body of the single first-launch privacy notice (Huawei AppGallery build), the only privacy notice the user sees. It welcomes the user to the app, asks them to read the privacy policy, says the app is free and shows ads from Huawei Ads, that allowing personalization lets Huawei Ads use device identifiers (including the advertising ID) and network information to personalize ads, that without it ads are still shown but are not personalized, and that the choice can be changed later in Privacy settings. Keep the app name Drillio - Boxing Trainer and Huawei Ads unchanged. The localized names of the privacy policy and of the Privacy settings link are inserted for the policy and the settings link; use the same wording as PrivacyPolicyLink and PrivacySettingsLink. ccw-localization-max-chars: 520</comment>
   </data>
   <data name="PrivacyPolicyPromptLink" xml:space="preserve">
     <value>Leggi l’informativa</value>
@@ -279,12 +279,12 @@
     <value>Anteprima dello sfondo standard chiaro/scuro. L’aspetto trasparente o con tinta si sceglie nella schermata Home.</value>
     <comment>Honest app preview description: standard light/dark only; real Clear/Tinted presentation is chosen by the OS on the Home Screen.</comment>
   </data>
-  <data name="AppleWidgetInstructions" xml:space="preserve"><value>Tieni premuta la schermata Home, apri la galleria dei widget, cerca Boxing Trainer, scegli un widget e tocca Aggiungi widget.</value><comment>Instructions for adding an iPhone or iPad Home Screen widget. Keep the product name Boxing Trainer unchanged.</comment></data>
+  <data name="AppleWidgetInstructions" xml:space="preserve"><value>Tieni premuta la schermata Home, apri la galleria dei widget, cerca Drillio - Boxing Trainer, scegli un widget e tocca Aggiungi widget.</value><comment>Instructions for adding an iPhone or iPad Home Screen widget. Keep the product name Drillio - Boxing Trainer unchanged.</comment></data>
   <data name="AndroidWidgetInstructions" xml:space="preserve"><value>Come aggiungerli:
 1) Tieni premuta la schermata Home.
 2) Tocca Widget.
-3) Trova Boxing Trainer.
-4) Trascina un widget sulla schermata Home.</value><comment>Instructions shown on Android for adding a home-screen widget. Lists the available widgets (Fear and Greed value, Fear and Greed chart, Bitcoin dominance, top movers heatmap, coin price) and four numbered steps; keep line breaks, bullets and numbering. Keep the product name Boxing Trainer unchanged; translate the word Widgets exactly as the Android launcher names it in the language.</comment></data>
+3) Trova Drillio - Boxing Trainer.
+4) Trascina un widget sulla schermata Home.</value><comment>Instructions shown on Android for adding a home-screen widget. Lists the available widgets (Fear and Greed value, Fear and Greed chart, Bitcoin dominance, top movers heatmap, coin price) and four numbered steps; keep line breaks, bullets and numbering. Keep the product name Drillio - Boxing Trainer unchanged; translate the word Widgets exactly as the Android launcher names it in the language.</comment></data>
   <data name="WidgetsUnavailableMessage" xml:space="preserve"><value>I widget non sono disponibili su questo dispositivo.</value><comment>Message in the dialog shown when the user opens the widget instructions on a device that does not support home-screen widgets. Short sentence.</comment></data>
   <data name="WidgetInstructionsDismiss" xml:space="preserve"><value>OK</value><comment>Dismisses the widget installation instructions dialog.</comment></data>
   <data name="WidgetsLink" xml:space="preserve">
