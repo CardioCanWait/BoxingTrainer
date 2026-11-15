@@ -755,4 +755,12 @@
     <value>설정을 변경할 수 없습니다. 사용자 추적이 꺼져 있어 개인정보가 완전히 보호되며 데이터가 수집, 저장 또는 전송되지 않습니다.</value>
     <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is enabled and no data is gathered, stored or transferred.</comment>
   </data>
+  <data name="ChangesHeading" xml:space="preserve">
+    <value>변경 사항</value>
+    <comment>Heading above the version and the list of changes (release notes) on the About tab. One or two words.</comment>
+  </data>
+  <data name="ChangesEmpty" xml:space="preserve">
+    <value>이 버전의 릴리스 노트가 아직 없습니다.</value>
+    <comment>Shown on the About tab when no release notes are available for the installed version.</comment>
+  </data>
 </root>

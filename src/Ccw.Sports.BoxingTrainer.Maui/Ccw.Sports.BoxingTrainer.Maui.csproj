@@ -105,6 +105,7 @@
     <!-- Original image generated for this app with OpenAI ImageGen. -->
     <MauiImage Include="Resources\Images\boxing_hero.jpg" />
     <MauiImage Include="Resources\Images\page_texture.jpg" />
+    <MauiImage Include="Resources\Images\ccw_logo.jpg" />
     <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 

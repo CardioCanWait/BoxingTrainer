@@ -22,9 +22,10 @@ public partial class AboutPrivacyPage : ContentPage
     private void OnPageScrollSizeChanged(object? sender, EventArgs e) => PageContent.MinimumHeightRequest = PageScroll.Height;
 
     /// <inheritdoc />
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
         _viewModel.ResetCommand.Execute(null);
+        await _viewModel.LoadCommand.ExecuteAsync(null);
     }
 }

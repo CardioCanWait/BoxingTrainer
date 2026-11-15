@@ -755,4 +755,12 @@
     <value>Không thể thay đổi cài đặt. Theo dõi người dùng chưa được bật, bạn hoàn toàn riêng tư và không có dữ liệu nào được thu thập, lưu trữ hay chuyển đi.</value>
     <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is enabled and no data is gathered, stored or transferred.</comment>
   </data>
+  <data name="ChangesHeading" xml:space="preserve">
+    <value>Thay đổi</value>
+    <comment>Heading above the version and the list of changes (release notes) on the About tab. One or two words.</comment>
+  </data>
+  <data name="ChangesEmpty" xml:space="preserve">
+    <value>Chưa có ghi chú phát hành cho phiên bản này.</value>
+    <comment>Shown on the About tab when no release notes are available for the installed version.</comment>
+  </data>
 </root>

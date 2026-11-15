@@ -29,13 +29,42 @@
                     </Button>
                 </Grid>
 
-                <VerticalStackLayout IsVisible="{Binding IsAboutTabSelected}" Spacing="{StaticResource SpacingMd}">
-                    <Label Text="{x:Static res:AppResources.MainPageHeading}" Style="{StaticResource ScreenTitle}" />
-                    <Button Text="{x:Static res:AppResources.AboutPublisherLink}"
-                            Command="{Binding OpenPublisherPageCommand}"
-                            Style="{StaticResource GhostButton}"
-                            HorizontalOptions="Start" />
-                    <Label Text="{Binding Version, StringFormat={x:Static res:AppResources.AboutVersionFormat}}" Style="{StaticResource RowSubtitle}" />
+                <VerticalStackLayout IsVisible="{Binding IsAboutTabSelected}" Spacing="{StaticResource SpacingXl}">
+                    <!-- Publisher card: the company logo beside its name; the whole card opens the publisher's page. -->
+                    <Border Style="{StaticResource HeroCard}"
+                            SemanticProperties.Description="{x:Static res:AppResources.AboutPublisherLink}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding OpenPublisherPageCommand}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingLg}" Padding="{StaticResource CardPadding}">
+                            <Border Style="{StaticResource PublisherLogoTile}">
+                                <Image Source="ccw_logo.jpg" Aspect="AspectFill" AutomationProperties.IsInAccessibleTree="False" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource SpacingSm}" VerticalOptions="Center">
+                                <BoxView Style="{StaticResource HeroAccentBar}" />
+                                <Label Text="{x:Static res:AppResources.AboutPublisherLink}" Style="{StaticResource CardTitle}" />
+                                <Label Text="{Binding PublisherHost}" Style="{StaticResource RowMeta}" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+
+                    <!-- Change log: the installed version and the latest release notes (the app keeps only the latest). -->
+                    <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
+                        <Label Text="{x:Static res:AppResources.ChangesHeading}" Style="{StaticResource SectionHeader}" />
+                        <Label Text="{Binding Version, StringFormat={x:Static res:AppResources.AboutVersionFormat}}" Style="{StaticResource RowMeta}" />
+                        <Label Text="{x:Static res:AppResources.ChangesEmpty}" IsVisible="{Binding HasNoChanges}" Style="{StaticResource RowSubtitle}" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Changes}" Spacing="{StaticResource SpacingSm}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
+                                        <Label Text="•" Style="{StaticResource BodyText}" />
+                                        <Label Grid.Column="1" Text="{Binding .}" Style="{StaticResource BodyText}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+
                     <Button Text="{x:Static res:AppResources.OpenDevConsoleButton}"
                             IsVisible="{Binding IsDevConsoleVisible}"
                             Command="{Binding OpenDevConsoleCommand}"

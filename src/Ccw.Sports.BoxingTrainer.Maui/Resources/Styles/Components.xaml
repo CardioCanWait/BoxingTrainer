@@ -201,6 +201,17 @@
         <Setter Property="Padding" Value="0" />
     </Style>
 
+    <!-- Square tile that frames the publisher logo on the About card; the logo's warm colours are kept intact and set off by the tile's thin edge. -->
+    <Style x:Key="PublisherLogoTile" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Stroke" Value="{StaticResource GlassEdgeBrush}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="WidthRequest" Value="{StaticResource PublisherLogoSize}" />
+        <Setter Property="HeightRequest" Value="{StaticResource PublisherLogoSize}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
     <Style x:Key="HeroImage" TargetType="Image">
         <Setter Property="Aspect" Value="AspectFill" />
         <Setter Property="HeightRequest" Value="{StaticResource HeroImageHeight}" />

@@ -755,4 +755,12 @@
     <value>Kan ikke endre innstillingene. Brukersporing er ikke aktivert, du er fullt beskyttet, og ingen data samles inn, lagres eller overføres.</value>
     <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is enabled and no data is gathered, stored or transferred.</comment>
   </data>
+  <data name="ChangesHeading" xml:space="preserve">
+    <value>Endringer</value>
+    <comment>Heading above the version and the list of changes (release notes) on the About tab. One or two words.</comment>
+  </data>
+  <data name="ChangesEmpty" xml:space="preserve">
+    <value>Ingen versjonsnotater for denne versjonen ennå.</value>
+    <comment>Shown on the About tab when no release notes are available for the installed version.</comment>
+  </data>
 </root>

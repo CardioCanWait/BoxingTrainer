@@ -755,4 +755,12 @@
     <value>ไม่สามารถเปลี่ยนการตั้งค่าได้ ไม่มีการติดตามผู้ใช้ คุณเป็นส่วนตัวอย่างเต็มที่ และไม่มีการเก็บ จัดเก็บ หรือส่งต่อข้อมูลใดๆ</value>
     <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is enabled and no data is gathered, stored or transferred.</comment>
   </data>
+  <data name="ChangesHeading" xml:space="preserve">
+    <value>การเปลี่ยนแปลง</value>
+    <comment>Heading above the version and the list of changes (release notes) on the About tab. One or two words.</comment>
+  </data>
+  <data name="ChangesEmpty" xml:space="preserve">
+    <value>ยังไม่มีบันทึกการออกรุ่นสำหรับเวอร์ชันนี้</value>
+    <comment>Shown on the About tab when no release notes are available for the installed version.</comment>
+  </data>
 </root>

@@ -4,6 +4,7 @@ using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Privacy;
 using Ccw.Foundation.Consent;
 using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Foundation.WhatsNew;
 using NSubstitute;
 using NUnit.Framework;
 
@@ -17,12 +18,17 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Privacy;
 public sealed class AboutPrivacyViewModelTests
 {
     private IConsentService _consent = null!;
+    private IWhatsNewSource _notes = null!;
 
     private AboutPrivacyViewModel CreateSut()
     {
         _consent = Substitute.For<IConsentService>();
         var privacy = new PrivacySettingsService(_consent, TimeSpan.FromMilliseconds(20));
-        return new AboutPrivacyViewModel(new AboutService(), privacy, null!, new AppNavigationService(), Substitute.For<IAppLogger>());
+        _notes = Substitute.For<IWhatsNewSource>();
+        var installed = Substitute.For<IInstalledVersionSource>();
+        installed.GetInstalledVersion().Returns("2.3.4");
+        var logger = Substitute.For<IAppLogger>();
+        return new AboutPrivacyViewModel(new AboutService(installed, _notes, logger), privacy, null!, new AppNavigationService(), logger);
     }
 
     [Test]
@@ -57,18 +63,45 @@ public sealed class AboutPrivacyViewModelTests
     }
 
     [Test]
-    public void Tabs_SwitchBetweenAboutAndPrivacy()
+    public void Tabs_OpenOnPrivacy_AndSwitchToAbout()
     {
         var sut = CreateSut();
-        Assert.That(sut.IsAboutTabSelected, Is.True);
+        Assert.That(sut.IsPrivacyTabSelected, Is.True);
 
-        sut.ShowPrivacyCommand.Execute(null);
+        sut.ShowAboutCommand.Execute(null);
 
         Assert.Multiple(() =>
         {
-            Assert.That(sut.IsAboutTabSelected, Is.False);
-            Assert.That(sut.IsPrivacyTabSelected, Is.True);
+            Assert.That(sut.IsAboutTabSelected, Is.True);
+            Assert.That(sut.IsPrivacyTabSelected, Is.False);
         });
+    }
+
+    [Test]
+    public async Task Load_ShowsTheBulletsOfTheLatestReleaseNotes()
+    {
+        var sut = CreateSut();
+        _notes.ReadAsync(Arg.Any<CancellationToken>()).Returns("- Faster start\n- New About page\nnot a bullet");
+
+        await sut.LoadCommand.ExecuteAsync(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sut.Changes, Is.EqualTo(new[] { "Faster start", "New About page" }));
+            Assert.That(sut.HasNoChanges, Is.False);
+            Assert.That(sut.Version, Is.EqualTo("2.3.4"));
+        });
+    }
+
+    [Test]
+    public async Task Load_ShowsNoChanges_WhenNotesAreMissingOrUnreadable()
+    {
+        var sut = CreateSut();
+        _notes.ReadAsync(Arg.Any<CancellationToken>()).Returns<Task<string?>>(_ => throw new IOException("boom"));
+
+        await sut.LoadCommand.ExecuteAsync(null);
+
+        Assert.That(sut.HasNoChanges, Is.True);
     }
 
     [Test]

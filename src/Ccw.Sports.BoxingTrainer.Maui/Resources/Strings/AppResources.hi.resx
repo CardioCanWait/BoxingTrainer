@@ -755,4 +755,12 @@
     <value>सेटिंग बदली नहीं जा सकी। उपयोगकर्ता ट्रैकिंग चालू नहीं है, आप पूरी तरह निजी हैं और कोई डेटा एकत्र, संग्रहीत या स्थानांतरित नहीं किया जाता।</value>
     <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is enabled and no data is gathered, stored or transferred.</comment>
   </data>
+  <data name="ChangesHeading" xml:space="preserve">
+    <value>बदलाव</value>
+    <comment>Heading above the version and the list of changes (release notes) on the About tab. One or two words.</comment>
+  </data>
+  <data name="ChangesEmpty" xml:space="preserve">
+    <value>इस संस्करण के लिए अभी कोई रिलीज़ नोट नहीं है।</value>
+    <comment>Shown on the About tab when no release notes are available for the installed version.</comment>
+  </data>
 </root>

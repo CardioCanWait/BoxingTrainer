@@ -802,4 +802,12 @@
     <value>Unable to change the settings. User tracking is not enabled, you are fully private and no data is gathered, stored or transferred.</value>
     <comment>Message shown when the privacy choices form could not be opened (for example because the ad service is unavailable). It says the settings cannot be changed and reassures the user that no tracking is enabled and no data is gathered, stored or transferred. ccw-localization-max-chars: 180</comment>
   </data>
+  <data name="ChangesHeading" xml:space="preserve">
+    <value>Changes</value>
+    <comment>Heading above the version and the list of changes (release notes) on the About tab. One or two words. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ChangesEmpty" xml:space="preserve">
+    <value>No release notes for this version yet.</value>
+    <comment>Shown on the About tab when no release notes are available for the installed version. ccw-localization-max-chars: 60</comment>
+  </data>
 </root>

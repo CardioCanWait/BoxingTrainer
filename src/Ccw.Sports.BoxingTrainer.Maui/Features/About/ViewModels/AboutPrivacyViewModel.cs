@@ -9,8 +9,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.About.ViewModels;
 
 /// <summary>
-/// View model of the About &amp; Privacy page, which has two tabs. About shows the publisher link and the app version; Privacy
-/// links the privacy policy and offers "Adapt privacy settings", which runs <see cref="PrivacySettingsService"/> and, when the
+/// View model of the About &amp; Privacy page, which has two tabs and opens on Privacy. About shows the publisher card, the app version and the
+/// latest release notes; Privacy links the privacy policy and offers "Adapt privacy settings", which runs <see cref="PrivacySettingsService"/> and, when the
 /// consent form cannot be shown, tells the user that no tracking is happening. The developer console button is hidden until
 /// <see cref="PureSecretTapGate.RequiredTaps"/> taps on the page (<see cref="RegisterTapCommand"/>); the reveal is never stored,
 /// so every new visit (<see cref="ResetCommand"/>) starts hidden again.
@@ -26,10 +26,10 @@ public partial class AboutPrivacyViewModel(
 
     private int _taps;
 
-    /// <summary>True while the About tab is selected; the Privacy tab is shown otherwise.</summary>
+    /// <summary>True while the About tab is selected; the Privacy tab, which is the default, is shown otherwise.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsPrivacyTabSelected))]
-    private bool isAboutTabSelected = true;
+    private bool isAboutTabSelected;
 
     /// <summary>True while the developer console button is revealed.</summary>
     [ObservableProperty]
@@ -39,20 +39,35 @@ public partial class AboutPrivacyViewModel(
     [ObservableProperty]
     private bool isPrivacyUnavailableMessageVisible;
 
+    /// <summary>The bullets of the latest release notes; empty when none are available.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoChanges))]
+    private IReadOnlyList<string> changes = [];
+
+    /// <summary>True when no release notes are available for the installed version.</summary>
+    public bool HasNoChanges => Changes.Count == 0;
+
+    /// <summary>The publisher's web address as shown on the publisher card.</summary>
+    public string PublisherHost => about.PublisherHost;
+
     /// <summary>True while the Privacy tab is selected.</summary>
     public bool IsPrivacyTabSelected => !IsAboutTabSelected;
 
     /// <summary>The installed app version.</summary>
     public string Version => about.Version;
 
-    /// <summary>Starts a fresh visit: About tab, console hidden, tap count cleared, no stale message.</summary>
+    /// <summary>Reads the latest release notes shown under the version on the About tab.</summary>
+    [RelayCommand]
+    private async Task LoadAsync() => Changes = await about.GetLatestChangesAsync();
+
+    /// <summary>Starts a fresh visit: Privacy tab, console hidden, tap count cleared, no stale message.</summary>
     [RelayCommand]
     private void Reset()
     {
         _taps = 0;
         IsDevConsoleVisible = false;
         IsPrivacyUnavailableMessageVisible = false;
-        IsAboutTabSelected = true;
+        IsAboutTabSelected = false;
     }
 
     /// <summary>Counts a tap on the page and reveals the developer console once enough taps were made.</summary>
