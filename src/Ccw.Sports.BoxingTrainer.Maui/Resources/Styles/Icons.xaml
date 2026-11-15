@@ -1,34 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!--
-    Icon glyph tokens for Resources/Fonts/AppIcons.ttf, a subset of Material Symbols Rounded (Apache 2.0) holding exactly these glyphs.
-    To add an icon, add its code point to the subset (see the font's origin) and a key here; never put a raw glyph character in a screen.
+    Tokens for generic UI glyphs without a matching custom boxing asset. The retained Material Symbols Rounded subset keeps
+    these few lightweight controls independent of the custom image set. Never put a raw glyph character in a screen.
     Use with FontFamily="{StaticResource FontIcons}" or FontImageSource.
 -->
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <x:String x:Key="IconHome">&#xe88a;</x:String>
-    <x:String x:Key="IconTemplates">&#xe8ef;</x:String>
-    <x:String x:Key="IconTrophy">&#xea23;</x:String>
-    <x:String x:Key="IconStar">&#xe838;</x:String>
-    <x:String x:Key="IconHistory">&#xe8b3;</x:String>
-    <x:String x:Key="IconPrivacy">&#xe9e0;</x:String>
-    <x:String x:Key="IconNotifications">&#xe7f4;</x:String>
+    <x:String x:Key="IconExpand">&#xe5cf;</x:String>
     <x:String x:Key="IconWidgets">&#xe1bd;</x:String>
     <x:String x:Key="IconLanguage">&#xe894;</x:String>
-    <x:String x:Key="IconPlay">&#xe037;</x:String>
-    <x:String x:Key="IconTimer">&#xe425;</x:String>
-    <x:String x:Key="IconTune">&#xe429;</x:String>
-    <x:String x:Key="IconExpand">&#xe5cf;</x:String>
-    <x:String x:Key="IconObjective">&#xe719;</x:String>
-    <x:String x:Key="IconGlove">&#xea2c;</x:String>
-    <x:String x:Key="IconPerson">&#xf0d3;</x:String>
-    <x:String x:Key="IconRounds">&#xe53b;</x:String>
-    <x:String x:Key="IconRest">&#xf4bb;</x:String>
-    <x:String x:Key="IconBlock">&#xf08c;</x:String>
-    <x:String x:Key="IconKick">&#xeae9;</x:String>
-    <x:String x:Key="IconKnee">&#xe566;</x:String>
-    <x:String x:Key="IconElbow">&#xea34;</x:String>
-    <x:String x:Key="IconDefense">&#xe9e0;</x:String>
+    <x:String x:Key="IconNotifications">&#xe7f4;</x:String>
+    <x:String x:Key="IconPrivacy">&#xe9e0;</x:String>
 </ResourceDictionary>

@@ -60,14 +60,12 @@
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
 
-    <Style x:Key="IconLabelAccent" TargetType="Label" BasedOn="{StaticResource IconLabel}">
-        <Setter Property="TextColor" Value="{StaticResource AccentBright}" />
-    </Style>
-
     <Style x:Key="IconImage" TargetType="Image">
         <Setter Property="WidthRequest" Value="{StaticResource FontSizeIcon}" />
         <Setter Property="HeightRequest" Value="{StaticResource FontSizeIcon}" />
         <Setter Property="Aspect" Value="AspectFit" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
 
@@ -77,22 +75,7 @@
         <Setter Property="HorizontalOptions" Value="Center" />
     </Style>
 
-    <!-- Icon laid over the start edge of a Button (Android ignores the tint of a Button's own icon image, so the icon is a real label on top; it never takes touches). -->
-    <Style x:Key="ButtonIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
-        <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
-        <Setter Property="HorizontalOptions" Value="Start" />
-        <Setter Property="VerticalOptions" Value="Center" />
-        <Setter Property="InputTransparent" Value="True" />
-    </Style>
-
-    <!-- Icon placed inline next to centered button text inside a HorizontalStackLayout overlay. -->
-    <Style x:Key="ButtonIconInline" TargetType="Label" BasedOn="{StaticResource IconLabel}">
-        <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
-        <Setter Property="VerticalOptions" Value="Center" />
-        <Setter Property="InputTransparent" Value="True" />
-    </Style>
-
-    <!-- Image (SVG) counterpart of ButtonIconInline for glyphs that are not in the icon font; tinted by the screen with IconTintColorBehavior. -->
+    <!-- Image counterpart of the former label overlay; the SVG carries its own app palette. -->
     <Style x:Key="ButtonImageInline" TargetType="Image">
         <Setter Property="WidthRequest" Value="{StaticResource FontSizeIcon}" />
         <Setter Property="HeightRequest" Value="{StaticResource FontSizeIcon}" />
@@ -259,12 +242,6 @@
         <Setter Property="HorizontalOptions" Value="Start" />
         <Setter Property="CornerRadius" Value="2" />
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
-    </Style>
-
-    <Style x:Key="HeroMetadataIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
-        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
-        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
-        <Setter Property="VerticalOptions" Value="Center" />
     </Style>
 
     <Style x:Key="HeroMetadataText" TargetType="Label">
@@ -450,13 +427,6 @@
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
 
-    <Style x:Key="OptionTileIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
-        <Setter Property="HorizontalOptions" Value="Center" />
-        <Setter Property="VerticalOptions" Value="Center" />
-        <Setter Property="InputTransparent" Value="True" />
-    </Style>
-
     <Style x:Key="OptionTileCheckBox" TargetType="CheckBox">
         <Setter Property="Opacity" Value="0.01" />
         <Setter Property="HorizontalOptions" Value="Fill" />
@@ -595,9 +565,6 @@
         <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
     </Style>
 
-    <Style x:Key="RowChevron" TargetType="Label" BasedOn="{StaticResource IconLabelAccent}">
-        <Setter Property="VerticalOptions" Value="Center" />
-    </Style>
 
     <Style x:Key="EmptyStateText" TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
