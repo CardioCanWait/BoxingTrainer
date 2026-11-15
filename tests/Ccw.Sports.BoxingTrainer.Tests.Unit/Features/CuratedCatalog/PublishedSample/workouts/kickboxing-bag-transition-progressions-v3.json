@@ -1,0 +1,609 @@
+{
+  "schemaVersion": 1,
+  "workout": {
+    "id": "kickboxing-bag-transition-progressions",
+    "sport": "kickboxing",
+    "rulesetId": "k-1",
+    "objective": "coordination",
+    "skillLevel": "intermediate",
+    "trainingMode": "heavyBag",
+    "intensity": 6,
+    "templateId": "curated-kickboxing-bag-transition-progressions",
+    "rounds": [
+      {
+        "id": "r1",
+        "focus": "coordination",
+        "durationMs": 180000,
+        "relativeDifficulty": 6,
+        "restAfterMs": 60000,
+        "drills": [
+          {
+            "id": "r1-d1",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 6000,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              }
+            ]
+          },
+          {
+            "id": "r1-d2",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 6000,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          },
+          {
+            "id": "r1-d3",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 6000,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "r2",
+        "focus": "coordination",
+        "durationMs": 180000,
+        "relativeDifficulty": 6,
+        "restAfterMs": 60000,
+        "drills": [
+          {
+            "id": "r2-d1",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 6000,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r2-d2",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 6000,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "switch-kick",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          },
+          {
+            "id": "r2-d3",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 6000,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "r3",
+        "focus": "coordination",
+        "durationMs": 180000,
+        "relativeDifficulty": 6,
+        "restAfterMs": 60000,
+        "drills": [
+          {
+            "id": "r3-d1",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 6000,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "switch-kick",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              }
+            ]
+          },
+          {
+            "id": "r3-d2",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 7500,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-hook",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-middle-kick",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          },
+          {
+            "id": "r3-d3",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 7500,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "r4",
+        "focus": "coordination",
+        "durationMs": 180000,
+        "relativeDifficulty": 6,
+        "restAfterMs": 60000,
+        "drills": [
+          {
+            "id": "r4-d1",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 7500,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              }
+            ]
+          },
+          {
+            "id": "r4-d2",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 7500,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "switch-kick",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          },
+          {
+            "id": "r4-d3",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 9000,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-middle-kick",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "r5",
+        "focus": "coordination",
+        "durationMs": 180000,
+        "relativeDifficulty": 6,
+        "restAfterMs": 0,
+        "drills": [
+          {
+            "id": "r5-d1",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 7500,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-hook",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "switch-kick",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          },
+          {
+            "id": "r5-d2",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 9000,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              }
+            ]
+          },
+          {
+            "id": "r5-d3",
+            "focus": "technique",
+            "executionMode": "coachPacedRepetition",
+            "durationMs": 60000,
+            "commandIntervalMs": 1000,
+            "repeatIntervalMs": 9000,
+            "isFinisher": false,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "switch-kick",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
