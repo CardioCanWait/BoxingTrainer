@@ -3,7 +3,7 @@
 > GENERATED FILE: produced by CardioCanWait.ArchiTools.AgentsGen from rule descriptors.
 > Manual edits will be overwritten.
 
-This document describes architecture rules enforced for `Ccw.Boxing.BoxingTrainer`.
+This document describes architecture rules enforced for `Ccw.Sports.BoxingTrainer`.
 It is generated from rule descriptors in the CardioCanWait.ArchiTools rule code.
 
 ## How to use

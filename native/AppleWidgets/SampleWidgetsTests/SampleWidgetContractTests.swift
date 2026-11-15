@@ -14,7 +14,7 @@ final class SampleWidgetContractTests: XCTestCase {
     }
 
     func testSharedLiteralsMatchTheHost() {
-        XCTAssertEqual(WidgetSharedRepository.appGroup, "group.com.cardiocanwait.boxing.boxingtrainer")
+        XCTAssertEqual(WidgetSharedRepository.appGroup, "group.com.cardiocanwait.sports.boxingtrainer")
         XCTAssertEqual(WidgetSharedRepository.snapshotFilename, "sample.snapshot.json")
         XCTAssertEqual(WidgetSharedRepository.settingsFilename, "sample.settings.json")
         XCTAssertEqual(WidgetSharedRepository.sampleKind, "SampleWidget")

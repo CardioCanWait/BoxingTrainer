@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Ccw.Sports.BoxingTrainer.Tests.Architecture</AssemblyName>
+    <RootNamespace>Ccw.Sports.BoxingTrainer.Tests.Architecture</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);NU1702;MSB3277</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ccw.Sports.BoxingTrainer.Domain\Ccw.Sports.BoxingTrainer.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Ccw.Sports.BoxingTrainer.Primitives\Ccw.Sports.BoxingTrainer.Primitives.csproj" />
+    <ProjectReference Include="..\..\src\Ccw.Sports.BoxingTrainer.Ports\Ccw.Sports.BoxingTrainer.Ports.csproj" />
+    <ProjectReference Include="..\..\src\Ccw.Sports.BoxingTrainer.Application\Ccw.Sports.BoxingTrainer.Application.csproj" />
+    <ProjectReference Include="..\..\src\Ccw.Sports.BoxingTrainer.CompositionRoot\Ccw.Sports.BoxingTrainer.CompositionRoot.csproj" />
+    <ProjectReference Include="..\..\src\Ccw.Sports.BoxingTrainer.Adapters.Driven\Ccw.Sports.BoxingTrainer.Adapters.Driven.csproj" />
+    <ProjectReference Include="..\..\src\Ccw.Sports.BoxingTrainer.Maui\Ccw.Sports.BoxingTrainer.Maui.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CardioCanWait.Foundation" Version="1.20.10116" />
+    <PackageReference Include="CardioCanWait.ArchiTools.NUnit" Version="0.2.27" />
+    <PackageReference Include="CardioCanWait.ArchiTools.Maui.NUnit" Version="0.2.27" />
+    <PackageReference Include="NUnit" Version="4.5.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.1.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

@@ -7,7 +7,7 @@ import Widgets
 /// The literals below must equal the C# `WidgetStorage` and `WidgetKinds` values and both entitlement files; `WidgetNativeContractTests` (C#) and
 /// the XCTests guard that.
 final class WidgetSharedRepository {
-    static let appGroup = "group.com.cardiocanwait.boxing.boxingtrainer"
+    static let appGroup = "group.com.cardiocanwait.sports.boxingtrainer"
     static let snapshotFilename = "sample.snapshot.json"
     static let settingsFilename = "sample.settings.json"
     static let sampleKind = "SampleWidget"

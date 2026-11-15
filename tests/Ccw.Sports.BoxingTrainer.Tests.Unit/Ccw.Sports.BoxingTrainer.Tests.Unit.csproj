@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Ccw.Sports.BoxingTrainer.Tests.Unit</AssemblyName>
+    <RootNamespace>Ccw.Sports.BoxingTrainer.Tests.Unit</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NUnit" Version="4.5.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="6.1.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0" PrivateAssets="all" />
+    <PackageReference Include="NSubstitute" Version="5.3.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Verbatim copy of the BoxingTrainer-Data site content: the contract test proves the published files satisfy this app's reader and validator. -->
+    <Content Include="Features\CuratedCatalog\PublishedSample\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Ccw.Sports.BoxingTrainer.Adapters.Driven\Ccw.Sports.BoxingTrainer.Adapters.Driven.csproj" />
+    <ProjectReference Include="..\..\src\Ccw.Sports.BoxingTrainer.Domain\Ccw.Sports.BoxingTrainer.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Ccw.Sports.BoxingTrainer.Primitives\Ccw.Sports.BoxingTrainer.Primitives.csproj" />
+    <ProjectReference Include="..\..\src\Ccw.Sports.BoxingTrainer.Application\Ccw.Sports.BoxingTrainer.Application.csproj" />
+    <ProjectReference Include="..\..\src\Ccw.Sports.BoxingTrainer.Maui\Ccw.Sports.BoxingTrainer.Maui.csproj" />
+  </ItemGroup>
+</Project>

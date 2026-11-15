@@ -14,7 +14,7 @@ SIMULATOR="${1:-$(xcrun simctl list devices booted | grep -Eo '[0-9A-F]{8}(-[0-9
 [[ -n "$SIMULATOR" ]] || { echo "No booted simulator; pass a SIMULATOR_ID." >&2; exit 1; }
 
 # The package-owned native framework comes from the NuGet cache, at the version the iOS project references.
-VERSION="$(sed -n 's/.*CardioCanWait.Foundation.Widgets.iOS" Version="\([^"]*\)".*/\1/p' "$ROOT/src/Ccw.Boxing.BoxingTrainer.Maui.iOS/Ccw.Boxing.BoxingTrainer.Maui.iOS.csproj")"
+VERSION="$(sed -n 's/.*CardioCanWait.Foundation.Widgets.iOS" Version="\([^"]*\)".*/\1/p' "$ROOT/src/Ccw.Sports.BoxingTrainer.Maui.iOS/Ccw.Sports.BoxingTrainer.Maui.iOS.csproj")"
 PACKAGES="${NUGET_PACKAGES:-$HOME/.nuget/packages}"
 FRAMEWORK="$PACKAGES/cardiocanwait.foundation.widgets.ios.native/$VERSION/w.xcframework"
 [[ -d "$FRAMEWORK" ]] || { echo "Restore the iOS project first (dotnet build the Maui.iOS project); missing $FRAMEWORK" >&2; exit 1; }
@@ -23,7 +23,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 TEST_RUNNER_CCW_PREVIEW_DIR="$WORK/previews" "$ROOT/native/AppleWidgets/test-apple-widgets.sh" "$SIMULATOR" "$FRAMEWORK" "$WORK/derived"
 
-OUT="$ROOT/src/Ccw.Boxing.BoxingTrainer.Maui/Platforms/iOS/Resources"
+OUT="$ROOT/src/Ccw.Sports.BoxingTrainer.Maui/Platforms/iOS/Resources"
 mkdir -p "$OUT"
 cp "$WORK"/previews/widget_preview_*.png "$OUT/"
 

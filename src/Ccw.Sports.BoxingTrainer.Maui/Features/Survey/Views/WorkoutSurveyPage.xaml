@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
+             xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Survey.ViewModels"
+             x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Survey.Views.WorkoutSurveyPage"
+             x:DataType="vm:WorkoutSurveyViewModel"
+             Shell.TabBarIsVisible="False"
+             Title="{Binding Title}">
+    <ContentPage.Resources>
+        <!-- One answer button: large, and filled with the brand colour while it is the selected answer. -->
+        <DataTemplate x:Key="ChoiceTemplate" x:DataType="vm:SurveyChoice">
+            <Border Style="{StaticResource ChoiceTile}" Margin="{StaticResource ChoiceTileMargin}" MinimumWidthRequest="{StaticResource TouchTarget}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SelectCommand}" />
+                </Border.GestureRecognizers>
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                        <Setter Property="Background" Value="{StaticResource PrimaryActionBrush}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Label Text="{Binding Label}" Style="{StaticResource ChoiceLabel}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                            <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </Border>
+        </DataTemplate>
+        <!-- A full-width answer row for the pace and difficulty questions, whose labels are too long to share a line in every language. -->
+        <DataTemplate x:Key="WideChoiceTemplate" x:DataType="vm:SurveyChoice">
+            <Border Style="{StaticResource ChoiceTile}" Margin="{StaticResource ChoiceRowMargin}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SelectCommand}" />
+                </Border.GestureRecognizers>
+                <Border.Triggers>
+                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                        <Setter Property="Background" Value="{StaticResource PrimaryActionBrush}" />
+                    </DataTrigger>
+                </Border.Triggers>
+                <Label Text="{Binding Label}" Style="{StaticResource ChoiceLabel}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                            <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </Border>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpacingMd}">
+            <Label Text="{Binding Exertion.Text}" Style="{StaticResource SurveyQuestion}" />
+            <FlexLayout BindableLayout.ItemsSource="{Binding Exertion.Choices}" BindableLayout.ItemTemplate="{StaticResource ChoiceTemplate}" Wrap="Wrap" />
+
+            <Label Text="{Binding Pacing.Text}" Style="{StaticResource SurveyQuestion}" Margin="0,12,0,0" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Pacing.Choices}" BindableLayout.ItemTemplate="{StaticResource WideChoiceTemplate}" />
+
+            <Label Text="{Binding Difficulty.Text}" Style="{StaticResource SurveyQuestion}" Margin="0,12,0,0" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Difficulty.Choices}" BindableLayout.ItemTemplate="{StaticResource WideChoiceTemplate}" />
+
+            <Label Text="{x:Static res:AppResources.SurveyFailed}" IsVisible="{Binding HasFailed}" Style="{StaticResource ErrorText}" />
+
+            <Button Text="{x:Static res:AppResources.SurveySubmitButton}" Command="{Binding SubmitCommand}" Style="{StaticResource LargeButton}" Margin="0,16,0,0" />
+            <Button Text="{x:Static res:AppResources.SurveySkipButton}" Command="{Binding SkipCommand}" Style="{StaticResource SecondaryButton}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

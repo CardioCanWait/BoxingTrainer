@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:local="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
+       xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
+       xmlns:homeViews="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Home.Views"
+       xmlns:catalogViews="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.Views"
+       xmlns:curatedViews="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Curated.Views"
+       xmlns:favoritesViews="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Favorites.Views"
+       xmlns:historyViews="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.History.Views"
+       xmlns:menu="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Navigation.ViewModels"
+       x:Class="Ccw.Sports.BoxingTrainer.Maui.AppShell"
+       x:DataType="menu:AppMenuViewModel"
+       FlyoutBehavior="Flyout"
+       FlyoutBackgroundColor="{StaticResource SurfaceBar}"
+       FlyoutBackgroundImage="page_texture.jpg"
+       FlyoutBackgroundImageAspect="AspectFill"
+       Title="{x:Static res:AppResources.MainPageHeading}">
+
+    <!-- Title bar: Home shows the blue glove brand icon + condensed display title; inner pages show a clean Inter SemiBold title. -->
+    <Shell.TitleView>
+        <HorizontalStackLayout Spacing="{StaticResource SpacingSm}" VerticalOptions="Center">
+            <Label x:Name="TitleBrandIcon"
+                   Text="{StaticResource IconGlove}"
+                   Style="{StaticResource IconLabelAccent}"
+                   VerticalOptions="Center" />
+            <Label x:Name="TitleLabel"
+                   Style="{StaticResource CardTitle}"
+                   VerticalOptions="Center" />
+        </HorizontalStackLayout>
+    </Shell.TitleView>
+
+    <!-- Drawer: flyout content containing neutral app-wide actions -->
+    <Shell.FlyoutContent>
+        <VerticalStackLayout Padding="0,16,0,0">
+            <Label Text="{x:Static res:AppResources.MainPageHeading}"
+                   Style="{StaticResource CardTitle}"
+                   Margin="24,16,24,16" />
+            <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
+                <Label Text="{StaticResource IconPrivacy}" Style="{StaticResource IconLabel}" />
+                <Label Grid.Column="1"
+                       Text="{x:Static res:AppResources.PrivacySettingsLink}"
+                       Style="{StaticResource NavRowLabel}" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenPrivacySettingsCommand}" />
+                </Grid.GestureRecognizers>
+            </Grid>
+            <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
+                <Label Text="{StaticResource IconNotifications}" Style="{StaticResource IconLabel}" />
+                <Label Grid.Column="1"
+                       Text="{x:Static res:AppResources.NotificationsLink}"
+                       Style="{StaticResource NavRowLabel}" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenNotificationsCommand}" />
+                </Grid.GestureRecognizers>
+            </Grid>
+            <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
+                <Label Text="{StaticResource IconWidgets}" Style="{StaticResource IconLabel}" />
+                <Label Grid.Column="1"
+                       Text="{x:Static res:AppResources.WidgetsLink}"
+                       Style="{StaticResource NavRowLabel}" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenWidgetsCommand}" />
+                </Grid.GestureRecognizers>
+            </Grid>
+            <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*,Auto">
+                <Label Text="{StaticResource IconLanguage}" Style="{StaticResource IconLabel}" />
+                <Label Grid.Column="1"
+                       Text="{x:Static res:AppResources.LanguageSettingsLink}"
+                       Style="{StaticResource NavRowLabel}" />
+                <Label Grid.Column="2"
+                       Text="{Binding LanguageFlag}"
+                       FontSize="{StaticResource FontSizeIcon}"
+                       Margin="8,0,16,0"
+                       VerticalOptions="Center"
+                       AutomationProperties.IsInAccessibleTree="False" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenLanguagePickerCommand}" />
+                </Grid.GestureRecognizers>
+            </Grid>
+        </VerticalStackLayout>
+    </Shell.FlyoutContent>
+
+    <!-- Bottom tabs: the app's primary destinations. -->
+    <TabBar>
+        <ShellContent
+            Title="{x:Static res:AppResources.HomeTitle}"
+            ContentTemplate="{DataTemplate homeViews:HomePage}"
+            Route="{x:Static local:AppShell.HomeRoute}">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconHome}" Size="{StaticResource FontSizeIcon}" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent
+            Title="{x:Static res:AppResources.TabTemplates}"
+            ContentTemplate="{DataTemplate catalogViews:CatalogPage}"
+            Route="CatalogTab">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconTemplates}" Size="{StaticResource FontSizeIcon}" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent
+            Title="{x:Static res:AppResources.TabCurated}"
+            ContentTemplate="{DataTemplate curatedViews:CuratedPage}"
+            Route="CuratedTab">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconTrophy}" Size="{StaticResource FontSizeIcon}" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent
+            Title="{x:Static res:AppResources.TabFavorites}"
+            ContentTemplate="{DataTemplate favoritesViews:FavoritesPage}"
+            Route="FavoritesTab">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconStar}" Size="{StaticResource FontSizeIcon}" />
+            </ShellContent.Icon>
+        </ShellContent>
+        <ShellContent
+            Title="{x:Static res:AppResources.TabHistory}"
+            ContentTemplate="{DataTemplate historyViews:HistoryPage}"
+            Route="HistoryTab">
+            <ShellContent.Icon>
+                <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconHistory}" Size="{StaticResource FontSizeIcon}" />
+            </ShellContent.Icon>
+        </ShellContent>
+    </TabBar>
+</Shell>
