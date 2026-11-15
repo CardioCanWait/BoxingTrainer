@@ -18,6 +18,9 @@ public sealed class AboutService(IInstalledVersionSource installedVersion, IWhat
     /// <summary>Address of the publisher's (Cardio Can Wait) web page.</summary>
     public static readonly Uri PublisherUrl = new("https://cardiocanwait.com");
 
+    /// <summary>The publisher's web address as shown to the user.</summary>
+    public string PublisherHost => PublisherUrl.Host;
+
     /// <summary>The installed app version as shown to the user.</summary>
     public string Version => installedVersion.GetInstalledVersion();
 

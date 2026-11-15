@@ -44,7 +44,8 @@
                             <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource SpacingSm}" VerticalOptions="Center">
                                 <BoxView Style="{StaticResource HeroAccentBar}" />
                                 <Label Text="{x:Static res:AppResources.AboutPublisherLink}" Style="{StaticResource CardTitle}" />
-                                <Label Text="{x:Static res:AppResources.AboutMoreApps}" Style="{StaticResource RowMeta}" />
+                                <Label Text="{x:Static res:AppResources.AboutMoreApps}" Style="{StaticResource RowSubtitle}" />
+                                <Label Text="{Binding PublisherHost}" Style="{StaticResource RowMeta}" />
                             </VerticalStackLayout>
                         </Grid>
                     </Border>
