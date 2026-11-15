@@ -13,6 +13,8 @@
        x:DataType="menu:AppMenuViewModel"
        FlyoutBehavior="Flyout"
        FlyoutBackgroundColor="{StaticResource SurfaceBar}"
+       FlyoutBackgroundImage="page_texture.jpg"
+       FlyoutBackgroundImageAspect="AspectFill"
        Title="{x:Static res:AppResources.MainPageHeading}">
 
     <!-- Title bar: Home shows the blue glove brand icon + condensed display title; inner pages show a clean Inter SemiBold title. -->

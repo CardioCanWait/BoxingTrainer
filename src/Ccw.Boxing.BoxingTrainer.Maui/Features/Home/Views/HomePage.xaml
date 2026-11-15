@@ -10,13 +10,15 @@
         <VerticalStackLayout Spacing="0">
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="{StaticResource ControlHeight}" />
 
-            <!-- Full-bleed hero image fading into the page background; one tap on the hero starts the recommended workout. -->
-            <Grid IsVisible="{Binding HasRecommendation}"
-                  MinimumHeightRequest="{StaticResource HeroImageHeight}"
-                  SemanticProperties.Description="{Binding CardTitle}">
-                <Grid.GestureRecognizers>
+            <!-- Hero card: the photo fills a rounded glass-edged card that sits on the page texture; one tap on it starts the recommended workout. -->
+            <Border IsVisible="{Binding HasRecommendation}"
+                    Style="{StaticResource HeroCard}"
+                    Margin="{StaticResource PagePadding}"
+                    SemanticProperties.Description="{Binding CardTitle}">
+                <Border.GestureRecognizers>
                     <TapGestureRecognizer Command="{Binding StartRecommendedCommand}" />
-                </Grid.GestureRecognizers>
+                </Border.GestureRecognizers>
+                <Grid MinimumHeightRequest="{StaticResource HeroImageHeight}">
                 <Image Source="boxing_hero.jpg" Style="{StaticResource HeroImage}" />
                 <BoxView Style="{StaticResource HeroOverlay}" />
                 <BoxView Style="{StaticResource HeroBottomFade}" />
@@ -32,7 +34,8 @@
                     </HorizontalStackLayout>
                     <Label Text="{Binding CardReason}" Style="{StaticResource CaptionText}" />
                 </VerticalStackLayout>
-            </Grid>
+                </Grid>
+            </Border>
 
             <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpacingMd}">
                 <Grid IsVisible="{Binding HasRecommendation}">

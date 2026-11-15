@@ -55,7 +55,7 @@
     <Color x:Key="PaceSlower">#38BDF8</Color>
     <Color x:Key="ComboHighlight">#60A5FA</Color>
     <Color x:Key="HeroScrimTop">#22070B10</Color>
-    <Color x:Key="HeroScrimBottom">#F5090C10</Color>
+    <Color x:Key="HeroScrimBottom">#E6090C10</Color>
     <Color x:Key="HeroTextFade">#00090C10</Color>
     <Color x:Key="HeroTextBackdrop">#F5090C10</Color>
 
@@ -80,7 +80,7 @@
     <LinearGradientBrush x:Key="HeroBottomFadeBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource HeroTextFade}" Offset="0" />
         <GradientStop Color="{StaticResource HeroScrimBottom}" Offset="0.72" />
-        <GradientStop Color="{StaticResource Background}" Offset="1" />
+        <GradientStop Color="{StaticResource HeroScrimBottom}" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="HeroScrim" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource HeroScrimTop}" Offset="0" />
