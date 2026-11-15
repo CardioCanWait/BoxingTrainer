@@ -89,67 +89,85 @@ public sealed class XamlStylingTests
 
         foreach (var element in document.Descendants())
         {
-            var line = ((IXmlLineInfo)element).LineNumber;
+            var location = $"{relativePath}:{((IXmlLineInfo)element).LineNumber}";
 
-            foreach (var attribute in element.Attributes())
+            foreach (var offence in AttributeOffences(element, location, checkFontSize)
+                         .Concat(PropertyElementOffences(element, location, checkFontSize))
+                         .Concat(ColorElementOffences(element, location))
+                         .Concat(SetterOffences(element, location, checkFontSize)))
             {
-                var name = attribute.Name.LocalName;
-                var value = attribute.Value.Trim();
+                yield return offence;
+            }
+        }
+    }
 
-                if (IsColorProperty(name) && IsLiteralValue(value))
-                {
-                    yield return $"{relativePath}:{line}: {name}=\"{value}\"";
-                }
+    private static IEnumerable<string> AttributeOffences(XElement element, string location, bool checkFontSize)
+    {
+        foreach (var attribute in element.Attributes())
+        {
+            var name = attribute.Name.LocalName;
+            var value = attribute.Value.Trim();
 
-                if (checkFontSize && name == "FontSize" && IsNumericLiteral(value))
-                {
-                    yield return $"{relativePath}:{line}: FontSize=\"{value}\"";
-                }
+            if (IsColorProperty(name) && IsLiteralValue(value))
+            {
+                yield return $"{location}: {name}=\"{value}\"";
             }
 
-            var dotIndex = element.Name.LocalName.IndexOf('.');
-            if (dotIndex > 0 && !element.HasElements)
+            if (checkFontSize && name == "FontSize" && IsNumericLiteral(value))
             {
-                var propertyName = element.Name.LocalName[(dotIndex + 1)..];
-                var elementValue = element.Value.Trim();
-
-                if (IsColorProperty(propertyName) && IsLiteralValue(elementValue))
-                {
-                    yield return $"{relativePath}:{line}: <{element.Name.LocalName}>{elementValue}</{element.Name.LocalName}>";
-                }
-
-                if (checkFontSize && propertyName == "FontSize" && IsNumericLiteral(elementValue))
-                {
-                    yield return $"{relativePath}:{line}: <{element.Name.LocalName}>{elementValue}</{element.Name.LocalName}>";
-                }
+                yield return $"{location}: FontSize=\"{value}\"";
             }
+        }
+    }
 
-            if (element.Name.LocalName == "Color" && !element.HasElements && IsLiteralValue(element.Value.Trim()))
-            {
-                yield return $"{relativePath}:{line}: <Color>{element.Value.Trim()}</Color>";
-            }
+    private static IEnumerable<string> PropertyElementOffences(XElement element, string location, bool checkFontSize)
+    {
+        var dotIndex = element.Name.LocalName.IndexOf('.');
+        if (dotIndex <= 0 || element.HasElements)
+        {
+            yield break;
+        }
 
-            if (element.Name.LocalName != "Setter")
-            {
-                continue;
-            }
+        var propertyName = element.Name.LocalName[(dotIndex + 1)..];
+        var elementValue = element.Value.Trim();
+        var isOffence = (IsColorProperty(propertyName) && IsLiteralValue(elementValue))
+                        || (checkFontSize && propertyName == "FontSize" && IsNumericLiteral(elementValue));
+        if (isOffence)
+        {
+            yield return $"{location}: <{element.Name.LocalName}>{elementValue}</{element.Name.LocalName}>";
+        }
+    }
 
-            var property = element.Attribute("Property")?.Value.Trim();
-            var setterValue = element.Attribute("Value")?.Value.Trim();
-            if (property is null || setterValue is null)
-            {
-                continue;
-            }
+    private static IEnumerable<string> ColorElementOffences(XElement element, string location)
+    {
+        if (element.Name.LocalName == "Color" && !element.HasElements && IsLiteralValue(element.Value.Trim()))
+        {
+            yield return $"{location}: <Color>{element.Value.Trim()}</Color>";
+        }
+    }
 
-            if (IsColorProperty(property) && IsLiteralValue(setterValue))
-            {
-                yield return $"{relativePath}:{line}: Setter {property}=\"{setterValue}\"";
-            }
+    private static IEnumerable<string> SetterOffences(XElement element, string location, bool checkFontSize)
+    {
+        if (element.Name.LocalName != "Setter")
+        {
+            yield break;
+        }
 
-            if (checkFontSize && property == "FontSize" && IsNumericLiteral(setterValue))
-            {
-                yield return $"{relativePath}:{line}: Setter FontSize=\"{setterValue}\"";
-            }
+        var property = element.Attribute("Property")?.Value.Trim();
+        var setterValue = element.Attribute("Value")?.Value.Trim();
+        if (property is null || setterValue is null)
+        {
+            yield break;
+        }
+
+        if (IsColorProperty(property) && IsLiteralValue(setterValue))
+        {
+            yield return $"{location}: Setter {property}=\"{setterValue}\"";
+        }
+
+        if (checkFontSize && property == "FontSize" && IsNumericLiteral(setterValue))
+        {
+            yield return $"{location}: Setter FontSize=\"{setterValue}\"";
         }
     }
 
