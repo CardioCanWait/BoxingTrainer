@@ -44,6 +44,28 @@ public sealed class XamlStylingTests
         Assert.That(offences, Is.Empty, "Raw colours belong in Resources/Styles/Semantic.xaml; reference a token elsewhere:\n" + string.Join('\n', offences));
     }
 
+    [Test]
+    public void FindOffences_RejectsNestedColourElementsAndColourResources()
+    {
+        var nested = WriteTemp("<Label xmlns=\"http://schemas.microsoft.com/dotnet/2021/maui\"><Label.TextColor><Color>Red</Color></Label.TextColor></Label>");
+        var resource = WriteTemp("<ResourceDictionary xmlns=\"http://schemas.microsoft.com/dotnet/2021/maui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2009/xaml\"><Color x:Key=\"NewColor\">#123456</Color></ResourceDictionary>");
+        var token = WriteTemp("<Label xmlns=\"http://schemas.microsoft.com/dotnet/2021/maui\"><Label.TextColor><StaticResource Key=\"TextPrimary\" /></Label.TextColor></Label>");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(FindOffences(nested, checkFontSize: false), Is.Not.Empty, "A nested literal colour must be reported.");
+            Assert.That(FindOffences(resource, checkFontSize: false), Is.Not.Empty, "A Color resource outside Semantic.xaml must be reported.");
+            Assert.That(FindOffences(token, checkFontSize: false), Is.Empty, "A token reference must be accepted.");
+        });
+    }
+
+    private static string WriteTemp(string xml)
+    {
+        var path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".xaml");
+        File.WriteAllText(path, xml);
+        return path;
+    }
+
     private static IEnumerable<string> ScreenFiles()
     {
         var root = MauiRoot();
@@ -60,7 +82,7 @@ public sealed class XamlStylingTests
         return relative.Contains("bin", StringComparer.Ordinal) || relative.Contains("obj", StringComparer.Ordinal);
     }
 
-    private static IEnumerable<string> FindOffences(string file, bool checkFontSize)
+    internal static IEnumerable<string> FindOffences(string file, bool checkFontSize)
     {
         var document = XDocument.Load(file, LoadOptions.SetLineInfo);
         var relativePath = Path.GetRelativePath(MauiRoot(), file);
@@ -100,6 +122,11 @@ public sealed class XamlStylingTests
                 {
                     yield return $"{relativePath}:{line}: <{element.Name.LocalName}>{elementValue}</{element.Name.LocalName}>";
                 }
+            }
+
+            if (element.Name.LocalName == "Color" && !element.HasElements && IsLiteralValue(element.Value.Trim()))
+            {
+                yield return $"{relativePath}:{line}: <Color>{element.Value.Trim()}</Color>";
             }
 
             if (element.Name.LocalName != "Setter")

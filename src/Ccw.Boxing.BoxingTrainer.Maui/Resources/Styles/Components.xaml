@@ -201,13 +201,6 @@
         <Setter Property="Padding" Value="0" />
     </Style>
 
-    <Style x:Key="HeroContent" TargetType="VerticalStackLayout">
-        <Setter Property="Padding" Value="{StaticResource HeroContentPadding}" />
-        <Setter Property="Spacing" Value="{StaticResource SpacingSm}" />
-        <Setter Property="VerticalOptions" Value="End" />
-        <Setter Property="Background" Value="{StaticResource HeroContentBrush}" />
-    </Style>
-
     <Style x:Key="HeroImage" TargetType="Image">
         <Setter Property="Aspect" Value="AspectFill" />
         <Setter Property="HeightRequest" Value="{StaticResource HeroImageHeight}" />

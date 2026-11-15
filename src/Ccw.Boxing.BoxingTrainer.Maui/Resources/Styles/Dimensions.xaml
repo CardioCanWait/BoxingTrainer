@@ -16,7 +16,6 @@
     <Thickness x:Key="PagePadding">20,16,20,24</Thickness>
     <Thickness x:Key="CardPadding">20</Thickness>
     <Thickness x:Key="RowPadding">16,12</Thickness>
-    <Thickness x:Key="HeroContentPadding">24,40,24,24</Thickness>
     <Thickness x:Key="CompactCardPadding">16,12</Thickness>
     <Thickness x:Key="OptionTilePadding">4,10,4,8</Thickness>
     <Thickness x:Key="ToggleTilePadding">10,6</Thickness>

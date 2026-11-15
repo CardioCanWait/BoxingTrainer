@@ -28,10 +28,10 @@
                     <BoxView Style="{StaticResource HeroAccentBar}" />
                     <Label Text="{x:Static res:AppResources.HomeRecommendedHeading}" Style="{StaticResource HeroCaption}" />
                     <Label Text="{Binding CardTitle}" Style="{StaticResource HeroTitle}" />
-                    <HorizontalStackLayout Spacing="{StaticResource SpacingSm}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingSm}">
                         <Label Text="{StaticResource IconTimer}" Style="{StaticResource HeroMetadataIcon}" />
-                        <Label Text="{Binding CardSummary}" Style="{StaticResource HeroMetadataText}" />
-                    </HorizontalStackLayout>
+                        <Label Grid.Column="1" Text="{Binding CardSummary}" Style="{StaticResource HeroMetadataText}" />
+                    </Grid>
                     <Label Text="{Binding CardReason}" Style="{StaticResource CaptionText}" />
                 </VerticalStackLayout>
                 </Grid>

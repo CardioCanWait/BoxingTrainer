@@ -14,8 +14,6 @@
     <Color x:Key="SurfaceBar">#0D1117</Color>
     <Color x:Key="SurfaceCard">#10151C</Color>
     <Color x:Key="SurfaceRaised">#18202A</Color>
-    <Color x:Key="SurfaceHighlight">#1D2530</Color>
-    <Color x:Key="SurfaceMid">#141A22</Color>
     <!-- Translucent card fills: the page texture shows through, so a card reads as a lighter pane of the same worn surface. -->
     <Color x:Key="CardGlassTop">#A04E5C6E</Color>
     <Color x:Key="CardGlassMid">#8C2A3542</Color>
@@ -57,7 +55,6 @@
     <Color x:Key="HeroScrimTop">#22070B10</Color>
     <Color x:Key="HeroScrimBottom">#E6090C10</Color>
     <Color x:Key="HeroTextFade">#00090C10</Color>
-    <Color x:Key="HeroTextBackdrop">#F5090C10</Color>
 
     <!-- Brushes for properties that take a Brush (Border.Stroke, Border.Background) -->
     <SolidColorBrush x:Key="SurfaceCardBrush" Color="{StaticResource SurfaceCard}" />
@@ -85,10 +82,6 @@
     <LinearGradientBrush x:Key="HeroScrim" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource HeroScrimTop}" Offset="0" />
         <GradientStop Color="{StaticResource HeroScrimBottom}" Offset="0.7" />
-    </LinearGradientBrush>
-    <LinearGradientBrush x:Key="HeroContentBrush" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="{StaticResource HeroTextFade}" Offset="0" />
-        <GradientStop Color="{StaticResource HeroTextBackdrop}" Offset="0.16" />
     </LinearGradientBrush>
     <!-- Glass edge: a bright hairline fading out along the card, so a card reads as a lit pane of glass. -->
     <LinearGradientBrush x:Key="GlassEdgeBrush" StartPoint="0,0" EndPoint="1,1">
