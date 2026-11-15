@@ -29,7 +29,7 @@
                     <Label Text="{x:Static res:AppResources.HomeRecommendedHeading}" Style="{StaticResource HeroCaption}" />
                     <Label Text="{Binding CardTitle}" Style="{StaticResource HeroTitle}" />
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingSm}">
-                        <Image Source="{StaticResource GlyphRoundTimerDuotone}" Style="{StaticResource IconImage}" />
+                        <Label Text="{StaticResource IconTimer}" Style="{StaticResource HeroMetadataIcon}" />
                         <Label Grid.Column="1" Text="{Binding CardSummary}" Style="{StaticResource HeroMetadataText}" />
                     </Grid>
                     <Label Text="{Binding CardReason}" Style="{StaticResource CaptionText}" />
@@ -42,7 +42,7 @@
                     <Button Command="{Binding StartRecommendedCommand}"
                             SemanticProperties.Description="{x:Static res:AppResources.HomeStartButton}" />
                     <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
-                        <Image Source="{StaticResource GlyphPlayDuotone}" Style="{StaticResource ButtonImageInline}" />
+                        <Label Text="{StaticResource IconPlay}" Style="{StaticResource ButtonIconInline}" />
                         <Label Text="{x:Static res:AppResources.HomeStartButton}" Style="{StaticResource ButtonOverlayLabel}" />
                     </HorizontalStackLayout>
                 </Grid>
@@ -52,7 +52,7 @@
                             Style="{StaticResource SecondaryButton}"
                             SemanticProperties.Description="{x:Static res:AppResources.HomeCustomizeButton}" />
                     <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
-                        <Image Source="{StaticResource GlyphCustomizeDuotone}" Style="{StaticResource ButtonImageInline}" />
+                        <Label Text="{StaticResource IconTune}" Style="{StaticResource ButtonIconInline}" />
                         <Label Text="{x:Static res:AppResources.HomeCustomizeButton}" Style="{StaticResource ButtonOverlayLabel}" />
                     </HorizontalStackLayout>
                 </Grid>
