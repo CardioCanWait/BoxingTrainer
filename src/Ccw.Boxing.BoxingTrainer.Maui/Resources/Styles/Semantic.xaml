@@ -16,9 +16,6 @@
     <Color x:Key="SurfaceRaised">#18202A</Color>
     <Color x:Key="SurfaceHighlight">#1D2530</Color>
     <Color x:Key="SurfaceMid">#141A22</Color>
-    <Color x:Key="BackgroundLight">#161E28</Color>
-    <Color x:Key="BackgroundGlow">#16335F</Color>
-    <Color x:Key="BackgroundDeep">#05070A</Color>
     <Color x:Key="Outline">#2A3340</Color>
     <Color x:Key="GlassEdgeLight">#4A5666</Color>
     <Color x:Key="GlassEdgeDark">#1A212B</Color>
@@ -63,12 +60,6 @@
     <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="{StaticResource SurfaceRaised}" />
     <SolidColorBrush x:Key="OutlineBrush" Color="{StaticResource Outline}" />
     <SolidColorBrush x:Key="AccentPrimaryBrush" Color="{StaticResource AccentPrimary}" />
-    <RadialGradientBrush x:Key="PageBackgroundBrush" Center="0.5,0.0" Radius="1.0">
-        <GradientStop Color="{StaticResource BackgroundGlow}" Offset="0" />
-        <GradientStop Color="{StaticResource BackgroundLight}" Offset="0.35" />
-        <GradientStop Color="{StaticResource Background}" Offset="0.7" />
-        <GradientStop Color="{StaticResource BackgroundDeep}" Offset="1" />
-    </RadialGradientBrush>
     <LinearGradientBrush x:Key="PrimaryActionBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="{StaticResource AccentGradientTop}" Offset="0" />
         <GradientStop Color="{StaticResource AccentGradientBottom}" Offset="1" />

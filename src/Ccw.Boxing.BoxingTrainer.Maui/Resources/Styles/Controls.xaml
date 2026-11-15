@@ -278,7 +278,8 @@
 
     <Style TargetType="Page" ApplyToDerivedTypes="True">
         <Setter Property="Padding" Value="0" />
-        <Setter Property="Background" Value="{StaticResource PageBackgroundBrush}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Background}" />
+        <Setter Property="BackgroundImageSource" Value="page_texture.jpg" />
     </Style>
 
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
