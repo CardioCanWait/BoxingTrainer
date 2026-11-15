@@ -291,13 +291,23 @@
         <Setter Property="Padding" Value="0" />
     </Style>
 
-    <!-- Selectable option shown as a vertical tile: icon centered, checkbox in the corner, label below. -->
+    <!-- Selectable option shown as a vertical tile: icon centered, label below, and a lit blue-bordered state when toggled on. -->
     <Style x:Key="OptionTile" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
-        <Setter Property="Stroke" Value="{StaticResource GlassEdgeBrush}" />
+        <Setter Property="Background" Value="{StaticResource ValueBadgeFillBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource OutlineBrush}" />
         <Setter Property="StrokeShape" Value="RoundRectangle 12" />
         <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
         <Setter Property="Padding" Value="{StaticResource OptionTilePadding}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeightLarge}" />
+    </Style>
+
+    <Style x:Key="OptionTileSelected" TargetType="Border" BasedOn="{StaticResource OptionTile}">
+        <Setter Property="Background" Value="{StaticResource SegmentSelectedBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThick}" />
+        <Setter Property="Shadow">
+            <Shadow Brush="{StaticResource AccentPrimaryBrush}" Offset="0,0" Radius="8" Opacity="0.45" />
+        </Setter>
     </Style>
 
     <Style x:Key="OptionTileLabel" TargetType="Label">
@@ -417,8 +427,8 @@
     <Style x:Key="OptionTileIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
         <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
         <Setter Property="HorizontalOptions" Value="Center" />
-        <Setter Property="VerticalOptions" Value="End" />
-        <Setter Property="Margin" Value="{StaticResource OptionTileIconMargin}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="InputTransparent" Value="True" />
     </Style>
 
     <Style x:Key="OptionTileCheckBox" TargetType="CheckBox">

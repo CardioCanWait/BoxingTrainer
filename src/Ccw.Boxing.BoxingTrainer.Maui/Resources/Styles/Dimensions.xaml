@@ -60,5 +60,4 @@
     <x:Double x:Key="ValueBadgeHeight">32</x:Double>
     <x:Double x:Key="VerticalDividerWidth">1</x:Double>
     <x:Double x:Key="VerticalDividerHeight">32</x:Double>
-    <Thickness x:Key="OptionTileIconMargin">0,18,0,0</Thickness>
 </ResourceDictionary>

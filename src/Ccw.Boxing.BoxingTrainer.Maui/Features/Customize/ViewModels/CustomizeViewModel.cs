@@ -111,6 +111,26 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
     }
 
     [RelayCommand]
+    private void ToggleSkip(string family)
+    {
+        switch (family)
+        {
+            case "Kicks":
+                SkipKicks = !SkipKicks;
+                break;
+            case "Knees":
+                SkipKnees = !SkipKnees;
+                break;
+            case "Elbows":
+                SkipElbows = !SkipElbows;
+                break;
+            case "Defense":
+                SkipDefense = !SkipDefense;
+                break;
+        }
+    }
+
+    [RelayCommand]
     private async Task StartAsync()
     {
         if (_defaults is null)

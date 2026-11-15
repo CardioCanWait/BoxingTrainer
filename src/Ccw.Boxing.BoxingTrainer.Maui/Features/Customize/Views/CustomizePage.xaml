@@ -91,7 +91,7 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Skip: four icon tiles in one row with compact corner checkboxes -->
+                <!-- Skip: four toggleable icon tiles in one row (lit when excluded) -->
                 <Border Style="{StaticResource CompactCard}">
                     <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
@@ -99,37 +99,65 @@
                             <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeSkipHeading}" Style="{StaticResource FormSectionHeading}" />
                         </Grid>
                         <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="{StaticResource SpacingSm}">
-                            <Border Style="{StaticResource OptionTile}">
-                                <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource SpacingXs}">
-                                    <CheckBox Grid.Row="0" IsChecked="{Binding SkipKicks, Mode=TwoWay}" Style="{StaticResource OptionTileCheckBox}"
-                                              SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipKicks}" />
-                                    <Label Grid.Row="0" Text="{StaticResource IconKick}" Style="{StaticResource OptionTileIcon}" />
-                                    <Label Grid.Row="1" Text="{x:Static res:AppResources.CustomizeSkipKicks}" Style="{StaticResource OptionTileLabel}" />
-                                </Grid>
+                            <Border Style="{StaticResource OptionTile}"
+                                    SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipKicks}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ToggleSkipCommand}" CommandParameter="Kicks" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding SkipKicks}" Value="True">
+                                        <Setter Property="Style" Value="{StaticResource OptionTileSelected}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <VerticalStackLayout Spacing="{StaticResource SpacingXs}" VerticalOptions="Center">
+                                    <Label Text="{StaticResource IconKick}" Style="{StaticResource OptionTileIcon}" />
+                                    <Label Text="{x:Static res:AppResources.CustomizeSkipKicks}" Style="{StaticResource OptionTileLabel}" />
+                                </VerticalStackLayout>
                             </Border>
-                            <Border Grid.Column="1" Style="{StaticResource OptionTile}">
-                                <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource SpacingXs}">
-                                    <CheckBox Grid.Row="0" IsChecked="{Binding SkipKnees, Mode=TwoWay}" Style="{StaticResource OptionTileCheckBox}"
-                                              SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipKnees}" />
-                                    <Label Grid.Row="0" Text="{StaticResource IconKnee}" Style="{StaticResource OptionTileIcon}" />
-                                    <Label Grid.Row="1" Text="{x:Static res:AppResources.CustomizeSkipKnees}" Style="{StaticResource OptionTileLabel}" />
-                                </Grid>
+                            <Border Grid.Column="1" Style="{StaticResource OptionTile}"
+                                    SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipKnees}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ToggleSkipCommand}" CommandParameter="Knees" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding SkipKnees}" Value="True">
+                                        <Setter Property="Style" Value="{StaticResource OptionTileSelected}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <VerticalStackLayout Spacing="{StaticResource SpacingXs}" VerticalOptions="Center">
+                                    <Label Text="{StaticResource IconKnee}" Style="{StaticResource OptionTileIcon}" />
+                                    <Label Text="{x:Static res:AppResources.CustomizeSkipKnees}" Style="{StaticResource OptionTileLabel}" />
+                                </VerticalStackLayout>
                             </Border>
-                            <Border Grid.Column="2" Style="{StaticResource OptionTile}">
-                                <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource SpacingXs}">
-                                    <CheckBox Grid.Row="0" IsChecked="{Binding SkipElbows, Mode=TwoWay}" Style="{StaticResource OptionTileCheckBox}"
-                                              SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipElbows}" />
-                                    <Label Grid.Row="0" Text="{StaticResource IconElbow}" Style="{StaticResource OptionTileIcon}" />
-                                    <Label Grid.Row="1" Text="{x:Static res:AppResources.CustomizeSkipElbows}" Style="{StaticResource OptionTileLabel}" />
-                                </Grid>
+                            <Border Grid.Column="2" Style="{StaticResource OptionTile}"
+                                    SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipElbows}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ToggleSkipCommand}" CommandParameter="Elbows" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding SkipElbows}" Value="True">
+                                        <Setter Property="Style" Value="{StaticResource OptionTileSelected}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <VerticalStackLayout Spacing="{StaticResource SpacingXs}" VerticalOptions="Center">
+                                    <Label Text="{StaticResource IconElbow}" Style="{StaticResource OptionTileIcon}" />
+                                    <Label Text="{x:Static res:AppResources.CustomizeSkipElbows}" Style="{StaticResource OptionTileLabel}" />
+                                </VerticalStackLayout>
                             </Border>
-                            <Border Grid.Column="3" Style="{StaticResource OptionTile}">
-                                <Grid RowDefinitions="Auto,Auto" RowSpacing="{StaticResource SpacingXs}">
-                                    <CheckBox Grid.Row="0" IsChecked="{Binding SkipDefense, Mode=TwoWay}" Style="{StaticResource OptionTileCheckBox}"
-                                              SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipDefense}" />
-                                    <Label Grid.Row="0" Text="{StaticResource IconDefense}" Style="{StaticResource OptionTileIcon}" />
-                                    <Label Grid.Row="1" Text="{x:Static res:AppResources.CustomizeSkipDefense}" Style="{StaticResource OptionTileLabel}" />
-                                </Grid>
+                            <Border Grid.Column="3" Style="{StaticResource OptionTile}"
+                                    SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipDefense}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding ToggleSkipCommand}" CommandParameter="Defense" />
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding SkipDefense}" Value="True">
+                                        <Setter Property="Style" Value="{StaticResource OptionTileSelected}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <VerticalStackLayout Spacing="{StaticResource SpacingXs}" VerticalOptions="Center">
+                                    <Label Text="{StaticResource IconDefense}" Style="{StaticResource OptionTileIcon}" />
+                                    <Label Text="{x:Static res:AppResources.CustomizeSkipDefense}" Style="{StaticResource OptionTileLabel}" />
+                                </VerticalStackLayout>
                             </Border>
                         </Grid>
                     </VerticalStackLayout>
