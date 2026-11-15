@@ -645,7 +645,7 @@
 
     <!-- Bottom action bar that stays visible under a scrolling form -->
     <Style x:Key="BottomBar" TargetType="Border">
-        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceBar}" />
+        <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
         <Setter Property="StrokeThickness" Value="0" />
         <Setter Property="Padding" Value="20,12,20,16" />
     </Style>
