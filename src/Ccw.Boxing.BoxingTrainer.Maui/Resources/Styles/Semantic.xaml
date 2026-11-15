@@ -17,9 +17,9 @@
     <Color x:Key="SurfaceHighlight">#1D2530</Color>
     <Color x:Key="SurfaceMid">#141A22</Color>
     <!-- Translucent card fills: the page texture shows through, so a card reads as a lighter pane of the same worn surface. -->
-    <Color x:Key="CardGlassTop">#A63A4757</Color>
-    <Color x:Key="CardGlassMid">#992A3542</Color>
-    <Color x:Key="CardGlassBottom">#8C1F2833</Color>
+    <Color x:Key="CardGlassTop">#A04E5C6E</Color>
+    <Color x:Key="CardGlassMid">#8C2A3542</Color>
+    <Color x:Key="CardGlassBottom">#7A141B24</Color>
     <Color x:Key="Outline">#2A3340</Color>
     <Color x:Key="GlassEdgeLight">#4A5666</Color>
     <Color x:Key="GlassEdgeDark">#1A212B</Color>

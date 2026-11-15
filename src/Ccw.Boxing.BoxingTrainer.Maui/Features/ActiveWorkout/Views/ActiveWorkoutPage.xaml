@@ -33,7 +33,7 @@
 
         <Label Grid.Row="2" Text="{Binding Detail}" Style="{StaticResource WorkoutDetail}" />
 
-        <VerticalStackLayout Grid.Row="3" VerticalOptions="Center" Spacing="{StaticResource SpacingLg}">
+        <VerticalStackLayout Grid.Row="3" VerticalOptions="Center" Spacing="{StaticResource SpacingMd}">
             <Grid HorizontalOptions="Center">
                 <views:TimerRing Style="{StaticResource TimerRingStyle}" Progress="{Binding ClockProgress}">
                     <views:TimerRing.Triggers>
