@@ -4,8 +4,8 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <x:String x:Key="TechniqueKickGlyph">technique_kick.svg</x:String>
-    <x:String x:Key="TechniqueKneeGlyph">technique_knee.svg</x:String>
-    <x:String x:Key="TechniqueElbowGlyph">technique_elbow.svg</x:String>
-    <x:String x:Key="TechniqueDefenseGlyph">technique_defense.svg</x:String>
+    <x:String x:Key="TechniqueKickGlyph">technique_kick.png</x:String>
+    <x:String x:Key="TechniqueKneeGlyph">technique_knee.png</x:String>
+    <x:String x:Key="TechniqueElbowGlyph">technique_elbow.png</x:String>
+    <x:String x:Key="TechniqueDefenseGlyph">technique_defense.png</x:String>
 </ResourceDictionary>
