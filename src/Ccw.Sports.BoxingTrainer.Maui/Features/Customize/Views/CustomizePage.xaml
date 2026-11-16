@@ -111,7 +111,13 @@
                                                          VerticalOptions="Center"
                                                          InputTransparent="True"
                                                          AutomationProperties.IsInAccessibleTree="False">
-                                        <Label Text="{StaticResource IconKick}" Style="{StaticResource OptionTileIcon}" />
+                                        <Image Source="{StaticResource TechniqueKickGlyph}" Style="{StaticResource TechniqueTileImage}">
+                                            <Image.Triggers>
+                                                <DataTrigger TargetType="Image" Binding="{Binding SkipKicks}" Value="True">
+                                                    <Setter Property="Opacity" Value="1" />
+                                                </DataTrigger>
+                                            </Image.Triggers>
+                                        </Image>
                                         <Label Text="{x:Static res:AppResources.CustomizeSkipKicks}" Style="{StaticResource OptionTileLabel}" />
                                     </VerticalStackLayout>
                                 </Border>
@@ -131,7 +137,13 @@
                                                          VerticalOptions="Center"
                                                          InputTransparent="True"
                                                          AutomationProperties.IsInAccessibleTree="False">
-                                        <Label Text="{StaticResource IconKnee}" Style="{StaticResource OptionTileIcon}" />
+                                        <Image Source="{StaticResource TechniqueKneeGlyph}" Style="{StaticResource TechniqueTileImage}">
+                                            <Image.Triggers>
+                                                <DataTrigger TargetType="Image" Binding="{Binding SkipKnees}" Value="True">
+                                                    <Setter Property="Opacity" Value="1" />
+                                                </DataTrigger>
+                                            </Image.Triggers>
+                                        </Image>
                                         <Label Text="{x:Static res:AppResources.CustomizeSkipKnees}" Style="{StaticResource OptionTileLabel}" />
                                     </VerticalStackLayout>
                                 </Border>
@@ -151,7 +163,13 @@
                                                          VerticalOptions="Center"
                                                          InputTransparent="True"
                                                          AutomationProperties.IsInAccessibleTree="False">
-                                        <Label Text="{StaticResource IconElbow}" Style="{StaticResource OptionTileIcon}" />
+                                        <Image Source="{StaticResource TechniqueElbowGlyph}" Style="{StaticResource TechniqueTileImage}">
+                                            <Image.Triggers>
+                                                <DataTrigger TargetType="Image" Binding="{Binding SkipElbows}" Value="True">
+                                                    <Setter Property="Opacity" Value="1" />
+                                                </DataTrigger>
+                                            </Image.Triggers>
+                                        </Image>
                                         <Label Text="{x:Static res:AppResources.CustomizeSkipElbows}" Style="{StaticResource OptionTileLabel}" />
                                     </VerticalStackLayout>
                                 </Border>
@@ -171,7 +189,13 @@
                                                          VerticalOptions="Center"
                                                          InputTransparent="True"
                                                          AutomationProperties.IsInAccessibleTree="False">
-                                        <Label Text="{StaticResource IconDefense}" Style="{StaticResource OptionTileIcon}" />
+                                        <Image Source="{StaticResource TechniqueDefenseGlyph}" Style="{StaticResource TechniqueTileImage}">
+                                            <Image.Triggers>
+                                                <DataTrigger TargetType="Image" Binding="{Binding SkipDefense}" Value="True">
+                                                    <Setter Property="Opacity" Value="1" />
+                                                </DataTrigger>
+                                            </Image.Triggers>
+                                        </Image>
                                         <Label Text="{x:Static res:AppResources.CustomizeSkipDefense}" Style="{StaticResource OptionTileLabel}" />
                                     </VerticalStackLayout>
                                 </Border>
