@@ -96,7 +96,7 @@ public sealed class PureCustomWorkoutRequestTests
         var defaults = Options();
 
         var options = PureCustomWorkoutRequest.Compose(defaults, objectiveIndex: 99, shadowboxing: false, rounds: 20, roundMinutes: 2.4, restSeconds: 50,
-            skipKicks: true, skipKnees: false, skipElbows: true, skipDefense: false);
+            includeKicks: false, includeKnees: true, includeElbows: false, includeDefense: true);
 
         Assert.That(options.Objective, Is.EqualTo(PureCustomWorkoutRequest.Objectives[^1]));
         Assert.That(options.TrainingMode, Is.EqualTo(TrainingMode.HeavyBag));
@@ -105,5 +105,31 @@ public sealed class PureCustomWorkoutRequestTests
         Assert.That(options.Rest, Is.EqualTo(TimeSpan.FromSeconds(45)));
         Assert.That(options.Restrictions, Is.EqualTo(new[] { RestrictableCategory.Kicks, RestrictableCategory.Elbows }));
         Assert.That(options.Sport, Is.EqualTo(defaults.Sport));
+    }
+
+    [Test]
+    public void Compose_WithEveryTechniqueIncluded_CreatesNoRestrictions()
+    {
+        var options = PureCustomWorkoutRequest.Compose(Options(), objectiveIndex: 0, shadowboxing: false, rounds: 4, roundMinutes: 3, restSeconds: 60,
+            includeKicks: true, includeKnees: true, includeElbows: true, includeDefense: true);
+
+        Assert.That(options.Restrictions, Is.Empty);
+    }
+
+    [TestCase(false, true, true, true, RestrictableCategory.Kicks)]
+    [TestCase(true, false, true, true, RestrictableCategory.Knees)]
+    [TestCase(true, true, false, true, RestrictableCategory.Elbows)]
+    [TestCase(true, true, true, false, RestrictableCategory.Defense)]
+    public void Compose_ExcludingOneTechnique_RestrictsOnlyThatFamily(
+        bool includeKicks,
+        bool includeKnees,
+        bool includeElbows,
+        bool includeDefense,
+        RestrictableCategory restriction)
+    {
+        var options = PureCustomWorkoutRequest.Compose(Options(), objectiveIndex: 0, shadowboxing: false, rounds: 4, roundMinutes: 3, restSeconds: 60,
+            includeKicks, includeKnees, includeElbows, includeDefense);
+
+        Assert.That(options.Restrictions, Is.EqualTo(new[] { restriction }));
     }
 }

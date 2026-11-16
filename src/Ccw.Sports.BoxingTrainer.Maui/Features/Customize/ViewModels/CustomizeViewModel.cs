@@ -11,7 +11,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
 
 /// <summary>
 /// View model of the optional customization screen: one page with round length, round count, rest, the focus, equipment mode and the technique families to
-/// include in the workout. Inclusion choices are translated to the workout request's skip flags, then turned into a plan by <see cref="CustomWorkoutService"/>
+/// include in the workout. Inclusion choices are translated to workout restrictions by <see cref="PureCustomWorkoutRequest"/>, then turned into a plan by <see cref="CustomWorkoutService"/>
 /// and started through <see cref="WorkoutLaunchService"/>; there are no steps, and every control has a sensible default taken from the user's preferences.
 /// </summary>
 public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutTexts texts, WorkoutLaunchService launcher, IAppLogger logger) : ObservableObject
@@ -140,7 +140,7 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
 
     private CustomWorkoutOptions CurrentOptions() => PureCustomWorkoutRequest.Compose(
         _defaults ?? PureCustomWorkoutRequest.Defaults(CombatSport.Boxing, TrainingMode.HeavyBag, []),
-        ObjectiveIndex, !IsHeavyBag, Rounds, RoundMinutes, RestSeconds, !IncludeKicks, !IncludeKnees, !IncludeElbows, !IncludeDefense);
+        ObjectiveIndex, !IsHeavyBag, Rounds, RoundMinutes, RestSeconds, IncludeKicks, IncludeKnees, IncludeElbows, IncludeDefense);
 
     private void Refresh()
     {
