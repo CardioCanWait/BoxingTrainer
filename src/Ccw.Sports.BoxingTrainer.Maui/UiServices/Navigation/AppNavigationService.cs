@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Maui.Features.About.ViewModels;
 using Ccw.Foundation.DevConsole;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
@@ -12,8 +13,12 @@ public sealed class AppNavigationService
     public Task NavigateToDevConsoleAsync()
         => Shell.Current.GoToAsync(nameof(DevConsolePage));
 
-    /// <summary>Opens the About &amp; Privacy page.</summary>
+    /// <summary>Opens the About &amp; Privacy page on its default Privacy tab.</summary>
     public Task NavigateToAboutAsync() => Shell.Current.GoToAsync(AppShell.AboutRoute);
+
+    /// <summary>Opens the About &amp; Privacy page on its About tab, which lists the release notes of every version.</summary>
+    public Task NavigateToReleaseHistoryAsync() =>
+        Shell.Current.GoToAsync($"{AppShell.AboutRoute}?{AboutPrivacyViewModel.TabQueryKey}={AboutPrivacyViewModel.AboutTabQueryValue}");
 
     /// <summary>Opens the notification settings page.</summary>
     public Task NavigateToNotificationsAsync() => Shell.Current.GoToAsync(AppShell.NotificationsRoute);

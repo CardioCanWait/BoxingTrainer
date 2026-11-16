@@ -40,6 +40,7 @@ public static class AppResources
     // ═══ What's New ═══
     public static string WhatsNewTitle => Get(nameof(WhatsNewTitle));
     public static string WhatsNewDismissButton => Get(nameof(WhatsNewDismissButton));
+    public static string WhatsNewShowPreviousChanges => Get(nameof(WhatsNewShowPreviousChanges));
 
     // ═══ Ad Prompt ═══
     public static string AdLoadingMessage => Get(nameof(AdLoadingMessage));

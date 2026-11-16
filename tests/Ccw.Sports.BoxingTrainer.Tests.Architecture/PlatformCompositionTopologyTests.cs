@@ -131,7 +131,7 @@ public sealed class PlatformCompositionTopologyTests
     {
         var ignore = File.ReadAllText(Path.Combine(RepositoryRoot, ".gitignore"));
         Assert.That(ignore, Does.Contain("huawei/**/agconnect-services.json"));
-        Assert.That(ignore, Does.Contain("src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/whats-new.txt"));
+        Assert.That(ignore, Does.Contain("src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/whats-new/"));
 
         var csprojText = File.ReadAllText(Path.Combine(RepositoryRoot, "src", "Ccw.Sports.BoxingTrainer.Maui", "Ccw.Sports.BoxingTrainer.Maui.csproj"));
         var group = XDocument.Parse(csprojText).Descendants("ItemGroup")

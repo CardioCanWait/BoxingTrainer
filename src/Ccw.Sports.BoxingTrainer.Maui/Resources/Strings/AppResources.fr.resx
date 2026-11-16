@@ -186,6 +186,10 @@
     <value>Compris</value>
     <comment>Button that closes the "What's new" popup after the user has read the release notes. Short confirmation such as "Got it".</comment>
   </data>
+  <data name="WhatsNewShowPreviousChanges" xml:space="preserve">
+    <value>Voir les changements précédents</value>
+    <comment>Low-profile secondary button at the end of the "What's new" popup; it closes the popup and opens the About page, which lists the release notes of all earlier versions.</comment>
+  </data>
 
   <data name="HuaweiConsentTitle" xml:space="preserve">
     <value>Publicités et vos données</value>

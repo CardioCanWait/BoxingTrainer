@@ -5,11 +5,11 @@ using Microsoft.Maui.ApplicationModel;
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.About;
 
 /// <summary>
-/// Supplies the facts shown on the About tab: the installed app version, the latest release notes and the publisher's page,
-/// which it opens in the system browser, so the About view model needs no direct platform API access. Version and notes come from
-/// Foundation's What's new module (<see cref="IInstalledVersionSource"/>, the same version the DevConsole shows, and
-/// <see cref="IWhatsNewSource"/>, the bundled release notes), which keeps only the latest notes, so only those are offered.
-/// Missing or unreadable notes give an empty list and never throw.
+/// Supplies the facts shown on the About tab: the installed app version, the release notes of every bundled version and the
+/// publisher's page, which it opens in the system browser, so the About view model needs no direct platform API access. Version and
+/// notes come from Foundation's What's new module (<see cref="IInstalledVersionSource"/>, the same version the DevConsole shows, and
+/// <see cref="IWhatsNewSource"/>, the release-notes history the build pipeline bundles, newest first).
+/// Missing or unreadable notes give an empty history and never throw.
 /// </summary>
 public sealed class AboutService(IInstalledVersionSource installedVersion, IWhatsNewSource whatsNew, IAppLogger logger)
 {
@@ -27,12 +27,12 @@ public sealed class AboutService(IInstalledVersionSource installedVersion, IWhat
     /// <summary>Opens the publisher's page in the system browser.</summary>
     public Task OpenPublisherPageAsync() => Launcher.OpenAsync(PublisherUrl);
 
-    /// <summary>Reads the bullets of the latest release notes; empty when none are bundled or reading fails.</summary>
-    public async Task<IReadOnlyList<string>> GetLatestChangesAsync()
+    /// <summary>Reads the release notes of every bundled version, newest first; empty when none are bundled or reading fails.</summary>
+    public async Task<IReadOnlyList<ReleaseNotesEntry>> GetReleaseHistoryAsync()
     {
         try
         {
-            return WhatsNewParser.ParseBullets(await whatsNew.ReadAsync().ConfigureAwait(false));
+            return await whatsNew.ReadEntriesAsync().ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

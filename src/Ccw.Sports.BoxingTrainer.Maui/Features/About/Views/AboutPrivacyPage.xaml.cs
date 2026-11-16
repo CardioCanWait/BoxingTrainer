@@ -5,7 +5,8 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.About.Views;
 /// <summary>
 /// The About &amp; Privacy page: an About tab and a Privacy tab switched by two buttons. Every tap on the page is counted by
 /// <see cref="AboutPrivacyViewModel"/>, which reveals the developer console after enough taps; each time the page appears the
-/// view model is reset so that reveal never survives a visit.
+/// view model is reset so that reveal never survives a visit. Shell passes navigation queries to the view model (its
+/// binding context), which picks the tab the visit opens on.
 /// </summary>
 public partial class AboutPrivacyPage : ContentPage
 {

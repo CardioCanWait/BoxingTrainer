@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ccw.Sports.BoxingTrainer.Maui.Features.About.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.About;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
@@ -12,7 +13,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Privacy;
 
 /// <summary>
 /// Verifies <see cref="AboutPrivacyViewModel"/>: the developer console is hidden until eight taps and hidden again on every new visit,
-/// the tabs switch, and "Adapt privacy settings" shows the "no tracking" message exactly when the consent form cannot be shown.
+/// the tabs switch (a history request from What's new opens About once), the release-notes history is listed newest first, and "Adapt privacy settings" shows the "no tracking" message exactly when the consent form cannot be shown.
 /// </summary>
 [TestFixture]
 public sealed class AboutPrivacyViewModelTests
@@ -78,16 +79,27 @@ public sealed class AboutPrivacyViewModelTests
     }
 
     [Test]
-    public async Task Load_ShowsTheBulletsOfTheLatestReleaseNotes()
+    public async Task Load_ShowsEveryRelease_NewestFirst_UnderItsVersionThenDate()
     {
         var sut = CreateSut();
-        _notes.ReadAsync(Arg.Any<CancellationToken>()).Returns("- Faster start\n- New About page\nnot a bullet");
+        _notes.ReadEntriesAsync(Arg.Any<CancellationToken>()).Returns(new List<ReleaseNotesEntry>
+        {
+            new("2.3.4", new DateOnly(2026, 11, 5), "- Faster start\n- New About page\nnot a bullet"),
+            new("2.1.1106", new DateOnly(2026, 10, 1), "- First release"),
+        });
 
         await sut.LoadCommand.ExecuteAsync(null);
 
         Assert.Multiple(() =>
         {
-            Assert.That(sut.Changes, Is.EqualTo(new[] { "Faster start", "New About page" }));
+            Assert.That(sut.Releases.Select(r => r.ReleaseLine), Is.EqualTo(new[]
+            {
+                ReleaseNotesFormatting.FormatReleaseLine(new ReleaseNotesEntry("2.3.4", new DateOnly(2026, 11, 5), ""), CultureInfo.CurrentCulture),
+                ReleaseNotesFormatting.FormatReleaseLine(new ReleaseNotesEntry("2.1.1106", new DateOnly(2026, 10, 1), ""), CultureInfo.CurrentCulture),
+            }));
+            Assert.That(sut.Releases[0].ReleaseLine, Does.StartWith("2.3.4"));
+            Assert.That(sut.Releases[0].Bullets, Is.EqualTo(new[] { "Faster start", "New About page" }));
+            Assert.That(sut.Releases[1].Bullets, Is.EqualTo(new[] { "First release" }));
             Assert.That(sut.HasNoChanges, Is.False);
             Assert.That(sut.Version, Is.EqualTo("2.3.4"));
         });
@@ -97,11 +109,28 @@ public sealed class AboutPrivacyViewModelTests
     public async Task Load_ShowsNoChanges_WhenNotesAreMissingOrUnreadable()
     {
         var sut = CreateSut();
-        _notes.ReadAsync(Arg.Any<CancellationToken>()).Returns<Task<string?>>(_ => throw new IOException("boom"));
+        _notes.ReadEntriesAsync(Arg.Any<CancellationToken>())
+            .Returns<Task<IReadOnlyList<ReleaseNotesEntry>>>(_ => throw new IOException("boom"));
 
         await sut.LoadCommand.ExecuteAsync(null);
 
         Assert.That(sut.HasNoChanges, Is.True);
+    }
+
+    [Test]
+    public void Visit_RequestedFromWhatsNew_OpensOnTheAboutTabOnce()
+    {
+        var sut = CreateSut();
+
+        ((IQueryAttributable)sut).ApplyQueryAttributes(new Dictionary<string, object>
+        {
+            [AboutPrivacyViewModel.TabQueryKey] = AboutPrivacyViewModel.AboutTabQueryValue,
+        });
+        sut.ResetCommand.Execute(null);
+        Assert.That(sut.IsAboutTabSelected, Is.True, "the history request opens the About tab");
+
+        sut.ResetCommand.Execute(null);
+        Assert.That(sut.IsPrivacyTabSelected, Is.True, "a later visit opens on Privacy again");
     }
 
     [Test]

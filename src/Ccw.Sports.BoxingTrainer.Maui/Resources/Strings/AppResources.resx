@@ -208,6 +208,10 @@
     <value>Got it</value>
     <comment>Button that closes the "What's new" popup after the user has read the release notes. Short confirmation such as "Got it". ccw-localization-max-chars: 12</comment>
   </data>
+  <data name="WhatsNewShowPreviousChanges" xml:space="preserve">
+    <value>Show previous changes</value>
+    <comment>Low-profile secondary button at the end of the "What's new" popup; it closes the popup and opens the About page, which lists the release notes of all earlier versions. ccw-localization-max-chars: 36</comment>
+  </data>
 
   <data name="HuaweiConsentTitle" xml:space="preserve">
     <value>Ads and your data</value>
