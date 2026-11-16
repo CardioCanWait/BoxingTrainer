@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views.CustomizePage"
              x:DataType="vm:CustomizeViewModel"
              Title="{x:Static res:AppResources.CustomizeTitle}">
@@ -112,6 +113,9 @@
                                                          InputTransparent="True"
                                                          AutomationProperties.IsInAccessibleTree="False">
                                         <Image Source="{StaticResource TechniqueKickGlyph}" Style="{StaticResource TechniqueTileImage}">
+                                            <Image.Behaviors>
+                                                <toolkit:IconTintColorBehavior TintColor="{StaticResource TextPrimary}" />
+                                            </Image.Behaviors>
                                             <Image.Triggers>
                                                 <DataTrigger TargetType="Image" Binding="{Binding SkipKicks}" Value="True">
                                                     <Setter Property="Opacity" Value="1" />
@@ -138,6 +142,9 @@
                                                          InputTransparent="True"
                                                          AutomationProperties.IsInAccessibleTree="False">
                                         <Image Source="{StaticResource TechniqueKneeGlyph}" Style="{StaticResource TechniqueTileImage}">
+                                            <Image.Behaviors>
+                                                <toolkit:IconTintColorBehavior TintColor="{StaticResource TextPrimary}" />
+                                            </Image.Behaviors>
                                             <Image.Triggers>
                                                 <DataTrigger TargetType="Image" Binding="{Binding SkipKnees}" Value="True">
                                                     <Setter Property="Opacity" Value="1" />
@@ -164,6 +171,9 @@
                                                          InputTransparent="True"
                                                          AutomationProperties.IsInAccessibleTree="False">
                                         <Image Source="{StaticResource TechniqueElbowGlyph}" Style="{StaticResource TechniqueTileImage}">
+                                            <Image.Behaviors>
+                                                <toolkit:IconTintColorBehavior TintColor="{StaticResource TextPrimary}" />
+                                            </Image.Behaviors>
                                             <Image.Triggers>
                                                 <DataTrigger TargetType="Image" Binding="{Binding SkipElbows}" Value="True">
                                                     <Setter Property="Opacity" Value="1" />
@@ -190,6 +200,9 @@
                                                          InputTransparent="True"
                                                          AutomationProperties.IsInAccessibleTree="False">
                                         <Image Source="{StaticResource TechniqueDefenseGlyph}" Style="{StaticResource TechniqueTileImage}">
+                                            <Image.Behaviors>
+                                                <toolkit:IconTintColorBehavior TintColor="{StaticResource TextPrimary}" />
+                                            </Image.Behaviors>
                                             <Image.Triggers>
                                                 <DataTrigger TargetType="Image" Binding="{Binding SkipDefense}" Value="True">
                                                     <Setter Property="Opacity" Value="1" />
