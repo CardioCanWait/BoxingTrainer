@@ -437,13 +437,6 @@
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
 
-    <Style x:Key="OptionTileIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
-        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
-        <Setter Property="HorizontalOptions" Value="Center" />
-        <Setter Property="VerticalOptions" Value="Center" />
-        <Setter Property="InputTransparent" Value="True" />
-    </Style>
-
     <Style x:Key="TechniqueTileImage" TargetType="Image">
         <Setter Property="WidthRequest" Value="{StaticResource FontSizeIcon}" />
         <Setter Property="HeightRequest" Value="{StaticResource FontSizeIcon}" />
