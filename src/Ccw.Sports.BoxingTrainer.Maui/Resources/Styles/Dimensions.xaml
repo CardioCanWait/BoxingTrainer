@@ -50,6 +50,7 @@
     <x:Double x:Key="TechniqueOptionTileHeight">84</x:Double>
     <x:Double x:Key="DropdownHeight">44</x:Double>
     <x:Double x:Key="TimerRingSize">256</x:Double>
+    <x:Double x:Key="ComboMaxWidth">560</x:Double>
     <x:Double x:Key="TimerRingThickness">14</x:Double>
     <x:Double x:Key="ControlHeightLarge">68</x:Double>
     <x:Double x:Key="ControlHeightSmall">36</x:Double>
