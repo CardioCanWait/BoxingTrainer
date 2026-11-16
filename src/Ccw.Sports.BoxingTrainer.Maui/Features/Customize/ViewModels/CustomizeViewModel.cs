@@ -106,6 +106,10 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
         Rounds = _defaults.RoundCount;
         RoundMinutes = _defaults.RoundDuration.TotalMinutes;
         RestSeconds = _defaults.Rest.TotalSeconds;
+        IncludeKicks = true;
+        IncludeKnees = true;
+        IncludeElbows = true;
+        IncludeDefense = true;
         HasFailed = false;
         Refresh();
     }

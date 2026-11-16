@@ -19,6 +19,30 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Customization;
 public sealed class CustomizeViewModelTests
 {
     [Test]
+    public async Task LoadAsync_ResetsTechniqueFamiliesToIncluded()
+    {
+        var preferences = new UserPreferencesService(new InMemoryUserPreferencesPort());
+        var planning = new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator());
+        var custom = new CustomWorkoutService(preferences, planning, new MutableClock(DateTimeOffset.UnixEpoch));
+        var viewModel = new CustomizeViewModel(
+            custom,
+            new WorkoutTexts(),
+            new WorkoutLaunchService(new AppNavigationService()),
+            Substitute.For<IAppLogger>());
+
+        viewModel.IncludeKicks = false;
+        viewModel.IncludeKnees = false;
+        viewModel.IncludeElbows = false;
+        viewModel.IncludeDefense = false;
+
+        await viewModel.LoadCommand.ExecuteAsync(null);
+
+        Assert.That(
+            new[] { viewModel.IncludeKicks, viewModel.IncludeKnees, viewModel.IncludeElbows, viewModel.IncludeDefense },
+            Is.All.True);
+    }
+
+    [Test]
     public void TechniqueFamilies_StartIncluded()
     {
         var preferences = new UserPreferencesService(new InMemoryUserPreferencesPort());
