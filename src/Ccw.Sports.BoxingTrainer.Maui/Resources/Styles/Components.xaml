@@ -438,13 +438,25 @@
     </Style>
 
     <Style x:Key="TechniqueTileImage" TargetType="Image">
-        <Setter Property="WidthRequest" Value="{StaticResource FontSizeIcon}" />
-        <Setter Property="HeightRequest" Value="{StaticResource FontSizeIcon}" />
+        <Setter Property="WidthRequest" Value="{StaticResource IconTileSize}" />
+        <Setter Property="HeightRequest" Value="{StaticResource IconTileSize}" />
         <Setter Property="Opacity" Value="0.56" />
         <Setter Property="HorizontalOptions" Value="Center" />
         <Setter Property="VerticalOptions" Value="Center" />
         <Setter Property="InputTransparent" Value="True" />
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="TechniqueOptionTile" TargetType="Border" BasedOn="{StaticResource OptionTile}">
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThick}" />
+    </Style>
+
+    <Style x:Key="TechniqueOptionTileSelected" TargetType="Border" BasedOn="{StaticResource TechniqueOptionTile}">
+        <Setter Property="Background" Value="{StaticResource SegmentSelectedBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
+        <Setter Property="Shadow">
+            <Shadow Brush="{StaticResource AccentPrimaryBrush}" Offset="0,0" Radius="8" Opacity="0.45" />
+        </Setter>
     </Style>
 
     <Style x:Key="OptionTileCheckBox" TargetType="CheckBox">

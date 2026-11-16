@@ -91,20 +91,21 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Skip: four toggleable icon tiles in one row (lit when excluded) -->
+                <!-- Include: four technique tiles start selected and are lit when included. -->
                 <Border Style="{StaticResource CompactCard}">
                     <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
-                            <Label Text="{StaticResource IconBlock}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeSkipHeading}" Style="{StaticResource FormSectionHeading}" />
+                            <Label Text="{StaticResource IconTune}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeIncludeHeading}" Style="{StaticResource FormSectionHeading}" />
                         </Grid>
                         <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="{StaticResource SpacingSm}">
                             <Grid>
-                                <Border Style="{StaticResource OptionTile}"
+                                <Border Style="{StaticResource TechniqueOptionTile}"
+                                        MinimumHeightRequest="{StaticResource TechniqueOptionTileHeight}"
                                         InputTransparent="True">
                                     <Border.Triggers>
-                                        <DataTrigger TargetType="Border" Binding="{Binding SkipKicks}" Value="True">
-                                            <Setter Property="Style" Value="{StaticResource OptionTileSelected}" />
+                                        <DataTrigger TargetType="Border" Binding="{Binding IncludeKicks}" Value="True">
+                                            <Setter Property="Style" Value="{StaticResource TechniqueOptionTileSelected}" />
                                         </DataTrigger>
                                     </Border.Triggers>
                                     <VerticalStackLayout Spacing="{StaticResource SpacingXs}"
@@ -113,24 +114,25 @@
                                                          AutomationProperties.IsInAccessibleTree="False">
                                         <Image Source="{StaticResource TechniqueKickGlyph}" Style="{StaticResource TechniqueTileImage}">
                                             <Image.Triggers>
-                                                <DataTrigger TargetType="Image" Binding="{Binding SkipKicks}" Value="True">
+                                                <DataTrigger TargetType="Image" Binding="{Binding IncludeKicks}" Value="True">
                                                     <Setter Property="Opacity" Value="1" />
                                                 </DataTrigger>
                                             </Image.Triggers>
                                         </Image>
-                                        <Label Text="{x:Static res:AppResources.CustomizeSkipKicks}" Style="{StaticResource OptionTileLabel}" />
+                                        <Label Text="{x:Static res:AppResources.CustomizeIncludeKicks}" Style="{StaticResource OptionTileLabel}" />
                                     </VerticalStackLayout>
                                 </Border>
-                                <CheckBox IsChecked="{Binding SkipKicks, Mode=TwoWay}"
+                                <CheckBox IsChecked="{Binding IncludeKicks, Mode=TwoWay}"
                                           Style="{StaticResource OptionTileCheckBox}"
-                                          SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipKicks}" />
+                                          SemanticProperties.Description="{x:Static res:AppResources.CustomizeIncludeKicks}" />
                             </Grid>
                             <Grid Grid.Column="1">
-                                <Border Style="{StaticResource OptionTile}"
+                                <Border Style="{StaticResource TechniqueOptionTile}"
+                                        MinimumHeightRequest="{StaticResource TechniqueOptionTileHeight}"
                                         InputTransparent="True">
                                     <Border.Triggers>
-                                        <DataTrigger TargetType="Border" Binding="{Binding SkipKnees}" Value="True">
-                                            <Setter Property="Style" Value="{StaticResource OptionTileSelected}" />
+                                        <DataTrigger TargetType="Border" Binding="{Binding IncludeKnees}" Value="True">
+                                            <Setter Property="Style" Value="{StaticResource TechniqueOptionTileSelected}" />
                                         </DataTrigger>
                                     </Border.Triggers>
                                     <VerticalStackLayout Spacing="{StaticResource SpacingXs}"
@@ -139,24 +141,25 @@
                                                          AutomationProperties.IsInAccessibleTree="False">
                                         <Image Source="{StaticResource TechniqueKneeGlyph}" Style="{StaticResource TechniqueTileImage}">
                                             <Image.Triggers>
-                                                <DataTrigger TargetType="Image" Binding="{Binding SkipKnees}" Value="True">
+                                                <DataTrigger TargetType="Image" Binding="{Binding IncludeKnees}" Value="True">
                                                     <Setter Property="Opacity" Value="1" />
                                                 </DataTrigger>
                                             </Image.Triggers>
                                         </Image>
-                                        <Label Text="{x:Static res:AppResources.CustomizeSkipKnees}" Style="{StaticResource OptionTileLabel}" />
+                                        <Label Text="{x:Static res:AppResources.CustomizeIncludeKnees}" Style="{StaticResource OptionTileLabel}" />
                                     </VerticalStackLayout>
                                 </Border>
-                                <CheckBox IsChecked="{Binding SkipKnees, Mode=TwoWay}"
+                                <CheckBox IsChecked="{Binding IncludeKnees, Mode=TwoWay}"
                                           Style="{StaticResource OptionTileCheckBox}"
-                                          SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipKnees}" />
+                                          SemanticProperties.Description="{x:Static res:AppResources.CustomizeIncludeKnees}" />
                             </Grid>
                             <Grid Grid.Column="2">
-                                <Border Style="{StaticResource OptionTile}"
+                                <Border Style="{StaticResource TechniqueOptionTile}"
+                                        MinimumHeightRequest="{StaticResource TechniqueOptionTileHeight}"
                                         InputTransparent="True">
                                     <Border.Triggers>
-                                        <DataTrigger TargetType="Border" Binding="{Binding SkipElbows}" Value="True">
-                                            <Setter Property="Style" Value="{StaticResource OptionTileSelected}" />
+                                        <DataTrigger TargetType="Border" Binding="{Binding IncludeElbows}" Value="True">
+                                            <Setter Property="Style" Value="{StaticResource TechniqueOptionTileSelected}" />
                                         </DataTrigger>
                                     </Border.Triggers>
                                     <VerticalStackLayout Spacing="{StaticResource SpacingXs}"
@@ -165,24 +168,25 @@
                                                          AutomationProperties.IsInAccessibleTree="False">
                                         <Image Source="{StaticResource TechniqueElbowGlyph}" Style="{StaticResource TechniqueTileImage}">
                                             <Image.Triggers>
-                                                <DataTrigger TargetType="Image" Binding="{Binding SkipElbows}" Value="True">
+                                                <DataTrigger TargetType="Image" Binding="{Binding IncludeElbows}" Value="True">
                                                     <Setter Property="Opacity" Value="1" />
                                                 </DataTrigger>
                                             </Image.Triggers>
                                         </Image>
-                                        <Label Text="{x:Static res:AppResources.CustomizeSkipElbows}" Style="{StaticResource OptionTileLabel}" />
+                                        <Label Text="{x:Static res:AppResources.CustomizeIncludeElbows}" Style="{StaticResource OptionTileLabel}" />
                                     </VerticalStackLayout>
                                 </Border>
-                                <CheckBox IsChecked="{Binding SkipElbows, Mode=TwoWay}"
+                                <CheckBox IsChecked="{Binding IncludeElbows, Mode=TwoWay}"
                                           Style="{StaticResource OptionTileCheckBox}"
-                                          SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipElbows}" />
+                                          SemanticProperties.Description="{x:Static res:AppResources.CustomizeIncludeElbows}" />
                             </Grid>
                             <Grid Grid.Column="3">
-                                <Border Style="{StaticResource OptionTile}"
+                                <Border Style="{StaticResource TechniqueOptionTile}"
+                                        MinimumHeightRequest="{StaticResource TechniqueOptionTileHeight}"
                                         InputTransparent="True">
                                     <Border.Triggers>
-                                        <DataTrigger TargetType="Border" Binding="{Binding SkipDefense}" Value="True">
-                                            <Setter Property="Style" Value="{StaticResource OptionTileSelected}" />
+                                        <DataTrigger TargetType="Border" Binding="{Binding IncludeDefense}" Value="True">
+                                            <Setter Property="Style" Value="{StaticResource TechniqueOptionTileSelected}" />
                                         </DataTrigger>
                                     </Border.Triggers>
                                     <VerticalStackLayout Spacing="{StaticResource SpacingXs}"
@@ -191,17 +195,17 @@
                                                          AutomationProperties.IsInAccessibleTree="False">
                                         <Image Source="{StaticResource TechniqueDefenseGlyph}" Style="{StaticResource TechniqueTileImage}">
                                             <Image.Triggers>
-                                                <DataTrigger TargetType="Image" Binding="{Binding SkipDefense}" Value="True">
+                                                <DataTrigger TargetType="Image" Binding="{Binding IncludeDefense}" Value="True">
                                                     <Setter Property="Opacity" Value="1" />
                                                 </DataTrigger>
                                             </Image.Triggers>
                                         </Image>
-                                        <Label Text="{x:Static res:AppResources.CustomizeSkipDefense}" Style="{StaticResource OptionTileLabel}" />
+                                        <Label Text="{x:Static res:AppResources.CustomizeIncludeDefense}" Style="{StaticResource OptionTileLabel}" />
                                     </VerticalStackLayout>
                                 </Border>
-                                <CheckBox IsChecked="{Binding SkipDefense, Mode=TwoWay}"
+                                <CheckBox IsChecked="{Binding IncludeDefense, Mode=TwoWay}"
                                           Style="{StaticResource OptionTileCheckBox}"
-                                          SemanticProperties.Description="{x:Static res:AppResources.CustomizeSkipDefense}" />
+                                          SemanticProperties.Description="{x:Static res:AppResources.CustomizeIncludeDefense}" />
                             </Grid>
                         </Grid>
                     </VerticalStackLayout>
