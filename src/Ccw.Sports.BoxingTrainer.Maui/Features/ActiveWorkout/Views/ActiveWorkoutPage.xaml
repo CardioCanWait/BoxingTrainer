@@ -33,7 +33,7 @@
 
         <Label Grid.Row="2" Text="{Binding Detail}" Style="{StaticResource WorkoutDetail}" />
 
-        <VerticalStackLayout Grid.Row="3" VerticalOptions="Center" Spacing="{StaticResource SpacingMd}">
+        <VerticalStackLayout Grid.Row="3" VerticalOptions="Center" Spacing="{StaticResource SpacingMd}" Padding="0,8">
             <Grid HorizontalOptions="Center">
                 <views:TimerRing Style="{StaticResource TimerRingStyle}" Progress="{Binding ClockProgress}">
                     <views:TimerRing.Triggers>
@@ -47,7 +47,7 @@
                 </views:TimerRing>
                 <Label Text="{Binding ClockText}" Style="{StaticResource ClockText}" />
             </Grid>
-            <Label Text="{Binding ComboText}" Style="{StaticResource ComboText}" />
+            <Label Text="{Binding ComboText}" Style="{StaticResource ComboText}" LineBreakMode="WordWrap" MaximumWidthRequest="560" HorizontalOptions="Center" />
             <Label Text="{Binding PaceText}" Style="{StaticResource PaceText}">
                 <Label.Triggers>
                     <DataTrigger TargetType="Label" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Faster}">
