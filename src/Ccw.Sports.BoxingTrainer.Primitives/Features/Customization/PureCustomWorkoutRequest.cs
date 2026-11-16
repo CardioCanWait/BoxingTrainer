@@ -5,7 +5,7 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 
-/// <summary>Limits and defaults of the customization screen plus the deterministic conversion of <see cref="CustomWorkoutOptions"/> into a planner request.</summary>
+/// <summary>Limits and defaults for workout customization, and deterministic conversion of included technique choices into workout restrictions and planner requests.</summary>
 public static class PureCustomWorkoutRequest
 {
     /// <summary>Fewest rounds the screen offers.</summary>
@@ -39,7 +39,7 @@ public static class PureCustomWorkoutRequest
 
     /// <summary>
     /// Builds the options from the raw controls of the customization screen on top of the defaults (which carry sport, skill, intensity and excluded techniques):
-    /// the picked objective, equipment mode, stepper values and the ticked restrictions, clamped into the offered ranges.
+    /// the picked objective, equipment mode, stepper values and included technique families, clamped into the offered ranges.
     /// </summary>
     public static CustomWorkoutOptions Compose(
         CustomWorkoutOptions defaults,
@@ -48,29 +48,29 @@ public static class PureCustomWorkoutRequest
         double rounds,
         double roundMinutes,
         double restSeconds,
-        bool skipKicks,
-        bool skipKnees,
-        bool skipElbows,
-        bool skipDefense)
+        bool includeKicks,
+        bool includeKnees,
+        bool includeElbows,
+        bool includeDefense)
     {
         ArgumentNullException.ThrowIfNull(defaults);
         var restrictions = new List<RestrictableCategory>();
-        if (skipKicks)
+        if (!includeKicks)
         {
             restrictions.Add(RestrictableCategory.Kicks);
         }
 
-        if (skipKnees)
+        if (!includeKnees)
         {
             restrictions.Add(RestrictableCategory.Knees);
         }
 
-        if (skipElbows)
+        if (!includeElbows)
         {
             restrictions.Add(RestrictableCategory.Elbows);
         }
 
-        if (skipDefense)
+        if (!includeDefense)
         {
             restrictions.Add(RestrictableCategory.Defense);
         }

@@ -9,6 +9,7 @@
                 <ResourceDictionary Source="Resources/Styles/Typography.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Dimensions.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Icons.xaml" />
+                <ResourceDictionary Source="Resources/Styles/TechniqueGlyphs.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Controls.xaml" />
                 <ResourceDictionary Source="Resources/Styles/Components.xaml" />
             </ResourceDictionary.MergedDictionaries>

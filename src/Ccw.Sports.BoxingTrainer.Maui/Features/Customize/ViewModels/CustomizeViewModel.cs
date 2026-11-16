@@ -11,8 +11,8 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
 
 /// <summary>
 /// View model of the optional customization screen: one page with round length, round count, rest, the focus, equipment mode and the technique families to
-/// leave out. The choices are turned into a plan by <see cref="CustomWorkoutService"/> and started through <see cref="WorkoutLaunchService"/>; there are no
-/// steps, every control has a sensible default taken from the user's preferences.
+/// include in the workout. Inclusion choices are translated to workout restrictions by <see cref="PureCustomWorkoutRequest"/>, then turned into a plan by <see cref="CustomWorkoutService"/>
+/// and started through <see cref="WorkoutLaunchService"/>; there are no steps, and every control has a sensible default taken from the user's preferences.
 /// </summary>
 public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutTexts texts, WorkoutLaunchService launcher, IAppLogger logger) : ObservableObject
 {
@@ -40,16 +40,16 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
     private double restSeconds = 60;
 
     [ObservableProperty]
-    private bool skipKicks;
+    private bool includeKicks = true;
 
     [ObservableProperty]
-    private bool skipKnees;
+    private bool includeKnees = true;
 
     [ObservableProperty]
-    private bool skipElbows;
+    private bool includeElbows = true;
 
     [ObservableProperty]
-    private bool skipDefense;
+    private bool includeDefense = true;
 
     [ObservableProperty]
     private string roundsText = string.Empty;
@@ -106,6 +106,10 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
         Rounds = _defaults.RoundCount;
         RoundMinutes = _defaults.RoundDuration.TotalMinutes;
         RestSeconds = _defaults.Rest.TotalSeconds;
+        IncludeKicks = true;
+        IncludeKnees = true;
+        IncludeElbows = true;
+        IncludeDefense = true;
         HasFailed = false;
         Refresh();
     }
@@ -140,7 +144,7 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
 
     private CustomWorkoutOptions CurrentOptions() => PureCustomWorkoutRequest.Compose(
         _defaults ?? PureCustomWorkoutRequest.Defaults(CombatSport.Boxing, TrainingMode.HeavyBag, []),
-        ObjectiveIndex, !IsHeavyBag, Rounds, RoundMinutes, RestSeconds, SkipKicks, SkipKnees, SkipElbows, SkipDefense);
+        ObjectiveIndex, !IsHeavyBag, Rounds, RoundMinutes, RestSeconds, IncludeKicks, IncludeKnees, IncludeElbows, IncludeDefense);
 
     private void Refresh()
     {

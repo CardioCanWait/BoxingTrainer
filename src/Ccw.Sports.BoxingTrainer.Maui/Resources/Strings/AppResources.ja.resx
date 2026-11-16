@@ -543,25 +543,25 @@
     <value>休憩: {0}秒</value>
     <comment>Label of the slider for the rest between rounds. {0} is the chosen number of seconds; keep the placeholder. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="CustomizeSkipHeading" xml:space="preserve">
-    <value>除外</value>
-    <comment>Small heading above checkboxes for the technique families to leave out of the workout. ccw-localization-max-chars: 24</comment>
+  <data name="CustomizeIncludeHeading" xml:space="preserve">
+    <value>ワークアウトに含める</value>
+    <comment>Heading above the technique tiles. It tells users that selected techniques are included in the workout. All choices start selected. ccw-localization-max-chars: 24</comment>
   </data>
-  <data name="CustomizeSkipKicks" xml:space="preserve">
+  <data name="CustomizeIncludeKicks" xml:space="preserve">
     <value>キック</value>
-    <comment>Checkbox label: leave kicks out of the workout. ccw-localization-max-chars: 20</comment>
+    <comment>Tile label naming the kick technique family. Selecting it includes kicks in the workout. ccw-localization-max-chars: 20</comment>
   </data>
-  <data name="CustomizeSkipKnees" xml:space="preserve">
+  <data name="CustomizeIncludeKnees" xml:space="preserve">
     <value>ヒザ</value>
-    <comment>Checkbox label: leave knee strikes out of the workout. ccw-localization-max-chars: 20</comment>
+    <comment>Tile label naming the knee-strike technique family. Selecting it includes knees in the workout. ccw-localization-max-chars: 20</comment>
   </data>
-  <data name="CustomizeSkipElbows" xml:space="preserve">
+  <data name="CustomizeIncludeElbows" xml:space="preserve">
     <value>ヒジ</value>
-    <comment>Checkbox label: leave elbow strikes out of the workout. ccw-localization-max-chars: 20</comment>
+    <comment>Tile label naming the elbow-strike technique family. Selecting it includes elbows in the workout. ccw-localization-max-chars: 20</comment>
   </data>
-  <data name="CustomizeSkipDefense" xml:space="preserve">
+  <data name="CustomizeIncludeDefense" xml:space="preserve">
     <value>ディフェンス</value>
-    <comment>Checkbox label: leave defensive moves (slips, blocks) out of the workout. ccw-localization-max-chars: 20</comment>
+    <comment>Tile label naming defensive techniques such as slips and blocks. Selecting it includes them in the workout. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="CustomizeStartButton" xml:space="preserve">
     <value>ワークアウト開始</value>

@@ -191,11 +191,11 @@ public static class AppResources
     public static string CustomizeRoundsFormat => Get(nameof(CustomizeRoundsFormat));
     public static string CustomizeRoundLengthFormat => Get(nameof(CustomizeRoundLengthFormat));
     public static string CustomizeRestFormat => Get(nameof(CustomizeRestFormat));
-    public static string CustomizeSkipHeading => Get(nameof(CustomizeSkipHeading));
-    public static string CustomizeSkipKicks => Get(nameof(CustomizeSkipKicks));
-    public static string CustomizeSkipKnees => Get(nameof(CustomizeSkipKnees));
-    public static string CustomizeSkipElbows => Get(nameof(CustomizeSkipElbows));
-    public static string CustomizeSkipDefense => Get(nameof(CustomizeSkipDefense));
+    public static string CustomizeIncludeHeading => Get(nameof(CustomizeIncludeHeading));
+    public static string CustomizeIncludeKicks => Get(nameof(CustomizeIncludeKicks));
+    public static string CustomizeIncludeKnees => Get(nameof(CustomizeIncludeKnees));
+    public static string CustomizeIncludeElbows => Get(nameof(CustomizeIncludeElbows));
+    public static string CustomizeIncludeDefense => Get(nameof(CustomizeIncludeDefense));
     public static string CustomizeStartButton => Get(nameof(CustomizeStartButton));
     public static string CustomizeFailed => Get(nameof(CustomizeFailed));
 
