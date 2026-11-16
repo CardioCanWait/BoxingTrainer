@@ -1,11 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <g fill="#fff">
-    <circle cx="17.5" cy="7" r="3.8"/>
-    <!-- Side profile: torso leans back while the pelvis and striking knee drive forward. -->
-    <path d="M19.3 11.5c-2.7.2-4.3 1.9-4.3 4.5l.2 6.7c.1 2.5 2 4.1 4.4 4.9l7.2 2.2 2.2-5.1-5.5-3.3-.4-5.1c-.2-2.5-1.5-4.3-3.8-4.8z"/>
-    <path d="m16.4 14.2-3.5-2.1c-.9-.5-1.9-.2-2.3.6-.4.8-.1 1.6.7 2.2l4 2.7 2.2-1.1z"/>
-    <path d="m20.4 14 3.2-2.1c.9-.6 1.9-.3 2.3.5.4.8.1 1.7-.7 2.2l-3.8 2.6-2-1.1z"/>
-    <!-- Forward hip and sharply lifted knee; one continuous support leg remains under the body. -->
-    <path d="m19.6 26.5 7.5 2.2 6.2-3.4 4.3-5.2c.7-.8 1.8-.9 2.5-.3.7.6.7 1.6.1 2.4l-4.7 6.5c-.7 1-1.7 1.7-2.8 2.2l-6.4 3.3-1.2 6.7c-.2 1-1 1.6-2 1.6h-1.5c-1 0-1.7-.7-1.8-1.7l-.6-5.7-4.9 5.4c-.7.7-1.8.8-2.5.2-.7-.6-.7-1.7-.1-2.4l6-7.6c.8-1 1.2-2.3 1.2-3.7z"/>
+  <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="14.5" cy="7" r="3.2" fill="#fff" stroke="none"/>
+    <!-- Head back, hip forward: a compact side-on knee strike. -->
+    <path d="M17.3 12 16 17.5 18 23.5 24 26"/>
+    <path d="M17.2 14 21 14.3 24.4 12.5"/>
+    <path d="M17.8 16 21 16.8 24.5 15"/>
+    <!-- One planted leg; the other thigh lifts forward and the shin folds back. -->
+    <path d="M23.5 26 20 32.5 19 41.5"/>
+    <path d="M24 26 32.5 21.5 35.5 22.5"/>
+    <path d="M32.5 21.5 29.5 27.5"/>
   </g>
 </svg>

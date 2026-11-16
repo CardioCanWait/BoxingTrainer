@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <g fill="#fff">
-    <circle cx="18" cy="7" r="3.8"/>
-    <path d="M19.3 11.5c-2.6.3-4.1 2-4.1 4.7v8.2c2 1.5 4.6 2.2 7.7 1.9l4.5-10.1c-.7-2.8-3.3-4.5-8.1-4.7z"/>
-    <!-- Guarding arm and a single bent elbow-strike arm. -->
-    <path d="m16 14.5-3.1-2.6c-.8-.7-1.9-.6-2.4.2-.5.7-.3 1.7.5 2.3l3.8 3.2 2.6-.8z"/>
-    <path d="m22.5 14.1 3-2.3c.8-.6 1.8-.4 2.3.3.5.7.4 1.7-.3 2.3l-3.7 3-2.4-1.1z"/>
-    <path d="m18 25.7 6.9 1.3 5.2 5.9c.8.9 1.9 1 2.7.3.8-.7.8-1.8.1-2.7l-4.7-6.4c-1.1-1.5-2.5-2.4-4.3-2.9l-2.7-.7z"/>
-    <path d="m18 25.7 6.9 1.3-2.2 5.8-3.1 7.5c-.4 1-1.3 1.4-2.3 1l-1.4-.5c-.9-.3-1.3-1.2-1-2.1l2.6-7.3c.6-1.7.7-3.5.5-5.7z"/>
-    <path d="m25.1 27 6.5-5.5c.9-.8 1.9-.7 2.6.1.6.7.5 1.8-.2 2.5l-6.1 6.7z"/>
+  <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="17" cy="7" r="3.2" fill="#fff" stroke="none"/>
+    <!-- Balanced fighting stance. -->
+    <path d="M19.5 12 18.5 18.5 20 24.5 23 27"/>
+    <path d="M19 14 21.5 12 20 9.5"/>
+    <!-- Strike arm bends sharply at the elbow, with the fist returning toward the face. -->
+    <path d="M21 14 25 15.5 29 12.5 26.5 9.5"/>
+    <path d="M22.5 26 19 33 18 41.5"/>
+    <path d="M23.5 26 29.5 31 30.5 40.5"/>
   </g>
 </svg>

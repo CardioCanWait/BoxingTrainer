@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <g fill="#fff">
-    <circle cx="24" cy="7" r="3.8"/>
-    <path d="M19.5 12c1.1-.7 2.6-1 4.5-1s3.4.3 4.5 1l3 12.9c-1.8 1.7-4.3 2.6-7.5 2.6s-5.7-.9-7.5-2.6z"/>
-    <!-- Two forearms form one compact high guard in front of the face. -->
-    <path d="m18.5 14-3.2-2.8c-.8-.7-1.9-.7-2.5 0-.6.7-.5 1.7.2 2.4l3.6 3.5 3.7 3.7 2.1-2.2z"/>
-    <path d="m29.5 14 3.2-2.8c.8-.7 1.9-.7 2.5 0 .6.7.5 1.7-.2 2.4l-3.6 3.5-3.7 3.7-2.1-2.2z"/>
-    <path d="M17.3 26.4c1.7.8 3.9 1.2 6.7 1.2s5-.4 6.7-1.2l1 3.6-2.1 4.2v7.5h-4.2v-6.2h-2.8v6.2h-4.2v-7.5l-2.1-4.2z"/>
+  <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="24" cy="7" r="3.2" fill="#fff" stroke="none"/>
+    <!-- Compact torso and planted, slightly staggered stance. -->
+    <path d="M20.5 12 19.5 18.5 21 25 24 26"/>
+    <path d="M27.5 12 28.5 18.5 27 25 24 26"/>
+    <!-- Both fists sit beside the cheeks; elbows angle down and stay close to the ribs. -->
+    <path d="M20 13 18 15.5 20.5 11.5"/>
+    <path d="M28 13 30 15.5 27.5 11.5"/>
+    <circle cx="20.5" cy="11.5" r="1.5" fill="#fff" stroke="none"/>
+    <circle cx="27.5" cy="11.5" r="1.5" fill="#fff" stroke="none"/>
+    <path d="M22 26 19 32 17.5 41"/>
+    <path d="M26 26 29 32 30.5 41"/>
   </g>
 </svg>
