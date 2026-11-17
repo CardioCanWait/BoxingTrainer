@@ -196,7 +196,7 @@
     <comment>Title of the notice asking the user to allow ads from Huawei Ads (Huawei AppGallery build only). Keep Huawei Ads unchanged. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="HuaweiConsentMessage" xml:space="preserve">
-    <value>Tato aplikace zobrazuje reklamy od Huawei Ads. K jejich zobrazení Huawei Ads shromažďuje identifikátory vašeho zařízení (včetně reklamního ID) a informace o síti a používá je k personalizaci reklam. Pokud odmítnete, žádné reklamy se nezobrazí. Volbu můžete později změnit v Nastavení soukromí.</value>
+    <value>Tato aplikace zobrazuje reklamy od Huawei Ads. K jejich zobrazení Huawei Ads shromažďuje identifikátory vašeho zařízení (včetně reklamního ID) a informace o síti a používá je k personalizaci reklam. Pokud odmítnete, žádné reklamy se nezobrazí. Volbu můžete později změnit v O aplikaci a soukromí.</value>
     <comment>Body of the notice asking for consent to Huawei Ads. Names Huawei Ads as the recipient of the device identifiers (including the advertising ID) and network information, says what it is used for, that declining shows no ads, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Huawei Ads unchanged. ccw-localization-max-chars: 380</comment>
   </data>
   <data name="HuaweiConsentAllow" xml:space="preserve">
@@ -243,7 +243,7 @@
     <comment>Title of the notice asking the user to allow crash reports and anonymous usage counts to be sent to Sentry (Huawei AppGallery build only). Keep Sentry unchanged. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="HuaweiTelemetryConsentMessage" xml:space="preserve">
-    <value>Aby bylo možné najít a opravit pády a zjistit, které funkce se používají, může tato aplikace odesílat hlášení o pádech a anonymní počty použití do služby Sentry (servery v Německu). Hlášení obsahují verzi aplikace, model zařízení, verzi Androidu a poslední akce v aplikaci. Aplikace neshromažďuje vaše jméno, e-mail ani reklamní ID. Pokud odmítnete, nic se neodešle. Volbu můžete později změnit v Nastavení soukromí.</value>
+    <value>Aby bylo možné najít a opravit pády a zjistit, které funkce se používají, může tato aplikace odesílat hlášení o pádech a anonymní počty použití do služby Sentry (servery v Německu). Hlášení obsahují verzi aplikace, model zařízení, verzi Androidu a poslední akce v aplikaci. Aplikace neshromažďuje vaše jméno, e-mail ani reklamní ID. Pokud odmítnete, nic se neodešle. Volbu můžete později změnit v O aplikaci a soukromí.</value>
     <comment>Body of the notice asking for consent to send crash reports and anonymous usage counts to Sentry. Names Sentry as the recipient and Germany as the server location, says what it is used for (finding and fixing crashes and seeing which features are used), lists what reports contain (app version, device model, Android version, latest app actions) and that the app does not collect name, email or advertising ID (state what the app does not collect; do not promise that reports can never contain such data), that declining sends nothing, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Sentry unchanged. ccw-localization-max-chars: 500</comment>
   </data>
   <data name="AddWidgetButton" xml:space="preserve">

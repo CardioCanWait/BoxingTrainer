@@ -196,7 +196,7 @@
     <comment>Title of the notice asking the user to allow ads from Huawei Ads (Huawei AppGallery build only). Keep Huawei Ads unchanged. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="HuaweiConsentMessage" xml:space="preserve">
-    <value>Bu uygulama Huawei Ads reklamları gösterir. Bunları göstermek için Huawei Ads, cihazınızın tanımlayıcılarını (reklam kimliği dahil) ve ağ bilgilerini toplar ve reklamları kişiselleştirmek için kullanır. İzin vermezseniz reklam gösterilmez. Bunu daha sonra Gizlilik ayarları'ndan değiştirebilirsiniz.</value>
+    <value>Bu uygulama Huawei Ads reklamları gösterir. Bunları göstermek için Huawei Ads, cihazınızın tanımlayıcılarını (reklam kimliği dahil) ve ağ bilgilerini toplar ve reklamları kişiselleştirmek için kullanır. İzin vermezseniz reklam gösterilmez. Bunu daha sonra Hakkında ve Gizlilik'ndan değiştirebilirsiniz.</value>
     <comment>Body of the notice asking for consent to Huawei Ads. Names Huawei Ads as the recipient of the device identifiers (including the advertising ID) and network information, says what it is used for, that declining shows no ads, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Huawei Ads unchanged. ccw-localization-max-chars: 380</comment>
   </data>
   <data name="HuaweiConsentAllow" xml:space="preserve">
@@ -243,7 +243,7 @@
     <comment>Title of the notice asking the user to allow crash reports and anonymous usage counts to be sent to Sentry (Huawei AppGallery build only). Keep Sentry unchanged. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="HuaweiTelemetryConsentMessage" xml:space="preserve">
-    <value>Çökmeleri bulup düzeltmek ve hangi özelliklerin kullanıldığını görmek için bu uygulama Sentry'ye (Almanya'daki sunucular) çökme raporları ve anonim kullanım sayıları gönderebilir. Raporlar uygulama sürümünü, cihaz modelini, Android sürümünü ve son eylemleri içerir. Uygulama adınızı, e-postanızı veya reklam kimliğinizi toplamaz. İzin vermezseniz hiçbir şey gönderilmez. Bunu daha sonra Gizlilik ayarları'ndan değiştirebilirsiniz.</value>
+    <value>Çökmeleri bulup düzeltmek ve hangi özelliklerin kullanıldığını görmek için bu uygulama Sentry'ye (Almanya'daki sunucular) çökme raporları ve anonim kullanım sayıları gönderebilir. Raporlar uygulama sürümünü, cihaz modelini, Android sürümünü ve son eylemleri içerir. Uygulama adınızı, e-postanızı veya reklam kimliğinizi toplamaz. İzin vermezseniz hiçbir şey gönderilmez. Bunu daha sonra Hakkında ve Gizlilik'ndan değiştirebilirsiniz.</value>
     <comment>Body of the notice asking for consent to send crash reports and anonymous usage counts to Sentry. Names Sentry as the recipient and Germany as the server location, says what it is used for (finding and fixing crashes and seeing which features are used), lists what reports contain (app version, device model, Android version, latest app actions) and that the app does not collect name, email or advertising ID (state what the app does not collect; do not promise that reports can never contain such data), that declining sends nothing, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Sentry unchanged. ccw-localization-max-chars: 500</comment>
   </data>
   <data name="AddWidgetButton" xml:space="preserve">

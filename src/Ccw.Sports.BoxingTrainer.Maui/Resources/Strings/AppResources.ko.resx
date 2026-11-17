@@ -196,7 +196,7 @@
     <comment>Title of the notice asking the user to allow ads from Huawei Ads (Huawei AppGallery build only). Keep Huawei Ads unchanged. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="HuaweiConsentMessage" xml:space="preserve">
-    <value>이 앱은 Huawei Ads의 광고를 표시합니다. 광고를 표시하기 위해 Huawei Ads가 기기 식별자(광고 ID 포함)와 네트워크 정보를 수집하여 맞춤 광고에 사용합니다. 허용하지 않으면 광고가 표시되지 않습니다. 나중에 개인정보 설정에서 변경할 수 있습니다.</value>
+    <value>이 앱은 Huawei Ads의 광고를 표시합니다. 광고를 표시하기 위해 Huawei Ads가 기기 식별자(광고 ID 포함)와 네트워크 정보를 수집하여 맞춤 광고에 사용합니다. 허용하지 않으면 광고가 표시되지 않습니다. 나중에 정보 및 개인정보에서 변경할 수 있습니다.</value>
     <comment>Body of the notice asking for consent to Huawei Ads. Names Huawei Ads as the recipient of the device identifiers (including the advertising ID) and network information, says what it is used for, that declining shows no ads, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Huawei Ads unchanged. ccw-localization-max-chars: 380</comment>
   </data>
   <data name="HuaweiConsentAllow" xml:space="preserve">
@@ -243,7 +243,7 @@
     <comment>Title of the notice asking the user to allow crash reports and anonymous usage counts to be sent to Sentry (Huawei AppGallery build only). Keep Sentry unchanged. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="HuaweiTelemetryConsentMessage" xml:space="preserve">
-    <value>비정상 종료를 찾아 수정하고 어떤 기능이 사용되는지 파악하기 위해 이 앱은 Sentry(독일 서버)로 비정상 종료 보고서와 익명 사용 횟수를 보낼 수 있습니다. 보고서에는 앱 버전, 기기 모델, Android 버전, 최근 앱 동작이 포함됩니다. 앱은 이름, 이메일, 광고 ID를 수집하지 않습니다. 허용하지 않으면 아무것도 전송되지 않습니다. 나중에 개인정보 설정에서 변경할 수 있습니다.</value>
+    <value>비정상 종료를 찾아 수정하고 어떤 기능이 사용되는지 파악하기 위해 이 앱은 Sentry(독일 서버)로 비정상 종료 보고서와 익명 사용 횟수를 보낼 수 있습니다. 보고서에는 앱 버전, 기기 모델, Android 버전, 최근 앱 동작이 포함됩니다. 앱은 이름, 이메일, 광고 ID를 수집하지 않습니다. 허용하지 않으면 아무것도 전송되지 않습니다. 나중에 정보 및 개인정보에서 변경할 수 있습니다.</value>
     <comment>Body of the notice asking for consent to send crash reports and anonymous usage counts to Sentry. Names Sentry as the recipient and Germany as the server location, says what it is used for (finding and fixing crashes and seeing which features are used), lists what reports contain (app version, device model, Android version, latest app actions) and that the app does not collect name, email or advertising ID (state what the app does not collect; do not promise that reports can never contain such data), that declining sends nothing, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Sentry unchanged. ccw-localization-max-chars: 500</comment>
   </data>
   <data name="AddWidgetButton" xml:space="preserve">

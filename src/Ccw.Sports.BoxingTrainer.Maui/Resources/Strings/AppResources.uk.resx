@@ -196,7 +196,7 @@
     <comment>Title of the notice asking the user to allow ads from Huawei Ads (Huawei AppGallery build only). Keep Huawei Ads unchanged. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="HuaweiConsentMessage" xml:space="preserve">
-    <value>Цей застосунок показує рекламу від Huawei Ads. Для цього Huawei Ads збирає ідентифікатори вашого пристрою (зокрема рекламний ID) і дані про мережу та використовує їх для персоналізації реклами. Якщо ви відмовитеся, реклама не показуватиметься. Змінити вибір можна пізніше в розділі «Налаштування конфіденційності».</value>
+    <value>Цей застосунок показує рекламу від Huawei Ads. Для цього Huawei Ads збирає ідентифікатори вашого пристрою (зокрема рекламний ID) і дані про мережу та використовує їх для персоналізації реклами. Якщо ви відмовитеся, реклама не показуватиметься. Змінити вибір можна пізніше в розділі «Про додаток і приватність».</value>
     <comment>Body of the notice asking for consent to Huawei Ads. Names Huawei Ads as the recipient of the device identifiers (including the advertising ID) and network information, says what it is used for, that declining shows no ads, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Huawei Ads unchanged. ccw-localization-max-chars: 380</comment>
   </data>
   <data name="HuaweiConsentAllow" xml:space="preserve">
@@ -243,7 +243,7 @@
     <comment>Title of the notice asking the user to allow crash reports and anonymous usage counts to be sent to Sentry (Huawei AppGallery build only). Keep Sentry unchanged. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="HuaweiTelemetryConsentMessage" xml:space="preserve">
-    <value>Щоб знаходити й виправляти збої та бачити, якими функціями користуються, цей застосунок може надсилати до Sentry (сервери в Німеччині) звіти про збої й анонімні лічильники використання. Звіти містять версію застосунку, модель пристрою, версію Android і останні дії. Застосунок не збирає ваше ім'я, електронну пошту чи рекламний ID. Якщо ви відмовитеся, нічого не надсилатиметься. Змінити вибір можна пізніше в розділі «Налаштування конфіденційності».</value>
+    <value>Щоб знаходити й виправляти збої та бачити, якими функціями користуються, цей застосунок може надсилати до Sentry (сервери в Німеччині) звіти про збої й анонімні лічильники використання. Звіти містять версію застосунку, модель пристрою, версію Android і останні дії. Застосунок не збирає ваше ім'я, електронну пошту чи рекламний ID. Якщо ви відмовитеся, нічого не надсилатиметься. Змінити вибір можна пізніше в розділі «Про додаток і приватність».</value>
     <comment>Body of the notice asking for consent to send crash reports and anonymous usage counts to Sentry. Names Sentry as the recipient and Germany as the server location, says what it is used for (finding and fixing crashes and seeing which features are used), lists what reports contain (app version, device model, Android version, latest app actions) and that the app does not collect name, email or advertising ID (state what the app does not collect; do not promise that reports can never contain such data), that declining sends nothing, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Sentry unchanged. ccw-localization-max-chars: 500</comment>
   </data>
   <data name="AddWidgetButton" xml:space="preserve">

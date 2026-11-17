@@ -196,7 +196,7 @@
     <comment>Title of the notice asking the user to allow ads from Huawei Ads (Huawei AppGallery build only). Keep Huawei Ads unchanged. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="HuaweiConsentMessage" xml:space="preserve">
-    <value>Esta app muestra anuncios de Huawei Ads. Para mostrarlos, Huawei Ads recopila los identificadores de tu dispositivo (incluido el ID de publicidad) y datos de red, y los usa para personalizar los anuncios. Si no lo permites, no se mostrarán anuncios. Puedes cambiarlo más tarde en Ajustes de privacidad.</value>
+    <value>Esta app muestra anuncios de Huawei Ads. Para mostrarlos, Huawei Ads recopila los identificadores de tu dispositivo (incluido el ID de publicidad) y datos de red, y los usa para personalizar los anuncios. Si no lo permites, no se mostrarán anuncios. Puedes cambiarlo más tarde en Acerca de y privacidad.</value>
     <comment>Body of the notice asking for consent to Huawei Ads. Names Huawei Ads as the recipient of the device identifiers (including the advertising ID) and network information, says what it is used for, that declining shows no ads, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Huawei Ads unchanged. ccw-localization-max-chars: 380</comment>
   </data>
   <data name="HuaweiConsentAllow" xml:space="preserve">
@@ -243,7 +243,7 @@
     <comment>Title of the notice asking the user to allow crash reports and anonymous usage counts to be sent to Sentry (Huawei AppGallery build only). Keep Sentry unchanged. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="HuaweiTelemetryConsentMessage" xml:space="preserve">
-    <value>Para encontrar y corregir fallos y ver qué funciones se usan, esta app puede enviar informes de fallos y recuentos de uso anónimos a Sentry (servidores en Alemania). Los informes contienen la versión de la app, el modelo del dispositivo, la versión de Android y las últimas acciones. La app no recopila tu nombre, tu correo ni el ID de publicidad. Si no lo permites, no se enviará nada. Puedes cambiarlo más tarde en Ajustes de privacidad.</value>
+    <value>Para encontrar y corregir fallos y ver qué funciones se usan, esta app puede enviar informes de fallos y recuentos de uso anónimos a Sentry (servidores en Alemania). Los informes contienen la versión de la app, el modelo del dispositivo, la versión de Android y las últimas acciones. La app no recopila tu nombre, tu correo ni el ID de publicidad. Si no lo permites, no se enviará nada. Puedes cambiarlo más tarde en Acerca de y privacidad.</value>
     <comment>Body of the notice asking for consent to send crash reports and anonymous usage counts to Sentry. Names Sentry as the recipient and Germany as the server location, says what it is used for (finding and fixing crashes and seeing which features are used), lists what reports contain (app version, device model, Android version, latest app actions) and that the app does not collect name, email or advertising ID (state what the app does not collect; do not promise that reports can never contain such data), that declining sends nothing, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Sentry unchanged. ccw-localization-max-chars: 500</comment>
   </data>
   <data name="AddWidgetButton" xml:space="preserve">
