@@ -146,11 +146,23 @@ public sealed class AboutPrivacyViewModelTests
     }
 
     [Test]
+    public async Task AdaptPrivacySettings_ShowsNoTrackingMessage_WhenConsentIsResolvedButTheFormCouldNotBeShown()
+    {
+        var sut = CreateSut();
+        _consent.Current.Returns(ConsentSnapshot.Unresolved with { IsResolved = true });
+        _consent.ShowPrivacyOptionsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult(false));
+
+        await sut.AdaptPrivacySettingsCommand.ExecuteAsync(null);
+
+        Assert.That(sut.IsPrivacyUnavailableMessageVisible, Is.True);
+    }
+
+    [Test]
     public async Task AdaptPrivacySettings_ShowsNoMessage_WhenTheFlowWasShown()
     {
         var sut = CreateSut();
         _consent.Current.Returns(ConsentSnapshot.Unresolved with { IsResolved = true });
-        _consent.ShowPrivacyOptionsAsync(Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
+        _consent.ShowPrivacyOptionsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
 
         await sut.AdaptPrivacySettingsCommand.ExecuteAsync(null);
 

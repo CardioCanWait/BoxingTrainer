@@ -15,8 +15,9 @@ public sealed class PrivacySettingsService(IConsentService consent, TimeSpan? re
     private static readonly TimeSpan DefaultResolveTimeout = TimeSpan.FromSeconds(5);
 
     /// <summary>
-    /// Opens the privacy options flow appropriate for the current platform and consent state. Returns false when the consent
-    /// state could not be resolved in time (the form cannot be shown), true when the flow was shown and completed or dismissed.
+    /// Opens the privacy options flow appropriate for the current platform and consent state. Returns false when nothing could
+    /// be shown (the consent state could not be resolved in time, the SDK form failed to load, no window for the telemetry prompt),
+    /// true when the flow was shown and completed or dismissed.
     /// </summary>
     public async Task<bool> OpenAsync()
     {
@@ -25,8 +26,7 @@ public sealed class PrivacySettingsService(IConsentService consent, TimeSpan? re
             return false;
         }
 
-        await consent.ShowPrivacyOptionsAsync().ConfigureAwait(false);
-        return true;
+        return await consent.ShowPrivacyOptionsAsync().ConfigureAwait(false);
     }
 
     private async Task<bool> EnsureResolvedAsync()
