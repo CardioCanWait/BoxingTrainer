@@ -73,7 +73,12 @@ public static class ContainerTestDoubles
         var constructor = viewType.GetConstructors().OrderByDescending(c => c.GetParameters().Length).FirstOrDefault();
         foreach (var parameter in constructor?.GetParameters() ?? [])
         {
-            if (!parameter.HasDefaultValue)
+            // Like Microsoft DI: an optional parameter uses the registered service when there is one.
+            if (parameter.HasDefaultValue)
+            {
+                provider.GetService(parameter.ParameterType);
+            }
+            else
             {
                 provider.GetRequiredService(parameter.ParameterType);
             }
