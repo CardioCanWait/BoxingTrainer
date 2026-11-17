@@ -14,10 +14,10 @@ Technique phrases and the spoken wording of durations are proposals; the instruc
 - Key = `category.name` (for example `technique.lead-hook`). Names are lowercase kebab-case and must not be changed.
 - Voice: a single consistent coach voice, clear, firm, energetic, loud enough to be heard over music and gym noise. Same voice, pace and loudness for every file.
 - Each file is ONE short phrase, spoken exactly as written in the "Spoken text" column, with no extra words and no sentence-final trailing breath or noise.
-- Do not generate pause files or add silence buffers to phrase assets. The application controls pauses and fragment timing during playback. The scheduler concatenates fragments (for example `technique.jab` + `technique.cross` + `technique.lead-hook`), so techniques must sound natural when chained, with neutral intonation and no falling "end of sentence" tone. Techniques are commands, spoken as short punchy calls.
+- Trim phrase-edge silence after generation to about 50 ms or less at the start and about 100 ms or less at the end, with no sentence-final trailing breath or noise. Do not generate pause files or add silence buffers to phrase assets; the application controls pauses and fragment timing during playback. The scheduler concatenates fragments (for example `technique.jab` + `technique.cross` + `technique.lead-hook`), so techniques must sound natural when chained, with neutral intonation and no falling "end of sentence" tone. Techniques are commands, spoken as short punchy calls.
 - Durations are whole phrases and are never built from digit fragments.
 - Techniques are also used in drill announcements, for example "Burpees" followed by "Thirty seconds!", so conditioning names are spoken in a form that works as both a command and an announcement.
-- Keep the generator's JSON manifest alongside the audio. It records each phrase key, exact text, output path, model, voice, locale, response format, byte size and OpenRouter generation id. It records generation metadata, not playback pause timing.
+- Keep the CLI generation manifest alongside the audio. It records each phrase key, exact text, output path, model, voice, locale, response format, byte size and OpenRouter generation id, but not duration or edge silence. Also produce the application timing manifest with each trimmed file's duration, measured leading and trailing silence, voice id and locale. It has no file paths or URLs. The application schedules pauses between phrase files.
 - Do not add recordings that are not listed. Do not rename keys.
 
 ## 1. Techniques (42): `voices/{voiceId}/technique/{name}`
@@ -141,6 +141,6 @@ Whole phrases, used in drill announcements after the technique name(s).
 
 ## Checklist for the agent
 1. Produce all 72 files with exactly the paths above by invoking the shared OpenRouter TTS skill CLI (`$HOME/.agents/skills/openrouter-tts/scripts/openrouter_tts.py batch`) from the BoxingTrainer checkout root; select a model and voice it supports, plus the desired delivery instructions.
-2. Retain the generated metadata manifest (model, voice, locale, format, generation id, exact phrase, output path and byte size) alongside the audio. App playback owns pause timing; the generator does not add pause assets or silence buffers.
+2. Retain the CLI generation manifest (model, voice, locale, format, generation id, exact phrase, output path and byte size) alongside the audio. Separately trim phrase-edge silence and produce the application timing manifest (duration, leading silence and trailing silence after trimming, voice id and locale). App playback owns pause timing; the generator does not add pause assets or silence buffers.
 3. Verify there are no missing or extra keys: 42 technique, 6 instruction, 7 transition, 6 feedback, 11 duration.
 4. Listen-check or measure that no file clips the first or last word.
