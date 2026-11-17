@@ -73,38 +73,7 @@ public static partial class MauiProgram
                 storeFlavor: BuildFlavor.Store,
                 adsMode: BuildFlavor.AdsMode));
 
-        // Captured before ApplySaved overwrites the thread cultures, so "system default" stays resolvable.
-        builder.Services.AddSingleton(new SystemUiCulture(CultureInfo.CurrentUICulture.Name));
-
-        // The language picker opened from the drawer and the DevConsole share one persisted choice; the host callback
-        // is the only place that connects that choice to the app's own resources.
-        // The texts are read when the picker opens, so they follow the language in effect at that moment.
-        builder.Services.AddAppLanguage(
-            new AppLanguageOptions(
-                culture => AppResources.Culture = culture,
-                DefaultSupportedLanguages.All,
-                () => new LanguagePickerTexts(
-                    Title: AppResources.PickLanguageLabel,
-                    SearchPlaceholder: AppResources.LanguagePickerSearchPlaceholder,
-                    SystemDefault: AppResources.LanguagePickerSystemDefault,
-                    CancelButton: AppResources.CancelButton,
-                    SavedTitle: AppResources.LanguageSavedTitle,
-                    SavedMessage: AppResources.LanguageSavedMessage,
-                    OkButton: AppResources.LanguageSavedOk)));
-
-        builder.Services.AddFoundation(
-            new FoundationOptions(
-                logging: new LoggingOptions(isFileLoggingEnabled: true),
-                telemetry: CreateTelemetryOptions(environmentName),
-                consentTextsProvider: () => new ConsentPromptTexts(
-                    AppResources.TelemetryOptOutTitle,
-                    AppResources.TelemetryOptOutMessage,
-                    AppResources.TelemetryOptOutAllow,
-                    AppResources.TelemetryOptOutDeny)));
-
-        // Native composition roots own SDK providers selected by the platform bootstrap.
-        // Registered before the providers so their TryAdd of the no-op indicator keeps ours.
-        builder.Services.AddSingleton<IAdLoadingIndicator, AdLoadingIndicator>();
+        builder.Services.AddFoundationAndLanguageServices(environmentName);
 
         // Telemetry/consent providers replace Foundation's NoOps, so they must be registered
         // after AddFoundation and before the platform providers.
@@ -118,17 +87,7 @@ public static partial class MauiProgram
         // this by calling the static root selected by the SDK platform folder and project reference.
         RegisterPlatformProviders(builder.Services);
 
-        AddAdRegistry(builder.Services);
-
-        builder.Services.AddAppServices();
-        builder.Services.AddCuratedCatalogFeature();
-
-        // App Head
-        builder.Services.AddSingleton<AppMenuViewModel>();
-        builder.Services.AddSingleton<AppShell>();
-        builder.Services.AddSingleton<AppNavigationService>();
-        builder.Services.AddPresentation();
-        ConfigureNotificationServices(builder.Services);
+        builder.Services.AddAppHeadServices();
 
         // Runs Foundation's startup sequence (consent, then telemetry and ad SDK initialization).
         builder.UseFoundationStartup();
@@ -136,20 +95,6 @@ public static partial class MauiProgram
         var app = builder.Build();
         GlobalExceptionLogger.Register(app.Services.GetRequiredService<IAppLogger>());
         return app;
-    }
-
-    /// <summary>Tags every telemetry event with store flavor, ads mode and build environment.</summary>
-    private static TelemetryOptions CreateTelemetryOptions(string environmentName)
-        => new(PureTelemetryUserProperties.Create(BuildFlavor.Store, BuildFlavor.AdsMode, environmentName));
-
-    private static void ConfigureNotificationServices(IServiceCollection services)
-    {
-        services.AddNotifications(new NotificationOptions(AppNotificationTexts.CreateChannelTexts));
-        services.AddSingleton<Func<NotificationTexts>>(AppNotificationTexts.Create);
-        services.AddTransient<NotificationsPage>();
-        services.AddTransient<NotificationsViewModel>();
-        services.AddSingleton<NotificationAppLifecycle>();
-        services.AddSingleton<NotificationRouteNavigator>();
     }
 
     [SupportedOSPlatformGuard("android21.0")]
@@ -166,28 +111,6 @@ public static partial class MauiProgram
                OperatingSystem.IsIOSVersionAtLeast(15) ||
                OperatingSystem.IsMacCatalystVersionAtLeast(15) ||
                OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763);
-    }
-
-    /// <summary>
-    /// Registers the app's ad placements with Foundation's ad registry so features, developer tools,
-    /// and preloading triggers can discover, prepare, and display them.
-    /// </summary>
-    private static void AddAdRegistry(IServiceCollection services)
-    {
-#if !CCW_ADS_DISABLED
-        services.AddAdRegistry(sp =>
-        {
-            var adService = sp.GetRequiredService<IAdService>();
-            var supportSlot = new AdSlot("support");
-            return [
-                new RegisteredAd(
-                    new AdPlacement(supportSlot, AdKind.Interstitial),
-                    ct => adService.ShowInterstitialOutcomeAsync(supportSlot, ct),
-                    () => adService.IsNoAdsMode,
-                    ct => adService.PrepareInterstitialAsync(supportSlot, ct))
-            ];
-        });
-#endif
     }
 
     static partial void ConfigurePlatformWorkarounds(MauiAppBuilder builder);
