@@ -140,7 +140,7 @@ Whole phrases, used in drill announcements after the technique name(s).
 | duration.5-minutes | Five minutes! |
 
 ## Checklist for the agent
-1. Produce all 72 files with exactly the paths above by passing the JSONL file to `scripts/openrouter_tts.py batch`; select a model and voice it supports, plus the desired delivery instructions.
+1. Produce all 72 files with exactly the paths above by passing the JSONL file to the generic OpenRouter TTS CLI in TheOffice (`tools/openrouter_tts.py batch`) from the TheOffice checkout; select a model and voice it supports, plus the desired delivery instructions.
 2. Retain the generated metadata manifest (model, voice, locale, format, generation id, exact phrase, output path and byte size) alongside the audio. App playback owns pause timing; the generator does not add pause assets or silence buffers.
 3. Verify there are no missing or extra keys: 42 technique, 6 instruction, 7 transition, 6 feedback, 11 duration.
 4. Listen-check or measure that no file clips the first or last word.
