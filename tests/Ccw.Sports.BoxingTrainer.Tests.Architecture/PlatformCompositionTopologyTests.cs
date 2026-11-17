@@ -68,9 +68,9 @@ public sealed class PlatformCompositionTopologyTests
     public void SharedStartup_RegistersPlatformOverridesAfterFoundationDefaults()
     {
         var startup = ReadSource("Maui/MauiProgram.cs");
-        var defaults = startup.IndexOf("builder.Services.AddFoundation(", StringComparison.Ordinal);
+        var defaults = startup.IndexOf("builder.Services.AddFoundationAndLanguageServices(", StringComparison.Ordinal);
         var platform = startup.IndexOf("RegisterPlatformProviders(builder.Services)", StringComparison.Ordinal);
-        var application = startup.IndexOf("builder.Services.AddAppServices()", StringComparison.Ordinal);
+        var application = startup.IndexOf("builder.Services.AddAppHeadServices()", StringComparison.Ordinal);
         Assert.That(defaults, Is.GreaterThanOrEqualTo(0));
         Assert.That(platform, Is.GreaterThan(defaults));
         Assert.That(application, Is.GreaterThan(platform));
