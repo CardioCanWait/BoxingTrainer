@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import re
@@ -72,11 +73,14 @@ def store_keychain_key() -> None:
         raise RequestError("macOS Keychain access requires /usr/bin/security.") from exc
     if result.returncode != 0:
         raise RequestError("macOS Keychain did not save the OpenRouter API key.")
+    read_keychain_key()
     print(f"Stored the OpenRouter API key in Keychain service '{KEYCHAIN_SERVICE}'.")
 
 
 def safe_relative_output(output: str, output_root: Path, response_format: str) -> Path:
     """Resolve a batch output path beneath the output root and check its extension."""
+    if "\x00" in output or "\\" in output:
+        raise RequestError(f"Output must be a POSIX relative path without NUL or backslash characters: {output!r}")
     relative = PurePosixPath(output)
     if relative.is_absolute() or not relative.parts or any(part in ("", ".", "..") for part in relative.parts):
         raise RequestError(f"Output must be a safe relative path: {output!r}")
@@ -88,7 +92,7 @@ def safe_relative_output(output: str, output_root: Path, response_format: str) -
     except ValueError as exc:
         raise RequestError(f"Output escapes the output directory: {output!r}") from exc
     expected_suffix = FORMATS[response_format][0]
-    if resolved_path.suffix.lower() != expected_suffix:
+    if relative.suffix.lower() != expected_suffix or resolved_path.suffix.lower() != expected_suffix:
         raise RequestError(f"Output {output!r} must use the .{response_format} extension.")
     return path
 
@@ -191,13 +195,12 @@ def build_payload(args: argparse.Namespace, text: str, instructions: str | None)
     return payload
 
 
-def request_audio(payload: dict[str, Any], timeout: float) -> tuple[bytes, str, str | None]:
+def request_audio(payload: dict[str, Any], timeout: float, api_key: str) -> tuple[bytes, str, str | None]:
     """Send one TTS request and return audio bytes, content type, and generation id."""
-    key = read_keychain_key()
     request = urllib.request.Request(
         API_URL,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
         method="POST",
     )
     try:
@@ -210,19 +213,28 @@ def request_audio(payload: dict[str, Any], timeout: float) -> tuple[bytes, str, 
         raise RequestError(f"OpenRouter returned HTTP {exc.code}: {detail or exc.reason}") from exc
     except urllib.error.URLError as exc:
         raise RequestError(f"Could not reach OpenRouter: {exc.reason}") from exc
+    except TimeoutError as exc:
+        raise RequestError(f"OpenRouter speech request timed out after {timeout:g} seconds.") from exc
+    except http.client.HTTPException as exc:
+        raise RequestError(f"OpenRouter returned an incomplete or invalid HTTP response: {exc}") from exc
+    except OSError as exc:
+        raise RequestError(f"OpenRouter network I/O failed: {exc}") from exc
 
-    if not content_type.startswith("audio/"):
+    expected_content_type = FORMATS[payload["response_format"]][1]
+    if content_type.lower() != expected_content_type:
         detail = audio[:2000].decode("utf-8", errors="replace")
-        raise RequestError(f"OpenRouter returned non-audio content ({content_type or 'unknown type'}): {detail}")
+        raise RequestError(
+            f"OpenRouter returned content type {content_type or 'unknown type'}; "
+            f"expected {expected_content_type}. {detail}"
+        )
     if not audio:
         raise RequestError("OpenRouter returned an empty audio response.")
     return audio, content_type, generation_id
 
 
-def list_speech_models(timeout: float) -> None:
+def list_speech_models(timeout: float, api_key: str) -> None:
     """List current OpenRouter speech models and their supported voice metadata."""
-    key = read_keychain_key()
-    request = urllib.request.Request(MODELS_URL, headers={"Authorization": f"Bearer {key}"})
+    request = urllib.request.Request(MODELS_URL, headers={"Authorization": f"Bearer {api_key}"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             data = json.loads(response.read().decode("utf-8"))
@@ -231,10 +243,20 @@ def list_speech_models(timeout: float) -> None:
         raise RequestError(f"OpenRouter returned HTTP {exc.code}: {detail or exc.reason}") from exc
     except urllib.error.URLError as exc:
         raise RequestError(f"Could not reach OpenRouter: {exc.reason}") from exc
+    except TimeoutError as exc:
+        raise RequestError(f"OpenRouter model listing timed out after {timeout:g} seconds.") from exc
+    except http.client.HTTPException as exc:
+        raise RequestError(f"OpenRouter returned an incomplete or invalid model-list response: {exc}") from exc
+    except OSError as exc:
+        raise RequestError(f"OpenRouter network I/O failed: {exc}") from exc
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise RequestError("OpenRouter returned an unreadable speech model list.") from exc
 
-    for model in data.get("data", []):
+    if not isinstance(data, dict) or not isinstance(data.get("data"), list):
+        raise RequestError("OpenRouter returned a model list with an unexpected structure.")
+    for model in data["data"]:
+        if not isinstance(model, dict):
+            raise RequestError("OpenRouter returned an invalid speech model entry.")
         voices = model.get("supported_voices") or []
         voice_text = ", ".join(str(voice) for voice in voices) if voices else "model-specific or omitted"
         print(f"{model.get('id', '(unknown)')}\t{model.get('name', '')}\tvoices: {voice_text}")
@@ -273,6 +295,8 @@ def output_metadata_path(audio_path: Path) -> Path:
 
 
 def run_single(args: argparse.Namespace) -> None:
+    if "\x00" in args.output:
+        raise RequestError("Output path must not contain NUL characters.")
     output = Path(args.output).expanduser()
     if output.suffix.lower() != FORMATS[args.response_format][0]:
         raise RequestError(f"Output path must use the .{args.response_format} extension.")
@@ -282,7 +306,8 @@ def run_single(args: argparse.Namespace) -> None:
     payload = build_payload(args, args.text, instructions)
     if args.request_input is not None:
         payload["input"] = args.request_input
-    audio, content_type, generation_id = request_audio(payload, args.timeout)
+    api_key = read_keychain_key()
+    audio, content_type, generation_id = request_audio(payload, args.timeout, api_key)
     atomic_write(output, audio)
     atomic_write_json(
         output_metadata_path(output),
@@ -295,6 +320,8 @@ def run_single(args: argparse.Namespace) -> None:
             "locale": args.locale,
             "response_format": args.response_format,
             "instructions": instructions,
+            "speed": args.speed,
+            "provider_options": args.provider_options,
             "content_type": content_type,
             "generation_id": generation_id,
             "output": str(output),
@@ -323,31 +350,65 @@ def save_batch_manifest(path: Path, settings: dict[str, Any], requests: list[dic
     atomic_write_json(path, {"version": 1, "settings": settings, "items": ordered_items})
 
 
+def read_resume_entries(path: Path, settings: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Load and validate manifest structure before resuming any paid requests."""
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RequestError(f"Could not read resume manifest {path}: {exc}") from exc
+    if not isinstance(manifest, dict) or type(manifest.get("version")) is not int or manifest["version"] != 1:
+        raise RequestError(f"Resume manifest {path} must be a version 1 JSON object.")
+    if not isinstance(manifest.get("settings"), dict) or manifest["settings"] != settings:
+        raise RequestError("Resume settings differ from the existing manifest; use a new output directory or manifest.")
+    items = manifest.get("items")
+    if not isinstance(items, list):
+        raise RequestError(f"Resume manifest {path} must contain an items array.")
+
+    entries: dict[str, dict[str, Any]] = {}
+    for index, item in enumerate(items, start=1):
+        if not isinstance(item, dict):
+            raise RequestError(f"Resume manifest item {index} must be a JSON object.")
+        item_id = item.get("id")
+        if not isinstance(item_id, str) or not item_id.strip():
+            raise RequestError(f"Resume manifest item {index} needs a non-empty string id.")
+        if item_id in entries:
+            raise RequestError(f"Resume manifest has duplicate id {item_id!r}.")
+        if not isinstance(item.get("text"), str) or not isinstance(item.get("output"), str):
+            raise RequestError(f"Resume manifest item {item_id!r} needs string text and output fields.")
+        status = item.get("status")
+        if not isinstance(status, str) or status not in {"pending", "complete"}:
+            raise RequestError(f"Resume manifest item {item_id!r} has an unsupported status.")
+        request_input = item.get("request_input", item["text"])
+        instructions = item.get("instructions")
+        if not isinstance(request_input, str) or (instructions is not None and not isinstance(instructions, str)):
+            raise RequestError(f"Resume manifest item {item_id!r} has invalid model input or instructions.")
+        entries[item_id] = item
+    return entries
+
+
 def run_batch(args: argparse.Namespace) -> None:
     output_root = Path(args.output_dir).expanduser().resolve()
-    output_root.mkdir(parents=True, exist_ok=True)
     requests = read_requests(Path(args.input).expanduser(), output_root, args.response_format)
     manifest_path = Path(args.manifest).expanduser().resolve() if args.manifest else output_root / "manifest.json"
     settings = batch_settings(args)
     entries: dict[str, dict[str, Any]] = {}
 
     if args.resume and manifest_path.exists():
-        try:
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            raise RequestError(f"Could not read resume manifest {manifest_path}: {exc}") from exc
-        if manifest.get("settings") != settings:
-            raise RequestError("Resume settings differ from the existing manifest; use a new output directory or manifest.")
-        entries = {item["id"]: item for item in manifest.get("items", [])}
+        entries = read_resume_entries(manifest_path, settings)
     elif manifest_path.exists():
         raise RequestError(f"Manifest already exists; use --resume or choose a new manifest: {manifest_path}")
 
     destinations = {item["id"]: item["output"].relative_to(output_root).as_posix() for item in requests}
+    removed_ids = set(entries) - set(destinations)
+    if removed_ids:
+        names = ", ".join(sorted(removed_ids))
+        raise RequestError(f"Resume input removed previously generated phrase id(s): {names}. Use a new output directory or manifest.")
     for item_id, old in entries.items():
-        if item_id in destinations and old.get("output") != destinations[item_id]:
+        if old["output"] != destinations[item_id]:
             raise RequestError(f"Resume output path changed for phrase {item_id!r}.")
 
-    for index, phrase in enumerate(requests, start=1):
+    actions: dict[str, str] = {}
+    for phrase in requests:
         output_path: Path = phrase["output"]
         prior = entries.get(phrase["id"])
         if prior and prior.get("text") != phrase["text"]:
@@ -357,13 +418,30 @@ def run_batch(args: argparse.Namespace) -> None:
         instructions = phrase["instructions"] if phrase["instructions"] is not None else args.instructions
         if prior and prior.get("instructions") != instructions:
             raise RequestError(f"Resume delivery instructions changed for phrase {phrase['id']!r}.")
+        output_present = output_path.exists() or output_path.is_symlink()
+        if output_present and not output_path.is_file():
+            raise RequestError(f"Output exists but is not a regular file: {output_path}")
         if prior and prior.get("status") == "complete" and output_path.is_file() and output_path.stat().st_size > 0:
+            actions[phrase["id"]] = "skip"
+        elif prior and prior.get("status") in {"pending", "complete"}:
+            actions[phrase["id"]] = "generate"
+        elif output_present:
+            raise RequestError(f"Output exists without a completed manifest entry: {output_path}")
+        else:
+            actions[phrase["id"]] = "generate"
+
+    pending_requests = [phrase for phrase in requests if actions[phrase["id"]] == "generate"]
+    api_key = read_keychain_key() if pending_requests else ""
+    output_root.mkdir(parents=True, exist_ok=True)
+
+    for index, phrase in enumerate(requests, start=1):
+        output_path: Path = phrase["output"]
+        if actions[phrase["id"]] == "skip":
             print(f"[{index}/{len(requests)}] Skipping completed {phrase['id']}.")
             continue
-        if prior and prior.get("status") == "pending" and output_path.is_file():
+        if output_path.exists() or output_path.is_symlink():
             output_path.unlink()
-        elif output_path.exists():
-            raise RequestError(f"Output exists without a completed manifest entry: {output_path}")
+        instructions = phrase["instructions"] if phrase["instructions"] is not None else args.instructions
 
         entries[phrase["id"]] = {
             "id": phrase["id"],
@@ -376,7 +454,7 @@ def run_batch(args: argparse.Namespace) -> None:
         save_batch_manifest(manifest_path, settings, requests, entries)
         payload = build_payload(args, phrase["request_input"], instructions)
         print(f"[{index}/{len(requests)}] Generating {phrase['id']}…", file=sys.stderr)
-        audio, content_type, generation_id = request_audio(payload, args.timeout)
+        audio, content_type, generation_id = request_audio(payload, args.timeout, api_key)
         atomic_write(output_path, audio)
         entries[phrase["id"]] = {
             "id": phrase["id"],
@@ -441,9 +519,11 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "models":
             if args.timeout <= 0:
                 raise RequestError("Timeout must be greater than zero.")
-            list_speech_models(args.timeout)
+            list_speech_models(args.timeout, read_keychain_key())
         else:
             args.provider_options = parse_provider_options(args.provider_options_json)
+            if not args.model.strip() or not args.locale.strip() or (args.voice is not None and not args.voice.strip()):
+                raise RequestError("Model, locale, and any supplied voice id must not be blank.")
             if args.speed is not None and args.speed <= 0:
                 raise RequestError("Speed must be greater than zero.")
             if args.timeout <= 0:
@@ -451,6 +531,8 @@ def main(argv: list[str] | None = None) -> int:
             if args.command == "single":
                 if not args.text.strip() or not args.id.strip():
                     raise RequestError("Phrase text and id must not be blank.")
+                if args.request_input is not None and not args.request_input.strip():
+                    raise RequestError("Model request input must not be blank when supplied.")
                 run_single(args)
             else:
                 run_batch(args)
