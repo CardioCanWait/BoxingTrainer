@@ -186,13 +186,17 @@
     <value>เข้าใจแล้ว</value>
     <comment>Button that closes the "What's new" popup after the user has read the release notes. Short confirmation such as "Got it".</comment>
   </data>
+  <data name="WhatsNewShowPreviousChanges" xml:space="preserve">
+    <value>ดูการเปลี่ยนแปลงก่อนหน้า</value>
+    <comment>Low-profile secondary button at the end of the "What's new" popup; it closes the popup and opens the About page, which lists the release notes of all earlier versions.</comment>
+  </data>
 
   <data name="HuaweiConsentTitle" xml:space="preserve">
     <value>โฆษณาและข้อมูลของคุณ</value>
     <comment>Title of the notice asking the user to allow ads from Huawei Ads (Huawei AppGallery build only). Keep Huawei Ads unchanged. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="HuaweiConsentMessage" xml:space="preserve">
-    <value>แอปนี้แสดงโฆษณาจาก Huawei Ads เพื่อแสดงโฆษณา Huawei Ads จะเก็บตัวระบุอุปกรณ์ของคุณ (รวมถึงรหัสโฆษณา) และข้อมูลเครือข่าย และใช้เพื่อปรับโฆษณาให้เหมาะกับคุณ หากไม่อนุญาต จะไม่มีโฆษณาแสดง คุณเปลี่ยนได้ภายหลังที่การตั้งค่าความเป็นส่วนตัว</value>
+    <value>แอปนี้แสดงโฆษณาจาก Huawei Ads เพื่อแสดงโฆษณา Huawei Ads จะเก็บตัวระบุอุปกรณ์ของคุณ (รวมถึงรหัสโฆษณา) และข้อมูลเครือข่าย และใช้เพื่อปรับโฆษณาให้เหมาะกับคุณ หากไม่อนุญาต จะไม่มีโฆษณาแสดง คุณเปลี่ยนได้ภายหลังที่เกี่ยวกับและความเป็นส่วนตัว</value>
     <comment>Body of the notice asking for consent to Huawei Ads. Names Huawei Ads as the recipient of the device identifiers (including the advertising ID) and network information, says what it is used for, that declining shows no ads, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Huawei Ads unchanged. ccw-localization-max-chars: 380</comment>
   </data>
   <data name="HuaweiConsentAllow" xml:space="preserve">
@@ -208,8 +212,8 @@
     <comment>Title of the dialog shown on first launch that asks the user to read the privacy policy (Huawei AppGallery build). Use the same wording as PrivacyPolicyLink. ccw-localization-max-chars: 30</comment>
   </data>
   <data name="PrivacyPolicyPromptMessage" xml:space="preserve">
-    <value>ยินดีต้อนรับสู่ Drillio - Boxing Trainer ก่อนดำเนินการต่อ โปรดอ่านนโยบายความเป็นส่วนตัว แอปนี้ใช้ฟรีและแสดงโฆษณาจาก Huawei Ads หากคุณอนุญาตการปรับแต่ง Huawei Ads จะใช้ตัวระบุอุปกรณ์ (รวมถึงรหัสโฆษณา) และข้อมูลเครือข่ายเพื่อปรับแต่งโฆษณา หากไม่อนุญาต คุณยังเห็นโฆษณาแต่จะไม่ถูกปรับแต่ง คุณเปลี่ยนได้ภายหลังในการตั้งค่าความเป็นส่วนตัว</value>
-    <comment>Body of the single first-launch privacy notice (Huawei AppGallery build), the only privacy notice the user sees. It welcomes the user to the app, asks them to read the privacy policy, says the app is free and shows ads from Huawei Ads, that allowing personalization lets Huawei Ads use device identifiers (including the advertising ID) and network information to personalize ads, that without it ads are still shown but are not personalized, and that the choice can be changed later in Privacy settings. Keep the app name Drillio - Boxing Trainer and Huawei Ads unchanged. The localized names of the privacy policy and of the Privacy settings link are inserted for the policy and the settings link; use the same wording as PrivacyPolicyLink and PrivacySettingsLink. ccw-localization-max-chars: 520</comment>
+    <value>ยินดีต้อนรับสู่ Drillio - Boxing Trainer ก่อนดำเนินการต่อ โปรดอ่านนโยบายความเป็นส่วนตัว แอปนี้ใช้ฟรีและแสดงโฆษณาจาก Huawei Ads หากคุณอนุญาตการปรับแต่ง Huawei Ads จะใช้ตัวระบุอุปกรณ์ (รวมถึงรหัสโฆษณา) และข้อมูลเครือข่ายเพื่อปรับแต่งโฆษณา หากไม่อนุญาต คุณยังเห็นโฆษณาแต่จะไม่ถูกปรับแต่ง คุณเปลี่ยนได้ภายหลังในเกี่ยวกับและความเป็นส่วนตัว</value>
+    <comment>Body of the single first-launch privacy notice (Huawei AppGallery build), the only privacy notice the user sees. It welcomes the user to the app, asks them to read the privacy policy, says the app is free and shows ads from Huawei Ads, that allowing personalization lets Huawei Ads use device identifiers (including the advertising ID) and network information to personalize ads, that without it ads are still shown but are not personalized, and that the choice can be changed later in Privacy settings. Keep the app name Drillio - Boxing Trainer and Huawei Ads unchanged. The localized names of the privacy policy and of the Privacy settings link are inserted for the policy and the settings link; use the same wording as PrivacyPolicyLink and AboutAndPrivacyLink. ccw-localization-max-chars: 520</comment>
   </data>
   <data name="PrivacyPolicyPromptLink" xml:space="preserve">
     <value>อ่านนโยบายความเป็นส่วนตัว</value>
@@ -239,7 +243,7 @@
     <comment>Title of the notice asking the user to allow crash reports and anonymous usage counts to be sent to Sentry (Huawei AppGallery build only). Keep Sentry unchanged. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="HuaweiTelemetryConsentMessage" xml:space="preserve">
-    <value>เพื่อค้นหาและแก้ไขปัญหาแอปขัดข้อง และดูว่ามีการใช้ฟีเจอร์ใดบ้าง แอปนี้สามารถส่งรายงานการขัดข้องและจำนวนการใช้งานแบบไม่ระบุตัวตนไปยัง Sentry (เซิร์ฟเวอร์ในเยอรมนี) รายงานประกอบด้วยเวอร์ชันแอป รุ่นอุปกรณ์ เวอร์ชัน Android และการใช้งานล่าสุด แอปไม่เก็บชื่อ อีเมล หรือรหัสโฆษณาของคุณ หากไม่อนุญาต จะไม่มีการส่งข้อมูลใดๆ คุณเปลี่ยนได้ภายหลังที่การตั้งค่าความเป็นส่วนตัว</value>
+    <value>เพื่อค้นหาและแก้ไขปัญหาแอปขัดข้อง และดูว่ามีการใช้ฟีเจอร์ใดบ้าง แอปนี้สามารถส่งรายงานการขัดข้องและจำนวนการใช้งานแบบไม่ระบุตัวตนไปยัง Sentry (เซิร์ฟเวอร์ในเยอรมนี) รายงานประกอบด้วยเวอร์ชันแอป รุ่นอุปกรณ์ เวอร์ชัน Android และการใช้งานล่าสุด แอปไม่เก็บชื่อ อีเมล หรือรหัสโฆษณาของคุณ หากไม่อนุญาต จะไม่มีการส่งข้อมูลใดๆ คุณเปลี่ยนได้ภายหลังที่เกี่ยวกับและความเป็นส่วนตัว</value>
     <comment>Body of the notice asking for consent to send crash reports and anonymous usage counts to Sentry. Names Sentry as the recipient and Germany as the server location, says what it is used for (finding and fixing crashes and seeing which features are used), lists what reports contain (app version, device model, Android version, latest app actions) and that the app does not collect name, email or advertising ID (state what the app does not collect; do not promise that reports can never contain such data), that declining sends nothing, and that the choice can be changed later in the Privacy settings link of the app (use the same wording as the PrivacySettingsLink string). Keep Sentry unchanged. ccw-localization-max-chars: 500</comment>
   </data>
   <data name="AddWidgetButton" xml:space="preserve">

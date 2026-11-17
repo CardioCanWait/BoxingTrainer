@@ -1,5 +1,6 @@
 using Ccw.Foundation.Consent;
 using Ccw.Foundation.Review;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.About;
 using Ccw.Foundation.WhatsNew;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -27,11 +28,14 @@ public static class ProviderPromptServiceCollectionExtensions
         services.AddKeyedSingleton<Func<ConsentPromptTexts>>(CompositionRoot.ConsentNoticeKeys.HuaweiTelemetry, (_, _) => () => new ConsentPromptTexts(
             AppResources.HuaweiTelemetryConsentTitle, AppResources.HuaweiTelemetryConsentMessage,
             AppResources.HuaweiConsentAllow, AppResources.HuaweiConsentDeny));
-        // Shows the bundled whats-new.txt once after an update; the texts are read when the popup opens.
+        // Shows the newest entry of the bundled release-notes history once after an update; the texts are read when the
+        // popup opens. Its "Show previous changes" button opens the About tab through WhatsNewHistoryNavigator.
         services.AddWhatsNew(new WhatsNewOptions(
-            () => new WhatsNewTexts(AppResources.WhatsNewTitle, AppResources.WhatsNewDismissButton),
+            () => new WhatsNewTexts(
+                AppResources.WhatsNewTitle, AppResources.WhatsNewDismissButton, AppResources.WhatsNewShowPreviousChanges),
             colorsProvider: () => new WhatsNewColors(
                 ThemeColor("BackgroundColor"), ThemeColor("PrimaryTextColor"), ThemeColor("AccentColor"), ThemeColor("OnAccentColor"))));
+        services.AddSingleton<IWhatsNewHistoryNavigator, WhatsNewHistoryNavigator>();
         return services;
     }
 

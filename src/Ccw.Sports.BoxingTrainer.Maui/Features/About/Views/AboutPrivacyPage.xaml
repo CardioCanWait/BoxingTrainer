@@ -50,18 +50,28 @@
                         </Grid>
                     </Border>
 
-                    <!-- Change log: the installed version and the latest release notes (the app keeps only the latest). -->
+                    <!-- Change log: the installed version, then the release notes of every bundled version, newest first,
+                         each under its version and date. -->
                     <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
                         <Label Text="{x:Static res:AppResources.ChangesHeading}" Style="{StaticResource GroupHeader}" Padding="0" />
                         <Label Text="{Binding Version, StringFormat={x:Static res:AppResources.AboutVersionFormat}}" Style="{StaticResource RowMeta}" />
                         <Label Text="{x:Static res:AppResources.ChangesEmpty}" IsVisible="{Binding HasNoChanges}" Style="{StaticResource RowSubtitle}" />
-                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Changes}" Spacing="{StaticResource SpacingSm}">
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Releases}" Spacing="{StaticResource SpacingLg}">
                             <BindableLayout.ItemTemplate>
-                                <DataTemplate x:DataType="x:String">
-                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
-                                        <Label Text="•" Style="{StaticResource BodyText}" />
-                                        <Label Grid.Column="1" Text="{Binding .}" Style="{StaticResource BodyText}" />
-                                    </Grid>
+                                <DataTemplate x:DataType="vm:ReleaseNotesItem">
+                                    <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
+                                        <Label Text="{Binding ReleaseLine}" Style="{StaticResource BodyText}" FontAttributes="Bold" SemanticProperties.HeadingLevel="Level3" />
+                                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Bullets}" Spacing="{StaticResource SpacingSm}">
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="x:String">
+                                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
+                                                        <Label Text="•" Style="{StaticResource BodyText}" />
+                                                        <Label Grid.Column="1" Text="{Binding .}" Style="{StaticResource BodyText}" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </VerticalStackLayout>
+                                    </VerticalStackLayout>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>
                         </VerticalStackLayout>

@@ -21,7 +21,7 @@ public sealed class PrivacySettingsServiceTests
     {
         var consent = Substitute.For<IConsentService>();
         consent.Current.Returns(Resolved);
-        consent.ShowPrivacyOptionsAsync(Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
+        consent.ShowPrivacyOptionsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
         var sut = new PrivacySettingsService(consent);
 
         var shown = await sut.OpenAsync();
@@ -50,12 +50,25 @@ public sealed class PrivacySettingsServiceTests
         var consent = Substitute.For<IConsentService>();
         consent.Current.Returns(ConsentSnapshot.Unresolved, Resolved);
         consent.GatherAsync(Arg.Any<CancellationToken>()).Returns(Resolved);
-        consent.ShowPrivacyOptionsAsync(Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
+        consent.ShowPrivacyOptionsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
         var sut = new PrivacySettingsService(consent);
 
         var shown = await sut.OpenAsync();
 
         Assert.That(shown, Is.True);
         await consent.Received(1).ShowPrivacyOptionsAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Test]
+    public async Task OpenAsync_ReturnsFalse_WhenConsentIsResolvedButNeitherTheFormNorThePromptCouldBeShown()
+    {
+        var consent = Substitute.For<IConsentService>();
+        consent.Current.Returns(Resolved);
+        consent.ShowPrivacyOptionsAsync(Arg.Any<CancellationToken>()).Returns(Task.FromResult(false));
+        var sut = new PrivacySettingsService(consent);
+
+        var shown = await sut.OpenAsync();
+
+        Assert.That(shown, Is.False, "the page must be able to tell the user that nothing could be shown");
     }
 }
