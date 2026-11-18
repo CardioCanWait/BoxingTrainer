@@ -39,10 +39,10 @@
                                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
                                         <Image Source="{Binding Image}" Style="{StaticResource PunchGuideImage}" />
                                         <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource SpacingSm}" VerticalOptions="Center">
-                                            <HorizontalStackLayout Spacing="{StaticResource SpacingMd}">
+                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
                                                 <Label Text="{Binding Number}" Style="{StaticResource PunchGuideNumber}" />
-                                                <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" VerticalOptions="Center" />
-                                            </HorizontalStackLayout>
+                                                <Label Grid.Column="1" Text="{Binding Name}" Style="{StaticResource RowTitle}" VerticalOptions="Center" />
+                                            </Grid>
                                             <Label Text="{Binding Description}" Style="{StaticResource RowSubtitle}" />
                                         </VerticalStackLayout>
                                     </Grid>

@@ -39,6 +39,7 @@ public sealed class WorkoutExecutionCompositionTests
         Assert.That(provider.GetRequiredService<WorkoutExecutionService>(), Is.SameAs(provider.GetRequiredService<WorkoutExecutionService>()));
         Assert.That(provider.GetRequiredService<AudioInstructionService>(), Is.SameAs(provider.GetRequiredService<AudioInstructionService>()));
         Assert.That(provider.GetRequiredService<ActiveWorkoutRegistry>(), Is.SameAs(provider.GetRequiredService<ActiveWorkoutRegistry>()));
+        Assert.That(provider.GetRequiredService<VoiceCueStyleService>(), Is.SameAs(provider.GetRequiredService<VoiceCueStyleService>()));
         Assert.That(provider.GetRequiredService<WorkoutControlService>(), Is.Not.Null);
         Assert.That(provider.GetRequiredService<WorkoutRecoveryService>(), Is.Not.Null);
     }
