@@ -26,10 +26,10 @@ public partial class AppShell : Shell
     public const string WidgetsRoute = nameof(WidgetSettingsPage);
 
     /// <summary>Registered Shell route of the optional workout customization screen.</summary>
-    /// <summary>Route of the voice cues page.</summary>
-    public const string VoiceCuesRoute = nameof(VoiceCuesPage);
-
     public const string CustomizeRoute = nameof(CustomizePage);
+
+    /// <summary>Registered Shell route of the voice cues page.</summary>
+    public const string VoiceCuesRoute = nameof(VoiceCuesPage);
 
     /// <summary>Registered Shell route of the About &amp; Privacy page.</summary>
     public const string AboutRoute = nameof(AboutPrivacyPage);
