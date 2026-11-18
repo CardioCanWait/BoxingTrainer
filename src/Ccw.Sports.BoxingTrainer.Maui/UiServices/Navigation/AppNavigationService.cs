@@ -33,6 +33,9 @@ public sealed class AppNavigationService : IAppNavigationService
     public Task NavigateToCustomizeAsync() => TryGoToAsync(AppShell.CustomizeRoute);
 
     /// <inheritdoc />
+    public Task NavigateToSummaryAsync() => TryGoToAsync(AppShell.SummaryRoute);
+
+    /// <inheritdoc />
     public Task NavigateToActiveWorkoutAsync() => TryGoToAsync(AppShell.ActiveWorkoutRoute);
 
     /// <inheritdoc />

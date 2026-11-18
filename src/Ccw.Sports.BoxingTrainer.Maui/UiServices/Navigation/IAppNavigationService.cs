@@ -27,6 +27,9 @@ public interface IAppNavigationService
     /// <summary>Opens the customize-workout page.</summary>
     Task NavigateToCustomizeAsync();
 
+    /// <summary>Opens the read-only workout summary page for the plan handed over through the summary launcher.</summary>
+    Task NavigateToSummaryAsync();
+
     /// <summary>Opens the active workout screen.</summary>
     Task NavigateToActiveWorkoutAsync();
 
