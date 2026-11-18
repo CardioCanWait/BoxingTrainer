@@ -43,6 +43,19 @@ public sealed class PureAudioVocabularyTests
         Assert.That(PureAudioVocabulary.AnnouncedDurationValues().All(d => PureAudioVocabulary.TryForDuration(d, out _)), Is.True);
 
     [Test]
+    public void SpokenVariantKeys_AreFifteenDistinctTechniqueKeys()
+    {
+        var keys = PureAudioVocabulary.SpokenVariantKeys();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(keys, Has.Count.EqualTo(15));
+            Assert.That(keys.Distinct().Count(), Is.EqualTo(15));
+            Assert.That(keys.Select(k => k.Category), Is.All.EqualTo(AudioFragmentCategory.Technique));
+        });
+    }
+
+    [Test]
     public void EveryCue_HasAUniqueKey()
     {
         var keys = PureAudioVocabulary.FixedKeys();

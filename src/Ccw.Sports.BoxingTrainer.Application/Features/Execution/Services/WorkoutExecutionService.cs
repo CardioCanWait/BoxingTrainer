@@ -1,6 +1,7 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
+using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
@@ -44,7 +45,7 @@ public sealed class WorkoutExecutionService(
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Plan);
         ValidateResume(command);
-        return registry.Begin(publish => new WorkoutRun(command.Plan, command.ResumeFrom, audio, history, checkpoints, audioSession, timeProvider, publish, cancellationToken));
+        return registry.Begin(publish => new WorkoutRun(command.Plan, command.ResumeFrom, audio, history, checkpoints, audioSession, timeProvider, TechniqueCueStyle.Names, publish, cancellationToken));
     }
 
     private static void ValidateResume(StartWorkoutCommand command)

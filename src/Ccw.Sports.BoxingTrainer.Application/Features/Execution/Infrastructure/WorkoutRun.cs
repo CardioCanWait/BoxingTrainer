@@ -57,6 +57,7 @@ internal sealed class WorkoutRun
     private bool _skipRequested;
     private string? _recordedEntryId;
     private bool _drillRunning;
+    private readonly TechniqueCueStyle _cueStyle;
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
 
     private bool _checkpointsClosed;
@@ -70,10 +71,12 @@ internal sealed class WorkoutRun
         IWorkoutCheckpointPort checkpoints,
         IAudioSessionPort? session,
         TimeProvider time,
+        TechniqueCueStyle cueStyle,
         Action<WorkoutExecutionSnapshot> publish,
         CancellationToken cancellationToken)
     {
         _plan = plan;
+        _cueStyle = cueStyle;
         _resume = resumeFrom;
         _audio = audio;
         _history = history;
@@ -693,7 +696,7 @@ internal sealed class WorkoutRun
 
     private async Task RunDrillAsync(DrillPlan drill, TimeSpan blockEnd, TimeSpan offsetInDrill)
     {
-        var cues = PureDrillCuePlan.Create(drill);
+        var cues = PureDrillCuePlan.Create(drill, _cueStyle);
         var countdownStart = Elapsed;
         if (cues.Intro.Count > 0)
         {
