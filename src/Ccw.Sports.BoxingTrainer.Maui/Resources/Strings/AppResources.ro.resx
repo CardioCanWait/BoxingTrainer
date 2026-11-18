@@ -819,4 +819,276 @@
     <value>Vezi mai multe aplicații de-ale mele</value>
     <comment>Small line under the publisher name on the About tab's publisher card, inviting the user to open the publisher's website to see its other apps. The card is tappable. Written in the publisher's voice (first person).</comment>
   </data>
+  <data name="TechniqueJab" xml:space="preserve">
+    <value>Jab</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Quick straight punch with the lead (front) hand. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueCross" xml:space="preserve">
+    <value>Cross</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Straight punch with the rear (back) hand. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueLeadHook" xml:space="preserve">
+    <value>Croșeu cu mâna din față</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Curved punch to the head with the lead hand. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueRearHook" xml:space="preserve">
+    <value>Croșeu cu mâna din spate</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Curved punch to the head with the rear hand. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueLeadUppercut" xml:space="preserve">
+    <value>Uppercut cu mâna din față</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Rising punch from below with the lead hand. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueRearUppercut" xml:space="preserve">
+    <value>Uppercut cu mâna din spate</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Rising punch from below with the rear hand. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueBodyJab" xml:space="preserve">
+    <value>Jab la corp</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Jab aimed at the body. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueBodyCross" xml:space="preserve">
+    <value>Cross la corp</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Cross aimed at the body. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueLeadBodyHook" xml:space="preserve">
+    <value>Croșeu la corp din față</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Hook with the lead hand aimed at the body (liver/ribs). ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueRearBodyHook" xml:space="preserve">
+    <value>Croșeu la corp din spate</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Hook with the rear hand aimed at the body. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueLeadTeep" xml:space="preserve">
+    <value>Teep cu piciorul din față</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Muay Thai push kick with the lead leg (also called front kick / push kick). ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueRearTeep" xml:space="preserve">
+    <value>Teep cu piciorul din spate</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Muay Thai push kick with the rear leg. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueLeadLowKick" xml:space="preserve">
+    <value>Low kick din față</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Kick to the thigh/leg with the lead leg. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueRearLowKick" xml:space="preserve">
+    <value>Low kick din spate</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Kick to the thigh/leg with the rear leg. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueLeadMiddleKick" xml:space="preserve">
+    <value>Middle kick din față</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Roundhouse kick to the body/ribs with the lead leg. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueRearMiddleKick" xml:space="preserve">
+    <value>Middle kick din spate</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Roundhouse kick to the body/ribs with the rear leg. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueLeadHighKick" xml:space="preserve">
+    <value>High kick din față</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Roundhouse kick to the head with the lead leg. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueRearHighKick" xml:space="preserve">
+    <value>High kick din spate</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Roundhouse kick to the head with the rear leg. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueSwitchKick" xml:space="preserve">
+    <value>Switch kick</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Kick where the fighter quickly swaps the legs and kicks with the new lead leg. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueLeadKnee" xml:space="preserve">
+    <value>Genunchi din față</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Knee strike with the lead leg. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueRearKnee" xml:space="preserve">
+    <value>Genunchi din spate</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Knee strike with the rear leg. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueLeadElbow" xml:space="preserve">
+    <value>Cot din față</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Elbow strike with the lead arm. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueRearElbow" xml:space="preserve">
+    <value>Cot din spate</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Elbow strike with the rear arm. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueDownwardElbow" xml:space="preserve">
+    <value>Cot de sus în jos</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Elbow strike chopping downward. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueSlip" xml:space="preserve">
+    <value>Schivă laterală</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: moving the head off the line of a punch. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueDuck" xml:space="preserve">
+    <value>Schivă în jos</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: dropping under a punch or kick. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueRoll" xml:space="preserve">
+    <value>Pendul</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: bending and rolling under a hook. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueLeanBack" xml:space="preserve">
+    <value>Înclinare înapoi</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: leaning the upper body back out of range. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueParry" xml:space="preserve">
+    <value>Paradă</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: slapping a punch aside with the hand. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueBlockHigh" xml:space="preserve">
+    <value>Blocaj sus</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: blocking a strike to the head with the guard. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueBlockBody" xml:space="preserve">
+    <value>Blocaj la corp</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: blocking a strike to the body. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueCheckKick" xml:space="preserve">
+    <value>Blocaj cu tibia</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: lifting the shin to stop an incoming leg kick. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueStepBack" xml:space="preserve">
+    <value>Pas înapoi</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Footwork: stepping backward. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueStepForward" xml:space="preserve">
+    <value>Pas înainte</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Footwork: stepping forward. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniquePivot" xml:space="preserve">
+    <value>Pivot</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Footwork: turning on the front foot to change the angle. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueSidestep" xml:space="preserve">
+    <value>Pas lateral</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Footwork: stepping to the side. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueSwitchStance" xml:space="preserve">
+    <value>Schimbare de gardă</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Footwork: swapping the lead and rear sides (orthodox/southpaw). ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueSprawl" xml:space="preserve">
+    <value>Sprawl-uri</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Conditioning exercise: sprawl (dropping the hips back and down, like a takedown defence). Plural, used as a call. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniquePushup" xml:space="preserve">
+    <value>Flotări</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Conditioning exercise. Plural, used as a call. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueSquatJump" xml:space="preserve">
+    <value>Genuflexiuni cu săritură</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Conditioning exercise: jumping out of a squat. Plural, used as a call. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueMountainClimber" xml:space="preserve">
+    <value>Alpinist</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Conditioning exercise: running knees-to-chest in a plank position. Plural, used as a call. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueBurpee" xml:space="preserve">
+    <value>Burpees</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Conditioning exercise. Plural, used as a call. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="GoalExplainTechnique" xml:space="preserve">
+    <value>Combinații curate și controlate. Calitatea contează mai mult decât viteza.</value>
+    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'technique' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="GoalExplainCoordination" xml:space="preserve">
+    <value>Secvențe mai lungi care leagă fluent atacul de apărare.</value>
+    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'coordination' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="GoalExplainSpeed" xml:space="preserve">
+    <value>Combinații rapide și serii scurte, cu pauze pentru refacere.</value>
+    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'speed and explosiveness' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="GoalExplainPower" xml:space="preserve">
+    <value>Lovituri puternice, explozive, cu suficientă pauză între eforturi.</value>
+    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'power' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="GoalExplainAerobic" xml:space="preserve">
+    <value>Efort lung și constant care construiește rezistența.</value>
+    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'aerobic conditioning' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="GoalExplainHighIntensity" xml:space="preserve">
+    <value>Intervale scurte și intense, cu recuperare controlată.</value>
+    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'high-intensity intervals' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="GoalExplainFight" xml:space="preserve">
+    <value>Reprize care imită o luptă reală, cu atac și apărare.</value>
+    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'fight simulation' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="GoalExplainMixed" xml:space="preserve">
+    <value>Exerciții de lovire combinate cu exerciții de condiție fizică.</value>
+    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'mixed conditioning' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="SummaryTitle" xml:space="preserve">
+    <value>Rezumatul antrenamentului</value>
+    <comment>Title of the read-only page that describes a whole workout in text before it is started. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="SummaryGoalFormat" xml:space="preserve">
+    <value>Obiectiv: {0}</value>
+    <comment>Header line of the workout summary naming the training goal. {0} is the goal name such as 'Power' (already localized); keep the placeholder. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="SummaryWarmUp" xml:space="preserve">
+    <value>Încălzire</value>
+    <comment>Heading of the warm-up block in the workout summary. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="SummaryCoolDown" xml:space="preserve">
+    <value>Revenire</value>
+    <comment>Heading of the cool-down block at the end of the workout summary. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="SummaryRoundFormat" xml:space="preserve">
+    <value>Repriza {0}</value>
+    <comment>Heading of one boxing round in the workout summary. {0} is the round number; keep the placeholder. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="SummaryFocusFormat" xml:space="preserve">
+    <value>Accent: {0}</value>
+    <comment>Line under a round heading when that round trains something different from the workout goal. {0} is the focus name such as 'Speed' (already localized); keep the placeholder. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="SummaryRestFormat" xml:space="preserve">
+    <value>Pauză {0}</value>
+    <comment>Line between two blocks in the workout summary showing the break. {0} is the rest length as minutes:seconds, for example 1:00; keep the placeholder. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="SummaryIntervalsFormat" xml:space="preserve">
+    <value>{0} efort, {1} pauză, de {2} ori</value>
+    <comment>Line describing a repeating work/rest structure inside a round. {0} is the work length, {1} the rest length (both minutes:seconds) and {2} the number of repetitions; keep all placeholders. ccw-localization-max-chars: 48</comment>
+  </data>
+  <data name="SummarySeconds" xml:space="preserve">
+    <value>{0} s</value>
+    <comment>A short length of time in seconds, for example '4 s' or '2.5 s'. {0} is the number; keep the placeholder and use the common abbreviation for seconds. ccw-localization-max-chars: 12</comment>
+  </data>
+  <data name="SummaryDrillIndividual" xml:space="preserve">
+    <value>Fiecare mișcare strigată separat, cam la {0}</value>
+    <comment>Describes how the coach delivers a drill: every technique is announced on its own. {0} is a short time such as '4 s'; keep the placeholder. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="SummaryDrillContinuous" xml:space="preserve">
+    <value>O secvență fluidă, condusă de antrenor</value>
+    <comment>Describes how the coach delivers a drill: the whole combination is guided as one continuous sequence. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="SummaryDrillCoachPaced" xml:space="preserve">
+    <value>Antrenorul o repetă cam la {0}</value>
+    <comment>Describes how the coach delivers a drill: the same combination is called again and again. {0} is a short time such as '6 s'; keep the placeholder. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="SummaryDrillSelfPaced" xml:space="preserve">
+    <value>Repeți singur {0}; antrenorul tace</value>
+    <comment>Describes a drill where the user repeats the combination alone while the coach is silent. {0} is the drill length (minutes:seconds); keep the placeholder. ccw-localization-max-chars: 72</comment>
+  </data>
+  <data name="SummaryDrillConditioning" xml:space="preserve">
+    <value>Condiție fizică: {0}</value>
+    <comment>Describes a conditioning drill (exercise effort, not striking). {0} is the drill length (minutes:seconds); keep the placeholder. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="SummaryFinisher" xml:space="preserve">
+    <value>Finisher</value>
+    <comment>Label for a short, all-out last drill of a round. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="SheetCustomizeButton" xml:space="preserve">
+    <value>Personalizează</value>
+    <comment>Button in the Start Workout pop-up that opens the customization screen prefilled from the tapped workout, so the user can create a variation of it. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="SheetSummaryButton" xml:space="preserve">
+    <value>Vezi rezumatul</value>
+    <comment>Button in the Start Workout pop-up that opens a text summary of the workout (goal, rounds, combinations, breaks). ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="HomeCreateCustomButton" xml:space="preserve">
+    <value>Creează antrenament propriu</value>
+    <comment>Secondary button on the home screen that opens the customization screen to build a workout from scratch using the user's saved preferences. ccw-localization-max-chars: 36</comment>
+  </data>
 </root>
