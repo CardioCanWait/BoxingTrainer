@@ -108,6 +108,12 @@ public static class AppResources
     public static string WidgetGalleryResizeHint => Get(nameof(WidgetGalleryResizeHint));
     public static string WidgetSettingsTitle => Get(nameof(WidgetSettingsTitle));
     public static string AutoRefreshLabel => Get(nameof(AutoRefreshLabel));
+    public static string VoiceCuesLink => Get(nameof(VoiceCuesLink));
+    public static string VoiceCuesStyleHeading => Get(nameof(VoiceCuesStyleHeading));
+    public static string VoiceCuesNamesOption => Get(nameof(VoiceCuesNamesOption));
+    public static string VoiceCuesNumbersOption => Get(nameof(VoiceCuesNumbersOption));
+    public static string VoiceCuesNumbersInfo => Get(nameof(VoiceCuesNumbersInfo));
+    public static string VoiceCuesSideHint => Get(nameof(VoiceCuesSideHint));
     public static string RefreshIntervalFormat => Get(nameof(RefreshIntervalFormat));
     public static string AppearanceLabel => Get(nameof(AppearanceLabel));
     public static string BackgroundColorLabel => Get(nameof(BackgroundColorLabel));

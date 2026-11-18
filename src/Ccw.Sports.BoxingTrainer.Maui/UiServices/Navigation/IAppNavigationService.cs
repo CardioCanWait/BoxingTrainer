@@ -21,6 +21,9 @@ public interface IAppNavigationService
     /// <summary>Opens the widgets page, where users pick, add and style the app's home-screen widgets.</summary>
     Task NavigateToWidgetsAsync();
 
+    /// <summary>Opens the voice cues page, where users choose whether the coach calls techniques by name or by number.</summary>
+    Task NavigateToVoiceCuesAsync();
+
     /// <summary>Opens the customize-workout page.</summary>
     Task NavigateToCustomizeAsync();
 

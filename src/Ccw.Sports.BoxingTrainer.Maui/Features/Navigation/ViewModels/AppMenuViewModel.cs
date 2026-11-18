@@ -59,6 +59,15 @@ public partial class AppMenuViewModel(
         return navigation.NavigateToWidgetsAsync();
     }
 
+    /// <summary>Closes the drawer and opens the voice cues page.</summary>
+    [RelayCommand]
+    private Task OpenVoiceCuesAsync()
+    {
+        logger.Info(LogCategory, "UserAction: OpenVoiceCues");
+        navigation.CloseFlyout();
+        return navigation.NavigateToVoiceCuesAsync();
+    }
+
     /// <summary>Closes the drawer and opens the app's notification settings.</summary>
     [RelayCommand]
     private Task OpenNotificationsAsync()

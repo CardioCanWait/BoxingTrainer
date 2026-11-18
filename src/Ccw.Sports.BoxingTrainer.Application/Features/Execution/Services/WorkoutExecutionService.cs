@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
@@ -10,7 +11,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 
 /// <summary>
 /// Starts a workout run: from the beginning, or from a checkpoint to continue an interrupted workout (the run then begins paused
-/// so nothing is spoken before the user is ready). While a run lasts it holds the platform's <see cref="IAudioSessionPort"/> session, when the head provides one, so speech continues with the screen locked. The run itself (training clock, spoken commands through
+/// so nothing is spoken before the user is ready). The technique cue style (names or numbers, from <see cref="VoiceCueStyleService"/>; names when the head provides none) is read once when the run starts. While a run lasts it holds the platform's <see cref="IAudioSessionPort"/> session, when the head provides one, so speech continues with the screen locked. The run itself (training clock, spoken commands through
 /// <see cref="AudioInstructionService"/>, state machine, history recording, checkpointing) is an internal object registered in the
 /// <see cref="ActiveWorkoutRegistry"/>; the live controls (pause, resume, pace, skip, the two-step stop) live in
 /// <see cref="WorkoutControlService"/> and checkpoint lookup in <see cref="WorkoutRecoveryService"/>. All time comes from
@@ -22,7 +23,8 @@ public sealed class WorkoutExecutionService(
     IWorkoutCheckpointPort checkpoints,
     ActiveWorkoutRegistry registry,
     TimeProvider timeProvider,
-    IAudioSessionPort? audioSession = null)
+    IAudioSessionPort? audioSession = null,
+    VoiceCueStyleService? voiceCueStyle = null)
 {
     /// <summary>Raised after every state or position change of the run (see <see cref="ActiveWorkoutRegistry.SnapshotChanged"/>).</summary>
     public event EventHandler<WorkoutExecutionSnapshot>? SnapshotChanged
@@ -45,7 +47,7 @@ public sealed class WorkoutExecutionService(
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Plan);
         ValidateResume(command);
-        return registry.Begin(publish => new WorkoutRun(command.Plan, command.ResumeFrom, audio, history, checkpoints, audioSession, timeProvider, TechniqueCueStyle.Names, publish, cancellationToken));
+        return registry.Begin(publish => new WorkoutRun(command.Plan, command.ResumeFrom, audio, history, checkpoints, audioSession, timeProvider, voiceCueStyle?.Handle(new GetVoiceCueStyleQuery()) ?? TechniqueCueStyle.Names, publish, cancellationToken));
     }
 
     private static void ValidateResume(StartWorkoutCommand command)

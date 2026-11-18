@@ -1,8 +1,10 @@
+using Ccw.Foundation.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 using Ccw.Sports.BoxingTrainer.CompositionRoot;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using NUnit.Framework;
@@ -18,6 +20,7 @@ public sealed class WorkoutExecutionCompositionTests
         var services = new ServiceCollection();
         services.AddSingleton(Substitute.For<IWorkoutHistoryPort>());
         services.AddSingleton(Substitute.For<IWorkoutCheckpointPort>());
+        services.AddSingleton<ISettings>(new InMemorySettings());
         if (withAudioPorts)
         {
             services.AddSingleton(Substitute.For<IAudioPlayerPort>());

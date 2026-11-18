@@ -258,6 +258,18 @@
     <value>Widgetinställningar</value><comment>Navigation bar title for the widget settings page. ccw-localization-max-chars: 25</comment></data>
   <data name="AutoRefreshLabel" xml:space="preserve">
     <value>Automatisk uppdatering (galler alla widgetar)</value><comment>Section label for the auto-refresh interval setting. Clarifies the setting affects every widget, not just one. ccw-localization-max-chars: 60</comment></data>
+  <data name="VoiceCuesLink" xml:space="preserve">
+    <value>Röstkommandon</value><comment>Entry in the navigation drawer and title of the page where the user chooses how the voice coach calls moves (by name or by number). Keep it short. ccw-localization-max-chars: 24</comment></data>
+  <data name="VoiceCuesStyleHeading" xml:space="preserve">
+    <value>Hur tränaren ropar slag</value><comment>Heading above the two choices (names or numbers) for how the voice coach calls punches during a workout. ccw-localization-max-chars: 40</comment></data>
+  <data name="VoiceCuesNamesOption" xml:space="preserve">
+    <value>Namn</value><comment>Choice label: the coach says move names such as jab, cross, hook. Shown on a small segmented button next to the Numbers choice. ccw-localization-max-chars: 14</comment></data>
+  <data name="VoiceCuesNumbersOption" xml:space="preserve">
+    <value>Siffror</value><comment>Choice label: the coach says the standard boxing punch numbers (1 to 6) instead of names. Shown on a small segmented button next to the Names choice. ccw-localization-max-chars: 14</comment></data>
+  <data name="VoiceCuesNumbersInfo" xml:space="preserve">
+    <value>Siffror: 1 jab, 2 cross, 3 främre hook, 4 bakre hook, 5 främre uppercut, 6 bakre uppercut. Allt annat ropas med namn.</value><comment>Explanation shown when the Numbers choice is selected. It lists the standard boxing punch numbers; use the established boxing terms of the language for the punch names, and the same words for lead (hand nearest the opponent) and rear (hand furthest from the opponent) as in the hint VoiceCuesSideHint. ccw-localization-max-chars: 150</comment></data>
+  <data name="VoiceCuesSideHint" xml:space="preserve">
+    <value>Om inget annat sägs utförs ett slag på motsatt sida mot det förra. Slag på samma sida kallas "främre" eller "bakre", t.ex. "jab, cross, bakre hook".</value><comment>Hint on the voice cues page. By default the side alternates from the previous move (after a cross, a hook is a lead hook); when a move should be on the same side as the previous one, the coach says lead (hand or leg nearest the opponent) or rear (furthest from the opponent) first. Keep the quoted example consistent with the translated move names. Never use left or right. ccw-localization-max-chars: 190</comment></data>
   <data name="RefreshIntervalFormat" xml:space="preserve">
     <value>Uppdatera automatiskt var {0:F0}:e minut</value><comment>Dynamic label showing the selected auto-refresh interval. {0} is replaced by a number — preserve it exactly. ccw-localization-max-chars: 55</comment></data>
   <data name="AppearanceLabel" xml:space="preserve">

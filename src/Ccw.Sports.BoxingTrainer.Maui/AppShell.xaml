@@ -46,6 +46,16 @@
                 </Grid.GestureRecognizers>
             </Grid>
             <BoxView Style="{StaticResource FormSeparator}" Margin="24,8" />
+            <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
+                <Label Text="{StaticResource IconTune}" Style="{StaticResource IconLabel}" />
+                <Label Grid.Column="1"
+                       Text="{x:Static res:AppResources.VoiceCuesLink}"
+                       Style="{StaticResource NavRowLabel}" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenVoiceCuesCommand}" />
+                </Grid.GestureRecognizers>
+            </Grid>
+            <BoxView Style="{StaticResource FormSeparator}" Margin="24,8" />
             <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*,Auto">
                 <Label Text="{StaticResource IconLanguage}" Style="{StaticResource IconLabel}" />
                 <Label Grid.Column="1"

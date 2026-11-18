@@ -21,9 +21,7 @@ internal sealed class ExecutionTestRig
     public ExecutionTestRig(params string[] techniquesMissingFromVoicePack)
     {
         Clock = new VirtualAudioClock();
-        var keys = PureAudioVocabulary.FixedKeys()
-            .Concat(new[] { "jab", "cross", "rear-low-kick" }.Except(techniquesMissingFromVoicePack).Select(n => new AudioFragmentKey(AudioFragmentCategory.Technique, n)));
-        var manifest = new AudioManifest("test-voice", "en-US", keys.Select(k => KeyValuePair.Create(k, new AudioFragmentTiming(TimeSpan.FromMilliseconds(400)))));
+        var manifest = BuildManifest(techniquesMissingFromVoicePack);
         Player = new MockAudioPlayer(manifest, Clock);
         var manifests = Substitute.For<IAudioManifestPort>();
         manifests.GetManifestAsync(Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult(manifest));
@@ -37,6 +35,13 @@ internal sealed class ExecutionTestRig
         Control = new WorkoutControlService(registry);
         Recovery = new WorkoutRecoveryService(Checkpoints);
         Engine.SnapshotChanged += (_, s) => Snapshots.Add(s);
+    }
+
+    private static AudioManifest BuildManifest(string[] techniquesMissingFromVoicePack)
+    {
+        var keys = PureAudioVocabulary.FixedKeys()
+            .Concat(new[] { "jab", "cross", "rear-low-kick" }.Except(techniquesMissingFromVoicePack).Select(n => new AudioFragmentKey(AudioFragmentCategory.Technique, n)));
+        return new AudioManifest("test-voice", "en-US", keys.Select(k => KeyValuePair.Create(k, new AudioFragmentTiming(TimeSpan.FromMilliseconds(400)))));
     }
 
     public VirtualAudioClock Clock { get; }
