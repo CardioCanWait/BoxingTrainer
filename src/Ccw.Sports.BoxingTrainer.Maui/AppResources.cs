@@ -202,7 +202,6 @@ public static class AppResources
 
     // ═══ Customization ═══
     public static string CustomizeTitle => Get(nameof(CustomizeTitle));
-    public static string HomeCustomizeButton => Get(nameof(HomeCustomizeButton));
     public static string CustomizeObjectiveLabel => Get(nameof(CustomizeObjectiveLabel));
     public static string CustomizeEquipmentLabel => Get(nameof(CustomizeEquipmentLabel));
     public static string CustomizeHeavyBag => Get(nameof(CustomizeHeavyBag));

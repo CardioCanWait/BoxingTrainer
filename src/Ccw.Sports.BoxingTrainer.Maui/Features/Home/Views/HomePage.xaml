@@ -50,10 +50,10 @@
                 <Grid>
                     <Button Command="{Binding OpenCustomizeCommand}"
                             Style="{StaticResource SecondaryButton}"
-                            SemanticProperties.Description="{x:Static res:AppResources.HomeCustomizeButton}" />
+                            SemanticProperties.Description="{x:Static res:AppResources.HomeCreateCustomButton}" />
                     <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
                         <Label Text="{StaticResource IconTune}" Style="{StaticResource ButtonIconInline}" />
-                        <Label Text="{x:Static res:AppResources.HomeCustomizeButton}" Style="{StaticResource ButtonOverlayLabel}" />
+                        <Label Text="{x:Static res:AppResources.HomeCreateCustomButton}" Style="{StaticResource ButtonOverlayLabel}" />
                     </HorizontalStackLayout>
                 </Grid>
 

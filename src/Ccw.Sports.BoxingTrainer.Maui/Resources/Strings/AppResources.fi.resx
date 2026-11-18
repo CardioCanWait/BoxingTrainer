@@ -551,10 +551,6 @@
     <value>Muokkaa</value>
     <comment>Title of the optional screen where the user adjusts a workout before starting it. ccw-localization-max-chars: 24</comment>
   </data>
-  <data name="HomeCustomizeButton" xml:space="preserve">
-    <value>Muokkaa treeniä</value>
-    <comment>Secondary button on the home screen that opens the optional screen for adjusting a workout. ccw-localization-max-chars: 36</comment>
-  </data>
   <data name="CustomizeObjectiveLabel" xml:space="preserve">
     <value>Painopiste</value>
     <comment>Small heading above the picker for the training focus (technique, speed, conditioning and so on). ccw-localization-max-chars: 24</comment>

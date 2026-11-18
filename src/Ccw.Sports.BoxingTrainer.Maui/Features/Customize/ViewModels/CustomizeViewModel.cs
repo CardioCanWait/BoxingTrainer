@@ -13,13 +13,16 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
 /// <summary>
 /// View model of the optional customization screen: one page with round length, round count, rest, the focus, equipment mode and the technique families to
 /// include in the workout. Inclusion choices are translated to workout restrictions by <see cref="PureCustomWorkoutRequest"/>, then turned into a plan by <see cref="CustomWorkoutService"/>
-/// and started through <see cref="WorkoutLaunchService"/>; there are no steps, and every control has a sensible default taken from the user's preferences.
+/// and started through <see cref="WorkoutLaunchService"/>; there are no steps, and every control has a sensible default taken from the user's preferences, or, when the screen was opened
+/// from a tapped workout through <see cref="WorkoutCustomizeLauncher"/>, from the shape of that workout.
 /// </summary>
-public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutTexts texts, WorkoutLaunchService launcher, IAppLogger logger) : ObservableObject
+public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutTexts texts, WorkoutLaunchService launcher, WorkoutCustomizeLauncher customizeLauncher, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Customize";
 
     private CustomWorkoutOptions? _defaults;
+    private WorkoutPlan? _seed;
+    private bool _seedTaken;
 
     [ObservableProperty]
     private IReadOnlyList<string> objectiveNames = [];
@@ -82,9 +85,17 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
     [RelayCommand]
     private async Task LoadAsync()
     {
+        if (!_seedTaken)
+        {
+            _seed = customizeLauncher.Take();
+            _seedTaken = true;
+        }
+
         try
         {
-            _defaults = await custom.Handle(new GetCustomWorkoutDefaultsQuery(), CancellationToken.None);
+            _defaults = _seed is null
+                ? await custom.Handle(new GetCustomWorkoutDefaultsQuery(), CancellationToken.None)
+                : await custom.Handle(new GetCustomWorkoutForPlanQuery(_seed), CancellationToken.None);
         }
         catch (Exception exception)
         {
@@ -98,10 +109,10 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
         Rounds = _defaults.RoundCount;
         RoundMinutes = _defaults.RoundDuration.TotalMinutes;
         RestSeconds = _defaults.Rest.TotalSeconds;
-        IncludeKicks = true;
-        IncludeKnees = true;
-        IncludeElbows = true;
-        IncludeDefense = true;
+        IncludeKicks = !_defaults.Restrictions.Contains(RestrictableCategory.Kicks);
+        IncludeKnees = !_defaults.Restrictions.Contains(RestrictableCategory.Knees);
+        IncludeElbows = !_defaults.Restrictions.Contains(RestrictableCategory.Elbows);
+        IncludeDefense = !_defaults.Restrictions.Contains(RestrictableCategory.Defense);
         HasFailed = false;
         Refresh();
     }

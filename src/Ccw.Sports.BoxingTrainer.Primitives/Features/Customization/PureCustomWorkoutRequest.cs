@@ -86,6 +86,46 @@ public static class PureCustomWorkoutRequest
         });
     }
 
+    /// <summary>
+    /// Reads the customization choices off an existing workout so the customization screen can open prefilled with its shape: the same sport, equipment mode, objective,
+    /// skill and intensity, the number of main rounds, the first round's length and the rest after it, and every technique family the main rounds never use switched off
+    /// (a boxing-only workout opens with kicks, knees and elbows off); the warm-up and cooldown are not read because the restrictions only shape the main rounds. The user's own excluded techniques are carried over from <paramref name="defaults"/>. The result is
+    /// clamped into the offered ranges; planning it yields a new variation of the same shape, not the same combinations.
+    /// </summary>
+    public static CustomWorkoutOptions FromPlan(WorkoutPlan plan, CustomWorkoutOptions defaults)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(defaults);
+        var used = plan.Rounds.SelectMany(round => round.Drills).SelectMany(drill => drill.Techniques).Select(t => t.Category).ToHashSet();
+        var restrictions = new List<RestrictableCategory>();
+        AddWhenUnused(restrictions, used, TechniqueCategory.Kick, RestrictableCategory.Kicks);
+        AddWhenUnused(restrictions, used, TechniqueCategory.Knee, RestrictableCategory.Knees);
+        AddWhenUnused(restrictions, used, TechniqueCategory.Elbow, RestrictableCategory.Elbows);
+        AddWhenUnused(restrictions, used, TechniqueCategory.Defense, RestrictableCategory.Defense);
+
+        var first = plan.Rounds[0];
+        return Clamp(defaults with
+        {
+            Sport = plan.Sport,
+            TrainingMode = plan.TrainingMode,
+            Objective = plan.Objective,
+            Skill = plan.SkillLevel,
+            Intensity = plan.Intensity,
+            RoundCount = plan.Rounds.Length,
+            RoundDuration = first.Duration,
+            Rest = first.RestAfter > TimeSpan.Zero ? first.RestAfter : defaults.Rest,
+            Restrictions = [.. restrictions],
+        });
+    }
+
+    private static void AddWhenUnused(List<RestrictableCategory> restrictions, HashSet<TechniqueCategory> used, TechniqueCategory category, RestrictableCategory restriction)
+    {
+        if (!used.Contains(category))
+        {
+            restrictions.Add(restriction);
+        }
+    }
+
     /// <summary>Clamps every numeric choice into the range the planner and the screen accept.</summary>
     public static CustomWorkoutOptions Clamp(CustomWorkoutOptions options)
     {

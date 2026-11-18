@@ -23,6 +23,14 @@ public sealed class CustomWorkoutService(UserPreferencesService preferences, Wor
         return PureCustomWorkoutRequest.Defaults(prefs.Sport, prefs.TrainingMode, prefs.ExcludedTechniqueIds);
     }
 
+    /// <summary>Returns the choices that describe the given workout, with the user's excluded techniques carried over, to prefill the customization screen from it.</summary>
+    public async Task<CustomWorkoutOptions> Handle(GetCustomWorkoutForPlanQuery query, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var defaults = await Handle(new GetCustomWorkoutDefaultsQuery(), ct).ConfigureAwait(false);
+        return PureCustomWorkoutRequest.FromPlan(query.Plan, defaults);
+    }
+
     /// <summary>Plans the customized workout.</summary>
     public Task<WorkoutPlan> Handle(PlanCustomWorkoutQuery query, CancellationToken ct = default)
     {

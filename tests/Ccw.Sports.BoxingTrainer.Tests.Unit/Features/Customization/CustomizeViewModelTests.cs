@@ -28,6 +28,7 @@ public sealed class CustomizeViewModelTests
             custom,
             new WorkoutTexts(),
             new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
+            new WorkoutCustomizeLauncher(Substitute.For<IAppNavigationService>()),
             Substitute.For<IAppLogger>());
 
         viewModel.IncludeKicks = false;
@@ -52,6 +53,7 @@ public sealed class CustomizeViewModelTests
             custom,
             new WorkoutTexts(),
             new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
+            new WorkoutCustomizeLauncher(Substitute.For<IAppNavigationService>()),
             Substitute.For<IAppLogger>());
 
         Assert.That(
