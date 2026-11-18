@@ -18,7 +18,7 @@
                 <DataTemplate x:DataType="ui:WorkoutRow">
                     <Border Style="{StaticResource ListItemCard}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FavoritesViewModel}}, Path=StartCommand, x:DataType=vm:FavoritesViewModel}"
+                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FavoritesViewModel}}, Path=OpenCommand, x:DataType=vm:FavoritesViewModel}"
                                                   CommandParameter="{Binding .}" />
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}">

@@ -1,0 +1,119 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Summary.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Summary.Services;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
+using NUnit.Framework;
+using static Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts.WorkoutPlanFixtures;
+
+namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
+
+/// <summary>Tests of the workout outline that feeds the summary page: order, round numbering, rests, drill modes and agreement with the plan's duration.</summary>
+[TestFixture]
+public sealed class PureWorkoutOutlineTests
+{
+    [Test]
+    public void Create_RejectsNullPlan() => Assert.Throws<ArgumentNullException>(() => PureWorkoutOutline.Create(null!));
+
+    [Test]
+    public void Create_ListsBlocksInRunningOrderWithRoundNumbers()
+    {
+        var plan = Workout([Round("r1"), Round("r2"), Round("r3")], warmUp: Round("w"), coolDown: Round("c"));
+
+        var outline = PureWorkoutOutline.Create(plan);
+
+        Assert.That(outline.Blocks.Select(b => b.Kind), Is.EqualTo(new[]
+        {
+            WorkoutBlockKind.WarmUp, WorkoutBlockKind.Round, WorkoutBlockKind.Round, WorkoutBlockKind.Round, WorkoutBlockKind.CoolDown,
+        }));
+        Assert.That(outline.Blocks.Select(b => b.RoundNumber), Is.EqualTo(new int?[] { null, 1, 2, 3, null }));
+        Assert.That(outline.RoundCount, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void Create_WithoutWarmUpOrCoolDownHasOnlyRounds()
+    {
+        var outline = PureWorkoutOutline.Create(Workout([Round("r1"), Round("r2")]));
+
+        Assert.That(outline.Blocks, Has.Count.EqualTo(2));
+        Assert.That(outline.Blocks.All(b => b.Kind == WorkoutBlockKind.Round), Is.True);
+    }
+
+    [Test]
+    public void Create_HasNoRestAfterTheLastBlock()
+    {
+        var outline = PureWorkoutOutline.Create(Workout([Round("r1", restSeconds: 60), Round("r2", restSeconds: 45)]));
+
+        Assert.That(outline.Blocks.Select(b => b.RestAfter), Is.EqualTo(new[] { TimeSpan.FromSeconds(60), TimeSpan.Zero }));
+    }
+
+    [Test]
+    public void Create_TotalDurationMatchesThePlan()
+    {
+        var plan = Workout([Round("r1"), Round("r2")], warmUp: Round("w", 120, 30), coolDown: Round("c", 90, 0));
+
+        Assert.That(PureWorkoutOutline.Create(plan).TotalDuration, Is.EqualTo(plan.TotalDuration));
+    }
+
+    [Test]
+    public void Create_CarriesGoalModeAndIntensity()
+    {
+        var outline = PureWorkoutOutline.Create(Workout());
+
+        Assert.That(outline.Goal, Is.EqualTo(WorkoutObjective.Technique));
+        Assert.That(outline.TrainingMode, Is.EqualTo(TrainingMode.Shadowboxing));
+        Assert.That(outline.Intensity, Is.EqualTo(4));
+    }
+
+    [Test]
+    public void Create_KeepsEachBlocksOwnFocus()
+    {
+        var power = new RoundPlan("r1", WorkoutObjective.Power, TimeSpan.FromSeconds(180), [Drill("d1")], 5, TimeSpan.FromSeconds(60));
+        var outline = PureWorkoutOutline.Create(Workout([power, Round("r2")]));
+
+        Assert.That(outline.Blocks.Select(b => b.Focus), Is.EqualTo(new[] { WorkoutObjective.Power, WorkoutObjective.Technique }));
+    }
+
+    [TestCase(DrillExecutionMode.IndividualCommands)]
+    [TestCase(DrillExecutionMode.ContinuousSequence)]
+    [TestCase(DrillExecutionMode.CoachPacedRepetition)]
+    [TestCase(DrillExecutionMode.TimedSelfPacedRepetition)]
+    [TestCase(DrillExecutionMode.Conditioning)]
+    public void Create_CarriesEveryDrillModeWithTechniquesAndCadence(DrillExecutionMode mode)
+    {
+        var outline = PureWorkoutOutline.Create(Workout([Round("r1", 180, 60, Drill("d1", mode, 60))]));
+
+        var drill = outline.Blocks.Single().Drills.Single();
+        Assert.That(drill.Mode, Is.EqualTo(mode));
+        Assert.That(drill.Techniques.Select(t => t.TechniqueId), Is.EqualTo(new[] { "jab", "cross" }));
+        Assert.That(drill.Duration, Is.EqualTo(TimeSpan.FromSeconds(60)));
+        Assert.That(drill.CommandInterval, Is.EqualTo(TimeSpan.FromSeconds(2)));
+        Assert.That(drill.RepeatInterval, Is.EqualTo(mode == DrillExecutionMode.CoachPacedRepetition ? TimeSpan.FromSeconds(6) : (TimeSpan?)null));
+    }
+
+    [Test]
+    public void Create_CarriesFinisherFlagAndIntervalSchedule()
+    {
+        var finisher = new DrillPlan("f1", WorkoutObjective.Power, DrillExecutionMode.Conditioning, [Jab()], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(1), isFinisher: true);
+        var intervals = new IntervalSchedule(TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(10), 4);
+        var round = new RoundPlan("r1", WorkoutObjective.HighIntensityConditioning, TimeSpan.FromSeconds(180), [finisher], 7, TimeSpan.FromSeconds(60), intervals);
+
+        var block = PureWorkoutOutline.Create(Workout([round])).Blocks.Single();
+
+        Assert.That(block.Drills.Single().IsFinisher, Is.True);
+        Assert.That(block.Intervals, Is.EqualTo(intervals));
+    }
+
+    [Test]
+    public void Service_ReturnsTheOutlineOfTheQueriedPlan()
+    {
+        var plan = Workout();
+
+        var outline = new WorkoutSummaryService().Handle(new GetWorkoutSummaryQuery(plan));
+
+        Assert.That(outline, Is.EqualTo(PureWorkoutOutline.Create(plan)).Using<WorkoutOutline>((a, b) => a.TotalDuration == b.TotalDuration && a.Blocks.Count == b.Blocks.Count));
+    }
+
+    [Test]
+    public void Service_RejectsNullQuery() => Assert.Throws<ArgumentNullException>(() => new WorkoutSummaryService().Handle(null!));
+}

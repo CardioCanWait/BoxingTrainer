@@ -1,3 +1,6 @@
+using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.Views;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Maui.Features.About.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Survey.ViewModels;
 using Ccw.Foundation.DevConsole;
@@ -31,6 +34,19 @@ public sealed class AppNavigationService : IAppNavigationService
 
     /// <inheritdoc />
     public Task NavigateToCustomizeAsync() => TryGoToAsync(AppShell.CustomizeRoute);
+
+    /// <inheritdoc />
+    public Task ShowStartWorkoutSheetAsync(StartWorkoutSheetViewModel viewModel, PopupCloser closer)
+    {
+        ArgumentNullException.ThrowIfNull(viewModel);
+        ArgumentNullException.ThrowIfNull(closer);
+        return Shell.Current?.Navigation is { } navigation
+            ? navigation.PushModalAsync(new StartWorkoutSheetPage(viewModel, closer), false)
+            : Task.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public Task NavigateToSummaryAsync() => TryGoToAsync(AppShell.SummaryRoute);
 
     /// <inheritdoc />
     public Task NavigateToActiveWorkoutAsync() => TryGoToAsync(AppShell.ActiveWorkoutRoute);

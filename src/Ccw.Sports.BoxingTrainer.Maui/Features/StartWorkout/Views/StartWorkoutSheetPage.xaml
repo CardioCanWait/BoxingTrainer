@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
+             xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
+             xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels"
+             x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.Views.StartWorkoutSheetPage"
+             x:DataType="vm:StartWorkoutSheetViewModel"
+             ios:Page.ModalPresentationStyle="OverFullScreen"
+             Shell.NavBarIsVisible="False">
+    <Grid RowDefinitions="*,Auto">
+        <!-- Tapping the empty area above the sheet closes it; the area stops at the card so taps on the card never fall through -->
+        <Grid>
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding DismissCommand}" />
+            </Grid.GestureRecognizers>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="{StaticResource SheetMargin}" Background="{StaticResource SurfaceRaisedBrush}">
+            <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding Title}" Style="{StaticResource FormSectionHeading}" />
+                    <Label Text="{Binding Subtitle}" Style="{StaticResource CaptionText}" />
+                </VerticalStackLayout>
+
+                <!-- Start: the primary action, as everywhere else in the app -->
+                <Grid>
+                    <Button Command="{Binding StartCommand}" SemanticProperties.Description="{x:Static res:AppResources.HomeStartButton}" />
+                    <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
+                        <Label Text="{StaticResource IconPlay}" Style="{StaticResource ButtonIconInline}" />
+                        <Label Text="{x:Static res:AppResources.HomeStartButton}" Style="{StaticResource ButtonOverlayLabel}" />
+                    </HorizontalStackLayout>
+                </Grid>
+
+                <!-- Customize: opens the customization screen prefilled from this workout -->
+                <Grid>
+                    <Button Command="{Binding CustomizeCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.CustomizeTitle}" />
+                    <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
+                        <Label Text="{StaticResource IconTune}" Style="{StaticResource ButtonIconInline}" />
+                        <Label Text="{x:Static res:AppResources.CustomizeTitle}" Style="{StaticResource ButtonOverlayLabel}" />
+                    </HorizontalStackLayout>
+                </Grid>
+
+                <!-- See Summary: the read-only text summary of the whole workout -->
+                <Grid>
+                    <Button Command="{Binding SummaryCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.SheetSummaryButton}" />
+                    <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
+                        <Label Text="{StaticResource IconTemplates}" Style="{StaticResource ButtonIconInline}" />
+                        <Label Text="{x:Static res:AppResources.SheetSummaryButton}" Style="{StaticResource ButtonOverlayLabel}" />
+                    </HorizontalStackLayout>
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>

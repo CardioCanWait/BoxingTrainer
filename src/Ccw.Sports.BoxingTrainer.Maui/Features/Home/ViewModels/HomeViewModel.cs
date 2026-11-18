@@ -11,9 +11,9 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Home.ViewModels;
 
 /// <summary>
 /// View model of the home screen. It asks <see cref="HomeService"/> for the recommended workout, shows it as the prominent "Recommended for You" card and
-/// starts it with one tap through <see cref="WorkoutLaunchService"/>. A failure to prepare a workout shows a retry prompt instead of an empty card.
+/// starts it with the Start button through <see cref="WorkoutLaunchService"/>; tapping the card opens the shared Start Workout pop-up through <see cref="StartWorkoutSheetService"/>. A failure to prepare a workout shows a retry prompt instead of an empty card.
 /// </summary>
-public partial class HomeViewModel(HomeService home, WorkoutTexts texts, WorkoutLaunchService launcher, IAppNavigationService navigation, IAppLogger logger) : ObservableObject
+public partial class HomeViewModel(HomeService home, WorkoutTexts texts, WorkoutLaunchService launcher, StartWorkoutSheetService sheet, IAppNavigationService navigation, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Home";
 
@@ -74,6 +74,18 @@ public partial class HomeViewModel(HomeService home, WorkoutTexts texts, Workout
 
         logger.Info(LogCategory, "UserAction: StartRecommended");
         await launcher.StartAsync(_plan);
+    }
+
+    [RelayCommand]
+    private async Task OpenSheetAsync()
+    {
+        if (_plan is null)
+        {
+            return;
+        }
+
+        logger.Info(LogCategory, "UserAction: OpenRecommendedSheet");
+        await sheet.ShowAsync(CardTitle, CardSummary, _plan);
     }
 
     [RelayCommand]

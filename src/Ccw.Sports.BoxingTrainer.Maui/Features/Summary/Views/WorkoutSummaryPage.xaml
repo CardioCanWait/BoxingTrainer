@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
+             xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Summary.ViewModels"
+             xmlns:ui="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout"
+             x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Summary.Views.WorkoutSummaryPage"
+             x:DataType="vm:WorkoutSummaryViewModel"
+             Title="{x:Static res:AppResources.SummaryTitle}">
+    <ScrollView>
+        <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpacingMd}">
+
+            <!-- Goal: the objective of the workout and one plain sentence saying what it means -->
+            <Border Style="{StaticResource CompactCard}" IsVisible="{Binding HasSummary}">
+                <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
+                    <Label Text="{Binding GoalLine}" Style="{StaticResource FormSectionHeading}" />
+                    <Label Text="{Binding GoalExplanation}" />
+                    <Label Text="{Binding Overview}" Style="{StaticResource CaptionText}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Blocks in running order: warm-up, rounds, cooldown -->
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Blocks}" Spacing="{StaticResource SpacingMd}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="ui:SummaryBlockView">
+                        <Border Style="{StaticResource CompactCard}">
+                            <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
+                                <Label Text="{Binding Title}" Style="{StaticResource FormSectionHeading}" />
+                                <Label Text="{Binding Focus}" IsVisible="{Binding HasFocus}" Style="{StaticResource CaptionText}" />
+                                <Label Text="{Binding Intervals}" IsVisible="{Binding HasIntervals}" Style="{StaticResource CaptionText}" />
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Drills}" Spacing="{StaticResource SpacingSm}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="ui:SummaryDrillView">
+                                            <VerticalStackLayout Spacing="2">
+                                                <Label Text="{Binding FinisherLabel}" IsVisible="{Binding IsFinisher}" Style="{StaticResource CaptionText}" />
+                                                <Label Text="{Binding Techniques}" />
+                                                <Label Text="{Binding Description}" Style="{StaticResource CaptionText}" />
+                                            </VerticalStackLayout>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                                <Label Text="{Binding Rest}" IsVisible="{Binding HasRest}" Style="{StaticResource CaptionText}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

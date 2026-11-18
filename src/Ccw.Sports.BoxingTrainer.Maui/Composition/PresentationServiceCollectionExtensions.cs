@@ -8,6 +8,8 @@ using Ccw.Sports.BoxingTrainer.Maui.Features.Curated.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Curated.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Summary.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Summary.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Favorites.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Favorites.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.History.ViewModels;
@@ -43,6 +45,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddScreen<FavoritesPage, FavoritesViewModel>();
         services.AddScreen<HistoryPage, HistoryViewModel>();
         services.AddScreen<CustomizePage, CustomizeViewModel>();
+        services.AddScreen<WorkoutSummaryPage, WorkoutSummaryViewModel>();
         services.AddScreen<ActiveWorkoutPage, ActiveWorkoutViewModel>();
         services.AddScreen<WorkoutSurveyPage, WorkoutSurveyViewModel>();
         services.AddWidgetsFeature();

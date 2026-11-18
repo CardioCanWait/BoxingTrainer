@@ -1,3 +1,5 @@
+using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 
 /// <summary>
@@ -26,6 +28,12 @@ public interface IAppNavigationService
 
     /// <summary>Opens the customize-workout page.</summary>
     Task NavigateToCustomizeAsync();
+
+    /// <summary>Shows the shared "Start Workout" pop-up (Start, Customize, See Summary) over the current page.</summary>
+    Task ShowStartWorkoutSheetAsync(StartWorkoutSheetViewModel viewModel, PopupCloser closer);
+
+    /// <summary>Opens the read-only workout summary page for the plan handed over through the summary launcher.</summary>
+    Task NavigateToSummaryAsync();
 
     /// <summary>Opens the active workout screen.</summary>
     Task NavigateToActiveWorkoutAsync();
