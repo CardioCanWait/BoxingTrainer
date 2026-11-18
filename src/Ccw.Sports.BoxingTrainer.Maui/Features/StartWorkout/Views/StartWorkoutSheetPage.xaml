@@ -9,8 +9,8 @@
              ios:Page.ModalPresentationStyle="OverFullScreen"
              Shell.NavBarIsVisible="False">
     <Grid RowDefinitions="*,Auto">
-        <!-- Tapping the dimmed area outside the sheet closes it -->
-        <Grid Grid.RowSpan="2">
+        <!-- Tapping the empty area above the sheet closes it; the area stops at the card so taps on the card never fall through -->
+        <Grid>
             <Grid.GestureRecognizers>
                 <TapGestureRecognizer Command="{Binding DismissCommand}" />
             </Grid.GestureRecognizers>

@@ -856,11 +856,11 @@
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Hook with the rear hand aimed at the body. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueLeadTeep" xml:space="preserve">
-    <value>Теп передней ногой</value>
+    <value>Тип передней ногой</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Muay Thai push kick with the lead leg (also called front kick / push kick). ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueRearTeep" xml:space="preserve">
-    <value>Теп задней ногой</value>
+    <value>Тип задней ногой</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Muay Thai push kick with the rear leg. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueLeadLowKick" xml:space="preserve">
@@ -1016,7 +1016,7 @@
     <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'mixed conditioning' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
   </data>
   <data name="SummaryTitle" xml:space="preserve">
-    <value>Итоги тренировки</value>
+    <value>Обзор тренировки</value>
     <comment>Title of the read-only page that describes a whole workout in text before it is started. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="SummaryGoalFormat" xml:space="preserve">
@@ -1068,7 +1068,7 @@
     <comment>Label for a short, all-out last drill of a round. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="SheetSummaryButton" xml:space="preserve">
-    <value>Смотреть итоги</value>
+    <value>Смотреть обзор</value>
     <comment>Button in the Start Workout pop-up that opens a text summary of the workout (goal, rounds, combinations, breaks). ccw-localization-max-chars: 24</comment>
   </data>
   <data name="HomeCreateCustomButton" xml:space="preserve">

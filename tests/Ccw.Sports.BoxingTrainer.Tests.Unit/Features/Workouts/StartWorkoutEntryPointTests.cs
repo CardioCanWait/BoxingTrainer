@@ -1,6 +1,8 @@
+using System.Text;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
@@ -12,11 +14,13 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Recommendations.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Validation;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Curated.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Favorites.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Home.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.CuratedCatalog;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.CuratedCatalog;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData;
@@ -28,7 +32,7 @@ using static Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts.WorkoutPlanFi
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 
 /// <summary>
-/// The screens that open the shared Start Workout pop-up: tapping a recommended card, a template or a favorite must show the pop-up for that workout (title and summary line from the
+/// The screens that open the shared Start Workout pop-up: tapping a recommended card, a template, a curated workout or a favorite must show the pop-up for that workout (title and summary line from the
 /// row, the plan behind it) and must not start anything by itself, while the home screen's Start button still starts the recommended workout in one tap.
 /// </summary>
 [TestFixture]
@@ -58,6 +62,21 @@ public sealed class StartWorkoutEntryPointTests
             new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()));
         var home = new HomeService(recommendations, Planning(), new MutableClock(DateTimeOffset.UnixEpoch));
         return new HomeViewModel(home, new WorkoutTexts(), _launcher, _sheet, _navigation, Substitute.For<IAppLogger>());
+    }
+
+    private static FavoriteWorkoutsService NewFavorites() => new(new InMemoryFavoriteWorkoutsPort(), new MutableClock(DateTimeOffset.UnixEpoch));
+
+    /// <summary>A curated catalog service whose cache holds one downloaded workout, as after a successful sync.</summary>
+    private static async Task<CuratedCatalogService> SyncedCuratedCatalogAsync()
+    {
+        var source = new FakeCatalogSource();
+        var curated = new CuratedCatalogService(source, new InMemoryCuratedCache());
+        var bytes = CuratedCatalogFixtures.WorkoutBytes();
+        var entry = CuratedCatalogFixtures.EntryFor(bytes, "w1", 1, "workouts/w1-v1.json");
+        source.Files[entry.Path] = bytes;
+        source.Catalog = Encoding.UTF8.GetBytes(PureCuratedCatalogJson.Serialize(new CuratedCatalogManifest(1, [entry])));
+        await curated.Handle(new SyncCuratedCatalogCommand());
+        return curated;
     }
 
     private static UserPreferencesService Preferences() => new(new InMemoryUserPreferencesPort());
@@ -114,9 +133,24 @@ public sealed class StartWorkoutEntryPointTests
     [Test]
     public async Task Favorites_TappingAFavoriteOpensThePopupForIt()
     {
-        var favorites = new FavoriteWorkoutsService(new InMemoryFavoriteWorkoutsPort(), new MutableClock(DateTimeOffset.UnixEpoch));
+        var favorites = NewFavorites();
         await favorites.Handle(new SaveFavoriteWorkoutCommand(Workout(), "My favorite"));
         var viewModel = new FavoritesViewModel(favorites, new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
+        await viewModel.LoadCommand.ExecuteAsync(null);
+        var row = viewModel.Rows.Single();
+
+        await viewModel.OpenCommand.ExecuteAsync(row);
+
+        Assert.That(_shown, Is.Not.Null);
+        Assert.That(_shown!.Title, Is.EqualTo(row.Title));
+        Assert.That(_shown.Subtitle, Is.EqualTo(row.Subtitle));
+        await _navigation.DidNotReceive().NavigateToActiveWorkoutAsync();
+    }
+
+    [Test]
+    public async Task Curated_TappingACuratedWorkoutOpensThePopupForIt()
+    {
+        var viewModel = new CuratedViewModel(await SyncedCuratedCatalogAsync(), NewFavorites(), new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
         await viewModel.LoadCommand.ExecuteAsync(null);
         var row = viewModel.Rows.Single();
 
