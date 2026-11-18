@@ -4,9 +4,10 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
 /// <summary>
 /// Deterministic mapping from a voice pack and semantic fragment to its place in the pack's folder tree:
-/// <c>voices/{voiceId}/{category}/{name}</c> plus one of the supported audio extensions. Voice packs live either in app data (downloaded) or in
-/// the app bundle (shipped), both using this same relative layout, so the platform adapters only decide the root. The voice id comes from a
-/// manifest that may have been downloaded, so it is validated to be a single safe path segment before it ever reaches a file API.
+/// <c>voices/{voiceId}/{category}/{name}</c> plus one of the supported audio extensions. A legacy voice id is one safe path segment; a
+/// language-specific id is a validated <c>locale/speaker</c> pair and therefore maps to nested folders. Voice packs live either in app data
+/// (downloaded) or in the app bundle (shipped), both using this same relative layout, so the platform adapters only decide the root. The voice id
+/// comes from a manifest that may have been downloaded, so it is validated before it ever reaches a file API.
 /// </summary>
 public static class PureVoicePackLayout
 {
@@ -26,7 +27,7 @@ public static class PureVoicePackLayout
         ArgumentNullException.ThrowIfNull(key);
         if (!IsSafeVoiceId(voiceId))
         {
-            throw new ArgumentException($"Voice id '{voiceId}' must be 1-64 letters, digits, '-' , '_' or '.' and not start with a dot.", nameof(voiceId));
+            throw new ArgumentException($"Voice id '{voiceId}' must be a safe path segment or a valid locale/speaker pair.", nameof(voiceId));
         }
 
         return $"{RootFolder}/{voiceId}/{key.Category.ToString().ToLowerInvariant()}/{key.Name}";
@@ -39,15 +40,46 @@ public static class PureVoicePackLayout
         return Extensions.Select(e => stem + e).ToArray();
     }
 
-    /// <summary>True when <paramref name="voiceId"/> is safe to use as one folder name.</summary>
+    /// <summary>True when <paramref name="voiceId"/> is a safe legacy folder name or a locale and speaker pair.</summary>
     public static bool IsSafeVoiceId(string? voiceId)
     {
-        if (string.IsNullOrEmpty(voiceId) || voiceId.Length > 64 || voiceId[0] == '.')
+        if (string.IsNullOrEmpty(voiceId) || voiceId.Length > 64)
         {
             return false;
         }
 
-        foreach (var c in voiceId)
+        var separator = voiceId.IndexOf('/');
+        if (separator < 0)
+        {
+            return IsSafePathSegment(voiceId);
+        }
+
+        return separator > 0
+            && separator < voiceId.Length - 1
+            && voiceId.IndexOf('/', separator + 1) < 0
+            && IsSafeLocale(voiceId[..separator])
+            && IsSafePathSegment(voiceId[(separator + 1)..]);
+    }
+
+    private static bool IsSafeLocale(string locale)
+    {
+        var subtags = locale.Split('-');
+        if (subtags[0].Length is < 2 or > 3 || !subtags[0].All(char.IsAsciiLetter))
+        {
+            return false;
+        }
+
+        return subtags.Skip(1).All(subtag => subtag.Length is >= 1 and <= 8 && subtag.All(char.IsAsciiLetterOrDigit));
+    }
+
+    private static bool IsSafePathSegment(string segment)
+    {
+        if (segment.Length is 0 or > 64 || segment[0] == '.' || segment is "." or "..")
+        {
+            return false;
+        }
+
+        foreach (var c in segment)
         {
             var ok = c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '-' or '_' or '.';
             if (!ok)

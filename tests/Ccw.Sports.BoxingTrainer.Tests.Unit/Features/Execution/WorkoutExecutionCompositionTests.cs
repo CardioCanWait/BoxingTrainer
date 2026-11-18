@@ -57,4 +57,18 @@ public sealed class WorkoutExecutionCompositionTests
         Assert.That(descriptor.ImplementationType, Is.EqualTo(typeof(Ccw.Sports.BoxingTrainer.Adapters.Driven.Features.UserData.Infrastructure.WorkoutCheckpointAdapter)));
         Assert.That(descriptor.Lifetime, Is.EqualTo(ServiceLifetime.Singleton));
     }
+
+    [Test]
+    public async Task DefaultManifestPortProvidesTheBundledVoicePack()
+    {
+        using var provider = Build(withAudioPorts: false);
+        var manifest = await provider.GetRequiredService<IAudioManifestPort>().GetManifestAsync(CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(manifest.VoiceId, Is.EqualTo("en-us/peter-griff"));
+            Assert.That(manifest.Locale, Is.EqualTo("en-US"));
+            Assert.That(manifest.Count, Is.EqualTo(72));
+        });
+    }
 }

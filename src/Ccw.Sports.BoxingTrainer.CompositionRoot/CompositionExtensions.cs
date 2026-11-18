@@ -50,8 +50,8 @@ public static class CompositionExtensions
         AddUserData(services);
         AddWorkoutExecution(services);
         services.AddAdaptationFeature();
-        // No voice packs exist yet; the empty manifest keeps the audio scheduler resolvable. The platform roots supply the players.
-        services.TryAddSingleton<IAudioManifestPort, NoVoicePackAudioManifestAdapter>();
+        // The active bundled pack is supplied by data; platform roots supply players that resolve its opaque voice id.
+        services.TryAddSingleton<IAudioManifestPort, BundledVoicePackAudioManifestAdapter>();
         services.AddWorkoutPlanningFeature();
         services.AddHomeFeature();
         return services;

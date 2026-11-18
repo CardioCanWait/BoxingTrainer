@@ -14,6 +14,10 @@ public sealed class PureVoicePackLayoutTests
         => Assert.That(PureVoicePackLayout.RelativePathWithoutExtension("en-US.coach_1", Jab), Is.EqualTo("voices/en-US.coach_1/technique/jab"));
 
     [Test]
+    public void RelativePath_LanguageAndSpeakerId_UsesNestedFolders()
+        => Assert.That(PureVoicePackLayout.RelativePathWithoutExtension("en-us/peter-griff", Jab), Is.EqualTo("voices/en-us/peter-griff/technique/jab"));
+
+    [Test]
     public void Candidates_ListEveryExtensionInPreferenceOrder()
         => Assert.That(PureVoicePackLayout.Candidates("en", Jab), Is.EqualTo(new[]
         {
@@ -24,6 +28,9 @@ public sealed class PureVoicePackLayoutTests
     [TestCase(".hidden")]
     [TestCase("..")]
     [TestCase("a/b")]
+    [TestCase("en-us/../speaker")]
+    [TestCase("en-us//speaker")]
+    [TestCase("en-us/speaker/extra")]
     [TestCase("a\\b")]
     [TestCase("../etc")]
     [TestCase("with space")]
