@@ -6,6 +6,10 @@ using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Audio;
 
+/// <summary>
+/// Pins the rules of <see cref="PureSpokenTechniques"/>: which clip each technique of a combination speaks (bare, explicit
+/// lead/rear or a punch number), using the default <see cref="TechniqueCatalog"/> for limbs, levels and stance effects.
+/// </summary>
 [TestFixture]
 public sealed class PureSpokenTechniquesTests
 {
