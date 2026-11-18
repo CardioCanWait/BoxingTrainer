@@ -237,7 +237,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
             {
                 cue.PlaybackToken.ThrowIfCancellationRequested();
                 playbackStarted = true;
-                await player.PlayAsync(manifest.VoiceId, fragment, cue.PlaybackToken);
+                await player.PlayAsync(manifest, fragment, cue.PlaybackToken);
             }
 
             return AudioCueResult.Of(AudioCueOutcome.Played);

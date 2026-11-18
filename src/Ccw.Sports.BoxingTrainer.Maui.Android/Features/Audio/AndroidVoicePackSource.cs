@@ -13,16 +13,16 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 /// </summary>
 internal static class AndroidVoicePackSource
 {
-    /// <summary>Opens the recording of <paramref name="key"/> in pack <paramref name="voiceId"/>.</summary>
-    /// <exception cref="InvalidOperationException">The pack or fragment is not installed, or the voice id is unsafe.</exception>
-    public static AssetFileDescriptor Open(Context context, string voiceId, AudioFragmentKey key)
+    /// <summary>Opens the recording of <paramref name="key"/> in asset folder <paramref name="assetFolder"/>.</summary>
+    /// <exception cref="InvalidOperationException">The asset folder or fragment is not installed, or the folder is unsafe.</exception>
+    public static AssetFileDescriptor Open(Context context, string assetFolder, AudioFragmentKey key)
     {
-        if (!PureVoicePackLayout.IsSafeVoiceId(voiceId))
+        if (!PureVoicePackLayout.IsSafeAssetFolder(assetFolder))
         {
-            throw new InvalidOperationException($"Voice pack id '{voiceId}' is not valid.");
+            throw new InvalidOperationException($"Voice asset folder '{assetFolder}' is not valid.");
         }
 
-        var candidates = PureVoicePackLayout.Candidates(voiceId, key);
+        var candidates = PureVoicePackLayout.Candidates(assetFolder, key);
         var filesDirectory = context.FilesDir?.AbsolutePath;
         if (filesDirectory is not null)
         {
@@ -56,6 +56,6 @@ internal static class AndroidVoicePackSource
             }
         }
 
-        throw new InvalidOperationException($"Voice pack '{voiceId}' has no recording for '{key}'.");
+        throw new InvalidOperationException($"Voice asset folder '{assetFolder}' has no recording for '{key}'.");
     }
 }

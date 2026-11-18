@@ -3,8 +3,8 @@ using Ccw.Sports.BoxingTrainer.Domain.Audio;
 namespace Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 
 /// <summary>
-/// External boundary to the platform's audio output. It speaks one semantic fragment at a time: the caller names the
-/// voice pack (<see cref="AudioManifest.VoiceId"/>) and the fragment (<see cref="AudioFragmentKey"/>), and the implementation
+/// External boundary to the platform's audio output. It speaks one semantic fragment at a time: the caller supplies the
+/// selected pack manifest and fragment (<see cref="AudioFragmentKey"/>), and the implementation
 /// resolves that pair to a recording, so nothing above this port knows file names, formats or whether clips are bundled or
 /// downloaded. Naming the pack on every call keeps all fragments of one cue in the pack whose manifest was used to measure
 /// it, even if the user switches language or a download finishes while the cue is playing; an adapter must never substitute
@@ -16,9 +16,9 @@ namespace Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 /// </summary>
 public interface IAudioPlayerPort
 {
-    /// <summary>Plays <paramref name="key"/> from the voice pack <paramref name="voiceId"/> and completes when playback has finished.</summary>
-    /// <param name="voiceId">Identifier of the voice pack the fragment must come from.</param>
+    /// <summary>Plays <paramref name="key"/> from <paramref name="manifest"/> and completes when playback has finished.</summary>
+    /// <param name="manifest">Selected pack descriptor, including its opaque id and asset folder.</param>
     /// <param name="key">Semantic fragment to speak.</param>
     /// <param name="cancellationToken">Stops playback.</param>
-    Task PlayAsync(string voiceId, AudioFragmentKey key, CancellationToken cancellationToken);
+    Task PlayAsync(AudioManifest manifest, AudioFragmentKey key, CancellationToken cancellationToken);
 }

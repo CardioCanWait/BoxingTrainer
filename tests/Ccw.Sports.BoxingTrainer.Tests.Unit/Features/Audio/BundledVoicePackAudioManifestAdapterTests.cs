@@ -18,8 +18,9 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(manifest.VoiceId, Is.EqualTo("en-us/peter-griff"));
+            Assert.That(manifest.VoiceId, Is.EqualTo("drama3-peter-griff-en-us-v1"));
             Assert.That(manifest.Locale, Is.EqualTo("en-US"));
+            Assert.That(manifest.AssetFolder, Is.EqualTo("en-us/peter-griff"));
             Assert.That(manifest.Keys, Is.EquivalentTo(expectedKeys));
             Assert.That(manifest.Count, Is.EqualTo(72));
             Assert.That(manifest.TryGetTiming(new AudioFragmentKey(AudioFragmentCategory.Technique, "jab"), out var jab), Is.True);
@@ -27,5 +28,33 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
             Assert.That(jab.LeadingSilence, Is.EqualTo(TimeSpan.FromMilliseconds(30)));
             Assert.That(jab.TrailingSilence, Is.EqualTo(TimeSpan.FromMilliseconds(80)));
         });
+    }
+
+    [Test]
+    public async Task EveryManifestKeyHasABundledMp3()
+    {
+        var manifest = await new BundledVoicePackAudioManifestAdapter().GetManifestAsync(CancellationToken.None);
+        var assetsRoot = FindRepositoryRoot().FullName;
+        var rawRoot = Path.Combine(assetsRoot, "src", "Ccw.Sports.BoxingTrainer.Maui", "Resources", "Raw");
+        var missing = manifest.Keys
+            .Select(key => PureVoicePackLayout.Candidates(manifest.AssetFolder, key)
+                .Select(path => Path.Combine(rawRoot, path.Replace('/', Path.DirectorySeparatorChar)))
+                .FirstOrDefault(File.Exists))
+            .Count(path => path is null);
+
+        Assert.That(missing, Is.Zero, "Every manifest fragment must resolve to a bundled audio file.");
+    }
+
+    private static DirectoryInfo FindRepositoryRoot()
+    {
+        for (var directory = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); directory is not null; directory = directory.Parent)
+        {
+            if (Directory.Exists(Path.Combine(directory.FullName, "src", "Ccw.Sports.BoxingTrainer.Maui")))
+            {
+                return directory;
+            }
+        }
+
+        throw new DirectoryNotFoundException("Could not locate the BoxingTrainer repository root from the test output directory.");
     }
 }

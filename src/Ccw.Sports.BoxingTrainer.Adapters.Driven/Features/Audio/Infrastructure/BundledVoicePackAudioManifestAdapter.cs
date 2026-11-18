@@ -7,7 +7,7 @@ namespace Ccw.Sports.BoxingTrainer.Adapters.Driven.Features.Audio.Infrastructure
 
 /// <summary>
 /// Supplies the active bundled voice pack's semantic fragment timings. It reads the pack identity, locale, keys and measured timing from the
-/// bundled manifest; the player receives only the opaque pack identity and resolves its files through <see cref="PureVoicePackLayout"/>.
+/// bundled manifest; the player receives the opaque pack identity and separately uses the manifest's validated asset folder through <see cref="PureVoicePackLayout"/>.
 /// </summary>
 public sealed class BundledVoicePackAudioManifestAdapter : IAudioManifestPort
 {
@@ -23,9 +23,10 @@ public sealed class BundledVoicePackAudioManifestAdapter : IAudioManifestPort
 
         var root = document.RootElement;
         var voiceId = RequiredString(root, "voiceId");
-        if (!PureVoicePackLayout.IsSafeVoiceId(voiceId))
+        var assetFolder = RequiredString(root, "assetFolder");
+        if (!PureVoicePackLayout.IsSafeAssetFolder(assetFolder))
         {
-            throw new JsonException($"Voice manifest pack id '{voiceId}' is not a safe voice-pack identity.");
+            throw new JsonException($"Voice manifest asset folder '{assetFolder}' is not a safe locale/person folder.");
         }
 
         var locale = RequiredString(root, "locale");
@@ -34,7 +35,7 @@ public sealed class BundledVoicePackAudioManifestAdapter : IAudioManifestPort
             .Select(ReadEntry)
             .ToArray();
 
-        return ValueTask.FromResult(new AudioManifest(voiceId, locale, entries));
+        return ValueTask.FromResult(new AudioManifest(voiceId, locale, entries, assetFolder));
     }
 
     private static KeyValuePair<AudioFragmentKey, AudioFragmentTiming> ReadEntry(JsonElement item)

@@ -66,7 +66,7 @@ public sealed class WorkoutExecutionCompositionTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(manifest.VoiceId, Is.EqualTo("en-us/peter-griff"));
+            Assert.That(manifest.VoiceId, Is.EqualTo("drama3-peter-griff-en-us-v1"));
             Assert.That(manifest.Locale, Is.EqualTo("en-US"));
             Assert.That(manifest.Count, Is.EqualTo(72));
         });

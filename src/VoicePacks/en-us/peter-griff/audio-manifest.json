@@ -1,5 +1,6 @@
 {
-  "voiceId": "en-us/peter-griff",
+  "voiceId": "drama3-peter-griff-en-us-v1",
+  "assetFolder": "en-us/peter-griff",
   "locale": "en-US",
   "speaker": "Peter Griff",
   "provider": "fish-audio",

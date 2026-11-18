@@ -280,7 +280,7 @@ public sealed class AudioInstructionServiceTests
     {
         var player = Substitute.For<IAudioPlayerPort>();
         var calls = 0;
-        player.PlayAsync(Arg.Any<string>(), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>())
+        player.PlayAsync(Arg.Any<AudioManifest>(), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>())
             .Returns(_ => ++calls == 1 ? Task.FromException(new InvalidOperationException("device lost")) : Task.CompletedTask);
         var manifests = Substitute.For<IAudioManifestPort>();
         manifests.GetManifestAsync(Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult(Basic()));
@@ -309,7 +309,7 @@ public sealed class AudioInstructionServiceTests
         manifests.GetManifestAsync(Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult(current));
         var voices = new List<string>();
         var player = Substitute.For<IAudioPlayerPort>();
-        player.PlayAsync(Arg.Do<string>(voices.Add), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
+        player.PlayAsync(Arg.Do<AudioManifest>(manifest => voices.Add(manifest.VoiceId)), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
         var service = new AudioInstructionService(player, manifests, _clock);
 
         await Done(service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")]), CancellationToken.None));
@@ -369,7 +369,7 @@ public sealed class AudioInstructionServiceTests
     {
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var player = Substitute.For<IAudioPlayerPort>();
-        player.PlayAsync(Arg.Any<string>(), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>()).Returns(_ => gate.Task);
+        player.PlayAsync(Arg.Any<AudioManifest>(), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>()).Returns(_ => gate.Task);
         var manifests = Substitute.For<IAudioManifestPort>();
         manifests.GetManifestAsync(Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult(Basic()));
         var service = new AudioInstructionService(player, manifests, _clock);
@@ -382,7 +382,7 @@ public sealed class AudioInstructionServiceTests
         Assert.Multiple(() =>
         {
             Assert.That(result.Outcome, Is.EqualTo(AudioCueOutcome.Cancelled));
-            _ = player.Received(1).PlayAsync(Arg.Any<string>(), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>());
+            _ = player.Received(1).PlayAsync(Arg.Any<AudioManifest>(), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>());
         });
     }
 
