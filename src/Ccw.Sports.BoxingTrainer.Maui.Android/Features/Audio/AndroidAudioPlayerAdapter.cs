@@ -30,13 +30,13 @@ public sealed class AndroidAudioPlayerAdapter : IAudioPlayerPort
     private static Context Context => global::Android.App.Application.Context;
 
     /// <inheritdoc />
-    public async Task PlayAsync(string voiceId, AudioFragmentKey key, CancellationToken cancellationToken)
+    public async Task PlayAsync(AudioManifest manifest, AudioFragmentKey key, CancellationToken cancellationToken)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(voiceId);
+        ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(key);
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var source = AndroidVoicePackSource.Open(Context, voiceId, key);
+        using var source = AndroidVoicePackSource.Open(Context, manifest.AssetFolder, key);
         if (!_focus.Acquire())
         {
             throw new AudioInterruptedException("audio focus refused");

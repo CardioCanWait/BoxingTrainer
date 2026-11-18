@@ -19,7 +19,7 @@
                 <DataTemplate x:DataType="ui:TemplateEntry">
                     <Border Style="{StaticResource ListItemCard}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatalogViewModel}}, Path=StartTemplateCommand}"
+                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatalogViewModel}}, Path=StartTemplateCommand, x:DataType=vm:CatalogViewModel}"
                                                   CommandParameter="{Binding .}" />
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}">

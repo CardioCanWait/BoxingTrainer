@@ -1,3 +1,5 @@
+using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
 using NUnit.Framework;
 using static Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Audio.AudioTestManifests;
@@ -11,9 +13,10 @@ public sealed class MockAudioPlayerTests
     public void PlayAsync_CompletesOnlyWhenVirtualTimeReachesDuration()
     {
         var clock = new VirtualAudioClock();
-        var player = new MockAudioPlayer(Basic(), clock);
+        var manifest = Basic();
+        var player = new MockAudioPlayer(manifest, clock);
 
-        var task = player.PlayAsync("test-voice", Technique("jab"), CancellationToken.None);
+        var task = player.PlayAsync(manifest, Technique("jab"), CancellationToken.None);
         clock.Advance(TimeSpan.FromMilliseconds(399));
         var before = task.IsCompleted;
         clock.Advance(TimeSpan.FromMilliseconds(1));
@@ -32,10 +35,11 @@ public sealed class MockAudioPlayerTests
     public void PlayAsync_TwoAtOnce_FlagsOverlap()
     {
         var clock = new VirtualAudioClock();
-        var player = new MockAudioPlayer(Basic(), clock);
+        var manifest = Basic();
+        var player = new MockAudioPlayer(manifest, clock);
 
-        _ = player.PlayAsync("test-voice", Technique("jab"), CancellationToken.None);
-        _ = player.PlayAsync("test-voice", Technique("cross"), CancellationToken.None);
+        _ = player.PlayAsync(manifest, Technique("jab"), CancellationToken.None);
+        _ = player.PlayAsync(manifest, Technique("cross"), CancellationToken.None);
 
         Assert.Multiple(() =>
         {
@@ -48,10 +52,11 @@ public sealed class MockAudioPlayerTests
     public void PlayAsync_Cancelled_MarksPlayAndStopsActive()
     {
         var clock = new VirtualAudioClock();
-        var player = new MockAudioPlayer(Basic(), clock);
+        var manifest = Basic();
+        var player = new MockAudioPlayer(manifest, clock);
         using var cts = new CancellationTokenSource();
 
-        var task = player.PlayAsync("test-voice", Technique("jab"), cts.Token);
+        var task = player.PlayAsync(manifest, Technique("jab"), cts.Token);
         cts.Cancel();
 
         Assert.Multiple(() =>
@@ -66,9 +71,10 @@ public sealed class MockAudioPlayerTests
     [Test]
     public void PlayAsync_UnknownFragment_Fails()
     {
-        var player = new MockAudioPlayer(Basic(), new VirtualAudioClock());
+        var manifest = Basic();
+        var player = new MockAudioPlayer(manifest, new VirtualAudioClock());
 
-        Assert.ThrowsAsync<InvalidOperationException>(() => player.PlayAsync("test-voice", Technique("nope"), CancellationToken.None));
+        Assert.ThrowsAsync<InvalidOperationException>(() => player.PlayAsync(manifest, Technique("nope"), CancellationToken.None));
     }
 
     [Test]
@@ -76,7 +82,8 @@ public sealed class MockAudioPlayerTests
     {
         var player = new MockAudioPlayer(Basic(), new VirtualAudioClock());
 
-        Assert.ThrowsAsync<InvalidOperationException>(() => player.PlayAsync("other-voice", Technique("jab"), CancellationToken.None));
+        var other = new AudioManifest("other-voice", "en-US", Basic().Keys.Select(k => KeyValuePair.Create(k, new AudioFragmentTiming(TimeSpan.FromMilliseconds(1)))));
+        Assert.ThrowsAsync<InvalidOperationException>(() => player.PlayAsync(other, Technique("jab"), CancellationToken.None));
     }
 
     [Test]

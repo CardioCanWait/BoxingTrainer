@@ -24,11 +24,11 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
     public int ActivePlays => _active;
 
     /// <inheritdoc />
-    public async Task PlayAsync(string voiceId, AudioFragmentKey key, CancellationToken cancellationToken)
+    public async Task PlayAsync(AudioManifest selectedManifest, AudioFragmentKey key, CancellationToken cancellationToken)
     {
-        if (voiceId != manifest.VoiceId)
+        if (selectedManifest.VoiceId != manifest.VoiceId)
         {
-            throw new InvalidOperationException($"Mock player has voice pack '{manifest.VoiceId}', not '{voiceId}'.");
+            throw new InvalidOperationException($"Mock player has voice pack '{manifest.VoiceId}', not '{selectedManifest.VoiceId}'.");
         }
 
         if (!manifest.TryGetTiming(key, out var timing))
@@ -36,7 +36,7 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
             throw new InvalidOperationException($"Mock voice pack has no fragment '{key}'.");
         }
 
-        var play = new PlayedFragment(voiceId, key, clock.Elapsed);
+        var play = new PlayedFragment(selectedManifest.VoiceId, key, clock.Elapsed);
         _plays.Add(play);
         if (++_active > 1)
         {

@@ -14,10 +14,11 @@ public sealed class AudioManifest
     private readonly FrozenDictionary<AudioFragmentKey, AudioFragmentTiming> _entries;
 
     /// <summary>Creates a manifest for a voice pack identified by <paramref name="voiceId"/> and BCP-47 <paramref name="locale"/>.</summary>
-    public AudioManifest(string voiceId, string locale, IEnumerable<KeyValuePair<AudioFragmentKey, AudioFragmentTiming>> entries)
+    public AudioManifest(string voiceId, string locale, IEnumerable<KeyValuePair<AudioFragmentKey, AudioFragmentTiming>> entries, string? assetFolder = null)
     {
         VoiceId = Guard.NotBlank(voiceId, nameof(voiceId));
         Locale = ValidateLocale(locale);
+        AssetFolder = Guard.NotBlank(assetFolder ?? voiceId, nameof(assetFolder));
         ArgumentNullException.ThrowIfNull(entries);
 
         var map = new Dictionary<AudioFragmentKey, AudioFragmentTiming>();
@@ -42,6 +43,9 @@ public sealed class AudioManifest
 
     /// <summary>BCP-47 language tag the pack is spoken in, for example <c>en-US</c> or <c>zh-Hans</c>; the structure is validated, not membership in the IANA registry.</summary>
     public string Locale { get; }
+
+    /// <summary>Relative asset folder selected by the pack manifest, independent of its stable identifier.</summary>
+    public string AssetFolder { get; }
 
     /// <summary>Number of fragments in the pack.</summary>
     public int Count => _entries.Count;

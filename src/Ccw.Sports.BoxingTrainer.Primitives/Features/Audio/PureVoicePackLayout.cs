@@ -4,9 +4,10 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
 /// <summary>
 /// Deterministic mapping from a voice pack and semantic fragment to its place in the pack's folder tree:
-/// <c>voices/{voiceId}/{category}/{name}</c> plus one of the supported audio extensions. Voice packs live either in app data (downloaded) or in
-/// the app bundle (shipped), both using this same relative layout, so the platform adapters only decide the root. The voice id comes from a
-/// manifest that may have been downloaded, so it is validated to be a single safe path segment before it ever reaches a file API.
+/// <c>voices/{assetFolder}/{category}/{name}</c> plus one of the supported audio extensions. The asset folder is a validated locale/person
+/// pair and is independent of the pack's opaque stable id. Voice packs live either in app data
+/// (downloaded) or in the app bundle (shipped), both using this same relative layout, so the platform adapters only decide the root. The asset folder
+/// comes from a manifest that may have been downloaded, so it is validated before it ever reaches a file API.
 /// </summary>
 public static class PureVoicePackLayout
 {
@@ -20,34 +21,61 @@ public static class PureVoicePackLayout
     public static IReadOnlyList<string> SupportedExtensions => ExtensionsView;
 
     /// <summary>Relative path (forward slashes) of the fragment without extension.</summary>
-    /// <exception cref="ArgumentException">The voice id is not a safe single path segment.</exception>
-    public static string RelativePathWithoutExtension(string voiceId, AudioFragmentKey key)
+    /// <exception cref="ArgumentException">The asset folder is not a safe locale/person pair.</exception>
+    public static string RelativePathWithoutExtension(string assetFolder, AudioFragmentKey key)
     {
         ArgumentNullException.ThrowIfNull(key);
-        if (!IsSafeVoiceId(voiceId))
+        if (!IsSafeAssetFolder(assetFolder))
         {
-            throw new ArgumentException($"Voice id '{voiceId}' must be 1-64 letters, digits, '-' , '_' or '.' and not start with a dot.", nameof(voiceId));
+            throw new ArgumentException($"Voice asset folder '{assetFolder}' must be a valid locale/person pair.", nameof(assetFolder));
         }
 
-        return $"{RootFolder}/{voiceId}/{key.Category.ToString().ToLowerInvariant()}/{key.Name}";
+        return $"{RootFolder}/{assetFolder}/{key.Category.ToString().ToLowerInvariant()}/{key.Name}";
     }
 
     /// <summary>All candidate relative paths of the fragment, one per supported extension, in preference order.</summary>
-    public static IReadOnlyList<string> Candidates(string voiceId, AudioFragmentKey key)
+    public static IReadOnlyList<string> Candidates(string assetFolder, AudioFragmentKey key)
     {
-        var stem = RelativePathWithoutExtension(voiceId, key);
+        var stem = RelativePathWithoutExtension(assetFolder, key);
         return Extensions.Select(e => stem + e).ToArray();
     }
 
-    /// <summary>True when <paramref name="voiceId"/> is safe to use as one folder name.</summary>
-    public static bool IsSafeVoiceId(string? voiceId)
+    /// <summary>True when <paramref name="assetFolder"/> is a safe locale and person folder pair.</summary>
+    public static bool IsSafeAssetFolder(string? assetFolder)
     {
-        if (string.IsNullOrEmpty(voiceId) || voiceId.Length > 64 || voiceId[0] == '.')
+        if (string.IsNullOrEmpty(assetFolder) || assetFolder.Length > 64)
         {
             return false;
         }
 
-        foreach (var c in voiceId)
+        var separator = assetFolder.IndexOf('/');
+
+        return separator > 0
+            && separator < assetFolder.Length - 1
+            && assetFolder.IndexOf('/', separator + 1) < 0
+            && IsSafeLocale(assetFolder[..separator])
+            && IsSafePathSegment(assetFolder[(separator + 1)..]);
+    }
+
+    private static bool IsSafeLocale(string locale)
+    {
+        var subtags = locale.Split('-');
+        if (subtags[0].Length is < 2 or > 3 || !subtags[0].All(char.IsAsciiLetter))
+        {
+            return false;
+        }
+
+        return subtags.Skip(1).All(subtag => subtag.Length is >= 1 and <= 8 && subtag.All(char.IsAsciiLetterOrDigit));
+    }
+
+    private static bool IsSafePathSegment(string segment)
+    {
+        if (segment.Length is 0 or > 64 || segment[0] == '.' || segment is "." or "..")
+        {
+            return false;
+        }
+
+        foreach (var c in segment)
         {
             var ok = c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '-' or '_' or '.';
             if (!ok)

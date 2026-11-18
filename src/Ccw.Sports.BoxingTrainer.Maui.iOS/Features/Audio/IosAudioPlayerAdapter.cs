@@ -16,13 +16,13 @@ namespace Ccw.Sports.BoxingTrainer.Maui.iOS.Features.Audio;
 public sealed class IosAudioPlayerAdapter(IosAudioSessionController session) : IAudioPlayerPort
 {
     /// <inheritdoc />
-    public async Task PlayAsync(string voiceId, AudioFragmentKey key, CancellationToken cancellationToken)
+    public async Task PlayAsync(AudioManifest manifest, AudioFragmentKey key, CancellationToken cancellationToken)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(voiceId);
+        ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(key);
         cancellationToken.ThrowIfCancellationRequested();
 
-        var path = Locate(voiceId, key);
+        var path = Locate(manifest.AssetFolder, key);
         if (!session.AcquireSpeech())
         {
             throw new AudioInterruptedException("audio session refused");
@@ -39,17 +39,17 @@ public sealed class IosAudioPlayerAdapter(IosAudioSessionController session) : I
         }
     }
 
-    private static string Locate(string voiceId, AudioFragmentKey key)
+    private static string Locate(string assetFolder, AudioFragmentKey key)
     {
-        if (!PureVoicePackLayout.IsSafeVoiceId(voiceId))
+        if (!PureVoicePackLayout.IsSafeAssetFolder(assetFolder))
         {
-            throw new InvalidOperationException($"Voice pack id '{voiceId}' is not valid.");
+            throw new InvalidOperationException($"Voice asset folder '{assetFolder}' is not valid.");
         }
 
         var roots = new[] { Microsoft.Maui.Storage.FileSystem.AppDataDirectory, NSBundle.MainBundle.BundlePath };
         foreach (var root in roots)
         {
-            foreach (var relative in PureVoicePackLayout.Candidates(voiceId, key))
+            foreach (var relative in PureVoicePackLayout.Candidates(assetFolder, key))
             {
                 var path = Path.Combine(root, relative);
                 if (File.Exists(path))
@@ -59,7 +59,7 @@ public sealed class IosAudioPlayerAdapter(IosAudioSessionController session) : I
             }
         }
 
-        throw new InvalidOperationException($"Voice pack '{voiceId}' has no recording for '{key}'.");
+        throw new InvalidOperationException($"Voice asset folder '{assetFolder}' has no recording for '{key}'.");
     }
 
     /// <summary>One fragment's player; ends exactly once as success, cancellation, interruption or failure, and then never plays again.</summary>
