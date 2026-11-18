@@ -54,6 +54,7 @@ public static class CompositionExtensions
         services.TryAddSingleton<IAudioManifestPort, BundledVoicePackAudioManifestAdapter>();
         services.AddWorkoutPlanningFeature();
         services.AddHomeFeature();
+        services.AddSummaryFeature();
         return services;
     }
 
