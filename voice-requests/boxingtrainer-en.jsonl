@@ -1,0 +1,72 @@
+{"id": "technique.jab", "text": "Jab", "output": "voices/en-us-coach/technique/jab.mp3"}
+{"id": "technique.cross", "text": "Cross", "output": "voices/en-us-coach/technique/cross.mp3"}
+{"id": "technique.lead-hook", "text": "Lead hook", "output": "voices/en-us-coach/technique/lead-hook.mp3"}
+{"id": "technique.rear-hook", "text": "Rear hook", "output": "voices/en-us-coach/technique/rear-hook.mp3"}
+{"id": "technique.lead-uppercut", "text": "Lead uppercut", "output": "voices/en-us-coach/technique/lead-uppercut.mp3"}
+{"id": "technique.rear-uppercut", "text": "Rear uppercut", "output": "voices/en-us-coach/technique/rear-uppercut.mp3"}
+{"id": "technique.body-jab", "text": "Body jab", "output": "voices/en-us-coach/technique/body-jab.mp3"}
+{"id": "technique.body-cross", "text": "Body cross", "output": "voices/en-us-coach/technique/body-cross.mp3"}
+{"id": "technique.lead-body-hook", "text": "Lead body hook", "output": "voices/en-us-coach/technique/lead-body-hook.mp3"}
+{"id": "technique.rear-body-hook", "text": "Rear body hook", "output": "voices/en-us-coach/technique/rear-body-hook.mp3"}
+{"id": "technique.lead-teep", "text": "Lead teep", "output": "voices/en-us-coach/technique/lead-teep.mp3"}
+{"id": "technique.rear-teep", "text": "Rear teep", "output": "voices/en-us-coach/technique/rear-teep.mp3"}
+{"id": "technique.lead-low-kick", "text": "Lead low kick", "output": "voices/en-us-coach/technique/lead-low-kick.mp3"}
+{"id": "technique.rear-low-kick", "text": "Rear low kick", "output": "voices/en-us-coach/technique/rear-low-kick.mp3"}
+{"id": "technique.lead-middle-kick", "text": "Lead middle kick", "output": "voices/en-us-coach/technique/lead-middle-kick.mp3"}
+{"id": "technique.rear-middle-kick", "text": "Rear middle kick", "output": "voices/en-us-coach/technique/rear-middle-kick.mp3"}
+{"id": "technique.lead-high-kick", "text": "Lead high kick", "output": "voices/en-us-coach/technique/lead-high-kick.mp3"}
+{"id": "technique.rear-high-kick", "text": "Rear high kick", "output": "voices/en-us-coach/technique/rear-high-kick.mp3"}
+{"id": "technique.switch-kick", "text": "Switch kick", "output": "voices/en-us-coach/technique/switch-kick.mp3"}
+{"id": "technique.lead-knee", "text": "Lead knee", "output": "voices/en-us-coach/technique/lead-knee.mp3"}
+{"id": "technique.rear-knee", "text": "Rear knee", "output": "voices/en-us-coach/technique/rear-knee.mp3"}
+{"id": "technique.lead-elbow", "text": "Lead elbow", "output": "voices/en-us-coach/technique/lead-elbow.mp3"}
+{"id": "technique.rear-elbow", "text": "Rear elbow", "output": "voices/en-us-coach/technique/rear-elbow.mp3"}
+{"id": "technique.downward-elbow", "text": "Downward elbow", "output": "voices/en-us-coach/technique/downward-elbow.mp3"}
+{"id": "technique.slip", "text": "Slip", "output": "voices/en-us-coach/technique/slip.mp3"}
+{"id": "technique.duck", "text": "Duck", "output": "voices/en-us-coach/technique/duck.mp3"}
+{"id": "technique.roll", "text": "Roll", "output": "voices/en-us-coach/technique/roll.mp3"}
+{"id": "technique.lean-back", "text": "Lean back", "output": "voices/en-us-coach/technique/lean-back.mp3"}
+{"id": "technique.parry", "text": "Parry", "output": "voices/en-us-coach/technique/parry.mp3"}
+{"id": "technique.block-high", "text": "Block high", "output": "voices/en-us-coach/technique/block-high.mp3"}
+{"id": "technique.block-body", "text": "Block body", "output": "voices/en-us-coach/technique/block-body.mp3"}
+{"id": "technique.check-kick", "text": "Check the kick", "output": "voices/en-us-coach/technique/check-kick.mp3"}
+{"id": "technique.step-back", "text": "Step back", "output": "voices/en-us-coach/technique/step-back.mp3"}
+{"id": "technique.step-forward", "text": "Step forward", "output": "voices/en-us-coach/technique/step-forward.mp3"}
+{"id": "technique.pivot", "text": "Pivot", "output": "voices/en-us-coach/technique/pivot.mp3"}
+{"id": "technique.sidestep", "text": "Sidestep", "output": "voices/en-us-coach/technique/sidestep.mp3"}
+{"id": "technique.switch-stance", "text": "Switch stance", "output": "voices/en-us-coach/technique/switch-stance.mp3"}
+{"id": "technique.sprawl", "text": "Sprawls", "output": "voices/en-us-coach/technique/sprawl.mp3"}
+{"id": "technique.pushup", "text": "Push-ups", "output": "voices/en-us-coach/technique/pushup.mp3"}
+{"id": "technique.squat-jump", "text": "Squat jumps", "output": "voices/en-us-coach/technique/squat-jump.mp3"}
+{"id": "technique.mountain-climber", "text": "Mountain climbers", "output": "voices/en-us-coach/technique/mountain-climber.mp3"}
+{"id": "technique.burpee", "text": "Burpees", "output": "voices/en-us-coach/technique/burpee.mp3"}
+{"id": "instruction.keep-guard-up", "text": "Hands up!", "output": "voices/en-us-coach/instruction/keep-guard-up.mp3"}
+{"id": "instruction.reset-stance", "text": "Reset your stance", "output": "voices/en-us-coach/instruction/reset-stance.mp3"}
+{"id": "instruction.switch-stance", "text": "Switch stance", "output": "voices/en-us-coach/instruction/switch-stance.mp3"}
+{"id": "instruction.combine", "text": "Combine", "output": "voices/en-us-coach/instruction/combine.mp3"}
+{"id": "instruction.breathe", "text": "Breathe", "output": "voices/en-us-coach/instruction/breathe.mp3"}
+{"id": "instruction.move-around", "text": "Keep moving", "output": "voices/en-us-coach/instruction/move-around.mp3"}
+{"id": "transition.get-ready", "text": "Get ready", "output": "voices/en-us-coach/transition/get-ready.mp3"}
+{"id": "transition.round-start", "text": "Fight!", "output": "voices/en-us-coach/transition/round-start.mp3"}
+{"id": "transition.round-end", "text": "Time! Stop", "output": "voices/en-us-coach/transition/round-end.mp3"}
+{"id": "transition.rest-start", "text": "Rest", "output": "voices/en-us-coach/transition/rest-start.mp3"}
+{"id": "transition.ten-seconds-left", "text": "Ten seconds left", "output": "voices/en-us-coach/transition/ten-seconds-left.mp3"}
+{"id": "transition.last-round", "text": "Last round", "output": "voices/en-us-coach/transition/last-round.mp3"}
+{"id": "transition.workout-complete", "text": "Workout complete", "output": "voices/en-us-coach/transition/workout-complete.mp3"}
+{"id": "feedback.good", "text": "Good!", "output": "voices/en-us-coach/feedback/good.mp3"}
+{"id": "feedback.keep-going", "text": "Keep going!", "output": "voices/en-us-coach/feedback/keep-going.mp3"}
+{"id": "feedback.stay-sharp", "text": "Stay sharp!", "output": "voices/en-us-coach/feedback/stay-sharp.mp3"}
+{"id": "feedback.well-done", "text": "Well done!", "output": "voices/en-us-coach/feedback/well-done.mp3"}
+{"id": "feedback.slowing-down", "text": "Okay, slowing down!", "output": "voices/en-us-coach/feedback/slowing-down.mp3"}
+{"id": "feedback.speeding-up", "text": "Speeding up!", "output": "voices/en-us-coach/feedback/speeding-up.mp3"}
+{"id": "duration.5-seconds", "text": "Five seconds!", "output": "voices/en-us-coach/duration/5-seconds.mp3"}
+{"id": "duration.10-seconds", "text": "Ten seconds!", "output": "voices/en-us-coach/duration/10-seconds.mp3"}
+{"id": "duration.15-seconds", "text": "Fifteen seconds!", "output": "voices/en-us-coach/duration/15-seconds.mp3"}
+{"id": "duration.20-seconds", "text": "Twenty seconds!", "output": "voices/en-us-coach/duration/20-seconds.mp3"}
+{"id": "duration.30-seconds", "text": "Thirty seconds!", "output": "voices/en-us-coach/duration/30-seconds.mp3"}
+{"id": "duration.45-seconds", "text": "Forty-five seconds!", "output": "voices/en-us-coach/duration/45-seconds.mp3"}
+{"id": "duration.1-minute", "text": "One minute!", "output": "voices/en-us-coach/duration/1-minute.mp3"}
+{"id": "duration.90-seconds", "text": "Ninety seconds!", "output": "voices/en-us-coach/duration/90-seconds.mp3"}
+{"id": "duration.2-minutes", "text": "Two minutes!", "output": "voices/en-us-coach/duration/2-minutes.mp3"}
+{"id": "duration.3-minutes", "text": "Three minutes!", "output": "voices/en-us-coach/duration/3-minutes.mp3"}
+{"id": "duration.5-minutes", "text": "Five minutes!", "output": "voices/en-us-coach/duration/5-minutes.mp3"}
