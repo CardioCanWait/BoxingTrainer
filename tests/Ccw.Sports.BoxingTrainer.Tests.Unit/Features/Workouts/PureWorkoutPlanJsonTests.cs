@@ -175,8 +175,23 @@ public sealed class PureWorkoutPlanJsonTests
     [TestCase("{ \"schemaVersion\": \"one\" }")]
     [TestCase("[]")]
     [TestCase("null")]
+    [TestCase("{ \"schemaVersion\": 1.5 }")]
+    [TestCase("{ \"schemaVersion\": 1 } trailing")]
+    [TestCase("{ \"schemaVersion\": 1, ")]
     public void Deserialize_Malformed_Fails(string json) =>
         AssertFails(json, WorkoutPlanJsonError.Malformed);
+
+    [Test]
+    public void Deserialize_NullOrRepeatedSchemaVersion_FollowsTheLastOccurrence()
+    {
+        AssertFails("""{ "schemaVersion": 1, "schemaVersion": null }""", WorkoutPlanJsonError.MissingSchemaVersion);
+        AssertFails("""{ "schemaVersion": 1, "schemaVersion": 2 }""", WorkoutPlanJsonError.UnsupportedSchemaVersion);
+        Assert.That(PureWorkoutPlanJson.Deserialize(GoldenV1.Replace("\"schemaVersion\": 1,", "\"schemaVersion\": 7, \"schemaVersion\": 1,")), Is.EqualTo(GoldenPlan()));
+    }
+
+    [Test]
+    public void Deserialize_SchemaVersionAfterNestedContent_IsStillFound() =>
+        AssertFails("""{ "workout": { "schemaVersion": 1, "x": [1, {"schemaVersion": 1}] }, "schemaVersion": 5 }""", WorkoutPlanJsonError.UnsupportedSchemaVersion);
 
     [Test]
     public void Deserialize_UnknownEnumValue_FailsAsInvalidContent() =>

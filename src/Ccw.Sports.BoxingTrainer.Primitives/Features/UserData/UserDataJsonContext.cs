@@ -11,7 +11,7 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.UserData;
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     WriteIndented = true)]
-[JsonSerializable(typeof(SchemaVersionProbe))]
+[JsonSerializable(typeof(WorkoutPlanDocumentV1))]
 [JsonSerializable(typeof(UserPreferencesDocumentV1))]
 [JsonSerializable(typeof(WorkoutHistoryDocumentV1))]
 [JsonSerializable(typeof(FavoriteWorkoutsDocumentV1))]

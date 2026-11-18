@@ -10,7 +10,6 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     WriteIndented = true)]
-[JsonSerializable(typeof(SchemaVersionProbe))]
 [JsonSerializable(typeof(WorkoutPlanDocumentV1))]
 internal sealed partial class WorkoutPlanJsonContext : JsonSerializerContext
 {

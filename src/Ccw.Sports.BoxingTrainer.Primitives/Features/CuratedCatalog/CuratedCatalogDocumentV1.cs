@@ -3,11 +3,6 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.CuratedCatalog;
 // Wire DTOs for catalog.json schema version 1. Property names are the contract: renaming one is a breaking change
 // and needs a new schema version. Unknown properties are ignored so additive changes stay readable.
 
-internal sealed class CatalogSchemaVersionProbe
-{
-    public int? SchemaVersion { get; set; }
-}
-
 internal sealed class CuratedCatalogDocumentV1
 {
     public int SchemaVersion { get; set; }
