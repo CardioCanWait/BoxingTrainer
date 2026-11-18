@@ -10,14 +10,13 @@
              Shell.NavBarIsVisible="False">
     <Grid RowDefinitions="*,Auto">
         <!-- Tapping the dimmed area outside the sheet closes it -->
-        <BoxView Grid.RowSpan="2">
-            <BoxView.GestureRecognizers>
+        <Grid Grid.RowSpan="2">
+            <Grid.GestureRecognizers>
                 <TapGestureRecognizer Command="{Binding DismissCommand}" />
-            </BoxView.GestureRecognizers>
-        </BoxView>
+            </Grid.GestureRecognizers>
+        </Grid>
 
-        <Border Grid.Row="1" Margin="12" Padding="20" Background="{StaticResource SurfaceRaised}" Stroke="{StaticResource GlassEdgeLight}"
-                StrokeShape="RoundRectangle 16" StrokeThickness="1">
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="{StaticResource SheetMargin}" Background="{StaticResource SurfaceRaisedBrush}">
             <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
                 <VerticalStackLayout Spacing="2">
                     <Label Text="{Binding Title}" Style="{StaticResource FormSectionHeading}" />

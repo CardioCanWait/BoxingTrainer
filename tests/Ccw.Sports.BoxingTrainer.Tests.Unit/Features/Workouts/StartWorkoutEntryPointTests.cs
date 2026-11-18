@@ -1,0 +1,130 @@
+using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Home.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Recommendations.Services;
+using Ccw.Sports.BoxingTrainer.Domain.Planning;
+using Ccw.Sports.BoxingTrainer.Domain.Validation;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Favorites.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Home.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.CuratedCatalog;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
+using NSubstitute;
+using NUnit.Framework;
+using static Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts.WorkoutPlanFixtures;
+
+namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
+
+/// <summary>
+/// The screens that open the shared Start Workout pop-up: tapping a recommended card, a template or a favorite must show the pop-up for that workout (title and summary line from the
+/// row, the plan behind it) and must not start anything by itself, while the home screen's Start button still starts the recommended workout in one tap.
+/// </summary>
+[TestFixture]
+public sealed class StartWorkoutEntryPointTests
+{
+    private IAppNavigationService _navigation = null!;
+    private StartWorkoutSheetService _sheet = null!;
+    private WorkoutLaunchService _launcher = null!;
+    private StartWorkoutSheetViewModel? _shown;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _shown = null;
+        _navigation = Substitute.For<IAppNavigationService>();
+        _navigation.ShowStartWorkoutSheetAsync(Arg.Do<StartWorkoutSheetViewModel>(vm => _shown = vm), Arg.Any<PopupCloser>()).Returns(Task.CompletedTask);
+        _launcher = new WorkoutLaunchService(_navigation);
+        _sheet = new StartWorkoutSheetService(_navigation, _launcher, new WorkoutCustomizeLauncher(_navigation), new WorkoutSummaryLauncher(_navigation), Substitute.For<IAppLogger>());
+    }
+
+    private HomeViewModel CreateHomeViewModel()
+    {
+        var recommendations = new RecommendationService(
+            Preferences(),
+            new FeedbackAdaptationService(new InMemoryTrainingProfilePort(), new InMemoryWorkoutHistoryPort()),
+            new WorkoutHistoryService(new InMemoryWorkoutHistoryPort()),
+            new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()));
+        var home = new HomeService(recommendations, Planning(), new MutableClock(DateTimeOffset.UnixEpoch));
+        return new HomeViewModel(home, new WorkoutTexts(), _launcher, _sheet, _navigation, Substitute.For<IAppLogger>());
+    }
+
+    private static UserPreferencesService Preferences() => new(new InMemoryUserPreferencesPort());
+
+    private static WorkoutPlanningService Planning() => new(new WorkoutPlanner(), new WorkoutValidator());
+
+    [Test]
+    public async Task Home_TappingTheCardOpensThePopupAndTheStartButtonStillStartsInOneTap()
+    {
+        var viewModel = CreateHomeViewModel();
+        await viewModel.LoadCommand.ExecuteAsync(null);
+
+        await viewModel.OpenSheetCommand.ExecuteAsync(null);
+
+        Assert.That(_shown, Is.Not.Null);
+        Assert.That(_shown!.Title, Is.EqualTo(viewModel.CardTitle));
+        Assert.That(_shown.Subtitle, Is.EqualTo(viewModel.CardSummary));
+        await _navigation.DidNotReceive().NavigateToActiveWorkoutAsync();
+
+        await viewModel.StartRecommendedCommand.ExecuteAsync(null);
+
+        await _navigation.Received(1).NavigateToActiveWorkoutAsync();
+        Assert.That(_launcher.Pending, Is.Not.Null);
+    }
+
+    [Test]
+    public async Task Home_TappingTheCardBeforeAWorkoutIsLoadedDoesNothing()
+    {
+        var viewModel = CreateHomeViewModel();
+
+        await viewModel.OpenSheetCommand.ExecuteAsync(null);
+
+        Assert.That(_shown, Is.Null);
+    }
+
+    [Test]
+    public async Task Templates_TappingATemplatePlansItAndOpensThePopupWithoutStartingIt()
+    {
+        var catalog = new WorkoutCatalogService(Preferences(), Planning(), new MutableClock(DateTimeOffset.UnixEpoch));
+        var viewModel = new CatalogViewModel(catalog, new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
+        viewModel.LoadCommand.Execute(null);
+        var entry = viewModel.Sections.First().First();
+
+        await viewModel.OpenTemplateCommand.ExecuteAsync(entry);
+
+        Assert.That(_shown, Is.Not.Null);
+        Assert.That(_shown!.Title, Is.EqualTo(entry.Name));
+        Assert.That(_shown.Subtitle, Is.EqualTo(entry.Summary));
+        Assert.That(viewModel.HasFailed, Is.False);
+        await _navigation.DidNotReceive().NavigateToActiveWorkoutAsync();
+        Assert.That(_launcher.Pending, Is.Null);
+    }
+
+    [Test]
+    public async Task Favorites_TappingAFavoriteOpensThePopupForIt()
+    {
+        var favorites = new FavoriteWorkoutsService(new InMemoryFavoriteWorkoutsPort(), new MutableClock(DateTimeOffset.UnixEpoch));
+        await favorites.Handle(new SaveFavoriteWorkoutCommand(Workout(), "My favorite"));
+        var viewModel = new FavoritesViewModel(favorites, new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
+        await viewModel.LoadCommand.ExecuteAsync(null);
+        var row = viewModel.Rows.Single();
+
+        await viewModel.OpenCommand.ExecuteAsync(row);
+
+        Assert.That(_shown, Is.Not.Null);
+        Assert.That(_shown!.Title, Is.EqualTo(row.Title));
+        Assert.That(_shown.Subtitle, Is.EqualTo(row.Subtitle));
+        await _navigation.DidNotReceive().NavigateToActiveWorkoutAsync();
+    }
+}

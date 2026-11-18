@@ -93,6 +93,19 @@ public sealed class StartWorkoutSheetTests
     }
 
     [Test]
+    public async Task DoubleTap_ActsAndClosesOnlyOnce()
+    {
+        var viewModel = Create(Workout());
+
+        await viewModel.StartCommand.ExecuteAsync(null);
+        await viewModel.StartCommand.ExecuteAsync(null);
+        await viewModel.DismissCommand.ExecuteAsync(null);
+        await viewModel.SummaryCommand.ExecuteAsync(null);
+
+        Assert.That(_calls, Is.EqualTo(new[] { "close", "start" }));
+    }
+
+    [Test]
     public async Task Actions_StillRunWhenThereIsNothingToClose()
     {
         var viewModel = new StartWorkoutSheetViewModel("Power", "x", Workout(), _launcher, _customize, _summary, new PopupCloser(), Substitute.For<IAppLogger>());

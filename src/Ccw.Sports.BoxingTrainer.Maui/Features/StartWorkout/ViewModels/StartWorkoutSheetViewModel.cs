@@ -9,7 +9,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
 /// <summary>
 /// View model of the shared "Start Workout" pop-up that every list and card shows when a workout is tapped: the workout's title and summary line above three actions in a fixed
 /// order, Start (the workout screen, as before), Customize (the customization screen prefilled from this workout) and See Summary (the read-only text summary). Each action closes the
-/// pop-up first and then hands the same plan over through <see cref="WorkoutLaunchService"/>, <see cref="WorkoutCustomizeLauncher"/> or <see cref="WorkoutSummaryLauncher"/>, so it behaves
+/// pop-up first (only the first tap counts, so a double tap cannot act twice) and then hands the same plan over through <see cref="WorkoutLaunchService"/>, <see cref="WorkoutCustomizeLauncher"/> or <see cref="WorkoutSummaryLauncher"/>, so it behaves
 /// identically wherever it was opened. Closing goes through the <see cref="PopupCloser"/> the pop-up view attaches to.
 /// </summary>
 public sealed partial class StartWorkoutSheetViewModel(
@@ -23,6 +23,8 @@ public sealed partial class StartWorkoutSheetViewModel(
     IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "StartWorkoutSheet";
+
+    private int _claimed;
 
     /// <summary>The localized workout title.</summary>
     public string Title { get; } = title;
@@ -52,12 +54,20 @@ public sealed partial class StartWorkoutSheetViewModel(
     }
 
     [RelayCommand]
-    private Task DismissAsync() => closer.CloseAsync();
+    private Task DismissAsync() => TryClaim() ? closer.CloseAsync() : Task.CompletedTask;
 
     private async Task CloseThenAsync(Func<Task> action)
     {
+        if (!TryClaim())
+        {
+            return;
+        }
+
         await closer.CloseAsync().ConfigureAwait(true);
 
         await action().ConfigureAwait(true);
     }
+
+    // The sheet is single-use: the first tap on an action or on the empty area wins, so a double tap or a tap on the area and a button together cannot close twice or act twice.
+    private bool TryClaim() => Interlocked.Exchange(ref _claimed, 1) == 0;
 }

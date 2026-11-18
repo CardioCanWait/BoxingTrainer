@@ -10,7 +10,7 @@
         <VerticalStackLayout Spacing="0">
             <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="{StaticResource ControlHeight}" />
 
-            <!-- Hero card: the photo fills a rounded glass-edged card that sits on the page texture; one tap on it starts the recommended workout. -->
+            <!-- Hero card: the photo fills a rounded glass-edged card that sits on the page texture; tapping it opens the Start Workout pop-up for the recommended workout. -->
             <Border IsVisible="{Binding HasRecommendation}"
                     Style="{StaticResource HeroCard}"
                     Margin="{StaticResource PagePadding}"
