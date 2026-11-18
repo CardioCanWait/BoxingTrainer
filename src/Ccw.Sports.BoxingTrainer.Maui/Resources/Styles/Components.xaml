@@ -64,14 +64,6 @@
         <Setter Property="TextColor" Value="{StaticResource AccentBright}" />
     </Style>
 
-    <!-- Icon laid over the start edge of a Button (Android ignores the tint of a Button's own icon image, so the icon is a real label on top; it never takes touches). -->
-    <Style x:Key="ButtonIcon" TargetType="Label" BasedOn="{StaticResource IconLabel}">
-        <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
-        <Setter Property="HorizontalOptions" Value="Start" />
-        <Setter Property="VerticalOptions" Value="Center" />
-        <Setter Property="InputTransparent" Value="True" />
-    </Style>
-
     <!-- Icon placed inline next to centered button text inside a HorizontalStackLayout overlay. -->
     <Style x:Key="ButtonIconInline" TargetType="Label" BasedOn="{StaticResource IconLabel}">
         <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
@@ -260,14 +252,6 @@
         <Setter Property="VerticalTextAlignment" Value="Center" />
     </Style>
 
-    <Style x:Key="HeroMetadataDivider" TargetType="BoxView">
-        <Setter Property="WidthRequest" Value="{StaticResource BorderThin}" />
-        <Setter Property="HeightRequest" Value="{StaticResource SpacingLg}" />
-        <Setter Property="BackgroundColor" Value="{StaticResource Outline}" />
-        <Setter Property="VerticalOptions" Value="Center" />
-        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
-    </Style>
-
     <Style x:Key="FormField" TargetType="Border">
         <Setter Property="BackgroundColor" Value="{StaticResource SurfaceRaised}" />
         <Setter Property="Stroke" Value="{StaticResource OutlineBrush}" />
@@ -293,17 +277,6 @@
         <Setter Property="Margin" Value="0,6" />
     </Style>
 
-    <!-- Small rounded tile that holds a section icon. -->
-    <Style x:Key="IconTile" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
-        <Setter Property="Stroke" Value="{StaticResource GlassEdgeBrush}" />
-        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
-        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
-        <Setter Property="WidthRequest" Value="{StaticResource IconTileSize}" />
-        <Setter Property="HeightRequest" Value="{StaticResource IconTileSize}" />
-        <Setter Property="Padding" Value="0" />
-    </Style>
-
     <!-- Selectable option shown as a vertical tile: icon centered, label below, and a lit blue-bordered state when toggled on. -->
     <Style x:Key="OptionTile" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource ValueBadgeFillBrush}" />
@@ -312,15 +285,6 @@
         <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
         <Setter Property="Padding" Value="{StaticResource OptionTilePadding}" />
         <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeightLarge}" />
-    </Style>
-
-    <Style x:Key="OptionTileSelected" TargetType="Border" BasedOn="{StaticResource OptionTile}">
-        <Setter Property="Background" Value="{StaticResource SegmentSelectedBrush}" />
-        <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
-        <Setter Property="StrokeThickness" Value="{StaticResource BorderThick}" />
-        <Setter Property="Shadow">
-            <Shadow Brush="{StaticResource AccentPrimaryBrush}" Offset="0,0" Radius="8" Opacity="0.45" />
-        </Setter>
     </Style>
 
     <Style x:Key="OptionTileLabel" TargetType="Label">
@@ -338,41 +302,6 @@
     <Style x:Key="DropdownField" TargetType="Border" BasedOn="{StaticResource FormField}">
         <Setter Property="HeightRequest" Value="{StaticResource DropdownHeight}" />
         <Setter Property="Padding" Value="12,0,8,0" />
-    </Style>
-
-    <!-- Icon toggle: a RadioButton whose Content is a view (icon plus label); the chosen one is lit, the other dimmed. -->
-    <Style x:Key="ToggleTileRadio" TargetType="RadioButton">
-        <Setter Property="ControlTemplate">
-            <ControlTemplate>
-                <Border x:Name="ToggleBorder"
-                        Background="{StaticResource SurfaceCardBrush}"
-                        Stroke="{StaticResource OutlineBrush}"
-                        StrokeThickness="1"
-                        StrokeShape="RoundRectangle 12"
-                        Opacity="0.6"
-                        Padding="{StaticResource ToggleTilePadding}"
-                        MinimumHeightRequest="{StaticResource DropdownHeight}">
-                    <VisualStateManager.VisualStateGroups>
-                        <VisualStateGroupList>
-                            <VisualStateGroup x:Name="CheckedStates">
-                                <VisualState x:Name="Unchecked" />
-                                <VisualState x:Name="Checked">
-                                    <VisualState.Setters>
-                                        <Setter Property="Opacity" Value="1" />
-                                        <Setter Property="Background" Value="{StaticResource SurfaceRaisedBrush}" />
-                                        <Setter Property="Stroke" Value="{StaticResource AccentEdgeBrush}" />
-                                        <Setter Property="Shadow">
-                                            <Shadow Brush="{StaticResource AccentPrimaryBrush}" Offset="0,0" Radius="10" Opacity="0.6" />
-                                        </Setter>
-                                    </VisualState.Setters>
-                                </VisualState>
-                            </VisualStateGroup>
-                        </VisualStateGroupList>
-                    </VisualStateManager.VisualStateGroups>
-                    <ContentPresenter HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
-            </ControlTemplate>
-        </Setter>
     </Style>
 
     <Style x:Key="ToggleTileLabel" TargetType="Label">
@@ -475,14 +404,6 @@
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
 
-    <Style x:Key="SummaryCaption" TargetType="Label">
-        <Setter Property="TextColor" Value="{StaticResource TextMuted}" />
-        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeMicro}" />
-        <Setter Property="CharacterSpacing" Value="1" />
-        <Setter Property="TextTransform" Value="Uppercase" />
-    </Style>
-
     <!-- Hero card content: light text over the dark image scrim -->
     <Style x:Key="HeroCaption" TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
@@ -497,15 +418,6 @@
         <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
         <Setter Property="TextTransform" Value="Uppercase" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeDisplay}" />
-    </Style>
-
-    <Style x:Key="HeroBody" TargetType="Label">
-        <Setter Property="TextColor" Value="{StaticResource TextSecondary}" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeBodyLarge}" />
-    </Style>
-
-    <Style x:Key="HeroButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
-        <Setter Property="Margin" Value="{StaticResource HeroButtonMargin}" />
     </Style>
 
     <!-- Active workout: read from a few metres away. -->
