@@ -547,6 +547,18 @@
     <value>Pahinga: {0} s</value>
     <comment>Label of the slider for the rest between rounds. {0} is the chosen number of seconds; keep the placeholder. ccw-localization-max-chars: 28</comment>
   </data>
+  <data name="CustomizeRoundsLabel" xml:space="preserve">
+    <value>Mga round</value>
+    <comment>Title of the slider for the number of rounds in the customize screen, shown without the chosen number (the number is shown next to the slider). ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeRoundLengthLabel" xml:space="preserve">
+    <value>Haba ng round</value>
+    <comment>Title of the slider for the length of one round in the customize screen, shown without the chosen duration (the duration is shown next to the slider). ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeRestLabel" xml:space="preserve">
+    <value>Pahinga</value>
+    <comment>Title of the slider for the rest between rounds in the customize screen, shown without the chosen duration (the duration is shown next to the slider). ccw-localization-max-chars: 24</comment>
+  </data>
   <data name="CustomizeIncludeHeading" xml:space="preserve">
     <value>Isama sa ehersisyo</value>
     <comment>Heading above the technique tiles. It tells users that selected techniques are included in the workout. All choices start selected. ccw-localization-max-chars: 24</comment>

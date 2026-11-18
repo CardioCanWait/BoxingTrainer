@@ -29,7 +29,7 @@ public sealed class WidgetSettingsViewModelTests
     }
 
     private WidgetSettingsViewModel Create(bool apple = false) =>
-        new(new WidgetAppearanceService(_settings, _updater), new WidgetPinService(_pin), new WidgetPlatformInfo(IsApple: apple, IsAndroid: !apple), new AppNavigationService());
+        new(new WidgetAppearanceService(_settings, _updater), new WidgetPinService(_pin), new WidgetPlatformInfo(IsApple: apple, IsAndroid: !apple), Substitute.For<IAppNavigationService>());
 
     [Test]
     public void LoadsTheSavedStyle()
@@ -145,7 +145,6 @@ public sealed class WidgetSettingsViewModelTests
         Assert.That(_settings.GetDouble(WidgetSettingsKeys.BackgroundOpacity, 0), Is.EqualTo(0.75));
         Assert.That(_settings.GetDouble(WidgetSettingsKeys.RefreshIntervalMinutes, 0), Is.EqualTo(120));
         await _updater.Received(1).RefreshWidgetsAsync();
-        await _updater.Received(1).ScheduleAutoRefreshAsync();
     }
 
     [Test]

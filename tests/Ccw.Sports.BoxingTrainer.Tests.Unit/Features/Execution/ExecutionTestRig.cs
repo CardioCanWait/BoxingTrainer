@@ -18,8 +18,6 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 /// </summary>
 internal sealed class ExecutionTestRig
 {
-    private WorkoutDrillService? _drills;
-
     public ExecutionTestRig(params string[] techniquesMissingFromVoicePack)
     {
         Clock = new VirtualAudioClock();
@@ -36,8 +34,7 @@ internal sealed class ExecutionTestRig
         var registry = Registry;
         AudioSession = new RecordingAudioSession();
         Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession);
-        Control = new WorkoutPlaybackControlService(registry);
-        Stop = new WorkoutStopService(registry);
+        Control = new WorkoutControlService(registry);
         Recovery = new WorkoutRecoveryService(Checkpoints);
         Engine.SnapshotChanged += (_, s) => Snapshots.Add(s);
     }
@@ -46,14 +43,9 @@ internal sealed class ExecutionTestRig
 
     public RecordingAudioSession AudioSession { get; }
 
-    public WorkoutPlaybackControlService Control { get; }
+    public WorkoutControlService Control { get; }
 
     public ActiveWorkoutRegistry Registry { get; }
-
-    /// <summary>Skip-drill control; created on first use.</summary>
-    public WorkoutDrillService Drills => _drills ??= new WorkoutDrillService(Registry);
-
-    public WorkoutStopService Stop { get; }
 
     public WorkoutRecoveryService Recovery { get; }
 

@@ -13,14 +13,14 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Widgets.ViewModels;
 /// Owns the widgets page: the gallery of widget previews with an Add button, and the controls that style every widget (background colour from a palette, opacity on
 /// Android, system or custom look on Apple, refresh interval on Android) with a live preview. It loads and saves through <see cref="WidgetAppearanceService"/>,
 /// adds widgets through <see cref="WidgetPinService"/> (every card has an Add button; where the platform cannot pin, it opens written instructions instead). Navigation and dialogs go through
-/// <see cref="AppNavigationService"/>; the platform comes from <see cref="WidgetPlatformInfo"/>. Colours are kept as <c>#RRGGBB</c> text and converted only for display.
+/// <see cref="IAppNavigationService"/>; the platform comes from <see cref="WidgetPlatformInfo"/>. Colours are kept as <c>#RRGGBB</c> text and converted only for display.
 /// </summary>
 public partial class WidgetSettingsViewModel : ObservableObject
 {
     private readonly WidgetAppearanceService _appearance;
     private readonly WidgetPinService _pin;
     private readonly WidgetPlatformInfo _platform;
-    private readonly AppNavigationService _navigation;
+    private readonly IAppNavigationService _navigation;
 
     /// <summary>The background colour as <c>#RRGGBB</c>; set it from the palette with <see cref="SelectPalettePositionCommand"/>.</summary>
     [ObservableProperty]
@@ -57,7 +57,7 @@ public partial class WidgetSettingsViewModel : ObservableObject
     [ObservableProperty]
     private string previewDescription = string.Empty;
 
-    public WidgetSettingsViewModel(WidgetAppearanceService appearance, WidgetPinService pin, WidgetPlatformInfo platform, AppNavigationService navigation)
+    public WidgetSettingsViewModel(WidgetAppearanceService appearance, WidgetPinService pin, WidgetPlatformInfo platform, IAppNavigationService navigation)
     {
         _appearance = appearance;
         _pin = pin;

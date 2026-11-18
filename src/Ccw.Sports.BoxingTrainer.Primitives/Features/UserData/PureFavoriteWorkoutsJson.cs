@@ -37,17 +37,13 @@ public static class PureFavoriteWorkoutsJson
             _ => throw PureUserDataJsonReader.UnsupportedVersion(version, CurrentSchemaVersion),
         });
 
-    private static FavoriteWorkoutDtoV1 ToDto(FavoriteWorkout favorite)
+    private static FavoriteWorkoutDtoV1 ToDto(FavoriteWorkout favorite) => new()
     {
-        using var plan = JsonDocument.Parse(PureWorkoutPlanJson.Serialize(favorite.Plan));
-        return new FavoriteWorkoutDtoV1
-        {
-            Id = favorite.Id,
-            SavedAtMs = favorite.SavedAt.ToUnixTimeMilliseconds(),
-            Name = favorite.Name,
-            Plan = plan.RootElement.Clone(),
-        };
-    }
+        Id = favorite.Id,
+        SavedAtMs = favorite.SavedAt.ToUnixTimeMilliseconds(),
+        Name = favorite.Name,
+        Plan = PureWorkoutPlanJson.ToElement(favorite.Plan),
+    };
 
     private static List<FavoriteWorkout> FromV1(FavoriteWorkoutsDocumentV1 document) =>
         PureUserDataJsonReader.Items(document.Favorites, "favorites").Select(FromDto).ToList();
@@ -55,6 +51,6 @@ public static class PureFavoriteWorkoutsJson
     private static FavoriteWorkout FromDto(FavoriteWorkoutDtoV1 f) => new(
         id: f.Id ?? throw PureUserDataJsonReader.Missing("favorite.id"),
         savedAt: PureUserDataJsonReader.ToTimestamp(f.SavedAtMs, "favorite.savedAtMs"),
-        plan: PureWorkoutPlanJson.Deserialize((f.Plan ?? throw PureUserDataJsonReader.Missing("favorite.plan")).GetRawText()),
+        plan: PureWorkoutPlanJson.FromElement(f.Plan ?? throw PureUserDataJsonReader.Missing("favorite.plan")),
         name: f.Name);
 }

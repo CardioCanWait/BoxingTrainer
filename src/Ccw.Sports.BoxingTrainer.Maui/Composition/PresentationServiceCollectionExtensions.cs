@@ -1,13 +1,23 @@
-using Ccw.Sports.BoxingTrainer.Maui.Features.About;
-using Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout;
-using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog;
-using Ccw.Sports.BoxingTrainer.Maui.Features.Curated;
-using Ccw.Sports.BoxingTrainer.Maui.Features.Customize;
-using Ccw.Sports.BoxingTrainer.Maui.Features.Favorites;
-using Ccw.Sports.BoxingTrainer.Maui.Features.History;
-using Ccw.Sports.BoxingTrainer.Maui.Features.Home;
-using Ccw.Sports.BoxingTrainer.Maui.Features.Survey;
+using Ccw.Sports.BoxingTrainer.Maui.Features.About.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.About.Views;
+using Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.Views;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.Views;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Curated.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Curated.Views;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Favorites.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Favorites.Views;
+using Ccw.Sports.BoxingTrainer.Maui.Features.History.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.History.Views;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Home.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Home.Views;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Survey.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Survey.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Widgets;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.About;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Privacy;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,8 +25,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Ccw.Sports.BoxingTrainer.Maui.Composition;
 
 /// <summary>
-/// Registers the head's presentation: the workout screens (home, template catalog, curated, favorites, history, customization and the workout destination), widgets and privacy with
-/// the UI services they share. One entry point keeps <see cref="MauiProgram"/> within its class coupling limit as screens are added.
+/// Registers the head's presentation: the workout screens (home, template catalog, curated, favorites, history, customization, the workout destination and the post-workout survey),
+/// About &amp; Privacy, widgets and privacy with the UI services they share. Each screen is a transient page plus its transient view model, listed here in one place; widgets keep their own
+/// registration because they also register the platform description. One entry point keeps <see cref="MauiProgram"/> within its class coupling limit as screens are added.
 /// </summary>
 public static class PresentationServiceCollectionExtensions
 {
@@ -24,17 +35,26 @@ public static class PresentationServiceCollectionExtensions
     public static IServiceCollection AddPresentation(this IServiceCollection services)
     {
         services.AddWorkoutUiServices();
-        services.AddHomeUi();
-        services.AddCatalogUi();
-        services.AddCuratedUi();
-        services.AddFavoritesUi();
-        services.AddHistoryUi();
-        services.AddCustomizeUi();
-        services.AddActiveWorkoutUi();
-        services.AddSurveyUi();
+        services.AddScreen<HomePage, HomeViewModel>();
+        services.AddScreen<CatalogPage, CatalogViewModel>();
+        services.AddScreen<CuratedPage, CuratedViewModel>();
+        services.AddScreen<FavoritesPage, FavoritesViewModel>();
+        services.AddScreen<HistoryPage, HistoryViewModel>();
+        services.AddScreen<CustomizePage, CustomizeViewModel>();
+        services.AddScreen<ActiveWorkoutPage, ActiveWorkoutViewModel>();
+        services.AddScreen<WorkoutSurveyPage, WorkoutSurveyViewModel>();
         services.AddWidgetsFeature();
-        services.AddAboutUi();
+        services.AddSingleton<AboutService>();
+        services.AddScreen<AboutPrivacyPage, AboutPrivacyViewModel>();
         services.AddPrivacy();
         return services;
+    }
+
+    private static void AddScreen<TPage, TViewModel>(this IServiceCollection services)
+        where TPage : class
+        where TViewModel : class
+    {
+        services.AddTransient<TViewModel>();
+        services.AddTransient<TPage>();
     }
 }

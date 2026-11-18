@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 using System.Text;
 using System.Text.Json;
 
@@ -55,10 +56,12 @@ public static class PureCuratedCatalogJson
         ArgumentNullException.ThrowIfNull(json);
         try
         {
-            var probe = JsonSerializer.Deserialize(json, CuratedCatalogJsonContext.Default.CatalogSchemaVersionProbe)
-                ?? throw new CuratedCatalogException(CuratedCatalogError.Malformed, "The document is empty.");
+            if (!PureJsonSchemaVersion.TryRead(json, out var version))
+            {
+                throw new CuratedCatalogException(CuratedCatalogError.Malformed, "The document is empty.");
+            }
 
-            return probe.SchemaVersion switch
+            return version switch
             {
                 null => throw new CuratedCatalogException(CuratedCatalogError.MissingSchemaVersion, "The document has no 'schemaVersion'."),
                 1 => FromV1(JsonSerializer.Deserialize(json, CuratedCatalogJsonContext.Default.CuratedCatalogDocumentV1)

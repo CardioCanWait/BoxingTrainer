@@ -3,9 +3,8 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Workouts;
 /// <summary>
 /// A workout published by the curated catalog (BoxingTrainer-Data) together with the content version it was cached at.
 /// Curated workouts are authored content: they are fixed, so automatic personalization (level adaptation, regeneration,
-/// reshuffling of techniques or timings) must not alter them — <see cref="AllowsPersonalization"/> is the single flag adapters of
-/// the personalization and generation features consult. What the user may still change live during a session is the pacing
-/// (speed of commands and rest), which is a playback concern applied on top of the unchanged plan: <see cref="SupportsRuntimePacing"/>.
+/// reshuffling of techniques or timings) must not alter them. What the user may still change live during a session is the pacing
+/// (speed of commands and rest), which is a playback concern applied on top of the unchanged plan.
 /// Immutable; produced by the curated catalog use cases after the workout passed validation.
 /// </summary>
 public sealed record CuratedWorkout
@@ -24,10 +23,4 @@ public sealed record CuratedWorkout
 
     /// <summary>Catalog content version.</summary>
     public int Version { get; }
-
-    /// <summary>Always false: curated workouts are immune to automatic personalization.</summary>
-    public bool AllowsPersonalization => false;
-
-    /// <summary>Always true: the player may apply live pacing controls without changing the plan.</summary>
-    public bool SupportsRuntimePacing => true;
 }

@@ -10,7 +10,6 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Favorites.ViewModels;
 
 /// <summary>View model of the favorites list: shows the workouts the user saved, starts one with a single tap and removes one on request.</summary>
 public partial class FavoritesViewModel(
-    FavoriteWorkoutsLookupService lookup,
     FavoriteWorkoutsService favorites,
     WorkoutTexts texts,
     WorkoutLaunchService launcher,
@@ -33,7 +32,7 @@ public partial class FavoritesViewModel(
         HasFailed = false;
         try
         {
-            Rows = texts.CreateFavoriteRows(await lookup.Handle(new GetFavoriteWorkoutsQuery(), CancellationToken.None));
+            Rows = texts.CreateFavoriteRows(await favorites.Handle(new GetFavoriteWorkoutsQuery(), CancellationToken.None));
         }
         catch (Exception exception)
         {

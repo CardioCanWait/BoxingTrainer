@@ -8,7 +8,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 /// to run and navigates to the active-workout destination, which reads <see cref="Pending"/> when it opens. Keeping the hand-off here means no list or card
 /// knows how the workout screen works, so that screen can change without touching them.
 /// </summary>
-public sealed class WorkoutLaunchService(AppNavigationService navigation)
+public sealed class WorkoutLaunchService(IAppNavigationService navigation)
 {
     /// <summary>The plan that the workout screen should run next, or <see langword="null"/> before any start.</summary>
     public WorkoutPlan? Pending { get; private set; }

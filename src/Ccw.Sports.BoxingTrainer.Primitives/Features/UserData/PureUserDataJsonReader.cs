@@ -21,9 +21,12 @@ internal static class PureUserDataJsonReader
         ArgumentNullException.ThrowIfNull(json);
         try
         {
-            var probe = JsonSerializer.Deserialize(json, UserDataJsonContext.Default.SchemaVersionProbe)
-                ?? throw new UserDataStoreException(UserDataStoreError.Malformed, "The document is empty.");
-            var version = probe.SchemaVersion
+            if (!PureJsonSchemaVersion.TryRead(json, out var probedVersion))
+            {
+                throw new UserDataStoreException(UserDataStoreError.Malformed, "The document is empty.");
+            }
+
+            var version = probedVersion
                 ?? throw new UserDataStoreException(UserDataStoreError.MissingSchemaVersion, "The document has no 'schemaVersion'.");
             return readVersion(version);
         }

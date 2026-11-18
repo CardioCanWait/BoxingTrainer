@@ -221,18 +221,6 @@ public sealed class CuratedCatalogServiceTests
     }
 
     [Test]
-    public async Task CuratedWorkouts_AreFixedButAllowRuntimePacing()
-    {
-        Publish(1, ("a", 1, null));
-        await Sync();
-
-        var workout = (await _service.Handle(new GetCuratedWorkoutsQuery())).Single();
-
-        Assert.That(workout.AllowsPersonalization, Is.False);
-        Assert.That(workout.SupportsRuntimePacing, Is.True);
-    }
-
-    [Test]
     public void Sync_HonoursCancellation()
     {
         using var cts = new CancellationTokenSource();

@@ -85,12 +85,11 @@ public static class CompositionExtensions
         services.TryAddSingleton<UserPreferencesService>();
         services.TryAddSingleton<WorkoutHistoryService>();
         services.TryAddSingleton<FavoriteWorkoutsService>();
-        services.TryAddSingleton<FavoriteWorkoutsLookupService>();
     }
 
     /// <summary>
     /// Registers the workout runtime: the shared audio scheduler (one queue for the whole app, hence a singleton), the registry of the running
-    /// workout and the execution, playback-control, stop and recovery services. The audio ports (<c>IAudioPlayerPort</c>, <c>IAudioManifestPort</c>) are
+    /// workout and the execution, live-control and recovery services. The audio ports (<c>IAudioPlayerPort</c>, <c>IAudioManifestPort</c>) are
     /// supplied by the platform audio composition (not part of the shared root); until a head registers them, resolving these services throws, so a missing
     /// voice adapter fails loudly the first time a workout is requested instead of running silently.
     /// </summary>
@@ -99,9 +98,7 @@ public static class CompositionExtensions
         services.TryAddSingleton<AudioInstructionService>();
         services.TryAddSingleton<ActiveWorkoutRegistry>();
         services.TryAddSingleton<WorkoutExecutionService>();
-        services.TryAddSingleton<WorkoutPlaybackControlService>();
-        services.TryAddSingleton<WorkoutDrillService>();
-        services.TryAddSingleton<WorkoutStopService>();
+        services.TryAddSingleton<WorkoutControlService>();
         services.TryAddSingleton<WorkoutRecoveryService>();
     }
 

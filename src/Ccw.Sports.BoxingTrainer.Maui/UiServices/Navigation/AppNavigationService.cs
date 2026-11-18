@@ -1,51 +1,60 @@
 using Ccw.Sports.BoxingTrainer.Maui.Features.About.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Survey.ViewModels;
 using Ccw.Foundation.DevConsole;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 
 /// <summary>
-/// Exists so that ViewModels and services never reference Shell.Current directly —
-/// all navigation targets are expressed as named routes through this service.
+/// The <see cref="IAppNavigationService"/> over MAUI Shell: it exists so that ViewModels and services never reference <c>Shell.Current</c> directly. Every
+/// target goes through one null-safe helper, so each operation does nothing before the Shell exists (headless and unit-test execution) instead of throwing.
 /// </summary>
-public sealed class AppNavigationService
+public sealed class AppNavigationService : IAppNavigationService
 {
-    /// <summary>Opens the developer console.</summary>
-    public Task NavigateToDevConsoleAsync()
-        => Shell.Current.GoToAsync(nameof(DevConsolePage));
+    /// <inheritdoc />
+    public Task NavigateToDevConsoleAsync() => TryGoToAsync(nameof(DevConsolePage));
 
-    /// <summary>Opens the About &amp; Privacy page on its default Privacy tab.</summary>
-    public Task NavigateToAboutAsync() => Shell.Current.GoToAsync(AppShell.AboutRoute);
+    /// <inheritdoc />
+    public Task NavigateToAboutAsync() => TryGoToAsync(AppShell.AboutRoute);
 
-    /// <summary>Opens the About &amp; Privacy page on its About tab, which lists the release notes of every version.</summary>
+    /// <inheritdoc />
     public Task NavigateToReleaseHistoryAsync() =>
-        Shell.Current.GoToAsync($"{AppShell.AboutRoute}?{AboutPrivacyViewModel.TabQueryKey}={AboutPrivacyViewModel.AboutTabQueryValue}");
+        TryGoToAsync($"{AppShell.AboutRoute}?{AboutPrivacyViewModel.TabQueryKey}={AboutPrivacyViewModel.AboutTabQueryValue}");
 
-    /// <summary>Opens the notification settings page.</summary>
-    public Task NavigateToNotificationsAsync() => Shell.Current.GoToAsync(AppShell.NotificationsRoute);
+    /// <inheritdoc />
+    public Task NavigateToNotificationsAsync() => TryGoToAsync(AppShell.NotificationsRoute);
 
-    /// <summary>Opens the widgets page, where users pick, add and style the app's home-screen widgets.</summary>
-    public Task NavigateToWidgetsAsync() => Shell.Current.GoToAsync(AppShell.WidgetsRoute);
+    /// <inheritdoc />
+    public Task NavigateToWidgetsAsync() => TryGoToAsync(AppShell.WidgetsRoute);
 
-    public Task NavigateToCustomizeAsync() => Shell.Current.GoToAsync(AppShell.CustomizeRoute);
+    /// <inheritdoc />
+    public Task NavigateToCustomizeAsync() => TryGoToAsync(AppShell.CustomizeRoute);
 
-    public Task NavigateToActiveWorkoutAsync() => Shell.Current.GoToAsync(AppShell.ActiveWorkoutRoute);
+    /// <inheritdoc />
+    public Task NavigateToActiveWorkoutAsync() => TryGoToAsync(AppShell.ActiveWorkoutRoute);
 
-    /// <summary>Replaces the finished workout screen with the post-workout survey, so going back from the survey returns to where the workout was started; does nothing before the Shell exists.</summary>
-    public Task NavigateToSurveyAsync() => Shell.Current is null ? Task.CompletedTask : Shell.Current.GoToAsync("../" + AppShell.SurveyRoute);
+    /// <inheritdoc />
+    public Task NavigateToSurveyAsync(string historyEntryId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(historyEntryId);
+        return TryGoToAsync($"../{AppShell.SurveyRoute}?{WorkoutSurveyViewModel.EntryIdQueryKey}={Uri.EscapeDataString(historyEntryId)}");
+    }
 
-    /// <summary>Goes back one page; does nothing before the Shell exists.</summary>
-    public Task NavigateBackAsync() => Shell.Current is null ? Task.CompletedTask : Shell.Current.GoToAsync("..");
+    /// <inheritdoc />
+    public Task NavigateBackAsync() => TryGoToAsync("..");
 
-    /// <summary>Shows a one-button message over the current page; does nothing before the Shell exists.</summary>
+    /// <inheritdoc />
     public Task ShowMessageAsync(string title, string message, string dismiss) =>
-        Shell.Current is null ? Task.CompletedTask : Shell.Current.DisplayAlertAsync(title, message, dismiss);
+        Shell.Current is { } shell ? shell.DisplayAlertAsync(title, message, dismiss) : Task.CompletedTask;
 
-    /// <summary>Closes the navigation flyout drawer if open.</summary>
+    /// <inheritdoc />
     public void CloseFlyout()
     {
-        if (Shell.Current is not null)
+        if (Shell.Current is { } shell)
         {
-            Shell.Current.FlyoutIsPresented = false;
+            shell.FlyoutIsPresented = false;
         }
     }
+
+    private static Task TryGoToAsync(string route) =>
+        Shell.Current is { } shell ? shell.GoToAsync(route) : Task.CompletedTask;
 }

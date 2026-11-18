@@ -22,7 +22,7 @@ public sealed class ActiveWorkoutViewModelTests
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
     private ExecutionTestRig _rig = null!;
     private WorkoutLaunchService _launcher = null!;
-    private WorkoutSurveyLauncher _survey = null!;
+    private IAppNavigationService _navigation = null!;
     private IAlertDisplay _alerts = null!;
     private ActiveWorkoutViewModel _sut = null!;
 
@@ -31,11 +31,11 @@ public sealed class ActiveWorkoutViewModelTests
     {
         AppResources.Culture = CultureInfo.InvariantCulture;
         _rig = new ExecutionTestRig();
-        _launcher = new WorkoutLaunchService(new AppNavigationService());
-        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Drills, _rig.Stop, _rig.Recovery);
-        _survey = new WorkoutSurveyLauncher(new AppNavigationService());
+        _navigation = Substitute.For<IAppNavigationService>();
+        _launcher = new WorkoutLaunchService(_navigation);
+        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery);
         _alerts = Substitute.For<IAlertDisplay>();
-        _sut = new ActiveWorkoutViewModel(coordinator, _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), new AppNavigationService(), _survey, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
+        _sut = new ActiveWorkoutViewModel(coordinator, _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
     }
 
     [TearDown]
@@ -213,7 +213,7 @@ public sealed class ActiveWorkoutViewModelTests
 
         await _sut.CloseCommand.ExecuteAsync(null);
 
-        Assert.That(_survey.Take(), Is.EqualTo(_sut.Summary!.HistoryEntryId));
+        await _navigation.Received(1).NavigateToSurveyAsync(_sut.Summary!.HistoryEntryId!);
     }
 
     [Test]

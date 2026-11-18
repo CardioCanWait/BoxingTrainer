@@ -59,7 +59,7 @@
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpacingMd}">
                             <Label Text="{StaticResource IconRounds}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
                             <VerticalStackLayout Grid.Column="1" Spacing="0">
-                                <Label Text="{Binding RoundsTitleText}" Style="{StaticResource FieldLabel}" />
+                                <Label Text="{x:Static res:AppResources.CustomizeRoundsLabel}" Style="{StaticResource FieldLabel}" />
                                 <Slider Minimum="1" Maximum="12" Value="{Binding Rounds, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundsText}" />
                             </VerticalStackLayout>
                             <Border Grid.Column="2" Style="{StaticResource ValueBadge}">
@@ -70,7 +70,7 @@
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpacingMd}">
                             <Label Text="{StaticResource IconTimer}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
                             <VerticalStackLayout Grid.Column="1" Spacing="0">
-                                <Label Text="{Binding RoundLengthTitleText}" Style="{StaticResource FieldLabel}" />
+                                <Label Text="{x:Static res:AppResources.CustomizeRoundLengthLabel}" Style="{StaticResource FieldLabel}" />
                                 <Slider Minimum="1" Maximum="5" Value="{Binding RoundMinutes, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundLengthText}" />
                             </VerticalStackLayout>
                             <Border Grid.Column="2" Style="{StaticResource ValueBadge}">
@@ -81,7 +81,7 @@
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource SpacingMd}">
                             <Label Text="{StaticResource IconRest}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
                             <VerticalStackLayout Grid.Column="1" Spacing="0">
-                                <Label Text="{Binding RestTitleText}" Style="{StaticResource FieldLabel}" />
+                                <Label Text="{x:Static res:AppResources.CustomizeRestLabel}" Style="{StaticResource FieldLabel}" />
                                 <Slider Minimum="15" Maximum="120" Value="{Binding RestSeconds, Mode=TwoWay}" SemanticProperties.Description="{Binding RestText}" />
                             </VerticalStackLayout>
                             <Border Grid.Column="2" Style="{StaticResource ValueBadge}">

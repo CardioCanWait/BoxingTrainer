@@ -547,6 +547,18 @@
     <value>休息：{0}秒</value>
     <comment>Label of the slider for the rest between rounds. {0} is the chosen number of seconds; keep the placeholder. ccw-localization-max-chars: 28</comment>
   </data>
+  <data name="CustomizeRoundsLabel" xml:space="preserve">
+    <value>回合數</value>
+    <comment>Title of the slider for the number of rounds in the customize screen, shown without the chosen number (the number is shown next to the slider). ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeRoundLengthLabel" xml:space="preserve">
+    <value>回合時長</value>
+    <comment>Title of the slider for the length of one round in the customize screen, shown without the chosen duration (the duration is shown next to the slider). ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="CustomizeRestLabel" xml:space="preserve">
+    <value>休息</value>
+    <comment>Title of the slider for the rest between rounds in the customize screen, shown without the chosen duration (the duration is shown next to the slider). ccw-localization-max-chars: 24</comment>
+  </data>
   <data name="CustomizeIncludeHeading" xml:space="preserve">
     <value>加入訓練</value>
     <comment>Heading above the technique tiles. It tells users that selected techniques are included in the workout. All choices start selected. ccw-localization-max-chars: 24</comment>

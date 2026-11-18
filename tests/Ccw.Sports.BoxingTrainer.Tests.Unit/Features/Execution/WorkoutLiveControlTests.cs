@@ -43,7 +43,7 @@ public sealed class WorkoutLiveControlTests
         await rig.Pump(TimeSpan.FromSeconds(3));
         Assert.That(rig.Engine.Snapshot!.DrillIndex, Is.EqualTo(0));
 
-        Assert.That(rig.Drills.Handle(new SkipDrillCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.True);
         await rig.Pump(TimeSpan.FromMilliseconds(500));
 
         Assert.That(rig.Engine.Snapshot!.DrillIndex, Is.EqualTo(1));
@@ -60,7 +60,7 @@ public sealed class WorkoutLiveControlTests
         await rig.Pump(TimeSpan.FromSeconds(14));
         Assert.That(rig.Engine.Snapshot!.DrillIndex, Is.EqualTo(1));
 
-        Assert.That(rig.Drills.Handle(new SkipDrillCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.True);
         await rig.Pump(TimeSpan.FromMilliseconds(500));
 
         Assert.That(rig.Engine.Snapshot!.DrillIndex, Is.EqualTo(-1));
@@ -72,14 +72,14 @@ public sealed class WorkoutLiveControlTests
     public async Task SkipDrill_IsIgnoredWithoutARunningDrill()
     {
         var rig = new ExecutionTestRig();
-        Assert.That(rig.Drills.Handle(new SkipDrillCommand()), Is.False, "nothing running");
+        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.False, "nothing running");
         var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
         await rig.Pump(TimeSpan.FromMilliseconds(200));
-        Assert.That(rig.Drills.Handle(new SkipDrillCommand()), Is.False, "still preparing");
+        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.False, "still preparing");
 
         await rig.Pump(TimeSpan.FromSeconds(3));
         rig.Control.Handle(new PauseWorkoutCommand());
-        Assert.That(rig.Drills.Handle(new SkipDrillCommand()), Is.False, "paused");
+        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.False, "paused");
         rig.Control.Handle(new ResumeWorkoutCommand());
         await rig.PumpUntilDone(run, Limit);
     }

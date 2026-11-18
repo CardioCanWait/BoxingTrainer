@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
@@ -57,7 +58,7 @@ public sealed class CuratedWorkoutValidation
 /// <summary>
 /// Decides whether the bytes downloaded for a catalog entry may enter the offline cache: integrity (size, SHA-256),
 /// the domain schema (via <see cref="PureWorkoutPlanJson"/>, which also enforces the plan invariants), identity (file id equals
-/// entry id) and local technique capabilities (<see cref="PureCuratedWorkoutCapabilities"/>). It never throws for bad input;
+/// entry id) and local technique capabilities (the categories the built-in <see cref="SportRuleset.All"/> permit per sport; kickboxing is the union over its rulesets). It never throws for bad input;
 /// every refusal is a <see cref="CuratedWorkoutValidation"/> so the sync can skip one workout and continue.
 /// </summary>
 public static class PureCuratedWorkoutValidator
@@ -102,7 +103,7 @@ public static class PureCuratedWorkoutValidator
         }
 
         var unsupported = AllDrills(plan).SelectMany(d => d.Techniques)
-            .FirstOrDefault(t => !PureCuratedWorkoutCapabilities.Supports(plan.Sport, t.Category));
+            .FirstOrDefault(t => !SportRuleset.All.Any(r => r.Sport == plan.Sport && r.AllowedCategories.Contains(t.Category)));
         return unsupported is null
             ? CuratedWorkoutValidation.Ok(plan)
             : CuratedWorkoutValidation.Fail(

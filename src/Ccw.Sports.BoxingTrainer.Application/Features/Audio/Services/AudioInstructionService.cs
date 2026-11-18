@@ -222,7 +222,8 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 return AudioCueResult.Of(AudioCueOutcome.Cancelled);
             }
 
-            if (!PureAudioCueTiming.TryMeasure(cue.Command.Fragments, manifest, out _, out var missing))
+            var missing = manifest.FindMissing(cue.Command.Fragments);
+            if (missing.Count > 0)
             {
                 return new AudioCueResult(AudioCueOutcome.Unspeakable, missing);
             }

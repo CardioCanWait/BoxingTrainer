@@ -12,8 +12,6 @@ public static class WorkoutUiServiceCollectionExtensions
         services.AddSingleton<WorkoutLaunchService>();
         services.AddSingleton<ActiveWorkoutTexts>();
         services.AddSingleton<ActiveWorkoutCoordinator>();
-        services.AddSingleton<WorkoutSurveyTexts>();
-        services.AddSingleton<WorkoutSurveyLauncher>();
         return services;
     }
 }

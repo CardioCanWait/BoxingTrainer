@@ -3,8 +3,8 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
 
 /// <summary>
-/// Holds the one workout that is currently running (or ran last) so the separate execution services (start, playback
-/// control, stop, recovery) all act on the same run. It publishes the run's <see cref="WorkoutExecutionSnapshot"/>s and
+/// Holds the one workout that is currently running (or ran last) so the separate execution services (start,
+/// live control, recovery) all act on the same run. It publishes the run's <see cref="WorkoutExecutionSnapshot"/>s and
 /// refuses to begin a new run until the previous run's task has fully completed, including its closing announcement and
 /// audio clean-up, so two runs never share the audio queue. Register as a singleton; thread-safe.
 /// </summary>

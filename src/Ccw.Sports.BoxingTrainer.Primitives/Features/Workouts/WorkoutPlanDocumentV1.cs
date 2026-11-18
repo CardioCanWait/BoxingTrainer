@@ -5,14 +5,9 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 // stable camelCase strings (see PureWorkoutPlanWireNames), independent of C# member names. Absent optional
 // values are omitted. Unknown properties are ignored so additive changes stay readable.
 
-internal sealed class SchemaVersionProbe
-{
-    public int? SchemaVersion { get; set; }
-}
-
 internal sealed class WorkoutPlanDocumentV1
 {
-    public int SchemaVersion { get; set; }
+    public int? SchemaVersion { get; set; }
 
     public WorkoutDtoV1? Workout { get; set; }
 }

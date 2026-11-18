@@ -10,12 +10,12 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Navigation.ViewModels;
 
 /// <summary>
 /// View-model of the app's drawer menu (the hamburger menu of the Shell). It manages app-wide destinations
-/// such as About &amp; Privacy, Notifications, Widgets and the in-app Language picker, delegating to <see cref="ILanguagePickerLauncher"/>, and <see cref="AppNavigationService"/>. It also exposes the
+/// such as About &amp; Privacy, Notifications, Widgets and the in-app Language picker, delegating to <see cref="ILanguagePickerLauncher"/>, and <see cref="IAppNavigationService"/>. It also exposes the
 /// flag of the language in effect for the language row; <see cref="RefreshLanguageFlagCommand"/> re-reads it whenever the
 /// drawer opens, because the picker (Foundation) offers no change notification.
 /// </summary>
 public partial class AppMenuViewModel(
-    AppNavigationService navigation,
+    IAppNavigationService navigation,
     ILanguagePickerLauncher languagePicker,
     AppLanguageService appLanguage,
     SystemUiCulture systemCulture,

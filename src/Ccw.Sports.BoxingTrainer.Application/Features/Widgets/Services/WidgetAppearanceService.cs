@@ -9,7 +9,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Widgets.Services;
 /// <summary>
 /// The widgets page's use case for the user's widget style: loads the saved choices and saves new ones. Every value is bounded by
 /// <see cref="PureWidgetAppearanceSettings.Create"/> before it is stored under the <see cref="WidgetSettingsKeys"/> the Android widget and the iOS settings
-/// writer read, and only after that are the placed widgets asked (through <see cref="IWidgetUpdaterPort"/>) to redraw and to re-arm their refresh schedule, so
+/// writer read, and only after that are the placed widgets asked (through <see cref="IWidgetUpdaterPort"/>) to redraw (which also re-arms their refresh schedule), so
 /// they never draw an outdated style.
 /// </summary>
 public sealed class WidgetAppearanceService(ISettings settings, IWidgetUpdaterPort updater)
@@ -22,7 +22,7 @@ public sealed class WidgetAppearanceService(ISettings settings, IWidgetUpdaterPo
             settings.GetDouble(WidgetSettingsKeys.RefreshIntervalMinutes, 60),
             settings.GetString(WidgetSettingsKeys.AppleAppearance, "custom"));
 
-    /// <summary>Stores the bounded choices, then refreshes the placed widgets and re-arms the schedule; returns what was stored.</summary>
+    /// <summary>Stores the bounded choices, then refreshes the placed widgets (re-arming the schedule); returns what was stored.</summary>
     public async Task<WidgetAppearanceSettings> Handle(SaveWidgetAppearanceCommand command, CancellationToken ct = default)
     {
         var bounded = PureWidgetAppearanceSettings.Create(command.BackgroundColorHex, command.Opacity, command.RefreshIntervalMinutes, command.AppleAppearance);
@@ -33,7 +33,6 @@ public sealed class WidgetAppearanceService(ISettings settings, IWidgetUpdaterPo
 
         ct.ThrowIfCancellationRequested();
         await updater.RefreshWidgetsAsync();
-        await updater.ScheduleAutoRefreshAsync();
         return bounded;
     }
 }

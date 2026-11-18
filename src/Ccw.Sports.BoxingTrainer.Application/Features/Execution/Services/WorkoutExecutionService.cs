@@ -11,8 +11,8 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 /// Starts a workout run: from the beginning, or from a checkpoint to continue an interrupted workout (the run then begins paused
 /// so nothing is spoken before the user is ready). While a run lasts it holds the platform's <see cref="IAudioSessionPort"/> session, when the head provides one, so speech continues with the screen locked. The run itself (training clock, spoken commands through
 /// <see cref="AudioInstructionService"/>, state machine, history recording, checkpointing) is an internal object registered in the
-/// <see cref="ActiveWorkoutRegistry"/>; pause/resume/pace live in <see cref="WorkoutPlaybackControlService"/>, the two-step stop in
-/// <see cref="WorkoutStopService"/> and checkpoint lookup in <see cref="WorkoutRecoveryService"/>. All time comes from
+/// <see cref="ActiveWorkoutRegistry"/>; the live controls (pause, resume, pace, skip, the two-step stop) live in
+/// <see cref="WorkoutControlService"/> and checkpoint lookup in <see cref="WorkoutRecoveryService"/>. All time comes from
 /// <see cref="TimeProvider"/>, so tests drive a whole workout with a virtual clock. Register as a singleton.
 /// </summary>
 public sealed class WorkoutExecutionService(

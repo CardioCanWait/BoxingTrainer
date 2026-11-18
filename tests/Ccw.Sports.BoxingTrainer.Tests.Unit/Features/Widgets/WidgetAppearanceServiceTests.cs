@@ -23,12 +23,6 @@ public sealed class WidgetAppearanceServiceTests
             BackgroundWhenRefreshed = settings.GetString(WidgetSettingsKeys.BackgroundColor, "unset");
             return Task.CompletedTask;
         }
-
-        public Task ScheduleAutoRefreshAsync()
-        {
-            Calls.Add("schedule");
-            return Task.CompletedTask;
-        }
     }
 
     private InMemorySettings _settings = null!;
@@ -83,7 +77,7 @@ public sealed class WidgetAppearanceServiceTests
     {
         await _service.Handle(new SaveWidgetAppearanceCommand("#abcdef", 1, 60, "custom"));
 
-        Assert.That(_updater.Calls, Is.EqualTo(new[] { "refresh", "schedule" }));
+        Assert.That(_updater.Calls, Is.EqualTo(new[] { "refresh" }));
         Assert.That(_updater.BackgroundWhenRefreshed, Is.EqualTo("#abcdef"), "the widgets must read the new colour when they redraw");
     }
 

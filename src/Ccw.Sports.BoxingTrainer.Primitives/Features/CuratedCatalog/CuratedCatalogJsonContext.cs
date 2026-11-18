@@ -10,7 +10,6 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.CuratedCatalog;
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     WriteIndented = true)]
-[JsonSerializable(typeof(CatalogSchemaVersionProbe))]
 [JsonSerializable(typeof(CuratedCatalogDocumentV1))]
 internal sealed partial class CuratedCatalogJsonContext : JsonSerializerContext
 {
