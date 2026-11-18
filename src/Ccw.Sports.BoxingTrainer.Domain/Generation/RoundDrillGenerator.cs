@@ -107,7 +107,7 @@ public sealed class RoundDrillGenerator
         while (index < slotCount)
         {
             var remaining = slotCount - index;
-            var style = ChooseStyle(random, remaining);
+            var style = ChooseStyle(random);
             var id = $"{roundId}-d{index + 1}";
             var chunksLeft = chunks.Count - chunkIndex;
             if (style == DrillExecutionMode.CoachPacedRepetition && remaining >= 2 && random.NextInt(2) == 0)
@@ -159,7 +159,7 @@ public sealed class RoundDrillGenerator
         return chunks;
     }
 
-    private DrillExecutionMode ChooseStyle(GenerationRandom random, int remainingSlots)
+    private DrillExecutionMode ChooseStyle(GenerationRandom random)
     {
         (DrillExecutionMode Mode, int Weight)[] weights = _options.Objective switch
         {

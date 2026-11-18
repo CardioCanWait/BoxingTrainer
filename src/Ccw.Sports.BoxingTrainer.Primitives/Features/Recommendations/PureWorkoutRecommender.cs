@@ -93,20 +93,16 @@ public static class PureWorkoutRecommender
         var latest = history.OrderByDescending(h => h.CompletedAt).ThenBy(h => h.Id, StringComparer.Ordinal).First();
         var candidates = suitable.Count > 1 ? suitable.Where(o => o != latest.Objective).ToList() : suitable.ToList();
 
+        // Candidates are already in RotationOrder and OrderBy is stable, so rotation order is the final tie-break.
         var chosen = candidates
-            .Select((objective, index) => (objective, index))
-            .OrderBy(c => completed.Any(h => h.Objective == c.objective) ? 1 : 0)
-            .ThenBy(c => completed.Where(h => h.Objective == c.objective).Select(h => h.CompletedAt).DefaultIfEmpty(DateTimeOffset.MinValue).Max())
-            .ThenBy(c => completed.Count(h => h.Objective == c.objective))
-            .ThenBy(c => RotationIndex(c.objective))
-            .First()
-            .objective;
+            .OrderBy(o => completed.Any(h => h.Objective == o) ? 1 : 0)
+            .ThenBy(o => completed.Where(h => h.Objective == o).Select(h => h.CompletedAt).DefaultIfEmpty(DateTimeOffset.MinValue).Max())
+            .ThenBy(o => completed.Count(h => h.Objective == o))
+            .First();
 
         reason = completed.Any(h => h.Objective == chosen) ? RecommendationReason.LongestSinceTrained : RecommendationReason.NotTrainedYet;
         return chosen;
     }
-
-    private static int RotationIndex(WorkoutObjective objective) => Array.IndexOf(RotationOrder, objective);
 
     private static WorkoutRecommendationSpec CreateSpec(UserPreferences preferences, AdaptationProfile profile, SkillLevel skill, WorkoutObjective objective)
     {

@@ -7,9 +7,9 @@ namespace Ccw.Sports.BoxingTrainer.Ports.Contracts.Driving;
 /// </summary>
 public interface IWidgetUpdaterPort
 {
-    /// <summary>Redraws or reloads every placed widget of the app so it shows the current data and appearance.</summary>
+    /// <summary>
+    /// Redraws or reloads every placed widget of the app so it shows the current data and appearance, and (re)arms the periodic self-refresh of the
+    /// placed widgets using the saved refresh interval, as one coordinated operation.
+    /// </summary>
     Task RefreshWidgetsAsync();
-
-    /// <summary>(Re)arms the periodic self-refresh of the placed widgets using the saved refresh interval.</summary>
-    Task ScheduleAutoRefreshAsync();
 }

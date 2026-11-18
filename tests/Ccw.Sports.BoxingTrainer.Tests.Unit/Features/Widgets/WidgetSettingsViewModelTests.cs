@@ -145,7 +145,6 @@ public sealed class WidgetSettingsViewModelTests
         Assert.That(_settings.GetDouble(WidgetSettingsKeys.BackgroundOpacity, 0), Is.EqualTo(0.75));
         Assert.That(_settings.GetDouble(WidgetSettingsKeys.RefreshIntervalMinutes, 0), Is.EqualTo(120));
         await _updater.Received(1).RefreshWidgetsAsync();
-        await _updater.Received(1).ScheduleAutoRefreshAsync();
     }
 
     [Test]

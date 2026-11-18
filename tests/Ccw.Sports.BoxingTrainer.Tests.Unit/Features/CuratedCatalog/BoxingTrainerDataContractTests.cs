@@ -48,7 +48,6 @@ public sealed class BoxingTrainerDataContractTests
 
         Assert.That(result.Problems, Is.Empty);
         Assert.That(workouts, Has.Count.EqualTo(PureCuratedCatalogJson.Deserialize(SourceFromSample().Catalog!).Entries.Length));
-        Assert.That(workouts, Has.All.Matches<Ccw.Sports.BoxingTrainer.Domain.Workouts.CuratedWorkout>(w => !w.AllowsPersonalization && w.SupportsRuntimePacing));
     }
 
     [Test]

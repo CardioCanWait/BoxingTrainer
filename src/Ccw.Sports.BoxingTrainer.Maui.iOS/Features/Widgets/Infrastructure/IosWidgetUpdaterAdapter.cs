@@ -40,21 +40,6 @@ public sealed class IosWidgetUpdaterAdapter(
         }
     }
 
-    /// <inheritdoc />
-    public async Task ScheduleAutoRefreshAsync()
-    {
-        try
-        {
-            settingsWriter.Publish();
-        }
-        catch (Exception exception)
-        {
-            logger.Error(LogCategories.Lifecycle, "Apple widget scheduling preferences could not be published.", exception);
-        }
-
-        await ReloadAsync();
-    }
-
     private async Task PublishNextSnapshotAsync()
     {
         for (var attempt = 0; attempt < MaxAttempts; attempt++)
