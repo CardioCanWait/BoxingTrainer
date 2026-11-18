@@ -956,7 +956,7 @@
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Footwork: stepping forward. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniquePivot" xml:space="preserve">
-    <value>Пивот</value>
+    <value>Півот</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Footwork: turning on the front foot to change the angle. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueSidestep" xml:space="preserve">
@@ -980,7 +980,7 @@
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Conditioning exercise: jumping out of a squat. Plural, used as a call. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueMountainClimber" xml:space="preserve">
-    <value>Альпініст</value>
+    <value>Альпіністи</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Conditioning exercise: running knees-to-chest in a plank position. Plural, used as a call. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueBurpee" xml:space="preserve">
@@ -1027,14 +1027,6 @@
     <value>Мета: {0}</value>
     <comment>Header line of the workout summary naming the training goal. {0} is the goal name such as 'Power' (already localized); keep the placeholder. ccw-localization-max-chars: 40</comment>
   </data>
-  <data name="SummaryWarmUp" xml:space="preserve">
-    <value>Розминка</value>
-    <comment>Heading of the warm-up block in the workout summary. ccw-localization-max-chars: 24</comment>
-  </data>
-  <data name="SummaryCoolDown" xml:space="preserve">
-    <value>Заминка</value>
-    <comment>Heading of the cool-down block at the end of the workout summary. ccw-localization-max-chars: 24</comment>
-  </data>
   <data name="SummaryRoundFormat" xml:space="preserve">
     <value>Раунд {0}</value>
     <comment>Heading of one boxing round in the workout summary. {0} is the round number; keep the placeholder. ccw-localization-max-chars: 24</comment>
@@ -1078,10 +1070,6 @@
   <data name="SummaryFinisher" xml:space="preserve">
     <value>Фініш</value>
     <comment>Label for a short, all-out last drill of a round. ccw-localization-max-chars: 20</comment>
-  </data>
-  <data name="SheetCustomizeButton" xml:space="preserve">
-    <value>Змінити</value>
-    <comment>Button in the Start Workout pop-up that opens the customization screen prefilled from the tapped workout, so the user can create a variation of it. ccw-localization-max-chars: 24</comment>
   </data>
   <data name="SheetSummaryButton" xml:space="preserve">
     <value>Дивитись підсумок</value>

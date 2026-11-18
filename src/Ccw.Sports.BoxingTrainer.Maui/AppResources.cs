@@ -319,8 +319,6 @@ public static class AppResources
     public static string GoalExplainMixed => Get(nameof(GoalExplainMixed));
     public static string SummaryTitle => Get(nameof(SummaryTitle));
     public static string SummaryGoalFormat => Get(nameof(SummaryGoalFormat));
-    public static string SummaryWarmUp => Get(nameof(SummaryWarmUp));
-    public static string SummaryCoolDown => Get(nameof(SummaryCoolDown));
     public static string SummaryRoundFormat => Get(nameof(SummaryRoundFormat));
     public static string SummaryFocusFormat => Get(nameof(SummaryFocusFormat));
     public static string SummaryRestFormat => Get(nameof(SummaryRestFormat));
@@ -332,7 +330,6 @@ public static class AppResources
     public static string SummaryDrillSelfPaced => Get(nameof(SummaryDrillSelfPaced));
     public static string SummaryDrillConditioning => Get(nameof(SummaryDrillConditioning));
     public static string SummaryFinisher => Get(nameof(SummaryFinisher));
-    public static string SheetCustomizeButton => Get(nameof(SheetCustomizeButton));
     public static string SheetSummaryButton => Get(nameof(SheetSummaryButton));
     public static string HomeCreateCustomButton => Get(nameof(HomeCreateCustomButton));
 }

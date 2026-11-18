@@ -916,11 +916,11 @@
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Elbow strike chopping downward. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueSlip" xml:space="preserve">
-    <value>Né đầu (slip)</value>
+    <value>Né đầu</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: moving the head off the line of a punch. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueDuck" xml:space="preserve">
-    <value>Cúi né (duck)</value>
+    <value>Cúi né</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: dropping under a punch or kick. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueRoll" xml:space="preserve">
@@ -932,7 +932,7 @@
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: leaning the upper body back out of range. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueParry" xml:space="preserve">
-    <value>Gạt đòn (parry)</value>
+    <value>Gạt đòn</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: slapping a punch aside with the hand. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueBlockHigh" xml:space="preserve">
@@ -956,7 +956,7 @@
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Footwork: stepping forward. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniquePivot" xml:space="preserve">
-    <value>Xoay trụ (pivot)</value>
+    <value>Xoay trụ</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Footwork: turning on the front foot to change the angle. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueSidestep" xml:space="preserve">
@@ -1027,14 +1027,6 @@
     <value>Mục tiêu: {0}</value>
     <comment>Header line of the workout summary naming the training goal. {0} is the goal name such as 'Power' (already localized); keep the placeholder. ccw-localization-max-chars: 40</comment>
   </data>
-  <data name="SummaryWarmUp" xml:space="preserve">
-    <value>Khởi động</value>
-    <comment>Heading of the warm-up block in the workout summary. ccw-localization-max-chars: 24</comment>
-  </data>
-  <data name="SummaryCoolDown" xml:space="preserve">
-    <value>Thả lỏng</value>
-    <comment>Heading of the cool-down block at the end of the workout summary. ccw-localization-max-chars: 24</comment>
-  </data>
   <data name="SummaryRoundFormat" xml:space="preserve">
     <value>Hiệp {0}</value>
     <comment>Heading of one boxing round in the workout summary. {0} is the round number; keep the placeholder. ccw-localization-max-chars: 24</comment>
@@ -1078,10 +1070,6 @@
   <data name="SummaryFinisher" xml:space="preserve">
     <value>Finisher</value>
     <comment>Label for a short, all-out last drill of a round. ccw-localization-max-chars: 20</comment>
-  </data>
-  <data name="SheetCustomizeButton" xml:space="preserve">
-    <value>Tùy chỉnh</value>
-    <comment>Button in the Start Workout pop-up that opens the customization screen prefilled from the tapped workout, so the user can create a variation of it. ccw-localization-max-chars: 24</comment>
   </data>
   <data name="SheetSummaryButton" xml:space="preserve">
     <value>Xem tóm tắt</value>

@@ -1027,14 +1027,6 @@
     <value>목표: {0}</value>
     <comment>Header line of the workout summary naming the training goal. {0} is the goal name such as 'Power' (already localized); keep the placeholder. ccw-localization-max-chars: 40</comment>
   </data>
-  <data name="SummaryWarmUp" xml:space="preserve">
-    <value>워밍업</value>
-    <comment>Heading of the warm-up block in the workout summary. ccw-localization-max-chars: 24</comment>
-  </data>
-  <data name="SummaryCoolDown" xml:space="preserve">
-    <value>쿨다운</value>
-    <comment>Heading of the cool-down block at the end of the workout summary. ccw-localization-max-chars: 24</comment>
-  </data>
   <data name="SummaryRoundFormat" xml:space="preserve">
     <value>{0}라운드</value>
     <comment>Heading of one boxing round in the workout summary. {0} is the round number; keep the placeholder. ccw-localization-max-chars: 24</comment>
@@ -1078,10 +1070,6 @@
   <data name="SummaryFinisher" xml:space="preserve">
     <value>피니셔</value>
     <comment>Label for a short, all-out last drill of a round. ccw-localization-max-chars: 20</comment>
-  </data>
-  <data name="SheetCustomizeButton" xml:space="preserve">
-    <value>커스터마이즈</value>
-    <comment>Button in the Start Workout pop-up that opens the customization screen prefilled from the tapped workout, so the user can create a variation of it. ccw-localization-max-chars: 24</comment>
   </data>
   <data name="SheetSummaryButton" xml:space="preserve">
     <value>요약 보기</value>
