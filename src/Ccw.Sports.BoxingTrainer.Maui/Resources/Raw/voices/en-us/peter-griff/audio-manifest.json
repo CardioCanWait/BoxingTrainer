@@ -1,0 +1,443 @@
+{
+  "voiceId": "en-us.peter-griff",
+  "locale": "en-US",
+  "speaker": "Peter Griff",
+  "provider": "fish-audio",
+  "model": "fish-audio/drama-3",
+  "voice": "118ac7e294ec43aca931ec72892f7753",
+  "responseFormat": "mp3",
+  "fragments": [
+    {
+      "key": "duration.1-minute",
+      "durationMs": 599,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "duration.10-seconds",
+      "durationMs": 846,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "duration.15-seconds",
+      "durationMs": 1272,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "duration.2-minutes",
+      "durationMs": 762,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "duration.20-seconds",
+      "durationMs": 1171,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "duration.3-minutes",
+      "durationMs": 787,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "duration.30-seconds",
+      "durationMs": 956,
+      "leadingSilenceMs": 26,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "duration.45-seconds",
+      "durationMs": 1273,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "duration.5-minutes",
+      "durationMs": 876,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "duration.5-seconds",
+      "durationMs": 868,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "duration.90-seconds",
+      "durationMs": 1109,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 84
+    },
+    {
+      "key": "feedback.good",
+      "durationMs": 446,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "feedback.keep-going",
+      "durationMs": 731,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "feedback.slowing-down",
+      "durationMs": 1364,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "feedback.speeding-up",
+      "durationMs": 876,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "feedback.stay-sharp",
+      "durationMs": 905,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "feedback.well-done",
+      "durationMs": 678,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "instruction.breathe",
+      "durationMs": 679,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "instruction.combine",
+      "durationMs": 741,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "instruction.keep-guard-up",
+      "durationMs": 608,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "instruction.move-around",
+      "durationMs": 764,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "instruction.reset-stance",
+      "durationMs": 1365,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 78
+    },
+    {
+      "key": "instruction.switch-stance",
+      "durationMs": 1091,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.block-body",
+      "durationMs": 883,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 81
+    },
+    {
+      "key": "technique.block-high",
+      "durationMs": 781,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.body-cross",
+      "durationMs": 910,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.body-jab",
+      "durationMs": 872,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.burpee",
+      "durationMs": 612,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.check-kick",
+      "durationMs": 863,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.cross",
+      "durationMs": 582,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.downward-elbow",
+      "durationMs": 1204,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.duck",
+      "durationMs": 452,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.jab",
+      "durationMs": 469,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.lead-body-hook",
+      "durationMs": 1032,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.lead-elbow",
+      "durationMs": 841,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.lead-high-kick",
+      "durationMs": 1195,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.lead-hook",
+      "durationMs": 723,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.lead-knee",
+      "durationMs": 995,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.lead-low-kick",
+      "durationMs": 1026,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.lead-middle-kick",
+      "durationMs": 1189,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.lead-teep",
+      "durationMs": 911,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.lead-uppercut",
+      "durationMs": 954,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.lean-back",
+      "durationMs": 687,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.mountain-climber",
+      "durationMs": 1032,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.parry",
+      "durationMs": 462,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.pivot",
+      "durationMs": 365,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.pushup",
+      "durationMs": 802,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.rear-body-hook",
+      "durationMs": 1315,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.rear-elbow",
+      "durationMs": 1026,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.rear-high-kick",
+      "durationMs": 1179,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.rear-hook",
+      "durationMs": 809,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.rear-knee",
+      "durationMs": 868,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 79
+    },
+    {
+      "key": "technique.rear-low-kick",
+      "durationMs": 1190,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 78
+    },
+    {
+      "key": "technique.rear-middle-kick",
+      "durationMs": 1072,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.rear-teep",
+      "durationMs": 828,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.rear-uppercut",
+      "durationMs": 986,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.roll",
+      "durationMs": 524,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 81
+    },
+    {
+      "key": "technique.sidestep",
+      "durationMs": 710,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.slip",
+      "durationMs": 520,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 72
+    },
+    {
+      "key": "technique.sprawl",
+      "durationMs": 961,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.squat-jump",
+      "durationMs": 975,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.step-back",
+      "durationMs": 999,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 78
+    },
+    {
+      "key": "technique.step-forward",
+      "durationMs": 817,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 77
+    },
+    {
+      "key": "technique.switch-kick",
+      "durationMs": 796,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 67
+    },
+    {
+      "key": "technique.switch-stance",
+      "durationMs": 1132,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "transition.get-ready",
+      "durationMs": 592,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "transition.last-round",
+      "durationMs": 894,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "transition.rest-start",
+      "durationMs": 638,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 81
+    },
+    {
+      "key": "transition.round-end",
+      "durationMs": 860,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "transition.round-start",
+      "durationMs": 475,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "transition.ten-seconds-left",
+      "durationMs": 1192,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "transition.workout-complete",
+      "durationMs": 1234,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    }
+  ]
+}
