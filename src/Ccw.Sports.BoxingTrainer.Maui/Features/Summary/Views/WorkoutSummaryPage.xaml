@@ -11,7 +11,7 @@
         <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpacingMd}">
 
             <!-- Goal: the objective of the workout and one plain sentence saying what it means -->
-            <Border Style="{StaticResource CompactCard}">
+            <Border Style="{StaticResource CompactCard}" IsVisible="{Binding HasSummary}">
                 <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
                     <Label Text="{Binding GoalLine}" Style="{StaticResource FormSectionHeading}" />
                     <Label Text="{Binding GoalExplanation}" />

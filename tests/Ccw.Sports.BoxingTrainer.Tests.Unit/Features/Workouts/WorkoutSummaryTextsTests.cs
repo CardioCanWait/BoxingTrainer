@@ -167,11 +167,13 @@ public sealed class WorkoutSummaryTextsTests
         viewModel.LoadCommand.Execute(null);
         Assert.That(viewModel.Blocks, Is.Empty);
         Assert.That(viewModel.GoalLine, Is.Empty);
+        Assert.That(viewModel.HasSummary, Is.False);
 
         launcher.ShowAsync(Workout()).GetAwaiter().GetResult();
         viewModel.LoadCommand.Execute(null);
 
         Assert.That(viewModel.GoalLine, Is.EqualTo("Goal: Technique"));
         Assert.That(viewModel.Blocks, Has.Count.EqualTo(2));
+        Assert.That(viewModel.HasSummary, Is.True);
     }
 }

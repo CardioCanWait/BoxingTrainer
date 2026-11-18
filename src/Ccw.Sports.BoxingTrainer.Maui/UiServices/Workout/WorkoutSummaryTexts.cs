@@ -131,8 +131,12 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
         return new SummaryDrillView(techniques, description, drill.IsFinisher ? AppResources.SummaryFinisher : null);
     }
 
-    private string ModeName(TrainingMode mode) =>
-        mode == TrainingMode.HeavyBag ? AppResources.CustomizeHeavyBag : AppResources.CustomizeShadowboxing;
+    private static string ModeName(TrainingMode mode) => mode switch
+    {
+        TrainingMode.HeavyBag => AppResources.CustomizeHeavyBag,
+        TrainingMode.Shadowboxing => AppResources.CustomizeShadowboxing,
+        _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown training mode."),
+    };
 
     private static string SecondsText(TimeSpan duration) =>
         Format(AppResources.SummarySeconds, PureSummaryTiming.Seconds(duration).ToString("0.#", Culture));

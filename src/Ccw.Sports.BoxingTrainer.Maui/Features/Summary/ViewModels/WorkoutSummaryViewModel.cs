@@ -16,6 +16,9 @@ public partial class WorkoutSummaryViewModel(WorkoutSummaryService summary, Work
     private const string LogCategory = "Summary";
 
     [ObservableProperty]
+    private bool hasSummary;
+
+    [ObservableProperty]
     private string goalLine = string.Empty;
 
     [ObservableProperty]
@@ -34,6 +37,7 @@ public partial class WorkoutSummaryViewModel(WorkoutSummaryService summary, Work
         if (plan is null)
         {
             logger.Warn(LogCategory, "The summary page opened without a workout to describe.");
+            HasSummary = false;
             Blocks = [];
             return;
         }
@@ -43,5 +47,6 @@ public partial class WorkoutSummaryViewModel(WorkoutSummaryService summary, Work
         GoalExplanation = view.GoalExplanation;
         Overview = view.Overview;
         Blocks = view.Blocks;
+        HasSummary = true;
     }
 }
