@@ -191,6 +191,16 @@ public sealed class ExecutionPrimitivesTests
     }
 
     [Test]
+    public void CuePlan_RepeatedCombinationStartingWithSidedTechnique_RestartsExplicit()
+    {
+        // lead-hook (explicit, opens), cross, lead-hook (bare, opposite of cross); the next cycle opens explicit again.
+        var plan = PureDrillCuePlan.Create(DrillOf(DrillExecutionMode.IndividualCommands, "lead-hook", "cross", "lead-hook"), TechniqueCueStyle.Names);
+
+        Assert.That(plan.Units.Select(u => u.Single().ToString()), Is.EqualTo(new[] { "technique.lead-hook", "technique.cross", "technique.hook" }));
+        Assert.That(plan.UnitAt(3)!.Single().ToString(), Is.EqualTo("technique.lead-hook"));
+    }
+
+    [Test]
     public void CuePlan_FirstSidedTechniqueOfAnyMode_IsExplicit()
     {
         foreach (var mode in new[] { DrillExecutionMode.IndividualCommands, DrillExecutionMode.ContinuousSequence, DrillExecutionMode.CoachPacedRepetition })
