@@ -62,9 +62,9 @@ public partial class WorkoutSurveyViewModel : ObservableObject, IQueryAttributab
     /// <summary>The difficulty question.</summary>
     public SurveyQuestion Difficulty { get; }
 
-    /// <summary>Takes over the session id the survey was opened for.</summary>
+    /// <summary>Takes over the session id the survey was opened for; the navigation service sends it escaped (<see cref="Uri.EscapeDataString(string)"/>), so it is unescaped here once.</summary>
     void IQueryAttributable.ApplyQueryAttributes(IDictionary<string, object> query) =>
-        _entryId = query.TryGetValue(EntryIdQueryKey, out var id) && id is string text && !string.IsNullOrWhiteSpace(text) ? text : _entryId;
+        _entryId = query.TryGetValue(EntryIdQueryKey, out var id) && id is string text && !string.IsNullOrWhiteSpace(text) ? Uri.UnescapeDataString(text) : _entryId;
 
     /// <summary>Enables submitting once the page appears; without a session there is nothing to answer about and the page closes.</summary>
     [RelayCommand]

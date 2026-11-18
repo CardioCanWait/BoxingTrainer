@@ -117,6 +117,20 @@ public sealed class WorkoutSurveyViewModelTests
     }
 
     [Test]
+    public async Task AnEscapedSessionIdInTheNavigationQuery_IsUnescapedBeforeItIsUsed()
+    {
+        var odd = "entry 1/a+b";
+        await _history.AppendAsync(UserDataFixtures.History(odd));
+        ((IQueryAttributable)_sut).ApplyQueryAttributes(new Dictionary<string, object> { [WorkoutSurveyViewModel.EntryIdQueryKey] = Uri.EscapeDataString(odd) });
+        await _sut.LoadCommand.ExecuteAsync(null);
+        _sut.Exertion.Choices[4].SelectCommand.Execute(null);
+
+        await _sut.SubmitCommand.ExecuteAsync(null);
+
+        Assert.That(_sut.HasFailed, Is.False);
+    }
+
+    [Test]
     public async Task WithASessionIdInTheNavigationQuery_ThePageStaysOpen()
     {
         await OpenForAsync("h1");
