@@ -27,7 +27,29 @@
                             </Button.Triggers>
                         </Button>
                     </Grid>
-                    <Label Text="{x:Static res:AppResources.VoiceCuesNumbersInfo}" IsVisible="{Binding IsNumbers}" Style="{StaticResource RowSubtitle}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource CompactCard}">
+                <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
+                    <Label Text="{x:Static res:AppResources.VoiceCuesPunchGuideHeading}" Style="{StaticResource FormSectionHeading}" SemanticProperties.HeadingLevel="Level2" />
+                    <VerticalStackLayout Spacing="{StaticResource SpacingSm}" BindableLayout.ItemsSource="{Binding PunchGuide}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PunchGuideItem">
+                                <Border Style="{StaticResource PunchGuideCard}">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
+                                        <Image Source="{Binding Image}" Style="{StaticResource PunchGuideImage}" />
+                                        <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource SpacingSm}" VerticalOptions="Center">
+                                            <HorizontalStackLayout Spacing="{StaticResource SpacingMd}">
+                                                <Label Text="{Binding Number}" Style="{StaticResource PunchGuideNumber}" />
+                                                <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
+                                            <Label Text="{Binding Description}" Style="{StaticResource RowSubtitle}" />
+                                        </VerticalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
             <Label Text="{x:Static res:AppResources.VoiceCuesSideHint}" Style="{StaticResource BodyText}" />

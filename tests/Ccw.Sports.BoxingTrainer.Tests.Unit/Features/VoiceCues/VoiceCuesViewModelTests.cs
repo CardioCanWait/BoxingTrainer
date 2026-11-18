@@ -51,4 +51,18 @@ public sealed class VoiceCuesViewModelTests
         sut.SelectNamesCommand.Execute(null);
         Assert.That(settings.Values[VoiceCueSettingsKeys.CueStyle], Is.EqualTo("names"));
     }
+
+    [Test]
+    public void PunchGuide_ListsTheSixStandardPunchesInOrder_EachWithNameDescriptionAndOwnImage()
+    {
+        var sut = new VoiceCuesViewModel(new VoiceCueStyleService(new InMemorySettings()));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sut.PunchGuide.Select(p => p.Number), Is.EqualTo(new[] { "1", "2", "3", "4", "5", "6" }));
+            Assert.That(sut.PunchGuide.Select(p => p.Name), Has.All.Not.Empty);
+            Assert.That(sut.PunchGuide.Select(p => p.Description), Has.All.Not.Empty);
+            Assert.That(sut.PunchGuide.Select(p => p.Image), Is.Unique.And.All.StartsWith("punch_").And.All.EndsWith(".png"));
+        });
+    }
 }

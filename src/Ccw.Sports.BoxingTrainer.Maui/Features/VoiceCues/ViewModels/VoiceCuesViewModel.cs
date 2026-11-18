@@ -10,7 +10,8 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.VoiceCues.ViewModels;
 /// <summary>
 /// Owns the voice cues page: the choice between hearing techniques by name or by the standard punch numbers. It loads and saves
 /// through <see cref="VoiceCueStyleService"/>; the choice is stored the moment it changes and applies from the next workout.
-/// The page also shows the localized hint that, unless said otherwise, a move is done on the side opposite to the previous one.
+/// The page also shows the localized hint that, unless said otherwise, a move is done on the side opposite to the previous one,
+/// and a guide of the six numbered punches (number, name, description and photo) so users know what each number means.
 /// </summary>
 public partial class VoiceCuesViewModel : ObservableObject
 {
@@ -25,6 +26,17 @@ public partial class VoiceCuesViewModel : ObservableObject
         IsNumbers = style.Handle(new GetVoiceCueStyleQuery()) == TechniqueCueStyle.Numbers;
         _loading = false;
     }
+
+    /// <summary>The six standard punches in number order, each shown as a card with its photo.</summary>
+    public IReadOnlyList<PunchGuideItem> PunchGuide { get; } =
+    [
+        new("1", AppResources.PunchJabName, AppResources.PunchJabDescription, "punch_1_jab.png"),
+        new("2", AppResources.PunchCrossName, AppResources.PunchCrossDescription, "punch_2_cross.png"),
+        new("3", AppResources.PunchLeadHookName, AppResources.PunchLeadHookDescription, "punch_3_lead_hook.png"),
+        new("4", AppResources.PunchRearHookName, AppResources.PunchRearHookDescription, "punch_4_rear_hook.png"),
+        new("5", AppResources.PunchLeadUppercutName, AppResources.PunchLeadUppercutDescription, "punch_5_lead_uppercut.png"),
+        new("6", AppResources.PunchRearUppercutName, AppResources.PunchRearUppercutDescription, "punch_6_rear_uppercut.png"),
+    ];
 
     /// <summary>True when the coach calls the six standard punches by number; false when every technique is called by name.</summary>
     [ObservableProperty]

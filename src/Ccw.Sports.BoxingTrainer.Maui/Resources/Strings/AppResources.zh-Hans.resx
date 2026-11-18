@@ -266,8 +266,32 @@
     <value>名称</value><comment>Choice label: the coach says move names such as jab, cross, hook. Shown on a small segmented button next to the Numbers choice. ccw-localization-max-chars: 14</comment></data>
   <data name="VoiceCuesNumbersOption" xml:space="preserve">
     <value>数字</value><comment>Choice label: the coach says the standard boxing punch numbers (1 to 6) instead of names. Shown on a small segmented button next to the Names choice. ccw-localization-max-chars: 14</comment></data>
-  <data name="VoiceCuesNumbersInfo" xml:space="preserve">
-    <value>数字:1 刺拳,2 直拳,3 前手勾拳,4 后手勾拳,5 前手上勾拳,6 后手上勾拳。其余按名称喊出。</value><comment>Explanation shown when the Numbers choice is selected. It lists the standard boxing punch numbers; use the established boxing terms of the language for the punch names, and the same words for lead (hand nearest the opponent) and rear (hand furthest from the opponent) as in the hint VoiceCuesSideHint. ccw-localization-max-chars: 150</comment></data>
+  <data name="VoiceCuesPunchGuideHeading" xml:space="preserve">
+    <value>六种编号拳法</value><comment>Heading of the card on the voice cues page that shows the six standard boxing punches with their numbers and photos. ccw-localization-max-chars: 30</comment></data>
+  <data name="PunchJabName" xml:space="preserve">
+    <value>刺拳</value><comment>Name of the standard boxing punch number 1, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchJabDescription" xml:space="preserve">
+    <value>前手快速击出的直线拳。</value><comment>One-line description of how punch number 1 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchCrossName" xml:space="preserve">
+    <value>直拳</value><comment>Name of the standard boxing punch number 2, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchCrossDescription" xml:space="preserve">
+    <value>后手转髋击出的直线拳。</value><comment>One-line description of how punch number 2 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchLeadHookName" xml:space="preserve">
+    <value>前手勾拳</value><comment>Name of the standard boxing punch number 3, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchLeadHookDescription" xml:space="preserve">
+    <value>前手向头部短弧线出拳。</value><comment>One-line description of how punch number 3 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchRearHookName" xml:space="preserve">
+    <value>后手勾拳</value><comment>Name of the standard boxing punch number 4, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchRearHookDescription" xml:space="preserve">
+    <value>后手向头部短弧线出拳。</value><comment>One-line description of how punch number 4 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchLeadUppercutName" xml:space="preserve">
+    <value>前手上勾拳</value><comment>Name of the standard boxing punch number 5, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchLeadUppercutDescription" xml:space="preserve">
+    <value>前手向上击打下巴的拳。</value><comment>One-line description of how punch number 5 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchRearUppercutName" xml:space="preserve">
+    <value>后手上勾拳</value><comment>Name of the standard boxing punch number 6, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchRearUppercutDescription" xml:space="preserve">
+    <value>后手向上击打下巴的拳。</value><comment>One-line description of how punch number 6 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
   <data name="VoiceCuesSideHint" xml:space="preserve">
     <value>除非另有说明,招式在与上一招相反的一侧进行。同侧招式会喊“前手”或“后手”,例如“刺拳、直拳、后手勾拳”。</value><comment>Hint on the voice cues page. By default the side alternates from the previous move (after a cross, a hook is a lead hook); when a move should be on the same side as the previous one, the coach says lead (hand or leg nearest the opponent) or rear (furthest from the opponent) first. Keep the quoted example consistent with the translated move names. Never use left or right. ccw-localization-max-chars: 190</comment></data>
   <data name="RefreshIntervalFormat" xml:space="preserve">
