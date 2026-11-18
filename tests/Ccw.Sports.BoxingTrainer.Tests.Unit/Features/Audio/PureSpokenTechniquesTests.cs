@@ -1,0 +1,130 @@
+using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
+using NUnit.Framework;
+
+namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Audio;
+
+/// <summary>
+/// Pins the rules of <see cref="PureSpokenTechniques"/>: which clip each technique of a combination speaks (bare, explicit
+/// lead/rear or a punch number), using the default <see cref="TechniqueCatalog"/> for limbs, levels and stance effects.
+/// </summary>
+[TestFixture]
+public sealed class PureSpokenTechniquesTests
+{
+    private static string[] Names(TechniqueCueStyle style, params string[] ids) =>
+        PureSpokenTechniques.Resolve(ids.Select(Call).ToArray(), style, TechniqueCatalog.Default).Select(k => k.Value).ToArray();
+
+    private static TechniqueCall Call(string id)
+    {
+        var definition = TechniqueCatalog.Default.Get(id);
+        return new TechniqueCall(id, definition.Category, definition.Limb, definition.TargetLevel);
+    }
+
+    [Test]
+    public void Names_HookAfterCross_IsBareBecauseSideAlternates() =>
+        Assert.That(Names(TechniqueCueStyle.Names, "jab", "cross", "lead-hook"), Is.EqualTo(new[] { "technique.jab", "technique.cross", "technique.hook" }));
+
+    [Test]
+    public void Names_RearHookAfterCross_IsExplicitBecauseSameSide() =>
+        Assert.That(Names(TechniqueCueStyle.Names, "jab", "cross", "rear-hook"), Is.EqualTo(new[] { "technique.jab", "technique.cross", "technique.rear-hook" }));
+
+    [TestCase("lead-hook")]
+    [TestCase("rear-uppercut")]
+    [TestCase("lead-teep")]
+    [TestCase("rear-low-kick")]
+    public void Names_FirstSidedTechnique_IsAlwaysExplicit(string id) =>
+        Assert.That(Names(TechniqueCueStyle.Names, id), Is.EqualTo(new[] { "technique." + id }));
+
+    [Test]
+    public void Names_HandAndLegShareOneSideScale()
+    {
+        // cross (rear), lead-hook (lead), rear-teep (rear leg = opposite of lead hook) -> bare.
+        Assert.That(Names(TechniqueCueStyle.Names, "cross", "lead-hook", "rear-teep"), Is.EqualTo(new[] { "technique.cross", "technique.hook", "technique.teep" }));
+        // jab (lead), lead-teep (lead leg = same side) -> explicit.
+        Assert.That(Names(TechniqueCueStyle.Names, "jab", "lead-teep"), Is.EqualTo(new[] { "technique.jab", "technique.lead-teep" }));
+    }
+
+    [Test]
+    public void Names_DefenceKeepsTrackedSide() =>
+        Assert.That(Names(TechniqueCueStyle.Names, "cross", "slip", "lead-hook"), Is.EqualTo(new[] { "technique.cross", "technique.slip", "technique.hook" }));
+
+    [Test]
+    public void Names_DefenceBeforeFirstSidedTechnique_StillExplicit() =>
+        Assert.That(Names(TechniqueCueStyle.Names, "slip", "step-back", "lead-hook"), Is.EqualTo(new[] { "technique.slip", "technique.step-back", "technique.lead-hook" }));
+
+    [Test]
+    public void Names_SwitchStanceFlipsTrackedSide()
+    {
+        // After the jab (lead) and a stance switch the jab hand is the rear one, so the tracked side becomes rear:
+        // a lead-hook is then on the opposite side -> bare.
+        Assert.That(Names(TechniqueCueStyle.Names, "jab", "switch-stance", "lead-hook"), Is.EqualTo(new[] { "technique.jab", "technique.switch-stance", "technique.hook" }));
+        // Tracked becomes rear; a rear-hook is the same side -> explicit.
+        Assert.That(Names(TechniqueCueStyle.Names, "jab", "switch-stance", "rear-hook"), Is.EqualTo(new[] { "technique.jab", "technique.switch-stance", "technique.rear-hook" }));
+    }
+
+    [Test]
+    public void Names_SwitchKickAndDownwardElbow_KeepTheirOwnKeys() =>
+        Assert.That(Names(TechniqueCueStyle.Names, "switch-kick", "downward-elbow"), Is.EqualTo(new[] { "technique.switch-kick", "technique.downward-elbow" }));
+
+    [Test]
+    public void Names_BodyJabKeepsItsKey_AndTracksLeadSide() =>
+        Assert.That(Names(TechniqueCueStyle.Names, "body-jab", "lead-body-hook"), Is.EqualTo(new[] { "technique.body-jab", "technique.lead-body-hook" }));
+
+    [Test]
+    public void Names_BodyHookAfterBodyJab_IsBare() =>
+        Assert.That(Names(TechniqueCueStyle.Names, "body-cross", "lead-body-hook"), Is.EqualTo(new[] { "technique.body-cross", "technique.body-hook" }));
+
+    [Test]
+    public void Numbers_PunchesUseStandardNumbers() =>
+        Assert.That(
+            Names(TechniqueCueStyle.Numbers, "jab", "cross", "lead-hook", "rear-hook", "lead-uppercut", "rear-uppercut"),
+            Is.EqualTo(new[] { "technique.number-1", "technique.number-2", "technique.number-3", "technique.number-4", "technique.number-5", "technique.number-6" }));
+
+    [Test]
+    public void Numbers_KickAfterNumberedPunches_IsNamedWithSideLogic() =>
+        Assert.That(Names(TechniqueCueStyle.Numbers, "jab", "cross", "lead-hook", "rear-teep"), Is.EqualTo(new[] { "technique.number-1", "technique.number-2", "technique.number-3", "technique.teep" }));
+
+    [Test]
+    public void Numbers_BodyPunchesAreNamed() =>
+        Assert.That(Names(TechniqueCueStyle.Numbers, "body-jab", "body-cross"), Is.EqualTo(new[] { "technique.body-jab", "technique.body-cross" }));
+
+    [Test]
+    public void Resolve_EmptyList_ReturnsEmpty() =>
+        Assert.That(Names(TechniqueCueStyle.Names), Is.Empty);
+
+    [Test]
+    public void Resolve_UnknownTechniqueId_PassesThroughAndDoesNotChangeSide()
+    {
+        var calls = new[] { new TechniqueCall("mystery-move", TechniqueCategory.Footwork), Call("lead-hook") };
+
+        var keys = PureSpokenTechniques.Resolve(calls, TechniqueCueStyle.Names, TechniqueCatalog.Default).Select(k => k.Value).ToArray();
+
+        Assert.That(keys, Is.EqualTo(new[] { "technique.mystery-move", "technique.lead-hook" }));
+    }
+
+    [Test]
+    public void Resolve_NullArguments_Throw()
+    {
+        Assert.Throws<ArgumentNullException>(() => PureSpokenTechniques.Resolve(null!, TechniqueCueStyle.Names, TechniqueCatalog.Default));
+        Assert.Throws<ArgumentNullException>(() => PureSpokenTechniques.Resolve([], TechniqueCueStyle.Names, null!));
+    }
+
+    [Test]
+    public void BareAndNumberKeys_AreTheDocumentedSet()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(PureSpokenTechniques.BareKeys().Select(k => k.Value), Is.EquivalentTo(new[]
+            {
+                "technique.hook", "technique.uppercut", "technique.body-hook", "technique.teep", "technique.low-kick",
+                "technique.middle-kick", "technique.high-kick", "technique.knee", "technique.elbow",
+            }));
+            Assert.That(PureSpokenTechniques.NumberKeys().Select(k => k.Value), Is.EqualTo(new[]
+            {
+                "technique.number-1", "technique.number-2", "technique.number-3", "technique.number-4", "technique.number-5", "technique.number-6",
+            }));
+        });
+    }
+}

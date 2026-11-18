@@ -14,7 +14,7 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
     {
         var manifest = await new BundledVoicePackAudioManifestAdapter().GetManifestAsync(CancellationToken.None);
         var techniqueKeys = TechniqueCatalog.Default.All.Select(t => new AudioFragmentKey(AudioFragmentCategory.Technique, t.Id));
-        var expectedKeys = PureAudioVocabulary.FixedKeys().Concat(techniqueKeys).ToHashSet();
+        var expectedKeys = PureAudioVocabulary.FixedKeys().Concat(techniqueKeys).Concat(PureAudioVocabulary.SpokenVariantKeys()).ToHashSet();
 
         Assert.Multiple(() =>
         {
@@ -22,7 +22,7 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
             Assert.That(manifest.Locale, Is.EqualTo("en-US"));
             Assert.That(manifest.AssetFolder, Is.EqualTo("en-us/peter-griff"));
             Assert.That(manifest.Keys, Is.EquivalentTo(expectedKeys));
-            Assert.That(manifest.Count, Is.EqualTo(72));
+            Assert.That(manifest.Count, Is.EqualTo(87));
             Assert.That(manifest.TryGetTiming(new AudioFragmentKey(AudioFragmentCategory.Technique, "jab"), out var jab), Is.True);
             Assert.That(jab.Duration, Is.EqualTo(TimeSpan.FromMilliseconds(469)));
             Assert.That(jab.LeadingSilence, Is.EqualTo(TimeSpan.FromMilliseconds(30)));

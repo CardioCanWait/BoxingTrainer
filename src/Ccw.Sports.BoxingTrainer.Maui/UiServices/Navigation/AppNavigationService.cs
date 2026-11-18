@@ -27,6 +27,9 @@ public sealed class AppNavigationService : IAppNavigationService
     public Task NavigateToWidgetsAsync() => TryGoToAsync(AppShell.WidgetsRoute);
 
     /// <inheritdoc />
+    public Task NavigateToVoiceCuesAsync() => TryGoToAsync(AppShell.VoiceCuesRoute);
+
+    /// <inheritdoc />
     public Task NavigateToCustomizeAsync() => TryGoToAsync(AppShell.CustomizeRoute);
 
     /// <inheritdoc />

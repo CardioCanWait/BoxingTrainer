@@ -258,6 +258,42 @@
     <value>위젯 설정</value><comment>Navigation bar title for the widget settings page. ccw-localization-max-chars: 25</comment></data>
   <data name="AutoRefreshLabel" xml:space="preserve">
     <value>자동 새로고침 (모든 위젯에 적용)</value><comment>Section label for the auto-refresh interval setting. Clarifies the setting affects every widget, not just one. ccw-localization-max-chars: 60</comment></data>
+  <data name="VoiceCuesLink" xml:space="preserve">
+    <value>음성 안내</value><comment>Entry in the navigation drawer and title of the page where the user chooses how the voice coach calls moves (by name or by number). Keep it short. ccw-localization-max-chars: 24</comment></data>
+  <data name="VoiceCuesStyleHeading" xml:space="preserve">
+    <value>코치가 펀치를 부르는 방식</value><comment>Heading above the two choices (names or numbers) for how the voice coach calls punches during a workout. ccw-localization-max-chars: 40</comment></data>
+  <data name="VoiceCuesNamesOption" xml:space="preserve">
+    <value>이름</value><comment>Choice label: the coach says move names such as jab, cross, hook. Shown on a small segmented button next to the Numbers choice. ccw-localization-max-chars: 14</comment></data>
+  <data name="VoiceCuesNumbersOption" xml:space="preserve">
+    <value>숫자</value><comment>Choice label: the coach says the standard boxing punch numbers (1 to 6) instead of names. Shown on a small segmented button next to the Names choice. ccw-localization-max-chars: 14</comment></data>
+  <data name="VoiceCuesPunchGuideHeading" xml:space="preserve">
+    <value>번호가 붙은 6가지 펀치</value><comment>Heading of the card on the voice cues page that shows the six standard boxing punches with their numbers and photos. ccw-localization-max-chars: 30</comment></data>
+  <data name="PunchJabName" xml:space="preserve">
+    <value>잽</value><comment>Name of the standard boxing punch number 1, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchJabDescription" xml:space="preserve">
+    <value>리드 손으로 빠르게 내지르는 스트레이트.</value><comment>One-line description of how punch number 1 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchCrossName" xml:space="preserve">
+    <value>크로스</value><comment>Name of the standard boxing punch number 2, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchCrossDescription" xml:space="preserve">
+    <value>리어 손으로 허리를 돌려 치는 스트레이트.</value><comment>One-line description of how punch number 2 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchLeadHookName" xml:space="preserve">
+    <value>리드 훅</value><comment>Name of the standard boxing punch number 3, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchLeadHookDescription" xml:space="preserve">
+    <value>리드 손으로 머리를 향해 짧게 휘두르는 펀치.</value><comment>One-line description of how punch number 3 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchRearHookName" xml:space="preserve">
+    <value>리어 훅</value><comment>Name of the standard boxing punch number 4, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchRearHookDescription" xml:space="preserve">
+    <value>리어 손으로 머리를 향해 짧게 휘두르는 펀치.</value><comment>One-line description of how punch number 4 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchLeadUppercutName" xml:space="preserve">
+    <value>리드 어퍼컷</value><comment>Name of the standard boxing punch number 5, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchLeadUppercutDescription" xml:space="preserve">
+    <value>리드 손으로 턱을 올려 치는 펀치.</value><comment>One-line description of how punch number 5 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchRearUppercutName" xml:space="preserve">
+    <value>리어 어퍼컷</value><comment>Name of the standard boxing punch number 6, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchRearUppercutDescription" xml:space="preserve">
+    <value>리어 손으로 턱을 올려 치는 펀치.</value><comment>One-line description of how punch number 6 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="VoiceCuesSideHint" xml:space="preserve">
+    <value>별도 언급이 없으면 기술은 이전 기술의 반대쪽으로 합니다. 같은 쪽 기술은 "리드" 또는 "리어"로 부릅니다. 예: "잽, 크로스, 리어 훅".</value><comment>Hint on the voice cues page. By default the side alternates from the previous move (after a cross, a hook is a lead hook); when a move should be on the same side as the previous one, the coach says lead (hand or leg nearest the opponent) or rear (furthest from the opponent) first. Keep the quoted example consistent with the translated move names. Never use left or right. ccw-localization-max-chars: 190</comment></data>
   <data name="RefreshIntervalFormat" xml:space="preserve">
     <value>{0:F0}분마다 자동으로 새로고침</value><comment>Dynamic label showing the selected auto-refresh interval. {0} is replaced by a number — preserve it exactly. ccw-localization-max-chars: 55</comment></data>
   <data name="AppearanceLabel" xml:space="preserve">

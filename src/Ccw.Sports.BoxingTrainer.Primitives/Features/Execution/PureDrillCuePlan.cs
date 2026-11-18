@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
@@ -18,15 +19,17 @@ public sealed record DrillCuePlan(IReadOnlyList<AudioFragmentKey> Intro, IReadOn
 /// Turns a <see cref="DrillPlan"/> into the audio it needs, using the semantic vocabulary only. Individual commands become
 /// one unit per technique at the command interval; a continuous sequence is one unit repeated at the command interval;
 /// coach-paced repetition is one unit repeated at the repeat interval; timed self-paced repetition and conditioning are an
-/// announcement followed by silence. Deterministic, no timing or playback.
+/// announcement followed by silence. Which clip each technique speaks (bare, explicit lead/rear or a punch number) is decided
+/// once per drill by <see cref="PureSpokenTechniques"/> over the whole technique list, so every restart of a repeated
+/// combination begins with its explicit first technique. Deterministic, no timing or playback.
 /// </summary>
 public static class PureDrillCuePlan
 {
-    /// <summary>Builds the cue plan of <paramref name="drill"/>.</summary>
-    public static DrillCuePlan Create(DrillPlan drill)
+    /// <summary>Builds the cue plan of <paramref name="drill"/>, voicing its techniques in the given <paramref name="style"/>.</summary>
+    public static DrillCuePlan Create(DrillPlan drill, TechniqueCueStyle style)
     {
         ArgumentNullException.ThrowIfNull(drill);
-        var keys = drill.Techniques.Select(PureAudioVocabulary.ForTechnique).ToArray();
+        var keys = PureSpokenTechniques.Resolve(drill.Techniques, style, TechniqueCatalog.Default).ToArray();
         return drill.ExecutionMode switch
         {
             DrillExecutionMode.IndividualCommands => new DrillCuePlan([], keys.Select(k => (IReadOnlyList<AudioFragmentKey>)[k]).ToArray(), drill.CommandInterval),

@@ -287,6 +287,30 @@
         <Setter Property="MinimumHeightRequest" Value="{StaticResource ControlHeightLarge}" />
     </Style>
 
+    <!-- Secondary card nested inside a larger card: one numbered punch with its photo on the left and name and description on the right. -->
+    <Style x:Key="PunchGuideCard" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource ValueBadgeFillBrush}" />
+        <Setter Property="Stroke" Value="{StaticResource OutlineBrush}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+        <Setter Property="StrokeThickness" Value="{StaticResource BorderThin}" />
+        <Setter Property="Padding" Value="12,8" />
+    </Style>
+
+    <Style x:Key="PunchGuideImage" TargetType="Image">
+        <Setter Property="WidthRequest" Value="84" />
+        <Setter Property="HeightRequest" Value="112" />
+        <Setter Property="Aspect" Value="AspectFit" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
+    <Style x:Key="PunchGuideNumber" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource AccentBright}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
     <Style x:Key="OptionTileLabel" TargetType="Label">
         <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
         <Setter Property="HorizontalTextAlignment" Value="Center" />

@@ -1,11 +1,14 @@
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
 using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
@@ -392,5 +395,22 @@ public sealed class WorkoutExecutionRuntimeTests
         Assert.That(summary.HistoryRecorded, Is.False);
         Assert.That(rig.Checkpoints.Stored, Is.Not.Null);
         Assert.That(rig.Checkpoints.ClearCalls, Is.EqualTo(0));
+    }
+
+    [TestCase("numbers", true)]
+    [TestCase("names", false)]
+    public async Task SavedCueStyle_DecidesWhetherPunchesAreSpokenAsNumbers(string stored, bool expectNumbers)
+    {
+        var settings = new InMemorySettings();
+        settings.Values[VoiceCueSettingsKeys.CueStyle] = stored;
+        var rig = new ExecutionTestRig(new VoiceCueStyleService(settings));
+
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 20))));
+        await rig.PumpUntilDone(run, Limit);
+
+        var spoken = rig.Player.Plays.Where(p => p.Key.Category == AudioFragmentCategory.Technique).Select(p => p.Key.Value).ToList();
+        Assert.That(spoken, Is.Not.Empty);
+        Assert.That(spoken.Any(k => k.StartsWith("technique.number-", StringComparison.Ordinal)), Is.EqualTo(expectNumbers));
+        Assert.That(spoken.Contains("technique.jab"), Is.EqualTo(!expectNumbers));
     }
 }

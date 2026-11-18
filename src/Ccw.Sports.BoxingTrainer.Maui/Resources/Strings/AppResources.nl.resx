@@ -258,6 +258,42 @@
     <value>Widgetinstellingen</value><comment>Navigation bar title for the widget settings page. ccw-localization-max-chars: 25</comment></data>
   <data name="AutoRefreshLabel" xml:space="preserve">
     <value>Automatisch vernieuwen (geldt voor alle widgets)</value><comment>Section label for the auto-refresh interval setting. Clarifies the setting affects every widget, not just one. ccw-localization-max-chars: 60</comment></data>
+  <data name="VoiceCuesLink" xml:space="preserve">
+    <value>Spraakcues</value><comment>Entry in the navigation drawer and title of the page where the user chooses how the voice coach calls moves (by name or by number). Keep it short. ccw-localization-max-chars: 24</comment></data>
+  <data name="VoiceCuesStyleHeading" xml:space="preserve">
+    <value>Hoe de coach slagen aanroept</value><comment>Heading above the two choices (names or numbers) for how the voice coach calls punches during a workout. ccw-localization-max-chars: 40</comment></data>
+  <data name="VoiceCuesNamesOption" xml:space="preserve">
+    <value>Namen</value><comment>Choice label: the coach says move names such as jab, cross, hook. Shown on a small segmented button next to the Numbers choice. ccw-localization-max-chars: 14</comment></data>
+  <data name="VoiceCuesNumbersOption" xml:space="preserve">
+    <value>Cijfers</value><comment>Choice label: the coach says the standard boxing punch numbers (1 to 6) instead of names. Shown on a small segmented button next to the Names choice. ccw-localization-max-chars: 14</comment></data>
+  <data name="VoiceCuesPunchGuideHeading" xml:space="preserve">
+    <value>De zes genummerde slagen</value><comment>Heading of the card on the voice cues page that shows the six standard boxing punches with their numbers and photos. ccw-localization-max-chars: 30</comment></data>
+  <data name="PunchJabName" xml:space="preserve">
+    <value>Jab</value><comment>Name of the standard boxing punch number 1, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchJabDescription" xml:space="preserve">
+    <value>Snelle rechte stoot met de voorste hand.</value><comment>One-line description of how punch number 1 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchCrossName" xml:space="preserve">
+    <value>Cross</value><comment>Name of the standard boxing punch number 2, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchCrossDescription" xml:space="preserve">
+    <value>Rechte stoot met de achterste hand, heupen draaiend.</value><comment>One-line description of how punch number 2 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchLeadHookName" xml:space="preserve">
+    <value>Voorste hook</value><comment>Name of the standard boxing punch number 3, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchLeadHookDescription" xml:space="preserve">
+    <value>Korte boog naar het hoofd met de voorste hand.</value><comment>One-line description of how punch number 3 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchRearHookName" xml:space="preserve">
+    <value>Achterste hook</value><comment>Name of the standard boxing punch number 4, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchRearHookDescription" xml:space="preserve">
+    <value>Korte boog naar het hoofd met de achterste hand.</value><comment>One-line description of how punch number 4 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchLeadUppercutName" xml:space="preserve">
+    <value>Voorste uppercut</value><comment>Name of the standard boxing punch number 5, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchLeadUppercutDescription" xml:space="preserve">
+    <value>Opwaartse stoot naar de kin met de voorste hand.</value><comment>One-line description of how punch number 5 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchRearUppercutName" xml:space="preserve">
+    <value>Achterste uppercut</value><comment>Name of the standard boxing punch number 6, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchRearUppercutDescription" xml:space="preserve">
+    <value>Opwaartse stoot naar de kin met de achterste hand.</value><comment>One-line description of how punch number 6 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="VoiceCuesSideHint" xml:space="preserve">
+    <value>Tenzij anders gezegd, wordt een slag aan de tegenovergestelde kant van de vorige uitgevoerd. Slagen aan dezelfde kant heten "voorste" of "achterste", bijv. "jab, cross, achterste hook".</value><comment>Hint on the voice cues page. By default the side alternates from the previous move (after a cross, a hook is a lead hook); when a move should be on the same side as the previous one, the coach says lead (hand or leg nearest the opponent) or rear (furthest from the opponent) first. Keep the quoted example consistent with the translated move names. Never use left or right. ccw-localization-max-chars: 190</comment></data>
   <data name="RefreshIntervalFormat" xml:space="preserve">
     <value>Automatisch vernieuwen elke {0:F0} minuten</value><comment>Dynamic label showing the selected auto-refresh interval. {0} is replaced by a number — preserve it exactly. ccw-localization-max-chars: 55</comment></data>
   <data name="AppearanceLabel" xml:space="preserve">

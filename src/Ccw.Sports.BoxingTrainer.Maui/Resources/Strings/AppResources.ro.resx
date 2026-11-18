@@ -258,6 +258,42 @@
     <value>Setari widget</value><comment>Navigation bar title for the widget settings page. ccw-localization-max-chars: 25</comment></data>
   <data name="AutoRefreshLabel" xml:space="preserve">
     <value>Actualizare automata (se aplica tuturor widgeturilor)</value><comment>Section label for the auto-refresh interval setting. Clarifies the setting affects every widget, not just one. ccw-localization-max-chars: 60</comment></data>
+  <data name="VoiceCuesLink" xml:space="preserve">
+    <value>Indicații vocale</value><comment>Entry in the navigation drawer and title of the page where the user chooses how the voice coach calls moves (by name or by number). Keep it short. ccw-localization-max-chars: 24</comment></data>
+  <data name="VoiceCuesStyleHeading" xml:space="preserve">
+    <value>Cum strigă antrenorul loviturile</value><comment>Heading above the two choices (names or numbers) for how the voice coach calls punches during a workout. ccw-localization-max-chars: 40</comment></data>
+  <data name="VoiceCuesNamesOption" xml:space="preserve">
+    <value>Nume</value><comment>Choice label: the coach says move names such as jab, cross, hook. Shown on a small segmented button next to the Numbers choice. ccw-localization-max-chars: 14</comment></data>
+  <data name="VoiceCuesNumbersOption" xml:space="preserve">
+    <value>Numere</value><comment>Choice label: the coach says the standard boxing punch numbers (1 to 6) instead of names. Shown on a small segmented button next to the Names choice. ccw-localization-max-chars: 14</comment></data>
+  <data name="VoiceCuesPunchGuideHeading" xml:space="preserve">
+    <value>Cele șase lovituri numerotate</value><comment>Heading of the card on the voice cues page that shows the six standard boxing punches with their numbers and photos. ccw-localization-max-chars: 30</comment></data>
+  <data name="PunchJabName" xml:space="preserve">
+    <value>Jab</value><comment>Name of the standard boxing punch number 1, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchJabDescription" xml:space="preserve">
+    <value>Lovitură directă rapidă cu mâna din față.</value><comment>One-line description of how punch number 1 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchCrossName" xml:space="preserve">
+    <value>Cross</value><comment>Name of the standard boxing punch number 2, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchCrossDescription" xml:space="preserve">
+    <value>Lovitură directă cu mâna din spate, rotind șoldurile.</value><comment>One-line description of how punch number 2 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchLeadHookName" xml:space="preserve">
+    <value>Croșeu din față</value><comment>Name of the standard boxing punch number 3, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchLeadHookDescription" xml:space="preserve">
+    <value>Arc scurt spre cap cu mâna din față.</value><comment>One-line description of how punch number 3 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchRearHookName" xml:space="preserve">
+    <value>Croșeu din spate</value><comment>Name of the standard boxing punch number 4, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchRearHookDescription" xml:space="preserve">
+    <value>Arc scurt spre cap cu mâna din spate.</value><comment>One-line description of how punch number 4 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchLeadUppercutName" xml:space="preserve">
+    <value>Uppercut din față</value><comment>Name of the standard boxing punch number 5, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchLeadUppercutDescription" xml:space="preserve">
+    <value>Lovitură ascendentă la bărbie cu mâna din față.</value><comment>One-line description of how punch number 5 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchRearUppercutName" xml:space="preserve">
+    <value>Uppercut din spate</value><comment>Name of the standard boxing punch number 6, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+  <data name="PunchRearUppercutDescription" xml:space="preserve">
+    <value>Lovitură ascendentă la bărbie cu mâna din spate.</value><comment>One-line description of how punch number 6 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="VoiceCuesSideHint" xml:space="preserve">
+    <value>Dacă nu se spune altfel, o lovitură se execută pe partea opusă celei anterioare. Loviturile pe aceeași parte se strigă „din față“ sau „din spate“, ex. „jab, cross, croșeu din spate“.</value><comment>Hint on the voice cues page. By default the side alternates from the previous move (after a cross, a hook is a lead hook); when a move should be on the same side as the previous one, the coach says lead (hand or leg nearest the opponent) or rear (furthest from the opponent) first. Keep the quoted example consistent with the translated move names. Never use left or right. ccw-localization-max-chars: 190</comment></data>
   <data name="RefreshIntervalFormat" xml:space="preserve">
     <value>Actualizeaza automat la fiecare {0:F0} minute</value><comment>Dynamic label showing the selected auto-refresh interval. {0} is replaced by a number — preserve it exactly. ccw-localization-max-chars: 55</comment></data>
   <data name="AppearanceLabel" xml:space="preserve">

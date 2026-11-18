@@ -16,6 +16,8 @@ using Ccw.Sports.BoxingTrainer.Maui.Features.Home.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Home.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Survey.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Survey.Views;
+using Ccw.Sports.BoxingTrainer.Maui.Features.VoiceCues.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.VoiceCues.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Widgets;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.About;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Privacy;
@@ -44,6 +46,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddScreen<ActiveWorkoutPage, ActiveWorkoutViewModel>();
         services.AddScreen<WorkoutSurveyPage, WorkoutSurveyViewModel>();
         services.AddWidgetsFeature();
+        services.AddScreen<VoiceCuesPage, VoiceCuesViewModel>();
         services.AddSingleton<AboutService>();
         services.AddScreen<AboutPrivacyPage, AboutPrivacyViewModel>();
         services.AddPrivacy();

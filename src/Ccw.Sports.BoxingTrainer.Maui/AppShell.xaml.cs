@@ -5,6 +5,7 @@ using Ccw.Sports.BoxingTrainer.Maui.Features.Home.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Navigation.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Notifications.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Survey.Views;
+using Ccw.Sports.BoxingTrainer.Maui.Features.VoiceCues.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Widgets.Views;
 
 namespace Ccw.Sports.BoxingTrainer.Maui;
@@ -27,6 +28,9 @@ public partial class AppShell : Shell
     /// <summary>Registered Shell route of the optional workout customization screen.</summary>
     public const string CustomizeRoute = nameof(CustomizePage);
 
+    /// <summary>Registered Shell route of the voice cues page.</summary>
+    public const string VoiceCuesRoute = nameof(VoiceCuesPage);
+
     /// <summary>Registered Shell route of the About &amp; Privacy page.</summary>
     public const string AboutRoute = nameof(AboutPrivacyPage);
 
@@ -44,6 +48,7 @@ public partial class AppShell : Shell
         Routing.RegisterRoute(AboutRoute, typeof(AboutPrivacyPage));
         Routing.RegisterRoute(NotificationsRoute, typeof(NotificationsPage));
         Routing.RegisterRoute(WidgetsRoute, typeof(WidgetSettingsPage));
+        Routing.RegisterRoute(VoiceCuesRoute, typeof(VoiceCuesPage));
         Routing.RegisterRoute(CustomizeRoute, typeof(CustomizePage));
         Routing.RegisterRoute(ActiveWorkoutRoute, typeof(ActiveWorkoutPage));
         Routing.RegisterRoute(SurveyRoute, typeof(WorkoutSurveyPage));

@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
@@ -141,7 +142,7 @@ public sealed class ExecutionPrimitivesTests
     [Test]
     public void CuePlan_IndividualCommandsGiveOneUnitPerTechniqueAndWrap()
     {
-        var plan = PureDrillCuePlan.Create(WorkoutPlanFixtures.Drill());
+        var plan = PureDrillCuePlan.Create(WorkoutPlanFixtures.Drill(), TechniqueCueStyle.Names);
         Assert.That(plan.Intro, Is.Empty);
         Assert.That(plan.Units.Select(u => u.Single().Name), Is.EqualTo(new[] { "jab", "cross" }));
         Assert.That(plan.UnitInterval, Is.EqualTo(TimeSpan.FromSeconds(2)));
@@ -152,12 +153,12 @@ public sealed class ExecutionPrimitivesTests
     [Test]
     public void CuePlan_ContinuousAndCoachPacedUseOneWholeUnit()
     {
-        var continuous = PureDrillCuePlan.Create(WorkoutPlanFixtures.Drill(mode: DrillExecutionMode.ContinuousSequence));
+        var continuous = PureDrillCuePlan.Create(WorkoutPlanFixtures.Drill(mode: DrillExecutionMode.ContinuousSequence), TechniqueCueStyle.Names);
         Assert.That(continuous.Units, Has.Count.EqualTo(1));
         Assert.That(continuous.Units[0].Select(k => k.Name), Is.EqualTo(new[] { "jab", "cross" }));
         Assert.That(continuous.UnitInterval, Is.EqualTo(TimeSpan.FromSeconds(2)));
 
-        var paced = PureDrillCuePlan.Create(WorkoutPlanFixtures.Drill(mode: DrillExecutionMode.CoachPacedRepetition));
+        var paced = PureDrillCuePlan.Create(WorkoutPlanFixtures.Drill(mode: DrillExecutionMode.CoachPacedRepetition), TechniqueCueStyle.Names);
         Assert.That(paced.Units, Has.Count.EqualTo(1));
         Assert.That(paced.UnitInterval, Is.EqualTo(TimeSpan.FromSeconds(6)));
     }
@@ -165,14 +166,59 @@ public sealed class ExecutionPrimitivesTests
     [Test]
     public void CuePlan_SelfPacedAndConditioningAnnounceThenStaySilent()
     {
-        var selfPaced = PureDrillCuePlan.Create(WorkoutPlanFixtures.Drill(mode: DrillExecutionMode.TimedSelfPacedRepetition, seconds: 30));
+        var selfPaced = PureDrillCuePlan.Create(WorkoutPlanFixtures.Drill(mode: DrillExecutionMode.TimedSelfPacedRepetition, seconds: 30), TechniqueCueStyle.Names);
         Assert.That(selfPaced.Units, Is.Empty);
         Assert.That(selfPaced.UnitAt(0), Is.Null);
         Assert.That(selfPaced.Intro.Select(k => k.ToString()), Is.EqualTo(new[] { "technique.jab", "technique.cross", "duration.30-seconds" }));
 
-        var noPhrase = PureDrillCuePlan.Create(WorkoutPlanFixtures.Drill(mode: DrillExecutionMode.Conditioning, seconds: 37));
+        var noPhrase = PureDrillCuePlan.Create(WorkoutPlanFixtures.Drill(mode: DrillExecutionMode.Conditioning, seconds: 37), TechniqueCueStyle.Names);
         Assert.That(noPhrase.Intro.Select(k => k.Category), Is.All.EqualTo(AudioFragmentCategory.Technique));
-        Assert.Throws<ArgumentNullException>(() => PureDrillCuePlan.Create(null!));
+        Assert.Throws<ArgumentNullException>(() => PureDrillCuePlan.Create(null!, TechniqueCueStyle.Names));
+    }
+
+    private static DrillPlan DrillOf(DrillExecutionMode mode, params string[] techniqueIds) =>
+        new("d", WorkoutObjective.Technique, mode,
+            techniqueIds.Select(id => { var d = TechniqueCatalog.Default.Get(id); return new TechniqueCall(id, d.Category, d.Limb, d.TargetLevel); }).ToArray(),
+            TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(2), mode == DrillExecutionMode.CoachPacedRepetition ? TimeSpan.FromSeconds(6) : null);
+
+    [Test]
+    public void CuePlan_NamesStyle_UsesBareClipForOppositeSideAndRestartsExplicit()
+    {
+        var plan = PureDrillCuePlan.Create(DrillOf(DrillExecutionMode.IndividualCommands, "jab", "cross", "lead-hook"), TechniqueCueStyle.Names);
+
+        Assert.That(plan.Units.Select(u => u.Single().ToString()), Is.EqualTo(new[] { "technique.jab", "technique.cross", "technique.hook" }));
+        Assert.That(plan.UnitAt(3)!.Single().ToString(), Is.EqualTo("technique.jab"));
+    }
+
+    [Test]
+    public void CuePlan_RepeatedCombinationStartingWithSidedTechnique_RestartsExplicit()
+    {
+        // lead-hook (explicit, opens), cross, lead-hook (bare, opposite of cross); the next cycle opens explicit again.
+        var plan = PureDrillCuePlan.Create(DrillOf(DrillExecutionMode.IndividualCommands, "lead-hook", "cross", "lead-hook"), TechniqueCueStyle.Names);
+
+        Assert.That(plan.Units.Select(u => u.Single().ToString()), Is.EqualTo(new[] { "technique.lead-hook", "technique.cross", "technique.hook" }));
+        Assert.That(plan.UnitAt(3)!.Single().ToString(), Is.EqualTo("technique.lead-hook"));
+    }
+
+    [Test]
+    public void CuePlan_FirstSidedTechniqueOfAnyMode_IsExplicit()
+    {
+        foreach (var mode in new[] { DrillExecutionMode.IndividualCommands, DrillExecutionMode.ContinuousSequence, DrillExecutionMode.CoachPacedRepetition })
+        {
+            var plan = PureDrillCuePlan.Create(DrillOf(mode, "lead-hook", "cross"), TechniqueCueStyle.Names);
+
+            Assert.That(plan.Units.SelectMany(u => u).First().ToString(), Is.EqualTo("technique.lead-hook"), mode.ToString());
+        }
+    }
+
+    [Test]
+    public void CuePlan_NumbersStyle_VoicesStandardPunchNumbersAndAnnouncements()
+    {
+        var continuous = PureDrillCuePlan.Create(DrillOf(DrillExecutionMode.ContinuousSequence, "jab", "cross", "lead-hook", "rear-teep"), TechniqueCueStyle.Numbers);
+        Assert.That(continuous.Units[0].Select(k => k.ToString()), Is.EqualTo(new[] { "technique.number-1", "technique.number-2", "technique.number-3", "technique.teep" }));
+
+        var announced = PureDrillCuePlan.Create(DrillOf(DrillExecutionMode.TimedSelfPacedRepetition, "jab", "cross"), TechniqueCueStyle.Numbers);
+        Assert.That(announced.Intro.Select(k => k.ToString()), Is.EqualTo(new[] { "technique.number-1", "technique.number-2", "duration.1-minute" }));
     }
 
     [Test]

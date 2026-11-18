@@ -96,6 +96,7 @@ public static class CompositionExtensions
     private static void AddWorkoutExecution(IServiceCollection services)
     {
         services.TryAddSingleton<AudioInstructionService>();
+        services.TryAddSingleton<VoiceCueStyleService>();
         services.TryAddSingleton<ActiveWorkoutRegistry>();
         services.TryAddSingleton<WorkoutExecutionService>();
         services.TryAddSingleton<WorkoutControlService>();

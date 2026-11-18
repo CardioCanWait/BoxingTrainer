@@ -1,8 +1,10 @@
+using Ccw.Foundation.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 using Ccw.Sports.BoxingTrainer.CompositionRoot;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using NUnit.Framework;
@@ -18,6 +20,7 @@ public sealed class WorkoutExecutionCompositionTests
         var services = new ServiceCollection();
         services.AddSingleton(Substitute.For<IWorkoutHistoryPort>());
         services.AddSingleton(Substitute.For<IWorkoutCheckpointPort>());
+        services.AddSingleton<ISettings>(new InMemorySettings());
         if (withAudioPorts)
         {
             services.AddSingleton(Substitute.For<IAudioPlayerPort>());
@@ -36,6 +39,7 @@ public sealed class WorkoutExecutionCompositionTests
         Assert.That(provider.GetRequiredService<WorkoutExecutionService>(), Is.SameAs(provider.GetRequiredService<WorkoutExecutionService>()));
         Assert.That(provider.GetRequiredService<AudioInstructionService>(), Is.SameAs(provider.GetRequiredService<AudioInstructionService>()));
         Assert.That(provider.GetRequiredService<ActiveWorkoutRegistry>(), Is.SameAs(provider.GetRequiredService<ActiveWorkoutRegistry>()));
+        Assert.That(provider.GetRequiredService<VoiceCueStyleService>(), Is.SameAs(provider.GetRequiredService<VoiceCueStyleService>()));
         Assert.That(provider.GetRequiredService<WorkoutControlService>(), Is.Not.Null);
         Assert.That(provider.GetRequiredService<WorkoutRecoveryService>(), Is.Not.Null);
     }
@@ -67,7 +71,7 @@ public sealed class WorkoutExecutionCompositionTests
         {
             Assert.That(manifest.VoiceId, Is.EqualTo("drama3-peter-griff-en-us-v1"));
             Assert.That(manifest.Locale, Is.EqualTo("en-US"));
-            Assert.That(manifest.Count, Is.EqualTo(72));
+            Assert.That(manifest.Count, Is.EqualTo(87));
         });
     }
 }
