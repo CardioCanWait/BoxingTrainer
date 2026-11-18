@@ -31,6 +31,16 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
     }
 
     [Test]
+    public async Task GetManifestAsync_ReusesTheImmutableBundledManifest()
+    {
+        var adapter = new BundledVoicePackAudioManifestAdapter();
+        var first = await adapter.GetManifestAsync(CancellationToken.None);
+        var second = await adapter.GetManifestAsync(CancellationToken.None);
+
+        Assert.That(second, Is.SameAs(first));
+    }
+
+    [Test]
     public async Task EveryManifestKeyHasABundledMp3()
     {
         var manifest = await new BundledVoicePackAudioManifestAdapter().GetManifestAsync(CancellationToken.None);

@@ -12,11 +12,17 @@ namespace Ccw.Sports.BoxingTrainer.Adapters.Driven.Features.Audio.Infrastructure
 public sealed class BundledVoicePackAudioManifestAdapter : IAudioManifestPort
 {
     private const string ManifestResourceName = "Ccw.Sports.BoxingTrainer.Adapters.Driven.Features.Audio.Resources.audio-manifest.json";
+    private static readonly Lazy<AudioManifest> Manifest = new(ReadManifest);
 
     /// <inheritdoc />
     public ValueTask<AudioManifest> GetManifestAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        return ValueTask.FromResult(Manifest.Value);
+    }
+
+    private static AudioManifest ReadManifest()
+    {
         using var stream = typeof(BundledVoicePackAudioManifestAdapter).Assembly.GetManifestResourceStream(ManifestResourceName)
             ?? throw new InvalidOperationException($"Bundled voice manifest resource '{ManifestResourceName}' is missing.");
         using var document = JsonDocument.Parse(stream);
@@ -35,7 +41,7 @@ public sealed class BundledVoicePackAudioManifestAdapter : IAudioManifestPort
             .Select(ReadEntry)
             .ToArray();
 
-        return ValueTask.FromResult(new AudioManifest(voiceId, locale, entries, assetFolder));
+        return new AudioManifest(voiceId, locale, entries, assetFolder);
     }
 
     private static KeyValuePair<AudioFragmentKey, AudioFragmentTiming> ReadEntry(JsonElement item)

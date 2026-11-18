@@ -27,6 +27,11 @@ public sealed class PureVoicePackLayoutTests
     [TestCase("en-us/../speaker")]
     [TestCase("en-us//speaker")]
     [TestCase("en-us/speaker/extra")]
+    [TestCase("en-us/.hidden")]
+    [TestCase("en-us/..")]
+    [TestCase("en-us/a\\b")]
+    [TestCase("en-us/with space")]
+    [TestCase("en-us/ünicode")]
     [TestCase("a\\b")]
     [TestCase("../etc")]
     [TestCase("with space")]
@@ -39,5 +44,5 @@ public sealed class PureVoicePackLayoutTests
 
     [Test]
     public void OverlongAssetFolder_IsRejected()
-        => Assert.That(PureVoicePackLayout.IsSafeAssetFolder(new string('a', 65)), Is.False);
+        => Assert.That(PureVoicePackLayout.IsSafeAssetFolder($"en-us/{new string('a', 60)}"), Is.False);
 }
