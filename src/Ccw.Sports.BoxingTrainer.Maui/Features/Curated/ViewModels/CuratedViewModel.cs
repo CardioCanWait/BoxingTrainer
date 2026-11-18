@@ -12,13 +12,13 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Curated.ViewModels;
 
 /// <summary>
 /// View model of the curated workouts list: shows the workouts cached from the curated catalog (offline once downloaded), lets the user star one to save it
-/// as a favorite or unstar it, and starts the chosen one with a single tap.
+/// as a favorite or unstar it, and opens the shared Start Workout pop-up for the chosen one when it is tapped.
 /// </summary>
 public partial class CuratedViewModel(
     CuratedCatalogService curated,
     FavoriteWorkoutsService favorites,
     WorkoutTexts texts,
-    WorkoutLaunchService launcher,
+    StartWorkoutSheetService sheet,
     IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Curated";
@@ -53,15 +53,15 @@ public partial class CuratedViewModel(
     }
 
     [RelayCommand]
-    private async Task StartAsync(WorkoutRow? row)
+    private async Task OpenAsync(WorkoutRow? row)
     {
         if (row is null)
         {
             return;
         }
 
-        logger.Info(LogCategory, "UserAction: StartCurated");
-        await launcher.StartAsync(row.Plan);
+        logger.Info(LogCategory, "UserAction: OpenCurated");
+        await sheet.ShowAsync(row.Title, row.Subtitle, row.Plan);
     }
 
     [RelayCommand]

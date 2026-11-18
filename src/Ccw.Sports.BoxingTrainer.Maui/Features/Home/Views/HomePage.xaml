@@ -16,7 +16,7 @@
                     Margin="{StaticResource PagePadding}"
                     SemanticProperties.Description="{Binding CardTitle}">
                 <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding StartRecommendedCommand}" />
+                    <TapGestureRecognizer Command="{Binding OpenSheetCommand}" />
                 </Border.GestureRecognizers>
                 <Grid MinimumHeightRequest="{StaticResource HeroImageHeight}">
                 <Image Source="boxing_hero.jpg" Style="{StaticResource HeroImage}" />

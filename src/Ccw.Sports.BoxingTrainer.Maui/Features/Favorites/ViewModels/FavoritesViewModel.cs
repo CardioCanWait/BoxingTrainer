@@ -8,11 +8,11 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Favorites.ViewModels;
 
-/// <summary>View model of the favorites list: shows the workouts the user saved, starts one with a single tap and removes one on request.</summary>
+/// <summary>View model of the favorites list: shows the workouts the user saved, opens the shared Start Workout pop-up for one when tapped and removes one on request.</summary>
 public partial class FavoritesViewModel(
     FavoriteWorkoutsService favorites,
     WorkoutTexts texts,
-    WorkoutLaunchService launcher,
+    StartWorkoutSheetService sheet,
     IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Favorites";
@@ -45,15 +45,15 @@ public partial class FavoritesViewModel(
     }
 
     [RelayCommand]
-    private async Task StartAsync(WorkoutRow? row)
+    private async Task OpenAsync(WorkoutRow? row)
     {
         if (row is null)
         {
             return;
         }
 
-        logger.Info(LogCategory, "UserAction: StartFavorite");
-        await launcher.StartAsync(row.Plan);
+        logger.Info(LogCategory, "UserAction: OpenFavorite");
+        await sheet.ShowAsync(row.Title, row.Subtitle, row.Plan);
     }
 
     [RelayCommand]

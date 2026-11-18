@@ -8,10 +8,10 @@ using CommunityToolkit.Mvvm.Input;
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels;
 
 /// <summary>
-/// View model of the template catalog: lists the ready-made workouts grouped by training objective and starts the chosen one with a single tap, planning it
+/// View model of the template catalog: lists the ready-made workouts grouped by training objective and opens the shared Start Workout pop-up for the chosen one, planning it
 /// on the sport and equipment mode from the user's preferences through <see cref="WorkoutCatalogService"/>.
 /// </summary>
-public partial class CatalogViewModel(WorkoutCatalogService catalog, WorkoutTexts texts, WorkoutLaunchService launcher, IAppLogger logger) : ObservableObject
+public partial class CatalogViewModel(WorkoutCatalogService catalog, WorkoutTexts texts, StartWorkoutSheetService sheet, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Catalog";
 
@@ -25,19 +25,19 @@ public partial class CatalogViewModel(WorkoutCatalogService catalog, WorkoutText
     private void Load() => Sections = texts.CreateTemplateSections(catalog.Handle(new GetTemplateCatalogQuery()));
 
     [RelayCommand]
-    private async Task StartTemplateAsync(TemplateEntry? entry)
+    private async Task OpenTemplateAsync(TemplateEntry? entry)
     {
         if (entry is null)
         {
             return;
         }
 
-        logger.Info(LogCategory, $"UserAction: StartTemplate {entry.TemplateId}");
+        logger.Info(LogCategory, $"UserAction: OpenTemplate {entry.TemplateId}");
         HasFailed = false;
         try
         {
             var plan = await catalog.Handle(new PlanTemplateWorkoutQuery(entry.TemplateId), CancellationToken.None);
-            await launcher.StartAsync(plan);
+            await sheet.ShowAsync(entry.Name, entry.Summary, plan);
         }
         catch (Exception exception)
         {
