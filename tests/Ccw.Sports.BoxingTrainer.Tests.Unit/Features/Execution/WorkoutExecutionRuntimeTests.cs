@@ -94,19 +94,19 @@ public sealed class WorkoutExecutionRuntimeTests
     {
         var rig = new ExecutionTestRig();
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 10))));
-        Assert.That(rig.Stop.Handle(new ConfirmStopCommand()), Is.False, "confirm needs a request first");
+        Assert.That(rig.Control.Handle(new ConfirmStopCommand()), Is.False, "confirm needs a request first");
         await rig.Pump(TimeSpan.FromSeconds(3));
 
-        Assert.That(rig.Stop.Handle(new RequestStopCommand()), Is.True);
-        Assert.That(rig.Stop.Handle(new RequestStopCommand()), Is.False);
+        Assert.That(rig.Control.Handle(new RequestStopCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new RequestStopCommand()), Is.False);
         var snapshot = rig.Engine.Snapshot!;
         Assert.That(snapshot.State, Is.EqualTo(WorkoutExecutionState.Paused));
         Assert.That(snapshot.StopRequested, Is.True);
         await rig.Pump(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(1));
         Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Paused));
 
-        Assert.That(rig.Stop.Handle(new CancelStopCommand()), Is.True);
-        Assert.That(rig.Stop.Handle(new CancelStopCommand()), Is.False);
+        Assert.That(rig.Control.Handle(new CancelStopCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new CancelStopCommand()), Is.False);
         Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Active));
         Assert.That(rig.Engine.Snapshot!.StopRequested, Is.False);
 
@@ -121,8 +121,8 @@ public sealed class WorkoutExecutionRuntimeTests
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 10))));
         await rig.Pump(TimeSpan.FromSeconds(3));
         rig.Control.Handle(new PauseWorkoutCommand());
-        Assert.That(rig.Stop.Handle(new RequestStopCommand()), Is.True);
-        Assert.That(rig.Stop.Handle(new CancelStopCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new RequestStopCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new CancelStopCommand()), Is.True);
         Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Paused));
         rig.Control.Handle(new ResumeWorkoutCommand());
         Assert.That((await rig.PumpUntilDone(run, Limit)).FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
@@ -135,8 +135,8 @@ public sealed class WorkoutExecutionRuntimeTests
         await rig.Pump(TimeSpan.FromSeconds(5));
         rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
         await rig.Pump(TimeSpan.FromSeconds(2));
-        rig.Stop.Handle(new RequestStopCommand());
-        Assert.That(rig.Stop.Handle(new ConfirmStopCommand()), Is.True);
+        rig.Control.Handle(new RequestStopCommand());
+        Assert.That(rig.Control.Handle(new ConfirmStopCommand()), Is.True);
         return (rig, await rig.PumpUntilDone(run, TimeSpan.FromSeconds(5)));
     }
 
@@ -172,8 +172,8 @@ public sealed class WorkoutExecutionRuntimeTests
     {
         var rig = new ExecutionTestRig();
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 10))));
-        rig.Stop.Handle(new RequestStopCommand());
-        rig.Stop.Handle(new ConfirmStopCommand());
+        rig.Control.Handle(new RequestStopCommand());
+        rig.Control.Handle(new ConfirmStopCommand());
         var summary = await rig.PumpUntilDone(run, TimeSpan.FromSeconds(5));
 
         Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));

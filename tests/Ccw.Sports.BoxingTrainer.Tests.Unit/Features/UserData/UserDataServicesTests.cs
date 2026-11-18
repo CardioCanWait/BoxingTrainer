@@ -70,7 +70,7 @@ public sealed class UserDataServicesTests
     {
         var port = new InMemoryFavoriteWorkoutsPort();
         var service = new FavoriteWorkoutsService(port, new FixedClock(UserDataFixtures.Noon));
-        var lookup = new FavoriteWorkoutsLookupService(port);
+        var lookup = service;
         var plan = WorkoutPlanFixtures.Workout();
 
         var saved = await service.Handle(new SaveFavoriteWorkoutCommand(plan, "Mine"));
@@ -95,7 +95,7 @@ public sealed class UserDataServicesTests
 
         Assert.That(second, Is.SameAs(first));
         Assert.That(port.SaveCalls, Is.EqualTo(1));
-        Assert.That(await new FavoriteWorkoutsLookupService(port).Handle(new GetFavoriteWorkoutsQuery()), Has.Count.EqualTo(1));
+        Assert.That(await new FavoriteWorkoutsService(port, TimeProvider.System).Handle(new GetFavoriteWorkoutsQuery()), Has.Count.EqualTo(1));
     }
 
     [Test]
@@ -108,7 +108,7 @@ public sealed class UserDataServicesTests
         var saved = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => service.Handle(new SaveFavoriteWorkoutCommand(plan))));
 
         Assert.That(saved.Select(f => f.Id).Distinct().Count(), Is.EqualTo(1));
-        Assert.That(await new FavoriteWorkoutsLookupService(port).Handle(new GetFavoriteWorkoutsQuery()), Has.Count.EqualTo(1));
+        Assert.That(await new FavoriteWorkoutsService(port, TimeProvider.System).Handle(new GetFavoriteWorkoutsQuery()), Has.Count.EqualTo(1));
     }
 
     [Test]
@@ -120,7 +120,7 @@ public sealed class UserDataServicesTests
 
         Assert.That(await service.Handle(new RemoveFavoriteWorkoutCommand(saved.Id)), Is.True);
         Assert.That(await service.Handle(new RemoveFavoriteWorkoutCommand(saved.Id)), Is.False);
-        Assert.That(await new FavoriteWorkoutsLookupService(port).Handle(new GetFavoriteWorkoutQuery(saved.Id)), Is.Null);
+        Assert.That(await new FavoriteWorkoutsService(port, TimeProvider.System).Handle(new GetFavoriteWorkoutQuery(saved.Id)), Is.Null);
     }
 
     [Test]
@@ -131,7 +131,7 @@ public sealed class UserDataServicesTests
         Assert.That(provider.GetRequiredService<IUserPreferencesPort>(), Is.TypeOf<UserPreferencesAdapter>());
         Assert.That(provider.GetRequiredService<IWorkoutHistoryPort>(), Is.TypeOf<WorkoutHistoryAdapter>());
         Assert.That(provider.GetRequiredService<IFavoriteWorkoutsPort>(), Is.TypeOf<FavoriteWorkoutsAdapter>());
-        Assert.That(provider.GetRequiredService<FavoriteWorkoutsLookupService>(), Is.Not.Null);
+        Assert.That(provider.GetRequiredService<FavoriteWorkoutsService>(), Is.Not.Null);
     }
 
     [Test]
@@ -151,7 +151,7 @@ public sealed class UserDataServicesTests
 
             Assert.That(await restarted.GetRequiredService<UserPreferencesService>().Handle(new GetUserPreferencesQuery()), Is.EqualTo(UserDataFixtures.Preferences()));
             Assert.That(await restarted.GetRequiredService<WorkoutHistoryService>().Handle(new GetWorkoutHistoryQuery()), Is.EqualTo(new[] { UserDataFixtures.History() }));
-            var favorites = await restarted.GetRequiredService<FavoriteWorkoutsLookupService>().Handle(new GetFavoriteWorkoutsQuery());
+            var favorites = await restarted.GetRequiredService<FavoriteWorkoutsService>().Handle(new GetFavoriteWorkoutsQuery());
             Assert.That(favorites.Single().Plan, Is.EqualTo(WorkoutPlanFixtures.Workout()));
         }
         finally

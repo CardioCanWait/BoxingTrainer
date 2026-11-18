@@ -33,7 +33,7 @@ public sealed class ActiveWorkoutViewModelTests
         _rig = new ExecutionTestRig();
         _navigation = Substitute.For<IAppNavigationService>();
         _launcher = new WorkoutLaunchService(_navigation);
-        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Drills, _rig.Stop, _rig.Recovery);
+        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery);
         _alerts = Substitute.For<IAlertDisplay>();
         _sut = new ActiveWorkoutViewModel(coordinator, _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
     }

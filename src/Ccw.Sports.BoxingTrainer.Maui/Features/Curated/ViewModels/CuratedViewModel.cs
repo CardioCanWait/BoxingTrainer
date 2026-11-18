@@ -16,7 +16,6 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Curated.ViewModels;
 /// </summary>
 public partial class CuratedViewModel(
     CuratedCatalogService curated,
-    FavoriteWorkoutsLookupService favoriteLookup,
     FavoriteWorkoutsService favorites,
     WorkoutTexts texts,
     WorkoutLaunchService launcher,
@@ -40,7 +39,7 @@ public partial class CuratedViewModel(
         try
         {
             var workouts = await curated.Handle(new GetCuratedWorkoutsQuery(), CancellationToken.None);
-            var saved = await favoriteLookup.Handle(new GetFavoriteWorkoutsQuery(), CancellationToken.None);
+            var saved = await favorites.Handle(new GetFavoriteWorkoutsQuery(), CancellationToken.None);
             Rows = texts.CreateRows(workouts.Select(w => w.Plan), saved);
         }
         catch (Exception exception)

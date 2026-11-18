@@ -85,7 +85,6 @@ public static class CompositionExtensions
         services.TryAddSingleton<UserPreferencesService>();
         services.TryAddSingleton<WorkoutHistoryService>();
         services.TryAddSingleton<FavoriteWorkoutsService>();
-        services.TryAddSingleton<FavoriteWorkoutsLookupService>();
     }
 
     /// <summary>
@@ -99,9 +98,7 @@ public static class CompositionExtensions
         services.TryAddSingleton<AudioInstructionService>();
         services.TryAddSingleton<ActiveWorkoutRegistry>();
         services.TryAddSingleton<WorkoutExecutionService>();
-        services.TryAddSingleton<WorkoutPlaybackControlService>();
-        services.TryAddSingleton<WorkoutDrillService>();
-        services.TryAddSingleton<WorkoutStopService>();
+        services.TryAddSingleton<WorkoutControlService>();
         services.TryAddSingleton<WorkoutRecoveryService>();
     }
 
