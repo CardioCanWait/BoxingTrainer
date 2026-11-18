@@ -165,6 +165,12 @@
       "trailingSilenceMs": 80
     },
     {
+      "key": "technique.body-hook",
+      "durationMs": 768,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
       "key": "technique.body-jab",
       "durationMs": 872,
       "leadingSilenceMs": 30,
@@ -201,8 +207,32 @@
       "trailingSilenceMs": 80
     },
     {
+      "key": "technique.elbow",
+      "durationMs": 588,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.high-kick",
+      "durationMs": 723,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.hook",
+      "durationMs": 450,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
       "key": "technique.jab",
       "durationMs": 469,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.knee",
+      "durationMs": 608,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
@@ -250,7 +280,7 @@
     },
     {
       "key": "technique.lead-teep",
-      "durationMs": 911,
+      "durationMs": 1215,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
@@ -267,8 +297,56 @@
       "trailingSilenceMs": 80
     },
     {
+      "key": "technique.low-kick",
+      "durationMs": 765,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.middle-kick",
+      "durationMs": 834,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
       "key": "technique.mountain-climber",
       "durationMs": 1032,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.number-1",
+      "durationMs": 501,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.number-2",
+      "durationMs": 468,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.number-3",
+      "durationMs": 452,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.number-4",
+      "durationMs": 603,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 81
+    },
+    {
+      "key": "technique.number-5",
+      "durationMs": 685,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.number-6",
+      "durationMs": 586,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
@@ -334,7 +412,7 @@
     },
     {
       "key": "technique.rear-teep",
-      "durationMs": 828,
+      "durationMs": 1119,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
@@ -395,6 +473,18 @@
     {
       "key": "technique.switch-stance",
       "durationMs": 1132,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.teep",
+      "durationMs": 785,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.uppercut",
+      "durationMs": 692,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },

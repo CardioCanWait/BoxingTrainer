@@ -8,8 +8,8 @@
 {"id": "technique.body-cross", "text": "Body cross", "output": "voices/en-us-coach/technique/body-cross.mp3"}
 {"id": "technique.lead-body-hook", "text": "Lead body hook", "output": "voices/en-us-coach/technique/lead-body-hook.mp3"}
 {"id": "technique.rear-body-hook", "text": "Rear body hook", "output": "voices/en-us-coach/technique/rear-body-hook.mp3"}
-{"id": "technique.lead-teep", "text": "Lead teep", "output": "voices/en-us-coach/technique/lead-teep.mp3"}
-{"id": "technique.rear-teep", "text": "Rear teep", "output": "voices/en-us-coach/technique/rear-teep.mp3"}
+{"id": "technique.lead-teep", "text": "Lead front kick", "output": "voices/en-us-coach/technique/lead-teep.mp3"}
+{"id": "technique.rear-teep", "text": "Rear front kick", "output": "voices/en-us-coach/technique/rear-teep.mp3"}
 {"id": "technique.lead-low-kick", "text": "Lead low kick", "output": "voices/en-us-coach/technique/lead-low-kick.mp3"}
 {"id": "technique.rear-low-kick", "text": "Rear low kick", "output": "voices/en-us-coach/technique/rear-low-kick.mp3"}
 {"id": "technique.lead-middle-kick", "text": "Lead middle kick", "output": "voices/en-us-coach/technique/lead-middle-kick.mp3"}
@@ -70,3 +70,18 @@
 {"id": "duration.2-minutes", "text": "Two minutes!", "output": "voices/en-us-coach/duration/2-minutes.mp3"}
 {"id": "duration.3-minutes", "text": "Three minutes!", "output": "voices/en-us-coach/duration/3-minutes.mp3"}
 {"id": "duration.5-minutes", "text": "Five minutes!", "output": "voices/en-us-coach/duration/5-minutes.mp3"}
+{"id": "technique.hook", "text": "Hook", "output": "voices/en-us-coach/technique/hook.mp3"}
+{"id": "technique.uppercut", "text": "Uppercut", "output": "voices/en-us-coach/technique/uppercut.mp3"}
+{"id": "technique.body-hook", "text": "Body hook", "output": "voices/en-us-coach/technique/body-hook.mp3"}
+{"id": "technique.teep", "text": "Front kick", "output": "voices/en-us-coach/technique/teep.mp3"}
+{"id": "technique.low-kick", "text": "Low kick", "output": "voices/en-us-coach/technique/low-kick.mp3"}
+{"id": "technique.middle-kick", "text": "Middle kick", "output": "voices/en-us-coach/technique/middle-kick.mp3"}
+{"id": "technique.high-kick", "text": "High kick", "output": "voices/en-us-coach/technique/high-kick.mp3"}
+{"id": "technique.knee", "text": "Knee", "output": "voices/en-us-coach/technique/knee.mp3"}
+{"id": "technique.elbow", "text": "Elbow", "output": "voices/en-us-coach/technique/elbow.mp3"}
+{"id": "technique.number-1", "text": "One", "output": "voices/en-us-coach/technique/number-1.mp3"}
+{"id": "technique.number-2", "text": "Two", "output": "voices/en-us-coach/technique/number-2.mp3"}
+{"id": "technique.number-3", "text": "Three", "output": "voices/en-us-coach/technique/number-3.mp3"}
+{"id": "technique.number-4", "text": "Four", "output": "voices/en-us-coach/technique/number-4.mp3"}
+{"id": "technique.number-5", "text": "Five", "output": "voices/en-us-coach/technique/number-5.mp3"}
+{"id": "technique.number-6", "text": "Six", "output": "voices/en-us-coach/technique/number-6.mp3"}

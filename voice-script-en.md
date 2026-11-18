@@ -2,7 +2,7 @@
 
 Source of truth: `PureAudioVocabulary` (Primitives), `AudioInstructionCue` / `AudioTransitionCue` / `AudioFeedbackCue` (Domain/Audio),
 `DefaultTechniqueVocabulary` (Domain/Techniques), `PureVoicePackLayout` (Primitives), as of master `efb1f4c`.
-Total: **72 recordings** = 42 technique + 6 instruction + 7 transition + 6 feedback + 11 duration.
+Total: **87 recordings** = 57 technique + 6 instruction + 7 transition + 6 feedback + 11 duration.
 Technique phrases and the spoken wording of durations are proposals; the instruction, transition and feedback phrases are fixed by the code comments.
 
 ## Output rules for the generating agent
@@ -20,7 +20,7 @@ Technique phrases and the spoken wording of durations are proposals; the instruc
 - Keep the CLI generation manifest alongside the audio. It records each phrase key, exact text, output path, model, voice, locale, response format, byte size and OpenRouter generation id, but not duration or edge silence. Also produce the application timing manifest with each trimmed file's duration, measured leading and trailing silence, voice id and locale. It has no file paths or URLs. The application schedules pauses between phrase files.
 - Do not add recordings that are not listed. Do not rename keys.
 
-## 1. Techniques (42): `voices/{voiceId}/technique/{name}`
+## 1. Techniques (57): `voices/{voiceId}/technique/{name}`
 
 Stance-relative: "lead" is the front hand or leg, "rear" the back hand or leg. This works for orthodox and southpaw alike, so never say "left" or "right".
 
@@ -41,8 +41,8 @@ Stance-relative: "lead" is the front hand or leg, "rear" the back hand or leg. T
 ### Kicks (9)
 | Key | Spoken text |
 |---|---|
-| technique.lead-teep | Lead teep |
-| technique.rear-teep | Rear teep |
+| technique.lead-teep | Lead front kick |
+| technique.rear-teep | Rear front kick |
 | technique.lead-low-kick | Lead low kick |
 | technique.rear-low-kick | Rear low kick |
 | technique.lead-middle-kick | Lead middle kick |
@@ -59,6 +59,26 @@ Stance-relative: "lead" is the front hand or leg, "rear" the back hand or leg. T
 | technique.lead-elbow | Lead elbow |
 | technique.rear-elbow | Rear elbow |
 | technique.downward-elbow | Downward elbow |
+
+### Spoken variants (15): bare side-less calls and punch numbers
+Used by the cue style and side rules (BXT-27). A bare clip is spoken when the technique is on the side opposite to the previous strike; the explicit lead/rear clips above are spoken when it is on the same side or opens the combination. The teep is spoken as "front kick" (its key stays `teep`). Number clips are used when the user chooses numeric cues (1 jab, 2 cross, 3 lead hook, 4 rear hook, 5 lead uppercut, 6 rear uppercut).
+| Key | Spoken text |
+|---|---|
+| technique.hook | Hook |
+| technique.uppercut | Uppercut |
+| technique.body-hook | Body hook |
+| technique.teep | Front kick |
+| technique.low-kick | Low kick |
+| technique.middle-kick | Middle kick |
+| technique.high-kick | High kick |
+| technique.knee | Knee |
+| technique.elbow | Elbow |
+| technique.number-1 | One |
+| technique.number-2 | Two |
+| technique.number-3 | Three |
+| technique.number-4 | Four |
+| technique.number-5 | Five |
+| technique.number-6 | Six |
 
 ### Defences (8)
 | Key | Spoken text |
@@ -140,7 +160,7 @@ Whole phrases, used in drill announcements after the technique name(s).
 | duration.5-minutes | Five minutes! |
 
 ## Checklist for the agent
-1. From the BoxingTrainer checkout root, follow the OpenRouter TTS skill's BoxingTrainer batch example to produce all 72 files with exactly the paths above; select a model and voice it supports, plus the desired delivery instructions.
+1. From the BoxingTrainer checkout root, follow the OpenRouter TTS skill's BoxingTrainer batch example to produce all 87 files with exactly the paths above; select a model and voice it supports, plus the desired delivery instructions.
 2. Retain the CLI generation manifest (model, voice, locale, format, generation id, exact phrase, output path and byte size) under the voice-pack output tree, separate from audio files. Separately trim phrase-edge silence and produce the application timing manifest (duration, leading silence and trailing silence after trimming, voice id and locale). App playback owns pause timing; the generator does not add pause assets or silence buffers.
-3. Verify there are no missing or extra keys: 42 technique, 6 instruction, 7 transition, 6 feedback, 11 duration.
+3. Verify there are no missing or extra keys: 57 technique, 6 instruction, 7 transition, 6 feedback, 11 duration.
 4. Listen-check or measure that no file clips the first or last word.
