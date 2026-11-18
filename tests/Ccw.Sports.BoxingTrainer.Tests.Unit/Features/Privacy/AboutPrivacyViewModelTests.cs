@@ -29,7 +29,7 @@ public sealed class AboutPrivacyViewModelTests
         var installed = Substitute.For<IInstalledVersionSource>();
         installed.GetInstalledVersion().Returns("2.3.4");
         var logger = Substitute.For<IAppLogger>();
-        return new AboutPrivacyViewModel(new AboutService(installed, _notes, logger), privacy, null!, new AppNavigationService(), logger);
+        return new AboutPrivacyViewModel(new AboutService(installed, _notes, logger), privacy, null!, Substitute.For<IAppNavigationService>(), logger);
     }
 
     [Test]

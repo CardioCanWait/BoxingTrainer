@@ -13,7 +13,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Home.ViewModels;
 /// View model of the home screen. It asks <see cref="HomeService"/> for the recommended workout, shows it as the prominent "Recommended for You" card and
 /// starts it with one tap through <see cref="WorkoutLaunchService"/>. A failure to prepare a workout shows a retry prompt instead of an empty card.
 /// </summary>
-public partial class HomeViewModel(HomeService home, WorkoutTexts texts, WorkoutLaunchService launcher, AppNavigationService navigation, IAppLogger logger) : ObservableObject
+public partial class HomeViewModel(HomeService home, WorkoutTexts texts, WorkoutLaunchService launcher, IAppNavigationService navigation, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Home";
 

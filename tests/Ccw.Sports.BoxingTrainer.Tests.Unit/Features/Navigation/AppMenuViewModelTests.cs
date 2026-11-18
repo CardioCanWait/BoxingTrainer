@@ -24,7 +24,7 @@ public sealed class AppMenuViewModelTests
     private AppLanguageService _appLanguage = null!;
     private SystemUiCulture _systemCulture = null!;
     private IAppLogger _logger = null!;
-    private AppNavigationService _navigation = null!;
+    private IAppNavigationService _navigation = null!;
     private AppMenuViewModel _sut = null!;
 
     [SetUp]
@@ -40,7 +40,7 @@ public sealed class AppMenuViewModelTests
                 () => LanguagePickerTexts.Default));
         _systemCulture = new SystemUiCulture("en-US");
         _logger = Substitute.For<IAppLogger>();
-        _navigation = new AppNavigationService();
+        _navigation = Substitute.For<IAppNavigationService>();
 
         _sut = new AppMenuViewModel(_navigation, _languagePicker, _appLanguage, _systemCulture, _logger);
     }

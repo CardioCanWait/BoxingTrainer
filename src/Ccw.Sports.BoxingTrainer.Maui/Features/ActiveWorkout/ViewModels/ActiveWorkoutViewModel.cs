@@ -28,8 +28,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private readonly WorkoutTexts _workoutTexts;
     private readonly IAppLogger _logger;
     private readonly TimeProvider _time;
-    private readonly AppNavigationService _navigation;
-    private readonly WorkoutSurveyLauncher _survey;
+    private readonly IAppNavigationService _navigation;
     private readonly IAlertDisplay _alerts;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
     private WorkoutPlan? _plan;
@@ -90,14 +89,13 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private bool canSkip;
 
     /// <summary>Creates the view model.</summary>
-    public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, AppNavigationService navigation, WorkoutSurveyLauncher survey, IAlertDisplay alerts, IAppLogger logger, TimeProvider time)
+    public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, IAppNavigationService navigation, IAlertDisplay alerts, IAppLogger logger, TimeProvider time)
     {
         _workout = workout;
         _launcher = launcher;
         _texts = texts;
         _workoutTexts = workoutTexts;
         _navigation = navigation;
-        _survey = survey;
         _alerts = alerts;
         _logger = logger;
         _time = time;
@@ -331,5 +329,5 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     /// <summary>The Done button after the workout ended: opens the survey about the recorded session, or just leaves when nothing was recorded.</summary>
     [RelayCommand]
     private Task CloseAsync() =>
-        Summary is { HistoryEntryId: { } entryId } ? _survey.OpenAsync(entryId) : _navigation.NavigateBackAsync();
+        Summary is { HistoryEntryId: { } entryId } ? _navigation.NavigateToSurveyAsync(entryId) : _navigation.NavigateBackAsync();
 }

@@ -23,7 +23,7 @@ public partial class AboutPrivacyViewModel(
     AboutService about,
     PrivacySettingsService privacySettings,
     PrivacyPolicyService privacyPolicy,
-    AppNavigationService navigation,
+    IAppNavigationService navigation,
     IAppLogger logger) : ObservableObject, IQueryAttributable
 {
     /// <summary>Navigation query key that selects the tab the visit opens on.</summary>

@@ -58,7 +58,7 @@ public sealed class MauiStartupCompositionTests
                 [CultureInfo.GetCultureInfo("fr")],
                 () => LanguagePickerTexts.Default));
         var menu = new AppMenuViewModel(
-            new AppNavigationService(),
+            Substitute.For<IAppNavigationService>(),
             Substitute.For<ILanguagePickerLauncher>(),
             languageService,
             new Ccw.Sports.BoxingTrainer.Maui.UiServices.Language.SystemUiCulture("en-US"),
@@ -91,7 +91,7 @@ public sealed class MauiStartupCompositionTests
         var serviceProvider = CreateServiceProvider(() =>
         {
             var menu = new AppMenuViewModel(
-                new AppNavigationService(),
+                Substitute.For<IAppNavigationService>(),
                 Substitute.For<ILanguagePickerLauncher>(),
                 languageService,
                 new Ccw.Sports.BoxingTrainer.Maui.UiServices.Language.SystemUiCulture("en-US"),

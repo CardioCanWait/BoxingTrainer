@@ -29,7 +29,7 @@ public sealed class WidgetSettingsViewModelTests
     }
 
     private WidgetSettingsViewModel Create(bool apple = false) =>
-        new(new WidgetAppearanceService(_settings, _updater), new WidgetPinService(_pin), new WidgetPlatformInfo(IsApple: apple, IsAndroid: !apple), new AppNavigationService());
+        new(new WidgetAppearanceService(_settings, _updater), new WidgetPinService(_pin), new WidgetPlatformInfo(IsApple: apple, IsAndroid: !apple), Substitute.For<IAppNavigationService>());
 
     [Test]
     public void LoadsTheSavedStyle()

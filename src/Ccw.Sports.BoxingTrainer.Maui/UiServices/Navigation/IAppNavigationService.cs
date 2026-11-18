@@ -1,0 +1,48 @@
+namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
+
+/// <summary>
+/// The app's navigation surface for view models and UI services: every target is a named route (or a message or flyout action) so nothing outside
+/// <see cref="AppNavigationService"/> touches <c>Shell.Current</c>, and unit tests can substitute navigation instead of needing a running Shell.
+/// </summary>
+public interface IAppNavigationService
+{
+    /// <summary>Opens the developer console.</summary>
+    Task NavigateToDevConsoleAsync();
+
+    /// <summary>Opens the About &amp; Privacy page on its default Privacy tab.</summary>
+    Task NavigateToAboutAsync();
+
+    /// <summary>Opens the About &amp; Privacy page on its About tab, which lists the release notes of every version.</summary>
+    Task NavigateToReleaseHistoryAsync();
+
+    /// <summary>Opens the notification settings page.</summary>
+    Task NavigateToNotificationsAsync();
+
+    /// <summary>Opens the widgets page, where users pick, add and style the app's home-screen widgets.</summary>
+    Task NavigateToWidgetsAsync();
+
+    /// <summary>Opens the customize-workout page.</summary>
+    Task NavigateToCustomizeAsync();
+
+    /// <summary>Opens the active workout screen.</summary>
+    Task NavigateToActiveWorkoutAsync();
+
+    /// <summary>
+    /// Replaces the finished workout screen with the post-workout survey about the recorded session <paramref name="historyEntryId"/>, so going back from the survey
+    /// returns to where the workout was started.
+    /// </summary>
+    /// <param name="historyEntryId">The id of the recorded session the survey answers belong to.</param>
+    Task NavigateToSurveyAsync(string historyEntryId);
+
+    /// <summary>Goes back one page.</summary>
+    Task NavigateBackAsync();
+
+    /// <summary>Shows a one-button message over the current page.</summary>
+    /// <param name="title">The message title.</param>
+    /// <param name="message">The message text.</param>
+    /// <param name="dismiss">The label of the dismiss button.</param>
+    Task ShowMessageAsync(string title, string message, string dismiss);
+
+    /// <summary>Closes the navigation flyout drawer if open.</summary>
+    void CloseFlyout();
+}

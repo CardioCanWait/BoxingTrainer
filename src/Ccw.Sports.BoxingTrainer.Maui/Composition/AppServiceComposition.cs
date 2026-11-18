@@ -94,7 +94,7 @@ public static class AppServiceComposition
         // App Head
         services.AddSingleton<AppMenuViewModel>();
         services.AddSingleton<AppShell>();
-        services.AddSingleton<AppNavigationService>();
+        services.AddSingleton<IAppNavigationService, AppNavigationService>();
         services.AddPresentation();
         AddNotificationServices(services);
         return services;

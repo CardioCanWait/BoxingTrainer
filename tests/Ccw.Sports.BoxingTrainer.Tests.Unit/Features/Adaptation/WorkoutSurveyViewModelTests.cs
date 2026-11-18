@@ -5,7 +5,6 @@ using Ccw.Sports.BoxingTrainer.Domain.Adaptation;
 using Ccw.Sports.BoxingTrainer.Maui;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Survey.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
-using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData;
 using Ccw.Foundation.Logging.Abstractions;
 using NSubstitute;
@@ -20,7 +19,7 @@ public sealed class WorkoutSurveyViewModelTests
     private InMemoryTrainingProfilePort _store = null!;
     private InMemoryWorkoutHistoryPort _history = null!;
     private FeedbackAdaptationService _adaptation = null!;
-    private WorkoutSurveyLauncher _launcher = null!;
+    private IAppNavigationService _navigation = null!;
     private WorkoutSurveyViewModel _sut = null!;
 
     [SetUp]
@@ -31,9 +30,8 @@ public sealed class WorkoutSurveyViewModelTests
         _history = new InMemoryWorkoutHistoryPort();
         await _history.AppendAsync(UserDataFixtures.History("h1"));
         _adaptation = new FeedbackAdaptationService(_store, _history);
-        var navigation = new AppNavigationService();
-        _launcher = new WorkoutSurveyLauncher(navigation);
-        _sut = new WorkoutSurveyViewModel(_adaptation, _launcher, new WorkoutSurveyTexts(), navigation, Substitute.For<IAppLogger>());
+        _navigation = Substitute.For<IAppNavigationService>();
+        _sut = new WorkoutSurveyViewModel(_adaptation, _navigation, Substitute.For<IAppLogger>());
     }
 
     [TearDown]
@@ -41,7 +39,7 @@ public sealed class WorkoutSurveyViewModelTests
 
     private async Task OpenForAsync(string id)
     {
-        await _launcher.OpenAsync(id);
+        ((IQueryAttributable)_sut).ApplyQueryAttributes(new Dictionary<string, object> { [WorkoutSurveyViewModel.EntryIdQueryKey] = id });
         await _sut.LoadCommand.ExecuteAsync(null);
     }
 
@@ -107,5 +105,22 @@ public sealed class WorkoutSurveyViewModelTests
 
         Assert.That(_sut.HasFailed, Is.True);
         Assert.That(_sut.SubmitCommand.CanExecute(null), Is.True);
+    }
+
+    [Test]
+    public async Task WithoutASessionIdInTheNavigationQuery_ThePageClosesItself()
+    {
+        await _sut.LoadCommand.ExecuteAsync(null);
+
+        await _navigation.Received(1).NavigateBackAsync();
+        Assert.That(_sut.SubmitCommand.CanExecute(null), Is.False);
+    }
+
+    [Test]
+    public async Task WithASessionIdInTheNavigationQuery_ThePageStaysOpen()
+    {
+        await OpenForAsync("h1");
+
+        await _navigation.DidNotReceive().NavigateBackAsync();
     }
 }
