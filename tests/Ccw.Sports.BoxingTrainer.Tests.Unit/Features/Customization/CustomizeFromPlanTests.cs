@@ -95,6 +95,38 @@ public sealed class CustomizeFromPlanTests
     }
 
     [Test]
+    public void FromPlan_OfAWorkoutUsingEveryFamilyRestrictsNothing()
+    {
+        var elbow = new DrillPlan("de", WorkoutObjective.Technique, DrillExecutionMode.IndividualCommands, [new TechniqueCall("lead-elbow", TechniqueCategory.Elbow)], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(2));
+        var knee = new DrillPlan("dn", WorkoutObjective.Technique, DrillExecutionMode.IndividualCommands, [new TechniqueCall("lead-knee", TechniqueCategory.Knee)], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(2));
+        var plan = Workout([Round("r1", 180, 60, KickDrill("k1"), DefenseDrill("e1"), elbow, knee)]);
+
+        Assert.That(PureCustomWorkoutRequest.FromPlan(plan, Defaults()).Restrictions, Is.Empty);
+    }
+
+    [Test]
+    public void FromPlan_ClampsRoundCountAndSnapsRestToTheStepAndRange()
+    {
+        var manyRounds = Workout([.. Enumerable.Range(1, 15).Select(i => Round($"r{i}", 180, 50))]);
+        var longRest = Workout([Round("r1", 180, 180), Round("r2", 180, 180)]);
+
+        var many = PureCustomWorkoutRequest.FromPlan(manyRounds, Defaults());
+        var longer = PureCustomWorkoutRequest.FromPlan(longRest, Defaults());
+
+        Assert.That(many.RoundCount, Is.EqualTo(PureCustomWorkoutRequest.MaxRounds));
+        Assert.That(many.Rest, Is.EqualTo(TimeSpan.FromSeconds(45)));
+        Assert.That(longer.Rest, Is.EqualTo(TimeSpan.FromSeconds(PureCustomWorkoutRequest.MaxRestSeconds)));
+    }
+
+    [Test]
+    public void FromPlan_OfASingleRoundKeepsTheDefaultRestBecauseItsRestIsTheCoolDownTransition()
+    {
+        var single = Workout([Round("r1", 180, 20)], coolDown: Round("c", 90, 0));
+
+        Assert.That(PureCustomWorkoutRequest.FromPlan(single, Defaults()).Rest, Is.EqualTo(Defaults().Rest));
+    }
+
+    [Test]
     public void FromPlan_RejectsNullArguments()
     {
         Assert.Throws<ArgumentNullException>(() => PureCustomWorkoutRequest.FromPlan(null!, Defaults()));

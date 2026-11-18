@@ -88,7 +88,7 @@ public static class PureCustomWorkoutRequest
 
     /// <summary>
     /// Reads the customization choices off an existing workout so the customization screen can open prefilled with its shape: the same sport, equipment mode, objective,
-    /// skill and intensity, the number of main rounds, the first round's length and the rest after it, and every technique family the main rounds never use switched off
+    /// skill and intensity, the number of main rounds, the first round's length and the rest after it (a single round has no between-round rest, so the default is kept), and every technique family the main rounds never use switched off
     /// (a boxing-only workout opens with kicks, knees and elbows off); the warm-up and cooldown are not read because the restrictions only shape the main rounds. The user's own excluded techniques are carried over from <paramref name="defaults"/>. The result is
     /// clamped into the offered ranges; planning it yields a new variation of the same shape, not the same combinations.
     /// </summary>
@@ -104,6 +104,7 @@ public static class PureCustomWorkoutRequest
         AddWhenUnused(restrictions, used, TechniqueCategory.Defense, RestrictableCategory.Defense);
 
         var first = plan.Rounds[0];
+        var betweenRoundRest = plan.Rounds.Length > 1 && first.RestAfter > TimeSpan.Zero ? first.RestAfter : defaults.Rest;
         return Clamp(defaults with
         {
             Sport = plan.Sport,
@@ -113,7 +114,7 @@ public static class PureCustomWorkoutRequest
             Intensity = plan.Intensity,
             RoundCount = plan.Rounds.Length,
             RoundDuration = first.Duration,
-            Rest = first.RestAfter > TimeSpan.Zero ? first.RestAfter : defaults.Rest,
+            Rest = betweenRoundRest,
             Restrictions = [.. restrictions],
         });
     }
