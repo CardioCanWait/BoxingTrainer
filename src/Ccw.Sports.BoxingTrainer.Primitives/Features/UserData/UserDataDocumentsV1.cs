@@ -1,4 +1,4 @@
-using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
+using System.Text.Json;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.UserData;
 
@@ -73,6 +73,6 @@ internal sealed class FavoriteWorkoutDtoV1
 
     public string? Name { get; set; }
 
-    /// <summary>The complete workout-plan document as written by <c>PureWorkoutPlanJson</c> (it carries its own schema version), mapped directly without an intermediate text.</summary>
-    public WorkoutPlanDocumentV1? Plan { get; set; }
+    /// <summary>The complete workout-plan document as written by <c>PureWorkoutPlanJson</c> (it carries its own schema version); kept opaque so a plan of a newer schema version is reported as unsupported rather than as malformed.</summary>
+    public JsonElement? Plan { get; set; }
 }

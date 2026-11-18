@@ -62,6 +62,42 @@ internal static class PureJsonSchemaVersion
         return true;
     }
 
+    /// <summary>
+    /// The same check for a document that is already parsed (a document embedded in another one): false for a JSON <c>null</c>, otherwise true with the
+    /// version of the last <c>schemaVersion</c> property, or null when it is absent or null.
+    /// </summary>
+    /// <exception cref="JsonException">The element is not an object (or null), or <c>schemaVersion</c> is not an integer.</exception>
+    public static bool TryRead(JsonElement document, out int? version)
+    {
+        version = null;
+        switch (document.ValueKind)
+        {
+            case JsonValueKind.Null:
+                return false;
+            case JsonValueKind.Object:
+                break;
+            default:
+                throw new JsonException("The document must be a JSON object.");
+        }
+
+        foreach (var property in document.EnumerateObject())
+        {
+            if (!property.NameEquals(PropertyName))
+            {
+                continue;
+            }
+
+            version = property.Value.ValueKind switch
+            {
+                JsonValueKind.Null => null,
+                JsonValueKind.Number when property.Value.TryGetInt32(out var number) => number,
+                _ => throw new JsonException("'schemaVersion' must be an integer."),
+            };
+        }
+
+        return true;
+    }
+
     private static void EnsureNoTrailingContent(ref Utf8JsonReader reader)
     {
         if (reader.Read())

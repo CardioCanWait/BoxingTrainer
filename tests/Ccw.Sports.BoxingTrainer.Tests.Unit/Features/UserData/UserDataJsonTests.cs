@@ -161,6 +161,22 @@ public sealed class UserDataJsonTests
     }
 
     [Test]
+    public void Favorites_EmbeddedPlanOfNewerVersionWithAnotherShape_IsReportedAsUnsupportedNotMalformed()
+    {
+        var json = """{ "schemaVersion": 1, "favorites": [ { "id": "f", "savedAtMs": 1, "plan": { "schemaVersion": 2, "workout": [ 1, 2 ], "blocks": { "a": 1 } } } ] }""";
+
+        Assert.That(Assert.Throws<UserDataStoreException>(() => PureFavoriteWorkoutsJson.Deserialize(json))!.Error, Is.EqualTo(UserDataStoreError.UnsupportedSchemaVersion));
+    }
+
+    [Test]
+    public void Favorites_EmbeddedPlanWithoutVersion_IsReportedAsInvalidContent()
+    {
+        var json = """{ "schemaVersion": 1, "favorites": [ { "id": "f", "savedAtMs": 1, "plan": { "workout": {} } } ] }""";
+
+        Assert.That(Assert.Throws<UserDataStoreException>(() => PureFavoriteWorkoutsJson.Deserialize(json))!.Error, Is.EqualTo(UserDataStoreError.InvalidContent));
+    }
+
+    [Test]
     public void Collections_UpsertHistory_ReplacesSameIdAndOrdersNewestFirst()
     {
         var older = UserDataFixtures.History("a", UserDataFixtures.Noon.AddDays(-1));

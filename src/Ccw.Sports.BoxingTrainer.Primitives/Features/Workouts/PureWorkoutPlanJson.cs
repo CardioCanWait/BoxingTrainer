@@ -79,25 +79,38 @@ public static class PureWorkoutPlanJson
         }
     }
 
-    /// <summary>Reads a plan from an already parsed wire document (one embedded in another document), applying the same version dispatch as <see cref="Deserialize"/>.</summary>
-    /// <exception cref="WorkoutPlanJsonException">The document has no or an unsupported schema version, or violates the plan invariants.</exception>
-    internal static WorkoutPlan FromDocument(WorkoutPlanDocumentV1 document)
+    /// <summary>Reads a plan from an already parsed document embedded in another document, applying the same version dispatch and error mapping as <see cref="Deserialize"/>.</summary>
+    /// <exception cref="WorkoutPlanJsonException">The element is malformed, has no or an unsupported schema version, or violates the plan invariants.</exception>
+    internal static WorkoutPlan FromElement(JsonElement element)
     {
-        ArgumentNullException.ThrowIfNull(document);
         try
         {
-            return document.SchemaVersion switch
+            if (!PureJsonSchemaVersion.TryRead(element, out var version))
+            {
+                throw new WorkoutPlanJsonException(WorkoutPlanJsonError.Malformed, "The document is empty.");
+            }
+
+            return version switch
             {
                 null => throw new WorkoutPlanJsonException(WorkoutPlanJsonError.MissingSchemaVersion, "The document has no 'schemaVersion'."),
-                1 => FromV1(document),
+                1 => FromV1(element.Deserialize(WorkoutPlanJsonContext.Default.WorkoutPlanDocumentV1)
+                    ?? throw new WorkoutPlanJsonException(WorkoutPlanJsonError.Malformed, "The document is empty.")),
                 var other => throw UnsupportedVersion(other.Value),
             };
+        }
+        catch (JsonException ex)
+        {
+            throw new WorkoutPlanJsonException(WorkoutPlanJsonError.Malformed, $"The document is not valid workout-plan JSON: {ex.Message}", ex);
         }
         catch (DomainValidationException ex)
         {
             throw new WorkoutPlanJsonException(WorkoutPlanJsonError.InvalidContent, ex.Message, ex);
         }
     }
+
+    /// <summary>Maps <paramref name="plan"/> to its schema-version-1 JSON element, for embedding in another document without an intermediate text.</summary>
+    internal static JsonElement ToElement(WorkoutPlan plan) =>
+        JsonSerializer.SerializeToElement(ToDocument(plan), WorkoutPlanJsonContext.Default.WorkoutPlanDocumentV1);
 
     private static WorkoutPlanJsonException UnsupportedVersion(int version) => new(
         WorkoutPlanJsonError.UnsupportedSchemaVersion,

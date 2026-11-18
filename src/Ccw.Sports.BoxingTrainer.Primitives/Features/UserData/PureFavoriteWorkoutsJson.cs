@@ -42,7 +42,7 @@ public static class PureFavoriteWorkoutsJson
         Id = favorite.Id,
         SavedAtMs = favorite.SavedAt.ToUnixTimeMilliseconds(),
         Name = favorite.Name,
-        Plan = PureWorkoutPlanJson.ToDocument(favorite.Plan),
+        Plan = PureWorkoutPlanJson.ToElement(favorite.Plan),
     };
 
     private static List<FavoriteWorkout> FromV1(FavoriteWorkoutsDocumentV1 document) =>
@@ -51,6 +51,6 @@ public static class PureFavoriteWorkoutsJson
     private static FavoriteWorkout FromDto(FavoriteWorkoutDtoV1 f) => new(
         id: f.Id ?? throw PureUserDataJsonReader.Missing("favorite.id"),
         savedAt: PureUserDataJsonReader.ToTimestamp(f.SavedAtMs, "favorite.savedAtMs"),
-        plan: PureWorkoutPlanJson.FromDocument(f.Plan ?? throw PureUserDataJsonReader.Missing("favorite.plan")),
+        plan: PureWorkoutPlanJson.FromElement(f.Plan ?? throw PureUserDataJsonReader.Missing("favorite.plan")),
         name: f.Name);
 }
