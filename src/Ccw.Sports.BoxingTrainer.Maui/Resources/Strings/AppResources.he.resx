@@ -856,35 +856,35 @@
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Hook with the rear hand aimed at the body. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueLeadTeep" xml:space="preserve">
-    <value>טיפ קדמי</value>
+    <value>פרונט קיק קדמי</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Muay Thai push kick with the lead leg (also called front kick / push kick). ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueRearTeep" xml:space="preserve">
-    <value>טיפ אחורי</value>
+    <value>פרונט קיק אחורי</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Muay Thai push kick with the rear leg. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueLeadLowKick" xml:space="preserve">
-    <value>בעיטה נמוכה קדמית</value>
+    <value>לואו קיק קדמי</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Kick to the thigh/leg with the lead leg. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueRearLowKick" xml:space="preserve">
-    <value>בעיטה נמוכה אחורית</value>
+    <value>לואו קיק אחורי</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Kick to the thigh/leg with the rear leg. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueLeadMiddleKick" xml:space="preserve">
-    <value>בעיטה אמצעית קדמית</value>
+    <value>מידל קיק קדמי</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Roundhouse kick to the body/ribs with the lead leg. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueRearMiddleKick" xml:space="preserve">
-    <value>בעיטה אמצעית אחורית</value>
+    <value>מידל קיק אחורי</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Roundhouse kick to the body/ribs with the rear leg. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueLeadHighKick" xml:space="preserve">
-    <value>בעיטה גבוהה קדמית</value>
+    <value>היי קיק קדמי</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Roundhouse kick to the head with the lead leg. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueRearHighKick" xml:space="preserve">
-    <value>בעיטה גבוהה אחורית</value>
+    <value>היי קיק אחורי</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Roundhouse kick to the head with the rear leg. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueSwitchKick" xml:space="preserve">

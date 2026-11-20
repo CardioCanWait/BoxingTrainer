@@ -856,11 +856,11 @@
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Hook with the rear hand aimed at the body. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueLeadTeep" xml:space="preserve">
-    <value>Lead teep</value>
+    <value>Lead front kick</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Muay Thai push kick with the lead leg (also called front kick / push kick). ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueRearTeep" xml:space="preserve">
-    <value>Rear teep</value>
+    <value>Rear front kick</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Muay Thai push kick with the rear leg. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueLeadLowKick" xml:space="preserve">
