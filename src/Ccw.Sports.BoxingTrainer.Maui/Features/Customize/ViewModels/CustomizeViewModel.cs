@@ -37,7 +37,7 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
     private double rounds = 4;
 
     [ObservableProperty]
-    private double roundMinutes = 3;
+    private double roundSeconds = 180;
 
     [ObservableProperty]
     private double restSeconds = 60;
@@ -103,7 +103,7 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
         ObjectiveIndex = PureCustomWorkoutRequest.Objectives.ToList().IndexOf(_defaults.Objective);
         IsHeavyBag = _defaults.TrainingMode == TrainingMode.HeavyBag;
         Rounds = _defaults.RoundCount;
-        RoundMinutes = _defaults.RoundDuration.TotalMinutes;
+        RoundSeconds = _defaults.RoundDuration.TotalSeconds;
         RestSeconds = _defaults.Rest.TotalSeconds;
         IncludeKicks = !_defaults.Restrictions.Contains(RestrictableCategory.Kicks);
         IncludeKnees = !_defaults.Restrictions.Contains(RestrictableCategory.Knees);
@@ -135,24 +135,37 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
         }
     }
 
-    partial void OnRoundsChanged(double value) => Refresh();
+    partial void OnRoundsChanged(double value) => SnapOrRefresh(value, PureCustomWorkoutRequest.MinRounds, PureCustomWorkoutRequest.MaxRounds, PureCustomWorkoutRequest.RoundCountStep, snapped => Rounds = snapped);
 
-    partial void OnRoundMinutesChanged(double value) => Refresh();
+    partial void OnRoundSecondsChanged(double value) => SnapOrRefresh(value, PureCustomWorkoutRequest.MinRoundSeconds, PureCustomWorkoutRequest.MaxRoundSeconds, PureCustomWorkoutRequest.RoundStepSeconds, snapped => RoundSeconds = snapped);
 
-    partial void OnRestSecondsChanged(double value) => Refresh();
+    partial void OnRestSecondsChanged(double value) => SnapOrRefresh(value, PureCustomWorkoutRequest.MinRestSeconds, PureCustomWorkoutRequest.MaxRestSeconds, PureCustomWorkoutRequest.RestStepSeconds, snapped => RestSeconds = snapped);
+
+    /// <summary>Moves a slider value onto its grid (which re-enters through the changed handler); refreshes the texts once the value is already on the grid.</summary>
+    private void SnapOrRefresh(double value, int min, int max, int step, Action<int> assign)
+    {
+        var snapped = PureCustomWorkoutRequest.Snap(value, min, max, step);
+        if (Math.Abs(snapped - value) > double.Epsilon)
+        {
+            assign(snapped);
+            return;
+        }
+
+        Refresh();
+    }
 
     private CustomWorkoutOptions CurrentOptions() => PureCustomWorkoutRequest.Compose(
         _defaults ?? PureCustomWorkoutRequest.Defaults(CombatSport.Boxing, TrainingMode.HeavyBag, []),
-        ObjectiveIndex, !IsHeavyBag, Rounds, RoundMinutes, RestSeconds, IncludeKicks, IncludeKnees, IncludeElbows, IncludeDefense);
+        ObjectiveIndex, !IsHeavyBag, Rounds, RoundSeconds, RestSeconds, IncludeKicks, IncludeKnees, IncludeElbows, IncludeDefense);
 
     private void Refresh()
     {
         var options = CurrentOptions();
         RoundsText = texts.RoundsLabel(options.RoundCount);
-        RoundLengthText = texts.RoundLengthLabel((int)options.RoundDuration.TotalMinutes);
+        RoundLengthValueText = PureActiveWorkoutDisplay.FormatClock(options.RoundDuration);
+        RoundLengthText = texts.RoundLengthLabel(RoundLengthValueText);
         RestText = texts.RestLabel((int)options.Rest.TotalSeconds);
         RoundsValueText = options.RoundCount.ToString(System.Globalization.CultureInfo.CurrentUICulture);
-        RoundLengthValueText = PureActiveWorkoutDisplay.FormatClock(options.RoundDuration);
         RestValueText = PureActiveWorkoutDisplay.FormatClock(options.Rest);
         SummaryText = texts.Summary(options.RoundCount, PureCustomWorkoutRequest.TotalMinutes(options));
     }

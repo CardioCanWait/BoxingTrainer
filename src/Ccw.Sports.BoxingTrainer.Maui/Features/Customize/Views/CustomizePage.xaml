@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
+             xmlns:prim="clr-namespace:Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;assembly=Ccw.Sports.BoxingTrainer.Primitives"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels"
              x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views.CustomizePage"
              x:DataType="vm:CustomizeViewModel"
@@ -32,7 +33,7 @@
                             <Label Text="{StaticResource IconRounds}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
                             <VerticalStackLayout Grid.Column="1" Spacing="0">
                                 <Label Text="{x:Static res:AppResources.CustomizeRoundsLabel}" Style="{StaticResource FieldLabel}" />
-                                <Slider Minimum="1" Maximum="12" Value="{Binding Rounds, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundsText}" />
+                                <Slider Minimum="{x:Static prim:PureCustomWorkoutRequest.MinRounds}" Maximum="{x:Static prim:PureCustomWorkoutRequest.MaxRounds}" Value="{Binding Rounds, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundsText}" />
                             </VerticalStackLayout>
                             <Border Grid.Column="2" Style="{StaticResource ValueBadge}">
                                 <Label Text="{Binding RoundsValueText}" Style="{StaticResource ValueBadgeText}" />
@@ -43,7 +44,7 @@
                             <Label Text="{StaticResource IconTimer}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
                             <VerticalStackLayout Grid.Column="1" Spacing="0">
                                 <Label Text="{x:Static res:AppResources.CustomizeRoundLengthLabel}" Style="{StaticResource FieldLabel}" />
-                                <Slider Minimum="1" Maximum="5" Value="{Binding RoundMinutes, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundLengthText}" />
+                                <Slider Minimum="{x:Static prim:PureCustomWorkoutRequest.MinRoundSeconds}" Maximum="{x:Static prim:PureCustomWorkoutRequest.MaxRoundSeconds}" Value="{Binding RoundSeconds, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundLengthText}" />
                             </VerticalStackLayout>
                             <Border Grid.Column="2" Style="{StaticResource ValueBadge}">
                                 <Label Text="{Binding RoundLengthValueText}" Style="{StaticResource ValueBadgeText}" />
@@ -54,7 +55,7 @@
                             <Label Text="{StaticResource IconRest}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
                             <VerticalStackLayout Grid.Column="1" Spacing="0">
                                 <Label Text="{x:Static res:AppResources.CustomizeRestLabel}" Style="{StaticResource FieldLabel}" />
-                                <Slider Minimum="15" Maximum="120" Value="{Binding RestSeconds, Mode=TwoWay}" SemanticProperties.Description="{Binding RestText}" />
+                                <Slider Minimum="{x:Static prim:PureCustomWorkoutRequest.MinRestSeconds}" Maximum="{x:Static prim:PureCustomWorkoutRequest.MaxRestSeconds}" Value="{Binding RestSeconds, Mode=TwoWay}" SemanticProperties.Description="{Binding RestText}" />
                             </VerticalStackLayout>
                             <Border Grid.Column="2" Style="{StaticResource ValueBadge}">
                                 <Label Text="{Binding RestValueText}" Style="{StaticResource ValueBadgeText}" />

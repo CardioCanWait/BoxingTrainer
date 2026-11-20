@@ -14,11 +14,14 @@ public static class PureCustomWorkoutRequest
     /// <summary>Most rounds the screen offers.</summary>
     public const int MaxRounds = 12;
 
-    /// <summary>Shortest round in minutes the screen offers.</summary>
-    public const int MinRoundMinutes = 1;
+    /// <summary>Shortest round in seconds the screen offers.</summary>
+    public const int MinRoundSeconds = 30;
 
-    /// <summary>Longest round in minutes the screen offers.</summary>
-    public const int MaxRoundMinutes = 5;
+    /// <summary>Longest round in seconds the screen offers.</summary>
+    public const int MaxRoundSeconds = 600;
+
+    /// <summary>Step in seconds of the round length control.</summary>
+    public const int RoundStepSeconds = 10;
 
     /// <summary>Shortest rest in seconds the screen offers.</summary>
     public const int MinRestSeconds = 15;
@@ -27,7 +30,30 @@ public static class PureCustomWorkoutRequest
     public const int MaxRestSeconds = 120;
 
     /// <summary>Step in seconds of the rest control.</summary>
-    public const int RestStepSeconds = 15;
+    public const int RestStepSeconds = 5;
+
+    /// <summary>Step of the rounds control: rounds are whole numbers.</summary>
+    public const int RoundCountStep = 1;
+
+    /// <summary>
+    /// Snaps a raw control value to the nearest multiple of <paramref name="step"/> counted from <paramref name="min"/> and clamps it into [<paramref name="min"/>, <paramref name="max"/>];
+    /// used by the sliders and by typed values so both land on the same grid.
+    /// </summary>
+    public static int Snap(double value, int min, int max, int step)
+    {
+        if (step <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(step), step, "The step must be positive.");
+        }
+
+        if (double.IsNaN(value))
+        {
+            return min;
+        }
+
+        var steps = Math.Round((Math.Clamp(value, min, max) - min) / step, MidpointRounding.AwayFromZero);
+        return Math.Clamp(min + ((int)steps * step), min, max);
+    }
 
     /// <summary>Objectives the screen offers.</summary>
     public static IReadOnlyList<WorkoutObjective> Objectives { get; } = Enum.GetValues<WorkoutObjective>();
@@ -46,7 +72,7 @@ public static class PureCustomWorkoutRequest
         int objectiveIndex,
         bool shadowboxing,
         double rounds,
-        double roundMinutes,
+        double roundSeconds,
         double restSeconds,
         bool includeKicks,
         bool includeKnees,
@@ -79,9 +105,9 @@ public static class PureCustomWorkoutRequest
         {
             Objective = Objectives[Math.Clamp(objectiveIndex, 0, Objectives.Count - 1)],
             TrainingMode = shadowboxing ? TrainingMode.Shadowboxing : TrainingMode.HeavyBag,
-            RoundCount = (int)Math.Round(rounds),
-            RoundDuration = TimeSpan.FromMinutes(Math.Round(roundMinutes)),
-            Rest = TimeSpan.FromSeconds(Math.Round(restSeconds)),
+            RoundCount = Snap(rounds, MinRounds, MaxRounds, RoundCountStep),
+            RoundDuration = TimeSpan.FromSeconds(Snap(roundSeconds, MinRoundSeconds, MaxRoundSeconds, RoundStepSeconds)),
+            Rest = TimeSpan.FromSeconds(Snap(restSeconds, MinRestSeconds, MaxRestSeconds, RestStepSeconds)),
             Restrictions = [.. restrictions],
         });
     }
@@ -131,12 +157,12 @@ public static class PureCustomWorkoutRequest
     public static CustomWorkoutOptions Clamp(CustomWorkoutOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        var minutes = Math.Clamp((int)Math.Round(options.RoundDuration.TotalMinutes), MinRoundMinutes, MaxRoundMinutes);
-        var restSeconds = Math.Clamp((int)Math.Round(options.Rest.TotalSeconds / RestStepSeconds) * RestStepSeconds, MinRestSeconds, MaxRestSeconds);
+        var roundSeconds = Snap(options.RoundDuration.TotalSeconds, MinRoundSeconds, MaxRoundSeconds, RoundStepSeconds);
+        var restSeconds = Snap(options.Rest.TotalSeconds, MinRestSeconds, MaxRestSeconds, RestStepSeconds);
         return options with
         {
             RoundCount = Math.Clamp(options.RoundCount, MinRounds, MaxRounds),
-            RoundDuration = TimeSpan.FromMinutes(minutes),
+            RoundDuration = TimeSpan.FromSeconds(roundSeconds),
             Rest = TimeSpan.FromSeconds(restSeconds),
             Intensity = Math.Clamp(options.Intensity, RoundPlan.MinDifficulty, RoundPlan.MaxDifficulty),
         };

@@ -559,10 +559,6 @@
     <value>Rounds : {0}</value>
     <comment>Label of the slider for the number of rounds. {0} is the chosen number; keep the placeholder. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="CustomizeRoundLengthFormat" xml:space="preserve">
-    <value>Durée du round : {0} min</value>
-    <comment>Label of the slider for the length of one round. {0} is the chosen number of minutes; keep the placeholder. ccw-localization-max-chars: 36</comment>
-  </data>
   <data name="CustomizeRestFormat" xml:space="preserve">
     <value>Repos : {0} s</value>
     <comment>Label of the slider for the rest between rounds. {0} is the chosen number of seconds; keep the placeholder. ccw-localization-max-chars: 28</comment>

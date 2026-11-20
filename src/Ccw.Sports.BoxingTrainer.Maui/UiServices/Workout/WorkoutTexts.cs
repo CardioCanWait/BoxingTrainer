@@ -58,8 +58,8 @@ public sealed class WorkoutTexts
     /// <summary>The localized label of the rounds stepper, for example "Rounds: 4".</summary>
     public string RoundsLabel(int rounds) => string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.CustomizeRoundsFormat, rounds);
 
-    /// <summary>The localized label of the round length stepper, for example "Round length: 3 min".</summary>
-    public string RoundLengthLabel(int minutes) => string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.CustomizeRoundLengthFormat, minutes);
+    /// <summary>The accessibility label of the round length slider: its title followed by the clock value, for example "Round length 2:30".</summary>
+    public string RoundLengthLabel(string clock) => string.Concat(AppResources.CustomizeRoundLengthLabel, " ", clock);
 
     /// <summary>The localized label of the rest stepper, for example "Rest: 60 s".</summary>
     public string RestLabel(int seconds) => string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.CustomizeRestFormat, seconds);

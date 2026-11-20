@@ -204,7 +204,6 @@ public static class AppResources
     public static string CustomizeTitle => Get(nameof(CustomizeTitle));
     public static string CustomizeObjectiveLabel => Get(nameof(CustomizeObjectiveLabel));
     public static string CustomizeRoundsFormat => Get(nameof(CustomizeRoundsFormat));
-    public static string CustomizeRoundLengthFormat => Get(nameof(CustomizeRoundLengthFormat));
     public static string CustomizeRestFormat => Get(nameof(CustomizeRestFormat));
     public static string CustomizeRoundsLabel => Get(nameof(CustomizeRoundsLabel));
     public static string CustomizeRoundLengthLabel => Get(nameof(CustomizeRoundLengthLabel));
