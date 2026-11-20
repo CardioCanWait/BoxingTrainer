@@ -20,7 +20,7 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
     {
         ArgumentNullException.ThrowIfNull(outline);
         var minutes = PureWorkoutSummary.Minutes(outline.TotalDuration);
-        var overview = string.Join(Separator, ModeName(outline.TrainingMode), workoutTexts.Summary(outline.RoundCount, minutes));
+        var overview = workoutTexts.Summary(outline.RoundCount, minutes);
         return new WorkoutSummaryView(
             Format(AppResources.SummaryGoalFormat, workoutTexts.ObjectiveName(outline.Goal)),
             GoalExplanation(outline.Goal),
@@ -130,13 +130,6 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
         var techniques = string.Join(TechniqueSeparator, drill.Techniques.Select(t => TechniqueName(t.TechniqueId)));
         return new SummaryDrillView(techniques, description, drill.IsFinisher ? AppResources.SummaryFinisher : null);
     }
-
-    private static string ModeName(TrainingMode mode) => mode switch
-    {
-        TrainingMode.HeavyBag => AppResources.CustomizeHeavyBag,
-        TrainingMode.Shadowboxing => AppResources.CustomizeShadowboxing,
-        _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown training mode."),
-    };
 
     private static string SecondsText(TimeSpan duration) =>
         Format(AppResources.SummarySeconds, PureSummaryTiming.Seconds(duration).ToString("0.#", Culture));

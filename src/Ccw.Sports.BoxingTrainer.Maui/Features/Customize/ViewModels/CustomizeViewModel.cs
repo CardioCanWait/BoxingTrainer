@@ -31,7 +31,6 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
     private int objectiveIndex;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsShadowboxing))]
     private bool isHeavyBag = true;
 
     [ObservableProperty]
@@ -78,9 +77,6 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
 
     [ObservableProperty]
     private bool hasFailed;
-
-    /// <summary>Whether the equipment mode is shadowboxing, the opposite of heavy bag.</summary>
-    public bool IsShadowboxing => !IsHeavyBag;
 
     [RelayCommand]
     private async Task LoadAsync()

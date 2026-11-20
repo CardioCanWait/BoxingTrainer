@@ -555,18 +555,6 @@
     <value>फ़ोकस</value>
     <comment>Small heading above the picker for the training focus (technique, speed, conditioning and so on). ccw-localization-max-chars: 24</comment>
   </data>
-  <data name="CustomizeEquipmentLabel" xml:space="preserve">
-    <value>उपकरण</value>
-    <comment>Small heading above the choice between training on a heavy bag or shadowboxing without equipment. ccw-localization-max-chars: 24</comment>
-  </data>
-  <data name="CustomizeHeavyBag" xml:space="preserve">
-    <value>हैवी बैग</value>
-    <comment>Option: train on a heavy punching bag. ccw-localization-max-chars: 24</comment>
-  </data>
-  <data name="CustomizeShadowboxing" xml:space="preserve">
-    <value>शैडोबॉक्सिंग</value>
-    <comment>Option: shadowboxing, training without a bag or partner. ccw-localization-max-chars: 24</comment>
-  </data>
   <data name="CustomizeRoundsFormat" xml:space="preserve">
     <value>राउंड: {0}</value>
     <comment>Label of the slider for the number of rounds. {0} is the chosen number; keep the placeholder. ccw-localization-max-chars: 28</comment>

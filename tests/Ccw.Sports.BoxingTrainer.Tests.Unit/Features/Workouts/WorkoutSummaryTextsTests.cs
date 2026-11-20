@@ -38,7 +38,7 @@ public sealed class WorkoutSummaryTextsTests
 
         Assert.That(view.GoalLine, Is.EqualTo("Goal: Technique"));
         Assert.That(view.GoalExplanation, Is.EqualTo(AppResources.GoalExplainTechnique).And.Not.Empty);
-        Assert.That(view.Overview, Is.EqualTo("Shadowboxing · 2 rounds · 7 min"));
+        Assert.That(view.Overview, Is.EqualTo("2 rounds · 7 min"));
     }
 
     [Test]
