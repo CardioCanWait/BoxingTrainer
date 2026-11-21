@@ -104,6 +104,8 @@
     <MauiFont Include="Resources\Fonts\AppIcons.ttf" Alias="AppIcons" />
     <!-- Original image generated for this app with OpenAI ImageGen. -->
     <MauiImage Include="Resources\Images\boxing_hero.jpg" />
+    <!-- Home goal card pictures generated for this app with Google Gemini 3.1 Flash Image (via OpenRouter), in the style of the app's gym photography. -->
+    <MauiImage Include="Resources\Images\goal_*.jpg" />
     <MauiImage Include="Resources\Images\page_texture.jpg" />
     <MauiImage Include="Resources\Images\ccw_logo.jpg" />
     <MauiImage Include="Resources\Images\open_in_new.svg" />

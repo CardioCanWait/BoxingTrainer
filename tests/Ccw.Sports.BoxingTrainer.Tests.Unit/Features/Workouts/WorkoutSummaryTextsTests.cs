@@ -135,6 +135,21 @@ public sealed class WorkoutSummaryTextsTests
         Assert.That(_texts.TechniqueName("lead-uppercut"), Is.EqualTo("Hak przedni"));
     }
 
+    [Test]
+    public void ComboText_OnTheActiveWorkoutScreenFollowsTheChosenLanguage()
+    {
+        var drill = new DrillPlan("d", WorkoutObjective.Technique, DrillExecutionMode.IndividualCommands,
+            [new TechniqueCall("jab", TechniqueCategory.Punch), new TechniqueCall("cross", TechniqueCategory.Punch), new TechniqueCall("lead-hook", TechniqueCategory.Punch)],
+            TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(2));
+        var workoutTexts = new WorkoutTexts();
+
+        Assert.That(workoutTexts.ComboText(drill), Is.EqualTo("Jab – Cross – Lead hook"));
+
+        AppResources.Culture = CultureInfo.GetCultureInfo("pl");
+
+        Assert.That(workoutTexts.ComboText(drill), Is.EqualTo("Przedni prosty – Tylny prosty – Sierp przedni"));
+    }
+
     [TestCase(4.0, 4.0)]
     [TestCase(2.5, 2.5)]
     [TestCase(2.54, 2.5)]

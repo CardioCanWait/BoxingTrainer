@@ -56,20 +56,6 @@ public sealed class PureActiveWorkoutDisplayTests
         Assert.That((number, total), Is.EqualTo((1, 2)));
     }
 
-    [TestCase("jab", "Jab")]
-    [TestCase("rear-low-kick", "Rear low kick")]
-    [TestCase("lead_hook", "Lead hook")]
-    public void TechniqueLabel_MakesKeysReadable(string id, string expected) =>
-        Assert.That(PureActiveWorkoutDisplay.TechniqueLabel(id), Is.EqualTo(expected));
-
-    [Test]
-    public void ComboText_JoinsTheTechniquesInOrder()
-    {
-        var drill = new DrillPlan("d", WorkoutObjective.Technique, DrillExecutionMode.IndividualCommands,
-            [new TechniqueCall("jab", TechniqueCategory.Punch), new TechniqueCall("rear-low-kick", TechniqueCategory.Kick)], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(2));
-        Assert.That(PureActiveWorkoutDisplay.ComboText(drill), Is.EqualTo("Jab – Rear low kick"));
-    }
-
     [TestCase(65, PaceTone.Slower)]
     [TestCase(100, PaceTone.Nominal)]
     [TestCase(150, PaceTone.Faster)]

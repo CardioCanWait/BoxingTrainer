@@ -246,7 +246,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
     private string CurrentCombo(WorkoutExecutionSnapshot snapshot) =>
         snapshot.State == WorkoutExecutionState.Active && snapshot.DrillIndex >= 0 && snapshot.BlockIndex >= 0
-            ? PureActiveWorkoutDisplay.ComboText(_blocks[snapshot.BlockIndex].Round.Drills[snapshot.DrillIndex])
+            ? _workoutTexts.ComboText(_blocks[snapshot.BlockIndex].Round.Drills[snapshot.DrillIndex])
             : string.Empty;
 
     [RelayCommand]

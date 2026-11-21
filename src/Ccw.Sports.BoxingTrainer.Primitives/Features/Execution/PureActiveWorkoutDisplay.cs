@@ -62,27 +62,6 @@ public static class PureActiveWorkoutDisplay
         return number >= 1 && number <= total;
     }
 
-    /// <summary>Turns a technique key such as "rear-low-kick" into readable words ("Rear low kick").</summary>
-    public static string TechniqueLabel(string techniqueId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(techniqueId);
-        var words = techniqueId.Trim().Replace('-', ' ').Replace('_', ' ');
-        var builder = new StringBuilder(words.Length);
-        for (var i = 0; i < words.Length; i++)
-        {
-            builder.Append(i == 0 ? char.ToUpper(words[i], CultureInfo.InvariantCulture) : words[i]);
-        }
-
-        return builder.ToString();
-    }
-
-    /// <summary>The combination of a drill as one line, for example "Jab – Cross – Rear low kick".</summary>
-    public static string ComboText(DrillPlan drill)
-    {
-        ArgumentNullException.ThrowIfNull(drill);
-        return string.Join(" – ", drill.Techniques.Select(t => TechniqueLabel(t.TechniqueId)));
-    }
-
     /// <summary>The pace as a percentage of the planned pace, for example "125%".</summary>
     public static string PaceText(int pacePercent) => string.Create(CultureInfo.InvariantCulture, $"{pacePercent}%");
 

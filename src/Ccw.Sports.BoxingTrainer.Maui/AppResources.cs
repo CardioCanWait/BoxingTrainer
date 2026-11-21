@@ -146,6 +146,13 @@ public static class AppResources
 
     // ═══ Home and workout texts ═══
     public static string HomeTitle => Get(nameof(HomeTitle));
+    public static string HomeGoalsHeading => Get(nameof(HomeGoalsHeading));
+    public static string HomeGoalHighIntensityTitle => Get(nameof(HomeGoalHighIntensityTitle));
+    public static string HomeGoalOxygenTitle => Get(nameof(HomeGoalOxygenTitle));
+    public static string HomeGoalTechniqueDescription => Get(nameof(HomeGoalTechniqueDescription));
+    public static string HomeGoalCoordinationDescription => Get(nameof(HomeGoalCoordinationDescription));
+    public static string HomeGoalHighIntensityDescription => Get(nameof(HomeGoalHighIntensityDescription));
+    public static string HomeGoalOxygenDescription => Get(nameof(HomeGoalOxygenDescription));
     public static string HomeRecommendedHeading => Get(nameof(HomeRecommendedHeading));
     public static string HomeStartButton => Get(nameof(HomeStartButton));
     public static string HomeLoadFailed => Get(nameof(HomeLoadFailed));

@@ -7,6 +7,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Customization.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Home.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
@@ -60,7 +61,8 @@ public sealed class StartWorkoutEntryPointTests
             new FeedbackAdaptationService(new InMemoryTrainingProfilePort(), new InMemoryWorkoutHistoryPort()),
             new WorkoutHistoryService(new InMemoryWorkoutHistoryPort()),
             new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()));
-        var home = new HomeService(recommendations, Planning(), new MutableClock(DateTimeOffset.UnixEpoch));
+        var clock = new MutableClock(DateTimeOffset.UnixEpoch);
+        var home = new HomeService(recommendations, Planning(), clock, new CustomWorkoutService(Preferences(), Planning(), clock));
         return new HomeViewModel(home, new WorkoutTexts(), _launcher, _sheet, _navigation, Substitute.For<IAppLogger>());
     }
 

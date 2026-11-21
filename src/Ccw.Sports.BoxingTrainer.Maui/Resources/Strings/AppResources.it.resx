@@ -343,6 +343,34 @@
     <value>Home</value>
     <comment>Title of the home screen and its bottom tab, the first screen of the app with the recommended workout. ccw-localization-max-chars: 14</comment>
   </data>
+  <data name="HomeGoalsHeading" xml:space="preserve">
+    <value>Allenati per obiettivo</value>
+    <comment>Heading above the row of goal cards on the home screen; the cards are workouts grouped by what the user wants to train (technique, coordination, high intensity, aerobic conditioning). ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="HomeGoalHighIntensityTitle" xml:space="preserve">
+    <value>Alta intensità</value>
+    <comment>Title of the home goal card for high-intensity training: short, hard rounds. ccw-localization-max-chars: 26</comment>
+  </data>
+  <data name="HomeGoalOxygenTitle" xml:space="preserve">
+    <value>Condizionamento aerobico</value>
+    <comment>Title of the home goal card for oxygen (aerobic) conditioning: steady, sustained work that builds the body's oxygen use and endurance. ccw-localization-max-chars: 26</comment>
+  </data>
+  <data name="HomeGoalTechniqueDescription" xml:space="preserve">
+    <value>Costruisci le tue combinazioni passo dopo passo, dalle semplici alle avanzate.</value>
+    <comment>One-line description under the Technique home goal card: the workout gradually builds combinations from simple to advanced. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="HomeGoalCoordinationDescription" xml:space="preserve">
+    <value>Combinazioni che cambiano, colpi singoli. Concentrati sulle istruzioni!</value>
+    <comment>One-line description under the Coordination home goal card: combinations keep changing and single punches are mixed in, so the user must listen to the coach's instructions. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="HomeGoalHighIntensityDescription" xml:space="preserve">
+    <value>Round brevi e duri</value>
+    <comment>One-line description under the High intensity home goal card: short rounds worked at maximum effort. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="HomeGoalOxygenDescription" xml:space="preserve">
+    <value>Lavoro aerobico costante</value>
+    <comment>One-line description under the Oxygen conditioning home goal card: a steady aerobic workout. ccw-localization-max-chars: 40</comment>
+  </data>
   <data name="HomeRecommendedHeading" xml:space="preserve">
     <value>Consigliato per te</value>
     <comment>Small heading of the prominent card on the home screen that offers one workout picked for the user; tapping the card starts it. ccw-localization-max-chars: 32</comment>
