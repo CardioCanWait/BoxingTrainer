@@ -168,4 +168,8 @@ public sealed class PureCustomWorkoutRequestTests
     [Test]
     public void Snap_WithANonPositiveStep_Throws() =>
         Assert.Throws<ArgumentOutOfRangeException>(() => PureCustomWorkoutRequest.Snap(1, 0, 10, 0));
+
+    [Test]
+    public void Snap_WithAMinimumAboveTheMaximum_Throws() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => PureCustomWorkoutRequest.Snap(1, 10, 0, 1));
 }

@@ -46,6 +46,11 @@ public static class PureCustomWorkoutRequest
             throw new ArgumentOutOfRangeException(nameof(step), step, "The step must be positive.");
         }
 
+        if (min > max)
+        {
+            throw new ArgumentOutOfRangeException(nameof(min), min, "The minimum must not exceed the maximum.");
+        }
+
         if (double.IsNaN(value))
         {
             return min;
