@@ -11,3 +11,9 @@
 - For localized Android strings.xml files, keep the same set of keys as the base values/strings.xml file
 - create localization files for all of the following languages: 
 English,Spanish,Portuguese (Brazil),French,German,Japanese,Korean,Chinese (Simplified),Chinese (Traditional),Arabic,Indonesian,Turkish,Vietnamese,Thai,Hindi,Italian,Dutch,Polish,Ukrainian,Russian,Malay,Filipino,Czech,Romanian,Greek,Swedish,Danish,Norwegian,Finnish,Hebrew
+
+# People images (Home cards, store and page assets)
+- The Cardio Can Wait main page lives in the pages repository (`~/repos/apps/pages`; run `git fetch` and read `origin/master`, the local checkout can lag). The Boxing Trainer sub page is `boxingtrainer/` there, and `boxingtrainer/assets/` holds the existing people images (`focus-athletes.webp`, `discipline-training-v2.webp`, `shadowboxing.webp`, `boxing-hero.jpg`). Use them as the style reference for any new people image.
+- Brief for generated people images: athletic people of both genders in UFC or Muay Thai competition outfits (black fight shorts with gold trim, sports tops, boxing or MMA gloves), in a dark moody gym with cool blue rim light and haze.
+- Never put brand names such as UFC in the prompt: the model prints the logo on the clothes. Ask for "plain black MMA competition fight shorts with gold side stripes and no lettering" and check every result for text or logos before using it.
+- Generate through an OpenRouter image model, with the API key read from the macOS Keychain only (service `openrouter-tts`, account `openrouter-api-key`; never print it); ask the user before spending credits. The BXT-32 goal card images used `google/gemini-3.1-flash-image` (about 0.07 USD per image). Note the generator in a comment next to the `MauiImage` include.
