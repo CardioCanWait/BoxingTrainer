@@ -105,6 +105,37 @@ public sealed class StartWorkoutEntryPointTests
     }
 
     [Test]
+    public async Task Home_LoadsOneGoalCardPerGoalAndTappingOneOpensThePopupForIt()
+    {
+        var viewModel = CreateHomeViewModel();
+        await viewModel.LoadCommand.ExecuteAsync(null);
+
+        Assert.That(viewModel.HasGoalCards, Is.True);
+        Assert.That(viewModel.GoalCards, Has.Count.EqualTo(4));
+        Assert.That(viewModel.GoalCards.Select(c => c.Image), Is.EqualTo(new[] { "goal_technique.jpg", "goal_coordination.jpg", "goal_high_intensity.jpg", "goal_oxygen.jpg" }));
+        Assert.That(viewModel.GoalCards.All(c => c.Title.Length > 0 && c.Description.Length > 0 && c.Summary.Length > 0), Is.True);
+
+        var card = viewModel.GoalCards[2];
+        await viewModel.OpenGoalCommand.ExecuteAsync(card);
+
+        Assert.That(_shown, Is.Not.Null);
+        Assert.That(_shown!.Title, Is.EqualTo(card.Title));
+        Assert.That(_shown.Subtitle, Is.EqualTo(card.Summary));
+        Assert.That(card.Title, Is.EqualTo("High intensity"));
+    }
+
+    [Test]
+    public async Task Home_OpeningAMissingGoalCardDoesNothing()
+    {
+        var viewModel = CreateHomeViewModel();
+        await viewModel.LoadCommand.ExecuteAsync(null);
+
+        await viewModel.OpenGoalCommand.ExecuteAsync(null);
+
+        Assert.That(_shown, Is.Null);
+    }
+
+    [Test]
     public async Task Home_TappingTheCardBeforeAWorkoutIsLoadedDoesNothing()
     {
         var viewModel = CreateHomeViewModel();

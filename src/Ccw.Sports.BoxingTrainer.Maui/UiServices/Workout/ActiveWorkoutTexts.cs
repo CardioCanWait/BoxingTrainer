@@ -8,7 +8,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 /// <summary>
 /// Turns the engine's <see cref="WorkoutExecutionSnapshot"/> into the localized lines of the workout screen: the big status headline ("Round 2 of 5", "Rest",
 /// "Paused"), the smaller position line ("Drill 1 of 3") and the pace label. Resources are read on every call so the lines follow the language chosen at
-/// runtime; the numbers and the combination text come from <see cref="PureActiveWorkoutDisplay"/>, so this class only decides which words go with them.
+/// runtime; the numbers come from <see cref="PureActiveWorkoutDisplay"/> and the localized combination text from <see cref="WorkoutTexts.ComboText"/>, so this class only decides which words go with them.
 /// </summary>
 public sealed class ActiveWorkoutTexts
 {

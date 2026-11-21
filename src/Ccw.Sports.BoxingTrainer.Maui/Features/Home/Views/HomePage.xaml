@@ -82,7 +82,7 @@
                             <Border Style="{StaticResource HeroCard}" WidthRequest="220" HeightRequest="224" VerticalOptions="Start"
                                     SemanticProperties.Description="{Binding Title}">
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=OpenGoalCommand}"
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=OpenGoalCommand, x:DataType=vm:HomeViewModel}"
                                                           CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
                                 <Grid RowDefinitions="112,*">
