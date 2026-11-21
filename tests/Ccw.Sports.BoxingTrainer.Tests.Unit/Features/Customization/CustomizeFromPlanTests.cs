@@ -228,5 +228,6 @@ public sealed class CustomizeFromPlanTests
         new WorkoutTexts(),
         new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
         customizeLauncher,
+        Substitute.For<IAppNavigationService>(),
         Substitute.For<IAppLogger>());
 }

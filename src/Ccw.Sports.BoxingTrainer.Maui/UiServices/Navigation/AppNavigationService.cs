@@ -66,6 +66,12 @@ public sealed class AppNavigationService : IAppNavigationService
         Shell.Current is { } shell ? shell.DisplayAlertAsync(title, message, dismiss) : Task.CompletedTask;
 
     /// <inheritdoc />
+    public Task<string?> PromptTextAsync(string title, string message, string accept, string cancel, string initialValue) =>
+        Shell.Current is { } shell
+            ? shell.DisplayPromptAsync(title, message, accept, cancel, placeholder: null, maxLength: 8, keyboard: Keyboard.Default, initialValue: initialValue)
+            : Task.FromResult<string?>(null);
+
+    /// <inheritdoc />
     public void CloseFlyout()
     {
         if (Shell.Current is { } shell)

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Application.Features.Customization.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Customization.Services;
@@ -5,6 +6,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -16,7 +18,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
 /// and started through <see cref="WorkoutLaunchService"/>; there are no steps, and every control has a sensible default taken from the user's preferences, or, when the screen was opened
 /// from a tapped workout through <see cref="WorkoutCustomizeLauncher"/>, from the shape of that workout.
 /// </summary>
-public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutTexts texts, WorkoutLaunchService launcher, WorkoutCustomizeLauncher customizeLauncher, IAppLogger logger) : ObservableObject
+public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutTexts texts, WorkoutLaunchService launcher, WorkoutCustomizeLauncher customizeLauncher, IAppNavigationService navigation, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Customize";
 
@@ -134,6 +136,82 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
             HasFailed = true;
         }
     }
+
+    /// <summary>Smallest number of rounds, as the double a slider needs.</summary>
+    public double RoundsMinimum => PureCustomWorkoutRequest.MinRounds;
+
+    /// <summary>Largest number of rounds, as the double a slider needs.</summary>
+    public double RoundsMaximum => PureCustomWorkoutRequest.MaxRounds;
+
+    /// <summary>Shortest round length in seconds, as the double a slider needs.</summary>
+    public double RoundSecondsMinimum => PureCustomWorkoutRequest.MinRoundSeconds;
+
+    /// <summary>Longest round length in seconds, as the double a slider needs.</summary>
+    public double RoundSecondsMaximum => PureCustomWorkoutRequest.MaxRoundSeconds;
+
+    /// <summary>Shortest rest in seconds, as the double a slider needs.</summary>
+    public double RestSecondsMinimum => PureCustomWorkoutRequest.MinRestSeconds;
+
+    /// <summary>Longest rest in seconds, as the double a slider needs.</summary>
+    public double RestSecondsMaximum => PureCustomWorkoutRequest.MaxRestSeconds;
+
+    [RelayCommand]
+    private Task EditRoundsAsync() => EditValueAsync(
+        AppResources.CustomizeRoundsLabel,
+        PureCustomWorkoutRequest.MinRounds.ToString(CultureInfo.CurrentUICulture),
+        PureCustomWorkoutRequest.MaxRounds.ToString(CultureInfo.CurrentUICulture),
+        PureCustomWorkoutRequest.RoundCountStep.ToString(CultureInfo.CurrentUICulture),
+        RoundsValueText,
+        PureCustomValueInput.ParseWholeNumber,
+        value => Rounds = value);
+
+    [RelayCommand]
+    private Task EditRoundLengthAsync() => EditValueAsync(
+        AppResources.CustomizeRoundLengthLabel,
+        Clock(PureCustomWorkoutRequest.MinRoundSeconds),
+        Clock(PureCustomWorkoutRequest.MaxRoundSeconds),
+        Clock(PureCustomWorkoutRequest.RoundStepSeconds),
+        RoundLengthValueText,
+        PureCustomValueInput.ParseDurationSeconds,
+        value => RoundSeconds = value);
+
+    [RelayCommand]
+    private Task EditRestAsync() => EditValueAsync(
+        AppResources.CustomizeRestLabel,
+        Clock(PureCustomWorkoutRequest.MinRestSeconds),
+        Clock(PureCustomWorkoutRequest.MaxRestSeconds),
+        Clock(PureCustomWorkoutRequest.RestStepSeconds),
+        RestValueText,
+        PureCustomValueInput.ParseDurationSeconds,
+        value => RestSeconds = value);
+
+    /// <summary>
+    /// Lets the user type an exact value: asks until the text is a value or the dialog is cancelled; a parsed value is applied through the same property the slider uses, so it is clamped and snapped to the slider grid.
+    /// </summary>
+    private async Task EditValueAsync(string title, string min, string max, string step, string current, Func<string?, int?> parse, Action<int> apply)
+    {
+        logger.Info(LogCategory, "UserAction: EditValue");
+        var text = current;
+        while (true)
+        {
+            var entered = await navigation.PromptTextAsync(title, texts.EditHint(min, max, step), AppResources.CustomizeEditAccept, AppResources.CancelButton, text);
+            if (entered is null)
+            {
+                return;
+            }
+
+            if (parse(entered) is { } value)
+            {
+                apply(value);
+                return;
+            }
+
+            text = entered;
+            await navigation.ShowMessageAsync(title, texts.EditInvalid(min, max), AppResources.CustomizeEditAccept);
+        }
+    }
+
+    private static string Clock(int seconds) => PureActiveWorkoutDisplay.FormatClock(TimeSpan.FromSeconds(seconds));
 
     partial void OnRoundsChanged(double value) => SnapOrRefresh(value, PureCustomWorkoutRequest.MinRounds, PureCustomWorkoutRequest.MaxRounds, PureCustomWorkoutRequest.RoundCountStep, snapped => Rounds = snapped);
 

@@ -54,6 +54,14 @@ public interface IAppNavigationService
     /// <param name="dismiss">The label of the dismiss button.</param>
     Task ShowMessageAsync(string title, string message, string dismiss);
 
+    /// <summary>Asks the user to type a short text in a native dialog; returns the typed text, or <see langword="null"/> when the dialog was cancelled (or no UI exists yet).</summary>
+    /// <param name="title">The dialog title.</param>
+    /// <param name="message">The hint shown under the title.</param>
+    /// <param name="accept">The label of the confirming button.</param>
+    /// <param name="cancel">The label of the cancelling button.</param>
+    /// <param name="initialValue">The text the field starts with.</param>
+    Task<string?> PromptTextAsync(string title, string message, string accept, string cancel, string initialValue);
+
     /// <summary>Closes the navigation flyout drawer if open.</summary>
     void CloseFlyout();
 }

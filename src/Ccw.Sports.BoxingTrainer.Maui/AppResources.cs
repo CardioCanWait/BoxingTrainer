@@ -207,6 +207,9 @@ public static class AppResources
     public static string CustomizeRestFormat => Get(nameof(CustomizeRestFormat));
     public static string CustomizeRoundsLabel => Get(nameof(CustomizeRoundsLabel));
     public static string CustomizeRoundLengthLabel => Get(nameof(CustomizeRoundLengthLabel));
+    public static string CustomizeEditAccept => Get(nameof(CustomizeEditAccept));
+    public static string CustomizeEditHintFormat => Get(nameof(CustomizeEditHintFormat));
+    public static string CustomizeEditInvalidFormat => Get(nameof(CustomizeEditInvalidFormat));
     public static string CustomizeRestLabel => Get(nameof(CustomizeRestLabel));
     public static string CustomizeIncludeHeading => Get(nameof(CustomizeIncludeHeading));
     public static string CustomizeIncludeKicks => Get(nameof(CustomizeIncludeKicks));
