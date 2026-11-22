@@ -5,7 +5,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views;
 
 /// <summary>
 /// The timer-style picker sheet of the customize screen: a modal page with one or two snapping wheels (numbers, or minutes and seconds) above Cancel and OK. Tapping the empty area above the sheet
-/// or the system back button cancels; whichever way the page goes away, the pending result is completed.
+/// or the system back button cancels.
 /// </summary>
 public partial class ValuePickerPage : ContentPage
 {
@@ -19,9 +19,10 @@ public partial class ValuePickerPage : ContentPage
         closer.Attach(() => Navigation.PopModalAsync(false));
     }
 
-    protected override void OnDisappearing()
+    /// <summary>The system back button cancels the picker (and closes the sheet) like the Cancel button; backgrounding the app does not, so the sheet is still there when the user returns.</summary>
+    protected override bool OnBackButtonPressed()
     {
-        base.OnDisappearing();
-        _viewModel.AbandonCommand.Execute(null);
+        _viewModel.CancelCommand.Execute(null);
+        return true;
     }
 }

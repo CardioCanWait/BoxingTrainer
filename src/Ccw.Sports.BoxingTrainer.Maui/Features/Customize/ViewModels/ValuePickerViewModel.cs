@@ -57,10 +57,6 @@ public sealed partial class ValuePickerViewModel : ObservableObject
     /// <summary>The chosen value, or <see langword="null"/> when the sheet was cancelled.</summary>
     public Task<int?> Result => _result.Task;
 
-    /// <summary>Completes the result as cancelled without closing anything (the sheet is already going away); harmless when the picker was already answered.</summary>
-    [RelayCommand]
-    private void Abandon() => _result.TrySetResult(null);
-
     [RelayCommand]
     private Task AcceptAsync()
     {
@@ -71,7 +67,7 @@ public sealed partial class ValuePickerViewModel : ObservableObject
     [RelayCommand]
     private Task CancelAsync()
     {
-        AbandonCommand.Execute(null);
+        _result.TrySetResult(null);
         return _closer.CloseAsync();
     }
 
