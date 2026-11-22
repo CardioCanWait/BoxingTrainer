@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Maui.Features.Home.ViewModels;
+using CommunityToolkit.Maui.Extensions;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Home.Views;
 
@@ -17,9 +18,15 @@ public partial class HomePage : ContentPage
         BindingContext = _viewModel = viewModel;
     }
 
-    protected override async void OnAppearing()
+    /// <summary>Reloads when the screen is navigated to (for example when switching back to the tab), but not when the Start Workout popup closes, so the cards do not flicker behind it.</summary>
+    protected override async void OnNavigatedTo(NavigatedToEventArgs args)
     {
-        base.OnAppearing();
+        base.OnNavigatedTo(args);
+        if (args.WasPreviousPageACommunityToolkitPopupPage())
+        {
+            return;
+        }
+
         await _viewModel.LoadCommand.ExecuteAsync(null);
     }
 }

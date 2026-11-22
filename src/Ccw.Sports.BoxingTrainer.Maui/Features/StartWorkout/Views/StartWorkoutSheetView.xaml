@@ -1,23 +1,19 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels"
-             x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.Views.StartWorkoutSheetPage"
+             x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.Views.StartWorkoutSheetView"
              x:DataType="vm:StartWorkoutSheetViewModel"
-             ios:Page.ModalPresentationStyle="OverFullScreen"
-             Shell.NavBarIsVisible="False">
-    <Grid RowDefinitions="*,Auto">
-        <!-- Tapping the empty area above the sheet closes it; the area stops at the card so taps on the card never fall through -->
-        <Grid>
-            <Grid.GestureRecognizers>
-                <TapGestureRecognizer Command="{Binding DismissCommand}" />
-            </Grid.GestureRecognizers>
-        </Grid>
-
-        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="{StaticResource SheetMargin}" Background="{StaticResource SurfaceRaisedBrush}">
-            <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
+             HorizontalOptions="Fill"
+             VerticalOptions="End"
+             Margin="{StaticResource SheetMargin}"
+             Padding="0"
+             BackgroundColor="{StaticResource SurfaceRaised}"
+             CanBeDismissedByTappingOutsideOfPopup="True">
+    <!-- A bottom sheet over the screen that opened it: the screen stays visible, dimmed, above the sheet. Tapping outside or the back button dismiss it. -->
+            <VerticalStackLayout Spacing="{StaticResource SpacingMd}" Padding="20">
                 <VerticalStackLayout Spacing="2">
                     <Label Text="{Binding Title}" Style="{StaticResource FormSectionHeading}" />
                     <Label Text="{Binding Subtitle}" Style="{StaticResource CaptionText}" />
@@ -50,6 +46,4 @@
                     </HorizontalStackLayout>
                 </Grid>
             </VerticalStackLayout>
-        </Border>
-    </Grid>
-</ContentPage>
+</toolkit:Popup>

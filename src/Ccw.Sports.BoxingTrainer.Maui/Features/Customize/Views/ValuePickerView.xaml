@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels"
-             x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views.ValuePickerPage"
+             x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views.ValuePickerView"
              x:DataType="vm:ValuePickerViewModel"
-             ios:Page.ModalPresentationStyle="OverFullScreen"
-             Shell.NavBarIsVisible="False">
-    <ContentPage.Resources>
+             HorizontalOptions="Fill"
+             VerticalOptions="End"
+             Margin="{StaticResource SheetMargin}"
+             Padding="0"
+             BackgroundColor="{StaticResource SurfaceRaised}"
+             CanBeDismissedByTappingOutsideOfPopup="True">
+    <toolkit:Popup.Resources>
         <!-- One snapping wheel row: the centred value is bright, its neighbours fade out. -->
         <DataTemplate x:Key="WheelItem" x:DataType="x:Int32">
             <Label Text="{Binding ., StringFormat='{0:00}'}" Style="{StaticResource CardTitle}"
@@ -41,18 +45,10 @@
                 </VisualStateManager.VisualStateGroups>
             </Label>
         </DataTemplate>
-    </ContentPage.Resources>
+    </toolkit:Popup.Resources>
 
-    <Grid RowDefinitions="*,Auto">
-        <!-- Tapping the empty area above the sheet cancels; the area stops at the card so taps on the card never fall through -->
-        <Grid>
-            <Grid.GestureRecognizers>
-                <TapGestureRecognizer Command="{Binding CancelCommand}" />
-            </Grid.GestureRecognizers>
-        </Grid>
-
-        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="{StaticResource SheetMargin}" Background="{StaticResource SurfaceRaisedBrush}">
-            <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
+    <!-- A bottom sheet over the customize screen: that screen stays visible, dimmed, above the sheet. -->
+            <VerticalStackLayout Spacing="{StaticResource SpacingMd}" Padding="20">
                 <Label Text="{Binding Title}" Style="{StaticResource FormSectionHeading}" />
 
                 <HorizontalStackLayout HorizontalOptions="Center" Spacing="{StaticResource SpacingMd}">
@@ -102,6 +98,4 @@
                     </Grid>
                 </Grid>
             </VerticalStackLayout>
-        </Border>
-    </Grid>
-</ContentPage>
+</toolkit:Popup>

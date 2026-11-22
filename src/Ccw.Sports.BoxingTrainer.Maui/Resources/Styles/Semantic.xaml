@@ -14,6 +14,8 @@
     <Color x:Key="SurfaceBar">#0D1117</Color>
     <Color x:Key="SurfaceCard">#10151C</Color>
     <Color x:Key="SurfaceRaised">#18202A</Color>
+    <!-- Dimmed screen behind a bottom-sheet pop-up; the screen that opened the pop-up stays visible through it. -->
+    <Color x:Key="PopupScrim">#99000000</Color>
     <!-- Translucent card fills: the page texture shows through, so a card reads as a lighter pane of the same worn surface. -->
     <Color x:Key="CardGlassTop">#A04E5C6E</Color>
     <Color x:Key="CardGlassMid">#8C2A3542</Color>

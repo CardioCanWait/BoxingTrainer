@@ -2,6 +2,10 @@ using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.Views;
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Extensions;
+using CommunityToolkit.Maui.Views;
+using Microsoft.Maui.Controls.Shapes;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Sports.BoxingTrainer.Maui.Features.About.ViewModels;
@@ -43,9 +47,7 @@ public sealed class AppNavigationService : IAppNavigationService
     {
         ArgumentNullException.ThrowIfNull(viewModel);
         ArgumentNullException.ThrowIfNull(closer);
-        return Shell.Current?.Navigation is { } navigation
-            ? navigation.PushModalAsync(new StartWorkoutSheetPage(viewModel, closer), false)
-            : Task.CompletedTask;
+        return ShowSheetAsync(new StartWorkoutSheetView(viewModel, closer));
     }
 
     /// <inheritdoc />
@@ -73,14 +75,13 @@ public sealed class AppNavigationService : IAppNavigationService
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentNullException.ThrowIfNull(spec);
-        if (Shell.Current?.Navigation is not { } navigation)
+        var closer = new PopupCloser();
+        var viewModel = new ValuePickerViewModel(title, spec, current, closer);
+        if (!await ShowSheetAsync(new ValuePickerView(viewModel, closer)))
         {
             return null;
         }
 
-        var closer = new PopupCloser();
-        var viewModel = new ValuePickerViewModel(title, spec, current, closer);
-        await navigation.PushModalAsync(new ValuePickerPage(viewModel, closer), false);
         return await viewModel.Result;
     }
 
@@ -91,6 +92,27 @@ public sealed class AppNavigationService : IAppNavigationService
         {
             shell.FlyoutIsPresented = false;
         }
+    }
+
+    /// <summary>
+    /// Shows a bottom-sheet popup over the page that is on screen (the page stays visible, dimmed, around it) and completes when the popup has closed; returns <see langword="false"/> when there is no page yet
+    /// (headless and unit-test execution).
+    /// </summary>
+    private static async Task<bool> ShowSheetAsync(Popup popup)
+    {
+        if (Shell.Current?.CurrentPage is not { } page)
+        {
+            return false;
+        }
+
+        var options = new PopupOptions
+        {
+            CanBeDismissedByTappingOutsideOfPopup = true,
+            PageOverlayColor = Microsoft.Maui.Controls.Application.Current?.Resources.TryGetValue("PopupScrim", out var scrim) == true && scrim is Color color ? color : Colors.Transparent,
+            Shape = new RoundRectangle { CornerRadius = new CornerRadius(24) },
+        };
+        await page.ShowPopupAsync(popup, options);
+        return true;
     }
 
     private static Task TryGoToAsync(string route) =>
