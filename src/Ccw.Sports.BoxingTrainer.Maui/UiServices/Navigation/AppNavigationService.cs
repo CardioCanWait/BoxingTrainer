@@ -20,6 +20,8 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 /// </summary>
 public sealed class AppNavigationService : IAppNavigationService
 {
+    private int _sheetOpen;
+
     /// <inheritdoc />
     public Task NavigateToDevConsoleAsync() => TryGoToAsync(nameof(DevConsolePage));
 
@@ -96,11 +98,11 @@ public sealed class AppNavigationService : IAppNavigationService
 
     /// <summary>
     /// Shows a bottom-sheet popup over the page that is on screen (the page stays visible, dimmed, around it) and completes when the popup has closed; returns <see langword="false"/> when there is no page yet
-    /// (headless and unit-test execution).
+    /// (headless and unit-test execution) or another sheet is already open, so a double tap never stacks two sheets.
     /// </summary>
-    private static async Task<bool> ShowSheetAsync(Popup popup)
+    private async Task<bool> ShowSheetAsync(Popup popup)
     {
-        if (Shell.Current?.CurrentPage is not { } page)
+        if (Shell.Current?.CurrentPage is not { } page || Interlocked.Exchange(ref _sheetOpen, 1) == 1)
         {
             return false;
         }
@@ -111,8 +113,15 @@ public sealed class AppNavigationService : IAppNavigationService
             PageOverlayColor = Microsoft.Maui.Controls.Application.Current?.Resources.TryGetValue("PopupScrim", out var scrim) == true && scrim is Color color ? color : Colors.Transparent,
             Shape = new RoundRectangle { CornerRadius = new CornerRadius(24) },
         };
-        await page.ShowPopupAsync(popup, options);
-        return true;
+        try
+        {
+            await page.ShowPopupAsync(popup, options);
+            return true;
+        }
+        finally
+        {
+            Volatile.Write(ref _sheetOpen, 0);
+        }
     }
 
     private static Task TryGoToAsync(string route) =>

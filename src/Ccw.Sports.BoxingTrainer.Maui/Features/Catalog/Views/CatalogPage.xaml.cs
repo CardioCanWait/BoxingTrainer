@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels;
+using CommunityToolkit.Maui.Extensions;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.Views;
 
@@ -14,9 +15,15 @@ public partial class CatalogPage : ContentPage
         BindingContext = _viewModel = viewModel;
     }
 
-    protected override void OnAppearing()
+    /// <summary>Reloads when the tab is navigated to, but not when the Start Workout popup closes.</summary>
+    protected override void OnNavigatedTo(NavigatedToEventArgs args)
     {
-        base.OnAppearing();
+        base.OnNavigatedTo(args);
+        if (args.WasPreviousPageACommunityToolkitPopupPage())
+        {
+            return;
+        }
+
         _viewModel.LoadCommand.Execute(null);
     }
 }
