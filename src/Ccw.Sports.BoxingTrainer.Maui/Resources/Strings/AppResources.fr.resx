@@ -587,17 +587,17 @@
     <value>Rounds : {0}</value>
     <comment>Label of the slider for the number of rounds. {0} is the chosen number; keep the placeholder. ccw-localization-max-chars: 28</comment>
   </data>
+  <data name="PickerMinutesLabel" xml:space="preserve">
+    <value>min</value>
+    <comment>Caption above the minutes wheel of the timer-style picker opened from the customize screen (rounds, round length, rest): a very short unit abbreviation for minutes, shown above one column of numbers. ccw-localization-max-chars: 8</comment>
+  </data>
+  <data name="PickerSecondsLabel" xml:space="preserve">
+    <value>s</value>
+    <comment>Caption above the seconds wheel of the timer-style picker opened from the customize screen: a very short unit abbreviation for seconds, shown above one column of numbers. ccw-localization-max-chars: 8</comment>
+  </data>
   <data name="CustomizeEditAccept" xml:space="preserve">
     <value>OK</value>
     <comment>Confirm button of the dialog opened by tapping the rounds, round length or rest value on the customize screen; also the dismiss button of its error message. Short confirmation such as OK. ccw-localization-max-chars: 10</comment>
-  </data>
-  <data name="CustomizeEditHintFormat" xml:space="preserve">
-    <value>Entre {0} et {1}, par pas de {2}</value>
-    <comment>Hint of the dialog opened by tapping the rounds, round length or rest value on the customize screen. {0} is the smallest allowed value, {1} the largest and {2} the step between allowed values (rounds are plain numbers, durations are written as minutes:seconds such as 0:30); keep all three placeholders. ccw-localization-max-chars: 48</comment>
-  </data>
-  <data name="CustomizeEditInvalidFormat" xml:space="preserve">
-    <value>Saisissez une valeur entre {0} et {1}</value>
-    <comment>Error shown when the text typed in the tap-to-edit dialog on the customize screen is not a number or a minutes:seconds time. {0} is the smallest and {1} the largest allowed value; keep both placeholders. ccw-localization-max-chars: 48</comment>
   </data>
   <data name="CustomizeRestFormat" xml:space="preserve">
     <value>Repos : {0} s</value>

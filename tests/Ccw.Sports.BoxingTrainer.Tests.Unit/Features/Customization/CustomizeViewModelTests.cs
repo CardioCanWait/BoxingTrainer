@@ -6,6 +6,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Validation;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
@@ -78,10 +79,10 @@ public sealed class CustomizeViewModelTests
     }
 
     [Test]
-    public async Task EditRoundLength_AppliesATypedClockValueSnappedToTheGrid()
+    public async Task EditRoundLength_AppliesThePickedValue()
     {
         var navigation = Substitute.For<IAppNavigationService>();
-        navigation.PromptTextAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns("2:34");
+        navigation.PickValueAsync(Arg.Any<string>(), Arg.Any<WheelPickerSpec>(), Arg.Any<int>()).Returns(Task.FromResult<int?>(150));
         var viewModel = CreateEditViewModel(navigation);
         await viewModel.LoadCommand.ExecuteAsync(null);
 
@@ -89,26 +90,28 @@ public sealed class CustomizeViewModelTests
 
         Assert.That(viewModel.RoundSeconds, Is.EqualTo(150));
         Assert.That(viewModel.RoundLengthValueText, Is.EqualTo("2:30"));
+        await navigation.Received(1).PickValueAsync(Arg.Any<string>(), Arg.Is<WheelPickerSpec>(s => s.IsDuration && s.Step == 10 && s.Max == 600), 180);
     }
 
     [Test]
-    public async Task EditRounds_ClampsATypedNumberIntoTheOfferedRange()
+    public async Task EditRounds_OffersAOneWheelPickerStartingOnTheCurrentNumber()
     {
         var navigation = Substitute.For<IAppNavigationService>();
-        navigation.PromptTextAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns("99");
+        navigation.PickValueAsync(Arg.Any<string>(), Arg.Any<WheelPickerSpec>(), Arg.Any<int>()).Returns(Task.FromResult<int?>(9));
         var viewModel = CreateEditViewModel(navigation);
         await viewModel.LoadCommand.ExecuteAsync(null);
 
         await viewModel.EditRoundsCommand.ExecuteAsync(null);
 
-        Assert.That(viewModel.Rounds, Is.EqualTo(12));
+        Assert.That(viewModel.Rounds, Is.EqualTo(9));
+        await navigation.Received(1).PickValueAsync(Arg.Any<string>(), Arg.Is<WheelPickerSpec>(s => !s.IsDuration && s.Secondary.Count == 0), 4);
     }
 
     [Test]
     public async Task EditRest_WhenCancelled_ChangesNothing()
     {
         var navigation = Substitute.For<IAppNavigationService>();
-        navigation.PromptTextAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns((string?)null);
+        navigation.PickValueAsync(Arg.Any<string>(), Arg.Any<WheelPickerSpec>(), Arg.Any<int>()).Returns(Task.FromResult<int?>(null));
         var viewModel = CreateEditViewModel(navigation);
         await viewModel.LoadCommand.ExecuteAsync(null);
         var before = viewModel.RestSeconds;
@@ -116,20 +119,5 @@ public sealed class CustomizeViewModelTests
         await viewModel.EditRestCommand.ExecuteAsync(null);
 
         Assert.That(viewModel.RestSeconds, Is.EqualTo(before));
-        await navigation.DidNotReceive().ShowMessageAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
-    }
-
-    [Test]
-    public async Task EditRest_WithUnreadableTextExplainsAndAsksAgain()
-    {
-        var navigation = Substitute.For<IAppNavigationService>();
-        navigation.PromptTextAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns("abc", "0:45");
-        var viewModel = CreateEditViewModel(navigation);
-        await viewModel.LoadCommand.ExecuteAsync(null);
-
-        await viewModel.EditRestCommand.ExecuteAsync(null);
-
-        await navigation.Received(1).ShowMessageAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
-        Assert.That(viewModel.RestSeconds, Is.EqualTo(45));
     }
 }

@@ -158,56 +158,33 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
     [RelayCommand]
     private Task EditRoundsAsync() => EditValueAsync(
         AppResources.CustomizeRoundsLabel,
-        PureCustomWorkoutRequest.MinRounds.ToString(CultureInfo.CurrentUICulture),
-        PureCustomWorkoutRequest.MaxRounds.ToString(CultureInfo.CurrentUICulture),
-        PureCustomWorkoutRequest.RoundCountStep.ToString(CultureInfo.CurrentUICulture),
-        RoundsValueText,
-        PureCustomValueInput.ParseWholeNumber,
+        PureWheelPicker.ForCount(PureCustomWorkoutRequest.MinRounds, PureCustomWorkoutRequest.MaxRounds),
+        (int)Rounds,
         value => Rounds = value);
 
     [RelayCommand]
     private Task EditRoundLengthAsync() => EditValueAsync(
         AppResources.CustomizeRoundLengthLabel,
-        Clock(PureCustomWorkoutRequest.MinRoundSeconds),
-        Clock(PureCustomWorkoutRequest.MaxRoundSeconds),
-        Clock(PureCustomWorkoutRequest.RoundStepSeconds),
-        RoundLengthValueText,
-        PureCustomValueInput.ParseDurationSeconds,
+        PureWheelPicker.ForDuration(PureCustomWorkoutRequest.MinRoundSeconds, PureCustomWorkoutRequest.MaxRoundSeconds, PureCustomWorkoutRequest.RoundStepSeconds),
+        (int)RoundSeconds,
         value => RoundSeconds = value);
 
     [RelayCommand]
     private Task EditRestAsync() => EditValueAsync(
         AppResources.CustomizeRestLabel,
-        Clock(PureCustomWorkoutRequest.MinRestSeconds),
-        Clock(PureCustomWorkoutRequest.MaxRestSeconds),
-        Clock(PureCustomWorkoutRequest.RestStepSeconds),
-        RestValueText,
-        PureCustomValueInput.ParseDurationSeconds,
+        PureWheelPicker.ForDuration(PureCustomWorkoutRequest.MinRestSeconds, PureCustomWorkoutRequest.MaxRestSeconds, PureCustomWorkoutRequest.RestStepSeconds),
+        (int)RestSeconds,
         value => RestSeconds = value);
 
     /// <summary>
-    /// Lets the user type an exact value: asks until the text is a value or the dialog is cancelled; a parsed value is applied through the same property the slider uses, so it is clamped and snapped to the slider grid.
+    /// Lets the user pick an exact value on timer-style wheels; a picked value is applied through the same property the slider uses, so it lands on the same grid. Cancelling changes nothing.
     /// </summary>
-    private async Task EditValueAsync(string title, string min, string max, string step, string current, Func<string?, int?> parse, Action<int> apply)
+    private async Task EditValueAsync(string title, WheelPickerSpec spec, int current, Action<int> apply)
     {
         logger.Info(LogCategory, "UserAction: EditValue");
-        var text = current;
-        while (true)
+        if (await navigation.PickValueAsync(title, spec, current) is { } value)
         {
-            var entered = await navigation.PromptTextAsync(title, texts.EditHint(min, max, step), AppResources.CustomizeEditAccept, AppResources.CancelButton, text);
-            if (entered is null)
-            {
-                return;
-            }
-
-            if (parse(entered) is { } value)
-            {
-                apply(value);
-                return;
-            }
-
-            text = entered;
-            await navigation.ShowMessageAsync(title, texts.EditInvalid(min, max), AppResources.CustomizeEditAccept);
+            apply(value);
         }
     }
 

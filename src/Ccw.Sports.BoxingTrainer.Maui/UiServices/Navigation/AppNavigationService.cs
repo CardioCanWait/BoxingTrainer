@@ -1,6 +1,9 @@
+using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.Views;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Sports.BoxingTrainer.Maui.Features.About.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Survey.ViewModels;
 using Ccw.Foundation.DevConsole;
@@ -66,10 +69,20 @@ public sealed class AppNavigationService : IAppNavigationService
         Shell.Current is { } shell ? shell.DisplayAlertAsync(title, message, dismiss) : Task.CompletedTask;
 
     /// <inheritdoc />
-    public Task<string?> PromptTextAsync(string title, string message, string accept, string cancel, string initialValue) =>
-        Shell.Current is { } shell
-            ? shell.DisplayPromptAsync(title, message, accept, cancel, placeholder: null, maxLength: 8, keyboard: Keyboard.Default, initialValue: initialValue)
-            : Task.FromResult<string?>(null);
+    public async Task<int?> PickValueAsync(string title, WheelPickerSpec spec, int current)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        ArgumentNullException.ThrowIfNull(spec);
+        if (Shell.Current?.Navigation is not { } navigation)
+        {
+            return null;
+        }
+
+        var closer = new PopupCloser();
+        var viewModel = new ValuePickerViewModel(title, spec, current, closer);
+        await navigation.PushModalAsync(new ValuePickerPage(viewModel, closer), false);
+        return await viewModel.Result;
+    }
 
     /// <inheritdoc />
     public void CloseFlyout()

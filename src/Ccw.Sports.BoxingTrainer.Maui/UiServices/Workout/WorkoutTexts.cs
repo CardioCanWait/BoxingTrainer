@@ -61,12 +61,6 @@ public sealed class WorkoutTexts
     /// <summary>The accessibility label of the round length slider: its title followed by the clock value, for example "Round length 2:30".</summary>
     public string RoundLengthLabel(string clock) => string.Concat(AppResources.CustomizeRoundLengthLabel, " ", clock);
 
-    /// <summary>The hint of the tap-to-edit dialog, for example "Between 0:30 and 10:00, in steps of 0:10".</summary>
-    public string EditHint(string min, string max, string step) => string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.CustomizeEditHintFormat, min, max, step);
-
-    /// <summary>The message shown when the typed text is not a value, for example "Enter a value between 1 and 12".</summary>
-    public string EditInvalid(string min, string max) => string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.CustomizeEditInvalidFormat, min, max);
-
     /// <summary>The localized label of the rest stepper, for example "Rest: 60 s".</summary>
     public string RestLabel(int seconds) => string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.CustomizeRestFormat, seconds);
 

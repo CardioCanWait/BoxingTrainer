@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ios="clr-namespace:Microsoft.Maui.Controls.PlatformConfiguration.iOSSpecific;assembly=Microsoft.Maui.Controls"
+             xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
+             xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels"
+             x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views.ValuePickerPage"
+             x:DataType="vm:ValuePickerViewModel"
+             ios:Page.ModalPresentationStyle="OverFullScreen"
+             Shell.NavBarIsVisible="False">
+    <ContentPage.Resources>
+        <!-- One snapping wheel row: the centred value is bright, its neighbours fade out. -->
+        <DataTemplate x:Key="WheelItem" x:DataType="x:Int32">
+            <Label Text="{Binding ., StringFormat='{0:00}'}" Style="{StaticResource CardTitle}"
+                   HorizontalTextAlignment="Center" VerticalTextAlignment="Center">
+                <VisualStateManager.VisualStateGroups>
+                    <VisualStateGroupList>
+                        <VisualStateGroup x:Name="CommonStates">
+                            <VisualState x:Name="CurrentItem">
+                                <VisualState.Setters>
+                                    <Setter Property="Opacity" Value="1" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="PreviousItem">
+                                <VisualState.Setters>
+                                    <Setter Property="Opacity" Value="0.4" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="NextItem">
+                                <VisualState.Setters>
+                                    <Setter Property="Opacity" Value="0.4" />
+                                </VisualState.Setters>
+                            </VisualState>
+                            <VisualState x:Name="DefaultItem">
+                                <VisualState.Setters>
+                                    <Setter Property="Opacity" Value="0.15" />
+                                </VisualState.Setters>
+                            </VisualState>
+                        </VisualStateGroup>
+                    </VisualStateGroupList>
+                </VisualStateManager.VisualStateGroups>
+            </Label>
+        </DataTemplate>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*,Auto">
+        <!-- Tapping the empty area above the sheet cancels; the area stops at the card so taps on the card never fall through -->
+        <Grid>
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding CancelCommand}" />
+            </Grid.GestureRecognizers>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Margin="{StaticResource SheetMargin}" Background="{StaticResource SurfaceRaisedBrush}">
+            <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
+                <Label Text="{Binding Title}" Style="{StaticResource FormSectionHeading}" />
+
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="{StaticResource SpacingMd}">
+                    <VerticalStackLayout WidthRequest="110">
+                        <Label Text="{Binding PrimaryLabel}" Style="{StaticResource CaptionText}" HorizontalTextAlignment="Center" />
+                        <Grid HeightRequest="240">
+                            <CarouselView ItemsSource="{Binding PrimaryValues}" CurrentItem="{Binding SelectedPrimary, Mode=TwoWay}"
+                                          ItemTemplate="{StaticResource WheelItem}" Loop="False" PeekAreaInsets="96" IsBounceEnabled="False">
+                                <CarouselView.ItemsLayout>
+                                    <LinearItemsLayout Orientation="Vertical" SnapPointsType="MandatorySingle" SnapPointsAlignment="Center" />
+                                </CarouselView.ItemsLayout>
+                            </CarouselView>
+                            <Border HeightRequest="48" VerticalOptions="Center" InputTransparent="True" Stroke="{StaticResource GlassEdgeBrush}"
+                                    StrokeThickness="{StaticResource BorderThin}" StrokeShape="RoundRectangle 12" />
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <Label Text=":" Style="{StaticResource CardTitle}" IsVisible="{Binding HasSecondary}" VerticalOptions="Center" />
+
+                    <VerticalStackLayout WidthRequest="110" IsVisible="{Binding HasSecondary}">
+                        <Label Text="{Binding SecondaryLabel}" Style="{StaticResource CaptionText}" HorizontalTextAlignment="Center" />
+                        <Grid HeightRequest="240">
+                            <CarouselView ItemsSource="{Binding SecondaryValues}" CurrentItem="{Binding SelectedSecondary, Mode=TwoWay}"
+                                          ItemTemplate="{StaticResource WheelItem}" Loop="False" PeekAreaInsets="96" IsBounceEnabled="False">
+                                <CarouselView.ItemsLayout>
+                                    <LinearItemsLayout Orientation="Vertical" SnapPointsType="MandatorySingle" SnapPointsAlignment="Center" />
+                                </CarouselView.ItemsLayout>
+                            </CarouselView>
+                            <Border HeightRequest="48" VerticalOptions="Center" InputTransparent="True" Stroke="{StaticResource GlassEdgeBrush}"
+                                    StrokeThickness="{StaticResource BorderThin}" StrokeShape="RoundRectangle 12" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpacingMd}">
+                    <Grid>
+                        <Button Command="{Binding CancelCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.CancelButton}" />
+                        <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
+                            <Label Text="{x:Static res:AppResources.CancelButton}" Style="{StaticResource ButtonOverlayLabel}" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                    <Grid Grid.Column="1">
+                        <Button Command="{Binding AcceptCommand}" SemanticProperties.Description="{x:Static res:AppResources.CustomizeEditAccept}" />
+                        <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
+                            <Label Text="{x:Static res:AppResources.CustomizeEditAccept}" Style="{StaticResource ButtonOverlayLabel}" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>
