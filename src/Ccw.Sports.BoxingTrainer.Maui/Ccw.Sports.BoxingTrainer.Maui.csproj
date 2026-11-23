@@ -112,7 +112,6 @@
     <MauiImage Include="Resources\Images\technique_*.png" BaseSize="40,40" />
     <MauiImage Include="Resources\Images\punch_*.png" BaseSize="120,160" />
     <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
-    <MauiAsset Include="..\VoicePacks\en-us\peter-griff\audio-manifest.json" LogicalName="voices/en-us/peter-griff/audio-manifest.json" />
   </ItemGroup>
 
   <ItemGroup>
