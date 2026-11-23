@@ -42,15 +42,42 @@ public sealed class ValuePickerViewModelTests
     }
 
     [Test]
-    public async Task Accept_OfZeroMinutesZeroSeconds_IsRaisedToTheShortestRound()
+    public async Task Accept_OfACombinationBelowTheMinimum_FirstCorrectsTheWheelsAndKeepsTheSheetOpen()
     {
-        var viewModel = new ValuePickerViewModel("Round length", RoundLength, 180, new PopupCloser());
+        var closed = 0;
+        var closer = new PopupCloser();
+        closer.Attach(() =>
+        {
+            closed++;
+            return Task.CompletedTask;
+        });
+        var viewModel = new ValuePickerViewModel("Round length", RoundLength, 180, closer);
 
         viewModel.SelectedPrimary = 0;
-        viewModel.SelectedSecondary = 0;
+        viewModel.SelectedSecondary = 10;
+        await viewModel.AcceptCommand.ExecuteAsync(null);
+
+        Assert.That((viewModel.SelectedPrimary, viewModel.SelectedSecondary), Is.EqualTo((0, 30)), "the wheels show the value that will be confirmed");
+        Assert.That(closed, Is.Zero);
+        Assert.That(viewModel.Result.IsCompleted, Is.False);
+
         await viewModel.AcceptCommand.ExecuteAsync(null);
 
         Assert.That(await viewModel.Result, Is.EqualTo(PureCustomWorkoutRequest.MinRoundSeconds));
+        Assert.That(closed, Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Accept_OfACombinationAboveTheMaximum_IsCorrectedOnTheWheelsFirst()
+    {
+        var viewModel = new ValuePickerViewModel("Round length", RoundLength, 180, new PopupCloser());
+
+        viewModel.SelectedPrimary = 10;
+        viewModel.SelectedSecondary = 50;
+        await viewModel.AcceptCommand.ExecuteAsync(null);
+
+        Assert.That((viewModel.SelectedPrimary, viewModel.SelectedSecondary), Is.EqualTo((10, 0)));
+        Assert.That(viewModel.Result.IsCompleted, Is.False);
     }
 
     [Test]
