@@ -1,17 +1,16 @@
 using Ccw.Foundation.Logging.Abstractions;
-using Ccw.Sports.BoxingTrainer.Application.Features.Summary.Queries;
-using Ccw.Sports.BoxingTrainer.Application.Features.Summary.Services;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Summary.ViewModels;
 
 /// <summary>
-/// View model of the read-only workout summary page. When the page opens it takes the plan handed over by <see cref="WorkoutSummaryLauncher"/>, asks
-/// <see cref="WorkoutSummaryService"/> for the outline and lets <see cref="WorkoutSummaryTexts"/> turn it into localized lines. It never starts a workout and plays no audio.
+/// View model of the read-only workout summary page. When the page opens it takes the plan handed over by <see cref="WorkoutSummaryLauncher"/>, builds
+/// the outline via <see cref="PureWorkoutOutline"/> and lets <see cref="WorkoutSummaryTexts"/> turn it into localized lines. It never starts a workout and plays no audio.
 /// </summary>
-public partial class WorkoutSummaryViewModel(WorkoutSummaryService summary, WorkoutSummaryLauncher launcher, WorkoutSummaryTexts texts, IAppLogger logger) : ObservableObject
+public partial class WorkoutSummaryViewModel(WorkoutSummaryLauncher launcher, WorkoutSummaryTexts texts, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Summary";
 
@@ -42,7 +41,7 @@ public partial class WorkoutSummaryViewModel(WorkoutSummaryService summary, Work
             return;
         }
 
-        var view = texts.Create(summary.Handle(new GetWorkoutSummaryQuery(plan)));
+        var view = texts.Create(PureWorkoutOutline.Create(plan));
         GoalLine = view.GoalLine;
         GoalExplanation = view.GoalExplanation;
         Overview = view.Overview;

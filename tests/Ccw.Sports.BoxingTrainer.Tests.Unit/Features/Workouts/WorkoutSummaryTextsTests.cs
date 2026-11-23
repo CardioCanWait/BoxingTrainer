@@ -1,6 +1,5 @@
 using System.Globalization;
 using Ccw.Foundation.Logging.Abstractions;
-using Ccw.Sports.BoxingTrainer.Application.Features.Summary.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui;
@@ -157,7 +156,7 @@ public sealed class WorkoutSummaryTextsTests
     [TestCase(0.04, 0.0)]
     [TestCase(-3.0, 0.0)]
     public void Seconds_RoundsToOneDecimalAndNeverGoesNegative(double seconds, double expected) =>
-        Assert.That(PureSummaryTiming.Seconds(TimeSpan.FromSeconds(seconds)), Is.EqualTo(expected));
+        Assert.That(PureWorkoutSummary.Seconds(TimeSpan.FromSeconds(seconds)), Is.EqualTo(expected));
 
     [Test]
     public async Task Launcher_RemembersThePlanAndOpensTheSummaryPage()
@@ -177,7 +176,7 @@ public sealed class WorkoutSummaryTextsTests
     public void ViewModel_LoadShowsThePendingWorkoutAndDoesNothingWithoutOne()
     {
         var launcher = new WorkoutSummaryLauncher(Substitute.For<IAppNavigationService>());
-        var viewModel = new WorkoutSummaryViewModel(new WorkoutSummaryService(), launcher, _texts, Substitute.For<IAppLogger>());
+        var viewModel = new WorkoutSummaryViewModel(launcher, _texts, Substitute.For<IAppLogger>());
 
         viewModel.LoadCommand.Execute(null);
         Assert.That(viewModel.Blocks, Is.Empty);

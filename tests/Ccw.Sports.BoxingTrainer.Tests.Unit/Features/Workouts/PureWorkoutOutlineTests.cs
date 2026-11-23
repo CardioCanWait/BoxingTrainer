@@ -1,5 +1,3 @@
-using Ccw.Sports.BoxingTrainer.Application.Features.Summary.Queries;
-using Ccw.Sports.BoxingTrainer.Application.Features.Summary.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
@@ -103,17 +101,4 @@ public sealed class PureWorkoutOutlineTests
         Assert.That(block.Drills.Single().IsFinisher, Is.True);
         Assert.That(block.Intervals, Is.EqualTo(intervals));
     }
-
-    [Test]
-    public void Service_ReturnsTheOutlineOfTheQueriedPlan()
-    {
-        var plan = Workout();
-
-        var outline = new WorkoutSummaryService().Handle(new GetWorkoutSummaryQuery(plan));
-
-        Assert.That(outline, Is.EqualTo(PureWorkoutOutline.Create(plan)).Using<WorkoutOutline>((a, b) => a.TotalDuration == b.TotalDuration && a.Blocks.Count == b.Blocks.Count));
-    }
-
-    [Test]
-    public void Service_RejectsNullQuery() => Assert.Throws<ArgumentNullException>(() => new WorkoutSummaryService().Handle(null!));
 }
