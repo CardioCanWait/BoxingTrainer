@@ -343,6 +343,34 @@
     <value>Start</value>
     <comment>Title of the home screen and its bottom tab, the first screen of the app with the recommended workout. ccw-localization-max-chars: 14</comment>
   </data>
+  <data name="HomeGoalsHeading" xml:space="preserve">
+    <value>Training nach Ziel</value>
+    <comment>Heading above the row of goal cards on the home screen; the cards are workouts grouped by what the user wants to train (technique, coordination, high intensity, aerobic conditioning). ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="HomeGoalHighIntensityTitle" xml:space="preserve">
+    <value>Hohe Intensität</value>
+    <comment>Title of the home goal card for high-intensity training: short, hard rounds. ccw-localization-max-chars: 26</comment>
+  </data>
+  <data name="HomeGoalOxygenTitle" xml:space="preserve">
+    <value>Sauerstoff-Kondition</value>
+    <comment>Title of the home goal card for oxygen (aerobic) conditioning: steady, sustained work that builds the body's oxygen use and endurance. ccw-localization-max-chars: 26</comment>
+  </data>
+  <data name="HomeGoalTechniqueDescription" xml:space="preserve">
+    <value>Baue deine Kombinationen Schritt für Schritt auf, von einfach bis anspruchsvoll.</value>
+    <comment>One-line description under the Technique home goal card: the workout gradually builds combinations from simple to advanced. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="HomeGoalCoordinationDescription" xml:space="preserve">
+    <value>Wechselnde Kombinationen, einzelne Schläge. Konzentriere dich auf die Ansagen!</value>
+    <comment>One-line description under the Coordination home goal card: combinations keep changing and single punches are mixed in, so the user must listen to the coach's instructions. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="HomeGoalHighIntensityDescription" xml:space="preserve">
+    <value>Kurze, harte Runden</value>
+    <comment>One-line description under the High intensity home goal card: short rounds worked at maximum effort. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="HomeGoalOxygenDescription" xml:space="preserve">
+    <value>Gleichmäßige Ausdauerarbeit</value>
+    <comment>One-line description under the Oxygen conditioning home goal card: a steady aerobic workout. ccw-localization-max-chars: 40</comment>
+  </data>
   <data name="HomeRecommendedHeading" xml:space="preserve">
     <value>Für dich empfohlen</value>
     <comment>Small heading of the prominent card on the home screen that offers one workout picked for the user; tapping the card starts it. ccw-localization-max-chars: 32</comment>
@@ -555,25 +583,21 @@
     <value>Fokus</value>
     <comment>Small heading above the picker for the training focus (technique, speed, conditioning and so on). ccw-localization-max-chars: 24</comment>
   </data>
-  <data name="CustomizeEquipmentLabel" xml:space="preserve">
-    <value>Ausrüstung</value>
-    <comment>Small heading above the choice between training on a heavy bag or shadowboxing without equipment. ccw-localization-max-chars: 24</comment>
-  </data>
-  <data name="CustomizeHeavyBag" xml:space="preserve">
-    <value>Sandsack</value>
-    <comment>Option: train on a heavy punching bag. ccw-localization-max-chars: 24</comment>
-  </data>
-  <data name="CustomizeShadowboxing" xml:space="preserve">
-    <value>Schattenboxen</value>
-    <comment>Option: shadowboxing, training without a bag or partner. ccw-localization-max-chars: 24</comment>
-  </data>
   <data name="CustomizeRoundsFormat" xml:space="preserve">
     <value>Runden: {0}</value>
     <comment>Label of the slider for the number of rounds. {0} is the chosen number; keep the placeholder. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="CustomizeRoundLengthFormat" xml:space="preserve">
-    <value>Rundenlänge: {0} Min.</value>
-    <comment>Label of the slider for the length of one round. {0} is the chosen number of minutes; keep the placeholder. ccw-localization-max-chars: 36</comment>
+  <data name="PickerMinutesLabel" xml:space="preserve">
+    <value>Min</value>
+    <comment>Caption above the minutes wheel of the timer-style picker opened from the customize screen (rounds, round length, rest): a very short unit abbreviation for minutes, shown above one column of numbers. ccw-localization-max-chars: 8</comment>
+  </data>
+  <data name="PickerSecondsLabel" xml:space="preserve">
+    <value>Sek</value>
+    <comment>Caption above the seconds wheel of the timer-style picker opened from the customize screen: a very short unit abbreviation for seconds, shown above one column of numbers. ccw-localization-max-chars: 8</comment>
+  </data>
+  <data name="CustomizeEditAccept" xml:space="preserve">
+    <value>OK</value>
+    <comment>Confirm button of the dialog opened by tapping the rounds, round length or rest value on the customize screen; also the dismiss button of its error message. Short confirmation such as OK. ccw-localization-max-chars: 10</comment>
   </data>
   <data name="CustomizeRestFormat" xml:space="preserve">
     <value>Pause: {0} s</value>
@@ -856,11 +880,11 @@
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Hook with the rear hand aimed at the body. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueLeadTeep" xml:space="preserve">
-    <value>Teep vorn</value>
+    <value>Front Kick vorn</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Muay Thai push kick with the lead leg (also called front kick / push kick). ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueRearTeep" xml:space="preserve">
-    <value>Teep hinten</value>
+    <value>Front Kick hinten</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Muay Thai push kick with the rear leg. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueLeadLowKick" xml:space="preserve">

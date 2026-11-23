@@ -7,6 +7,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Customization.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Home.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
@@ -60,7 +61,8 @@ public sealed class StartWorkoutEntryPointTests
             new FeedbackAdaptationService(new InMemoryTrainingProfilePort(), new InMemoryWorkoutHistoryPort()),
             new WorkoutHistoryService(new InMemoryWorkoutHistoryPort()),
             new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()));
-        var home = new HomeService(recommendations, Planning(), new MutableClock(DateTimeOffset.UnixEpoch));
+        var clock = new MutableClock(DateTimeOffset.UnixEpoch);
+        var home = new HomeService(recommendations, Planning(), clock, new CustomWorkoutService(Preferences(), Planning(), clock));
         return new HomeViewModel(home, new WorkoutTexts(), _launcher, _sheet, _navigation, Substitute.For<IAppLogger>());
     }
 
@@ -100,6 +102,37 @@ public sealed class StartWorkoutEntryPointTests
 
         await _navigation.Received(1).NavigateToActiveWorkoutAsync();
         Assert.That(_launcher.Pending, Is.Not.Null);
+    }
+
+    [Test]
+    public async Task Home_LoadsOneGoalCardPerGoalAndTappingOneOpensThePopupForIt()
+    {
+        var viewModel = CreateHomeViewModel();
+        await viewModel.LoadCommand.ExecuteAsync(null);
+
+        Assert.That(viewModel.HasGoalCards, Is.True);
+        Assert.That(viewModel.GoalCards, Has.Count.EqualTo(4));
+        Assert.That(viewModel.GoalCards.Select(c => c.Image), Is.EqualTo(new[] { "goal_technique.jpg", "goal_coordination.jpg", "goal_high_intensity.jpg", "goal_oxygen.jpg" }));
+        Assert.That(viewModel.GoalCards.All(c => c.Title.Length > 0 && c.Description.Length > 0 && c.Summary.Length > 0), Is.True);
+
+        var card = viewModel.GoalCards[2];
+        await viewModel.OpenGoalCommand.ExecuteAsync(card);
+
+        Assert.That(_shown, Is.Not.Null);
+        Assert.That(_shown!.Title, Is.EqualTo(card.Title));
+        Assert.That(_shown.Subtitle, Is.EqualTo(card.Summary));
+        Assert.That(card.Title, Is.EqualTo("High intensity"));
+    }
+
+    [Test]
+    public async Task Home_OpeningAMissingGoalCardDoesNothing()
+    {
+        var viewModel = CreateHomeViewModel();
+        await viewModel.LoadCommand.ExecuteAsync(null);
+
+        await viewModel.OpenGoalCommand.ExecuteAsync(null);
+
+        Assert.That(_shown, Is.Null);
     }
 
     [Test]

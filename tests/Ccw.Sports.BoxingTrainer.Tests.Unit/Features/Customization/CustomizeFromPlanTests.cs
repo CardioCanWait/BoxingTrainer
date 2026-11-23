@@ -85,12 +85,12 @@ public sealed class CustomizeFromPlanTests
     [Test]
     public void FromPlan_CarriesTheUsersExcludedTechniquesAndClampsToTheOfferedRanges()
     {
-        var plan = Workout([Round("r1", 360, 0), Round("r2", 360, 0)]);
+        var plan = Workout([Round("r1", 700, 0), Round("r2", 700, 0)]);
 
         var options = PureCustomWorkoutRequest.FromPlan(plan, Defaults());
 
         Assert.That(options.ExcludedTechniqueIds, Is.EqualTo(new[] { "slip" }));
-        Assert.That(options.RoundDuration, Is.EqualTo(TimeSpan.FromMinutes(PureCustomWorkoutRequest.MaxRoundMinutes)));
+        Assert.That(options.RoundDuration, Is.EqualTo(TimeSpan.FromSeconds(PureCustomWorkoutRequest.MaxRoundSeconds)));
         Assert.That(options.Rest, Is.EqualTo(Defaults().Rest), "a workout without a rest keeps the default rest");
     }
 
@@ -114,7 +114,7 @@ public sealed class CustomizeFromPlanTests
         var longer = PureCustomWorkoutRequest.FromPlan(longRest, Defaults());
 
         Assert.That(many.RoundCount, Is.EqualTo(PureCustomWorkoutRequest.MaxRounds));
-        Assert.That(many.Rest, Is.EqualTo(TimeSpan.FromSeconds(45)));
+        Assert.That(many.Rest, Is.EqualTo(TimeSpan.FromSeconds(50)));
         Assert.That(longer.Rest, Is.EqualTo(TimeSpan.FromSeconds(PureCustomWorkoutRequest.MaxRestSeconds)));
     }
 
@@ -187,7 +187,7 @@ public sealed class CustomizeFromPlanTests
         await viewModel.LoadCommand.ExecuteAsync(null);
 
         Assert.That(viewModel.Rounds, Is.EqualTo(3));
-        Assert.That(viewModel.RoundMinutes, Is.EqualTo(2));
+        Assert.That(viewModel.RoundSeconds, Is.EqualTo(120));
         Assert.That(viewModel.RestSeconds, Is.EqualTo(45));
         Assert.That(viewModel.IsHeavyBag, Is.False);
         Assert.That(viewModel.IncludeKicks, Is.True);
@@ -228,5 +228,6 @@ public sealed class CustomizeFromPlanTests
         new WorkoutTexts(),
         new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
         customizeLauncher,
+        Substitute.For<IAppNavigationService>(),
         Substitute.For<IAppLogger>());
 }

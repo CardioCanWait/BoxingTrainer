@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
+using CommunityToolkit.Maui.Extensions;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views;
 
@@ -14,9 +15,17 @@ public partial class CustomizePage : ContentPage
         BindingContext = _viewModel = viewModel;
     }
 
-    protected override async void OnAppearing()
+    /// <summary>
+    /// Loads the defaults when the screen is navigated to, but not when a popup that opened from it (the value picker) closes and the screen shows again: that would throw away what the user just chose.
+    /// </summary>
+    protected override async void OnNavigatedTo(NavigatedToEventArgs args)
     {
-        base.OnAppearing();
+        base.OnNavigatedTo(args);
+        if (args.WasPreviousPageACommunityToolkitPopupPage())
+        {
+            return;
+        }
+
         await _viewModel.LoadCommand.ExecuteAsync(null);
     }
 }

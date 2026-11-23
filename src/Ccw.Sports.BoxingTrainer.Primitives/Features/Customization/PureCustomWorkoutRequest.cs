@@ -14,11 +14,14 @@ public static class PureCustomWorkoutRequest
     /// <summary>Most rounds the screen offers.</summary>
     public const int MaxRounds = 12;
 
-    /// <summary>Shortest round in minutes the screen offers.</summary>
-    public const int MinRoundMinutes = 1;
+    /// <summary>Shortest round in seconds the screen offers.</summary>
+    public const int MinRoundSeconds = 30;
 
-    /// <summary>Longest round in minutes the screen offers.</summary>
-    public const int MaxRoundMinutes = 5;
+    /// <summary>Longest round in seconds the screen offers.</summary>
+    public const int MaxRoundSeconds = 600;
+
+    /// <summary>Step in seconds of the round length control.</summary>
+    public const int RoundStepSeconds = 10;
 
     /// <summary>Shortest rest in seconds the screen offers.</summary>
     public const int MinRestSeconds = 15;
@@ -27,7 +30,35 @@ public static class PureCustomWorkoutRequest
     public const int MaxRestSeconds = 120;
 
     /// <summary>Step in seconds of the rest control.</summary>
-    public const int RestStepSeconds = 15;
+    public const int RestStepSeconds = 5;
+
+    /// <summary>Step of the rounds control: rounds are whole numbers.</summary>
+    public const int RoundCountStep = 1;
+
+    /// <summary>
+    /// Snaps a raw control value to the nearest multiple of <paramref name="step"/> counted from <paramref name="min"/> and clamps it into [<paramref name="min"/>, <paramref name="max"/>];
+    /// used by the sliders and by typed values so both land on the same grid.
+    /// </summary>
+    public static int Snap(double value, int min, int max, int step)
+    {
+        if (step <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(step), step, "The step must be positive.");
+        }
+
+        if (min > max)
+        {
+            throw new ArgumentOutOfRangeException(nameof(min), min, "The minimum must not exceed the maximum.");
+        }
+
+        if (double.IsNaN(value))
+        {
+            return min;
+        }
+
+        var steps = Math.Round((Math.Clamp(value, min, max) - min) / step, MidpointRounding.AwayFromZero);
+        return Math.Clamp(min + ((int)steps * step), min, max);
+    }
 
     /// <summary>Objectives the screen offers.</summary>
     public static IReadOnlyList<WorkoutObjective> Objectives { get; } = Enum.GetValues<WorkoutObjective>();
@@ -46,7 +77,7 @@ public static class PureCustomWorkoutRequest
         int objectiveIndex,
         bool shadowboxing,
         double rounds,
-        double roundMinutes,
+        double roundSeconds,
         double restSeconds,
         bool includeKicks,
         bool includeKnees,
@@ -79,9 +110,9 @@ public static class PureCustomWorkoutRequest
         {
             Objective = Objectives[Math.Clamp(objectiveIndex, 0, Objectives.Count - 1)],
             TrainingMode = shadowboxing ? TrainingMode.Shadowboxing : TrainingMode.HeavyBag,
-            RoundCount = (int)Math.Round(rounds),
-            RoundDuration = TimeSpan.FromMinutes(Math.Round(roundMinutes)),
-            Rest = TimeSpan.FromSeconds(Math.Round(restSeconds)),
+            RoundCount = Snap(rounds, MinRounds, MaxRounds, RoundCountStep),
+            RoundDuration = TimeSpan.FromSeconds(Snap(roundSeconds, MinRoundSeconds, MaxRoundSeconds, RoundStepSeconds)),
+            Rest = TimeSpan.FromSeconds(Snap(restSeconds, MinRestSeconds, MaxRestSeconds, RestStepSeconds)),
             Restrictions = [.. restrictions],
         });
     }
@@ -131,12 +162,12 @@ public static class PureCustomWorkoutRequest
     public static CustomWorkoutOptions Clamp(CustomWorkoutOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        var minutes = Math.Clamp((int)Math.Round(options.RoundDuration.TotalMinutes), MinRoundMinutes, MaxRoundMinutes);
-        var restSeconds = Math.Clamp((int)Math.Round(options.Rest.TotalSeconds / RestStepSeconds) * RestStepSeconds, MinRestSeconds, MaxRestSeconds);
+        var roundSeconds = Snap(options.RoundDuration.TotalSeconds, MinRoundSeconds, MaxRoundSeconds, RoundStepSeconds);
+        var restSeconds = Snap(options.Rest.TotalSeconds, MinRestSeconds, MaxRestSeconds, RestStepSeconds);
         return options with
         {
             RoundCount = Math.Clamp(options.RoundCount, MinRounds, MaxRounds),
-            RoundDuration = TimeSpan.FromMinutes(minutes),
+            RoundDuration = TimeSpan.FromSeconds(roundSeconds),
             Rest = TimeSpan.FromSeconds(restSeconds),
             Intensity = Math.Clamp(options.Intensity, RoundPlan.MinDifficulty, RoundPlan.MaxDifficulty),
         };
@@ -146,13 +177,44 @@ public static class PureCustomWorkoutRequest
     /// Total workout time in whole minutes for the summary line: the planner adds a warm-up and a cool-down (with their transition rests) around the chosen
     /// rounds and rests, so the estimate includes them and matches the planned workout's length.
     /// </summary>
-    public static int TotalMinutes(CustomWorkoutOptions options)
+    public static int TotalMinutes(CustomWorkoutOptions options) => (int)Math.Round(TotalDuration(options).TotalMinutes, MidpointRounding.AwayFromZero);
+
+    /// <summary>The exact length of the planned workout for the chosen rounds and rests, including the warm-up, the cool-down and their transition rests.</summary>
+    public static TimeSpan TotalDuration(CustomWorkoutOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
         var rounds = (options.RoundDuration * options.RoundCount) + (options.Rest * Math.Max(0, options.RoundCount - 1));
         var wrap = WarmUpCoolDownPlanner.WarmUpDuration(options.Skill, options.Intensity) + WarmUpCoolDownPlanner.CoolDownDuration(options.Intensity)
             + (RestSchedulePolicy.TransitionRest * 2);
-        return (int)Math.Round((rounds + wrap).TotalMinutes, MidpointRounding.AwayFromZero);
+        return rounds + wrap;
+    }
+
+    /// <summary>Whether the chosen structure is short enough for the planner, which rejects workouts longer than <see cref="WorkoutDurationCaps.MaxWorkout"/>.</summary>
+    public static bool FitsWorkoutLimit(CustomWorkoutOptions options) => TotalDuration(options) <= WorkoutDurationCaps.Default.MaxWorkout;
+
+    /// <summary>The largest number of rounds, not above the chosen one, that keeps the workout within the planner's limit.</summary>
+    public static int LargestFittingRounds(CustomWorkoutOptions options) =>
+        LargestFitting(options.RoundCount, MinRounds, RoundCountStep, rounds => options with { RoundCount = rounds });
+
+    /// <summary>The longest round length in seconds, not above the chosen one, that keeps the workout within the planner's limit.</summary>
+    public static int LargestFittingRoundSeconds(CustomWorkoutOptions options) =>
+        LargestFitting((int)options.RoundDuration.TotalSeconds, MinRoundSeconds, RoundStepSeconds, seconds => options with { RoundDuration = TimeSpan.FromSeconds(seconds) });
+
+    /// <summary>The longest rest in seconds, not above the chosen one, that keeps the workout within the planner's limit.</summary>
+    public static int LargestFittingRestSeconds(CustomWorkoutOptions options) =>
+        LargestFitting((int)options.Rest.TotalSeconds, MinRestSeconds, RestStepSeconds, seconds => options with { Rest = TimeSpan.FromSeconds(seconds) });
+
+    private static int LargestFitting(int chosen, int min, int step, Func<int, CustomWorkoutOptions> with)
+    {
+        for (var value = chosen; value > min; value -= step)
+        {
+            if (FitsWorkoutLimit(with(value)))
+            {
+                return value;
+            }
+        }
+
+        return Math.Min(chosen, min);
     }
 
     /// <summary>The ids of the catalog techniques that belong to the restricted families, in ordinal order.</summary>

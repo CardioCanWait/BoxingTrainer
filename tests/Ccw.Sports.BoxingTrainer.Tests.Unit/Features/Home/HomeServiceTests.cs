@@ -7,6 +7,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Customization.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Home.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Home.Services;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Home;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Recommendations.Services;
@@ -51,9 +52,9 @@ public sealed class HomeServiceTests
             new FeedbackAdaptationService(_profile, _history),
             new WorkoutHistoryService(_history),
             new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()));
-        _home = new HomeService(recommendations, planning, _time);
-        _catalog = new WorkoutCatalogService(prefs, planning, _time);
         _custom = new CustomWorkoutService(prefs, planning, _time);
+        _home = new HomeService(recommendations, planning, _time, _custom);
+        _catalog = new WorkoutCatalogService(prefs, planning, _time);
     }
 
     [Test]
@@ -123,5 +124,15 @@ public sealed class HomeServiceTests
         Assert.That(plan.Rounds, Has.Length.EqualTo(3));
         Assert.That(plan.Rounds[0].RestAfter, Is.EqualTo(TimeSpan.FromSeconds(30)));
         Assert.That(plan.TrainingMode, Is.EqualTo(TrainingMode.Shadowboxing));
+    }
+
+    [Test]
+    public async Task GoalWorkouts_ArePlannedForEveryGoalInOrder()
+    {
+        var goals = await _home.Handle(new GetGoalWorkoutsQuery());
+
+        Assert.That(goals.Select(g => g.Objective), Is.EqualTo(PureHomeGoals.Goals.Select(g => g.Objective)));
+        Assert.That(goals.Select(g => g.Plan.Objective), Is.EqualTo(goals.Select(g => g.Objective)));
+        Assert.That(goals.All(g => g.Plan.Rounds.Length >= 1), Is.True);
     }
 }

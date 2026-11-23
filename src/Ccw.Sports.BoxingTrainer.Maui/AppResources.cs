@@ -146,6 +146,13 @@ public static class AppResources
 
     // ═══ Home and workout texts ═══
     public static string HomeTitle => Get(nameof(HomeTitle));
+    public static string HomeGoalsHeading => Get(nameof(HomeGoalsHeading));
+    public static string HomeGoalHighIntensityTitle => Get(nameof(HomeGoalHighIntensityTitle));
+    public static string HomeGoalOxygenTitle => Get(nameof(HomeGoalOxygenTitle));
+    public static string HomeGoalTechniqueDescription => Get(nameof(HomeGoalTechniqueDescription));
+    public static string HomeGoalCoordinationDescription => Get(nameof(HomeGoalCoordinationDescription));
+    public static string HomeGoalHighIntensityDescription => Get(nameof(HomeGoalHighIntensityDescription));
+    public static string HomeGoalOxygenDescription => Get(nameof(HomeGoalOxygenDescription));
     public static string HomeRecommendedHeading => Get(nameof(HomeRecommendedHeading));
     public static string HomeStartButton => Get(nameof(HomeStartButton));
     public static string HomeLoadFailed => Get(nameof(HomeLoadFailed));
@@ -203,14 +210,13 @@ public static class AppResources
     // ═══ Customization ═══
     public static string CustomizeTitle => Get(nameof(CustomizeTitle));
     public static string CustomizeObjectiveLabel => Get(nameof(CustomizeObjectiveLabel));
-    public static string CustomizeEquipmentLabel => Get(nameof(CustomizeEquipmentLabel));
-    public static string CustomizeHeavyBag => Get(nameof(CustomizeHeavyBag));
-    public static string CustomizeShadowboxing => Get(nameof(CustomizeShadowboxing));
     public static string CustomizeRoundsFormat => Get(nameof(CustomizeRoundsFormat));
-    public static string CustomizeRoundLengthFormat => Get(nameof(CustomizeRoundLengthFormat));
     public static string CustomizeRestFormat => Get(nameof(CustomizeRestFormat));
     public static string CustomizeRoundsLabel => Get(nameof(CustomizeRoundsLabel));
     public static string CustomizeRoundLengthLabel => Get(nameof(CustomizeRoundLengthLabel));
+    public static string PickerMinutesLabel => Get(nameof(PickerMinutesLabel));
+    public static string PickerSecondsLabel => Get(nameof(PickerSecondsLabel));
+    public static string CustomizeEditAccept => Get(nameof(CustomizeEditAccept));
     public static string CustomizeRestLabel => Get(nameof(CustomizeRestLabel));
     public static string CustomizeIncludeHeading => Get(nameof(CustomizeIncludeHeading));
     public static string CustomizeIncludeKicks => Get(nameof(CustomizeIncludeKicks));

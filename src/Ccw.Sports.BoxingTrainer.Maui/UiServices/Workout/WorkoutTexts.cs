@@ -58,11 +58,98 @@ public sealed class WorkoutTexts
     /// <summary>The localized label of the rounds stepper, for example "Rounds: 4".</summary>
     public string RoundsLabel(int rounds) => string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.CustomizeRoundsFormat, rounds);
 
-    /// <summary>The localized label of the round length stepper, for example "Round length: 3 min".</summary>
-    public string RoundLengthLabel(int minutes) => string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.CustomizeRoundLengthFormat, minutes);
+    /// <summary>The accessibility label of the round length slider: its title followed by the clock value, for example "Round length 2:30".</summary>
+    public string RoundLengthLabel(string clock) => string.Concat(AppResources.CustomizeRoundLengthLabel, " ", clock);
 
     /// <summary>The localized label of the rest stepper, for example "Rest: 60 s".</summary>
     public string RestLabel(int seconds) => string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.CustomizeRestFormat, seconds);
+
+    /// <summary>The localized name of a technique, used by the workout summary and by the active workout screen; an unknown key is shown as it is rather than hiding part of a combination.</summary>
+    public string TechniqueName(string techniqueId) => techniqueId switch
+    {
+        "jab" => AppResources.TechniqueJab,
+        "cross" => AppResources.TechniqueCross,
+        "lead-hook" => AppResources.TechniqueLeadHook,
+        "rear-hook" => AppResources.TechniqueRearHook,
+        "lead-uppercut" => AppResources.TechniqueLeadUppercut,
+        "rear-uppercut" => AppResources.TechniqueRearUppercut,
+        "body-jab" => AppResources.TechniqueBodyJab,
+        "body-cross" => AppResources.TechniqueBodyCross,
+        "lead-body-hook" => AppResources.TechniqueLeadBodyHook,
+        "rear-body-hook" => AppResources.TechniqueRearBodyHook,
+        "lead-teep" => AppResources.TechniqueLeadTeep,
+        "rear-teep" => AppResources.TechniqueRearTeep,
+        "lead-low-kick" => AppResources.TechniqueLeadLowKick,
+        "rear-low-kick" => AppResources.TechniqueRearLowKick,
+        "lead-middle-kick" => AppResources.TechniqueLeadMiddleKick,
+        "rear-middle-kick" => AppResources.TechniqueRearMiddleKick,
+        "lead-high-kick" => AppResources.TechniqueLeadHighKick,
+        "rear-high-kick" => AppResources.TechniqueRearHighKick,
+        "switch-kick" => AppResources.TechniqueSwitchKick,
+        "lead-knee" => AppResources.TechniqueLeadKnee,
+        "rear-knee" => AppResources.TechniqueRearKnee,
+        "lead-elbow" => AppResources.TechniqueLeadElbow,
+        "rear-elbow" => AppResources.TechniqueRearElbow,
+        "downward-elbow" => AppResources.TechniqueDownwardElbow,
+        "slip" => AppResources.TechniqueSlip,
+        "duck" => AppResources.TechniqueDuck,
+        "roll" => AppResources.TechniqueRoll,
+        "lean-back" => AppResources.TechniqueLeanBack,
+        "parry" => AppResources.TechniqueParry,
+        "block-high" => AppResources.TechniqueBlockHigh,
+        "block-body" => AppResources.TechniqueBlockBody,
+        "check-kick" => AppResources.TechniqueCheckKick,
+        "step-back" => AppResources.TechniqueStepBack,
+        "step-forward" => AppResources.TechniqueStepForward,
+        "pivot" => AppResources.TechniquePivot,
+        "sidestep" => AppResources.TechniqueSidestep,
+        "switch-stance" => AppResources.TechniqueSwitchStance,
+        "sprawl" => AppResources.TechniqueSprawl,
+        "pushup" => AppResources.TechniquePushup,
+        "squat-jump" => AppResources.TechniqueSquatJump,
+        "mountain-climber" => AppResources.TechniqueMountainClimber,
+        "burpee" => AppResources.TechniqueBurpee,
+        _ => techniqueId,
+    };
+
+    /// <summary>The combination of a drill as one localized line, for example "Przedni prosty – Tylny prosty".</summary>
+    public string ComboText(DrillPlan drill)
+    {
+        ArgumentNullException.ThrowIfNull(drill);
+        return string.Join(" – ", drill.Techniques.Select(technique => TechniqueName(technique.TechniqueId)));
+    }
+
+    /// <summary>The localized title of a home goal card.</summary>
+    public string GoalTitle(WorkoutObjective objective) => objective switch
+    {
+        WorkoutObjective.HighIntensityConditioning => AppResources.HomeGoalHighIntensityTitle,
+        WorkoutObjective.AerobicConditioning => AppResources.HomeGoalOxygenTitle,
+        _ => ObjectiveName(objective),
+    };
+
+    /// <summary>The localized one-line description of a home goal card.</summary>
+    public string GoalDescription(WorkoutObjective objective) => objective switch
+    {
+        WorkoutObjective.Technique => AppResources.HomeGoalTechniqueDescription,
+        WorkoutObjective.Coordination => AppResources.HomeGoalCoordinationDescription,
+        WorkoutObjective.HighIntensityConditioning => AppResources.HomeGoalHighIntensityDescription,
+        WorkoutObjective.AerobicConditioning => AppResources.HomeGoalOxygenDescription,
+        _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "There is no home goal card for this objective."),
+    };
+
+    /// <summary>The picture file of a home goal card.</summary>
+    public static string GoalImage(WorkoutObjective objective) => objective switch
+    {
+        WorkoutObjective.Technique => "goal_technique.jpg",
+        WorkoutObjective.Coordination => "goal_coordination.jpg",
+        WorkoutObjective.HighIntensityConditioning => "goal_high_intensity.jpg",
+        WorkoutObjective.AerobicConditioning => "goal_oxygen.jpg",
+        _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "There is no home goal card for this objective."),
+    };
+
+    /// <summary>Builds the home goal card for a goal workout.</summary>
+    public GoalCard CreateGoalCard(WorkoutObjective objective, WorkoutPlan plan) =>
+        new(GoalTitle(objective), GoalDescription(objective), Summary(plan), GoalImage(objective), plan);
 
     /// <summary>A card entry titled by the plan's objective.</summary>
     public WorkoutCard CreateCard(WorkoutPlan plan) => new(ObjectiveName(plan.Objective), Summary(plan), plan);

@@ -1,6 +1,13 @@
+using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.Views;
+using CommunityToolkit.Maui;
+using CommunityToolkit.Maui.Extensions;
+using CommunityToolkit.Maui.Views;
+using Microsoft.Maui.Controls.Shapes;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Sports.BoxingTrainer.Maui.Features.About.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Survey.ViewModels;
 using Ccw.Foundation.DevConsole;
@@ -13,6 +20,8 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 /// </summary>
 public sealed class AppNavigationService : IAppNavigationService
 {
+    private int _sheetOpen;
+
     /// <inheritdoc />
     public Task NavigateToDevConsoleAsync() => TryGoToAsync(nameof(DevConsolePage));
 
@@ -40,9 +49,7 @@ public sealed class AppNavigationService : IAppNavigationService
     {
         ArgumentNullException.ThrowIfNull(viewModel);
         ArgumentNullException.ThrowIfNull(closer);
-        return Shell.Current?.Navigation is { } navigation
-            ? navigation.PushModalAsync(new StartWorkoutSheetPage(viewModel, closer), false)
-            : Task.CompletedTask;
+        return ShowSheetAsync(new StartWorkoutSheetView(viewModel, closer));
     }
 
     /// <inheritdoc />
@@ -66,11 +73,54 @@ public sealed class AppNavigationService : IAppNavigationService
         Shell.Current is { } shell ? shell.DisplayAlertAsync(title, message, dismiss) : Task.CompletedTask;
 
     /// <inheritdoc />
+    public async Task<int?> PickValueAsync(string title, WheelPickerSpec spec, int current)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        ArgumentNullException.ThrowIfNull(spec);
+        var closer = new PopupCloser();
+        var viewModel = new ValuePickerViewModel(title, spec, current, closer);
+        if (!await ShowSheetAsync(new ValuePickerView(viewModel, closer)))
+        {
+            return null;
+        }
+
+        return await viewModel.Result;
+    }
+
+    /// <inheritdoc />
     public void CloseFlyout()
     {
         if (Shell.Current is { } shell)
         {
             shell.FlyoutIsPresented = false;
+        }
+    }
+
+    /// <summary>
+    /// Shows a bottom-sheet popup over the page that is on screen (the page stays visible, dimmed, around it) and completes when the popup has closed; returns <see langword="false"/> when there is no page yet
+    /// (headless and unit-test execution) or another sheet is already open, so a double tap never stacks two sheets.
+    /// </summary>
+    private async Task<bool> ShowSheetAsync(Popup popup)
+    {
+        if (Shell.Current?.CurrentPage is not { } page || Interlocked.Exchange(ref _sheetOpen, 1) == 1)
+        {
+            return false;
+        }
+
+        var options = new PopupOptions
+        {
+            CanBeDismissedByTappingOutsideOfPopup = true,
+            PageOverlayColor = Microsoft.Maui.Controls.Application.Current?.Resources.TryGetValue("PopupScrim", out var scrim) == true && scrim is Color color ? color : Colors.Transparent,
+            Shape = new RoundRectangle { CornerRadius = new CornerRadius(24) },
+        };
+        try
+        {
+            await page.ShowPopupAsync(popup, options);
+            return true;
+        }
+        finally
+        {
+            Volatile.Write(ref _sheetOpen, 0);
         }
     }
 

@@ -6,6 +6,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Validation;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
@@ -29,6 +30,7 @@ public sealed class CustomizeViewModelTests
             new WorkoutTexts(),
             new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
             new WorkoutCustomizeLauncher(Substitute.For<IAppNavigationService>()),
+            Substitute.For<IAppNavigationService>(),
             Substitute.For<IAppLogger>());
 
         viewModel.IncludeKicks = false;
@@ -54,10 +56,84 @@ public sealed class CustomizeViewModelTests
             new WorkoutTexts(),
             new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
             new WorkoutCustomizeLauncher(Substitute.For<IAppNavigationService>()),
+            Substitute.For<IAppNavigationService>(),
             Substitute.For<IAppLogger>());
 
         Assert.That(
             new[] { viewModel.IncludeKicks, viewModel.IncludeKnees, viewModel.IncludeElbows, viewModel.IncludeDefense },
             Is.All.True);
+    }
+
+    private static CustomizeViewModel CreateEditViewModel(IAppNavigationService navigation)
+    {
+        var preferences = new UserPreferencesService(new InMemoryUserPreferencesPort());
+        var planning = new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator());
+        var custom = new CustomWorkoutService(preferences, planning, new MutableClock(DateTimeOffset.UnixEpoch));
+        return new CustomizeViewModel(
+            custom,
+            new WorkoutTexts(),
+            new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
+            new WorkoutCustomizeLauncher(Substitute.For<IAppNavigationService>()),
+            navigation,
+            Substitute.For<IAppLogger>());
+    }
+
+    [Test]
+    public async Task EditRoundLength_AppliesThePickedValue()
+    {
+        var navigation = Substitute.For<IAppNavigationService>();
+        navigation.PickValueAsync(Arg.Any<string>(), Arg.Any<WheelPickerSpec>(), Arg.Any<int>()).Returns(Task.FromResult<int?>(150));
+        var viewModel = CreateEditViewModel(navigation);
+        await viewModel.LoadCommand.ExecuteAsync(null);
+
+        await viewModel.EditRoundLengthCommand.ExecuteAsync(null);
+
+        Assert.That(viewModel.RoundSeconds, Is.EqualTo(150));
+        Assert.That(viewModel.RoundLengthValueText, Is.EqualTo("2:30"));
+        await navigation.Received(1).PickValueAsync(Arg.Any<string>(), Arg.Is<WheelPickerSpec>(s => s.IsDuration && s.Step == 10 && s.Max == 600), 180);
+    }
+
+    [Test]
+    public async Task EditRounds_OffersAOneWheelPickerStartingOnTheCurrentNumber()
+    {
+        var navigation = Substitute.For<IAppNavigationService>();
+        navigation.PickValueAsync(Arg.Any<string>(), Arg.Any<WheelPickerSpec>(), Arg.Any<int>()).Returns(Task.FromResult<int?>(9));
+        var viewModel = CreateEditViewModel(navigation);
+        await viewModel.LoadCommand.ExecuteAsync(null);
+
+        await viewModel.EditRoundsCommand.ExecuteAsync(null);
+
+        Assert.That(viewModel.Rounds, Is.EqualTo(9));
+        await navigation.Received(1).PickValueAsync(Arg.Any<string>(), Arg.Is<WheelPickerSpec>(s => !s.IsDuration && s.Secondary.Count == 0), 4);
+    }
+
+    [Test]
+    public async Task EditRest_WhenCancelled_ChangesNothing()
+    {
+        var navigation = Substitute.For<IAppNavigationService>();
+        navigation.PickValueAsync(Arg.Any<string>(), Arg.Any<WheelPickerSpec>(), Arg.Any<int>()).Returns(Task.FromResult<int?>(null));
+        var viewModel = CreateEditViewModel(navigation);
+        await viewModel.LoadCommand.ExecuteAsync(null);
+        var before = viewModel.RestSeconds;
+
+        await viewModel.EditRestCommand.ExecuteAsync(null);
+
+        Assert.That(viewModel.RestSeconds, Is.EqualTo(before));
+    }
+
+    [Test]
+    public async Task ChoosingTooManyLongRounds_PullsTheChangedControlBackSoTheWorkoutStillFits()
+    {
+        var viewModel = CreateEditViewModel(Substitute.For<IAppNavigationService>());
+        await viewModel.LoadCommand.ExecuteAsync(null);
+
+        viewModel.RoundSeconds = 600;
+        viewModel.Rounds = 12;
+
+        Assert.That(viewModel.RoundSeconds, Is.EqualTo(600), "the control that was not just changed stays");
+        Assert.That(viewModel.Rounds, Is.LessThan(12));
+        Assert.That(PureCustomWorkoutRequest.FitsWorkoutLimit(PureCustomWorkoutRequest.Compose(
+            PureCustomWorkoutRequest.Defaults(Ccw.Sports.BoxingTrainer.Domain.Workouts.CombatSport.Boxing, Ccw.Sports.BoxingTrainer.Domain.Workouts.TrainingMode.HeavyBag, []),
+            0, false, viewModel.Rounds, viewModel.RoundSeconds, viewModel.RestSeconds, true, true, true, true)), Is.True);
     }
 }

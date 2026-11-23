@@ -25,34 +25,6 @@
                     </Grid>
                 </Border>
 
-                <!-- Equipment: single horizontal row with label on the left and equal-width segmented pills on the right -->
-                <Border Style="{StaticResource CompactCard}">
-                    <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
-                        <Label Text="{StaticResource IconGlove}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
-                        <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeEquipmentLabel}" Style="{StaticResource FormSectionHeading}" />
-                        <Grid Grid.Column="2" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpacingSm}" RadioButtonGroup.GroupName="Equipment" VerticalOptions="Center">
-                            <RadioButton Style="{StaticResource SegmentPillRadio}" IsChecked="{Binding IsHeavyBag, Mode=TwoWay}"
-                                         SemanticProperties.Description="{x:Static res:AppResources.CustomizeHeavyBag}">
-                                <RadioButton.Content>
-                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingXs}" VerticalOptions="Center">
-                                        <Label Text="{StaticResource IconGlove}" Style="{StaticResource IconLabel}" TextColor="{StaticResource TextPrimary}" />
-                                        <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeHeavyBag}" Style="{StaticResource ToggleTileLabel}" />
-                                    </Grid>
-                                </RadioButton.Content>
-                            </RadioButton>
-                            <RadioButton Grid.Column="1" Style="{StaticResource SegmentPillRadio}" IsChecked="{Binding IsShadowboxing, Mode=OneWay}"
-                                         SemanticProperties.Description="{x:Static res:AppResources.CustomizeShadowboxing}">
-                                <RadioButton.Content>
-                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingXs}" VerticalOptions="Center">
-                                        <Label Text="{StaticResource IconPerson}" Style="{StaticResource IconLabel}" TextColor="{StaticResource TextPrimary}" />
-                                        <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeShadowboxing}" Style="{StaticResource ToggleTileLabel}" />
-                                    </Grid>
-                                </RadioButton.Content>
-                            </RadioButton>
-                        </Grid>
-                    </Grid>
-                </Border>
-
                 <!-- Rounds, round length and rest: unboxed icon, slider and right-aligned value pill -->
                 <Border Style="{StaticResource CompactCard}">
                     <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
@@ -60,9 +32,12 @@
                             <Label Text="{StaticResource IconRounds}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
                             <VerticalStackLayout Grid.Column="1" Spacing="0">
                                 <Label Text="{x:Static res:AppResources.CustomizeRoundsLabel}" Style="{StaticResource FieldLabel}" />
-                                <Slider Minimum="1" Maximum="12" Value="{Binding Rounds, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundsText}" />
+                                <Slider Minimum="{Binding RoundsMinimum, Mode=OneTime}" Maximum="{Binding RoundsMaximum, Mode=OneTime}" Value="{Binding Rounds, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundsText}" />
                             </VerticalStackLayout>
                             <Border Grid.Column="2" Style="{StaticResource ValueBadge}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding EditRoundsCommand}" />
+                                </Border.GestureRecognizers>
                                 <Label Text="{Binding RoundsValueText}" Style="{StaticResource ValueBadgeText}" />
                             </Border>
                         </Grid>
@@ -71,9 +46,12 @@
                             <Label Text="{StaticResource IconTimer}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
                             <VerticalStackLayout Grid.Column="1" Spacing="0">
                                 <Label Text="{x:Static res:AppResources.CustomizeRoundLengthLabel}" Style="{StaticResource FieldLabel}" />
-                                <Slider Minimum="1" Maximum="5" Value="{Binding RoundMinutes, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundLengthText}" />
+                                <Slider Minimum="{Binding RoundSecondsMinimum, Mode=OneTime}" Maximum="{Binding RoundSecondsMaximum, Mode=OneTime}" Value="{Binding RoundSeconds, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundLengthText}" />
                             </VerticalStackLayout>
                             <Border Grid.Column="2" Style="{StaticResource ValueBadge}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding EditRoundLengthCommand}" />
+                                </Border.GestureRecognizers>
                                 <Label Text="{Binding RoundLengthValueText}" Style="{StaticResource ValueBadgeText}" />
                             </Border>
                         </Grid>
@@ -82,9 +60,12 @@
                             <Label Text="{StaticResource IconRest}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
                             <VerticalStackLayout Grid.Column="1" Spacing="0">
                                 <Label Text="{x:Static res:AppResources.CustomizeRestLabel}" Style="{StaticResource FieldLabel}" />
-                                <Slider Minimum="15" Maximum="120" Value="{Binding RestSeconds, Mode=TwoWay}" SemanticProperties.Description="{Binding RestText}" />
+                                <Slider Minimum="{Binding RestSecondsMinimum, Mode=OneTime}" Maximum="{Binding RestSecondsMaximum, Mode=OneTime}" Value="{Binding RestSeconds, Mode=TwoWay}" SemanticProperties.Description="{Binding RestText}" />
                             </VerticalStackLayout>
                             <Border Grid.Column="2" Style="{StaticResource ValueBadge}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding EditRestCommand}" />
+                                </Border.GestureRecognizers>
                                 <Label Text="{Binding RestValueText}" Style="{StaticResource ValueBadgeText}" />
                             </Border>
                         </Grid>

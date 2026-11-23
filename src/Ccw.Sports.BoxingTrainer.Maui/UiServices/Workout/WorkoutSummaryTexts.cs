@@ -20,7 +20,7 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
     {
         ArgumentNullException.ThrowIfNull(outline);
         var minutes = PureWorkoutSummary.Minutes(outline.TotalDuration);
-        var overview = string.Join(Separator, ModeName(outline.TrainingMode), workoutTexts.Summary(outline.RoundCount, minutes));
+        var overview = workoutTexts.Summary(outline.RoundCount, minutes);
         return new WorkoutSummaryView(
             Format(AppResources.SummaryGoalFormat, workoutTexts.ObjectiveName(outline.Goal)),
             GoalExplanation(outline.Goal),
@@ -42,53 +42,8 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
         _ => throw new ArgumentOutOfRangeException(nameof(goal), goal, "Unknown objective."),
     };
 
-    /// <summary>The localized name of a technique; an unknown key is shown as it is rather than hiding part of a combination.</summary>
-    public string TechniqueName(string techniqueId) => techniqueId switch
-    {
-        "jab" => AppResources.TechniqueJab,
-        "cross" => AppResources.TechniqueCross,
-        "lead-hook" => AppResources.TechniqueLeadHook,
-        "rear-hook" => AppResources.TechniqueRearHook,
-        "lead-uppercut" => AppResources.TechniqueLeadUppercut,
-        "rear-uppercut" => AppResources.TechniqueRearUppercut,
-        "body-jab" => AppResources.TechniqueBodyJab,
-        "body-cross" => AppResources.TechniqueBodyCross,
-        "lead-body-hook" => AppResources.TechniqueLeadBodyHook,
-        "rear-body-hook" => AppResources.TechniqueRearBodyHook,
-        "lead-teep" => AppResources.TechniqueLeadTeep,
-        "rear-teep" => AppResources.TechniqueRearTeep,
-        "lead-low-kick" => AppResources.TechniqueLeadLowKick,
-        "rear-low-kick" => AppResources.TechniqueRearLowKick,
-        "lead-middle-kick" => AppResources.TechniqueLeadMiddleKick,
-        "rear-middle-kick" => AppResources.TechniqueRearMiddleKick,
-        "lead-high-kick" => AppResources.TechniqueLeadHighKick,
-        "rear-high-kick" => AppResources.TechniqueRearHighKick,
-        "switch-kick" => AppResources.TechniqueSwitchKick,
-        "lead-knee" => AppResources.TechniqueLeadKnee,
-        "rear-knee" => AppResources.TechniqueRearKnee,
-        "lead-elbow" => AppResources.TechniqueLeadElbow,
-        "rear-elbow" => AppResources.TechniqueRearElbow,
-        "downward-elbow" => AppResources.TechniqueDownwardElbow,
-        "slip" => AppResources.TechniqueSlip,
-        "duck" => AppResources.TechniqueDuck,
-        "roll" => AppResources.TechniqueRoll,
-        "lean-back" => AppResources.TechniqueLeanBack,
-        "parry" => AppResources.TechniqueParry,
-        "block-high" => AppResources.TechniqueBlockHigh,
-        "block-body" => AppResources.TechniqueBlockBody,
-        "check-kick" => AppResources.TechniqueCheckKick,
-        "step-back" => AppResources.TechniqueStepBack,
-        "step-forward" => AppResources.TechniqueStepForward,
-        "pivot" => AppResources.TechniquePivot,
-        "sidestep" => AppResources.TechniqueSidestep,
-        "switch-stance" => AppResources.TechniqueSwitchStance,
-        "sprawl" => AppResources.TechniqueSprawl,
-        "pushup" => AppResources.TechniquePushup,
-        "squat-jump" => AppResources.TechniqueSquatJump,
-        "mountain-climber" => AppResources.TechniqueMountainClimber,
-        "burpee" => AppResources.TechniqueBurpee,
-        _ => techniqueId,
-    };
+    /// <summary>The localized name of a technique (see <see cref="WorkoutTexts.TechniqueName"/>).</summary>
+    public string TechniqueName(string techniqueId) => workoutTexts.TechniqueName(techniqueId);
 
     private SummaryBlockView CreateBlock(OutlineBlock block, WorkoutObjective goal)
     {
@@ -130,13 +85,6 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
         var techniques = string.Join(TechniqueSeparator, drill.Techniques.Select(t => TechniqueName(t.TechniqueId)));
         return new SummaryDrillView(techniques, description, drill.IsFinisher ? AppResources.SummaryFinisher : null);
     }
-
-    private static string ModeName(TrainingMode mode) => mode switch
-    {
-        TrainingMode.HeavyBag => AppResources.CustomizeHeavyBag,
-        TrainingMode.Shadowboxing => AppResources.CustomizeShadowboxing,
-        _ => throw new ArgumentOutOfRangeException(nameof(mode), mode, "Unknown training mode."),
-    };
 
     private static string SecondsText(TimeSpan duration) =>
         Format(AppResources.SummarySeconds, PureSummaryTiming.Seconds(duration).ToString("0.#", Culture));

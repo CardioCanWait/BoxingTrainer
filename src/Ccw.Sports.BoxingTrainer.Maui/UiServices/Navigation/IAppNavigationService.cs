@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
@@ -53,6 +54,15 @@ public interface IAppNavigationService
     /// <param name="message">The message text.</param>
     /// <param name="dismiss">The label of the dismiss button.</param>
     Task ShowMessageAsync(string title, string message, string dismiss);
+
+    /// <summary>
+    /// Shows the timer-style picker (one wheel for a number, or minutes and seconds wheels for a duration) in a modal sheet; returns the chosen value, or <see langword="null"/> when the
+    /// user cancelled (or no UI exists yet).
+    /// </summary>
+    /// <param name="title">The sheet title.</param>
+    /// <param name="spec">What the wheels offer.</param>
+    /// <param name="current">The value the wheels start on.</param>
+    Task<int?> PickValueAsync(string title, WheelPickerSpec spec, int current);
 
     /// <summary>Closes the navigation flyout drawer if open.</summary>
     void CloseFlyout();

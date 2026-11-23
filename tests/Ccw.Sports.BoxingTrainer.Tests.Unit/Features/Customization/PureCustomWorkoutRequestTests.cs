@@ -21,7 +21,7 @@ public sealed class PureCustomWorkoutRequestTests
         var clamped = PureCustomWorkoutRequest.Clamp(Options(rounds: 99, roundMinutes: 40, restSeconds: 7) with { Intensity = 99 });
 
         Assert.That(clamped.RoundCount, Is.EqualTo(PureCustomWorkoutRequest.MaxRounds));
-        Assert.That(clamped.RoundDuration, Is.EqualTo(TimeSpan.FromMinutes(PureCustomWorkoutRequest.MaxRoundMinutes)));
+        Assert.That(clamped.RoundDuration, Is.EqualTo(TimeSpan.FromSeconds(PureCustomWorkoutRequest.MaxRoundSeconds)));
         Assert.That(clamped.Rest, Is.EqualTo(TimeSpan.FromSeconds(PureCustomWorkoutRequest.MinRestSeconds)));
         Assert.That(clamped.Intensity, Is.EqualTo(RoundPlan.MaxDifficulty));
     }
@@ -30,6 +30,17 @@ public sealed class PureCustomWorkoutRequestTests
     [TestCase(4, 3, 60)]
     [TestCase(12, 5, 120)]
     public void TotalMinutes_MatchesTheLengthOfThePlannedWorkout(int rounds, int roundMinutes, int restSeconds)
+    {
+        var options = PureCustomWorkoutRequest.Clamp(Options(rounds, roundMinutes, restSeconds));
+        var planned = PureWorkoutRestOverride.Apply(new WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(options, 4)), options.Rest);
+
+        Assert.That(PureCustomWorkoutRequest.TotalMinutes(options), Is.EqualTo((int)Math.Round(planned.TotalDuration.TotalMinutes, MidpointRounding.AwayFromZero)));
+    }
+
+    [TestCase(3, 2.5, 45)]
+    [TestCase(2, 10.0, 15)]
+    [TestCase(1, 0.5, 15)]
+    public void TotalMinutes_MatchesTheLengthOfThePlannedWorkout_ForFineGrainedAndLongRounds(int rounds, double roundMinutes, int restSeconds)
     {
         var options = PureCustomWorkoutRequest.Clamp(Options(rounds, roundMinutes, restSeconds));
         var planned = PureWorkoutRestOverride.Apply(new WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(options, 4)), options.Rest);
@@ -95,14 +106,14 @@ public sealed class PureCustomWorkoutRequestTests
     {
         var defaults = Options();
 
-        var options = PureCustomWorkoutRequest.Compose(defaults, objectiveIndex: 99, shadowboxing: false, rounds: 20, roundMinutes: 2.4, restSeconds: 50,
+        var options = PureCustomWorkoutRequest.Compose(defaults, objectiveIndex: 99, shadowboxing: false, rounds: 20, roundSeconds: 154, restSeconds: 52,
             includeKicks: false, includeKnees: true, includeElbows: false, includeDefense: true);
 
         Assert.That(options.Objective, Is.EqualTo(PureCustomWorkoutRequest.Objectives[^1]));
         Assert.That(options.TrainingMode, Is.EqualTo(TrainingMode.HeavyBag));
         Assert.That(options.RoundCount, Is.EqualTo(PureCustomWorkoutRequest.MaxRounds));
-        Assert.That(options.RoundDuration, Is.EqualTo(TimeSpan.FromMinutes(2)));
-        Assert.That(options.Rest, Is.EqualTo(TimeSpan.FromSeconds(45)));
+        Assert.That(options.RoundDuration, Is.EqualTo(TimeSpan.FromSeconds(150)));
+        Assert.That(options.Rest, Is.EqualTo(TimeSpan.FromSeconds(50)));
         Assert.That(options.Restrictions, Is.EqualTo(new[] { RestrictableCategory.Kicks, RestrictableCategory.Elbows }));
         Assert.That(options.Sport, Is.EqualTo(defaults.Sport));
     }
@@ -110,7 +121,7 @@ public sealed class PureCustomWorkoutRequestTests
     [Test]
     public void Compose_WithEveryTechniqueIncluded_CreatesNoRestrictions()
     {
-        var options = PureCustomWorkoutRequest.Compose(Options(), objectiveIndex: 0, shadowboxing: false, rounds: 4, roundMinutes: 3, restSeconds: 60,
+        var options = PureCustomWorkoutRequest.Compose(Options(), objectiveIndex: 0, shadowboxing: false, rounds: 4, roundSeconds: 180, restSeconds: 60,
             includeKicks: true, includeKnees: true, includeElbows: true, includeDefense: true);
 
         Assert.That(options.Restrictions, Is.Empty);
@@ -127,9 +138,77 @@ public sealed class PureCustomWorkoutRequestTests
         bool includeDefense,
         RestrictableCategory restriction)
     {
-        var options = PureCustomWorkoutRequest.Compose(Options(), objectiveIndex: 0, shadowboxing: false, rounds: 4, roundMinutes: 3, restSeconds: 60,
+        var options = PureCustomWorkoutRequest.Compose(Options(), objectiveIndex: 0, shadowboxing: false, rounds: 4, roundSeconds: 180, restSeconds: 60,
             includeKicks, includeKnees, includeElbows, includeDefense);
 
         Assert.That(options.Restrictions, Is.EqualTo(new[] { restriction }));
+    }
+
+    [TestCase(154.0, 150)]
+    [TestCase(155.0, 160)]
+    [TestCase(0.0, 30)]
+    [TestCase(9999.0, 600)]
+    [TestCase(double.NaN, 30)]
+    public void Snap_RoundLength_LandsOnTheTenSecondGrid(double raw, int expected) =>
+        Assert.That(PureCustomWorkoutRequest.Snap(raw, PureCustomWorkoutRequest.MinRoundSeconds, PureCustomWorkoutRequest.MaxRoundSeconds, PureCustomWorkoutRequest.RoundStepSeconds), Is.EqualTo(expected));
+
+    [TestCase(52.0, 50)]
+    [TestCase(53.0, 55)]
+    [TestCase(1.0, 15)]
+    [TestCase(500.0, 120)]
+    public void Snap_Rest_LandsOnTheFiveSecondGrid(double raw, int expected) =>
+        Assert.That(PureCustomWorkoutRequest.Snap(raw, PureCustomWorkoutRequest.MinRestSeconds, PureCustomWorkoutRequest.MaxRestSeconds, PureCustomWorkoutRequest.RestStepSeconds), Is.EqualTo(expected));
+
+    [TestCase(4.4, 4)]
+    [TestCase(4.6, 5)]
+    [TestCase(20.0, 12)]
+    public void Snap_Rounds_AreWholeNumbers(double raw, int expected) =>
+        Assert.That(PureCustomWorkoutRequest.Snap(raw, PureCustomWorkoutRequest.MinRounds, PureCustomWorkoutRequest.MaxRounds, PureCustomWorkoutRequest.RoundCountStep), Is.EqualTo(expected));
+
+    [Test]
+    public void Snap_WithANonPositiveStep_Throws() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => PureCustomWorkoutRequest.Snap(1, 0, 10, 0));
+
+    [Test]
+    public void Snap_WithAMinimumAboveTheMaximum_Throws() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => PureCustomWorkoutRequest.Snap(1, 10, 0, 1));
+
+    [Test]
+    public void TwelveTenMinuteRounds_ExceedThePlannerLimit_AndTheLargestFittingValuesFit()
+    {
+        var options = Options(rounds: 12, roundMinutes: 10, restSeconds: 60);
+
+        Assert.That(PureCustomWorkoutRequest.FitsWorkoutLimit(options), Is.False);
+        Assert.That(Assert.Throws<Ccw.Sports.BoxingTrainer.Domain.Workouts.DomainValidationException>(() =>
+            new Ccw.Sports.BoxingTrainer.Domain.Planning.WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(options, 4))), Is.Not.Null);
+
+        var rounds = PureCustomWorkoutRequest.LargestFittingRounds(options);
+        var seconds = PureCustomWorkoutRequest.LargestFittingRoundSeconds(options);
+
+        Assert.That(rounds, Is.LessThan(12));
+        Assert.That(PureCustomWorkoutRequest.FitsWorkoutLimit(options with { RoundCount = rounds }), Is.True);
+        Assert.That(PureCustomWorkoutRequest.FitsWorkoutLimit(options with { RoundCount = rounds + 1 }), Is.False, "the largest fitting number of rounds is exact");
+        Assert.That(seconds, Is.LessThan(600));
+        Assert.That(PureCustomWorkoutRequest.FitsWorkoutLimit(options with { RoundDuration = TimeSpan.FromSeconds(seconds) }), Is.True);
+        Assert.That(PureCustomWorkoutRequest.FitsWorkoutLimit(options with { RoundDuration = TimeSpan.FromSeconds(seconds + 10) }), Is.False);
+    }
+
+    [Test]
+    public void TheLargestFittingValues_OfAWorkoutThatAlreadyFits_AreUnchanged()
+    {
+        var options = Options(rounds: 4, roundMinutes: 3, restSeconds: 60);
+
+        Assert.That(PureCustomWorkoutRequest.LargestFittingRounds(options), Is.EqualTo(4));
+        Assert.That(PureCustomWorkoutRequest.LargestFittingRoundSeconds(options), Is.EqualTo(180));
+        Assert.That(PureCustomWorkoutRequest.LargestFittingRestSeconds(options), Is.EqualTo(60));
+    }
+
+    [Test]
+    public void TotalDuration_IsWhatThePlannerPlans()
+    {
+        var options = PureCustomWorkoutRequest.Clamp(Options(rounds: 9, roundMinutes: 5, restSeconds: 30));
+        var planned = PureWorkoutRestOverride.Apply(new WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(options, 4)), options.Rest);
+
+        Assert.That(PureCustomWorkoutRequest.TotalDuration(options), Is.EqualTo(planned.TotalDuration));
     }
 }
