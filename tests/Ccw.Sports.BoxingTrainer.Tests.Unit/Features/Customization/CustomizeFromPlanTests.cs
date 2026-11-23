@@ -160,29 +160,14 @@ public sealed class CustomizeFromPlanTests
     }
 
     [Test]
-    public async Task Launcher_HandsTheWorkoutOverOnceAndOpensCustomize()
-    {
-        var navigation = Substitute.For<IAppNavigationService>();
-        var launcher = new WorkoutCustomizeLauncher(navigation);
-        var plan = Workout();
-
-        await launcher.OpenAsync(plan);
-
-        await navigation.Received(1).NavigateToCustomizeAsync();
-        Assert.That(launcher.Take(), Is.SameAs(plan));
-        Assert.That(launcher.Take(), Is.Null);
-        Assert.ThrowsAsync<ArgumentNullException>(() => launcher.OpenAsync(null!));
-    }
-
-    [Test]
     public async Task ViewModel_OpenedFromAWorkoutIsPrefilledFromIt()
     {
-        var launcher = new WorkoutCustomizeLauncher(Substitute.For<IAppNavigationService>());
-        var viewModel = CreateViewModel(launcher);
-        await launcher.OpenAsync(Workout([
+        var viewModel = CreateViewModel();
+        var plan = Workout([
             Round("r1", 120, 45, KickDrill("k1"), DefenseDrill("e1")),
             Round("r2", 120, 45, KickDrill("k2"), DefenseDrill("e2")),
-            Round("r3", 120, 45, KickDrill("k3"), DefenseDrill("e3"))]));
+            Round("r3", 120, 45, KickDrill("k3"), DefenseDrill("e3"))]);
+        ((IQueryAttributable)viewModel).ApplyQueryAttributes(new Dictionary<string, object> { [CustomizeViewModel.PlanQueryKey] = plan });
 
         await viewModel.LoadCommand.ExecuteAsync(null);
 
@@ -199,9 +184,9 @@ public sealed class CustomizeFromPlanTests
     [Test]
     public async Task ViewModel_KeepsThePrefillWhenTheScreenAppearsAgain()
     {
-        var launcher = new WorkoutCustomizeLauncher(Substitute.For<IAppNavigationService>());
-        var viewModel = CreateViewModel(launcher);
-        await launcher.OpenAsync(Workout([Round("r1", 120, 45), Round("r2", 120, 45), Round("r3", 120, 45)]));
+        var viewModel = CreateViewModel();
+        var plan = Workout([Round("r1", 120, 45), Round("r2", 120, 45), Round("r3", 120, 45)]);
+        ((IQueryAttributable)viewModel).ApplyQueryAttributes(new Dictionary<string, object> { [CustomizeViewModel.PlanQueryKey] = plan });
 
         await viewModel.LoadCommand.ExecuteAsync(null);
         await viewModel.LoadCommand.ExecuteAsync(null);
@@ -212,7 +197,7 @@ public sealed class CustomizeFromPlanTests
     [Test]
     public async Task ViewModel_OpenedWithoutAWorkoutUsesThePreferenceDefaults()
     {
-        var viewModel = CreateViewModel(new WorkoutCustomizeLauncher(Substitute.For<IAppNavigationService>()));
+        var viewModel = CreateViewModel();
 
         await viewModel.LoadCommand.ExecuteAsync(null);
 
@@ -223,11 +208,10 @@ public sealed class CustomizeFromPlanTests
     private static CustomWorkoutService CreateService() =>
         new(new UserPreferencesService(new InMemoryUserPreferencesPort()), new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()), new MutableClock(DateTimeOffset.UnixEpoch));
 
-    private static CustomizeViewModel CreateViewModel(WorkoutCustomizeLauncher customizeLauncher) => new(
+    private static CustomizeViewModel CreateViewModel() => new(
         CreateService(),
         new WorkoutTexts(),
         new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
-        customizeLauncher,
         Substitute.For<IAppNavigationService>(),
         Substitute.For<IAppLogger>());
 }

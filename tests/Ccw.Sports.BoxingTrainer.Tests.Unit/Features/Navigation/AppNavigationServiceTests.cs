@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Navigation;
@@ -20,7 +21,8 @@ public sealed class AppNavigationServiceTests
             Assert.DoesNotThrowAsync(sut.NavigateToNotificationsAsync);
             Assert.DoesNotThrowAsync(sut.NavigateToWidgetsAsync);
             Assert.DoesNotThrowAsync(sut.NavigateToVoiceCuesAsync);
-            Assert.DoesNotThrowAsync(sut.NavigateToCustomizeAsync);
+            Assert.DoesNotThrowAsync(() => sut.NavigateToCustomizeAsync());
+            Assert.DoesNotThrowAsync(() => sut.NavigateToSummaryAsync(WorkoutPlanFixtures.Workout()));
             Assert.DoesNotThrowAsync(sut.NavigateToActiveWorkoutAsync);
             Assert.DoesNotThrowAsync(() => sut.NavigateToSurveyAsync("entry 1"));
             Assert.DoesNotThrowAsync(sut.NavigateBackAsync);
@@ -32,4 +34,8 @@ public sealed class AppNavigationServiceTests
     [Test]
     public void NavigateToSurvey_WithoutAnEntryId_IsRejected() =>
         Assert.Throws<ArgumentException>(() => new AppNavigationService().NavigateToSurveyAsync(" "));
+
+    [Test]
+    public void NavigateToSummary_WithoutAPlan_IsRejected() =>
+        Assert.Throws<ArgumentNullException>(() => new AppNavigationService().NavigateToSummaryAsync(null!));
 }

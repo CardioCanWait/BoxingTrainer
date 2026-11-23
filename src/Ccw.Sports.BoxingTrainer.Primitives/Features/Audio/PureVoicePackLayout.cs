@@ -70,7 +70,7 @@ public static class PureVoicePackLayout
 
     private static bool IsSafePathSegment(string segment)
     {
-        if (segment.Length is 0 or > 64 || segment[0] == '.' || segment is "." or "..")
+        if (segment[0] == '.')
         {
             return false;
         }

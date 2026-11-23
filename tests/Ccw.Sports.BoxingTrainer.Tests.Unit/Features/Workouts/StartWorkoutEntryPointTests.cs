@@ -51,7 +51,7 @@ public sealed class StartWorkoutEntryPointTests
         _navigation = Substitute.For<IAppNavigationService>();
         _navigation.ShowStartWorkoutSheetAsync(Arg.Do<StartWorkoutSheetViewModel>(vm => _shown = vm), Arg.Any<PopupCloser>()).Returns(Task.CompletedTask);
         _launcher = new WorkoutLaunchService(_navigation);
-        _sheet = new StartWorkoutSheetService(_navigation, _launcher, new WorkoutCustomizeLauncher(_navigation), new WorkoutSummaryLauncher(_navigation), Substitute.For<IAppLogger>());
+        _sheet = new StartWorkoutSheetService(_navigation, _launcher, Substitute.For<IAppLogger>());
     }
 
     private HomeViewModel CreateHomeViewModel()

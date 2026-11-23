@@ -87,7 +87,7 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
     }
 
     private static string SecondsText(TimeSpan duration) =>
-        Format(AppResources.SummarySeconds, PureSummaryTiming.Seconds(duration).ToString("0.#", Culture));
+        Format(AppResources.SummarySeconds, PureWorkoutSummary.Seconds(duration).ToString("0.#", Culture));
 
     private static CultureInfo Culture => AppResources.Culture ?? CultureInfo.CurrentUICulture;
 

@@ -16,16 +16,18 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
 /// View model of the optional customization screen: one page with round length, round count, rest, the focus, equipment mode and the technique families to
 /// include in the workout. Inclusion choices are translated to workout restrictions by <see cref="PureCustomWorkoutRequest"/>, then turned into a plan by <see cref="CustomWorkoutService"/>
 /// and started through <see cref="WorkoutLaunchService"/>; there are no steps, and every control has a sensible default taken from the user's preferences, or, when the screen was opened
-/// from a tapped workout through <see cref="WorkoutCustomizeLauncher"/>, from the shape of that workout.
+/// from a tapped workout via Shell query parameter <see cref="PlanQueryKey"/>, from the shape of that workout.
 /// </summary>
-public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutTexts texts, WorkoutLaunchService launcher, WorkoutCustomizeLauncher customizeLauncher, IAppNavigationService navigation, IAppLogger logger) : ObservableObject
+public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutTexts texts, WorkoutLaunchService launcher, IAppNavigationService navigation, IAppLogger logger) : ObservableObject, IQueryAttributable
 {
+    /// <summary>Shell query parameter key for the optional workout plan used to prefill customization.</summary>
+    public const string PlanQueryKey = "plan";
+
     private const string LogCategory = "Customize";
 
     private CustomWorkoutOptions? _defaults;
     private bool _loadingDefaults;
     private WorkoutPlan? _seed;
-    private bool _seedTaken;
 
     [ObservableProperty]
     private IReadOnlyList<string> objectiveNames = [];
@@ -81,15 +83,12 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
     [ObservableProperty]
     private bool hasFailed;
 
+    void IQueryAttributable.ApplyQueryAttributes(IDictionary<string, object> query) =>
+        _seed = query.TryGetValue(PlanQueryKey, out var value) && value is WorkoutPlan plan ? plan : null;
+
     [RelayCommand]
     private async Task LoadAsync()
     {
-        if (!_seedTaken)
-        {
-            _seed = customizeLauncher.Take();
-            _seedTaken = true;
-        }
-
         try
         {
             _defaults = _seed is null

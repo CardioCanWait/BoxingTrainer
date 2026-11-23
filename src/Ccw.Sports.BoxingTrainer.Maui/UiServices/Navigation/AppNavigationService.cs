@@ -1,7 +1,9 @@
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.Views;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Summary.ViewModels;
 using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Extensions;
 using CommunityToolkit.Maui.Views;
@@ -42,7 +44,10 @@ public sealed class AppNavigationService : IAppNavigationService
     public Task NavigateToVoiceCuesAsync() => TryGoToAsync(AppShell.VoiceCuesRoute);
 
     /// <inheritdoc />
-    public Task NavigateToCustomizeAsync() => TryGoToAsync(AppShell.CustomizeRoute);
+    public Task NavigateToCustomizeAsync(WorkoutPlan? plan = null) =>
+        plan is null
+            ? TryGoToAsync(AppShell.CustomizeRoute)
+            : TryGoToAsync(AppShell.CustomizeRoute, new Dictionary<string, object> { [CustomizeViewModel.PlanQueryKey] = plan });
 
     /// <inheritdoc />
     public Task ShowStartWorkoutSheetAsync(StartWorkoutSheetViewModel viewModel, PopupCloser closer)
@@ -53,7 +58,11 @@ public sealed class AppNavigationService : IAppNavigationService
     }
 
     /// <inheritdoc />
-    public Task NavigateToSummaryAsync() => TryGoToAsync(AppShell.SummaryRoute);
+    public Task NavigateToSummaryAsync(WorkoutPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return TryGoToAsync(AppShell.SummaryRoute, new Dictionary<string, object> { [WorkoutSummaryViewModel.PlanQueryKey] = plan });
+    }
 
     /// <inheritdoc />
     public Task NavigateToActiveWorkoutAsync() => TryGoToAsync(AppShell.ActiveWorkoutRoute);
@@ -124,6 +133,8 @@ public sealed class AppNavigationService : IAppNavigationService
         }
     }
 
-    private static Task TryGoToAsync(string route) =>
-        Shell.Current is { } shell ? shell.GoToAsync(route) : Task.CompletedTask;
+    private static Task TryGoToAsync(string route, IDictionary<string, object>? parameters = null) =>
+        Shell.Current is { } shell
+            ? (parameters is null ? shell.GoToAsync(route) : shell.GoToAsync(route, parameters))
+            : Task.CompletedTask;
 }

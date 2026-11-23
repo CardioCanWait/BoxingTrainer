@@ -17,8 +17,6 @@ public sealed class StartWorkoutSheetTests
 {
     private IAppNavigationService _navigation = null!;
     private WorkoutLaunchService _launcher = null!;
-    private WorkoutCustomizeLauncher _customize = null!;
-    private WorkoutSummaryLauncher _summary = null!;
     private List<string> _calls = null!;
 
     [SetUp]
@@ -27,11 +25,9 @@ public sealed class StartWorkoutSheetTests
         _calls = [];
         _navigation = Substitute.For<IAppNavigationService>();
         _navigation.NavigateToActiveWorkoutAsync().Returns(_ => Record("start"));
-        _navigation.NavigateToCustomizeAsync().Returns(_ => Record("customize"));
-        _navigation.NavigateToSummaryAsync().Returns(_ => Record("summary"));
+        _navigation.NavigateToCustomizeAsync(Arg.Any<Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan?>()).Returns(_ => Record("customize"));
+        _navigation.NavigateToSummaryAsync(Arg.Any<Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan>()).Returns(_ => Record("summary"));
         _launcher = new WorkoutLaunchService(_navigation);
-        _customize = new WorkoutCustomizeLauncher(_navigation);
-        _summary = new WorkoutSummaryLauncher(_navigation);
     }
 
     private Task Record(string call)
@@ -44,7 +40,7 @@ public sealed class StartWorkoutSheetTests
     {
         var closer = new PopupCloser();
         closer.Attach(() => Record("close"));
-        return new StartWorkoutSheetViewModel("Power", "3 rounds · 15 min", plan, _launcher, _customize, _summary, closer, Substitute.For<IAppLogger>());
+        return new StartWorkoutSheetViewModel("Power", "3 rounds · 15 min", plan, _launcher, _navigation, closer, Substitute.For<IAppLogger>());
     }
 
     [Test]
@@ -66,7 +62,7 @@ public sealed class StartWorkoutSheetTests
         await Create(plan).CustomizeCommand.ExecuteAsync(null);
 
         Assert.That(_calls, Is.EqualTo(new[] { "close", "customize" }));
-        Assert.That(_customize.Take(), Is.SameAs(plan));
+        await _navigation.Received(1).NavigateToCustomizeAsync(plan);
     }
 
     [Test]
@@ -77,7 +73,7 @@ public sealed class StartWorkoutSheetTests
         await Create(plan).SummaryCommand.ExecuteAsync(null);
 
         Assert.That(_calls, Is.EqualTo(new[] { "close", "summary" }));
-        Assert.That(_summary.Pending, Is.SameAs(plan));
+        await _navigation.Received(1).NavigateToSummaryAsync(plan);
         Assert.That(_launcher.Pending, Is.Null, "showing a summary must not change the workout that would be started");
     }
 
@@ -88,8 +84,8 @@ public sealed class StartWorkoutSheetTests
 
         Assert.That(_calls, Is.EqualTo(new[] { "close" }));
         Assert.That(_launcher.Pending, Is.Null);
-        Assert.That(_summary.Pending, Is.Null);
-        Assert.That(_customize.Take(), Is.Null);
+        await _navigation.DidNotReceive().NavigateToSummaryAsync(Arg.Any<Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan>());
+        await _navigation.DidNotReceive().NavigateToCustomizeAsync(Arg.Any<Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan?>());
     }
 
     [Test]
@@ -108,7 +104,7 @@ public sealed class StartWorkoutSheetTests
     [Test]
     public async Task Actions_StillRunWhenThereIsNothingToClose()
     {
-        var viewModel = new StartWorkoutSheetViewModel("Power", "x", Workout(), _launcher, _customize, _summary, new PopupCloser(), Substitute.For<IAppLogger>());
+        var viewModel = new StartWorkoutSheetViewModel("Power", "x", Workout(), _launcher, _navigation, new PopupCloser(), Substitute.For<IAppLogger>());
 
         await viewModel.StartCommand.ExecuteAsync(null);
 
@@ -147,7 +143,7 @@ public sealed class StartWorkoutSheetTests
     {
         StartWorkoutSheetViewModel? shown = null;
         _navigation.ShowStartWorkoutSheetAsync(Arg.Do<StartWorkoutSheetViewModel>(vm => shown = vm), Arg.Any<PopupCloser>()).Returns(Task.CompletedTask);
-        var service = new StartWorkoutSheetService(_navigation, _launcher, _customize, _summary, Substitute.For<IAppLogger>());
+        var service = new StartWorkoutSheetService(_navigation, _launcher, Substitute.For<IAppLogger>());
 
         await service.ShowAsync("Technique", "2 rounds · 7 min", Workout());
 
@@ -159,7 +155,7 @@ public sealed class StartWorkoutSheetTests
     [Test]
     public void Service_RejectsMissingArguments()
     {
-        var service = new StartWorkoutSheetService(_navigation, _launcher, _customize, _summary, Substitute.For<IAppLogger>());
+        var service = new StartWorkoutSheetService(_navigation, _launcher, Substitute.For<IAppLogger>());
 
         Assert.Throws<ArgumentException>(() => service.ShowAsync(" ", "x", Workout()));
         Assert.Throws<ArgumentNullException>(() => service.ShowAsync("x", null!, Workout()));

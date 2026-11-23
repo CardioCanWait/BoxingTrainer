@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
@@ -27,14 +28,14 @@ public interface IAppNavigationService
     /// <summary>Opens the voice cues page, where users choose whether the coach calls techniques by name or by number.</summary>
     Task NavigateToVoiceCuesAsync();
 
-    /// <summary>Opens the customize-workout page.</summary>
-    Task NavigateToCustomizeAsync();
+    /// <summary>Opens the customize-workout page, optionally prefilled from <paramref name="plan"/>.</summary>
+    Task NavigateToCustomizeAsync(WorkoutPlan? plan = null);
 
     /// <summary>Shows the shared "Start Workout" pop-up (Start, Customize, See Summary) over the current page.</summary>
     Task ShowStartWorkoutSheetAsync(StartWorkoutSheetViewModel viewModel, PopupCloser closer);
 
-    /// <summary>Opens the read-only workout summary page for the plan handed over through the summary launcher.</summary>
-    Task NavigateToSummaryAsync();
+    /// <summary>Opens the read-only workout summary page for <paramref name="plan"/>.</summary>
+    Task NavigateToSummaryAsync(WorkoutPlan plan);
 
     /// <summary>Opens the active workout screen.</summary>
     Task NavigateToActiveWorkoutAsync();

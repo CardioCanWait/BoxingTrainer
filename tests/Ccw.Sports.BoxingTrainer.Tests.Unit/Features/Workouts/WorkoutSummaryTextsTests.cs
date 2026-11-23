@@ -1,6 +1,5 @@
 using System.Globalization;
 using Ccw.Foundation.Logging.Abstractions;
-using Ccw.Sports.BoxingTrainer.Application.Features.Summary.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui;
@@ -157,34 +156,19 @@ public sealed class WorkoutSummaryTextsTests
     [TestCase(0.04, 0.0)]
     [TestCase(-3.0, 0.0)]
     public void Seconds_RoundsToOneDecimalAndNeverGoesNegative(double seconds, double expected) =>
-        Assert.That(PureSummaryTiming.Seconds(TimeSpan.FromSeconds(seconds)), Is.EqualTo(expected));
-
-    [Test]
-    public async Task Launcher_RemembersThePlanAndOpensTheSummaryPage()
-    {
-        var navigation = Substitute.For<IAppNavigationService>();
-        var launcher = new WorkoutSummaryLauncher(navigation);
-        var plan = Workout();
-
-        await launcher.ShowAsync(plan);
-
-        Assert.That(launcher.Pending, Is.SameAs(plan));
-        await navigation.Received(1).NavigateToSummaryAsync();
-        Assert.ThrowsAsync<ArgumentNullException>(() => launcher.ShowAsync(null!));
-    }
+        Assert.That(PureWorkoutSummary.Seconds(TimeSpan.FromSeconds(seconds)), Is.EqualTo(expected));
 
     [Test]
     public void ViewModel_LoadShowsThePendingWorkoutAndDoesNothingWithoutOne()
     {
-        var launcher = new WorkoutSummaryLauncher(Substitute.For<IAppNavigationService>());
-        var viewModel = new WorkoutSummaryViewModel(new WorkoutSummaryService(), launcher, _texts, Substitute.For<IAppLogger>());
+        var viewModel = new WorkoutSummaryViewModel(_texts, Substitute.For<IAppLogger>());
 
         viewModel.LoadCommand.Execute(null);
         Assert.That(viewModel.Blocks, Is.Empty);
         Assert.That(viewModel.GoalLine, Is.Empty);
         Assert.That(viewModel.HasSummary, Is.False);
 
-        launcher.ShowAsync(Workout()).GetAwaiter().GetResult();
+        ((IQueryAttributable)viewModel).ApplyQueryAttributes(new Dictionary<string, object> { [WorkoutSummaryViewModel.PlanQueryKey] = Workout() });
         viewModel.LoadCommand.Execute(null);
 
         Assert.That(viewModel.GoalLine, Is.EqualTo("Goal: Technique"));

@@ -12,8 +12,6 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 public sealed class StartWorkoutSheetService(
     IAppNavigationService navigation,
     WorkoutLaunchService launcher,
-    WorkoutCustomizeLauncher customizeLauncher,
-    WorkoutSummaryLauncher summaryLauncher,
     IAppLogger logger)
 {
     /// <summary>Opens the pop-up for a workout.</summary>
@@ -26,6 +24,6 @@ public sealed class StartWorkoutSheetService(
         ArgumentNullException.ThrowIfNull(subtitle);
         ArgumentNullException.ThrowIfNull(plan);
         var closer = new PopupCloser();
-        return navigation.ShowStartWorkoutSheetAsync(new StartWorkoutSheetViewModel(title, subtitle, plan, launcher, customizeLauncher, summaryLauncher, closer, logger), closer);
+        return navigation.ShowStartWorkoutSheetAsync(new StartWorkoutSheetViewModel(title, subtitle, plan, launcher, navigation, closer, logger), closer);
     }
 }

@@ -1,5 +1,6 @@
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,7 +10,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
 /// <summary>
 /// View model of the shared "Start Workout" pop-up that every list and card shows when a workout is tapped: the workout's title and summary line above three actions in a fixed
 /// order, Start (the workout screen, as before), Customize (the customization screen prefilled from this workout) and See Summary (the read-only text summary). Each action closes the
-/// pop-up first (only the first tap counts, so a double tap cannot act twice) and then hands the same plan over through <see cref="WorkoutLaunchService"/>, <see cref="WorkoutCustomizeLauncher"/> or <see cref="WorkoutSummaryLauncher"/>, so it behaves
+/// pop-up first (only the first tap counts, so a double tap cannot act twice) and then hands the same plan over through <see cref="WorkoutLaunchService"/> or <see cref="IAppNavigationService"/>, so it behaves
 /// identically wherever it was opened. Closing goes through the <see cref="PopupCloser"/> the pop-up view attaches to.
 /// </summary>
 public sealed partial class StartWorkoutSheetViewModel(
@@ -17,8 +18,7 @@ public sealed partial class StartWorkoutSheetViewModel(
     string subtitle,
     WorkoutPlan plan,
     WorkoutLaunchService launcher,
-    WorkoutCustomizeLauncher customizeLauncher,
-    WorkoutSummaryLauncher summaryLauncher,
+    IAppNavigationService navigation,
     PopupCloser closer,
     IAppLogger logger) : ObservableObject
 {
@@ -43,14 +43,14 @@ public sealed partial class StartWorkoutSheetViewModel(
     private Task CustomizeAsync()
     {
         logger.Info(LogCategory, "UserAction: SheetCustomize");
-        return CloseThenAsync(() => customizeLauncher.OpenAsync(plan));
+        return CloseThenAsync(() => navigation.NavigateToCustomizeAsync(plan));
     }
 
     [RelayCommand]
     private Task SummaryAsync()
     {
         logger.Info(LogCategory, "UserAction: SheetSummary");
-        return CloseThenAsync(() => summaryLauncher.ShowAsync(plan));
+        return CloseThenAsync(() => navigation.NavigateToSummaryAsync(plan));
     }
 
     [RelayCommand]

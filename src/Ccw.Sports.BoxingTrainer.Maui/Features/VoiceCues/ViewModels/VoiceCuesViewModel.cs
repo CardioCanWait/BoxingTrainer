@@ -16,15 +16,12 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.VoiceCues.ViewModels;
 public partial class VoiceCuesViewModel : ObservableObject
 {
     private readonly VoiceCueStyleService _style;
-    private bool _loading;
 
     /// <summary>Creates the view model and shows the saved style.</summary>
     public VoiceCuesViewModel(VoiceCueStyleService style)
     {
         _style = style;
-        _loading = true;
-        IsNumbers = style.Handle(new GetVoiceCueStyleQuery()) == TechniqueCueStyle.Numbers;
-        _loading = false;
+        isNumbers = style.Handle(new GetVoiceCueStyleQuery()) == TechniqueCueStyle.Numbers;
     }
 
     /// <summary>The six standard punches in number order, each shown as a card with its photo.</summary>
@@ -48,17 +45,15 @@ public partial class VoiceCuesViewModel : ObservableObject
 
     /// <summary>Chooses names; stored immediately.</summary>
     [RelayCommand]
-    private void SelectNames() => IsNumbers = false;
+    private void SelectNames() => Select(TechniqueCueStyle.Names);
 
     /// <summary>Chooses the standard punch numbers; stored immediately.</summary>
     [RelayCommand]
-    private void SelectNumbers() => IsNumbers = true;
+    private void SelectNumbers() => Select(TechniqueCueStyle.Numbers);
 
-    partial void OnIsNumbersChanged(bool value)
+    private void Select(TechniqueCueStyle cueStyle)
     {
-        if (!_loading)
-        {
-            _style.Handle(new SaveVoiceCueStyleCommand(value ? TechniqueCueStyle.Numbers : TechniqueCueStyle.Names));
-        }
+        IsNumbers = cueStyle == TechniqueCueStyle.Numbers;
+        _style.Handle(new SaveVoiceCueStyleCommand(cueStyle));
     }
 }

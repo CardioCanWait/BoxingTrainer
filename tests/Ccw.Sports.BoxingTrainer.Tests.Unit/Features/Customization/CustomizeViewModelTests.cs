@@ -29,7 +29,6 @@ public sealed class CustomizeViewModelTests
             custom,
             new WorkoutTexts(),
             new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
-            new WorkoutCustomizeLauncher(Substitute.For<IAppNavigationService>()),
             Substitute.For<IAppNavigationService>(),
             Substitute.For<IAppLogger>());
 
@@ -55,7 +54,6 @@ public sealed class CustomizeViewModelTests
             custom,
             new WorkoutTexts(),
             new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
-            new WorkoutCustomizeLauncher(Substitute.For<IAppNavigationService>()),
             Substitute.For<IAppNavigationService>(),
             Substitute.For<IAppLogger>());
 
@@ -73,7 +71,6 @@ public sealed class CustomizeViewModelTests
             custom,
             new WorkoutTexts(),
             new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
-            new WorkoutCustomizeLauncher(Substitute.For<IAppNavigationService>()),
             navigation,
             Substitute.For<IAppLogger>());
     }
