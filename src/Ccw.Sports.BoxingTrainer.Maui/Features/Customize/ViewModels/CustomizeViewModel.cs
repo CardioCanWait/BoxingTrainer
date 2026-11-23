@@ -23,6 +23,7 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
     private const string LogCategory = "Customize";
 
     private CustomWorkoutOptions? _defaults;
+    private bool _loadingDefaults;
     private WorkoutPlan? _seed;
     private bool _seedTaken;
 
@@ -104,9 +105,18 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
         ObjectiveNames = texts.ObjectiveNames(PureCustomWorkoutRequest.Objectives);
         ObjectiveIndex = PureCustomWorkoutRequest.Objectives.ToList().IndexOf(_defaults.Objective);
         IsHeavyBag = _defaults.TrainingMode == TrainingMode.HeavyBag;
-        Rounds = _defaults.RoundCount;
-        RoundSeconds = _defaults.RoundDuration.TotalSeconds;
-        RestSeconds = _defaults.Rest.TotalSeconds;
+        _loadingDefaults = true;
+        try
+        {
+            Rounds = _defaults.RoundCount;
+            RoundSeconds = _defaults.RoundDuration.TotalSeconds;
+            RestSeconds = _defaults.Rest.TotalSeconds;
+        }
+        finally
+        {
+            _loadingDefaults = false;
+        }
+
         IncludeKicks = !_defaults.Restrictions.Contains(RestrictableCategory.Kicks);
         IncludeKnees = !_defaults.Restrictions.Contains(RestrictableCategory.Knees);
         IncludeElbows = !_defaults.Restrictions.Contains(RestrictableCategory.Elbows);
@@ -190,20 +200,33 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
 
     private static string Clock(int seconds) => PureActiveWorkoutDisplay.FormatClock(TimeSpan.FromSeconds(seconds));
 
-    partial void OnRoundsChanged(double value) => SnapOrRefresh(value, PureCustomWorkoutRequest.MinRounds, PureCustomWorkoutRequest.MaxRounds, PureCustomWorkoutRequest.RoundCountStep, snapped => Rounds = snapped);
+    partial void OnRoundsChanged(double value) => SnapOrRefresh(value, PureCustomWorkoutRequest.MinRounds, PureCustomWorkoutRequest.MaxRounds, PureCustomWorkoutRequest.RoundCountStep, PureCustomWorkoutRequest.LargestFittingRounds, snapped => Rounds = snapped);
 
-    partial void OnRoundSecondsChanged(double value) => SnapOrRefresh(value, PureCustomWorkoutRequest.MinRoundSeconds, PureCustomWorkoutRequest.MaxRoundSeconds, PureCustomWorkoutRequest.RoundStepSeconds, snapped => RoundSeconds = snapped);
+    partial void OnRoundSecondsChanged(double value) => SnapOrRefresh(value, PureCustomWorkoutRequest.MinRoundSeconds, PureCustomWorkoutRequest.MaxRoundSeconds, PureCustomWorkoutRequest.RoundStepSeconds, PureCustomWorkoutRequest.LargestFittingRoundSeconds, snapped => RoundSeconds = snapped);
 
-    partial void OnRestSecondsChanged(double value) => SnapOrRefresh(value, PureCustomWorkoutRequest.MinRestSeconds, PureCustomWorkoutRequest.MaxRestSeconds, PureCustomWorkoutRequest.RestStepSeconds, snapped => RestSeconds = snapped);
+    partial void OnRestSecondsChanged(double value) => SnapOrRefresh(value, PureCustomWorkoutRequest.MinRestSeconds, PureCustomWorkoutRequest.MaxRestSeconds, PureCustomWorkoutRequest.RestStepSeconds, PureCustomWorkoutRequest.LargestFittingRestSeconds, snapped => RestSeconds = snapped);
 
-    /// <summary>Moves a slider value onto its grid (which re-enters through the changed handler); refreshes the texts once the value is already on the grid.</summary>
-    private void SnapOrRefresh(double value, int min, int max, int step, Action<int> assign)
+    /// <summary>
+    /// Moves a slider value onto its grid and, once the other controls are settled, down to the largest value that keeps the whole workout within the planner's length limit (which re-enter through the changed
+    /// handler); refreshes the texts once the value is allowed as it is.
+    /// </summary>
+    private void SnapOrRefresh(double value, int min, int max, int step, Func<CustomWorkoutOptions, int> largestFitting, Action<int> assign)
     {
         var snapped = PureCustomWorkoutRequest.Snap(value, min, max, step);
         if (Math.Abs(snapped - value) > double.Epsilon)
         {
             assign(snapped);
             return;
+        }
+
+        if (!_loadingDefaults)
+        {
+            var fitting = largestFitting(CurrentOptions());
+            if (fitting < snapped)
+            {
+                assign(fitting);
+                return;
+            }
         }
 
         Refresh();

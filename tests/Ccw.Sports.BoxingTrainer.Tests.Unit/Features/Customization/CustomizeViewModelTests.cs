@@ -120,4 +120,20 @@ public sealed class CustomizeViewModelTests
 
         Assert.That(viewModel.RestSeconds, Is.EqualTo(before));
     }
+
+    [Test]
+    public async Task ChoosingTooManyLongRounds_PullsTheChangedControlBackSoTheWorkoutStillFits()
+    {
+        var viewModel = CreateEditViewModel(Substitute.For<IAppNavigationService>());
+        await viewModel.LoadCommand.ExecuteAsync(null);
+
+        viewModel.RoundSeconds = 600;
+        viewModel.Rounds = 12;
+
+        Assert.That(viewModel.RoundSeconds, Is.EqualTo(600), "the control that was not just changed stays");
+        Assert.That(viewModel.Rounds, Is.LessThan(12));
+        Assert.That(PureCustomWorkoutRequest.FitsWorkoutLimit(PureCustomWorkoutRequest.Compose(
+            PureCustomWorkoutRequest.Defaults(Ccw.Sports.BoxingTrainer.Domain.Workouts.CombatSport.Boxing, Ccw.Sports.BoxingTrainer.Domain.Workouts.TrainingMode.HeavyBag, []),
+            0, false, viewModel.Rounds, viewModel.RoundSeconds, viewModel.RestSeconds, true, true, true, true)), Is.True);
+    }
 }

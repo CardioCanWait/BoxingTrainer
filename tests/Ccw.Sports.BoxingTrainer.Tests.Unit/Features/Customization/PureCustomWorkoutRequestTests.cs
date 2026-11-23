@@ -172,4 +172,43 @@ public sealed class PureCustomWorkoutRequestTests
     [Test]
     public void Snap_WithAMinimumAboveTheMaximum_Throws() =>
         Assert.Throws<ArgumentOutOfRangeException>(() => PureCustomWorkoutRequest.Snap(1, 10, 0, 1));
+
+    [Test]
+    public void TwelveTenMinuteRounds_ExceedThePlannerLimit_AndTheLargestFittingValuesFit()
+    {
+        var options = Options(rounds: 12, roundMinutes: 10, restSeconds: 60);
+
+        Assert.That(PureCustomWorkoutRequest.FitsWorkoutLimit(options), Is.False);
+        Assert.That(Assert.Throws<Ccw.Sports.BoxingTrainer.Domain.Workouts.DomainValidationException>(() =>
+            new Ccw.Sports.BoxingTrainer.Domain.Planning.WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(options, 4))), Is.Not.Null);
+
+        var rounds = PureCustomWorkoutRequest.LargestFittingRounds(options);
+        var seconds = PureCustomWorkoutRequest.LargestFittingRoundSeconds(options);
+
+        Assert.That(rounds, Is.LessThan(12));
+        Assert.That(PureCustomWorkoutRequest.FitsWorkoutLimit(options with { RoundCount = rounds }), Is.True);
+        Assert.That(PureCustomWorkoutRequest.FitsWorkoutLimit(options with { RoundCount = rounds + 1 }), Is.False, "the largest fitting number of rounds is exact");
+        Assert.That(seconds, Is.LessThan(600));
+        Assert.That(PureCustomWorkoutRequest.FitsWorkoutLimit(options with { RoundDuration = TimeSpan.FromSeconds(seconds) }), Is.True);
+        Assert.That(PureCustomWorkoutRequest.FitsWorkoutLimit(options with { RoundDuration = TimeSpan.FromSeconds(seconds + 10) }), Is.False);
+    }
+
+    [Test]
+    public void TheLargestFittingValues_OfAWorkoutThatAlreadyFits_AreUnchanged()
+    {
+        var options = Options(rounds: 4, roundMinutes: 3, restSeconds: 60);
+
+        Assert.That(PureCustomWorkoutRequest.LargestFittingRounds(options), Is.EqualTo(4));
+        Assert.That(PureCustomWorkoutRequest.LargestFittingRoundSeconds(options), Is.EqualTo(180));
+        Assert.That(PureCustomWorkoutRequest.LargestFittingRestSeconds(options), Is.EqualTo(60));
+    }
+
+    [Test]
+    public void TotalDuration_IsWhatThePlannerPlans()
+    {
+        var options = PureCustomWorkoutRequest.Clamp(Options(rounds: 9, roundMinutes: 5, restSeconds: 30));
+        var planned = PureWorkoutRestOverride.Apply(new WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(options, 4)), options.Rest);
+
+        Assert.That(PureCustomWorkoutRequest.TotalDuration(options), Is.EqualTo(planned.TotalDuration));
+    }
 }

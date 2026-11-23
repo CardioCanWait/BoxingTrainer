@@ -177,13 +177,44 @@ public static class PureCustomWorkoutRequest
     /// Total workout time in whole minutes for the summary line: the planner adds a warm-up and a cool-down (with their transition rests) around the chosen
     /// rounds and rests, so the estimate includes them and matches the planned workout's length.
     /// </summary>
-    public static int TotalMinutes(CustomWorkoutOptions options)
+    public static int TotalMinutes(CustomWorkoutOptions options) => (int)Math.Round(TotalDuration(options).TotalMinutes, MidpointRounding.AwayFromZero);
+
+    /// <summary>The exact length of the planned workout for the chosen rounds and rests, including the warm-up, the cool-down and their transition rests.</summary>
+    public static TimeSpan TotalDuration(CustomWorkoutOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
         var rounds = (options.RoundDuration * options.RoundCount) + (options.Rest * Math.Max(0, options.RoundCount - 1));
         var wrap = WarmUpCoolDownPlanner.WarmUpDuration(options.Skill, options.Intensity) + WarmUpCoolDownPlanner.CoolDownDuration(options.Intensity)
             + (RestSchedulePolicy.TransitionRest * 2);
-        return (int)Math.Round((rounds + wrap).TotalMinutes, MidpointRounding.AwayFromZero);
+        return rounds + wrap;
+    }
+
+    /// <summary>Whether the chosen structure is short enough for the planner, which rejects workouts longer than <see cref="WorkoutDurationCaps.MaxWorkout"/>.</summary>
+    public static bool FitsWorkoutLimit(CustomWorkoutOptions options) => TotalDuration(options) <= WorkoutDurationCaps.Default.MaxWorkout;
+
+    /// <summary>The largest number of rounds, not above the chosen one, that keeps the workout within the planner's limit.</summary>
+    public static int LargestFittingRounds(CustomWorkoutOptions options) =>
+        LargestFitting(options.RoundCount, MinRounds, RoundCountStep, rounds => options with { RoundCount = rounds });
+
+    /// <summary>The longest round length in seconds, not above the chosen one, that keeps the workout within the planner's limit.</summary>
+    public static int LargestFittingRoundSeconds(CustomWorkoutOptions options) =>
+        LargestFitting((int)options.RoundDuration.TotalSeconds, MinRoundSeconds, RoundStepSeconds, seconds => options with { RoundDuration = TimeSpan.FromSeconds(seconds) });
+
+    /// <summary>The longest rest in seconds, not above the chosen one, that keeps the workout within the planner's limit.</summary>
+    public static int LargestFittingRestSeconds(CustomWorkoutOptions options) =>
+        LargestFitting((int)options.Rest.TotalSeconds, MinRestSeconds, RestStepSeconds, seconds => options with { Rest = TimeSpan.FromSeconds(seconds) });
+
+    private static int LargestFitting(int chosen, int min, int step, Func<int, CustomWorkoutOptions> with)
+    {
+        for (var value = chosen; value > min; value -= step)
+        {
+            if (FitsWorkoutLimit(with(value)))
+            {
+                return value;
+            }
+        }
+
+        return Math.Min(chosen, min);
     }
 
     /// <summary>The ids of the catalog techniques that belong to the restricted families, in ordinal order.</summary>
