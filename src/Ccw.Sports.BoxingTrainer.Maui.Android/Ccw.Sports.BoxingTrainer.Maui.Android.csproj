@@ -3,7 +3,7 @@
     <TargetFramework>net10.0-android</TargetFramework>
     <AssemblyName>Ccw.Sports.BoxingTrainer.Maui.Android</AssemblyName>
     <RootNamespace>Ccw.Sports.BoxingTrainer.Maui.Android</RootNamespace>
-    <SupportedOSPlatformVersion>23.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Ports\Ccw.Sports.BoxingTrainer.Ports.csproj" />

@@ -139,3 +139,8 @@ English,Spanish,Portuguese (Brazil),French,German,Japanese,Korean,Chinese (Simpl
 ## Required Reading
 - Read `AGENTS.architecture.md` before architectural changes.
 - Prefer fixing architecture in code over suppression; suppression is a last resort with justification.
+
+# Store listing & privacy policy
+- The Boxing Trainer app page lives on cardiocanwait.com (`https://www.cardiocanwait.com/boxingtrainer/`; privacy policy: `https://www.cardiocanwait.com/boxingtrainer/privacy.html`), and that page hosts the privacy policy.
+- Use that page URL as the app website, and the same page as the privacy policy URL, in store consoles (Google Play Console etc.).
+- The store developer account is Cardio Can Wait (not the personal Google account of Bartosz Jarmuz); always drive the browser session signed in as Cardio Can Wait.

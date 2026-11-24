@@ -142,7 +142,7 @@ internal sealed class AndroidAudioFocus : Java.Lang.Object, AudioManager.IOnAudi
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Interoperability", "CA1422:Validate platform compatibility", Justification = "Only reached below API 26, where the AudioFocusRequest API does not exist.")]
-#pragma warning disable CS0618 // Deprecated in API 26; the only way to request focus on API 23-25 (minimum supported is 23).
+#pragma warning disable CS0618 // Deprecated in API 26; the only way to request focus on API 24-25 (minimum supported is 24).
     private AudioFocusRequest RequestLegacy() => _audioManager.RequestAudioFocus(this, global::Android.Media.Stream.Music, AudioFocus.GainTransientMayDuck);
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Interoperability", "CA1422:Validate platform compatibility", Justification = "Only reached below API 26, where the AudioFocusRequest API does not exist.")]
