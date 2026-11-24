@@ -154,6 +154,20 @@
   <ItemGroup Condition="'$(Configuration)' == 'Debug' And '$(TargetFramework)' == 'net10.0-ios' And '$(CcwStoreFlavor)' == 'Apple'">
     <PackageReference Include="CardioCanWait.Foundation.AppCheck.Firebase.iOS.Debug" Version="1.34.23116" />
   </ItemGroup>
+  <!-- Per-environment Firebase app configuration (BXT-35). The Firebase projects are selected by CcwEnvironment: Dev uses
+       boxingtrainer-dev, Prod uses boxingtrainer-prod (see firebase/environments.md). GoogleServicesJson stays on the Android head
+       for the SDK application build task; a missing selected file fails the build, there is no production fallback. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android' And ('$(CcwStoreFlavor)' == 'Google' Or '$(CcwStoreFlavor)' == 'Samsung')">
+    <GoogleServicesJson Include="..\..\firebase\$(_CcwEnvironmentFolder)\android\google-services.json" />
+  </ItemGroup>
+  <!-- Firebase (App Check at least) is in every Apple-store build, with or without ads: its configuration file and the Mach-O header
+       Crashlytics needs (the shared Firebase bootstrap links it) are not tied to the ads mode. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-ios' And '$(CcwStoreFlavor)' == 'Apple'">
+    <!-- Crashlytics locates the executable image through this exported Mach-O header. -->
+    <ReferenceNativeSymbol Include="_mh_execute_header" SymbolType="Function" />
+    <BundleResource Include="../../firebase/$(_CcwEnvironmentFolder)/ios/GoogleService-Info.plist"
+                    LogicalName="GoogleService-Info.plist" />
+  </ItemGroup>
   <!-- One manifest per variant under Platforms/Android/Manifests (there is deliberately no Platforms/Android/AndroidManifest.xml:
        the MAUI SDK would override this property with it). Default carries no Google Mobile Services entries; AdMob (Google and
        Samsung stores) adds the Google Mobile Ads application id and the AD_ID permission; Huawei adds the AppGallery package

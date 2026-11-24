@@ -17,10 +17,11 @@ variables:
   # Foundation's What's new module.
   release-notes-bundle-dir: src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/whats-new
   google-play-track: internal
-  # Only Google Play is set up. The values below are required placeholders because Builk throws on an undefined token.
-  # The maui-app template still starts pack-firebase and the Remote Config deploys automatically on master; until a
-  # Firebase project and its keychain entries exist they fail (on-failure: continue, so Google Play is unaffected).
-  # The Apple, Samsung and Huawei steps are manual and unusable until their accounts exist.
+  # Google Play and Firebase are set up (projects boxingtrainer-dev and boxingtrainer-prod, see firebase/environments.md).
+  # The maui-app template starts pack-firebase and the Remote Config deploys automatically on master; they need the
+  # keychain entries listed in firebase/environments.md (on-failure: continue, so Google Play is unaffected).
+  # The Apple, Samsung and Huawei values are required placeholders because Builk throws on an undefined token; those
+  # steps are manual and unusable until their accounts exist.
   firebase-android-package-name: com.cardiocanwait.sports.boxingtrainer.dev
   firebase-tester-groups: dev-testers
   ios-bundle-id: com.cardiocanwait.sports.boxingtrainer

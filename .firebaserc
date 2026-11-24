@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "dev": "boxingtrainer-dev",
+    "prod": "boxingtrainer-prod"
+  }
+}
