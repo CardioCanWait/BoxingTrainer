@@ -27,9 +27,11 @@ using `add-generic-password -U` (it overwrites).
 
 | Entry | Service account (key holder) | Access granted | Used by |
 |---|---|---|---|
-| `FIREBASE_REMOTECONFIG_SA_DEV` | `ccw-remoteconfig-deployer@cfgt-dev` | `roles/cloudconfig.admin` on `cfgt-dev` and `boxingtrainer-dev` | Deploy Remote Config (dev) |
-| `FIREBASE_REMOTECONFIG_SA_PROD` | `ccw-remoteconfig-deployer@cryptofeargreedtracker` | `roles/cloudconfig.admin` on `cryptofeargreedtracker` and `boxingtrainer-prod` | Deploy Remote Config (prod), make-version-required |
-| `FIREBASE_APPDISTRIBUTION_SA_DEV` | `builk-app-distribution@cfgt-dev` | `roles/firebaseappdistro.admin` on `cfgt-dev` and `boxingtrainer-dev` | Distribute to Firebase App Distribution (Dev), group `dev-testers` |
+| `FIREBASE_REMOTECONFIG_SA_DEV` | `ccw-remoteconfig-deployer@cfgt-dev.iam.gserviceaccount.com` | `roles/cloudconfig.admin` on `cfgt-dev` and `boxingtrainer-dev` | Deploy Remote Config (dev) |
+| `FIREBASE_REMOTECONFIG_SA_PROD` | `ccw-remoteconfig-deployer@cryptofeargreedtracker.iam.gserviceaccount.com` | `roles/cloudconfig.admin` on `cryptofeargreedtracker` and `boxingtrainer-prod` | Deploy Remote Config (prod), make-version-required |
+| `FIREBASE_APPDISTRIBUTION_SA_DEV` | `builk-app-distribution@cfgt-dev.iam.gserviceaccount.com` | `roles/firebaseappdistro.admin` on `cfgt-dev` and `boxingtrainer-dev` | Distribute to Firebase App Distribution (Dev), group `dev-testers` |
 
 To rotate a key, create a new key for the service account in the table and store it in the same entry, then verify it
-against both apps' projects (for example `firebase remoteconfig:get --project <id>` with `GOOGLE_APPLICATION_CREDENTIALS`).
+against both apps' projects with `GOOGLE_APPLICATION_CREDENTIALS` pointing at the key file:
+`firebase remoteconfig:get --project <id>` for the two Remote Config entries and
+`firebase appdistribution:group:list --project <id>` for the App Distribution entry (`<id>` is each app's dev or prod project).
