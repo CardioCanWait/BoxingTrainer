@@ -1,8 +1,8 @@
 <Project>
   <!--
-    Developer-local overrides (gitignored).
-    Create Directory.Build.User.props next to this file to set per-machine defaults, e.g.:
-      <Project><PropertyGroup><CcwAdsMode>AdMob</CcwAdsMode></PropertyGroup></Project>
+    Directory.Build.User.props is TRACKED on purpose (force-added although .gitignore lists it): it supplies the
+    CcwEnvironment=Dev fallback that Builk clean/restore/build/test need, because those steps pass no -p:CcwEnvironment.
+    Extra per-machine defaults may be added there locally (e.g. CcwAdsMode), but do not commit personal overrides.
     CLI / CI always wins because they pass -p: flags which take priority over this file.
   -->
   <Import Project="Directory.Build.User.props" Condition="Exists('Directory.Build.User.props')" />

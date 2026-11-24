@@ -28,7 +28,8 @@
     <CcwStoreFlavor Condition="'$(CcwStoreFlavor)' == ''">Google</CcwStoreFlavor>
     <CcwAdsMode Condition="'$(CcwAdsMode)' == ''">Disabled</CcwAdsMode>
   </PropertyGroup>
-  <!-- CcwEnvironment is required (Dev|Prod) with no default; CcwValidateEnvironment below fails the build when it is
+  <!-- CcwEnvironment is required (Dev|Prod); the only default is the tracked Directory.Build.User.props fallback (Dev) used by
+       Builk clean/build/test, release packs pass -p:CcwEnvironment=Prod. CcwValidateEnvironment below fails the build when it is
        missing or invalid. Environment-specific values are data selected here, never preprocessor symbols.
        Dev Android and iOS app identities are distinct from Prod; the Apple extension inherits the host id. -->
   <PropertyGroup Condition="'$(CcwEnvironment)' == 'Dev'">
