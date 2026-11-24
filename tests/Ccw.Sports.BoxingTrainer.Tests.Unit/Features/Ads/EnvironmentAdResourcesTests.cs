@@ -6,18 +6,16 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Ads;
 /// <summary>
 /// Guards the per-environment and per-store Android resource files that replace hardcoded AdMob ids (CFGT-0020). The
 /// Android runtime cannot run in a unit test, so this reads the XML the build selects with CcwEnvironment and
-/// CcwStoreFlavor and proves what matters: every variant defines the same keys, every environment uses the same real
-/// AdMob app id (Google's consent SDK keys the privacy message and consent mode values by it; Google's shared sample app
-/// id made Dev analytics consent impossible, CFGT-0022), Dev can only ever carry Google's sample AD UNIT ids (so a dev
-/// build can never serve or click real ads), and the Samsung build owns separate ad units so AdMob reports its revenue
-/// apart from Google Play inside the one AdMob app.
+/// CcwStoreFlavor. BXT-14: the AdMob account is unavailable (disabled for invalid traffic), so EVERY environment and
+/// store must carry only Google's published sample app id and sample ad unit ids, which can never serve, earn from or
+/// click real ads and so cannot violate AdMob policy. When real ids are introduced this guard has to be changed on
+/// purpose. Every variant must still define the same keys, and no id may be hardcoded in the Android sources.
 /// </summary>
 [TestFixture]
 public sealed class EnvironmentAdResourcesTests
 {
     private const string GoogleSamplePublisher = "ca-app-pub-3940256099942544";
-    private const string RealPublisher = "ca-app-pub-REPLACE_WITH_ADMOB_APP_ID";
-    private const string RealAppId = RealPublisher + "~REPLACE";
+    private const string GoogleSampleAppId = GoogleSamplePublisher + "~3347511713";
 
     private static readonly string[] AdUnitKeys =
     [
@@ -41,55 +39,27 @@ public sealed class EnvironmentAdResourcesTests
 
     [TestCase("Dev", "dev")]
     [TestCase("Prod", "prod")]
-    public void EnvironmentFile_DefinesNameAndTheRealAppId_ForTheEnvironment(string environment, string expectedName)
+    public void EnvironmentFile_DefinesNameAndTheGoogleSampleAppId_ForTheEnvironment(string environment, string expectedName)
     {
         var values = ReadStrings(environment, "values", "ccw_environment.xml");
 
         Assert.That(values["ccw_environment_name"], Is.EqualTo(expectedName));
-        Assert.That(values["admob_app_id"], Is.EqualTo(RealAppId));
+        Assert.That(values["admob_app_id"], Is.EqualTo(GoogleSampleAppId));
     }
 
     [Test]
-    public void DevAppId_IsNeverGoogleSampleAppId_BecauseItBreaksConsentMode()
-    {
-        var values = ReadStrings("Dev", "values", "ccw_environment.xml");
-
-        Assert.That(values["admob_app_id"], Does.Not.StartWith(GoogleSamplePublisher),
-            "Google's shared sample app id makes UMP store UMP_consentModeValues=4444 and Dev analytics never turns on (CFGT-0022).");
-    }
-
-    [Test]
-    public void DevAdUnits_AreGoogleSampleIdsOnly_ForEveryStore(
+    public void AdUnits_AreGoogleSampleIdsOnly_ForEveryEnvironmentAndStore(
+        [Values("Dev", "Prod")] string environment,
         [Values("Google", "Samsung")] string store)
     {
-        var values = ReadStrings("Dev", store, "values", "ccw_ads.xml");
+        var values = ReadStrings(environment, store, "values", "ccw_ads.xml");
 
         Assert.That(values.Keys, Is.EquivalentTo(AdUnitKeys));
         Assert.That(values.Values, Has.All.StartWith(GoogleSamplePublisher + "/"));
     }
 
     [Test]
-    public void ProdAdUnits_AreRealUnitsOfTheSameAdMobApp_ForEveryStore(
-        [Values("Google", "Samsung")] string store)
-    {
-        var values = ReadStrings("Prod", store, "values", "ccw_ads.xml");
-
-        Assert.That(values.Keys, Is.EquivalentTo(AdUnitKeys));
-        Assert.That(values.Values, Has.All.StartWith(RealPublisher + "/"));
-    }
-
-    [Test]
-    public void ProdSamsungAdUnits_DifferFromGoogleAdUnits_SoRevenueIsReportedPerStore()
-    {
-        var google = ReadStrings("Prod", "Google", "values", "ccw_ads.xml");
-        var samsung = ReadStrings("Prod", "Samsung", "values", "ccw_ads.xml");
-
-        foreach (var key in AdUnitKeys)
-            Assert.That(samsung[key], Is.Not.EqualTo(google[key]), $"{key} must be a separate Samsung ad unit");
-    }
-
-    [Test]
-    public void RealPublisherId_IsNotHardcodedInAndroidSources()
+    public void AdMobIds_AreNotHardcodedInAndroidSources()
     {
         var sourceRoot = Path.GetFullPath(Path.Combine(AndroidRoot, "..", "..", ".."));
         var offenders = new[] { "Ccw.Sports.BoxingTrainer.CompositionRoot.Android", "Ccw.Sports.BoxingTrainer.Maui" }
@@ -99,9 +69,9 @@ public sealed class EnvironmentAdResourcesTests
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                         && !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
             .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}iOS{Path.DirectorySeparatorChar}"))
-            .Where(file => File.ReadAllText(file).Contains(RealPublisher, StringComparison.Ordinal))
+            .Where(file => File.ReadAllText(file).Contains(GoogleSamplePublisher, StringComparison.Ordinal))
             .ToList();
 
-        Assert.That(offenders, Is.Empty, "Real AdMob ids must live only in Platforms/Android/Environments/Prod/.");
+        Assert.That(offenders, Is.Empty, "AdMob ids must live only in Platforms/Android/Environments/.");
     }
 }

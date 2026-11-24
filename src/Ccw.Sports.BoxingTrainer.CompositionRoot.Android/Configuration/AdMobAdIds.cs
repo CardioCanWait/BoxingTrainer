@@ -2,9 +2,8 @@ namespace Ccw.Sports.BoxingTrainer.CompositionRoot.Android.Configuration;
 
 /// <summary>
 /// AdMob ids for the Android build, resolved from string resources at runtime so one code path serves every
-/// environment and store: every environment uses the real AdMob app id (Google's UMP consent mode needs it), Dev serves only
-/// Google's sample ad units, Prod/Google and Prod/Samsung use separate real ad units inside the same AdMob app so AdMob
-/// reports revenue per store. The resource files live under the Maui head's
+/// environment and store: every environment currently uses Google's sample AdMob app id and sample ad units (BXT-14: the AdMob account is
+/// unavailable); real per-store ad units replace them for Prod once AdMob is usable again. The resource files live under the Maui head's
 /// <c>Platforms/Android/Environments/&lt;CcwEnvironment&gt;/</c> and are selected by MSBuild; the App ID is also
 /// referenced by the manifest meta-data. Consumed by <c>PlatformCompositionExtensions</c> when it registers AdMob.
 /// </summary>

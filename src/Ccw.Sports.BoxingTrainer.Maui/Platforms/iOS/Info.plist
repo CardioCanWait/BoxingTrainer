@@ -48,7 +48,7 @@
 	<key>XSAppIconAssets</key>
 	<string>Assets.xcassets/appicon.appiconset</string>
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-REPLACE_WITH_IOS_APP_ID~REPLACE</string>
+	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Your permission helps us show relevant ads and measure their performance. You can use the app without allowing tracking.</string>
 	<key>FirebaseDataCollectionDefaultEnabled</key>
