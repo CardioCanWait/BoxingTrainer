@@ -1,0 +1,28 @@
+template: maui-app
+variables:
+  solution-path: Ccw.Sports.BoxingTrainer.sln
+  validate-packages-repo: BoxingTrainer
+  maui-project-path: src/Ccw.Sports.BoxingTrainer.Maui/Ccw.Sports.BoxingTrainer.Maui.csproj
+  android-package-name: com.cardiocanwait.sports.boxingtrainer
+  # Shared Cardio Can Wait keychain account that holds the Google Play upload key (GOOGLE_ANDROID_KEYSTORE_*,
+  # GOOGLE_ANDROID_KEY_*) and the Play API service account (GOOGLE_PLAY_SERVICE_ACCOUNT_JSON). The name comes from
+  # the first app that used it (CryptoFearGreedTracker); the entries are organisation-wide.
+  keychain-account: cfgt
+  extra-publish-props: -p:CcwAdsMode=AdMob -p:CcwEnvironment=Prod
+  apple-extra-publish-props: -p:CcwAdsMode=AdMob -p:CcwEnvironment=Prod
+  huawei-extra-publish-props: -p:CcwAdsMode=Huawei -p:CcwEnvironment=Prod
+  firebase-extra-publish-props: -p:CcwAdsMode=AdMob -p:CcwEnvironment=Dev
+  artifacts-dir: artifacts
+  # Release notes history is generated before the build into this folder (gitignored) and bundled as raw assets for
+  # Foundation's What's new module.
+  release-notes-bundle-dir: src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/whats-new
+  google-play-track: internal
+  # Only Google Play is set up. The values below are required placeholders because Builk throws on an undefined token;
+  # the Firebase, Apple, Samsung and Huawei steps are not usable until their accounts and app registrations exist.
+  firebase-android-package-name: com.cardiocanwait.sports.boxingtrainer.dev
+  firebase-tester-groups: dev-testers
+  ios-bundle-id: com.cardiocanwait.sports.boxingtrainer
+  apple-team-id: "5S5LCTVJTN"
+  samsung-content-id: ""
+  # An empty AppGallery Connect app id makes the Huawei pack and push steps skip (Builk skip code 78).
+  huawei-app-id: ""
