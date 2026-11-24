@@ -1,37 +1,47 @@
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Ads;
 
 /// <summary>
-/// Guards the per-environment and per-store Android resource files that replace hardcoded AdMob ids (CFGT-0020). The
-/// Android runtime cannot run in a unit test, so this reads the XML the build selects with CcwEnvironment and
-/// CcwStoreFlavor and proves what matters: every variant defines the same keys, every environment uses the same real
-/// AdMob app id (Google's consent SDK keys the privacy message and consent mode values by it; Google's shared sample app
-/// id made Dev analytics consent impossible, CFGT-0022), Dev can only ever carry Google's sample AD UNIT ids (so a dev
-/// build can never serve or click real ads), and the Samsung build owns separate ad units so AdMob reports its revenue
-/// apart from Google Play inside the one AdMob app.
+/// Guards every place an AdMob id can live (CFGT-0020 resource files, BXT-14 sample-only policy). The Android and iOS
+/// runtimes cannot run in a unit test, so this reads the files the build selects with CcwEnvironment and CcwStoreFlavor.
+/// BXT-14: the AdMob account is unavailable (disabled for invalid traffic), so EVERY environment, store and platform
+/// must carry exactly Google's published sample app id and the published sample ad unit id of the matching format
+/// (interstitial, rewarded, banner). Sample ids can never serve, earn from or click real ads, so they cannot violate AdMob
+/// policy. A placeholder, a unit of the wrong format or a real id fails here, and no AdMob id may appear in any source
+/// file outside the allowed resource locations. When real ids are introduced this guard has to be changed on purpose.
 /// </summary>
 [TestFixture]
 public sealed class EnvironmentAdResourcesTests
 {
-    private const string GoogleSamplePublisher = "ca-app-pub-3940256099942544";
-    private const string RealPublisher = "ca-app-pub-REPLACE_WITH_ADMOB_APP_ID";
-    private const string RealAppId = RealPublisher + "~REPLACE";
+    private const string AndroidAppId = "ca-app-pub-3940256099942544~3347511713";
+    private const string AndroidInterstitial = "ca-app-pub-3940256099942544/1033173712";
+    private const string AndroidRewarded = "ca-app-pub-3940256099942544/5224354917";
+    private const string AndroidBanner = "ca-app-pub-3940256099942544/9214589741";
 
-    private static readonly string[] AdUnitKeys =
+    private const string IosAppId = "ca-app-pub-3940256099942544~1458002511";
+    private const string IosInterstitial = "ca-app-pub-3940256099942544/4411468910";
+    private const string IosRewarded = "ca-app-pub-3940256099942544/1712485313";
+    private const string IosBanner = "ca-app-pub-3940256099942544/2934735716";
+
+    private static readonly string[] AllPublishedSampleIds =
     [
-        "ccw_admob_interstitial_unit",
-        "ccw_admob_widget_unlock_rewarded_unit",
-        "ccw_admob_widget_settings_banner_unit",
+        AndroidAppId, AndroidInterstitial, AndroidRewarded, AndroidBanner,
+        IosAppId, IosInterstitial, IosRewarded, IosBanner,
     ];
 
-    private static readonly string AndroidRoot = Path.GetFullPath(Path.Combine(
-        TestContext.CurrentContext.TestDirectory,
-        "..", "..", "..", "..", "..",
-        "src", "Ccw.Sports.BoxingTrainer.Maui", "Platforms", "Android"));
+    private static readonly string SourceRoot = Path.GetFullPath(Path.Combine(
+        TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", "..", "src"));
 
-    private static Dictionary<string, string> ReadStrings(params string[] relativePath)
+    private static readonly string AndroidRoot = Path.Combine(
+        SourceRoot, "Ccw.Sports.BoxingTrainer.Maui", "Platforms", "Android");
+
+    private static readonly string IosRoot = Path.Combine(
+        SourceRoot, "Ccw.Sports.BoxingTrainer.Maui", "Platforms", "iOS");
+
+    private static Dictionary<string, string> ReadAndroidStrings(params string[] relativePath)
     {
         var path = Path.Combine([AndroidRoot, "Environments", .. relativePath]);
         Assert.That(File.Exists(path), Is.True, $"Missing resource file {path}");
@@ -39,69 +49,84 @@ public sealed class EnvironmentAdResourcesTests
             .ToDictionary(e => (string)e.Attribute("name")!, e => e.Value);
     }
 
+    private static Dictionary<string, string> ReadPlistStrings(string path)
+    {
+        Assert.That(File.Exists(path), Is.True, $"Missing plist {path}");
+        var dict = XDocument.Load(path).Root!.Element("dict")!;
+        var elements = dict.Elements().ToList();
+        var values = new Dictionary<string, string>();
+        for (var i = 0; i + 1 < elements.Count; i += 2)
+            if (elements[i].Name == "key" && elements[i + 1].Name == "string")
+                values[elements[i].Value] = elements[i + 1].Value;
+        return values;
+    }
+
     [TestCase("Dev", "dev")]
     [TestCase("Prod", "prod")]
-    public void EnvironmentFile_DefinesNameAndTheRealAppId_ForTheEnvironment(string environment, string expectedName)
+    public void AndroidEnvironmentFile_DefinesNameAndTheSampleAppId_ForTheEnvironment(string environment, string expectedName)
     {
-        var values = ReadStrings(environment, "values", "ccw_environment.xml");
+        var values = ReadAndroidStrings(environment, "values", "ccw_environment.xml");
 
         Assert.That(values["ccw_environment_name"], Is.EqualTo(expectedName));
-        Assert.That(values["admob_app_id"], Is.EqualTo(RealAppId));
+        Assert.That(values["admob_app_id"], Is.EqualTo(AndroidAppId));
     }
 
     [Test]
-    public void DevAppId_IsNeverGoogleSampleAppId_BecauseItBreaksConsentMode()
-    {
-        var values = ReadStrings("Dev", "values", "ccw_environment.xml");
-
-        Assert.That(values["admob_app_id"], Does.Not.StartWith(GoogleSamplePublisher),
-            "Google's shared sample app id makes UMP store UMP_consentModeValues=4444 and Dev analytics never turns on (CFGT-0022).");
-    }
-
-    [Test]
-    public void DevAdUnits_AreGoogleSampleIdsOnly_ForEveryStore(
+    public void AndroidAdUnits_AreTheSampleUnitOfEachFormat_ForEveryEnvironmentAndStore(
+        [Values("Dev", "Prod")] string environment,
         [Values("Google", "Samsung")] string store)
     {
-        var values = ReadStrings("Dev", store, "values", "ccw_ads.xml");
+        var values = ReadAndroidStrings(environment, store, "values", "ccw_ads.xml");
 
-        Assert.That(values.Keys, Is.EquivalentTo(AdUnitKeys));
-        Assert.That(values.Values, Has.All.StartWith(GoogleSamplePublisher + "/"));
+        Assert.That(values, Has.Count.EqualTo(3));
+        Assert.That(values["ccw_admob_interstitial_unit"], Is.EqualTo(AndroidInterstitial));
+        Assert.That(values["ccw_admob_widget_unlock_rewarded_unit"], Is.EqualTo(AndroidRewarded));
+        Assert.That(values["ccw_admob_widget_settings_banner_unit"], Is.EqualTo(AndroidBanner));
+    }
+
+    [TestCase("Dev", "dev")]
+    [TestCase("Prod", "prod")]
+    public void IosConfiguration_HasTheSampleUnitOfEachFormat_ForTheEnvironment(string environment, string expectedName)
+    {
+        var values = ReadPlistStrings(Path.Combine(IosRoot, "Environments", environment, "Configuration.plist"));
+
+        Assert.That(values["CcwEnvironment"], Is.EqualTo(expectedName));
+        Assert.That(values["CcwAdMobInterstitial"], Is.EqualTo(IosInterstitial));
+        Assert.That(values["CcwAdMobRewarded"], Is.EqualTo(IosRewarded));
+        Assert.That(values["CcwAdMobBanner"], Is.EqualTo(IosBanner));
     }
 
     [Test]
-    public void ProdAdUnits_AreRealUnitsOfTheSameAdMobApp_ForEveryStore(
-        [Values("Google", "Samsung")] string store)
+    public void IosAppId_IsTheSampleAppId_InInfoPlistAndInTheComposedConstant()
     {
-        var values = ReadStrings("Prod", store, "values", "ccw_ads.xml");
+        var infoPlist = ReadPlistStrings(Path.Combine(IosRoot, "Info.plist"));
+        var constantSource = File.ReadAllText(Path.Combine(
+            SourceRoot, "Ccw.Sports.BoxingTrainer.CompositionRoot.iOS", "Configuration", "AdMobAdIds.cs"));
 
-        Assert.That(values.Keys, Is.EquivalentTo(AdUnitKeys));
-        Assert.That(values.Values, Has.All.StartWith(RealPublisher + "/"));
+        Assert.That(infoPlist["GADApplicationIdentifier"], Is.EqualTo(IosAppId));
+        Assert.That(constantSource, Does.Contain($"AppId = \"{IosAppId}\""),
+            "AdMobAdIds.AppId must equal GADApplicationIdentifier in Info.plist");
     }
 
     [Test]
-    public void ProdSamsungAdUnits_DifferFromGoogleAdUnits_SoRevenueIsReportedPerStore()
+    public void EveryAdMobIdInTheSources_IsAPublishedGoogleSampleId()
     {
-        var google = ReadStrings("Prod", "Google", "values", "ccw_ads.xml");
-        var samsung = ReadStrings("Prod", "Samsung", "values", "ccw_ads.xml");
-
-        foreach (var key in AdUnitKeys)
-            Assert.That(samsung[key], Is.Not.EqualTo(google[key]), $"{key} must be a separate Samsung ad unit");
-    }
-
-    [Test]
-    public void RealPublisherId_IsNotHardcodedInAndroidSources()
-    {
-        var sourceRoot = Path.GetFullPath(Path.Combine(AndroidRoot, "..", "..", ".."));
-        var offenders = new[] { "Ccw.Sports.BoxingTrainer.CompositionRoot.Android", "Ccw.Sports.BoxingTrainer.Maui" }
-            .SelectMany(project => Directory.EnumerateFiles(Path.Combine(sourceRoot, project), "*.*", SearchOption.AllDirectories))
-            .Where(file => file.EndsWith(".cs", StringComparison.Ordinal) || file.EndsWith(".xml", StringComparison.Ordinal))
-            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}Environments{Path.DirectorySeparatorChar}"))
-            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                        && !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
-            .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}iOS{Path.DirectorySeparatorChar}"))
-            .Where(file => File.ReadAllText(file).Contains(RealPublisher, StringComparison.Ordinal))
+        var allowed = AllPublishedSampleIds.ToHashSet(StringComparer.Ordinal);
+        var idPattern = new Regex(@"ca-app-pub-[A-Za-z0-9_~/]+", RegexOptions.Compiled, TimeSpan.FromSeconds(5));
+        var separator = Path.DirectorySeparatorChar;
+        var offenders = Directory.EnumerateFiles(SourceRoot, "*.*", SearchOption.AllDirectories)
+            .Where(file => file.EndsWith(".cs", StringComparison.Ordinal)
+                           || file.EndsWith(".xml", StringComparison.Ordinal)
+                           || file.EndsWith(".plist", StringComparison.Ordinal)
+                           || file.EndsWith(".csproj", StringComparison.Ordinal)
+                           || file.EndsWith(".axml", StringComparison.Ordinal))
+            .Where(file => !file.Contains($"{separator}obj{separator}") && !file.Contains($"{separator}bin{separator}"))
+            .SelectMany(file => idPattern.Matches(File.ReadAllText(file))
+                .Select(match => (file, id: match.Value)))
+            .Where(hit => !allowed.Contains(hit.id))
+            .Select(hit => $"{Path.GetRelativePath(SourceRoot, hit.file)}: {hit.id}")
             .ToList();
 
-        Assert.That(offenders, Is.Empty, "Real AdMob ids must live only in Platforms/Android/Environments/Prod/.");
+        Assert.That(offenders, Is.Empty, "Only Google's published sample AdMob ids are allowed while the AdMob account is unavailable (BXT-14).");
     }
 }

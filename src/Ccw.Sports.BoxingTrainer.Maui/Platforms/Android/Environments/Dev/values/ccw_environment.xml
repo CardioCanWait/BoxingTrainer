@@ -2,9 +2,6 @@
 <resources>
     <!-- Environment name reported to telemetry and used to tell builds apart. Identifier, not user-facing text. -->
     <string name="ccw_environment_name" translatable="false">dev</string>
-    <!-- The real AdMob application id, same as Prod (CFGT-0022). Google's UMP SDK picks the privacy message and the consent mode
-         values by this id: with Google's shared sample app id it stores UMP_consentModeValues=4444, so analytics consent is never
-         granted and Dev telemetry stays off. Dev still serves only Google's sample AD UNITS (Dev/<Store>/values/ccw_ads.xml), so it
-         never shows or earns from real ads. Read by the manifest meta-data and by AdMobAdIds. -->
-    <string name="admob_app_id" translatable="false">ca-app-pub-REPLACE_WITH_ADMOB_APP_ID~REPLACE</string>
+    <!-- TEMPORARY (BXT-14): AdMob is unavailable (account disabled for invalid traffic), so every environment uses Google's published sample app id and sample ad units. Replace with the real AdMob app id once the account is usable. Sample ids never show or earn from real ads. Note: with the shared sample app id Google's UMP SDK stores UMP_consentModeValues=4444, so analytics consent is not granted by UMP. Read by the manifest meta-data and by AdMobAdIds. -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
 </resources>

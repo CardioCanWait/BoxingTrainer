@@ -12,8 +12,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <!-- Foundation's iOS widget package: the App Group snapshot store, the WidgetKit timeline reloader and the native Widgets framework the Swift extension links. -->
-    <PackageReference Include="CardioCanWait.Foundation.Widgets.iOS" Version="1.33.20116" />
-    <PackageReference Include="CardioCanWait.Foundation.Abstractions" Version="1.33.20116" />
-    <PackageReference Include="CardioCanWait.Foundation.Logging" Version="1.33.20116" />
+    <PackageReference Include="CardioCanWait.Foundation.Widgets.iOS" Version="1.34.23116" />
+    <PackageReference Include="CardioCanWait.Foundation.Abstractions" Version="1.34.23116" />
+    <PackageReference Include="CardioCanWait.Foundation.Logging" Version="1.34.23116" />
   </ItemGroup>
 </Project>

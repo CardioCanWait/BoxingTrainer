@@ -5,10 +5,10 @@
 	<key>CcwEnvironment</key>
 	<string>prod</string>
 	<key>CcwAdMobInterstitial</key>
-	<string>ca-app-pub-REPLACE_WITH_IOS_APP_ID/REPLACE_IOS_INTERSTITIAL</string>
+	<string>ca-app-pub-3940256099942544/4411468910</string>
 	<key>CcwAdMobRewarded</key>
-	<string>ca-app-pub-REPLACE_WITH_IOS_APP_ID/REPLACE_IOS_REWARDED</string>
+	<string>ca-app-pub-3940256099942544/1712485313</string>
 	<key>CcwAdMobBanner</key>
-	<string>ca-app-pub-REPLACE_WITH_IOS_APP_ID/REPLACE_IOS_BANNER</string>
+	<string>ca-app-pub-3940256099942544/2934735716</string>
 </dict>
 </plist>

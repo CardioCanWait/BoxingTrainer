@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    CcwEnvironment is a required build input with no default in Directory.Build.props. Local and Builk CI build/test
+    use Dev (the Builk build-app and test-app steps pass no -p:CcwEnvironment); release publishing passes
+    -p:CcwEnvironment=Prod, and an explicit -p: value always wins over this fallback.
+    This file is tracked on purpose (force-added although .gitignore lists it for per-developer overrides), like
+    CryptoFearGreedTracker. Do not put personal overrides here.
+  -->
+  <PropertyGroup>
+    <CcwEnvironment Condition="'$(CcwEnvironment)' == ''">Dev</CcwEnvironment>
+  </PropertyGroup>
+</Project>
