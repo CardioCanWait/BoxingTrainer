@@ -17,3 +17,8 @@ English,Spanish,Portuguese (Brazil),French,German,Japanese,Korean,Chinese (Simpl
 - Brief for generated people images: athletic people of both genders in UFC or Muay Thai competition outfits (black fight shorts with gold trim, sports tops, boxing or MMA gloves), in a dark moody gym with cool blue rim light and haze.
 - Never put brand names such as UFC in the prompt: the model prints the logo on the clothes. Ask for "plain black MMA competition fight shorts with gold side stripes and no lettering" and check every result for text or logos before using it.
 - Generate through an OpenRouter image model, with the API key read from the macOS Keychain only (service `openrouter-tts`, account `openrouter-api-key`; never print it); ask the user before spending credits. The BXT-32 goal card images used `google/gemini-3.1-flash-image` (about 0.07 USD per image). Note the generator in a comment next to the `MauiImage` include.
+
+# Store listing & privacy policy
+- The Boxing Trainer app page lives on cardiocanwait.com (`https://www.cardiocanwait.com/boxingtrainer/`; privacy policy: `https://www.cardiocanwait.com/boxingtrainer/privacy.html`), and that page hosts the privacy policy.
+- Use that page URL as the app website, and the same page as the privacy policy URL, in store consoles (Google Play Console etc.).
+- The store developer account is Cardio Can Wait (not the personal Google account of Bartosz Jarmuz); always drive the browser session signed in as Cardio Can Wait.
