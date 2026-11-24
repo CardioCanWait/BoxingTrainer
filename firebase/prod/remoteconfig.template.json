@@ -1,0 +1,13 @@
+{
+  "parameters": {
+    "AppUpdate__RequiredVersion": {"defaultValue": {"value": "0.0.0"}, "valueType": "STRING", "description": "Minimum app version required to continue using the app, in MAJOR.MINOR.PATCH form. Set to 0.0.0 or empty to leave updates optional. Applied on next launch."},
+    "AppUpdate__RequiredVersionCode": {"defaultValue": {"value": "0"}, "valueType": "STRING", "description": "Android version code corresponding to AppUpdate__RequiredVersion, used to verify store availability. Set by the Builk release action."},
+    "AppUpdate__SamsungRequiredVersion": {"defaultValue": {"value": "0.0.0"}, "valueType": "STRING", "description": "Minimum app version required for Samsung Galaxy Store installs after Samsung confirms publication. Set to 0.0.0 or empty until the Samsung release is available. Applied on next launch."},
+    "AppUpdate__SamsungRequiredVersionCode": {"defaultValue": {"value": "0"}, "valueType": "STRING", "description": "Android version code corresponding to AppUpdate__SamsungRequiredVersion, used to verify Samsung release availability after operator confirmation."},
+    "Foundation__Review__MinOpenCount": {"defaultValue": {"value": "5"}, "valueType": "NUMBER", "description": "App opens before the review prompt. 1-1000."},
+    "Foundation__Review__MinDaysSinceFirstOpen": {"defaultValue": {"value": "3"}, "valueType": "NUMBER", "description": "Days since first open before the review prompt. 0-365."},
+    "Foundation__Review__RatedCooldownDays": {"defaultValue": {"value": "180"}, "valueType": "NUMBER", "description": "Days before asking again after rating. 1-3650."},
+    "Foundation__Review__LaterCooldownDays": {"defaultValue": {"value": "14"}, "valueType": "NUMBER", "description": "Days before asking again after 'later'. 1-3650."},
+    "Foundation__Review__InitialPromptDelaySeconds": {"defaultValue": {"value": "2"}, "valueType": "NUMBER", "description": "Seconds after launch before the review prompt may show. 0-60."}
+  }
+}

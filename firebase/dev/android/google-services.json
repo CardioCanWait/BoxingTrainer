@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "121878170911",
+    "project_id": "boxingtrainer-dev",
+    "storage_bucket": "boxingtrainer-dev.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:121878170911:android:3a7a97acf6293e8439b42a",
+        "android_client_info": {
+          "package_name": "com.cardiocanwait.sports.boxingtrainer.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAJaY5geXAlnJ2SYNH92zGQ4DAqnAh-SW0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
