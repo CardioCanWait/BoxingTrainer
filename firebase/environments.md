@@ -20,10 +20,16 @@ Notes:
 
 ## Pipeline secrets
 
-Secrets live only in the macOS Keychain, account `cfgt` (never in the repo):
+Secrets live only in the macOS Keychain, account `cfgt` (never in the repo). The Builk scripts read one entry per fixed name,
+and the account is shared with CryptoFearGreedTracker, so **each entry is one service-account key shared by both apps**.
+Never replace an entry with a key that only has access to one app's projects, and check which entries already exist before
+using `add-generic-password -U` (it overwrites).
 
-| Entry | Used by |
-|---|---|
-| `FIREBASE_REMOTECONFIG_SA_DEV` | Deploy Remote Config (dev) |
-| `FIREBASE_REMOTECONFIG_SA_PROD` | Deploy Remote Config (prod), make-version-required |
-| `FIREBASE_APPDISTRIBUTION_SA_DEV` | Distribute to Firebase App Distribution (Dev), group `dev-testers` |
+| Entry | Service account (key holder) | Access granted | Used by |
+|---|---|---|---|
+| `FIREBASE_REMOTECONFIG_SA_DEV` | `ccw-remoteconfig-deployer@cfgt-dev` | `roles/cloudconfig.admin` on `cfgt-dev` and `boxingtrainer-dev` | Deploy Remote Config (dev) |
+| `FIREBASE_REMOTECONFIG_SA_PROD` | `ccw-remoteconfig-deployer@cryptofeargreedtracker` | `roles/cloudconfig.admin` on `cryptofeargreedtracker` and `boxingtrainer-prod` | Deploy Remote Config (prod), make-version-required |
+| `FIREBASE_APPDISTRIBUTION_SA_DEV` | `builk-app-distribution@cfgt-dev` | `roles/firebaseappdistro.admin` on `cfgt-dev` and `boxingtrainer-dev` | Distribute to Firebase App Distribution (Dev), group `dev-testers` |
+
+To rotate a key, create a new key for the service account in the table and store it in the same entry, then verify it
+against both apps' projects (for example `firebase remoteconfig:get --project <id>` with `GOOGLE_APPLICATION_CREDENTIALS`).
