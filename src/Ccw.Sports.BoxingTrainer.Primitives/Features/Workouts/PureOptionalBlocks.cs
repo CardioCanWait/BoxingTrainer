@@ -9,7 +9,10 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 /// </summary>
 public static class PureOptionalBlocks
 {
-    private const char Marker = '~';
+    // The unit separator is a control character: no workout id written by a generator, a catalog or a user contains it, so a marked id cannot be mistaken
+    // for another workout's own id.
+    private const string NoWarmUp = "\u001fno-warm-up";
+    private const string NoCoolDown = "\u001fno-cool-down";
 
     /// <summary>The plan with only the wanted optional blocks; the same instance when nothing is left out.</summary>
     public static WorkoutPlan Apply(WorkoutPlan plan, bool includeWarmUp, bool includeCoolDown)
@@ -22,17 +25,19 @@ public static class PureOptionalBlocks
             return plan;
         }
 
-        var id = plan.Id + (dropWarmUp ? $"{Marker}no-warm-up" : string.Empty) + (dropCoolDown ? $"{Marker}no-cool-down" : string.Empty);
+        var id = plan.Id + (dropWarmUp ? NoWarmUp : string.Empty) + (dropCoolDown ? NoCoolDown : string.Empty);
         return new WorkoutPlan(
             id, plan.Sport, plan.RulesetId, plan.Objective, plan.SkillLevel, plan.TrainingMode, plan.Intensity, plan.Rounds,
             dropWarmUp ? null : plan.WarmUp, dropCoolDown ? null : plan.CoolDown, plan.TemplateId, plan.GeneratorVersion, plan.RuleSetVersion, plan.RandomSeed);
     }
 
+    private static string Without(string id, string suffix) => id.EndsWith(suffix, StringComparison.Ordinal) ? id[..^suffix.Length] : id;
+
     /// <summary>The id of the workout a started plan came from.</summary>
     public static string SourceId(string planId)
     {
         ArgumentNullException.ThrowIfNull(planId);
-        var marked = planId.IndexOf($"{Marker}no-", StringComparison.Ordinal);
-        return marked > 0 ? planId[..marked] : planId;
+        var source = Without(Without(planId, NoCoolDown), NoWarmUp);
+        return source.Length > 0 ? source : planId;
     }
 }

@@ -118,9 +118,9 @@ public sealed partial class StartWorkoutSheetViewModel : ObservableObject
         _logger.Info(LogCategory, "UserAction: SheetStart");
         return CloseThenAsync(async () =>
         {
-            // The launcher reads the saved choice, so it must be stored before the workout starts.
+            // The choice shown on the pop-up applies even when it could not be saved; the save still finishes first, for the next start.
             await _saving.ConfigureAwait(true);
-            await _launcher.StartAsync(_plan).ConfigureAwait(true);
+            await _launcher.StartAsync(_plan, IncludeWarmUp, IncludeCoolDown).ConfigureAwait(true);
         });
     }
 

@@ -28,7 +28,17 @@ public sealed class WorkoutLaunchService(IAppNavigationService navigation, UserP
         Pending = plan;
     }
 
-    /// <summary>Remembers the plan with the wanted optional blocks and opens the workout screen.</summary>
+    /// <summary>
+    /// Opens the workout screen with the optional blocks chosen right now, whether or not that choice could be saved: what the user sees switched off is left out.
+    /// </summary>
+    public Task StartAsync(WorkoutPlan plan, bool includeWarmUp, bool includeCoolDown)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        Prepare(PureOptionalBlocks.Apply(plan, includeWarmUp, includeCoolDown));
+        return navigation.NavigateToActiveWorkoutAsync();
+    }
+
+    /// <summary>Remembers the plan with the saved choice of optional blocks and opens the workout screen.</summary>
     public async Task StartAsync(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);

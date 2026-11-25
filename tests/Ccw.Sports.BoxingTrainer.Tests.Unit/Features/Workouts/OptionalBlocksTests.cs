@@ -60,6 +60,24 @@ public sealed class OptionalBlocksTests
         });
     }
 
+    [TestCase("session~no-1")]
+    [TestCase("session~no-warm-up")]
+    [TestCase("session~no-cool-down")]
+    public void SourceId_LeavesAnIdThatMerelyLooksMarkedAlone(string id) => Assert.That(PureOptionalBlocks.SourceId(id), Is.EqualTo(id));
+
+    [Test]
+    public async Task Sheet_StartsTheShownChoiceEvenWhenItCannotBeSaved()
+    {
+        var sheet = await OpenSheetAsync(Wrapped());
+        _store.Failure = new UserDataStoreException(UserDataStoreError.Unavailable, "down");
+
+        sheet.IncludeWarmUp = false;
+        await sheet.StartCommand.ExecuteAsync(null);
+
+        Assert.That(_launcher.Pending!.WarmUp, Is.Null);
+        Assert.That(_launcher.Pending.CoolDown, Is.Not.Null);
+    }
+
     [Test]
     public void Apply_ToAPlanWithoutTheBlocks_ChangesNothing()
     {

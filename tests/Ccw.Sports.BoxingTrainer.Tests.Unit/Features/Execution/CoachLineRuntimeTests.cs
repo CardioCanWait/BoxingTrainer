@@ -105,6 +105,23 @@ public sealed class CoachLineRuntimeTests
     }
 
     [Test]
+    public async Task SkipBlock_LeavesACommandDrillAtOnce()
+    {
+        var rig = new ExecutionTestRig();
+        var slowCommands = new DrillPlan("w-d", WorkoutObjective.Technique, DrillExecutionMode.IndividualCommands,
+            [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(120), TimeSpan.FromSeconds(60));
+        var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: WorkoutPlanFixtures.Round("w", 120, 20, slowCommands));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
+        await rig.Pump(TimeSpan.FromSeconds(5));
+
+        Assert.That(rig.Control.Handle(new SkipBlockCommand()), Is.True);
+        await rig.Pump(TimeSpan.FromSeconds(1));
+
+        Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Resting));
+        await rig.PumpUntilDone(run, Limit);
+    }
+
+    [Test]
     public async Task SkipBlock_IgnoredDuringRound()
     {
         var rig = new ExecutionTestRig();

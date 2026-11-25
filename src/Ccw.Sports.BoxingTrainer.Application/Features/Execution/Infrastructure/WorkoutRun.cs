@@ -1138,7 +1138,7 @@ internal sealed class WorkoutRun
                 bool skipped;
                 lock (_gate)
                 {
-                    skipped = _skipRequested;
+                    skipped = _skipRequested || _blockSkipRequested;
                     now = _clock.Elapsed;
                     if (cueEnd is null && cue.IsCompleted)
                     {
