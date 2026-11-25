@@ -69,7 +69,10 @@ public sealed class FavoriteWorkoutsService(
     public Task<bool> Handle(RemoveFavoriteWorkoutCommand command, CancellationToken ct = default) =>
         store.RemoveAsync(command.FavoriteId, ct);
 
-    /// <summary>The favourite in today's style; the favourite itself when it already is or cannot be planned again; null when it was removed meanwhile.</summary>
+    /// <summary>
+    /// The favourite in today's style; the favourite itself when it already is or cannot be planned again; what another read stored when that one was quicker;
+    /// null when it was removed meanwhile.
+    /// </summary>
     private async Task<FavoriteWorkout?> UpgradedAsync(FavoriteWorkout favorite, CancellationToken ct)
     {
         if (!PureWorkoutStyle.NeedsUpgrade(favorite.Plan))
@@ -93,7 +96,7 @@ public sealed class FavoriteWorkoutsService(
 
         try
         {
-            return await store.ReplaceIfPresentAsync(rebuilt, ct).ConfigureAwait(false) ? rebuilt : null;
+            return await store.ReplaceIfUnchangedAsync(favorite, rebuilt, ct).ConfigureAwait(false);
         }
         catch (UserDataStoreException exception)
         {

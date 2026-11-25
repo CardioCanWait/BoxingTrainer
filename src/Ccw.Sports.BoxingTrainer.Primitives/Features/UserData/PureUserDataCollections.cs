@@ -52,13 +52,20 @@ public static class PureUserDataCollections
         return present is not null ? (OrderFavorites(list), present) : (UpsertFavorite(list, candidate), candidate);
     }
 
-    /// <summary>Replaces the favourite of the same id; <c>Replaced</c> is false, and nothing is added, when there is none. The list comes back in canonical order.</summary>
-    public static (IReadOnlyList<FavoriteWorkout> Favorites, bool Replaced) ReplaceFavoriteIfPresent(IEnumerable<FavoriteWorkout> existing, FavoriteWorkout favorite)
+    /// <summary>
+    /// Puts <paramref name="replacement"/> in place of the favourite with the id of <paramref name="expected"/> while that one still equals
+    /// <paramref name="expected"/>; nothing is added otherwise. Returns the resulting list in canonical order and the favourite stored under that id afterwards,
+    /// or null when there is none.
+    /// </summary>
+    public static (IReadOnlyList<FavoriteWorkout> Favorites, FavoriteWorkout? Stored) ReplaceFavoriteIfUnchanged(
+        IEnumerable<FavoriteWorkout> existing, FavoriteWorkout expected, FavoriteWorkout replacement)
     {
         ArgumentNullException.ThrowIfNull(existing);
-        ArgumentNullException.ThrowIfNull(favorite);
+        ArgumentNullException.ThrowIfNull(expected);
+        ArgumentNullException.ThrowIfNull(replacement);
         var list = existing.ToList();
-        return list.Any(f => f.Id == favorite.Id) ? (UpsertFavorite(list, favorite), true) : (OrderFavorites(list), false);
+        var present = list.FirstOrDefault(f => f.Id == expected.Id);
+        return present is not null && present.Equals(expected) ? (UpsertFavorite(list, replacement), replacement) : (OrderFavorites(list), present);
     }
 
     /// <summary>Returns <paramref name="existing"/> without the favourite of the given id, preserving the canonical order.</summary>

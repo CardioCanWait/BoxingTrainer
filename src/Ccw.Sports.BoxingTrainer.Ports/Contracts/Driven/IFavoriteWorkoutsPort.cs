@@ -29,11 +29,12 @@ public interface IFavoriteWorkoutsPort
     Task<FavoriteWorkout> AddIfPlanAbsentAsync(FavoriteWorkout candidate, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Atomically replaces the stored favourite that has the same id; false, storing nothing, when there is none. Used to change an existing favourite without
-    /// bringing back one that was removed in the meantime.
+    /// Atomically stores <paramref name="replacement"/> in place of the favourite with the id of <paramref name="expected"/>, but only while that one is still
+    /// equal to <paramref name="expected"/>. Returns the favourite stored under that id afterwards (the replacement, or whatever another caller stored there in
+    /// the meantime), or null, storing nothing, when there is none. A change can therefore neither undo another change nor bring back a removed favourite.
     /// </summary>
     /// <exception cref="UserDataStoreException">The store cannot be read or written, or holds a document of a newer schema version that this build must not overwrite.</exception>
-    Task<bool> ReplaceIfPresentAsync(FavoriteWorkout favorite, CancellationToken cancellationToken = default);
+    Task<FavoriteWorkout?> ReplaceIfUnchangedAsync(FavoriteWorkout expected, FavoriteWorkout replacement, CancellationToken cancellationToken = default);
 
     /// <summary>Removes the favourite with the given id; false when there was none.</summary>
     /// <exception cref="UserDataStoreException">The store cannot be written, or holds a document of a newer schema version that this build must not overwrite.</exception>

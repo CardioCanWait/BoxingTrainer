@@ -98,22 +98,22 @@ internal sealed class InMemoryFavoriteWorkoutsPort : IFavoriteWorkoutsPort
         return Task.FromResult(stored);
     }
 
-    public Task<bool> ReplaceIfPresentAsync(FavoriteWorkout favorite, CancellationToken cancellationToken = default)
+    public Task<FavoriteWorkout?> ReplaceIfUnchangedAsync(FavoriteWorkout expected, FavoriteWorkout replacement, CancellationToken cancellationToken = default)
     {
         if (SaveFailure is not null)
         {
-            return Task.FromException<bool>(SaveFailure);
+            return Task.FromException<FavoriteWorkout?>(SaveFailure);
         }
 
         BeforeReplace?.Invoke();
-        var (favorites, replaced) = PureUserDataCollections.ReplaceFavoriteIfPresent(_favorites, favorite);
-        if (replaced)
+        var (favorites, stored) = PureUserDataCollections.ReplaceFavoriteIfUnchanged(_favorites, expected, replacement);
+        if (ReferenceEquals(stored, replacement))
         {
             SaveCalls++;
         }
 
         _favorites = favorites;
-        return Task.FromResult(replaced);
+        return Task.FromResult(stored);
     }
 
     public Task<bool> RemoveAsync(string id, CancellationToken cancellationToken = default)

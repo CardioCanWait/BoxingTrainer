@@ -76,17 +76,47 @@ public sealed class SavedWorkoutUpgradeTests
     }
 
     [Test]
-    public async Task RebuiltFavourite_KeepsOutTheWeaponsTheOldOneNeverUsedAndTheExcludedOnes()
+    public async Task RebuiltFavourite_UsesEveryWeaponAndLeavesOutTheExcludedTechniques()
     {
         _preferences.Stored = new UserPreferences(CombatSport.Kickboxing, TrainingMode.HeavyBag, excludedTechniqueIds: ["lead-hook"]);
-        var boxingMovesOnly = new WorkoutPlan("k1", CombatSport.Kickboxing, "k-1", WorkoutObjective.Technique, SkillLevel.Intermediate, TrainingMode.HeavyBag, 5,
+        var punchesOnly = new WorkoutPlan("k1", CombatSport.Kickboxing, "k-1", WorkoutObjective.Technique, SkillLevel.Intermediate, TrainingMode.HeavyBag, 5,
             [Round("r1", 180, 0)]);
-        await SavedAsync(boxingMovesOnly);
+        await SavedAsync(punchesOnly);
 
         var techniques = (await ListedAsync()).Plan.Rounds.SelectMany(r => r.Drills).SelectMany(d => d.Techniques).ToList();
 
-        Assert.That(techniques.Select(t => t.Category), Has.None.AnyOf(TechniqueCategory.Kick, TechniqueCategory.Knee, TechniqueCategory.Defense));
+        Assert.That(techniques.Select(t => t.Category), Does.Contain(TechniqueCategory.Kick), "a short old workout was punches only by design");
         Assert.That(techniques.Select(t => t.TechniqueId), Does.Not.Contain("lead-hook"));
+    }
+
+    [Test]
+    public async Task RebuiltFavourite_KeepsEveryRestAsItWas()
+    {
+        await SavedAsync(Workout([Round("r1", 180, 30), Round("r2", 180, 90), Round("r3", 180, 60)], warmUp: Round("w", 120, 15)));
+
+        var plan = (await ListedAsync()).Plan;
+
+        Assert.That(plan.Rounds.Select(r => r.RestAfter.TotalSeconds), Is.EqualTo(new[] { 30d, 90d, 60d }));
+        Assert.That(plan.WarmUp!.RestAfter, Is.EqualTo(TimeSpan.FromSeconds(15)));
+    }
+
+    [Test]
+    public async Task FavouriteWithRoundsOfDifferentLengths_StaysAsItIs()
+    {
+        var old = await SavedAsync(Workout([Round("r1", 180, 30), Round("r2", 120, 0)]));
+
+        Assert.That(await ListedAsync(), Is.EqualTo(old), "the planner cannot give each round its own length");
+    }
+
+    [Test]
+    public async Task RebuiltFavourite_StoredByAnotherReadMeanwhile_IsNotOverwritten()
+    {
+        var old = await SavedAsync(OldPlan());
+        var winner = new FavoriteWorkout(old.Id, old.SavedAt, CalledWorkout(), old.Name);
+        _port.BeforeReplace = () => _port.SaveAsync(winner).GetAwaiter().GetResult();
+
+        Assert.That(await ListedAsync(), Is.EqualTo(winner));
+        Assert.That(await _port.FindAsync("f1"), Is.EqualTo(winner));
     }
 
     [Test]
@@ -149,6 +179,9 @@ public sealed class SavedWorkoutUpgradeTests
         static WorkoutPlan With(DrillPlan drill) => Workout([Round("r1", 120, 0, drill)]);
         static DrillPlan Timed(int seconds) => new("x", WorkoutObjective.Technique, DrillExecutionMode.Conditioning, [Jab()], TimeSpan.FromSeconds(seconds), TimeSpan.FromSeconds(1));
 
+        static DrillPlan Finisher(int seconds) => new("f", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, [Jab(), Cross()],
+            TimeSpan.FromSeconds(seconds), TimeSpan.FromMilliseconds(450), isFinisher: true, performTime: TimeSpan.FromSeconds(4));
+
         Assert.Multiple(() =>
         {
             foreach (var mode in new[] { DrillExecutionMode.IndividualCommands, DrillExecutionMode.ContinuousSequence, DrillExecutionMode.CoachPacedRepetition, DrillExecutionMode.TimedSelfPacedRepetition })
@@ -158,6 +191,8 @@ public sealed class SavedWorkoutUpgradeTests
 
             Assert.That(PureWorkoutStyle.NeedsUpgrade(With(Timed(31))), Is.True);
             Assert.That(PureWorkoutStyle.NeedsUpgrade(With(Timed(30))), Is.False);
+            Assert.That(PureWorkoutStyle.NeedsUpgrade(With(Finisher(31))), Is.True);
+            Assert.That(PureWorkoutStyle.NeedsUpgrade(With(Finisher(30))), Is.False);
         });
     }
 }
