@@ -76,6 +76,7 @@
     <NoWarn>$(NoWarn);NU1702;MSB3277</NoWarn>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)'=='Release|net10.0-android'">
+    <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
     <AndroidLinkTool>r8</AndroidLinkTool>
     <AndroidEnableProguard>true</AndroidEnableProguard>
     <AndroidNativeDebugSymbolLevel>full</AndroidNativeDebugSymbolLevel>
@@ -95,7 +96,7 @@
 
   <ItemGroup>
     <MauiIcon Include="Resources\AppIcon\appicon.png" Color="#070B14" />
-    <MauiSplashScreen Include="Resources\Splash\splash_screen_label.png" Color="#070B14" BaseSize="256,256" />
+    <MauiSplashScreen Include="Resources\Splash\splash_screen_label.png" Color="#070B14" BaseSize="256,256" Condition="'$(TargetFramework)' != 'net10.0-android'" />
     <MauiFont Include="Resources\Fonts\Inter-Regular.ttf" Alias="InterRegular" />
     <MauiFont Include="Resources\Fonts\Inter-Medium.ttf" Alias="InterMedium" />
     <MauiFont Include="Resources\Fonts\Inter-SemiBold.ttf" Alias="InterSemiBold" />
@@ -104,14 +105,14 @@
     <MauiFont Include="Resources\Fonts\BarlowCondensed-BoldItalic.ttf" Alias="DisplayBold" />
     <MauiFont Include="Resources\Fonts\AppIcons.ttf" Alias="AppIcons" />
     <!-- Original image generated for this app with OpenAI ImageGen. -->
-    <MauiImage Include="Resources\Images\boxing_hero.jpg" />
+    <MauiImage Include="Resources\Images\boxing_hero.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />
     <!-- Home goal card pictures generated for this app with Google Gemini 3.1 Flash Image (via OpenRouter), in the style of the app's gym photography. -->
-    <MauiImage Include="Resources\Images\goal_*.jpg" />
-    <MauiImage Include="Resources\Images\page_texture.jpg" />
-    <MauiImage Include="Resources\Images\ccw_logo.jpg" />
+    <MauiImage Include="Resources\Images\goal_*.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />
+    <MauiImage Include="Resources\Images\page_texture.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />
+    <MauiImage Include="Resources\Images\ccw_logo.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />
     <MauiImage Include="Resources\Images\open_in_new.svg" />
     <MauiImage Include="Resources\Images\technique_*.png" BaseSize="40,40" />
-    <MauiImage Include="Resources\Images\punch_*.png" BaseSize="120,160" />
+    <MauiImage Include="Resources\Images\punch_*.png" BaseSize="120,160" Condition="'$(TargetFramework)' != 'net10.0-android'" />
     <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
@@ -189,6 +190,7 @@
        by CompositionRoot.Android through Android.Content.Res.Resources. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android'">
     <AndroidResource Include="Platforms\Android\Environments\$(CcwEnvironment)\values\ccw_environment.xml" Link="Resources\values\ccw_environment.xml" />
+    <AndroidResource Include="Platforms\Android\Resources\**\*.webp" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android' And ('$(CcwStoreFlavor)' == 'Google' Or '$(CcwStoreFlavor)' == 'Samsung')">
     <AndroidResource Include="Platforms\Android\Environments\$(CcwEnvironment)\$(CcwStoreFlavor)\values\ccw_ads.xml" Link="Resources\values\ccw_ads.xml" />
