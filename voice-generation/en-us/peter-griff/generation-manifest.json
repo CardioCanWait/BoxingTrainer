@@ -1413,6 +1413,66 @@
       "bytes": 33853,
       "status": "complete",
       "completed_at": "2026-11-25T19:22:26+00:00"
+    },
+    {
+      "id": "technique.light-bounce",
+      "text": "Light bounce",
+      "request_input": "[A clear, firm, energetic boxing coach; short punchy call; crisp consonants; no extra words] Light bounce",
+      "instructions": null,
+      "output": "generation-source/technique/light-bounce.mp3",
+      "content_type": "audio/mpeg",
+      "generation_id": "gen-tts-1795637757-xhJTUuuJ3DMvm9jjwRpb",
+      "bytes": 20897,
+      "status": "complete",
+      "completed_at": "2026-11-25T20:15:57+00:00"
+    },
+    {
+      "id": "technique.arm-circles",
+      "text": "Arm circles",
+      "request_input": "[A clear, firm, energetic boxing coach; short punchy call; crisp consonants; no extra words] Arm circles",
+      "instructions": null,
+      "output": "generation-source/technique/arm-circles.mp3",
+      "content_type": "audio/mpeg",
+      "generation_id": "gen-tts-1795637758-brXT96cxLLQpQKWNQziJ",
+      "bytes": 22568,
+      "status": "complete",
+      "completed_at": "2026-11-25T20:15:58+00:00"
+    },
+    {
+      "id": "technique.jumping-jacks",
+      "text": "Jumping jacks",
+      "request_input": "[A clear, firm, energetic boxing coach; short punchy call; crisp consonants; no extra words] Jumping jacks",
+      "instructions": null,
+      "output": "generation-source/technique/jumping-jacks.mp3",
+      "content_type": "audio/mpeg",
+      "generation_id": "gen-tts-1795637758-cZLOSdl90kau8Ae4qQ09",
+      "bytes": 21732,
+      "status": "complete",
+      "completed_at": "2026-11-25T20:15:58+00:00"
+    },
+    {
+      "id": "technique.hip-circles",
+      "text": "Hip circles",
+      "request_input": "[A clear, firm, energetic boxing coach; short punchy call; crisp consonants; no extra words] Hip circles",
+      "instructions": null,
+      "output": "generation-source/technique/hip-circles.mp3",
+      "content_type": "audio/mpeg",
+      "generation_id": "gen-tts-1795637759-tbVC3Eo0foBb5Q8Gc1V8",
+      "bytes": 19643,
+      "status": "complete",
+      "completed_at": "2026-11-25T20:15:59+00:00"
+    },
+    {
+      "id": "technique.high-knees",
+      "text": "High knees",
+      "request_input": "[A clear, firm, energetic boxing coach; short punchy call; crisp consonants; no extra words] High knees",
+      "instructions": null,
+      "output": "generation-source/technique/high-knees.mp3",
+      "content_type": "audio/mpeg",
+      "generation_id": "gen-tts-1795637759-kysGm6ge5XezJf4XysqL",
+      "bytes": 17971,
+      "status": "complete",
+      "completed_at": "2026-11-25T20:15:59+00:00"
     }
   ]
 }

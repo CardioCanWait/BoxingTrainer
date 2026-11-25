@@ -147,6 +147,12 @@
       "trailingSilenceMs": 80
     },
     {
+      "key": "technique.arm-circles",
+      "durationMs": 994,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 81
+    },
+    {
       "key": "technique.block-body",
       "durationMs": 883,
       "leadingSilenceMs": 30,
@@ -219,6 +225,18 @@
       "trailingSilenceMs": 80
     },
     {
+      "key": "technique.high-knees",
+      "durationMs": 853,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.hip-circles",
+      "durationMs": 898,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 75
+    },
+    {
       "key": "technique.hook",
       "durationMs": 450,
       "leadingSilenceMs": 30,
@@ -227,6 +245,12 @@
     {
       "key": "technique.jab",
       "durationMs": 469,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.jumping-jacks",
+      "durationMs": 1003,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
@@ -293,6 +317,12 @@
     {
       "key": "technique.lean-back",
       "durationMs": 687,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.light-bounce",
+      "durationMs": 958,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },

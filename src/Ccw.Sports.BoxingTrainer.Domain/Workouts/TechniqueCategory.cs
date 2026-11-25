@@ -23,4 +23,7 @@ public enum TechniqueCategory
 
     /// <summary>Optional conditioning exercises such as sprawls, pushups, jumps, burpees.</summary>
     Conditioning = 7,
+
+    /// <summary>Warm-up movements such as jumping jacks and arm circles; never part of a combination.</summary>
+    WarmUp = 8,
 }

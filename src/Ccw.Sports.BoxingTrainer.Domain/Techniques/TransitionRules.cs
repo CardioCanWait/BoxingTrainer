@@ -17,7 +17,7 @@ public static class TransitionRules
         ArgumentNullException.ThrowIfNull(previous);
         ArgumentNullException.ThrowIfNull(next);
 
-        if ((previous.Category == TechniqueCategory.Conditioning) != (next.Category == TechniqueCategory.Conditioning))
+        if (previous.Category != next.Category && (IsIsolated(previous) || IsIsolated(next)))
         {
             return TransitionVerdict.Invalid(TransitionRule.ConditioningIsolation);
         }
@@ -47,6 +47,9 @@ public static class TransitionRules
 
         return TransitionVerdict.Valid;
     }
+
+    /// <summary>Exercises and warm-up movements each follow only their own kind.</summary>
+    private static bool IsIsolated(TechniqueDefinition technique) => technique.Category is TechniqueCategory.Conditioning or TechniqueCategory.WarmUp;
 
     /// <summary>
     /// Whether <paramref name="counter"/> is a valid counter: <paramref name="defense"/> must answer the

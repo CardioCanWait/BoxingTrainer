@@ -2,7 +2,7 @@
 
 Source of truth: `PureAudioVocabulary` (Primitives), `AudioInstructionCue` / `AudioTransitionCue` / `AudioFeedbackCue` (Domain/Audio),
 `DefaultTechniqueVocabulary` (Domain/Techniques), `PureVoicePackLayout` (Primitives), as of master `efb1f4c`.
-Total: **117 recordings** = 57 technique + 6 instruction + 37 transition (7 cues and 30 coach line wordings) + 6 feedback + 11 duration.
+Total: **122 recordings** = 62 technique + 6 instruction + 37 transition (7 cues and 30 coach line wordings) + 6 feedback + 11 duration.
 Technique phrases and the spoken wording of durations are proposals; the instruction, transition and feedback phrases are fixed by the code comments.
 
 ## Output rules for the generating agent
@@ -20,7 +20,7 @@ Technique phrases and the spoken wording of durations are proposals; the instruc
 - Keep the CLI generation manifest alongside the audio. It records each phrase key, exact text, output path, model, voice, locale, response format, byte size and OpenRouter generation id, but not duration or edge silence. Also produce the application timing manifest with each trimmed file's duration, measured leading and trailing silence, voice id and locale. It has no file paths or URLs. The application schedules pauses between phrase files.
 - Do not add recordings that are not listed. Do not rename keys.
 
-## 1. Techniques (57): `voices/{voiceId}/technique/{name}`
+## 1. Techniques (62): `voices/{voiceId}/technique/{name}`
 
 Stance-relative: "lead" is the front hand or leg, "rear" the back hand or leg. This works for orthodox and southpaw alike, so never say "left" or "right".
 
@@ -109,6 +109,15 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 | technique.squat-jump | Squat jumps |
 | technique.mountain-climber | Mountain climbers |
 | technique.burpee | Burpees |
+
+### Warm-up movements (5)
+| Key | Spoken text |
+|---|---|
+| technique.light-bounce | Light bounce |
+| technique.arm-circles | Arm circles |
+| technique.jumping-jacks | Jumping jacks |
+| technique.hip-circles | Hip circles |
+| technique.high-knees | High knees |
 
 ## 2. Instructions (6): `voices/{voiceId}/instruction/{name}`
 | Key | Spoken text |

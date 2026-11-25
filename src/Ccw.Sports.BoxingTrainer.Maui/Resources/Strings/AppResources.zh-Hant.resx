@@ -1123,4 +1123,24 @@
     <value>重複 {0}</value>
     <comment>Line in the written workout summary: one combination of strikes is repeated for this long at the end of a round. {0} is the length (minutes:seconds); keep the placeholder. ccw-localization-max-chars: 40</comment>
   </data>
+  <data name="TechniqueLightBounce" xml:space="preserve">
+    <value>輕跳</value>
+    <comment>Warm-up movement: bouncing lightly on the balls of the feet, as boxers do. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueArmCircles" xml:space="preserve">
+    <value>手臂繞環</value>
+    <comment>Warm-up movement: circling the outstretched arms to loosen the shoulders. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueJumpingJacks" xml:space="preserve">
+    <value>開合跳</value>
+    <comment>Warm-up exercise: jumping while spreading legs and raising arms (also called star jumps). A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueHipCircles" xml:space="preserve">
+    <value>髖部繞環</value>
+    <comment>Warm-up movement: circling the hips with hands on the waist. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueHighKnees" xml:space="preserve">
+    <value>高抬腿</value>
+    <comment>Warm-up exercise: running on the spot lifting the knees high. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
 </root>

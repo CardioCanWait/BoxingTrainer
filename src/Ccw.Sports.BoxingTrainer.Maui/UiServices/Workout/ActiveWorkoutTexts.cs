@@ -42,10 +42,14 @@ public sealed class ActiveWorkoutTexts
         {
             var drills = PureWorkoutTimeline.Blocks(plan)[snapshot.BlockIndex].Round.Drills;
 
-            // A position among called combinations says nothing: a round holds spare calls and each lasts a few seconds.
-            return drills[snapshot.DrillIndex].ExecutionMode == DrillExecutionMode.CalledCombination
-                ? string.Empty
-                : Format(AppResources.ActiveWorkoutDrillFormat, snapshot.DrillIndex + 1, drills.Length);
+            // A position among called combinations says nothing: a round holds spare calls and each lasts a few seconds. Other drills count only each other.
+            if (drills[snapshot.DrillIndex].ExecutionMode == DrillExecutionMode.CalledCombination)
+            {
+                return string.Empty;
+            }
+
+            static bool Counted(DrillPlan drill) => drill.ExecutionMode != DrillExecutionMode.CalledCombination;
+            return Format(AppResources.ActiveWorkoutDrillFormat, drills.Take(snapshot.DrillIndex + 1).Count(Counted), drills.Count(Counted));
         }
 
         return string.Empty;

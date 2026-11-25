@@ -52,7 +52,7 @@ public static class CallTiming
         var recalled = memorised ? MemorisedRecallMs : recall + (recallPerMove * techniques.Count);
         var moves = techniques.Sum(MoveMilliseconds) * scale;
         var milliseconds = Math.Round(recalled + moves + (reset * (130 - (6 * intensity)) / 100d), MidpointRounding.AwayFromZero);
-        return DrillTiming.RoundUp(TimeSpan.FromMilliseconds(milliseconds));
+        return TimeSpan.FromMilliseconds(Math.Ceiling(milliseconds / 100d) * 100d);
     }
 
     /// <summary>Time one move takes at the reference level, from the guard and back to it.</summary>

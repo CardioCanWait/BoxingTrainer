@@ -55,7 +55,7 @@ public sealed class WorkoutPlanner
 
         var id = workoutId ?? $"plan-{request.Sport}-{ruleset.Id}-{request.Strategy}-{request.Seed}".ToLowerInvariant();
 
-        var warmUpCoolDown = new WarmUpCoolDownPlanner(matrix, request.Seed, request.Caps);
+        var warmUpCoolDown = new WarmUpCoolDownPlanner(matrix, request.Seed, request.Caps, request.Emphasis);
         var rounds = request.Strategy == ProgressionStrategy.TechnicalProgression ? Progression(request, matrix) : Independent(request, matrix);
 
         var warmUp = request.IncludeWarmUp ? warmUpCoolDown.WarmUp("warmup", request.Intensity, RestSchedulePolicy.TransitionRest) : null;

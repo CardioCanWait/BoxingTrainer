@@ -225,6 +225,37 @@ public sealed class CoachLineRuntimeTests
         Assert.That(rig.Plays("finisher-2").Count(), Is.EqualTo(1));
     }
 
+    private static DrillPlan Exercise(string id) =>
+        new(id, WorkoutObjective.Technique, DrillExecutionMode.Conditioning, [new TechniqueCall("jumping-jacks", TechniqueCategory.WarmUp)],
+            TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+
+    [Test]
+    public async Task WarmUpExercise_IsAnnouncedAndCountedDown()
+    {
+        var warmUp = WorkoutPlanFixtures.Round("w", 66, 0, Exercise("w-1"), Call("w-c"));
+        var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: warmUp));
+
+        var start = rig.Plays("jumping-jacks").First().Start.TotalSeconds;
+        var announced = rig.Plays("30-seconds").First().End!.Value.TotalSeconds;
+        Assert.Multiple(() =>
+        {
+            Assert.That(announced - start, Is.LessThan(2), "name, then thirty seconds");
+            Assert.That(rig.Plays("20-seconds").First().Start.TotalSeconds - announced, Is.EqualTo(10).Within(Tolerance));
+            Assert.That(rig.Plays("ten-seconds-left").First().Start.TotalSeconds - announced, Is.EqualTo(20).Within(Tolerance));
+            Assert.That(rig.Plays("warm-up-shadow").Count(), Is.EqualTo(1), "the shadow boxing is introduced once");
+            Assert.That(rig.Plays("warm-up-shadow").First().Start.TotalSeconds, Is.GreaterThan(announced + 29));
+        });
+    }
+
+    [Test]
+    public async Task CalledWarmUp_GetsNoRoundTimeCalls()
+    {
+        var warmUp = WorkoutPlanFixtures.Round("w", 100, 0, Call("w-a"), Call("w-b"));
+        var rig = await RunAsync(WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 20, 0, Call("r1-a"))], warmUp: warmUp));
+
+        Assert.That(rig.Player.Plays.Select(p => p.Key.Name).TakeWhile(n => n != "round-start"), Has.None.AnyOf("one-minute-left", "ten-seconds-left"), "during the warm-up");
+    }
+
     [Test]
     public async Task OldStyleRound_GetsNoTimeCallsOrEncouragement()
     {

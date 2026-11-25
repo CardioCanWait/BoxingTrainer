@@ -14,13 +14,13 @@ public sealed class SportRulesetTests
     private static IEnumerable<TechniqueCategory> Categories(SportRuleset ruleset) => ruleset.LegalTechniques(Catalog).Select(d => d.Category).Distinct();
 
     [Test]
-    public void Boxing_AllowsOnlyPunchesDefenceFootworkAndConditioning()
+    public void Boxing_AllowsOnlyPunchesDefenceFootworkConditioningAndWarmUp()
     {
         Assert.Multiple(() =>
         {
             Assert.That(Categories(SportRuleset.Boxing), Is.EquivalentTo(new[]
             {
-                TechniqueCategory.Punch, TechniqueCategory.Defense, TechniqueCategory.Footwork, TechniqueCategory.Conditioning,
+                TechniqueCategory.Punch, TechniqueCategory.Defense, TechniqueCategory.Footwork, TechniqueCategory.Conditioning, TechniqueCategory.WarmUp,
             }));
             Assert.That(Legal(SportRuleset.Boxing), Does.Contain("jab").And.Contain("slip").And.Not.Contain("rear-low-kick").And.Not.Contain("check-kick"));
         });
@@ -46,7 +46,7 @@ public sealed class SportRulesetTests
         Assert.Multiple(() =>
         {
             Assert.That(legal, Does.Contain("rear-middle-kick").And.Contain("rear-high-kick").And.Contain("lead-teep"));
-            Assert.That(legal, Has.None.Contains("low-kick").And.None.Contains("knee").And.None.Contains("elbow"));
+            Assert.That(legal, Has.None.Contains("low-kick").And.None.EqualTo("lead-knee").And.None.EqualTo("rear-knee").And.None.Contains("elbow"));
         });
     }
 

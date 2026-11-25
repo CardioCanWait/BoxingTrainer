@@ -17,6 +17,9 @@ internal static class DefaultTechniqueVocabulary
     private static readonly CombatSport[] KickSports = [CombatSport.Kickboxing, CombatSport.MuayThai];
     private static readonly CombatSport[] ThaiOnly = [CombatSport.MuayThai];
 
+    /// <summary>The warm-up movements in the order a warm-up runs them.</summary>
+    private static readonly string[] WarmUpIds = ["light-bounce", "arm-circles", "jumping-jacks", "hip-circles", "high-knees"];
+
     public static IReadOnlyList<TechniqueDefinition> Create()
     {
         var list = new List<TechniqueDefinition>();
@@ -74,6 +77,13 @@ internal static class DefaultTechniqueVocabulary
         Conditioning(list, "squat-jump", 15, Beginner);
         Conditioning(list, "mountain-climber", 15, Beginner);
         Conditioning(list, "burpee", 15, Intermediate);
+
+        // Warm-up movements.
+        foreach (var id in WarmUpIds)
+        {
+            list.Add(new TechniqueDefinition(id, TechniqueCategory.WarmUp, None, TargetLevel.None, Mid, 15, Key(id), Beginner, Quick,
+                StanceEffect.None, true, AllSports));
+        }
 
         return list;
     }

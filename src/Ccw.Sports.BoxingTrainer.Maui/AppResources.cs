@@ -320,6 +320,11 @@ public static class AppResources
     public static string TechniqueSquatJump => Get(nameof(TechniqueSquatJump));
     public static string TechniqueMountainClimber => Get(nameof(TechniqueMountainClimber));
     public static string TechniqueBurpee => Get(nameof(TechniqueBurpee));
+    public static string TechniqueLightBounce => Get(nameof(TechniqueLightBounce));
+    public static string TechniqueArmCircles => Get(nameof(TechniqueArmCircles));
+    public static string TechniqueJumpingJacks => Get(nameof(TechniqueJumpingJacks));
+    public static string TechniqueHipCircles => Get(nameof(TechniqueHipCircles));
+    public static string TechniqueHighKnees => Get(nameof(TechniqueHighKnees));
     public static string GoalExplainTechnique => Get(nameof(GoalExplainTechnique));
     public static string GoalExplainCoordination => Get(nameof(GoalExplainCoordination));
     public static string GoalExplainSpeed => Get(nameof(GoalExplainSpeed));

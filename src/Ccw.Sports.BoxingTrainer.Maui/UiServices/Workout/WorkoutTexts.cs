@@ -109,6 +109,11 @@ public sealed class WorkoutTexts
         "squat-jump" => AppResources.TechniqueSquatJump,
         "mountain-climber" => AppResources.TechniqueMountainClimber,
         "burpee" => AppResources.TechniqueBurpee,
+        "light-bounce" => AppResources.TechniqueLightBounce,
+        "arm-circles" => AppResources.TechniqueArmCircles,
+        "jumping-jacks" => AppResources.TechniqueJumpingJacks,
+        "hip-circles" => AppResources.TechniqueHipCircles,
+        "high-knees" => AppResources.TechniqueHighKnees,
         _ => techniqueId,
     };
 

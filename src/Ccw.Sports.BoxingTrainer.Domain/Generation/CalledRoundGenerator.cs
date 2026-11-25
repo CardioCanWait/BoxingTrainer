@@ -109,8 +109,12 @@ public sealed class CalledRoundGenerator
     }
 
     private DrillPlan Call(string id, ImmutableArray<TechniqueDefinition> combination, TimeSpan duration, TimeSpan perform, bool isFinisher) =>
-        new(id, _options.Objective, DrillExecutionMode.CalledCombination, combination.Select(t => t.ToCall()), duration,
-            CallTiming.MovePause(_options.Skill), isFinisher: isFinisher, performTime: perform);
+        Call(_options, id, combination, duration, perform, isFinisher);
+
+    /// <summary>A drill calling one combination at the pace of the options' skill level.</summary>
+    internal static DrillPlan Call(GenerationOptions options, string id, ImmutableArray<TechniqueDefinition> combination, TimeSpan duration, TimeSpan perform, bool isFinisher) =>
+        new(id, options.Objective, DrillExecutionMode.CalledCombination, combination.Select(t => t.ToCall()), duration,
+            CallTiming.MovePause(options.Skill), isFinisher: isFinisher, performTime: perform);
 
     /// <summary>The exercises of the round: the mandatory ones, and for conditioning objectives one for each full minute of the flow.</summary>
     private Queue<TechniqueDefinition> Exercises(GenerationRandom random, TimeSpan flowTime, List<TechniqueDefinition> mandatory)
