@@ -4,6 +4,7 @@ using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Foundation.UserPromptCoordination;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -225,7 +226,10 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         PauseResumeText = _texts.PauseResume(IsPaused);
     }
 
-    /// <summary>When the stored checkpoint belongs to this plan, asks whether to continue it; declining throws the checkpoint away. Storage problems are logged and mean a fresh start.</summary>
+    /// <summary>
+    /// When the stored checkpoint belongs to this plan, asks whether to continue it; declining throws the checkpoint away, and so does a plan of the old
+    /// repetitive style, without asking. Storage problems are logged and mean a fresh start.
+    /// </summary>
     private async Task<WorkoutCheckpoint?> OfferRecoveryAsync(WorkoutPlan plan)
     {
         try
@@ -237,7 +241,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             }
 
             var dialog = _texts.RecoverDialog;
-            if (await _alerts.ConfirmAsync(dialog.Title, dialog.Message, dialog.Continue, dialog.StartOver))
+            if (!PureWorkoutStyle.NeedsUpgrade(plan) && await _alerts.ConfirmAsync(dialog.Title, dialog.Message, dialog.Continue, dialog.StartOver))
             {
                 return checkpoint;
             }

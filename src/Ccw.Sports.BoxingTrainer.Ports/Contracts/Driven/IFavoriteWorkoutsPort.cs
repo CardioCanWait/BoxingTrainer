@@ -28,6 +28,13 @@ public interface IFavoriteWorkoutsPort
     /// <exception cref="UserDataStoreException">The store cannot be read or written, or holds a document of a newer schema version that this build must not overwrite.</exception>
     Task<FavoriteWorkout> AddIfPlanAbsentAsync(FavoriteWorkout candidate, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Atomically replaces the stored favourite that has the same id; false, storing nothing, when there is none. Used to change an existing favourite without
+    /// bringing back one that was removed in the meantime.
+    /// </summary>
+    /// <exception cref="UserDataStoreException">The store cannot be read or written, or holds a document of a newer schema version that this build must not overwrite.</exception>
+    Task<bool> ReplaceIfPresentAsync(FavoriteWorkout favorite, CancellationToken cancellationToken = default);
+
     /// <summary>Removes the favourite with the given id; false when there was none.</summary>
     /// <exception cref="UserDataStoreException">The store cannot be written, or holds a document of a newer schema version that this build must not overwrite.</exception>
     Task<bool> RemoveAsync(string id, CancellationToken cancellationToken = default);

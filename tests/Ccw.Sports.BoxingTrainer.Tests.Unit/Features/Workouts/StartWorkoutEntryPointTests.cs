@@ -66,7 +66,7 @@ public sealed class StartWorkoutEntryPointTests
         return new HomeViewModel(home, new WorkoutTexts(), _launcher, _sheet, _navigation, Substitute.For<IAppLogger>());
     }
 
-    private static FavoriteWorkoutsService NewFavorites() => new(new InMemoryFavoriteWorkoutsPort(), new MutableClock(DateTimeOffset.UnixEpoch));
+    private static FavoriteWorkoutsService NewFavorites() => TestFavoriteWorkouts.Service(new InMemoryFavoriteWorkoutsPort(), new MutableClock(DateTimeOffset.UnixEpoch));
 
     /// <summary>A curated catalog service whose cache holds one downloaded workout, as after a successful sync.</summary>
     private static async Task<CuratedCatalogService> SyncedCuratedCatalogAsync()

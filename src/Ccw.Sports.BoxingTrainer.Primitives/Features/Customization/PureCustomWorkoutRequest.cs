@@ -247,7 +247,8 @@ public static class PureCustomWorkoutRequest
             emphasis: PureExclusionEmphasis.For(excluded));
     }
 
-    private static TechniqueCategory ToCategory(RestrictableCategory restriction) => restriction switch
+    /// <summary>The technique family a restriction switches off.</summary>
+    public static TechniqueCategory ToCategory(RestrictableCategory restriction) => restriction switch
     {
         RestrictableCategory.Kicks => TechniqueCategory.Kick,
         RestrictableCategory.Knees => TechniqueCategory.Knee,

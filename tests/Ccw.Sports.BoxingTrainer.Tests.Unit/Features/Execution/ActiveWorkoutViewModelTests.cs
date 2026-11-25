@@ -44,9 +44,25 @@ public sealed class ActiveWorkoutViewModelTests
     private static readonly WorkoutPlan Plan = TwoRoundPlan();
 
     private static WorkoutPlan TwoRoundPlan() => WorkoutPlanFixtures.Workout([
-        WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.IndividualCommands, 10), WorkoutPlanFixtures.Drill("d2", DrillExecutionMode.IndividualCommands, 10)),
-        WorkoutPlanFixtures.Round("r2", 10, 0, WorkoutPlanFixtures.Drill("d3", DrillExecutionMode.IndividualCommands, 10)),
+        WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10), WorkoutPlanFixtures.Drill("d2", DrillExecutionMode.Conditioning, 10)),
+        WorkoutPlanFixtures.Round("r2", 10, 0, WorkoutPlanFixtures.Drill("d3", DrillExecutionMode.Conditioning, 10)),
     ]);
+
+    [Test]
+    public async Task ACheckpointOfAnOldStyleWorkout_IsDiscardedWithoutAsking()
+    {
+        var old = WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.IndividualCommands, 20))]);
+        await LeaveACheckpointAsync(old);
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+
+        _launcher.Prepare(old);
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(1));
+
+        await _alerts.DidNotReceive().ConfirmAsync("Continue workout?", Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+        Assert.That(_sut.Headline, Is.Not.EqualTo("Paused"));
+        await Finish(load);
+    }
 
     private async Task<Task> StartAsync()
     {
@@ -168,10 +184,10 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
     }
 
-    private async Task LeaveACheckpointAsync()
+    private async Task LeaveACheckpointAsync(WorkoutPlan? plan = null)
     {
         using var cts = new CancellationTokenSource();
-        var first = _rig.Engine.Handle(new StartWorkoutCommand(Plan), cts.Token);
+        var first = _rig.Engine.Handle(new StartWorkoutCommand(plan ?? Plan), cts.Token);
         await _rig.Pump(TimeSpan.FromSeconds(3));
         await cts.CancelAsync();
         await _rig.PumpUntilDone(first, Limit);

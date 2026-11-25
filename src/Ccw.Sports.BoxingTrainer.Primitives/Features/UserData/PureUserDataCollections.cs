@@ -52,6 +52,15 @@ public static class PureUserDataCollections
         return present is not null ? (OrderFavorites(list), present) : (UpsertFavorite(list, candidate), candidate);
     }
 
+    /// <summary>Replaces the favourite of the same id; <c>Replaced</c> is false, and nothing is added, when there is none. The list comes back in canonical order.</summary>
+    public static (IReadOnlyList<FavoriteWorkout> Favorites, bool Replaced) ReplaceFavoriteIfPresent(IEnumerable<FavoriteWorkout> existing, FavoriteWorkout favorite)
+    {
+        ArgumentNullException.ThrowIfNull(existing);
+        ArgumentNullException.ThrowIfNull(favorite);
+        var list = existing.ToList();
+        return list.Any(f => f.Id == favorite.Id) ? (UpsertFavorite(list, favorite), true) : (OrderFavorites(list), false);
+    }
+
     /// <summary>Returns <paramref name="existing"/> without the favourite of the given id, preserving the canonical order.</summary>
     public static IReadOnlyList<FavoriteWorkout> RemoveFavorite(IEnumerable<FavoriteWorkout> existing, string id)
     {

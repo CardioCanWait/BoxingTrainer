@@ -19,6 +19,14 @@ internal static class WorkoutPlanFixtures
         new(id, WorkoutObjective.Technique, TimeSpan.FromSeconds(roundSeconds), drills.Length == 0 ? [Drill($"{id}-d")] : drills, 3,
             TimeSpan.FromSeconds(restSeconds));
 
+    /// <summary>A workout of today's style, which saved-workout reading leaves as it is.</summary>
+    public static WorkoutPlan CalledWorkout() =>
+        Workout([Round("r1", 180, 60, CalledDrill("r1-d")), Round("r2", 180, 0, CalledDrill("r2-d"))]);
+
+    public static DrillPlan CalledDrill(string id) =>
+        new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, [Jab(), Cross()], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450),
+            performTime: TimeSpan.FromSeconds(4));
+
     public static WorkoutPlan Workout(RoundPlan[]? rounds = null, RoundPlan? warmUp = null, RoundPlan? coolDown = null) =>
         new("w1", CombatSport.Boxing, "boxing-standard", WorkoutObjective.Technique, SkillLevel.Beginner, TrainingMode.Shadowboxing, 4,
             rounds ?? [Round("r1"), Round("r2")], warmUp, coolDown);
