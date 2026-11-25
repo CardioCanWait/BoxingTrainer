@@ -23,6 +23,10 @@ internal sealed class UserPreferencesDtoV1
     public List<string?>? Equipment { get; set; }
 
     public List<string?>? ExcludedTechniqueIds { get; set; }
+
+    public bool? IncludeWarmUp { get; set; }
+
+    public bool? IncludeCoolDown { get; set; }
 }
 
 internal sealed class WorkoutHistoryDocumentV1

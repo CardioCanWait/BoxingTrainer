@@ -32,7 +32,7 @@ public sealed class ActiveWorkoutViewModelTests
         AppResources.Culture = CultureInfo.InvariantCulture;
         _rig = new ExecutionTestRig();
         _navigation = Substitute.For<IAppNavigationService>();
-        _launcher = new WorkoutLaunchService(_navigation);
+        _launcher = new WorkoutLaunchService(_navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>());
         var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery);
         _alerts = Substitute.For<IAlertDisplay>();
         _sut = new ActiveWorkoutViewModel(coordinator, _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);

@@ -61,7 +61,7 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
         var rest = block.RestAfter > TimeSpan.Zero
             ? Format(AppResources.SummaryRestFormat, PureActiveWorkoutDisplay.FormatClock(block.RestAfter))
             : null;
-        return new SummaryBlockView(title, focus, intervals, [.. block.Drills.Select(CreateDrill)], rest);
+        return new SummaryBlockView(title, focus, intervals, CreateDrills(block.Drills), rest);
     }
 
     private string BlockName(OutlineBlock block) => block.Kind switch
@@ -70,6 +70,29 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
         WorkoutBlockKind.CoolDown => AppResources.ActiveWorkoutPhaseCoolDown,
         _ => Format(AppResources.SummaryRoundFormat, block.RoundNumber ?? 0),
     };
+
+    /// <summary>One entry per drill, except that the called combinations of a block are one entry giving their number: listing every call would bury the workout.</summary>
+    private IReadOnlyList<SummaryDrillView> CreateDrills(IReadOnlyList<OutlineDrill> drills)
+    {
+        static bool IsCall(OutlineDrill drill) => drill.Mode == DrillExecutionMode.CalledCombination && !drill.IsFinisher;
+        var calls = drills.Count(IsCall);
+        var views = new List<SummaryDrillView>();
+        var counted = false;
+        foreach (var drill in drills)
+        {
+            if (!IsCall(drill))
+            {
+                views.Add(CreateDrill(drill));
+            }
+            else if (!counted)
+            {
+                views.Add(new SummaryDrillView(string.Empty, Format(AppResources.SummaryCalledCombinations, calls), null));
+                counted = true;
+            }
+        }
+
+        return views;
+    }
 
     private SummaryDrillView CreateDrill(OutlineDrill drill)
     {
@@ -80,6 +103,7 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
             DrillExecutionMode.CoachPacedRepetition => Format(AppResources.SummaryDrillCoachPaced, SecondsText(drill.RepeatInterval ?? drill.CommandInterval)),
             DrillExecutionMode.TimedSelfPacedRepetition => Format(AppResources.SummaryDrillSelfPaced, PureActiveWorkoutDisplay.FormatClock(drill.Duration)),
             DrillExecutionMode.Conditioning => Format(AppResources.SummaryDrillConditioning, PureActiveWorkoutDisplay.FormatClock(drill.Duration)),
+            DrillExecutionMode.CalledCombination => Format(AppResources.SummaryDrillRepeated, PureActiveWorkoutDisplay.FormatClock(drill.Duration)),
             _ => throw new ArgumentOutOfRangeException(nameof(drill), drill.Mode, "Unknown drill mode."),
         };
         var techniques = string.Join(TechniqueSeparator, drill.Techniques.Select(t => TechniqueName(t.TechniqueId)));

@@ -1,4 +1,7 @@
 using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
@@ -6,24 +9,45 @@ using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 
 /// <summary>
-/// The single entry point every list and card calls when a workout is tapped: it opens the shared "Start Workout" pop-up (Start, Customize, See Summary) for that workout through
-/// <see cref="IAppNavigationService"/>. Keeping the call here means no list knows how the pop-up looks or what its buttons do, so all of them behave identically.
+/// The single entry point every list and card calls when a workout is tapped: it opens the shared "Start Workout" pop-up (warm-up and cool-down switches, Start,
+/// Customize, See Summary) for that workout through <see cref="IAppNavigationService"/>, with the switches showing the saved choice. Keeping the call here means
+/// no list knows how the pop-up looks or what its buttons do, so all of them behave identically.
 /// </summary>
 public sealed class StartWorkoutSheetService(
     IAppNavigationService navigation,
     WorkoutLaunchService launcher,
+    UserPreferencesService preferences,
+    WorkoutTexts texts,
     IAppLogger logger)
 {
+    private const string LogCategory = "StartWorkoutSheet";
+
     /// <summary>Opens the pop-up for a workout.</summary>
     /// <param name="title">The localized workout title shown at the top.</param>
     /// <param name="subtitle">The localized summary line shown under the title.</param>
-    /// <param name="plan">The workout the three actions work on.</param>
+    /// <param name="plan">The workout the actions work on.</param>
     public Task ShowAsync(string title, string subtitle, WorkoutPlan plan)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentNullException.ThrowIfNull(subtitle);
         ArgumentNullException.ThrowIfNull(plan);
+        return OpenAsync(title, subtitle, plan);
+    }
+
+    private async Task OpenAsync(string title, string subtitle, WorkoutPlan plan)
+    {
+        var choice = UserPreferences.Default;
+        try
+        {
+            choice = await preferences.Handle(new GetUserPreferencesQuery()).ConfigureAwait(true);
+        }
+        catch (UserDataStoreException exception)
+        {
+            logger.Error(LogCategory, "The warm-up and cool-down choice could not be read.", exception);
+        }
+
         var closer = new PopupCloser();
-        return navigation.ShowStartWorkoutSheetAsync(new StartWorkoutSheetViewModel(title, subtitle, plan, launcher, navigation, closer, logger), closer);
+        var sheet = new StartWorkoutSheetViewModel(title, subtitle, plan, choice, launcher, navigation, preferences, texts, closer, logger);
+        await navigation.ShowStartWorkoutSheetAsync(sheet, closer).ConfigureAwait(true);
     }
 }

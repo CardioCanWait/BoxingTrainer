@@ -47,6 +47,9 @@ public sealed class ActiveWorkoutCoordinator(
     /// <summary>Skips the drill being run.</summary>
     public bool SkipDrill() => controls.Handle(new SkipDrillCommand());
 
+    /// <summary>Skips the warm-up or cool-down being run.</summary>
+    public bool SkipBlock() => controls.Handle(new SkipBlockCommand());
+
     /// <summary>First step of ending early: pauses and flags the stop as awaiting confirmation.</summary>
     public bool RequestStop() => controls.Handle(new RequestStopCommand());
 

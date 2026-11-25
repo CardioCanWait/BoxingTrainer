@@ -5,7 +5,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 
 /// <summary>
 /// The live controls of a running workout, one handler per button of the workout screen: pause, resume, the Slower/Faster pace steps, skipping the drill being
-/// run and the two-step stop. Each acts on the run held by the <see cref="ActiveWorkoutRegistry"/> and is ignored (false / null) when nothing is running or the
+/// run or the whole warm-up or cool-down, and the two-step stop. Each acts on the run held by the <see cref="ActiveWorkoutRegistry"/> and is ignored (false / null) when nothing is running or the
 /// state does not allow it. A pace change lets the command being spoken finish, re-times later commands and never changes the round length. Ending early is
 /// protected against accidents: <see cref="RequestStopCommand"/> pauses the workout and flags it as awaiting confirmation; <see cref="ConfirmStopCommand"/> then
 /// ends it (Interrupted, partial session recorded, checkpoint cleared) and <see cref="CancelStopCommand"/> carries on. Starting a run is
@@ -39,6 +39,13 @@ public sealed class WorkoutControlService(ActiveWorkoutRegistry registry)
     {
         ArgumentNullException.ThrowIfNull(command);
         return registry.Current?.SkipDrill() ?? false;
+    }
+
+    /// <summary>Ends the warm-up or cool-down being run; false during rounds, rests and whenever no such block is running.</summary>
+    public bool Handle(SkipBlockCommand command)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        return registry.Current?.SkipBlock() ?? false;
     }
 
     /// <summary>Pauses the workout and asks for confirmation; false when nothing can be stopped or a request is already pending.</summary>

@@ -28,7 +28,7 @@ public sealed class CustomizeViewModelTests
         var viewModel = new CustomizeViewModel(
             custom,
             new WorkoutTexts(),
-            new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
+            new WorkoutLaunchService(Substitute.For<IAppNavigationService>(), new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>()),
             Substitute.For<IAppNavigationService>(),
             Substitute.For<IAppLogger>());
 
@@ -53,7 +53,7 @@ public sealed class CustomizeViewModelTests
         var viewModel = new CustomizeViewModel(
             custom,
             new WorkoutTexts(),
-            new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
+            new WorkoutLaunchService(Substitute.For<IAppNavigationService>(), new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>()),
             Substitute.For<IAppNavigationService>(),
             Substitute.For<IAppLogger>());
 
@@ -70,7 +70,7 @@ public sealed class CustomizeViewModelTests
         return new CustomizeViewModel(
             custom,
             new WorkoutTexts(),
-            new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
+            new WorkoutLaunchService(Substitute.For<IAppNavigationService>(), new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>()),
             navigation,
             Substitute.For<IAppLogger>());
     }

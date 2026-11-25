@@ -11,6 +11,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
 
@@ -61,6 +62,7 @@ internal sealed class WorkoutRun
     private bool _pausedByStopRequest;
     private bool _stopConfirmed;
     private bool _skipRequested;
+    private bool _blockSkipRequested;
     private string? _recordedEntryId;
     private bool _drillRunning;
     private readonly TechniqueCueStyle _cueStyle;
@@ -204,6 +206,27 @@ internal sealed class WorkoutRun
             }
 
             _skipRequested = true;
+            SignalWake();
+            _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+        return true;
+    }
+
+    /// <summary>Ends the warm-up or cool-down being run, including its remaining time; false for anything else.</summary>
+    public bool SkipBlock()
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            if (_state != WorkoutExecutionState.Active || _blockKind is not (WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown) || _blockSkipRequested)
+            {
+                return false;
+            }
+
+            _blockSkipRequested = true;
             SignalWake();
             _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
             snapshot = BuildSnapshot();
@@ -488,7 +511,7 @@ internal sealed class WorkoutRun
                     _clock.Elapsed,
                     _state == WorkoutExecutionState.Completed ? WorkoutCompletionStatus.Completed : WorkoutCompletionStatus.EndedEarly,
                     _adjustments,
-                    _plan.Id);
+                    PureOptionalBlocks.SourceId(_plan.Id));
             }
             catch (DomainValidationException)
             {
@@ -632,6 +655,7 @@ internal sealed class WorkoutRun
             _pastDrills = false;
             _drillRunning = false;
             _skipRequested = false;
+            _blockSkipRequested = false;
             _countdownOrigin = null;
             _segmentStart = start;
             _segmentEnd = end;
@@ -750,7 +774,7 @@ internal sealed class WorkoutRun
         // A recovered block restarts the cues of the checkpointed drill, with only that drill's remaining countdown.
         var firstDrill = resumePoint?.DrillIndex ?? 0;
         var finisherStart = finisher is null ? end : end - finisher.Duration;
-        for (var i = firstDrill; i < round.Drills.Length && Elapsed < end; i++)
+        for (var i = firstDrill; i < round.Drills.Length && Elapsed < end && !IsBlockSkipRequested(); i++)
         {
             if (round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination)
             {
@@ -841,11 +865,7 @@ internal sealed class WorkoutRun
                 continue;
             }
 
-            lock (_gate)
-            {
-                _countdownOrigin ??= _clock.Elapsed;
-            }
-
+            // No countdown origin is recorded: the planned slot of a call is only an estimate of the real speech, and a recovered call restarts anyway.
             await SaveCheckpointAsync(force: false);
             // Other speech or a pace change may have used up the time while the call waited its turn: it is checked again as it starts, and a dropped call is re-decided.
             var allowed = perform;
@@ -891,6 +911,10 @@ internal sealed class WorkoutRun
             {
                 var mark = marks[i];
                 await WaitUntilAsync(mark.At);
+                if (IsBlockSkipRequested())
+                {
+                    return;
+                }
                 var fragments = new List<AudioFragmentKey>(mark.Lines.Count);
                 foreach (var line in mark.Lines)
                 {
@@ -1006,7 +1030,7 @@ internal sealed class WorkoutRun
     /// <summary>When no further call fits before <paramref name="until"/> and the wait is noticeable, fills it with encouragement.</summary>
     private async Task CheerQuietTailAsync(TimeSpan until)
     {
-        if (until - Elapsed <= QuietTail || _nextCheer is not { } cheer)
+        if (IsBlockSkipRequested() || until - Elapsed <= QuietTail || _nextCheer is not { } cheer)
         {
             return;
         }
@@ -1157,7 +1181,15 @@ internal sealed class WorkoutRun
     {
         lock (_gate)
         {
-            return _skipRequested;
+            return _skipRequested || _blockSkipRequested;
+        }
+    }
+
+    private bool IsBlockSkipRequested()
+    {
+        lock (_gate)
+        {
+            return _blockSkipRequested;
         }
     }
 
@@ -1220,7 +1252,7 @@ internal sealed class WorkoutRun
     /// <summary>Waits until the training clock reaches <paramref name="target"/>, keeping the checkpoint fresh on long silent stretches (rests, self-paced drills).</summary>
     private async Task WaitUntilAsync(TimeSpan target, bool endOnSkip = false)
     {
-        while (Elapsed < target && !(endOnSkip && IsSkipRequested()))
+        while (Elapsed < target && !IsBlockSkipRequested() && !(endOnSkip && IsSkipRequested()))
         {
             var step = Elapsed + CheckpointInterval;
             await WaitStepAsync(step < target ? step : target, null);

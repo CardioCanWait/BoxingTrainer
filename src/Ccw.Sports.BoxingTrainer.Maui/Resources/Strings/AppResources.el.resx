@@ -1099,4 +1099,28 @@
     <value>Δημιουργία δικής σου προπόνησης</value>
     <comment>Secondary button on the home screen that opens the customization screen to build a workout from scratch using the user's saved preferences. ccw-localization-max-chars: 36</comment>
   </data>
+  <data name="SheetWarmUpSwitch" xml:space="preserve">
+    <value>Ζέσταμα</value>
+    <comment>Label of the on/off switch in the Start Workout pop-up that keeps or leaves out the warm-up part of the workout. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="SheetCoolDownSwitch" xml:space="preserve">
+    <value>Χαλάρωση</value>
+    <comment>Label of the on/off switch in the Start Workout pop-up that keeps or leaves out the cooldown part (easy training that ends the session). ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="ActiveWorkoutSkipWarmUpButton" xml:space="preserve">
+    <value>Παράλειψη ζεστάματος</value>
+    <comment>Button on the workout screen, shown only during the warm-up, that ends the whole warm-up and moves on to the training rounds. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="ActiveWorkoutSkipCoolDownButton" xml:space="preserve">
+    <value>Παράλειψη χαλάρωσης</value>
+    <comment>Button on the workout screen, shown only during the cooldown, that ends the whole cooldown and finishes the workout. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="SummaryCalledCombinations" xml:space="preserve">
+    <value>Συνδυασμοί με παράγγελμα: {0}</value>
+    <comment>Line in the written workout summary: how many boxing combinations the coach calls out one after another in a round. {0} is that number; keep the placeholder. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="SummaryDrillRepeated" xml:space="preserve">
+    <value>Επανάληψη για {0}</value>
+    <comment>Line in the written workout summary: one combination of strikes is repeated for this long at the end of a round. {0} is the length (minutes:seconds); keep the placeholder. ccw-localization-max-chars: 40</comment>
+  </data>
 </root>

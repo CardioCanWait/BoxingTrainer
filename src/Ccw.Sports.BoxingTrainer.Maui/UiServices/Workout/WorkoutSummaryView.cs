@@ -31,6 +31,9 @@ public sealed record SummaryBlockView(string Title, string? Focus, string? Inter
 /// <param name="FinisherLabel">"Finisher" for an all-out last drill; otherwise <see langword="null"/>.</param>
 public sealed record SummaryDrillView(string Techniques, string Description, string? FinisherLabel)
 {
+    /// <summary>Whether there are technique names to show; the entry counting a round's called combinations has none.</summary>
+    public bool HasTechniques => Techniques.Length > 0;
+
     /// <summary>Whether the finisher label is shown.</summary>
     public bool IsFinisher => FinisherLabel is not null;
 }

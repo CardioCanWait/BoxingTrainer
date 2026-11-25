@@ -27,6 +27,8 @@ public static class PureUserPreferencesJson
                 TrainingMode = PureWorkoutPlanWireNames.ToWire(preferences.TrainingMode),
                 Equipment = [.. preferences.Equipment],
                 ExcludedTechniqueIds = [.. preferences.ExcludedTechniqueIds],
+                IncludeWarmUp = preferences.IncludeWarmUp,
+                IncludeCoolDown = preferences.IncludeCoolDown,
             },
         };
 
@@ -50,6 +52,8 @@ public static class PureUserPreferencesJson
             PureWorkoutPlanWireNames.ParseSport(p.Sport),
             PureWorkoutPlanWireNames.ParseTrainingMode(p.TrainingMode),
             PureUserDataJsonReader.Items(p.Equipment, "preferences.equipment"),
-            PureUserDataJsonReader.Items(p.ExcludedTechniqueIds, "preferences.excludedTechniqueIds"));
+            PureUserDataJsonReader.Items(p.ExcludedTechniqueIds, "preferences.excludedTechniqueIds"),
+            p.IncludeWarmUp ?? true,
+            p.IncludeCoolDown ?? true);
     }
 }

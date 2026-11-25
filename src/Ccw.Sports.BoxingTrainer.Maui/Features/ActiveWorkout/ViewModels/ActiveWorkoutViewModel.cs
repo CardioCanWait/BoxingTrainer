@@ -85,6 +85,12 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     [ObservableProperty]
     private bool canSkip;
 
+    [ObservableProperty]
+    private bool canSkipBlock;
+
+    [ObservableProperty]
+    private string skipBlockText = string.Empty;
+
     /// <summary>Creates the view model.</summary>
     public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, IAppNavigationService navigation, IAlertDisplay alerts, IAppLogger logger, TimeProvider time)
     {
@@ -214,6 +220,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         IsPaused = snapshot.State == WorkoutExecutionState.Paused;
         CanAdjustPace = live;
         CanSkip = snapshot.State == WorkoutExecutionState.Active && snapshot.DrillIndex >= 0;
+        CanSkipBlock = snapshot.State == WorkoutExecutionState.Active && snapshot.BlockKind is WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown;
+        SkipBlockText = _texts.SkipBlock(snapshot.BlockKind);
         PauseResumeText = _texts.PauseResume(IsPaused);
     }
 
@@ -278,6 +286,14 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     {
         _logger.Info(LogCategory, "UserAction: SkipDrill");
         _ = _workout.SkipDrill();
+        Refresh();
+    }
+
+    [RelayCommand]
+    private void SkipBlock()
+    {
+        _logger.Info(LogCategory, "UserAction: SkipBlock");
+        _ = _workout.SkipBlock();
         Refresh();
     }
 

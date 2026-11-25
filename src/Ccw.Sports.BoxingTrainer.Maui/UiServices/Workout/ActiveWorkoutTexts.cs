@@ -40,8 +40,12 @@ public sealed class ActiveWorkoutTexts
 
         if (snapshot.State == WorkoutExecutionState.Active && snapshot.DrillIndex >= 0 && snapshot.BlockIndex >= 0)
         {
-            var drills = PureWorkoutTimeline.Blocks(plan)[snapshot.BlockIndex].Round.Drills.Length;
-            return Format(AppResources.ActiveWorkoutDrillFormat, snapshot.DrillIndex + 1, drills);
+            var drills = PureWorkoutTimeline.Blocks(plan)[snapshot.BlockIndex].Round.Drills;
+
+            // A position among called combinations says nothing: a round holds spare calls and each lasts a few seconds.
+            return drills[snapshot.DrillIndex].ExecutionMode == DrillExecutionMode.CalledCombination
+                ? string.Empty
+                : Format(AppResources.ActiveWorkoutDrillFormat, snapshot.DrillIndex + 1, drills.Length);
         }
 
         return string.Empty;
@@ -55,6 +59,14 @@ public sealed class ActiveWorkoutTexts
 
     /// <summary>The label of the pause/resume button for the given state.</summary>
     public string PauseResume(bool isPaused) => isPaused ? AppResources.ActiveWorkoutResumeButton : AppResources.ActiveWorkoutPauseButton;
+
+    /// <summary>The label of the button that skips the running warm-up or cool-down; empty for other blocks.</summary>
+    public string SkipBlock(WorkoutBlockKind? kind) => kind switch
+    {
+        WorkoutBlockKind.WarmUp => AppResources.ActiveWorkoutSkipWarmUpButton,
+        WorkoutBlockKind.CoolDown => AppResources.ActiveWorkoutSkipCoolDownButton,
+        _ => string.Empty,
+    };
 
     /// <summary>The "end the workout?" question: title, message, confirm and cancel buttons.</summary>
     public (string Title, string Message, string Confirm, string Cancel) EndDialog =>
