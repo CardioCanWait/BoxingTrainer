@@ -25,12 +25,25 @@ internal sealed class ExecutionTestRig
 
     /// <summary>Creates the rig with the workout engine reading the cue style from <paramref name="voiceCueStyle"/>.</summary>
     public ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, params string[] techniquesMissingFromVoicePack)
+        : this(voiceCueStyle, new Dictionary<string, int>(), techniquesMissingFromVoicePack)
+    {
+    }
+
+    /// <summary>Creates the rig with a voice pack in which the fragments named in <paramref name="milliseconds"/> take that long instead of 400 ms.</summary>
+    public ExecutionTestRig(IReadOnlyDictionary<string, int> milliseconds)
+        : this(null, milliseconds)
+    {
+    }
+
+    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, IReadOnlyDictionary<string, int> milliseconds, params string[] techniquesMissingFromVoicePack)
     {
         Clock = new VirtualAudioClock();
-        var manifest = BuildManifest(techniquesMissingFromVoicePack);
+        var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds);
         Player = new MockAudioPlayer(manifest, Clock);
         var manifests = Substitute.For<IAudioManifestPort>();
-        manifests.GetManifestAsync(Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult(manifest));
+        manifests.GetManifestAsync(Arg.Any<CancellationToken>()).Returns(_ => Interlocked.Exchange(ref _failingLookups, 0) == 0
+            ? ValueTask.FromResult(manifest)
+            : throw new InvalidOperationException("voice pack unreadable"));
         Audio = new AudioInstructionService(Player, manifests, Clock);
         History = new FailableHistoryPort();
         Checkpoints = new InMemoryCheckpointPort();
@@ -43,16 +56,21 @@ internal sealed class ExecutionTestRig
         Engine.SnapshotChanged += (_, s) => Snapshots.Add(s);
     }
 
-    private static AudioManifest BuildManifest(string[] techniquesMissingFromVoicePack)
+    private static AudioManifest BuildManifest(string[] techniquesMissingFromVoicePack, IReadOnlyDictionary<string, int> milliseconds)
     {
         var keys = PureAudioVocabulary.FixedKeys()
             .Concat(PureSpokenTechniques.NumberKeys())
             .Concat(new[] { "jab", "cross", "rear-low-kick" }.Select(n => new AudioFragmentKey(AudioFragmentCategory.Technique, n)))
             .Where(k => !techniquesMissingFromVoicePack.Contains(k.Name));
-        return new AudioManifest("test-voice", "en-US", keys.Select(k => KeyValuePair.Create(k, new AudioFragmentTiming(TimeSpan.FromMilliseconds(400)))));
+        return new AudioManifest("test-voice", "en-US", keys.Select(k => KeyValuePair.Create(k, new AudioFragmentTiming(TimeSpan.FromMilliseconds(milliseconds.GetValueOrDefault(k.Name, 400))))));
     }
 
+    private int _failingLookups;
+
     public VirtualAudioClock Clock { get; }
+
+    /// <summary>Makes the next voice pack lookup throw.</summary>
+    public void FailNextVoicePackLookup() => Interlocked.Exchange(ref _failingLookups, 1);
 
     public RecordingAudioSession AudioSession { get; }
 

@@ -70,6 +70,59 @@ public sealed class CoachLineRuntimeTests
     }
 
     [Test]
+    public async Task RestOpening_IsSpokenWhenSavingTheCheckpointTakesTime()
+    {
+        var rig = new ExecutionTestRig();
+        rig.Checkpoints.SaveDelay = () => Task.Delay(TimeSpan.FromMilliseconds(300), rig.Clock);
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout([CalledRound("r1", 40, 60), CalledRound("r2", 40)]))), Limit);
+
+        Assert.That(rig.Plays("rest-start").Count(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task SlowEncouragement_NeverDelaysTheFinisher()
+    {
+        var slow = new[] { "good", "keep-going", "stay-sharp", "keep-guard-up", "move-around", "breathe", "reset-stance" }.ToDictionary(n => n, _ => 6000);
+        var rig = new ExecutionTestRig(slow);
+        var plan = WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 40, 0, Call("a"), Call("f", finisher: true))]);
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
+
+        Assert.That(Offset(rig, "finisher"), Is.EqualTo(10).Within(Tolerance));
+    }
+
+    [Test]
+    public async Task ATimeCallThatWouldOutlastTheRound_IsDropped()
+    {
+        var slow = new[] { "ten-seconds-left", "ten-seconds-left-2", "ten-seconds-left-3" }.ToDictionary(n => n, _ => 15000);
+        var rig = new ExecutionTestRig(slow);
+
+        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)]))), Limit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(40).Within(Tolerance));
+            Assert.That(rig.Plays("ten-seconds-left"), Is.Empty);
+        });
+    }
+
+    [Test]
+    public async Task AFailingTimeCall_EndsTheRunInsteadOfHangingIt()
+    {
+        var rig = new ExecutionTestRig();
+        var plan = WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 40, 0, Call("a"), Call("f", finisher: true))]);
+        var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
+        await rig.Pump(TimeSpan.FromSeconds(9));
+
+        rig.FailNextVoicePackLookup();
+        await rig.Pump(TimeSpan.FromSeconds(40));
+
+        Assert.That(run.IsCompleted, Is.True);
+        Assert.That(run.Exception?.InnerException, Is.InstanceOf<InvalidOperationException>());
+    }
+
+    [Test]
     public async Task AMissingWording_IsReplacedByAnotherOne()
     {
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)]), "finisher");
