@@ -25,13 +25,13 @@ internal static class DefaultTechniqueVocabulary
         Strike(list, "jab", TechniqueCategory.Punch, LeadHand, TargetLevel.High, Long, 100, Beginner, Quick, true, AllSports);
         Strike(list, "cross", TechniqueCategory.Punch, RearHand, TargetLevel.High, Mid, 90, Beginner, Committed, false, AllSports);
         Strike(list, "lead-hook", TechniqueCategory.Punch, LeadHand, TargetLevel.High, Mid, 60, Beginner, Committed, false, AllSports);
-        Strike(list, "rear-hook", TechniqueCategory.Punch, RearHand, TargetLevel.High, Mid, 30, Intermediate, Committed, false, AllSports);
-        Strike(list, "lead-uppercut", TechniqueCategory.Punch, LeadHand, TargetLevel.High, Close, 30, Intermediate, Committed, false, AllSports);
-        Strike(list, "rear-uppercut", TechniqueCategory.Punch, RearHand, TargetLevel.High, Close, 30, Intermediate, Committed, false, AllSports);
-        Strike(list, "body-jab", TechniqueCategory.Punch, LeadHand, TargetLevel.Middle, Long, 25, Intermediate, Quick, true, AllSports);
-        Strike(list, "body-cross", TechniqueCategory.Punch, RearHand, TargetLevel.Middle, Mid, 25, Intermediate, Committed, false, AllSports);
-        Strike(list, "lead-body-hook", TechniqueCategory.Punch, LeadHand, TargetLevel.Middle, Mid, 30, Intermediate, Committed, false, AllSports);
-        Strike(list, "rear-body-hook", TechniqueCategory.Punch, RearHand, TargetLevel.Middle, Mid, 20, Advanced, Committed, false, AllSports);
+        Strike(list, "rear-hook", TechniqueCategory.Punch, RearHand, TargetLevel.High, Mid, 30, Beginner, Committed, false, AllSports);
+        Strike(list, "lead-uppercut", TechniqueCategory.Punch, LeadHand, TargetLevel.High, Close, 30, Beginner, Committed, false, AllSports);
+        Strike(list, "rear-uppercut", TechniqueCategory.Punch, RearHand, TargetLevel.High, Close, 30, Beginner, Committed, false, AllSports);
+        Strike(list, "body-jab", TechniqueCategory.Punch, LeadHand, TargetLevel.Middle, Long, 25, Beginner, Quick, true, AllSports);
+        Strike(list, "body-cross", TechniqueCategory.Punch, RearHand, TargetLevel.Middle, Mid, 25, Beginner, Committed, false, AllSports);
+        Strike(list, "lead-body-hook", TechniqueCategory.Punch, LeadHand, TargetLevel.Middle, Mid, 30, Beginner, Committed, false, AllSports);
+        Strike(list, "rear-body-hook", TechniqueCategory.Punch, RearHand, TargetLevel.Middle, Mid, 20, Beginner, Committed, false, AllSports);
 
         // Kicks (teeps included). The switch kick swaps the legs only for the duration of the kick.
         Strike(list, "lead-teep", TechniqueCategory.Kick, LeadLeg, TargetLevel.Middle, Long, 40, Beginner, Quick, true, KickSports);

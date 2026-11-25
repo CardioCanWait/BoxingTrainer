@@ -85,6 +85,8 @@ internal sealed class DrillDtoV1
 
     public bool? IsFinisher { get; set; }
 
+    public long? PerformTimeMs { get; set; }
+
     public List<TechniqueDtoV1>? Techniques { get; set; }
 }
 

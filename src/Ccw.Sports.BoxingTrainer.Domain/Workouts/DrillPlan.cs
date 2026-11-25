@@ -6,7 +6,9 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Workouts;
 /// One drill inside a <see cref="RoundPlan"/>: an ordered technique sequence plus how the coach delivers it
 /// (<see cref="DrillExecutionMode"/>), its duration and timing intentions. Timing is expressed as intentions
 /// (command spacing, repeat cadence) rather than audio timestamps so the runtime can apply Slower/Faster pace changes
-/// to future scheduling. The drill never counts repetitions. Immutable and validated; compared structurally.
+/// to future scheduling. A <see cref="DrillExecutionMode.CalledCombination"/> drill additionally carries the time left to perform the combination after
+/// it was spoken; its <see cref="CommandInterval"/> is the pause between the spoken moves and its <see cref="Duration"/> the planned slot (the engine
+/// measures the real speech). The drill never counts repetitions. Immutable and validated; compared structurally.
 /// </summary>
 public sealed record DrillPlan : IEquatable<DrillPlan>
 {
@@ -19,6 +21,7 @@ public sealed record DrillPlan : IEquatable<DrillPlan>
     /// <param name="commandInterval">Intended spacing between announced techniques (not larger than the duration).</param>
     /// <param name="repeatInterval">Cadence at which the coach repeats the combination; required for coach-paced repetition and forbidden otherwise.</param>
     /// <param name="isFinisher">Whether this is a short high-effort finisher.</param>
+    /// <param name="performTime">Time left to perform the combination after it was spoken; required for called combinations and forbidden otherwise.</param>
     public DrillPlan(
         string id,
         WorkoutObjective focus,
@@ -27,7 +30,8 @@ public sealed record DrillPlan : IEquatable<DrillPlan>
         TimeSpan duration,
         TimeSpan commandInterval,
         TimeSpan? repeatInterval = null,
-        bool isFinisher = false)
+        bool isFinisher = false,
+        TimeSpan? performTime = null)
     {
         Id = Guard.NotBlank(id, nameof(id));
         Focus = Guard.Defined(focus, nameof(focus));
@@ -54,8 +58,23 @@ public sealed record DrillPlan : IEquatable<DrillPlan>
             throw new DomainValidationException("repeatInterval is only valid for coach-paced repetition.");
         }
 
+        if (executionMode == DrillExecutionMode.CalledCombination)
+        {
+            if (performTime is null)
+            {
+                throw new DomainValidationException("performTime is required for a called combination.");
+            }
+
+            Guard.Positive(performTime.Value, nameof(performTime));
+        }
+        else if (performTime is not null)
+        {
+            throw new DomainValidationException("performTime is only valid for a called combination.");
+        }
+
         RepeatInterval = repeatInterval;
         IsFinisher = isFinisher;
+        PerformTime = performTime;
     }
 
     /// <summary>Identifier unique within the workout.</summary>
@@ -82,15 +101,18 @@ public sealed record DrillPlan : IEquatable<DrillPlan>
     /// <summary>True for a short high-effort finisher.</summary>
     public bool IsFinisher { get; }
 
+    /// <summary>Time left to perform the combination after it was spoken; set only for <see cref="DrillExecutionMode.CalledCombination"/>.</summary>
+    public TimeSpan? PerformTime { get; }
+
     /// <inheritdoc />
     public bool Equals(DrillPlan? other) =>
         other is not null
         && Id == other.Id && Focus == other.Focus && ExecutionMode == other.ExecutionMode
         && Duration == other.Duration && CommandInterval == other.CommandInterval
-        && RepeatInterval == other.RepeatInterval && IsFinisher == other.IsFinisher
+        && RepeatInterval == other.RepeatInterval && IsFinisher == other.IsFinisher && PerformTime == other.PerformTime
         && ImmutableLists.SequenceEqual(Techniques, other.Techniques);
 
     /// <inheritdoc />
     public override int GetHashCode() =>
-        HashCode.Combine(Id, Focus, ExecutionMode, Duration, CommandInterval, RepeatInterval, IsFinisher, ImmutableLists.Hash(Techniques));
+        HashCode.Combine(Id, Focus, ExecutionMode, Duration, CommandInterval, RepeatInterval, HashCode.Combine(IsFinisher, PerformTime), ImmutableLists.Hash(Techniques));
 }

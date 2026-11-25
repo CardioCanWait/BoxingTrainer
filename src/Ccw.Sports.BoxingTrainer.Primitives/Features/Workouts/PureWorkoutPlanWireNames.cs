@@ -89,6 +89,7 @@ internal static class PureWorkoutPlanWireNames
         DrillExecutionMode.CoachPacedRepetition => "coachPacedRepetition",
         DrillExecutionMode.TimedSelfPacedRepetition => "timedSelfPacedRepetition",
         DrillExecutionMode.Conditioning => "conditioning",
+        DrillExecutionMode.CalledCombination => "calledCombination",
         _ => throw Unmapped(value),
     };
 
@@ -99,6 +100,7 @@ internal static class PureWorkoutPlanWireNames
         "coachPacedRepetition" => DrillExecutionMode.CoachPacedRepetition,
         "timedSelfPacedRepetition" => DrillExecutionMode.TimedSelfPacedRepetition,
         "conditioning" => DrillExecutionMode.Conditioning,
+        "calledCombination" => DrillExecutionMode.CalledCombination,
         _ => throw Unknown(nameof(DrillDtoV1.ExecutionMode), wire),
     };
 

@@ -101,9 +101,17 @@ public sealed class TransitionMatrixTests
         Assert.Multiple(() =>
         {
             Assert.That(matrix.Contains("jab"), Is.True);
-            Assert.That(matrix.Contains("rear-hook"), Is.False);
+            Assert.That(matrix.Contains("lead-low-kick"), Is.False);
             Assert.That(matrix.Contains("switch-stance"), Is.False);
         });
+    }
+
+    [Test]
+    public void Beginner_MayUseEveryPunch()
+    {
+        var matrix = Matrix(SportRuleset.Boxing, SkillLevel.Beginner);
+
+        Assert.That(Catalog.InCategory(TechniqueCategory.Punch).Select(p => p.Id).Where(id => !matrix.Contains(id)), Is.Empty);
     }
 
     [Test]
