@@ -7,7 +7,7 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Planning;
 
 /// <summary>
 /// Builds the optional warm-up and cooldown blocks as ordinary <see cref="RoundPlan"/>s. The warm-up is up to five thirty second movements (each an exercise
-/// drill the engine announces and counts down) followed by easy called shadow boxing; the cooldown is easy called combinations. Calls use the beginner pace and
+/// drill the engine announces and counts down; the block shrinks with excluded movements) followed by easy called shadow boxing; the cooldown is easy called combinations. Calls use the beginner pace and
 /// punches only, or any allowed strike when the athlete excluded every punch. Excluded movements are left out; when nothing at all can be called the warm-up is
 /// movements only and there is no cooldown. Lengths always stay within <see cref="WorkoutDurationCaps"/>. Deterministic per matrix, seed, emphasis and intensity.
 /// </summary>
@@ -58,9 +58,11 @@ public sealed class WarmUpCoolDownPlanner
     public RoundPlan? WarmUp(string roundId, int workoutIntensity, TimeSpan restAfter)
     {
         Guard.NotBlank(roundId, nameof(roundId));
-        var total = WarmUpDuration(_matrix.Level, workoutIntensity, _caps);
         var difficulty = Math.Min(workoutIntensity, WarmUpCeiling);
         var movements = _matrix.Techniques.Where(t => t.Category == TechniqueCategory.WarmUp && _emphasis.IsAllowed(t.Id)).ToList();
+
+        // Excluded movements shorten the block; it is not padded with silence.
+        var total = Min(WarmUpDuration(_matrix.Level, workoutIntensity, _caps), ((ExerciseLength + AnnouncementAllowance) * movements.Count) + ShadowBoxing);
         var fitting = Math.Max(0, (int)((total - (ShadowBoxing / 2)) / (ExerciseLength + AnnouncementAllowance)));
 
         var drills = ImmutableArray.CreateBuilder<DrillPlan>();

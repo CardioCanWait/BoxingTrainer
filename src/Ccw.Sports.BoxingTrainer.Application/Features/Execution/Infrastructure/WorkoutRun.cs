@@ -798,9 +798,16 @@ internal sealed class WorkoutRun
                 continue;
             }
 
+            // A warm-up movement announced as thirty seconds gets them all, or is left out.
+            var offset = i == firstDrill ? resumePoint?.ElapsedInDrill ?? TimeSpan.Zero : TimeSpan.Zero;
+            if (block.Kind == WorkoutBlockKind.WarmUp && IsCountedDown(round.Drills[i]) && !await RunsInFullAsync(round.Drills[i], offset, end))
+            {
+                continue;
+            }
+
             SetDrill(i);
             await SaveCheckpointAsync(force: true);
-            await RunDrillAsync(round.Drills[i], finisherStart, i == firstDrill ? resumePoint?.ElapsedInDrill ?? TimeSpan.Zero : TimeSpan.Zero);
+            await RunDrillAsync(round.Drills[i], finisherStart, offset);
             EndDrill();
         }
     }
@@ -1108,7 +1115,7 @@ internal sealed class WorkoutRun
     {
         var cues = PureDrillCuePlan.Create(drill, _cueStyle);
         var countdownStart = Elapsed;
-        var exercise = drill.ExecutionMode == DrillExecutionMode.Conditioning && drill.Duration == ExerciseWithCountdown;
+        var exercise = IsCountedDown(drill);
         var intro = cues.Intro;
         if (exercise && intro.Count > 0 && intro[^1].Category == AudioFragmentCategory.Duration && await ResolveAsync(CoachLine.ThirtySecondsStart) is { } thirty)
         {
@@ -1188,6 +1195,17 @@ internal sealed class WorkoutRun
         }
 
         await WaitUntilAsync(drillEnd, endOnSkip: true);
+    }
+
+    /// <summary>Whether the drill is a thirty second movement the coach announces and counts down.</summary>
+    private static bool IsCountedDown(DrillPlan drill) => drill.ExecutionMode == DrillExecutionMode.Conditioning && drill.Duration == ExerciseWithCountdown;
+
+    /// <summary>Whether the announcement and the whole remaining countdown of a drill end before <paramref name="deadline"/>.</summary>
+    private async Task<bool> RunsInFullAsync(DrillPlan drill, TimeSpan offsetInDrill, TimeSpan deadline)
+    {
+        var intro = PureDrillCuePlan.Create(drill, _cueStyle).Intro;
+        var speech = intro.Count == 0 ? TimeSpan.Zero : await EstimateAsync(intro, TimeSpan.Zero) ?? TimeSpan.Zero;
+        return Elapsed + speech + (drill.Duration - offsetInDrill) <= deadline;
     }
 
     /// <summary>The time calls of a thirty second movement: twenty seconds left, a word of encouragement, ten seconds left.</summary>

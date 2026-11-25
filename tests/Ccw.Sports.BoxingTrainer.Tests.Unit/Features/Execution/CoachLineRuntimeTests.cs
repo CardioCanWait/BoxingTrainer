@@ -248,6 +248,18 @@ public sealed class CoachLineRuntimeTests
     }
 
     [Test]
+    public async Task WarmUpMovement_ThatCannotRunItsFullLength_IsNotStarted()
+    {
+        var rig = new ExecutionTestRig(new Dictionary<string, int> { ["jumping-jacks"] = 20000 });
+        var warmUp = WorkoutPlanFixtures.Round("w", 66, 0, Exercise("w-1"), Exercise("w-2"));
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(
+            WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 20, 0, Call("r1-a"))], warmUp: warmUp))), Limit);
+
+        Assert.That(rig.Plays("jumping-jacks").Count(), Is.EqualTo(1));
+    }
+
+    [Test]
     public async Task CalledWarmUp_GetsNoRoundTimeCalls()
     {
         var warmUp = WorkoutPlanFixtures.Round("w", 100, 0, Call("w-a"), Call("w-b"));

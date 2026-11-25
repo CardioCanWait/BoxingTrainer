@@ -126,6 +126,32 @@ public sealed class PlanningPolicyTests
         });
     }
 
+    [TestCase(0, 195)]
+    [TestCase(2, 129)]
+    [TestCase(5, 30)]
+    public void WarmUp_ShrinksWithTheMovementsTheAthleteExcluded(int excluded, int seconds)
+    {
+        var emphasis = Exercises.Take(excluded).Aggregate(EmphasisProfile.Default, (p, id) => p.With(id, TechniqueEmphasis.Excluded));
+        var warmUp = new WarmUpCoolDownPlanner(Matrix(SportRuleset.Boxing, SkillLevel.Beginner), 1, emphasis: emphasis).WarmUp("w", 5, TimeSpan.Zero)!;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(warmUp.Duration, Is.EqualTo(TimeSpan.FromSeconds(seconds)));
+            Assert.That(warmUp.Drills.Count(d => d.ExecutionMode == DrillExecutionMode.Conditioning), Is.EqualTo(5 - excluded));
+            Assert.That(new WorkoutValidator().Validate(new WorkoutPlan("w", CombatSport.Boxing, "standard", WorkoutObjective.Technique, SkillLevel.Beginner,
+                TrainingMode.HeavyBag, 5, [warmUp])).Issues.Where(i => i.Code == WorkoutIssueCode.IdleRoundTime), Is.Empty);
+        });
+    }
+
+    [Test]
+    public void WarmUp_WithNothingLeftToDo_IsLeftOut()
+    {
+        var nothing = Exercises.Concat(Catalog.InCategory(TechniqueCategory.Punch).Select(t => t.Id))
+            .Aggregate(EmphasisProfile.Default, (p, id) => p.With(id, TechniqueEmphasis.Excluded));
+
+        Assert.That(new WarmUpCoolDownPlanner(Matrix(SportRuleset.Boxing, SkillLevel.Beginner), 1, emphasis: nothing).WarmUp("w", 5, TimeSpan.Zero), Is.Null);
+    }
+
     [Test]
     public void NoDrillRepeatingOneThingExceedsThirtySeconds()
     {
