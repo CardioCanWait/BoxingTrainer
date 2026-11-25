@@ -51,21 +51,33 @@ public sealed class CalledRoundGenerator
         var called = new List<ImmutableArray<TechniqueDefinition>>();
         var planned = TimeSpan.Zero;
         var nextExerciseAt = ExerciseEvery - ExerciseLength;
+        void PlaceExercise()
+        {
+            drills.Add(new DrillPlan($"{roundId}-d{drills.Count + 1}", _options.Objective, DrillExecutionMode.Conditioning,
+                [exercises.Dequeue().ToCall()], ExerciseLength, ExerciseLength));
+            planned += ExerciseLength;
+            nextExerciseAt += ExerciseEvery;
+        }
+
         while (true)
         {
-            if (exercises.Count > 0 && planned >= nextExerciseAt && planned + ExerciseLength <= flowTime)
+            if (exercises.Count > 0 && planned >= nextExerciseAt)
             {
-                var exercise = exercises.Dequeue();
-                drills.Add(new DrillPlan($"{roundId}-d{drills.Count + 1}", _options.Objective, DrillExecutionMode.Conditioning,
-                    [exercise.ToCall()], ExerciseLength, ExerciseLength));
-                planned += ExerciseLength;
-                nextExerciseAt += ExerciseEvery;
+                PlaceExercise();
                 continue;
             }
 
             var combination = required.TryPeek(out var wanted) ? flow.NextWith(random, maxLength, wanted) : flow.Next(random, maxLength);
             var perform = CallTiming.Perform(combination, _options.Skill, _options.Intensity, memorised: false);
             var slot = CallTiming.PlannedSpeech(combination.Length, _options.Skill) + perform;
+
+            // The end of the flow is kept free for the exercises still waiting: a call that would eat into it gives way to the next one.
+            if (exercises.Count > 0 && planned + slot > flowTime - (ExerciseLength * exercises.Count))
+            {
+                PlaceExercise();
+                continue;
+            }
+
             if (planned + slot > flowTime)
             {
                 break;
@@ -104,6 +116,16 @@ public sealed class CalledRoundGenerator
     private Queue<TechniqueDefinition> Exercises(GenerationRandom random, TimeSpan flowTime, List<TechniqueDefinition> mandatory)
     {
         var exercises = new Queue<TechniqueDefinition>(mandatory.Where(t => t.Category == TechniqueCategory.Conditioning));
+        if (exercises.Count > 0 && !_options.AllowConditioning)
+        {
+            throw new DomainValidationException($"Mandatory exercise '{exercises.Peek().Id}' cannot be used because conditioning is not allowed.");
+        }
+
+        if (ExerciseLength * exercises.Count > flowTime)
+        {
+            throw new DomainValidationException($"The round is too short for its {exercises.Count} mandatory exercise(s).");
+        }
+
         if (!_options.AllowConditioning || _options.Objective is not (WorkoutObjective.HighIntensityConditioning or WorkoutObjective.MixedConditioning))
         {
             return exercises;

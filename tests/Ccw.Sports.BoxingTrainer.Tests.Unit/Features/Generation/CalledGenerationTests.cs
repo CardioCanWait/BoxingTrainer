@@ -191,6 +191,48 @@ public sealed class CalledGenerationTests
         Assert.That(Round(Options(SportRuleset.Boxing, SkillLevel.Intermediate, objective: WorkoutObjective.HighIntensityConditioning, conditioning: false)).Drills
             .Select(d => d.ExecutionMode), Has.All.EqualTo(DrillExecutionMode.CalledCombination));
 
+    [TestCase(90, 1)]
+    [TestCase(150, 2)]
+    [TestCase(180, 2)]
+    [TestCase(210, 3)]
+    public void Round_ForConditioning_PlacesEveryExerciseWhateverTheCallsLast(int seconds, int exercises)
+    {
+        foreach (var skill in Enum.GetValues<SkillLevel>())
+        {
+            for (var seed = 0; seed < 30; seed++)
+            {
+                var round = Round(Options(SportRuleset.Boxing, skill, seed, objective: WorkoutObjective.MixedConditioning), seconds: seconds);
+
+                Assert.That(round.Drills.Count(d => d.ExecutionMode == DrillExecutionMode.Conditioning), Is.EqualTo(exercises), $"{skill}, seed {seed}");
+            }
+        }
+    }
+
+    [Test]
+    public void Round_PlacesAMandatoryExerciseEvenWhenTheFlowIsShort()
+    {
+        var emphasis = EmphasisProfile.Default.With("burpee", TechniqueEmphasis.Mandatory);
+        for (var seed = 0; seed < 20; seed++)
+        {
+            var round = Round(Options(SportRuleset.Boxing, SkillLevel.Intermediate, seed, emphasis), seconds: 60);
+
+            Assert.That(round.Drills.SelectMany(d => d.Techniques).Select(t => t.TechniqueId), Does.Contain("burpee"), $"seed {seed}");
+        }
+    }
+
+    [Test]
+    public void Round_RefusesAMandatoryExerciseWhenConditioningIsOff() =>
+        Assert.Throws<DomainValidationException>(() => Round(Options(SportRuleset.Boxing, SkillLevel.Intermediate,
+            emphasis: EmphasisProfile.Default.With("burpee", TechniqueEmphasis.Mandatory), conditioning: false)));
+
+    [Test]
+    public void Round_RefusesMoreMandatoryExercisesThanItCanHold()
+    {
+        var emphasis = EmphasisProfile.Default.With("burpee", TechniqueEmphasis.Mandatory).With("sprawl", TechniqueEmphasis.Mandatory);
+
+        Assert.Throws<DomainValidationException>(() => Round(Options(SportRuleset.Boxing, SkillLevel.Intermediate, emphasis: emphasis), seconds: 60));
+    }
+
     [Test]
     public void Round_TooShortForAFinisher_IsAllFlow()
     {
