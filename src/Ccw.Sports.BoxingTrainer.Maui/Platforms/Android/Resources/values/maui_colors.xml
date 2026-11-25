@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matches MauiSplashScreen Color="#070B14" for Android (which skips Resizetizer splash generation in favor of WebP drawables). -->
+<resources>
+    <color name="maui_splash_color">#ff070b14</color>
+</resources>
