@@ -260,6 +260,12 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 return AudioCueResult.Of(AudioCueOutcome.Dropped);
             }
 
+            // Asked last, so it sees everything that happened while the cue waited its turn.
+            if (cue.Command.StartCondition is { } condition && !condition())
+            {
+                return AudioCueResult.Of(AudioCueOutcome.Dropped);
+            }
+
             foreach (var fragment in cue.Command.Fragments)
             {
                 if (playbackStarted && cue.Command.FragmentGap > TimeSpan.Zero)

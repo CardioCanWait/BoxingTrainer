@@ -11,4 +11,5 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 /// <param name="Priority">Importance when several cues are waiting.</param>
 /// <param name="MaxStartDelay">Longest acceptable wait before playback starts, or null for no limit.</param>
 /// <param name="FragmentGap">Silence between two fragments of the cue; none by default.</param>
-public sealed record EnqueueAudioCueCommand(IReadOnlyList<AudioFragmentKey> Fragments, AudioCuePriority Priority = AudioCuePriority.Normal, TimeSpan? MaxStartDelay = null, TimeSpan FragmentGap = default);
+/// <param name="StartCondition">Asked when the cue gets its turn, right before the first fragment; when it answers false the cue is dropped. It must be quick and must not call the scheduler.</param>
+public sealed record EnqueueAudioCueCommand(IReadOnlyList<AudioFragmentKey> Fragments, AudioCuePriority Priority = AudioCuePriority.Normal, TimeSpan? MaxStartDelay = null, TimeSpan FragmentGap = default, Func<bool>? StartCondition = null);

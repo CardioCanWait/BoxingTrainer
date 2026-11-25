@@ -68,6 +68,24 @@ public sealed class AudioInstructionServiceTests
     }
 
     [Test]
+    public async Task StartCondition_ThatNoLongerHoldsWhenTheCueGetsItsTurn_DropsTheCue()
+    {
+        var allowed = true;
+        var first = Enqueue(["jab"]);
+        var second = _service.Handle(new EnqueueAudioCueCommand([Technique("cross")], StartCondition: () => allowed), CancellationToken.None);
+        allowed = false;
+        for (var i = 0; i < 20 && !second.IsCompleted; i++)
+        {
+            _clock.Advance(Ms(100));
+            await Task.Delay(1);
+        }
+
+        Assert.That((await Done(second)).Outcome, Is.EqualTo(AudioCueOutcome.Dropped));
+        Assert.That((await Done(first)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
+        Assert.That(_player.Plays.Select(p => p.Key.Name), Is.EqualTo(new[] { "jab" }));
+    }
+
+    [Test]
     public void NegativeFragmentGap_IsRefused() =>
         Assert.Throws<ArgumentException>(() => _ = _service.Handle(new EnqueueAudioCueCommand([Technique("jab")], FragmentGap: Ms(-1)), CancellationToken.None));
 
