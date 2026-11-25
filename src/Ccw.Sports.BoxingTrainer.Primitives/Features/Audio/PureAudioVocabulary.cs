@@ -92,8 +92,8 @@ public static class PureAudioVocabulary
     });
 
     /// <summary>
-    /// Every non-technique key a complete voice pack must contain: all instructions, transitions, feedback phrases and
-    /// announced durations. Technique keys depend on the technique catalogue; get them from <see cref="ForTechnique"/>.
+    /// Every non-technique key a complete voice pack must contain: all instructions, transitions, feedback phrases,
+    /// announced durations and the wordings of the coach lines. Technique keys depend on the technique catalogue; get them from <see cref="ForTechnique"/>.
     /// </summary>
     public static IReadOnlyList<AudioFragmentKey> FixedKeys()
     {
@@ -102,6 +102,7 @@ public static class PureAudioVocabulary
         keys.AddRange(Enum.GetValues<AudioTransitionCue>().Select(ForTransition));
         keys.AddRange(Enum.GetValues<AudioFeedbackCue>().Select(ForFeedback));
         keys.AddRange(AnnouncedDurations.Select(d => new AudioFragmentKey(AudioFragmentCategory.Duration, d.Name)));
+        keys.AddRange(PureCoachLines.NewKeys());
         return keys;
     }
 

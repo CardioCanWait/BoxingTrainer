@@ -47,7 +47,8 @@ internal sealed class ExecutionTestRig
     {
         var keys = PureAudioVocabulary.FixedKeys()
             .Concat(PureSpokenTechniques.NumberKeys())
-            .Concat(new[] { "jab", "cross", "rear-low-kick" }.Except(techniquesMissingFromVoicePack).Select(n => new AudioFragmentKey(AudioFragmentCategory.Technique, n)));
+            .Concat(new[] { "jab", "cross", "rear-low-kick" }.Select(n => new AudioFragmentKey(AudioFragmentCategory.Technique, n)))
+            .Where(k => !techniquesMissingFromVoicePack.Contains(k.Name));
         return new AudioManifest("test-voice", "en-US", keys.Select(k => KeyValuePair.Create(k, new AudioFragmentTiming(TimeSpan.FromMilliseconds(400)))));
     }
 

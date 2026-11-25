@@ -20,7 +20,8 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// one cue at a time, and the exercise countdown of a drill with an opening announcement starts only when that announcement
 /// has finished. A called combination is spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
 /// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
-/// a whole call fits. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
+/// a whole call fits. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
+/// start just ahead of them) and encouragement between calls; every rest is announced, with rotating wordings. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
 /// and wakes on every state change so it can re-evaluate. Every state change goes through
 /// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
 /// all mutable state is guarded by one lock.
@@ -65,6 +66,16 @@ internal sealed class WorkoutRun
     private readonly TechniqueCueStyle _cueStyle;
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
 
+    private static readonly TimeSpan ImminentMark = TimeSpan.FromMilliseconds(1800);
+    private static readonly TimeSpan MarkClearance = TimeSpan.FromSeconds(6);
+    private static readonly TimeSpan CheerClearance = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan QuietTail = TimeSpan.FromMilliseconds(2500);
+
+    private readonly Dictionary<CoachLine, int> _lineTurns = [];
+    private readonly GenerationRandom _encouragement;
+    private PendingMark? _pendingMark;
+    private (TimeSpan At, AudioFragmentKey Phrase)? _nextCheer;
+
     private bool _checkpointsClosed;
     private long _lastCheckpointTimestamp;
 
@@ -81,6 +92,7 @@ internal sealed class WorkoutRun
         CancellationToken cancellationToken)
     {
         _plan = plan;
+        _encouragement = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
         _cueStyle = cueStyle;
         _resume = resumeFrom;
         _audio = audio;
@@ -332,7 +344,7 @@ internal sealed class WorkoutRun
             var blocks = PureWorkoutTimeline.Blocks(_plan);
             for (var i = _resume?.BlockIndex ?? 0; i < blocks.Count; i++)
             {
-                await RunBlockAsync(blocks[i], isLast: i == blocks.Count - 1, resumePoint: i == _resume?.BlockIndex ? _resume : null);
+                await RunBlockAsync(blocks[i], isLast: i == blocks.Count - 1, Upcoming(blocks, i + 1), resumePoint: i == _resume?.BlockIndex ? _resume : null);
             }
 
             Transition(ExecutionTrigger.Finish, stopClock: true);
@@ -552,6 +564,16 @@ internal sealed class WorkoutRun
         return new WorkoutCheckpoint(_plan.Id, _time.GetUtcNow(), _blockIndex, running, paused, elapsed - _segmentStart, drillIndex, inDrill < TimeSpan.Zero ? TimeSpan.Zero : inDrill, elapsed, _pacePercent, _adjustments);
     }
 
+    /// <summary>A mark that is waiting to be spoken; <see cref="Spoken"/> completes when it has been.</summary>
+    private sealed class PendingMark(TimeSpan at, IReadOnlyList<CoachLine> lines)
+    {
+        public TimeSpan At { get; } = at;
+
+        public IReadOnlyList<CoachLine> Lines { get; } = lines;
+
+        public TaskCompletionSource Spoken { get; } = NewSignal();
+    }
+
     private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private void SignalWake()
@@ -645,7 +667,12 @@ internal sealed class WorkoutRun
 
     private TimeSpan Elapsed => Now().Elapsed;
 
-    private async Task RunBlockAsync(WorkoutBlock block, bool isLast, WorkoutCheckpoint? resumePoint)
+    private UpcomingBlock Upcoming(IReadOnlyList<WorkoutBlock> blocks, int index) =>
+        index >= blocks.Count || !PureActiveWorkoutDisplay.TryGetRound(_plan, index, out var number, out var total)
+            ? UpcomingBlock.Other
+            : number == total && total > 1 ? UpcomingBlock.LastRound : UpcomingBlock.Round;
+
+    private async Task RunBlockAsync(WorkoutBlock block, bool isLast, UpcomingBlock upcoming, WorkoutCheckpoint? resumePoint)
     {
         var round = block.Round;
         var resumeElapsed = resumePoint?.ElapsedInSegment ?? TimeSpan.Zero;
@@ -658,13 +685,28 @@ internal sealed class WorkoutRun
             if (block.Kind == WorkoutBlockKind.Round && resumePoint is null)
             {
                 // Spoken inside the round time; the first drill starts when it has finished so command spacing is measured from real speech.
-                await SpeakAndWaitAsync([PureAudioVocabulary.ForTransition(AudioTransitionCue.RoundStart)], AudioCuePriority.High);
+                var opening = new List<AudioFragmentKey>();
+                if (PureActiveWorkoutDisplay.TryGetRound(_plan, block.Index, out var number, out var total) && number == total && total > 1
+                    && await ResolveAsync(CoachLine.LastRound) is { } lastRound)
+                {
+                    opening.Add(lastRound);
+                }
+
+                opening.Add(PureAudioVocabulary.ForTransition(AudioTransitionCue.RoundStart));
+                await SpeakAndWaitAsync(opening, AudioCuePriority.High);
             }
 
             // A recovered block restarts the cues of the checkpointed drill, with only that drill's remaining countdown.
             var firstDrill = resumePoint?.DrillIndex ?? 0;
             var finisher = round.Drills[^1] is { IsFinisher: true, ExecutionMode: DrillExecutionMode.CalledCombination } last ? last : null;
             var finisherStart = finisher is null ? end : end - finisher.Duration;
+            var called = round.Drills.Any(d => d.ExecutionMode == DrillExecutionMode.CalledCombination);
+            var marks = called ? RunMarksAsync(PureCoachSchedule.RoundMarks(round.Duration, finisher?.Duration), start) : Task.CompletedTask;
+            if (called)
+            {
+                ScheduleCheer();
+            }
+
             for (var i = firstDrill; i < round.Drills.Length && Elapsed < end; i++)
             {
                 if (round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination)
@@ -686,7 +728,13 @@ internal sealed class WorkoutRun
             }
 
             SetDrill(-1);
+            if (called)
+            {
+                await CheerQuietTailAsync(end);
+            }
+
             await WaitUntilAsync(end);
+            await marks;
             _audio.Handle(new CancelPendingAudioCommand(StopCurrent: false));
             if (isLast)
             {
@@ -703,12 +751,9 @@ internal sealed class WorkoutRun
             var restStart = Elapsed - resumeElapsed;
             SetSegment(block.Index, block.Kind, 0, restStart, restStart + block.RestAfter);
             await SaveCheckpointAsync(force: true);
-            if (resumePoint?.State != WorkoutExecutionState.Resting)
-            {
-                _ = Enqueue([PureAudioVocabulary.ForTransition(AudioTransitionCue.RestStart)], AudioCuePriority.High, null);
-            }
-
+            var announcements = RunMarksAsync(PureCoachSchedule.RestMarks(block.RestAfter, upcoming), restStart);
             await WaitUntilAsync(restStart + block.RestAfter);
+            await announcements;
             Transition(ExecutionTrigger.EndRest);
         }
     }
@@ -730,6 +775,7 @@ internal sealed class WorkoutRun
         if (isFinisher)
         {
             // Already the current drill while waiting, so a checkpoint taken now resumes at the finisher and not at the call before it.
+            await CheerQuietTailAsync(finisherStart);
             await WaitUntilAsync(finisherStart);
         }
 
@@ -749,6 +795,7 @@ internal sealed class WorkoutRun
         while (!IsSkipRequested())
         {
             await GateAsync();
+            await HoldForImminentMarkAsync();
             var estimate = await EstimateAsync(words, cues.FragmentGap);
             if (estimate is not { } speech)
             {
@@ -783,13 +830,135 @@ internal sealed class WorkoutRun
             }
 
             await WaitPerformAsync(perform, deadline);
-            if (!repeats || shortened)
+            if (!repeats)
+            {
+                await CheerIfDueAsync(deadline);
+                return;
+            }
+
+            if (shortened)
             {
                 return;
             }
 
             perform = drill.PerformTime!.Value;
         }
+    }
+
+    /// <summary>
+    /// Speaks the marks of a segment that starts at <paramref name="segmentStart"/> when the training clock reaches them; marks already passed (a recovered
+    /// workout) are left out. A mark is spoken ahead of any waiting call as soon as the voice is free.
+    /// </summary>
+    private Task RunMarksAsync(IReadOnlyList<CoachMark> marks, TimeSpan segmentStart)
+    {
+        var elapsed = Elapsed;
+        var due = marks.Where(m => segmentStart + m.Offset >= elapsed).Select(m => new PendingMark(segmentStart + m.Offset, m.Lines)).ToList();
+        SetPendingMark(due.Count > 0 ? due[0] : null);
+        return SpeakMarksAsync(due);
+    }
+
+    private async Task SpeakMarksAsync(List<PendingMark> marks)
+    {
+        for (var i = 0; i < marks.Count; i++)
+        {
+            var mark = marks[i];
+            await WaitUntilAsync(mark.At);
+            var fragments = new List<AudioFragmentKey>(mark.Lines.Count);
+            foreach (var line in mark.Lines)
+            {
+                if (await ResolveAsync(line) is { } fragment)
+                {
+                    fragments.Add(fragment);
+                }
+            }
+
+            if (fragments.Count > 0)
+            {
+                await SpeakAndWaitAsync(fragments, AudioCuePriority.High);
+            }
+
+            // The next mark is in place before this one is released, so a call waiting on it sees the right one.
+            SetPendingMark(i + 1 < marks.Count ? marks[i + 1] : null);
+            mark.Spoken.TrySetResult();
+        }
+    }
+
+    private void SetPendingMark(PendingMark? mark)
+    {
+        lock (_gate)
+        {
+            _pendingMark = mark;
+        }
+    }
+
+    private PendingMark? NextMark()
+    {
+        lock (_gate)
+        {
+            return _pendingMark;
+        }
+    }
+
+    /// <summary>A call does not start just ahead of a mark: it waits until the mark has been spoken.</summary>
+    private async Task HoldForImminentMarkAsync()
+    {
+        if (NextMark() is { } mark && mark.At - Elapsed <= ImminentMark)
+        {
+            await mark.Spoken.Task.WaitAsync(_ct);
+        }
+    }
+
+    /// <summary>The wording to use now for a coach line: the next one in turn that the voice can speak; null when it can speak none.</summary>
+    private async Task<AudioFragmentKey?> ResolveAsync(CoachLine line)
+    {
+        int turn;
+        lock (_gate)
+        {
+            turn = _lineTurns.GetValueOrDefault(line);
+            _lineTurns[line] = turn + 1;
+        }
+
+        foreach (var key in PureCoachLines.Rotation(line, turn))
+        {
+            if (await EstimateAsync([key], TimeSpan.Zero) is not null)
+            {
+                return key;
+            }
+        }
+
+        return null;
+    }
+
+    private void ScheduleCheer()
+    {
+        var (gap, phrase) = PureCoachSchedule.NextEncouragement(_encouragement);
+        _nextCheer = (Elapsed + gap, phrase);
+    }
+
+    /// <summary>Encourages between two calls when it is time to, unless a fixed point or a mark is close.</summary>
+    private async Task CheerIfDueAsync(TimeSpan deadline)
+    {
+        var elapsed = Elapsed;
+        if (IsSkipRequested() || _nextCheer is not { } cheer || elapsed < cheer.At || deadline - elapsed <= CheerClearance
+            || (NextMark() is { } mark && mark.At - elapsed <= MarkClearance))
+        {
+            return;
+        }
+
+        await SpeakAndWaitAsync([cheer.Phrase], AudioCuePriority.Normal);
+        ScheduleCheer();
+    }
+
+    /// <summary>When no further call fits before <paramref name="until"/> and the wait is noticeable, fills it with encouragement.</summary>
+    private async Task CheerQuietTailAsync(TimeSpan until)
+    {
+        if (until - Elapsed <= QuietTail || _nextCheer is not { } cheer)
+        {
+            return;
+        }
+
+        await SpeakAndWaitAsync([cheer.Phrase], AudioCuePriority.Normal);
+        ScheduleCheer();
     }
 
     /// <summary>The first call of a finisher has not been performed yet, so it gets the full time of a new combination when that is longer than the planned repeat time.</summary>

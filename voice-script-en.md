@@ -2,7 +2,7 @@
 
 Source of truth: `PureAudioVocabulary` (Primitives), `AudioInstructionCue` / `AudioTransitionCue` / `AudioFeedbackCue` (Domain/Audio),
 `DefaultTechniqueVocabulary` (Domain/Techniques), `PureVoicePackLayout` (Primitives), as of master `efb1f4c`.
-Total: **87 recordings** = 57 technique + 6 instruction + 7 transition + 6 feedback + 11 duration.
+Total: **117 recordings** = 57 technique + 6 instruction + 37 transition (7 cues and 30 coach line wordings) + 6 feedback + 11 duration.
 Technique phrases and the spoken wording of durations are proposals; the instruction, transition and feedback phrases are fixed by the code comments.
 
 ## Output rules for the generating agent
@@ -158,6 +158,42 @@ Whole phrases, used in drill announcements after the technique name(s).
 | duration.2-minutes | Two minutes! |
 | duration.3-minutes | Three minutes! |
 | duration.5-minutes | Five minutes! |
+
+## 6. Coach line wordings (30): `voices/{voiceId}/transition/{name}`
+Extra wordings of repeated coach lines (`PureCoachLines`, BXT-26). The first wording of a line that already had a recording keeps its original key
+(for example `transition.ten-seconds-left`, `duration.30-seconds`); the numbered keys are alternatives the app rotates through.
+| Key | Spoken text |
+|---|---|
+| transition.two-minutes-left | Two minutes left |
+| transition.two-minutes-left-2 | Only two minutes remaining |
+| transition.two-minutes-left-3 | Last two minutes |
+| transition.one-minute-left | One minute left |
+| transition.one-minute-left-2 | Last minute |
+| transition.one-minute-left-3 | Sixty seconds to go |
+| transition.thirty-seconds-left-2 | Half a minute to go |
+| transition.thirty-seconds-left-3 | Thirty seconds left |
+| transition.thirty-seconds-start-2 | Half a minute |
+| transition.thirty-seconds-start-3 | Thirty seconds, go |
+| transition.twenty-seconds-left-2 | Only twenty seconds |
+| transition.twenty-seconds-left-3 | Twenty to go |
+| transition.ten-seconds-left-2 | Last ten seconds |
+| transition.ten-seconds-left-3 | Ten more seconds |
+| transition.finisher | Finisher! |
+| transition.finisher-2 | Time to finish strong |
+| transition.finisher-3 | Last push |
+| transition.rest-start-2 | Take a breather |
+| transition.rest-start-3 | Recover now |
+| transition.next-round | Hands up for the next one |
+| transition.next-round-2 | Get ready for the next round |
+| transition.next-round-3 | Next round coming up |
+| transition.last-round-coming | Last one coming up |
+| transition.last-round-coming-2 | One more round to go |
+| transition.last-round-coming-3 | Final round is next |
+| transition.last-round-2 | Final round |
+| transition.last-round-3 | This is the last one |
+| transition.warm-up-shadow | Shadow boxing, nice and easy |
+| transition.warm-up-shadow-2 | Loosen up with light punches |
+| transition.warm-up-shadow-3 | Now some easy shadow boxing |
 
 ## Checklist for the agent
 1. From the BoxingTrainer checkout root, follow the OpenRouter TTS skill's BoxingTrainer batch example to produce all 87 files with exactly the paths above; select a model and voice it supports, plus the desired delivery instructions.

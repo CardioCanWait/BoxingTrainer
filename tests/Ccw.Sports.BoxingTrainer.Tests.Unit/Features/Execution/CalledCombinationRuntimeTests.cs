@@ -89,8 +89,9 @@ public sealed class CalledCombinationRuntimeTests
         var last = rig.Player.Plays.Where(p => p.Key.Category == AudioFragmentCategory.Technique).Last();
         Assert.Multiple(() =>
         {
-            // The kick is the third move of the finisher: 1.6 s after its first word.
-            Assert.That(kicks[0] - roundStart, Is.EqualTo(10 + 1.6).Within(Tolerance));
+            // The coach announces the finisher at its start (two fragments and the gap between cues, 0.95 s); the kick is its third move, 1.6 s later.
+            Assert.That(Starts(rig, "finisher")[0] - roundStart, Is.EqualTo(10).Within(Tolerance));
+            Assert.That(kicks[0] - roundStart, Is.EqualTo(10 + 0.95 + 1.6).Within(Tolerance));
             Assert.That(kicks, Has.Count.GreaterThanOrEqualTo(3), "the finisher repeats");
             Assert.That(last.End!.Value.TotalSeconds - roundStart, Is.LessThan(40));
         });
@@ -100,7 +101,7 @@ public sealed class CalledCombinationRuntimeTests
     public async Task Finisher_CallsItsFirstTwoMovesWhenTheWholeCombinationNoLongerFits()
     {
         var rig = new ExecutionTestRig();
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Call("a"), Finisher(5.4)))), Limit);
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Call("a"), Finisher(4.6)))), Limit);
 
         var jabsInFinisher = Starts(rig, "jab").Count - 1;
         Assert.That(jabsInFinisher, Is.EqualTo(Starts(rig, "rear-low-kick").Count + 1));
@@ -179,7 +180,7 @@ public sealed class CalledCombinationRuntimeTests
         var exercise = new DrillPlan("x", WorkoutObjective.Technique, DrillExecutionMode.Conditioning, [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(8), TimeSpan.FromSeconds(1));
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Call("a"), exercise, Finisher()))), Limit);
 
-        Assert.That(Starts(rig, "rear-low-kick")[0] - Starts(rig, "round-start")[0], Is.EqualTo(10 + 1.6).Within(Tolerance));
+        Assert.That(Starts(rig, "finisher")[0] - Starts(rig, "round-start")[0], Is.EqualTo(10).Within(Tolerance));
     }
 
     [Test]
