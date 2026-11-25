@@ -3,11 +3,12 @@ using Ccw.Sports.BoxingTrainer.Domain.Audio;
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 
 /// <summary>
-/// Asks the audio scheduler to speak a cue: the given fragments played back to back. <see cref="MaxStartDelay"/> is how
+/// Asks the audio scheduler to speak a cue: the given fragments played in order, back to back or with <see cref="FragmentGap"/> between them. <see cref="MaxStartDelay"/> is how
 /// long the cue may wait behind other speech before it is no longer worth saying (a "Jab!" that would start two seconds
 /// late is dropped); null means it always waits its turn.
 /// </summary>
 /// <param name="Fragments">Fragments to speak in order; at least one.</param>
 /// <param name="Priority">Importance when several cues are waiting.</param>
 /// <param name="MaxStartDelay">Longest acceptable wait before playback starts, or null for no limit.</param>
-public sealed record EnqueueAudioCueCommand(IReadOnlyList<AudioFragmentKey> Fragments, AudioCuePriority Priority = AudioCuePriority.Normal, TimeSpan? MaxStartDelay = null);
+/// <param name="FragmentGap">Silence between two fragments of the cue; none by default.</param>
+public sealed record EnqueueAudioCueCommand(IReadOnlyList<AudioFragmentKey> Fragments, AudioCuePriority Priority = AudioCuePriority.Normal, TimeSpan? MaxStartDelay = null, TimeSpan FragmentGap = default);

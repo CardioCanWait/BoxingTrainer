@@ -1,8 +1,11 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
+using Ccw.Sports.BoxingTrainer.Domain.Generation;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
@@ -15,7 +18,9 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// One execution of a <see cref="WorkoutPlan"/>. It walks the blocks of the plan on a <see cref="TrainingClock"/>: the
 /// round length is fixed on that clock, drills run inside it, spoken commands go through <see cref="AudioInstructionService"/>
 /// one cue at a time, and the exercise countdown of a drill with an opening announcement starts only when that announcement
-/// has finished. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
+/// has finished. A called combination is spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
+/// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
+/// a whole call fits. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
 /// and wakes on every state change so it can re-evaluate. Every state change goes through
 /// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
 /// all mutable state is guarded by one lock.
@@ -658,8 +663,16 @@ internal sealed class WorkoutRun
 
             // A recovered block restarts the cues of the checkpointed drill, with only that drill's remaining countdown.
             var firstDrill = resumePoint?.DrillIndex ?? 0;
+            var finisher = round.Drills[^1] is { IsFinisher: true, ExecutionMode: DrillExecutionMode.CalledCombination } last ? last : null;
+            var finisherStart = finisher is null ? end : end - finisher.Duration;
             for (var i = firstDrill; i < round.Drills.Length && Elapsed < end; i++)
             {
+                if (round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination)
+                {
+                    await RunCalledBlockDrillAsync(i, round.Drills[i], finisher is not null && i == round.Drills.Length - 1, finisherStart, end);
+                    continue;
+                }
+
                 SetDrill(i);
                 await SaveCheckpointAsync(force: true);
                 await RunDrillAsync(round.Drills[i], end, i == firstDrill ? resumePoint?.ElapsedInDrill ?? TimeSpan.Zero : TimeSpan.Zero);
@@ -691,6 +704,121 @@ internal sealed class WorkoutRun
 
             await WaitUntilAsync(restStart + block.RestAfter);
             Transition(ExecutionTrigger.EndRest);
+        }
+    }
+
+    /// <summary>
+    /// Runs one called combination of a block. A call of the flow that can no longer be finished before the finisher (or the block end) is left out; the
+    /// finisher waits for its start and repeats until the block ends.
+    /// </summary>
+    private async Task RunCalledBlockDrillAsync(int index, DrillPlan drill, bool isFinisher, TimeSpan finisherStart, TimeSpan blockEnd)
+    {
+        var cues = PureDrillCuePlan.Create(drill, _cueStyle);
+        if (isFinisher)
+        {
+            await WaitUntilAsync(finisherStart);
+        }
+        else if (!await FitsAsync(cues.Units[0], cues, drill.PerformTime!.Value, finisherStart))
+        {
+            return;
+        }
+
+        SetDrill(index);
+        await SaveCheckpointAsync(force: true);
+        await RunCallsAsync(drill, cues, isFinisher ? blockEnd : finisherStart, isFinisher);
+        EndDrill();
+    }
+
+    /// <summary>
+    /// Speaks the combination and leaves the time to perform it; a finisher repeats this while a whole call fits before <paramref name="deadline"/> and then
+    /// calls its first two moves once if those still fit. A call cut off by a pause is spoken again after the resume.
+    /// </summary>
+    private async Task RunCallsAsync(DrillPlan drill, DrillCuePlan cues, TimeSpan deadline, bool repeats)
+    {
+        var words = cues.Units[0];
+        var perform = repeats ? FirstPerformTime(drill) : drill.PerformTime!.Value;
+        var shortened = false;
+        while (!IsSkipRequested())
+        {
+            await GateAsync();
+            if (!await FitsAsync(words, cues, perform, deadline))
+            {
+                if (!repeats || shortened || words.Count < 3)
+                {
+                    return;
+                }
+
+                words = [.. words.Take(2)];
+                perform = drill.PerformTime!.Value;
+                shortened = true;
+                continue;
+            }
+
+            lock (_gate)
+            {
+                _countdownOrigin ??= _clock.Elapsed;
+            }
+
+            await SaveCheckpointAsync(force: false);
+            var (result, pausedMeanwhile) = await SpeakOnceAsync(words, AudioCuePriority.Normal, cues.FragmentGap);
+            if (result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile)
+            {
+                continue;
+            }
+
+            await WaitPerformAsync(perform, deadline);
+            if (!repeats || shortened)
+            {
+                return;
+            }
+
+            perform = drill.PerformTime!.Value;
+        }
+    }
+
+    /// <summary>The first call of a finisher has not been performed yet, so it gets the full time of a new combination when that is longer than the planned repeat time.</summary>
+    private TimeSpan FirstPerformTime(DrillPlan drill)
+    {
+        var definitions = new List<TechniqueDefinition>(drill.Techniques.Length);
+        foreach (var call in drill.Techniques)
+        {
+            if (!TechniqueCatalog.Default.TryGet(call.TechniqueId, out var definition))
+            {
+                return drill.PerformTime!.Value;
+            }
+
+            definitions.Add(definition);
+        }
+
+        var full = CallTiming.Perform(definitions, _plan.SkillLevel, _plan.Intensity, memorised: false);
+        return full > drill.PerformTime!.Value ? full : drill.PerformTime.Value;
+    }
+
+    /// <summary>Whether the combination can be spoken and performed at the current pace before <paramref name="deadline"/>; false when the voice cannot speak it.</summary>
+    private async Task<bool> FitsAsync(IReadOnlyList<AudioFragmentKey> words, DrillCuePlan cues, TimeSpan perform, TimeSpan deadline)
+    {
+        var speech = await _audio.Handle(new EstimateCueQuery(words, cues.FragmentGap), _ct);
+        var (elapsed, pace) = Now();
+        return speech is { } length && elapsed + length + PureCommandSchedule.ScaledInterval(perform, pace) <= deadline;
+    }
+
+    /// <summary>Waits for the time to perform, counted from now (the end of the speech), re-timed by pace changes and never past <paramref name="deadline"/>.</summary>
+    private async Task WaitPerformAsync(TimeSpan perform, TimeSpan deadline)
+    {
+        var spoken = Elapsed;
+        while (!IsSkipRequested())
+        {
+            var (elapsed, pace) = Now();
+            var due = spoken + PureCommandSchedule.ScaledInterval(perform, pace);
+            due = due > deadline ? deadline : due;
+            if (elapsed >= due)
+            {
+                return;
+            }
+
+            var step = elapsed + CheckpointInterval;
+            await WaitStepAsync(step < due ? step : due, null);
+            await SaveCheckpointAsync(force: false);
         }
     }
 
@@ -786,13 +914,13 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Queues a cue unless the workout is paused, in which case it is reported as cancelled without reaching the audio scheduler.</summary>
-    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay)
+    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay, TimeSpan fragmentGap = default)
     {
         lock (_gate)
         {
             return _state == WorkoutExecutionState.Paused
                 ? Task.FromResult(AudioCueResult.Of(AudioCueOutcome.Cancelled))
-                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay), _ct);
+                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay, fragmentGap), _ct);
         }
     }
 
@@ -805,27 +933,31 @@ internal sealed class WorkoutRun
     {
         while (true)
         {
-            _ct.ThrowIfCancellationRequested();
-            await GateAsync();
-            int pausesBefore;
-            Task<AudioCueResult> cue;
-            lock (_gate)
-            {
-                pausesBefore = _pauseCount;
-                cue = Enqueue(fragments, priority, null);
-            }
-
-            var result = await cue;
-            bool pausedMeanwhile;
-            lock (_gate)
-            {
-                pausedMeanwhile = _pauseCount != pausesBefore || _state == WorkoutExecutionState.Paused;
-            }
-
+            var (result, pausedMeanwhile) = await SpeakOnceAsync(fragments, priority, default);
             if (!(result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
             {
                 return;
             }
+        }
+    }
+
+    /// <summary>Speaks a cue once, waiting first for a pending resume, and reports whether a pause happened while it was queued or spoken.</summary>
+    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap)
+    {
+        _ct.ThrowIfCancellationRequested();
+        await GateAsync();
+        int pausesBefore;
+        Task<AudioCueResult> cue;
+        lock (_gate)
+        {
+            pausesBefore = _pauseCount;
+            cue = Enqueue(fragments, priority, null, fragmentGap);
+        }
+
+        var result = await cue;
+        lock (_gate)
+        {
+            return (result, _pauseCount != pausesBefore || _state == WorkoutExecutionState.Paused);
         }
     }
 

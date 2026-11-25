@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
@@ -46,6 +47,11 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
             throw new ArgumentException("MaxStartDelay must not be negative.", nameof(command));
         }
 
+        if (command.FragmentGap < TimeSpan.Zero)
+        {
+            throw new ArgumentException("FragmentGap must not be negative.", nameof(command));
+        }
+
         if (cancellationToken.IsCancellationRequested)
         {
             return Task.FromResult(AudioCueResult.Of(AudioCueOutcome.Cancelled));
@@ -70,6 +76,26 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
         }
 
         return cue.Completion.Task;
+    }
+
+    /// <summary>How long the fragments take to speak with the active voice pack, or null when it lacks one of them.</summary>
+    public async Task<TimeSpan?> Handle(EstimateCueQuery query, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(query.Fragments);
+        var manifest = await manifests.GetManifestAsync(cancellationToken);
+        var total = query.FragmentGap * Math.Max(0, query.Fragments.Count - 1);
+        foreach (var fragment in query.Fragments)
+        {
+            if (!manifest.TryGetTiming(fragment, out var timing))
+            {
+                return null;
+            }
+
+            total += timing.Duration;
+        }
+
+        return total;
     }
 
     /// <summary>Discards the waiting cues and, if asked, stops the one being spoken. Waiting cues complete as cancelled.</summary>
@@ -236,6 +262,11 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
 
             foreach (var fragment in cue.Command.Fragments)
             {
+                if (playbackStarted && cue.Command.FragmentGap > TimeSpan.Zero)
+                {
+                    await Task.Delay(cue.Command.FragmentGap, timeProvider, cue.PlaybackToken);
+                }
+
                 cue.PlaybackToken.ThrowIfCancellationRequested();
                 playbackStarted = true;
                 await player.PlayAsync(manifest, fragment, cue.PlaybackToken);

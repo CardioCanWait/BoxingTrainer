@@ -1,5 +1,6 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
@@ -51,6 +52,32 @@ public sealed class AudioInstructionServiceTests
             Assert.That(_player.Plays.All(p => p.VoiceId == "test-voice"), Is.True);
         });
     }
+
+    [Test]
+    public async Task FragmentGap_SeparatesTheFragmentsOfOneCue()
+    {
+        var task = _service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")], FragmentGap: Ms(450)), CancellationToken.None);
+        for (var i = 0; i < 20 && !task.IsCompleted; i++)
+        {
+            _clock.Advance(Ms(100));
+            await Task.Delay(1);
+        }
+
+        Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
+        Assert.That(_player.Plays.Select(p => p.Start), Is.EqualTo(new[] { Ms(0), Ms(850) }).Within(Ms(100)));
+    }
+
+    [Test]
+    public void NegativeFragmentGap_IsRefused() =>
+        Assert.Throws<ArgumentException>(() => _ = _service.Handle(new EnqueueAudioCueCommand([Technique("jab")], FragmentGap: Ms(-1)), CancellationToken.None));
+
+    [Test]
+    public async Task EstimateCue_AddsRecordingLengthsAndGaps() =>
+        Assert.That(await _service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross"), Technique("jab")], Ms(450)), CancellationToken.None), Is.EqualTo(Ms(2200)));
+
+    [Test]
+    public async Task EstimateCue_WithAMissingRecording_IsUnknown() =>
+        Assert.That(await _service.Handle(new EstimateCueQuery([Technique("jab"), Technique("burpee")], Ms(450)), CancellationToken.None), Is.Null);
 
     [Test]
     public async Task ConcurrentCues_NeverOverlap_AndAreSeparatedByGap()
