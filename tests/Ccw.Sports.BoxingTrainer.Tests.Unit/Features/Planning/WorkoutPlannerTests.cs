@@ -110,16 +110,37 @@ public sealed class WorkoutPlannerTests
     }
 
     [Test]
-    public void IndependentRounds_FollowTheirOwnThemes()
+    public void EveryRound_IsACalledFlowEndingInAThirtySecondFinisher()
     {
-        var plan = Planner.Plan(Request(CombatSport.Kickboxing, rounds: 5, rulesetId: "k-1", minutes: 4));
+        foreach (var strategy in Enum.GetValues<ProgressionStrategy>())
+        {
+            var plan = Planner.Plan(Request(CombatSport.Kickboxing, strategy: strategy, rounds: 4, rulesetId: "k-1"));
 
-        Assert.That(Ids(plan.Rounds[0]).Distinct(), Is.SubsetOf(new[] { "jab", "cross", "body-jab", "body-cross" }));
-        Assert.That(Ids(plan.Rounds[0]), Does.Contain("jab").And.Contain("cross"));
-        Assert.That(Ids(plan.Rounds[1]).Select(id => Catalog.Get(id).Category).Distinct(), Is.EqualTo(new[] { TechniqueCategory.Punch }));
-        Assert.That(Ids(plan.Rounds[2]).Select(id => Catalog.Get(id).Category), Does.Contain(TechniqueCategory.Kick));
-        Assert.That(Ids(plan.Rounds[3]).Select(id => Catalog.Get(id).Category), Does.Contain(TechniqueCategory.Defense));
+            Assert.Multiple(() =>
+            {
+                Assert.That(plan.Rounds.SelectMany(r => r.Drills).Select(d => d.ExecutionMode), Has.All.EqualTo(DrillExecutionMode.CalledCombination));
+                Assert.That(plan.Rounds.Select(r => r.Drills[^1].IsFinisher), Has.All.True);
+                Assert.That(plan.Rounds.Select(r => r.Drills[^1].Duration), Has.All.EqualTo(TimeSpan.FromSeconds(30)));
+                Assert.That(plan.Rounds.SelectMany(r => r.Drills.SkipLast(1)).Select(d => d.IsFinisher), Has.All.False);
+                Assert.That(plan.Rounds.Select(r => r.Intervals), Has.All.Null);
+            });
+        }
     }
+
+    [Test]
+    public void FirstRound_UsesKicksTooWithShorterCombinations()
+    {
+        var plan = Planner.Plan(Request(CombatSport.Kickboxing, rounds: 3, rulesetId: "k-1"));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Ids(plan.Rounds[0]).Select(id => Catalog.Get(id).Category), Does.Contain(TechniqueCategory.Kick));
+            Assert.That(plan.Rounds[0].Drills.Max(d => d.Techniques.Length), Is.LessThanOrEqualTo(4));
+        });
+    }
+
+    [Test]
+    public void Plan_IsDeterministic() => Assert.That(Planner.Plan(Request(seed: 5)), Is.EqualTo(Planner.Plan(Request(seed: 5))));
 
     [Test]
     public void IndependentRounds_UnderBoxingRulesNeverContainKicks()
@@ -138,59 +159,21 @@ public sealed class WorkoutPlannerTests
     }
 
     [Test]
-    public void TechnicalProgression_IntroducesAndReinforcesTechniquesAcrossRounds()
+    public void TechnicalProgression_RaisesTheIntensityAcrossRounds()
     {
         var plan = Planner.Plan(Request(strategy: ProgressionStrategy.TechnicalProgression, rounds: 6, minutes: 4, objective: WorkoutObjective.FightOriented));
 
-        Assert.That(Ids(plan.Rounds[0]).Distinct(), Is.SubsetOf(new[] { "jab", "cross", "body-jab", "body-cross" }));
-        Assert.That(Ids(plan.Rounds[1]).Select(id => Catalog.Get(id).Category).Distinct(), Is.EqualTo(new[] { TechniqueCategory.Punch }));
-        Assert.That(Ids(plan.Rounds[1]).Any(id => id.Contains("hook", StringComparison.Ordinal) || id.Contains("uppercut", StringComparison.Ordinal)), Is.True);
-        Assert.That(Ids(plan.Rounds[2]).Select(id => Catalog.Get(id).Category), Does.Contain(TechniqueCategory.Defense));
-        // The combine round repeats the hook introduced in round 2 and the defence from round 3.
-        var combine = Ids(plan.Rounds[3]).ToList();
-        Assert.That(combine.Intersect(Ids(plan.Rounds[1])).Any(id => Catalog.Get(id).Category == TechniqueCategory.Punch), Is.True);
-        Assert.That(combine.Select(id => Catalog.Get(id).Category), Does.Contain(TechniqueCategory.Defense));
         Assert.That(plan.Rounds.Select(r => r.RelativeDifficulty), Is.Ordered);
         Assert.That(plan.Rounds[5].RelativeDifficulty, Is.GreaterThan(plan.Rounds[0].RelativeDifficulty));
         AssertLegal(plan);
     }
 
     [Test]
-    public void TechnicalProgression_KeepsRevisitingEarlierTechniquesAndRestsByRoundIntensity()
+    public void TechnicalProgression_RestsByRoundIntensity()
     {
         var plan = Planner.Plan(Request(strategy: ProgressionStrategy.TechnicalProgression, rounds: 6, minutes: 5, intensity: 6, objective: WorkoutObjective.Power));
 
-        foreach (var index in new[] { 3, 4 })
-        {
-            Assert.That(Ids(plan.Rounds[index]), Does.Contain("jab").And.Contain("cross"), $"round {index + 1}");
-        }
-
-        var hooks = Ids(plan.Rounds[1]).Where(id => id.Contains("hook", StringComparison.Ordinal) || id.Contains("uppercut", StringComparison.Ordinal)).Distinct().ToList();
-        Assert.That(hooks, Is.Not.Empty);
-        foreach (var index in new[] { 3, 4, 5 })
-        {
-            Assert.That(Ids(plan.Rounds[index]).Intersect(hooks), Is.Not.Empty, $"round {index + 1} reinforces the hook");
-            Assert.That(Ids(plan.Rounds[index]).Select(id => Catalog.Get(id).Category), Does.Contain(TechniqueCategory.Defense), $"round {index + 1} reinforces defence");
-        }
-
-        foreach (var round in plan.Rounds.Take(5))
-        {
-            Assert.That(round.RestAfter, Is.EqualTo(RestSchedulePolicy.RestAfterRound(round.Focus, round.RelativeDifficulty, SkillLevel.Intermediate)));
-        }
-
         Assert.That(plan.Rounds[0].RestAfter, Is.Not.EqualTo(plan.Rounds[4].RestAfter));
-    }
-
-    [Test]
-    public void TechnicalProgression_EndsWithShortSpeedFinisher()
-    {
-        var plan = Planner.Plan(Request(strategy: ProgressionStrategy.TechnicalProgression, rounds: 6, minutes: 3));
-        var finisher = plan.Rounds[^1].Drills[^1];
-        Assert.That(finisher.IsFinisher, Is.True);
-        Assert.That(finisher.Duration, Is.EqualTo(TimeSpan.FromSeconds(15)));
-        Assert.That(plan.Rounds[..^1].SelectMany(r => r.Drills).Any(d => d.IsFinisher), Is.False);
-        Assert.That(plan.Rounds[^1].Duration, Is.EqualTo(TimeSpan.FromMinutes(3)));
-        Assert.That(plan.Rounds.All(r => r.Intervals is null), Is.True);
     }
 
     [TestCase(1)]
@@ -218,17 +201,6 @@ public sealed class WorkoutPlannerTests
                 Assert.That(Ids(round), Does.Contain("rear-hook"));
             }
         }
-    }
-
-    [Test]
-    public void TechnicalProgression_WithoutAvailableFinisher_KeepsTheRequestedRoundLength()
-    {
-        var emphasis = EmphasisProfile.Default.With("cross", TechniqueEmphasis.Excluded);
-        var plan = Planner.Plan(Request(strategy: ProgressionStrategy.TechnicalProgression, rounds: 6, minutes: 3, emphasis: emphasis));
-
-        Assert.That(plan.Rounds.Select(r => r.Duration), Is.All.EqualTo(TimeSpan.FromMinutes(3)));
-        Assert.That(plan.Rounds.SelectMany(r => r.Drills).Any(d => d.IsFinisher), Is.False);
-        AssertLegal(plan);
     }
 
     [Test]

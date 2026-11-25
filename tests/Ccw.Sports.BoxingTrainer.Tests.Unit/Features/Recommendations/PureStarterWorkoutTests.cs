@@ -71,6 +71,15 @@ public sealed class PureStarterWorkoutTests
         Assert.That(PureStarterWorkout.Create(CombatSport.Boxing, TrainingMode.HeavyBag, strikes), Is.Null);
     }
 
+    [TestCaseSource(nameof(SportsAndModes))]
+    public void Create_IsACalledWorkoutWithAFinisherInEveryRound(CombatSport sport, TrainingMode mode)
+    {
+        var plan = PureStarterWorkout.Create(sport, mode)!;
+
+        Assert.That(plan.Rounds.SelectMany(r => r.Drills).Select(d => d.ExecutionMode), Has.All.EqualTo(DrillExecutionMode.CalledCombination));
+        Assert.That(plan.Rounds.Select(r => r.Drills[^1].IsFinisher), Has.All.True);
+    }
+
     [Test]
     public void Create_IsDeterministic() =>
         Assert.That(PureStarterWorkout.Create(CombatSport.MuayThai, TrainingMode.Shadowboxing), Is.EqualTo(PureStarterWorkout.Create(CombatSport.MuayThai, TrainingMode.Shadowboxing)));
