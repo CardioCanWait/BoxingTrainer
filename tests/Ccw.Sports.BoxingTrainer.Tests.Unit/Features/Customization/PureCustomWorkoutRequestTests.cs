@@ -3,6 +3,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Validation;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Customization;
@@ -35,6 +36,19 @@ public sealed class PureCustomWorkoutRequestTests
         var planned = PureWorkoutRestOverride.Apply(new WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(options, 4)), options.Rest);
 
         Assert.That(PureCustomWorkoutRequest.TotalMinutes(options), Is.EqualTo((int)Math.Round(planned.TotalDuration.TotalMinutes, MidpointRounding.AwayFromZero)));
+    }
+
+    [TestCase(false, false)]
+    [TestCase(false, true)]
+    [TestCase(true, false)]
+    public void TotalMinutes_LeavesOutTheBlocksSwitchedOff(bool warmUp, bool coolDown)
+    {
+        var options = PureCustomWorkoutRequest.Clamp(Options(4, 3, 60)) with { IncludeWarmUp = warmUp, IncludeCoolDown = coolDown };
+        var planned = PureWorkoutRestOverride.Apply(new WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(options, 4)), options.Rest);
+        var started = PureOptionalBlocks.Apply(planned, warmUp, coolDown);
+
+        Assert.That(PureCustomWorkoutRequest.TotalMinutes(options), Is.EqualTo((int)Math.Round(started.TotalDuration.TotalMinutes, MidpointRounding.AwayFromZero)));
+        Assert.That(PureCustomWorkoutRequest.TotalDuration(options), Is.EqualTo(planned.TotalDuration), "the length limit still counts the whole plan");
     }
 
     [TestCase(3, 2.5, 45)]

@@ -44,11 +44,7 @@
             <Grid HorizontalOptions="Center">
                 <views:TimerRing Style="{StaticResource TimerRingStyle}" Progress="{Binding ClockProgress}">
                     <views:TimerRing.Triggers>
-                        <DataTrigger TargetType="views:TimerRing" Binding="{Binding CanSkipBlock}" Value="True">
-                            <Setter Property="WidthRequest" Value="{StaticResource TimerRingCompactSize}" />
-                            <Setter Property="HeightRequest" Value="{StaticResource TimerRingCompactSize}" />
-                        </DataTrigger>
-                        <DataTrigger TargetType="views:TimerRing" Binding="{Binding HasLongCombos}" Value="True">
+                        <DataTrigger TargetType="views:TimerRing" Binding="{Binding UsesCompactRing}" Value="True">
                             <Setter Property="WidthRequest" Value="{StaticResource TimerRingCompactSize}" />
                             <Setter Property="HeightRequest" Value="{StaticResource TimerRingCompactSize}" />
                         </DataTrigger>

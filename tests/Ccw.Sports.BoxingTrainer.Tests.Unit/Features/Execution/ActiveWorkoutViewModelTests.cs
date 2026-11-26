@@ -96,6 +96,21 @@ public sealed class ActiveWorkoutViewModelTests
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
 
+    [Test]
+    public async Task TheRingIsCompactDuringTheWarmUp()
+    {
+        _launcher.Prepare(WorkoutPlanFixtures.Workout(
+            [WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10))],
+            warmUp: WorkoutPlanFixtures.Round("w", 20, 0, WorkoutPlanFixtures.Drill("w-d", DrillExecutionMode.Conditioning, 10))));
+
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(3));
+
+        Assert.That((_sut.CanSkipBlock, _sut.HasLongCombos, _sut.UsesCompactRing), Is.EqualTo((true, false, true)));
+        await Finish(load);
+        Assert.That(_sut.UsesCompactRing, Is.False);
+    }
+
     [TestCase(2, false)]
     [TestCase(8, true)]
     public async Task AWorkoutWithAVeryLongCombination_MakesRoomForItFromTheStart(int moves, bool expected)
@@ -110,6 +125,7 @@ public sealed class ActiveWorkoutViewModelTests
         await _rig.Pump(TimeSpan.FromSeconds(1));
 
         Assert.That(_sut.HasLongCombos, Is.EqualTo(expected));
+        Assert.That(_sut.UsesCompactRing, Is.EqualTo(expected), "no warm-up or cool-down is running");
         await Finish(load);
     }
 

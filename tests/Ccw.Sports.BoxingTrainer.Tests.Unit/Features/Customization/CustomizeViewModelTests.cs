@@ -45,6 +45,21 @@ public sealed class CustomizeViewModelTests
     }
 
     [Test]
+    public async Task Defaults_CarryTheSavedWarmUpAndCoolDownChoice()
+    {
+        var store = new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort
+        {
+            Stored = Ccw.Sports.BoxingTrainer.Domain.UserData.UserPreferences.Default.WithOptionalBlocks(includeWarmUp: false, includeCoolDown: true),
+        };
+        var custom = new CustomWorkoutService(new UserPreferencesService(store), new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()),
+            new MutableClock(DateTimeOffset.UnixEpoch));
+
+        var options = await custom.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Customization.Queries.GetCustomWorkoutDefaultsQuery());
+
+        Assert.That((options.IncludeWarmUp, options.IncludeCoolDown), Is.EqualTo((false, true)));
+    }
+
+    [Test]
     public void TechniqueFamilies_StartIncluded()
     {
         var preferences = new UserPreferencesService(new InMemoryUserPreferencesPort());

@@ -2,6 +2,8 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
+using Ccw.Sports.BoxingTrainer.Domain.Generation;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
@@ -280,6 +282,53 @@ public sealed class CalledCombinationRuntimeTests
         await rig.PumpUntilDone(run, Limit);
 
         Assert.That(SpokenMoves(rig), Is.EqualTo(new[] { -1, 0, 1, -1, 0, 1, -1 }));
+    }
+
+    private static DrillPlan Exercise(string id = "x") =>
+        new(id, WorkoutObjective.HighIntensityConditioning, DrillExecutionMode.Conditioning,
+            [new TechniqueCall("jumping-jacks", TechniqueCategory.Conditioning)], TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20));
+
+    [Test]
+    public async Task ACallThatWouldEatIntoALaterExercise_GivesWayToIt()
+    {
+        var rig = new ExecutionTestRig();
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(60, Call("a", 5), Call("b", 5), Exercise(), Finisher()))), Limit);
+
+        var exercise = Starts(rig, "jumping-jacks").Single();
+        var finisher = Starts(rig, "finisher").Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(Starts(rig, "jab").Count(start => start < exercise), Is.EqualTo(1), "the second call would shorten the exercise");
+            Assert.That(finisher - exercise, Is.GreaterThanOrEqualTo(20.8 - Tolerance), "announcement and all twenty seconds");
+            Assert.That(Starts(rig, "ten-seconds-left").Count(start => start > exercise && start < finisher), Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public async Task AnExerciseThatCannotRunInFullBeforeTheFinisher_IsLeftOut()
+    {
+        var rig = new ExecutionTestRig();
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(50, Exercise(), Finisher()))), Limit);
+
+        Assert.That(Starts(rig, "jumping-jacks"), Is.Empty);
+    }
+
+    [Test]
+    public async Task FirstFinisherCall_AllowsTheTimeOfItsRoundsIntensity()
+    {
+        var rig = new ExecutionTestRig();
+        // Two moves, so that the second call starts well before the twenty seconds call of the round.
+        var finisher = new DrillPlan("finisher", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(30), Pause, isFinisher: true, performTime: TimeSpan.FromSeconds(0.5));
+        var easyRound = new RoundPlan("r1", WorkoutObjective.Technique, TimeSpan.FromSeconds(40), [finisher], 1, TimeSpan.Zero);
+        var hardWorkout = new WorkoutPlan("w1", CombatSport.Boxing, "standard", WorkoutObjective.Technique, SkillLevel.Beginner, TrainingMode.Shadowboxing, 10, [easyRound]);
+        var moves = easyRound.Drills[0].Techniques.Select(t => TechniqueCatalog.Default.Get(t.TechniqueId)).ToList();
+        var perform = CallTiming.Perform(moves, SkillLevel.Beginner, 1, memorised: false).TotalSeconds;
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(hardWorkout)), Limit);
+
+        var jabs = Starts(rig, "jab");
+        Assert.That(jabs[1] - jabs[0], Is.EqualTo(1.2 + perform).Within(Tolerance));
     }
 
     [Test]

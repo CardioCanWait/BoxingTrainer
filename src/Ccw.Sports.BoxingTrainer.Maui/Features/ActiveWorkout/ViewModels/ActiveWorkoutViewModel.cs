@@ -63,7 +63,11 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
     /// <summary>Whether the workout holds a combination so long that the ring makes room for it, for the whole workout so that the screen does not jump.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UsesCompactRing))]
     private bool hasLongCombos;
+
+    /// <summary>Whether the timer ring is drawn smaller to make room: while the warm-up or cool-down shows its extra button, or in a workout with very long combinations.</summary>
+    public bool UsesCompactRing => CanSkipBlock || HasLongCombos;
 
     [ObservableProperty]
     private string paceText = string.Empty;
@@ -96,6 +100,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private bool canSkip;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UsesCompactRing))]
     private bool canSkipBlock;
 
     [ObservableProperty]

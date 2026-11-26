@@ -123,6 +123,8 @@ public sealed class PlanningPolicyTests
             Assert.That(ids, Does.Not.Contain("jumping-jacks").And.Not.Contain("jab").And.Not.Contain("cross"));
             Assert.That(boxing.WarmUp("w", 5, TimeSpan.Zero)!.Drills.Select(d => d.ExecutionMode), Has.All.EqualTo(DrillExecutionMode.Conditioning));
             Assert.That(boxing.CoolDown("c", 5), Is.Null, "nothing can be called, so there is no cool-down");
+            var movementsOnly = boxing.WarmUp("w", 5, TimeSpan.Zero)!;
+            Assert.That(movementsOnly.Duration, Is.EqualTo(TimeSpan.FromSeconds(33 * movementsOnly.Drills.Length)), "no silent time is kept for calls that cannot be made");
         });
     }
 

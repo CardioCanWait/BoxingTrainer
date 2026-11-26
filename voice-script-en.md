@@ -205,7 +205,7 @@ Extra wordings of repeated coach lines (`PureCoachLines`, BXT-26). The first wor
 | transition.warm-up-shadow-3 | Now some easy shadow boxing |
 
 ## Checklist for the agent
-1. From the BoxingTrainer checkout root, follow the OpenRouter TTS skill's BoxingTrainer batch example to produce all 87 files with exactly the paths above; select a model and voice it supports, plus the desired delivery instructions.
+1. From the BoxingTrainer checkout root, follow the OpenRouter TTS skill's BoxingTrainer batch example to produce all 122 files with exactly the paths above; select a model and voice it supports, plus the desired delivery instructions.
 2. Retain the CLI generation manifest (model, voice, locale, format, generation id, exact phrase, output path and byte size) under the voice-pack output tree, separate from audio files. Separately trim phrase-edge silence and produce the application timing manifest (duration, leading silence and trailing silence after trimming, voice id and locale). App playback owns pause timing; the generator does not add pause assets or silence buffers.
-3. Verify there are no missing or extra keys: 57 technique, 6 instruction, 7 transition, 6 feedback, 11 duration.
+3. Verify there are no missing or extra keys: 62 technique, 6 instruction, 37 transition, 6 feedback, 11 duration.
 4. Listen-check or measure that no file clips the first or last word.

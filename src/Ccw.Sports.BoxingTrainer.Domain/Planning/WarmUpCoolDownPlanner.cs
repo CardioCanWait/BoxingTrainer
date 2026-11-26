@@ -74,8 +74,12 @@ public sealed class WarmUpCoolDownPlanner
 
         // The engine starts only the calls that can still be finished, so the plan holds a few more than the time left after full announcements.
         var used = ExerciseLength * drills.Count;
-        drills.AddRange(Calls(roundId, drills.Count, Min(ShadowBoxing + SpareCalls, total - used), difficulty));
-        return drills.Count == 0 ? null : new RoundPlan(roundId, WorkoutObjective.Technique, total, drills.ToImmutable(), difficulty, restAfter);
+        var calls = Calls(roundId, drills.Count, Min(ShadowBoxing + SpareCalls, total - used), difficulty);
+
+        // With nothing to call, no time is kept for calls.
+        var length = calls.Count > 0 ? total : Min(total, (ExerciseLength + AnnouncementAllowance) * drills.Count);
+        drills.AddRange(calls);
+        return drills.Count == 0 ? null : new RoundPlan(roundId, WorkoutObjective.Technique, length, drills.ToImmutable(), difficulty, restAfter);
     }
 
     /// <summary>Builds the cooldown block, or null when the athlete excluded everything that could be called.</summary>
