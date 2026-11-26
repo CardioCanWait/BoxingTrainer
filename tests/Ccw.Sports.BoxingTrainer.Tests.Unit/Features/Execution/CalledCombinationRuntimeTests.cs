@@ -320,6 +320,22 @@ public sealed class CalledCombinationRuntimeTests
     }
 
     [Test]
+    public async Task AnExerciseWithRoomReservedForIt_IsStillCalled_WhenTheMeasuredVoiceDelayGrowsDuringTheRound()
+    {
+        // The room is reserved while the assumed delay still applies; the slow recordings are measured only afterwards.
+        var rig = new ExecutionTestRig();
+        rig.Player.ExtraTime = TimeSpan.FromSeconds(1.5);
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(34, Call("a", 5), Exercise()))), Limit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Starts(rig, "jab"), Has.Count.EqualTo(1));
+            Assert.That(Starts(rig, "jumping-jacks"), Has.Count.EqualTo(1));
+        });
+    }
+
+    [Test]
     public async Task AnExerciseThatCannotRunInFullBeforeTheFinisher_IsLeftOut()
     {
         var rig = new ExecutionTestRig();

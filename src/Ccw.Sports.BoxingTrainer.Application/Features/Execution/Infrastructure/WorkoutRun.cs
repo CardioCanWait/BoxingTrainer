@@ -792,7 +792,9 @@ internal sealed class WorkoutRun
         var finisherStart = finisher is null ? end : end - finisher.Duration;
         // A round of calls, with or without a finisher, keeps room for its exercises; warm-up movements come first and reserve nothing against each other.
         var guardsExercises = block.Kind != WorkoutBlockKind.WarmUp && round.Drills.Any(d => d.ExecutionMode == DrillExecutionMode.CalledCombination);
-        var laterExercises = guardsExercises ? await ExerciseTimeAfterAsync(round) : new TimeSpan[round.Drills.Length];
+        // Measured once for the round: speech estimates move with the measured voice delay, and an exercise is checked against the length its room was reserved with.
+        var exerciseLengths = guardsExercises ? await ExerciseLengthsAsync(round) : null;
+        var laterExercises = exerciseLengths is null ? new TimeSpan[round.Drills.Length] : ExerciseTimeAfter(round, exerciseLengths);
         for (var i = firstDrill; i < round.Drills.Length && Elapsed < end && !IsBlockSkipRequested(); i++)
         {
             if (round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination)
@@ -819,7 +821,8 @@ internal sealed class WorkoutRun
             if (IsCountedDown(round.Drills[i]) && (block.Kind == WorkoutBlockKind.WarmUp || guardsExercises))
             {
                 await HoldForImminentMarkAsync();
-                if (!await RunsInFullAsync(round.Drills[i], offset, finisherStart - laterExercises[i]))
+                var length = exerciseLengths is null ? await FullLengthAsync(round.Drills[i], offset) : exerciseLengths[i] - offset;
+                if (Elapsed + length > finisherStart - laterExercises[i])
                 {
                     continue;
                 }
@@ -1224,14 +1227,25 @@ internal sealed class WorkoutRun
     private static bool IsCountedDown(DrillPlan drill) => drill.ExecutionMode == DrillExecutionMode.Conditioning
         && (drill.Duration == ExerciseWithCountdown || drill.Duration == ShortExerciseWithCountdown);
 
-    /// <summary>For each drill of a round, the time the exercises after it need, announcements included.</summary>
-    private async Task<TimeSpan[]> ExerciseTimeAfterAsync(RoundPlan round)
+    /// <summary>For each counted down drill of a round, the time its announcement and countdown need; zero for the others.</summary>
+    private async Task<TimeSpan[]> ExerciseLengthsAsync(RoundPlan round)
+    {
+        var lengths = new TimeSpan[round.Drills.Length];
+        for (var i = 0; i < round.Drills.Length; i++)
+        {
+            lengths[i] = IsCountedDown(round.Drills[i]) ? await FullLengthAsync(round.Drills[i], TimeSpan.Zero) : TimeSpan.Zero;
+        }
+
+        return lengths;
+    }
+
+    /// <summary>For each drill of a round, the time the exercises after it need, with a little slack for each.</summary>
+    private static TimeSpan[] ExerciseTimeAfter(RoundPlan round, TimeSpan[] lengths)
     {
         var after = new TimeSpan[round.Drills.Length];
         for (var i = round.Drills.Length - 2; i >= 0; i--)
         {
-            var next = round.Drills[i + 1];
-            after[i] = after[i + 1] + (IsCountedDown(next) ? await FullLengthAsync(next, TimeSpan.Zero) + ExerciseSlack : TimeSpan.Zero);
+            after[i] = after[i + 1] + (IsCountedDown(round.Drills[i + 1]) ? lengths[i + 1] + ExerciseSlack : TimeSpan.Zero);
         }
 
         return after;
@@ -1243,13 +1257,6 @@ internal sealed class WorkoutRun
         var intro = PureDrillCuePlan.Create(drill, _cueStyle).Intro;
         var speech = intro.Count == 0 ? TimeSpan.Zero : await EstimateAsync(intro, TimeSpan.Zero) ?? TimeSpan.Zero;
         return speech + (drill.Duration - offsetInDrill);
-    }
-
-    /// <summary>Whether the announcement and the whole remaining countdown of a drill end before <paramref name="deadline"/>.</summary>
-    private async Task<bool> RunsInFullAsync(DrillPlan drill, TimeSpan offsetInDrill, TimeSpan deadline)
-    {
-        var length = await FullLengthAsync(drill, offsetInDrill);
-        return Elapsed + length <= deadline;
     }
 
     /// <summary>
