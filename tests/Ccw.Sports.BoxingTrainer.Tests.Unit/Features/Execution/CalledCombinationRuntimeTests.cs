@@ -292,7 +292,7 @@ public sealed class CalledCombinationRuntimeTests
     public async Task ACallThatWouldEatIntoALaterExercise_GivesWayToIt()
     {
         var rig = new ExecutionTestRig();
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(60, Call("a", 5), Call("b", 5), Exercise(), Finisher()))), Limit);
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(62, Call("a", 5), Call("b", 5), Exercise(), Finisher()))), Limit);
 
         var exercise = Starts(rig, "jumping-jacks").Single();
         var finisher = Starts(rig, "finisher").Single();
@@ -308,14 +308,14 @@ public sealed class CalledCombinationRuntimeTests
     public async Task ARoundWithoutAFinisher_AlsoLeavesItsExerciseAllItsTime()
     {
         var rig = new ExecutionTestRig();
-        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(30, Call("a", 5), Call("b", 5), Exercise()))), Limit);
+        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(32, Call("a", 5), Call("b", 5), Exercise()))), Limit);
 
         var exercise = Starts(rig, "jumping-jacks").Single();
         Assert.Multiple(() =>
         {
             Assert.That(Starts(rig, "jab").Count(start => start < exercise), Is.EqualTo(1), "the second call would shorten the exercise");
             Assert.That(Starts(rig, "ten-seconds-left").Count(start => start > exercise), Is.EqualTo(1));
-            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(30).Within(Tolerance));
+            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(32).Within(Tolerance));
         });
     }
 

@@ -3,7 +3,8 @@ using Ccw.Sports.BoxingTrainer.Domain.Audio;
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 
 /// <summary>
-/// Asks the audio scheduler how long speaking the fragments takes with the active voice pack: the recording lengths plus the gaps between them. The answer is
+/// Asks the audio scheduler how long speaking the fragments takes on this device with the active voice pack: the recording lengths, the delay the player
+/// typically adds to each recording, and the gaps between them. The answer is
 /// null when the pack cannot speak all of them. The execution engine uses it to start a called combination only when it can still be finished.
 /// </summary>
 /// <param name="Fragments">Fragments of the cue, in order.</param>

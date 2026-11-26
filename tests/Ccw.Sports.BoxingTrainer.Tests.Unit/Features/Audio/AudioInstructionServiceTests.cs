@@ -34,6 +34,20 @@ public sealed class AudioInstructionServiceTests
     private Task<AudioCueResult> Enqueue(string[] techniques, AudioCuePriority priority = AudioCuePriority.Normal, TimeSpan? maxDelay = null, CancellationToken ct = default) =>
         _service.Handle(new EnqueueAudioCueCommand(techniques.Select(Technique).ToArray(), priority, maxDelay), ct);
 
+    private Task<TimeSpan?> Estimate(string technique) => _service.Handle(new EstimateCueQuery([Technique(technique)]), CancellationToken.None);
+
+    /// <summary>Plays the jab recording to its end, one cue after another, each taking <paramref name="extraMs"/> longer than recorded.</summary>
+    private async Task PlayThrough(int recordings, int extraMs)
+    {
+        _player.ExtraTime = Ms(extraMs);
+        for (var i = 0; i < recordings; i++)
+        {
+            var cue = Enqueue(["jab"]);
+            _clock.Advance(TimeSpan.FromSeconds(5));
+            Assert.That((await Done(cue)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
+        }
+    }
+
     private static async Task<AudioCueResult> Done(Task<AudioCueResult> task) => await task.WaitAsync(TimeSpan.FromSeconds(5));
 
     private static TimeSpan Ms(int ms) => TimeSpan.FromMilliseconds(ms);
@@ -90,8 +104,49 @@ public sealed class AudioInstructionServiceTests
         Assert.Throws<ArgumentException>(() => _ = _service.Handle(new EnqueueAudioCueCommand([Technique("jab")], FragmentGap: Ms(-1)), CancellationToken.None));
 
     [Test]
-    public async Task EstimateCue_AddsRecordingLengthsAndGaps() =>
-        Assert.That(await _service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross"), Technique("jab")], Ms(450)), CancellationToken.None), Is.EqualTo(Ms(2200)));
+    public async Task EstimateCue_BeforeAnythingWasMeasured_AddsRecordingLengthsGapsAndTheAssumedDelayOfEachRecording() =>
+        Assert.That(await _service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross"), Technique("jab")], Ms(450)), CancellationToken.None), Is.EqualTo(Ms(3250)));
+
+    [Test]
+    public async Task EstimateCue_AfterThreeRecordings_AllowsTheirMeasuredDelay()
+    {
+        await PlayThrough(recordings: 3, extraMs: 200);
+
+        Assert.That(await Estimate("cross"), Is.EqualTo(Ms(700)));
+    }
+
+    [Test]
+    public async Task EstimateCue_WithFewerThanThreeMeasurements_KeepsTheAssumedDelay()
+    {
+        await PlayThrough(recordings: 2, extraMs: 200);
+
+        Assert.That(await Estimate("cross"), Is.EqualTo(Ms(850)));
+    }
+
+    [Test]
+    public async Task EstimateCue_FollowsOnlyTheLastTwentyMeasurements()
+    {
+        await PlayThrough(recordings: 20, extraMs: 800);
+        await PlayThrough(recordings: 11, extraMs: 100);
+
+        Assert.That(await Estimate("jab"), Is.EqualTo(Ms(500)));
+    }
+
+    [Test]
+    public async Task EstimateCue_IgnoresRecordingsThatWereCutOff()
+    {
+        for (var i = 0; i < 3; i++)
+        {
+            using var stop = new CancellationTokenSource();
+            var cue = Enqueue(["jab"], ct: stop.Token);
+            _clock.Advance(Ms(250));
+            await stop.CancelAsync();
+            Assert.That((await Done(cue)).Outcome, Is.EqualTo(AudioCueOutcome.Cancelled));
+        }
+
+        Assert.That(_player.Plays.Count(p => p.Cancelled), Is.EqualTo(3));
+        Assert.That(await Estimate("jab"), Is.EqualTo(Ms(750)));
+    }
 
     [Test]
     public async Task EstimateCue_WithAMissingRecording_IsUnknown() =>
