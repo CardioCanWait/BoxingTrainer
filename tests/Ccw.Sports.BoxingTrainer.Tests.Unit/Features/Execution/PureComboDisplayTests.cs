@@ -27,6 +27,13 @@ public sealed class PureComboDisplayTests
     public void ComboParts_WithNoMoveBeingSpoken_AreAllIdle(int spokenMove) =>
         Assert.That(PureComboDisplay.Parts(Moves, spokenMove).Select(p => p.State), Has.All.EqualTo(ComboPartState.Idle));
 
+    [TestCase(0, 3)]
+    [TestCase(2, 2)]
+    [TestCase(3, 3)]
+    [TestCase(7, 3)]
+    public void ComboMoves_AreTheOnesTheCoachCalls(int called, int shown) =>
+        Assert.That(PureComboDisplay.Called(Moves, called), Is.EqualTo(Moves.Take(shown)));
+
     [Test]
     public void ComboParts_OfNothing_AreNone() => Assert.That(PureComboDisplay.Parts([], 0), Is.Empty);
 

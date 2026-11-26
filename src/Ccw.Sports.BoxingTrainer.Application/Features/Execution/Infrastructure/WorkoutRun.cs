@@ -66,6 +66,7 @@ internal sealed class WorkoutRun
     private string? _recordedEntryId;
     private bool _drillRunning;
     private int _spokenMove = -1;
+    private int _calledMoves;
     private readonly TechniqueCueStyle _cueStyle;
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
 
@@ -208,6 +209,7 @@ internal sealed class WorkoutRun
             }
 
             _skipRequested = true;
+            _spokenMove = -1;
             SignalWake();
             _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
             snapshot = BuildSnapshot();
@@ -229,6 +231,7 @@ internal sealed class WorkoutRun
             }
 
             _blockSkipRequested = true;
+            _spokenMove = -1;
             SignalWake();
             _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
             snapshot = BuildSnapshot();
@@ -611,7 +614,7 @@ internal sealed class WorkoutRun
     }
 
     private WorkoutExecutionSnapshot BuildSnapshot() =>
-        new(_state, _pausedFrom, _blockIndex, _blockKind, _drillIndex, _clock.Elapsed, _clock.Elapsed - _segmentStart, _segmentEnd - _segmentStart, _pacePercent, _stopRequested, _spokenMove);
+        new(_state, _pausedFrom, _blockIndex, _blockKind, _drillIndex, _clock.Elapsed, _clock.Elapsed - _segmentStart, _segmentEnd - _segmentStart, _pacePercent, _stopRequested, _spokenMove, _calledMoves);
 
     private void Transition(ExecutionTrigger trigger, bool startClock = false, bool stopClock = false)
     {
@@ -655,6 +658,7 @@ internal sealed class WorkoutRun
             _blockKind = kind;
             _drillIndex = -1;
             _spokenMove = -1;
+            _calledMoves = 0;
             _drillCount = drillCount;
             _pastDrills = false;
             _drillRunning = false;
@@ -677,6 +681,7 @@ internal sealed class WorkoutRun
         {
             _drillIndex = drillIndex;
             _spokenMove = -1;
+            _calledMoves = 0;
             _pastDrills = drillIndex < 0;
             _drillRunning = drillIndex >= 0;
             _skipRequested = false;
@@ -1303,25 +1308,32 @@ internal sealed class WorkoutRun
 
         try
         {
-            return await SpeakOnceAsync(moves, AudioCuePriority.Normal, moveGap, startCondition, move => ShowSpokenMove(drill, move));
+            return await SpeakOnceAsync(moves, AudioCuePriority.Normal, moveGap, startCondition, move => ShowSpokenMove(drill, move, moves.Count));
         }
         finally
         {
-            ShowSpokenMove(drill, -1);
+            ShowSpokenMove(drill, -1, moves.Count);
         }
     }
 
-    private void ShowSpokenMove(int drill, int move)
+    private void ShowSpokenMove(int drill, int move, int callLength)
     {
         WorkoutExecutionSnapshot snapshot;
         lock (_gate)
         {
-            if (_drillIndex != drill || _state == WorkoutExecutionState.Paused || _spokenMove == move)
+            // A move reported just as a skip cuts the voice off is not shown.
+            var cutOff = move >= 0 && (_skipRequested || _blockSkipRequested);
+            if (_drillIndex != drill || _state == WorkoutExecutionState.Paused || _spokenMove == move || cutOff)
             {
                 return;
             }
 
             _spokenMove = move;
+            if (move >= 0)
+            {
+                _calledMoves = callLength;
+            }
+
             snapshot = BuildSnapshot();
         }
 

@@ -47,6 +47,13 @@ public static class PureComboDisplay
     private const int LongestLarge = 32;
     private const int LongestMedium = 48;
 
+    /// <summary>The moves the latest call said: the first <paramref name="calledMoves"/>, or all of them when that is zero or more than there are.</summary>
+    public static IReadOnlyList<string> Called(IReadOnlyList<string> moves, int calledMoves)
+    {
+        ArgumentNullException.ThrowIfNull(moves);
+        return calledMoves > 0 && calledMoves < moves.Count ? moves.Take(calledMoves).ToList() : moves;
+    }
+
     /// <summary>The moves with their highlight; all idle when <paramref name="spokenMove"/> points at none of them.</summary>
     public static IReadOnlyList<ComboPart> Parts(IReadOnlyList<string> moves, int spokenMove)
     {

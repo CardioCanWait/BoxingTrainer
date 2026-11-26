@@ -105,6 +105,12 @@ public sealed class CalledCombinationRuntimeTests
 
         var jabsInFinisher = Starts(rig, "jab").Count - 1;
         Assert.That(jabsInFinisher, Is.EqualTo(Starts(rig, "rear-low-kick").Count + 1));
+        var finisherCalls = rig.Snapshots.Where(s => s.DrillIndex == 1 && s.SpokenMove >= 0).ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(finisherCalls[0].CalledMoves, Is.EqualTo(3));
+            Assert.That(finisherCalls[^1].CalledMoves, Is.EqualTo(2), "the screen shows only the moves the coach is calling");
+        });
     }
 
     [Test]
@@ -274,6 +280,22 @@ public sealed class CalledCombinationRuntimeTests
         await rig.PumpUntilDone(run, Limit);
 
         Assert.That(SpokenMoves(rig), Is.EqualTo(new[] { -1, 0, 1, -1, 0, 1, -1 }));
+    }
+
+    [Test]
+    public async Task Skip_ClearsTheSpokenMoveAtOnce()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a"), Call("b"))));
+        while (Starts(rig, "jab").Count == 0)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.True);
+
+        Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.EqualTo(-1), "the voice was cut off");
+        await rig.PumpUntilDone(run, Limit);
     }
 
     [Test]

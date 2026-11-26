@@ -269,7 +269,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private void ShowCombo(WorkoutExecutionSnapshot snapshot)
     {
         IReadOnlyList<string> moves = snapshot.State == WorkoutExecutionState.Active && snapshot.DrillIndex >= 0 && snapshot.BlockIndex >= 0
-            ? _workoutTexts.MoveNames(_blocks[snapshot.BlockIndex].Round.Drills[snapshot.DrillIndex])
+            ? PureComboDisplay.Called(_workoutTexts.MoveNames(_blocks[snapshot.BlockIndex].Round.Drills[snapshot.DrillIndex]), snapshot.CalledMoves)
             : [];
         ComboSize = PureComboDisplay.SizeOf(moves);
 

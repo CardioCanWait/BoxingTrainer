@@ -18,6 +18,7 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 /// <param name="PacePercent">Pace as percent of nominal.</param>
 /// <param name="StopRequested">True while an early stop awaits the user's confirmation (the workout is paused meanwhile).</param>
 /// <param name="SpokenMove">Zero-based move of the current called combination that is being said (kept through the pause before the next one), or -1 while the combination is not being said.</param>
+/// <param name="CalledMoves">How many moves, from the first, the latest call of the current drill said (a shortened finisher says fewer than it has); zero before the first call.</param>
 public sealed record WorkoutExecutionSnapshot(
     WorkoutExecutionState State,
     WorkoutExecutionState? PausedFrom,
@@ -29,4 +30,5 @@ public sealed record WorkoutExecutionSnapshot(
     TimeSpan SegmentDuration,
     int PacePercent,
     bool StopRequested = false,
-    int SpokenMove = -1);
+    int SpokenMove = -1,
+    int CalledMoves = 0);
