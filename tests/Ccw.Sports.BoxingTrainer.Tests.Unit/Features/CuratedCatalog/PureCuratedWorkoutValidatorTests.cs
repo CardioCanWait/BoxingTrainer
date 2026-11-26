@@ -1,5 +1,6 @@
 using System.Text;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.CuratedCatalog;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.CuratedCatalog;
@@ -16,6 +17,16 @@ public sealed class PureCuratedWorkoutValidatorTests
 
         Assert.That(result.IsValid, Is.True);
         Assert.That(result.Plan!.Id, Is.EqualTo("w1"));
+    }
+
+    [Test]
+    public void Validator_RefusesOldStyleWorkout()
+    {
+        var bytes = CuratedCatalogFixtures.WorkoutBytes(WorkoutPlanFixtures.Workout());
+
+        var result = PureCuratedWorkoutValidator.Validate(CuratedCatalogFixtures.EntryFor(bytes), bytes);
+
+        Assert.That(result.Failure, Is.EqualTo(CuratedWorkoutFailure.OldStyle));
     }
 
     [Test]

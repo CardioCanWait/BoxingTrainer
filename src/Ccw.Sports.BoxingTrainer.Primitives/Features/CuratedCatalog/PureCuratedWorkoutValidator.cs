@@ -26,6 +26,9 @@ public enum CuratedWorkoutFailure
 
     /// <summary>The workout calls a technique category its sport does not permit in this build.</summary>
     UnsupportedTechnique = 6,
+
+    /// <summary>The workout is of the old repetitive style (see <see cref="PureWorkoutStyle"/>).</summary>
+    OldStyle = 7,
 }
 
 /// <summary>Outcome of <see cref="PureCuratedWorkoutValidator.Validate"/>: the plan, or a failure with a diagnostic message.</summary>
@@ -58,7 +61,7 @@ public sealed class CuratedWorkoutValidation
 /// <summary>
 /// Decides whether the bytes downloaded for a catalog entry may enter the offline cache: integrity (size, SHA-256),
 /// the domain schema (via <see cref="PureWorkoutPlanJson"/>, which also enforces the plan invariants), identity (file id equals
-/// entry id) and local technique capabilities (the categories the built-in <see cref="SportRuleset.All"/> permit per sport; kickboxing is the union over its rulesets). It never throws for bad input;
+/// entry id), local technique capabilities (the categories the built-in <see cref="SportRuleset.All"/> permit per sport; kickboxing is the union over its rulesets) and today's workout style (a workout <see cref="PureWorkoutStyle"/> would plan again is refused, also when it is already cached). It never throws for bad input;
 /// every refusal is a <see cref="CuratedWorkoutValidation"/> so the sync can skip one workout and continue.
 /// </summary>
 public static class PureCuratedWorkoutValidator
@@ -104,11 +107,16 @@ public static class PureCuratedWorkoutValidator
 
         var unsupported = AllDrills(plan).SelectMany(d => d.Techniques)
             .FirstOrDefault(t => !SportRuleset.All.Any(r => r.Sport == plan.Sport && r.AllowedCategories.Contains(t.Category)));
-        return unsupported is null
-            ? CuratedWorkoutValidation.Ok(plan)
-            : CuratedWorkoutValidation.Fail(
+        if (unsupported is not null)
+        {
+            return CuratedWorkoutValidation.Fail(
                 CuratedWorkoutFailure.UnsupportedTechnique,
                 $"'{entry.Id}': technique '{unsupported.TechniqueId}' ({unsupported.Category}) is not supported for {plan.Sport}.");
+        }
+
+        return PureWorkoutStyle.NeedsUpgrade(plan)
+            ? CuratedWorkoutValidation.Fail(CuratedWorkoutFailure.OldStyle, $"'{entry.Id}': the workout repeats itself the way old workouts did.")
+            : CuratedWorkoutValidation.Ok(plan);
     }
 
     private static IEnumerable<DrillPlan> AllDrills(WorkoutPlan plan) =>
