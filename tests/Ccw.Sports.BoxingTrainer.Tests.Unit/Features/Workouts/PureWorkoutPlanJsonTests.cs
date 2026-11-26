@@ -112,6 +112,23 @@ public sealed class PureWorkoutPlanJsonTests
     }
 
     [Test]
+    public void PlanJson_RoundTripsCalledCombination()
+    {
+        var called = new DrillPlan("c", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, [WorkoutPlanFixtures.Jab()],
+            TimeSpan.FromSeconds(6), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromMilliseconds(4200));
+        var plan = new WorkoutPlan("w-called", CombatSport.Boxing, "standard", WorkoutObjective.Technique, SkillLevel.Beginner, TrainingMode.HeavyBag, 5,
+            [new RoundPlan("r1", WorkoutObjective.Technique, TimeSpan.FromSeconds(120), [called], 5, TimeSpan.Zero)]);
+
+        var json = PureWorkoutPlanJson.Serialize(plan);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(json, Does.Contain("\"calledCombination\"").And.Contain("\"performTimeMs\": 4200"));
+            Assert.That(PureWorkoutPlanJson.Deserialize(json), Is.EqualTo(plan));
+        });
+    }
+
+    [Test]
     public void RoundTrip_MinimalPlan_OmitsOptionalValuesAndRestoresNulls()
     {
         var plan = WorkoutPlanFixtures.Workout();
@@ -121,7 +138,7 @@ public sealed class PureWorkoutPlanJsonTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(json, Does.Not.Contain("warmUp").And.Not.Contain("templateId").And.Not.Contain("randomSeed").And.Not.Contain("intervals"));
+            Assert.That(json, Does.Not.Contain("warmUp").And.Not.Contain("performTimeMs").And.Not.Contain("templateId").And.Not.Contain("randomSeed").And.Not.Contain("intervals"));
             Assert.That(restored, Is.EqualTo(plan));
             Assert.That(restored.WarmUp, Is.Null);
             Assert.That(restored.RandomSeed, Is.Null);
@@ -140,7 +157,8 @@ public sealed class PureWorkoutPlanJsonTests
                               select new TechniqueCall($"{category}-{limb}-{level}", category, limb, level)).ToList();
             var drills = Enum.GetValues<DrillExecutionMode>()
                 .Select(mode => new DrillPlan($"d-{mode}", objective, mode, techniques, TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(1),
-                    mode == DrillExecutionMode.CoachPacedRepetition ? TimeSpan.FromSeconds(3) : null)).ToList();
+                    mode == DrillExecutionMode.CoachPacedRepetition ? TimeSpan.FromSeconds(3) : null,
+                    performTime: mode == DrillExecutionMode.CalledCombination ? TimeSpan.FromSeconds(4) : null)).ToList();
             var round = new RoundPlan("r", objective, TimeSpan.FromSeconds(60), drills, 5, TimeSpan.Zero);
             foreach (var level in Enum.GetValues<SkillLevel>())
             foreach (var mode in Enum.GetValues<TrainingMode>())

@@ -89,6 +89,7 @@ internal static class PureWorkoutPlanWireNames
         DrillExecutionMode.CoachPacedRepetition => "coachPacedRepetition",
         DrillExecutionMode.TimedSelfPacedRepetition => "timedSelfPacedRepetition",
         DrillExecutionMode.Conditioning => "conditioning",
+        DrillExecutionMode.CalledCombination => "calledCombination",
         _ => throw Unmapped(value),
     };
 
@@ -99,6 +100,7 @@ internal static class PureWorkoutPlanWireNames
         "coachPacedRepetition" => DrillExecutionMode.CoachPacedRepetition,
         "timedSelfPacedRepetition" => DrillExecutionMode.TimedSelfPacedRepetition,
         "conditioning" => DrillExecutionMode.Conditioning,
+        "calledCombination" => DrillExecutionMode.CalledCombination,
         _ => throw Unknown(nameof(DrillDtoV1.ExecutionMode), wire),
     };
 
@@ -111,6 +113,7 @@ internal static class PureWorkoutPlanWireNames
         TechniqueCategory.Defense => "defense",
         TechniqueCategory.Footwork => "footwork",
         TechniqueCategory.Conditioning => "conditioning",
+        TechniqueCategory.WarmUp => "warmUp",
         _ => throw Unmapped(value),
     };
 
@@ -123,6 +126,7 @@ internal static class PureWorkoutPlanWireNames
         "defense" => TechniqueCategory.Defense,
         "footwork" => TechniqueCategory.Footwork,
         "conditioning" => TechniqueCategory.Conditioning,
+        "warmUp" => TechniqueCategory.WarmUp,
         _ => throw Unknown(nameof(TechniqueDtoV1.Category), wire),
     };
 

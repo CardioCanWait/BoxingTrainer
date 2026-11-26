@@ -5,7 +5,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
 
 /// <summary>
 /// Hardware-free <see cref="IAudioPlayerPort"/> for deterministic tests. "Playing" a fragment waits for its manifest
-/// duration on a <see cref="VirtualAudioClock"/>, records when it started and whether it finished or was cancelled, and
+/// duration (plus <see cref="ExtraTime"/>) on a <see cref="VirtualAudioClock"/>, records when it started and whether it finished or was cancelled, and
 /// flags any moment at which two fragments play at once, which is what the scheduler must never allow. Fragments missing
 /// from the manifest, or requests for another voice pack than the manifest's, fail like a real player that cannot find a recording.
 /// </summary>
@@ -19,6 +19,9 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
 
     /// <summary>True once two fragments were playing at the same time.</summary>
     public bool OverlapDetected { get; private set; }
+
+    /// <summary>Time every fragment takes beyond its recorded length, like the start and release of a real player; none unless set.</summary>
+    public TimeSpan ExtraTime { get; set; }
 
     /// <summary>Number of fragments playing right now.</summary>
     public int ActivePlays => _active;
@@ -45,7 +48,7 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
 
         try
         {
-            await Task.Delay(timing.Duration, clock, cancellationToken);
+            await Task.Delay(timing.Duration + ExtraTime, clock, cancellationToken);
             play.End = clock.Elapsed;
         }
         catch (OperationCanceledException)

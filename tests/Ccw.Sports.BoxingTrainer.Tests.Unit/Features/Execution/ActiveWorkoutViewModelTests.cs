@@ -32,7 +32,7 @@ public sealed class ActiveWorkoutViewModelTests
         AppResources.Culture = CultureInfo.InvariantCulture;
         _rig = new ExecutionTestRig();
         _navigation = Substitute.For<IAppNavigationService>();
-        _launcher = new WorkoutLaunchService(_navigation);
+        _launcher = new WorkoutLaunchService(_navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>());
         var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery);
         _alerts = Substitute.For<IAlertDisplay>();
         _sut = new ActiveWorkoutViewModel(coordinator, _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
@@ -44,9 +44,25 @@ public sealed class ActiveWorkoutViewModelTests
     private static readonly WorkoutPlan Plan = TwoRoundPlan();
 
     private static WorkoutPlan TwoRoundPlan() => WorkoutPlanFixtures.Workout([
-        WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.IndividualCommands, 10), WorkoutPlanFixtures.Drill("d2", DrillExecutionMode.IndividualCommands, 10)),
-        WorkoutPlanFixtures.Round("r2", 10, 0, WorkoutPlanFixtures.Drill("d3", DrillExecutionMode.IndividualCommands, 10)),
+        WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10), WorkoutPlanFixtures.Drill("d2", DrillExecutionMode.Conditioning, 10)),
+        WorkoutPlanFixtures.Round("r2", 10, 0, WorkoutPlanFixtures.Drill("d3", DrillExecutionMode.Conditioning, 10)),
     ]);
+
+    [Test]
+    public async Task ACheckpointOfAnOldStyleWorkout_IsDiscardedWithoutAsking()
+    {
+        var old = WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.IndividualCommands, 20))]);
+        await LeaveACheckpointAsync(old);
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+
+        _launcher.Prepare(old);
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(1));
+
+        await _alerts.DidNotReceive().ConfirmAsync("Continue workout?", Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+        Assert.That(_sut.Headline, Is.Not.EqualTo("Paused"));
+        await Finish(load);
+    }
 
     private async Task<Task> StartAsync()
     {
@@ -72,11 +88,63 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.Headline, Is.EqualTo("Round 1 of 2"));
         Assert.That(_sut.Detail, Is.EqualTo("Drill 1 of 2"));
         Assert.That(_sut.ClockText, Is.EqualTo("0:17").Or.EqualTo("0:18"), "round time left, counted down");
-        Assert.That(_sut.ComboText, Is.Not.Empty);
+        Assert.That(_sut.ComboParts.Select(p => p.Text), Is.EqualTo(new[] { "Jab", "Cross" }));
+        Assert.That(_sut.ComboSize, Is.EqualTo(ComboTextSize.Large));
         Assert.That(_sut.PaceText, Is.EqualTo("Pace 100%"));
         Assert.That(_sut.PaceTone, Is.EqualTo(PaceTone.Nominal));
         Assert.That(_sut.CanAdjustPace && _sut.CanSkip, Is.True);
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+    }
+
+    [Test]
+    public async Task TheRingIsCompactDuringTheWarmUp()
+    {
+        _launcher.Prepare(WorkoutPlanFixtures.Workout(
+            [WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10))],
+            warmUp: WorkoutPlanFixtures.Round("w", 20, 0, WorkoutPlanFixtures.Drill("w-d", DrillExecutionMode.Conditioning, 10))));
+
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(3));
+
+        Assert.That((_sut.CanSkipBlock, _sut.HasLongCombos, _sut.UsesCompactRing), Is.EqualTo((true, false, true)));
+        await Finish(load);
+        Assert.That(_sut.UsesCompactRing, Is.False);
+    }
+
+    [TestCase(2, false)]
+    [TestCase(8, true)]
+    public async Task AWorkoutWithAVeryLongCombination_MakesRoomForItFromTheStart(int moves, bool expected)
+    {
+        var longDrill = new DrillPlan("d2", WorkoutObjective.Technique, DrillExecutionMode.Conditioning,
+            Enumerable.Repeat(WorkoutPlanFixtures.RearLowKick(), moves), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(2));
+        _launcher.Prepare(WorkoutPlanFixtures.Workout([
+            WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10), longDrill),
+        ]));
+
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(1));
+
+        Assert.That(_sut.HasLongCombos, Is.EqualTo(expected));
+        Assert.That(_sut.UsesCompactRing, Is.EqualTo(expected), "no warm-up or cool-down is running");
+        await Finish(load);
+    }
+
+    [Test]
+    public async Task WhileACombinationIsCalled_TheMoveBeingSaidIsMarked()
+    {
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+        _launcher.Prepare(WorkoutPlanFixtures.CalledWorkout());
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        while (!_rig.Plays("cross").Any())
+        {
+            await _rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        Assert.That(_sut.ComboParts.Select(p => p.State), Is.EqualTo(new[] { ComboPartState.Spoken, ComboPartState.Current }));
+        await _rig.Pump(TimeSpan.FromSeconds(1));
+        Assert.That(_sut.ComboParts.Select(p => p.State), Has.All.EqualTo(ComboPartState.Idle));
+        await _sut.EndCommand.ExecuteAsync(null);
+        await Finish(load);
     }
 
     [Test]
@@ -168,10 +236,10 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
     }
 
-    private async Task LeaveACheckpointAsync()
+    private async Task LeaveACheckpointAsync(WorkoutPlan? plan = null)
     {
         using var cts = new CancellationTokenSource();
-        var first = _rig.Engine.Handle(new StartWorkoutCommand(Plan), cts.Token);
+        var first = _rig.Engine.Handle(new StartWorkoutCommand(plan ?? Plan), cts.Token);
         await _rig.Pump(TimeSpan.FromSeconds(3));
         await cts.CancelAsync();
         await _rig.PumpUntilDone(first, Limit);

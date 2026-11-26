@@ -8,7 +8,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 /// <summary>
 /// Turns the engine's <see cref="WorkoutExecutionSnapshot"/> into the localized lines of the workout screen: the big status headline ("Round 2 of 5", "Rest",
 /// "Paused"), the smaller position line ("Drill 1 of 3") and the pace label. Resources are read on every call so the lines follow the language chosen at
-/// runtime; the numbers come from <see cref="PureActiveWorkoutDisplay"/> and the localized combination text from <see cref="WorkoutTexts.ComboText"/>, so this class only decides which words go with them.
+/// runtime; the numbers come from <see cref="PureActiveWorkoutDisplay"/> and the localized move names of the combination from <see cref="WorkoutTexts.MoveNames"/>, so this class only decides which words go with them.
 /// </summary>
 public sealed class ActiveWorkoutTexts
 {
@@ -40,8 +40,16 @@ public sealed class ActiveWorkoutTexts
 
         if (snapshot.State == WorkoutExecutionState.Active && snapshot.DrillIndex >= 0 && snapshot.BlockIndex >= 0)
         {
-            var drills = PureWorkoutTimeline.Blocks(plan)[snapshot.BlockIndex].Round.Drills.Length;
-            return Format(AppResources.ActiveWorkoutDrillFormat, snapshot.DrillIndex + 1, drills);
+            var drills = PureWorkoutTimeline.Blocks(plan)[snapshot.BlockIndex].Round.Drills;
+
+            // A position among called combinations says nothing: a round holds spare calls and each lasts a few seconds. Other drills count only each other.
+            if (drills[snapshot.DrillIndex].ExecutionMode == DrillExecutionMode.CalledCombination)
+            {
+                return string.Empty;
+            }
+
+            static bool Counted(DrillPlan drill) => drill.ExecutionMode != DrillExecutionMode.CalledCombination;
+            return Format(AppResources.ActiveWorkoutDrillFormat, drills.Take(snapshot.DrillIndex + 1).Count(Counted), drills.Count(Counted));
         }
 
         return string.Empty;
@@ -55,6 +63,14 @@ public sealed class ActiveWorkoutTexts
 
     /// <summary>The label of the pause/resume button for the given state.</summary>
     public string PauseResume(bool isPaused) => isPaused ? AppResources.ActiveWorkoutResumeButton : AppResources.ActiveWorkoutPauseButton;
+
+    /// <summary>The label of the button that skips the running warm-up or cool-down; empty for other blocks.</summary>
+    public string SkipBlock(WorkoutBlockKind? kind) => kind switch
+    {
+        WorkoutBlockKind.WarmUp => AppResources.ActiveWorkoutSkipWarmUpButton,
+        WorkoutBlockKind.CoolDown => AppResources.ActiveWorkoutSkipCoolDownButton,
+        _ => string.Empty,
+    };
 
     /// <summary>The "end the workout?" question: title, message, confirm and cancel buttons.</summary>
     public (string Title, string Message, string Confirm, string Cancel) EndDialog =>

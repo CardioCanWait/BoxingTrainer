@@ -2,7 +2,7 @@
 
 Source of truth: `PureAudioVocabulary` (Primitives), `AudioInstructionCue` / `AudioTransitionCue` / `AudioFeedbackCue` (Domain/Audio),
 `DefaultTechniqueVocabulary` (Domain/Techniques), `PureVoicePackLayout` (Primitives), as of master `efb1f4c`.
-Total: **87 recordings** = 57 technique + 6 instruction + 7 transition + 6 feedback + 11 duration.
+Total: **122 recordings** = 62 technique + 6 instruction + 37 transition (7 cues and 30 coach line wordings) + 6 feedback + 11 duration.
 Technique phrases and the spoken wording of durations are proposals; the instruction, transition and feedback phrases are fixed by the code comments.
 
 ## Output rules for the generating agent
@@ -20,7 +20,7 @@ Technique phrases and the spoken wording of durations are proposals; the instruc
 - Keep the CLI generation manifest alongside the audio. It records each phrase key, exact text, output path, model, voice, locale, response format, byte size and OpenRouter generation id, but not duration or edge silence. Also produce the application timing manifest with each trimmed file's duration, measured leading and trailing silence, voice id and locale. It has no file paths or URLs. The application schedules pauses between phrase files.
 - Do not add recordings that are not listed. Do not rename keys.
 
-## 1. Techniques (57): `voices/{voiceId}/technique/{name}`
+## 1. Techniques (62): `voices/{voiceId}/technique/{name}`
 
 Stance-relative: "lead" is the front hand or leg, "rear" the back hand or leg. This works for orthodox and southpaw alike, so never say "left" or "right".
 
@@ -110,6 +110,15 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 | technique.mountain-climber | Mountain climbers |
 | technique.burpee | Burpees |
 
+### Warm-up movements (5)
+| Key | Spoken text |
+|---|---|
+| technique.light-bounce | Light bounce |
+| technique.arm-circles | Arm circles |
+| technique.jumping-jacks | Jumping jacks |
+| technique.hip-circles | Hip circles |
+| technique.high-knees | High knees |
+
 ## 2. Instructions (6): `voices/{voiceId}/instruction/{name}`
 | Key | Spoken text |
 |---|---|
@@ -159,8 +168,44 @@ Whole phrases, used in drill announcements after the technique name(s).
 | duration.3-minutes | Three minutes! |
 | duration.5-minutes | Five minutes! |
 
+## 6. Coach line wordings (30): `voices/{voiceId}/transition/{name}`
+Extra wordings of repeated coach lines (`PureCoachLines`, BXT-26). The first wording of a line that already had a recording keeps its original key
+(for example `transition.ten-seconds-left`, `duration.30-seconds`); the numbered keys are alternatives the app rotates through.
+| Key | Spoken text |
+|---|---|
+| transition.two-minutes-left | Two minutes left |
+| transition.two-minutes-left-2 | Only two minutes remaining |
+| transition.two-minutes-left-3 | Last two minutes |
+| transition.one-minute-left | One minute left |
+| transition.one-minute-left-2 | Last minute |
+| transition.one-minute-left-3 | Sixty seconds to go |
+| transition.thirty-seconds-left-2 | Half a minute to go |
+| transition.thirty-seconds-left-3 | Thirty seconds left |
+| transition.thirty-seconds-start-2 | Half a minute |
+| transition.thirty-seconds-start-3 | Thirty seconds, go |
+| transition.twenty-seconds-left-2 | Only twenty seconds |
+| transition.twenty-seconds-left-3 | Twenty to go |
+| transition.ten-seconds-left-2 | Last ten seconds |
+| transition.ten-seconds-left-3 | Ten more seconds |
+| transition.finisher | Finisher! |
+| transition.finisher-2 | Time to finish strong |
+| transition.finisher-3 | Last push |
+| transition.rest-start-2 | Take a breather |
+| transition.rest-start-3 | Recover now |
+| transition.next-round | Hands up for the next one |
+| transition.next-round-2 | Get ready for the next round |
+| transition.next-round-3 | Next round coming up |
+| transition.last-round-coming | Last one coming up |
+| transition.last-round-coming-2 | One more round to go |
+| transition.last-round-coming-3 | Final round is next |
+| transition.last-round-2 | Final round |
+| transition.last-round-3 | This is the last one |
+| transition.warm-up-shadow | Shadow boxing, nice and easy |
+| transition.warm-up-shadow-2 | Loosen up with light punches |
+| transition.warm-up-shadow-3 | Now some easy shadow boxing |
+
 ## Checklist for the agent
-1. From the BoxingTrainer checkout root, follow the OpenRouter TTS skill's BoxingTrainer batch example to produce all 87 files with exactly the paths above; select a model and voice it supports, plus the desired delivery instructions.
+1. From the BoxingTrainer checkout root, follow the OpenRouter TTS skill's BoxingTrainer batch example to produce all 122 files with exactly the paths above; select a model and voice it supports, plus the desired delivery instructions.
 2. Retain the CLI generation manifest (model, voice, locale, format, generation id, exact phrase, output path and byte size) under the voice-pack output tree, separate from audio files. Separately trim phrase-edge silence and produce the application timing manifest (duration, leading silence and trailing silence after trimming, voice id and locale). App playback owns pause timing; the generator does not add pause assets or silence buffers.
-3. Verify there are no missing or extra keys: 57 technique, 6 instruction, 7 transition, 6 feedback, 11 duration.
+3. Verify there are no missing or extra keys: 62 technique, 6 instruction, 37 transition, 6 feedback, 11 duration.
 4. Listen-check or measure that no file clips the first or last word.

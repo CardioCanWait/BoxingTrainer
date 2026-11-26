@@ -109,14 +109,19 @@ public sealed class WorkoutTexts
         "squat-jump" => AppResources.TechniqueSquatJump,
         "mountain-climber" => AppResources.TechniqueMountainClimber,
         "burpee" => AppResources.TechniqueBurpee,
+        "light-bounce" => AppResources.TechniqueLightBounce,
+        "arm-circles" => AppResources.TechniqueArmCircles,
+        "jumping-jacks" => AppResources.TechniqueJumpingJacks,
+        "hip-circles" => AppResources.TechniqueHipCircles,
+        "high-knees" => AppResources.TechniqueHighKnees,
         _ => techniqueId,
     };
 
-    /// <summary>The combination of a drill as one localized line, for example "Przedni prosty – Tylny prosty".</summary>
-    public string ComboText(DrillPlan drill)
+    /// <summary>The localized names of the moves of a drill's combination, in order, for example "Przedni prosty", "Tylny prosty".</summary>
+    public IReadOnlyList<string> MoveNames(DrillPlan drill)
     {
         ArgumentNullException.ThrowIfNull(drill);
-        return string.Join(" – ", drill.Techniques.Select(technique => TechniqueName(technique.TechniqueId)));
+        return drill.Techniques.Select(technique => TechniqueName(technique.TechniqueId)).ToList();
     }
 
     /// <summary>The localized title of a home goal card.</summary>

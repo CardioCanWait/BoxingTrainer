@@ -20,4 +20,7 @@ public enum DrillExecutionMode
 
     /// <summary>Conditioning or effort instruction such as "Straight punches! Fifteen seconds! Go!".</summary>
     Conditioning = 5,
+
+    /// <summary>The coach calls a combination move by move and then leaves a calculated time to perform it; a drill longer than one call repeats it.</summary>
+    CalledCombination = 6,
 }

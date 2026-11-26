@@ -54,6 +54,8 @@
     <Color x:Key="PaceFaster">#FB923C</Color>
     <Color x:Key="PaceSlower">#38BDF8</Color>
     <Color x:Key="ComboHighlight">#60A5FA</Color>
+    <!-- A move of the combination the coach has not said yet -->
+    <Color x:Key="ComboUpcoming">#64748B</Color>
     <Color x:Key="HeroScrimTop">#22070B10</Color>
     <Color x:Key="HeroScrimBottom">#E6090C10</Color>
     <Color x:Key="HeroTextFade">#00090C10</Color>

@@ -83,9 +83,9 @@ public sealed class SequenceValidatorTests
     {
         var validator = new SequenceValidator(TransitionMatrix.Create(Catalog, SportRuleset.Boxing, SkillLevel.Beginner));
 
-        var result = validator.Validate(["jab", "rear-hook"], Catalog);
+        var result = validator.Validate(["jab", "roll"], Catalog);
 
-        Assert.That(result.Issues, Is.EqualTo(new[] { new SequenceIssue(1, "rear-hook", SequenceIssueKind.NotAvailable) }));
+        Assert.That(result.Issues, Is.EqualTo(new[] { new SequenceIssue(1, "roll", SequenceIssueKind.NotAvailable) }));
     }
 
     [Test]

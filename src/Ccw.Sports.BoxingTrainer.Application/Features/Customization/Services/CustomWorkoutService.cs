@@ -15,12 +15,16 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Customization.Services;
 /// </summary>
 public sealed class CustomWorkoutService(UserPreferencesService preferences, WorkoutPlanningService planning, TimeProvider time)
 {
-    /// <summary>Returns the starting values: the user's sport, equipment mode and excluded techniques with a balanced workout.</summary>
+    /// <summary>Returns the starting values: the user's sport, equipment mode, excluded techniques and warm-up and cool-down choice with a balanced workout.</summary>
     public async Task<CustomWorkoutOptions> Handle(GetCustomWorkoutDefaultsQuery query, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(query);
         var prefs = await preferences.Handle(new GetUserPreferencesQuery(), ct).ConfigureAwait(false);
-        return PureCustomWorkoutRequest.Defaults(prefs.Sport, prefs.TrainingMode, prefs.ExcludedTechniqueIds);
+        return PureCustomWorkoutRequest.Defaults(prefs.Sport, prefs.TrainingMode, prefs.ExcludedTechniqueIds) with
+        {
+            IncludeWarmUp = prefs.IncludeWarmUp,
+            IncludeCoolDown = prefs.IncludeCoolDown,
+        };
     }
 
     /// <summary>Returns the choices that describe the given workout, with the user's excluded techniques carried over, to prefill the customization screen from it.</summary>

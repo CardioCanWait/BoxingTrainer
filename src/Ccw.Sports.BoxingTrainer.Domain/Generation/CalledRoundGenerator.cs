@@ -1,0 +1,160 @@
+using System.Collections.Immutable;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+
+namespace Ccw.Sports.BoxingTrainer.Domain.Generation;
+
+/// <summary>
+/// Builds a round of called combinations: a flow from <see cref="CalledFlowGenerator"/>, each call with its move pause and time to perform from
+/// <see cref="CallTiming"/>, followed by a thirty second finisher that repeats one short combination already called (three different punches when there is such a
+/// call). Every weapon and defence the ruleset and level allow may appear from the first round; the first of several rounds only keeps combinations one move
+/// shorter. Techniques marked mandatory are placed first. Conditioning objectives add a twenty second exercise in each full minute of the flow when conditioning
+/// is allowed. The planned slots fill the round using a deliberately short speech estimate, so the plan holds a few spare calls; the execution engine only starts
+/// those that can still be finished. Reproducible from the options and round id.
+/// </summary>
+public sealed class CalledRoundGenerator
+{
+    private static readonly TimeSpan FinisherLength = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan ShortestRoundWithFinisher = TimeSpan.FromSeconds(60);
+    private static readonly TimeSpan ExerciseLength = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan ExerciseEvery = TimeSpan.FromSeconds(60);
+
+    private readonly GenerationOptions _options;
+
+    /// <summary>Creates a generator for the given options.</summary>
+    public CalledRoundGenerator(GenerationOptions options)
+    {
+        _options = options ?? throw new ArgumentNullException(nameof(options));
+    }
+
+    /// <summary>Generates a round of <paramref name="duration"/>.</summary>
+    /// <param name="roundId">Round identifier; drill ids are derived from it.</param>
+    /// <param name="duration">Round length.</param>
+    /// <param name="restAfter">Rest following the round.</param>
+    /// <param name="firstOfSeveral">Whether this is the first of several rounds, which calls shorter combinations.</param>
+    /// <exception cref="DomainValidationException">No combination is possible, or the round is too short for the mandatory techniques.</exception>
+    public RoundPlan Generate(string roundId, TimeSpan duration, TimeSpan restAfter, bool firstOfSeveral)
+    {
+        Guard.NotBlank(roundId, nameof(roundId));
+        Guard.Positive(duration, nameof(duration));
+        var maxLength = (_options.Skill switch { SkillLevel.Beginner => 4, SkillLevel.Intermediate => 5, _ => 6 }) - (firstOfSeveral ? 1 : 0);
+        var hasFinisher = duration >= ShortestRoundWithFinisher;
+        var flowTime = hasFinisher ? duration - FinisherLength : duration;
+        var random = _options.CreateRandom("called:" + roundId);
+        var flow = new CalledFlowGenerator(_options);
+
+        var mandatory = _options.Emphasis.MandatoryIds.Select(_options.Matrix.Get).ToList();
+        var required = new Queue<TechniqueDefinition>(mandatory.Where(t => t.Category != TechniqueCategory.Conditioning));
+        var exercises = Exercises(random, flowTime, mandatory);
+
+        var drills = ImmutableArray.CreateBuilder<DrillPlan>();
+        var called = new List<ImmutableArray<TechniqueDefinition>>();
+        var planned = TimeSpan.Zero;
+        var nextExerciseAt = ExerciseEvery - ExerciseLength;
+        void PlaceExercise()
+        {
+            drills.Add(new DrillPlan($"{roundId}-d{drills.Count + 1}", _options.Objective, DrillExecutionMode.Conditioning,
+                [exercises.Dequeue().ToCall()], ExerciseLength, ExerciseLength));
+            planned += ExerciseLength;
+            nextExerciseAt += ExerciseEvery;
+        }
+
+        while (true)
+        {
+            if (exercises.Count > 0 && planned >= nextExerciseAt)
+            {
+                PlaceExercise();
+                continue;
+            }
+
+            var combination = required.TryPeek(out var wanted) ? flow.NextWith(random, maxLength, wanted) : flow.Next(random, maxLength);
+            var perform = CallTiming.Perform(combination, _options.Skill, _options.Intensity, memorised: false);
+            var slot = CallTiming.PlannedSpeech(combination.Length, _options.Skill) + perform;
+
+            // The end of the flow is kept free for the exercises still waiting: a call that would eat into it gives way to the next one.
+            if (exercises.Count > 0 && planned + slot > flowTime - (ExerciseLength * exercises.Count))
+            {
+                PlaceExercise();
+                continue;
+            }
+
+            if (planned + slot > flowTime)
+            {
+                break;
+            }
+
+            // One call may cover several mandatory techniques.
+            while (required.TryPeek(out var next) && combination.Contains(next))
+            {
+                required.Dequeue();
+            }
+
+            drills.Add(Call($"{roundId}-d{drills.Count + 1}", combination, slot, perform, isFinisher: false));
+            called.Add(combination);
+            planned += slot;
+        }
+
+        if (required.Count > 0 || called.Count == 0)
+        {
+            throw new DomainValidationException($"Round '{roundId}' of {duration} is too short for its combinations.");
+        }
+
+        if (hasFinisher)
+        {
+            var finisher = ChooseFinisher(random, called);
+            drills.Add(Call($"{roundId}-finisher", finisher, FinisherLength, CallTiming.Perform(finisher, _options.Skill, _options.Intensity, memorised: true), isFinisher: true));
+        }
+
+        return new RoundPlan(roundId, _options.Objective, duration, drills.ToImmutable(), _options.Intensity, restAfter);
+    }
+
+    private DrillPlan Call(string id, ImmutableArray<TechniqueDefinition> combination, TimeSpan duration, TimeSpan perform, bool isFinisher) =>
+        Call(_options, id, combination, duration, perform, isFinisher);
+
+    /// <summary>A drill calling one combination at the pace of the options' skill level.</summary>
+    internal static DrillPlan Call(GenerationOptions options, string id, ImmutableArray<TechniqueDefinition> combination, TimeSpan duration, TimeSpan perform, bool isFinisher) =>
+        new(id, options.Objective, DrillExecutionMode.CalledCombination, combination.Select(t => t.ToCall()), duration,
+            CallTiming.MovePause(options.Skill), isFinisher: isFinisher, performTime: perform);
+
+    /// <summary>The exercises of the round: the mandatory ones, and for conditioning objectives one for each full minute of the flow.</summary>
+    private Queue<TechniqueDefinition> Exercises(GenerationRandom random, TimeSpan flowTime, List<TechniqueDefinition> mandatory)
+    {
+        var exercises = new Queue<TechniqueDefinition>(mandatory.Where(t => t.Category == TechniqueCategory.Conditioning));
+        if (exercises.Count > 0 && !_options.AllowConditioning)
+        {
+            throw new DomainValidationException($"Mandatory exercise '{exercises.Peek().Id}' cannot be used because conditioning is not allowed.");
+        }
+
+        if (ExerciseLength * exercises.Count > flowTime)
+        {
+            throw new DomainValidationException($"The round is too short for its {exercises.Count} mandatory exercise(s).");
+        }
+
+        if (!_options.AllowConditioning || _options.Objective is not (WorkoutObjective.HighIntensityConditioning or WorkoutObjective.MixedConditioning))
+        {
+            return exercises;
+        }
+
+        var pool = _options.Matrix.Techniques.Where(t => t.Category == TechniqueCategory.Conditioning && _options.Emphasis.IsAllowed(t.Id)).ToList();
+        for (var minute = exercises.Count; minute < (int)(flowTime / ExerciseEvery); minute++)
+        {
+            if (WeightedPicker.TryPick(random, pool, _options.Emphasis.WeightPercent, out var exercise))
+            {
+                exercises.Enqueue(exercise);
+            }
+        }
+
+        return exercises;
+    }
+
+    private static ImmutableArray<TechniqueDefinition> ChooseFinisher(GenerationRandom random, List<ImmutableArray<TechniqueDefinition>> called)
+    {
+        var candidates = called.Where(c => c.Length == 3 && c.All(t => t.Category == TechniqueCategory.Punch) && c.DistinctBy(t => t.Id).Count() == 3).ToList();
+        if (candidates.Count == 0)
+        {
+            candidates = [.. called.Where(c => c.Length <= 3 && c.DistinctBy(t => t.Id).Count() >= 2)];
+        }
+
+        return candidates.Count > 0 ? candidates[random.NextInt(candidates.Count)] : called.MinBy(c => c.Length);
+    }
+}

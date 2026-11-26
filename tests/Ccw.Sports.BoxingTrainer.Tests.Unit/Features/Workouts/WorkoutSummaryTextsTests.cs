@@ -142,11 +142,11 @@ public sealed class WorkoutSummaryTextsTests
             TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(2));
         var workoutTexts = new WorkoutTexts();
 
-        Assert.That(workoutTexts.ComboText(drill), Is.EqualTo("Jab – Cross – Lead hook"));
+        Assert.That(workoutTexts.MoveNames(drill), Is.EqualTo(new[] { "Jab", "Cross", "Lead hook" }));
 
         AppResources.Culture = CultureInfo.GetCultureInfo("pl");
 
-        Assert.That(workoutTexts.ComboText(drill), Is.EqualTo("Przedni prosty – Tylny prosty – Sierp przedni"));
+        Assert.That(workoutTexts.MoveNames(drill), Is.EqualTo(new[] { "Przedni prosty", "Tylny prosty", "Sierp przedni" }));
     }
 
     [TestCase(4.0, 4.0)]

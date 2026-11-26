@@ -1,29 +1,58 @@
+using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 
 /// <summary>
-/// The single hand-off from every "start" button (home card, templates, curated, favorites, history, customization) to the workout screen: it remembers the plan
-/// to run and navigates to the active-workout destination, which reads <see cref="Pending"/> when it opens. Keeping the hand-off here means no list or card
-/// knows how the workout screen works, so that screen can change without touching them.
+/// The single hand-off from every "start" button (home card, templates, curated, favorites, history, customization) to the workout screen: it leaves out the warm-up
+/// or cool-down the user switched off, remembers the plan to run and navigates to the active-workout destination, which reads <see cref="Pending"/> when it opens.
+/// When the saved choice cannot be read the workout runs whole. Keeping the hand-off here means no list or card knows how the workout screen works, so that
+/// screen can change without touching them.
 /// </summary>
-public sealed class WorkoutLaunchService(IAppNavigationService navigation)
+public sealed class WorkoutLaunchService(IAppNavigationService navigation, UserPreferencesService preferences, IAppLogger logger)
 {
+    private const string LogCategory = "WorkoutLaunch";
+
     /// <summary>The plan that the workout screen should run next, or <see langword="null"/> before any start.</summary>
     public WorkoutPlan? Pending { get; private set; }
 
-    /// <summary>Remembers the plan as the one to run next without opening anything (the screen that is already open picks it up).</summary>
+    /// <summary>Remembers the plan as it is as the one to run next, without opening anything (the screen that is already open picks it up).</summary>
     public void Prepare(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
         Pending = plan;
     }
 
-    /// <summary>Remembers the plan and opens the workout screen.</summary>
-    public Task StartAsync(WorkoutPlan plan)
+    /// <summary>
+    /// Opens the workout screen with the optional blocks chosen right now, whether or not that choice could be saved: what the user sees switched off is left out.
+    /// </summary>
+    public Task StartAsync(WorkoutPlan plan, bool includeWarmUp, bool includeCoolDown)
     {
-        Prepare(plan);
+        ArgumentNullException.ThrowIfNull(plan);
+        Prepare(PureOptionalBlocks.Apply(plan, includeWarmUp, includeCoolDown));
         return navigation.NavigateToActiveWorkoutAsync();
+    }
+
+    /// <summary>Remembers the plan with the saved choice of optional blocks and opens the workout screen.</summary>
+    public async Task StartAsync(WorkoutPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        try
+        {
+            var choice = await preferences.Handle(new GetUserPreferencesQuery()).ConfigureAwait(true);
+            Prepare(PureOptionalBlocks.Apply(plan, choice.IncludeWarmUp, choice.IncludeCoolDown));
+        }
+        catch (UserDataStoreException exception)
+        {
+            logger.Error(LogCategory, "The warm-up and cool-down choice could not be read; the workout runs whole.", exception);
+            Prepare(plan);
+        }
+
+        await navigation.NavigateToActiveWorkoutAsync().ConfigureAwait(true);
     }
 }

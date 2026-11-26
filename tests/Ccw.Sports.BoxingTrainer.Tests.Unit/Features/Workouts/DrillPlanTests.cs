@@ -46,6 +46,31 @@ public sealed class DrillPlanTests
         Assert.Throws<DomainValidationException>(() => new DrillPlan("d", WorkoutObjective.Technique, DrillExecutionMode.TimedSelfPacedRepetition, [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(5)));
 
     [Test]
+    public void CalledCombination_RequiresPerformTime() =>
+        Assert.Throws<DomainValidationException>(() => Called(performTime: null));
+
+    [Test]
+    public void CalledCombination_KeepsPerformTimeAndComparesIt() =>
+        Assert.Multiple(() =>
+        {
+            Assert.That(Called(TimeSpan.FromSeconds(4)).PerformTime, Is.EqualTo(TimeSpan.FromSeconds(4)));
+            Assert.That(Called(TimeSpan.FromSeconds(4)), Is.EqualTo(Called(TimeSpan.FromSeconds(4))));
+            Assert.That(Called(TimeSpan.FromSeconds(4)), Is.Not.EqualTo(Called(TimeSpan.FromSeconds(5))));
+        });
+
+    [TestCase(0)]
+    [TestCase(-1)]
+    public void CalledCombination_RejectsAPerformTimeThatIsNotPositive(int seconds) =>
+        Assert.Throws<DomainValidationException>(() => Called(TimeSpan.FromSeconds(seconds)));
+
+    [Test]
+    public void OtherModes_RejectPerformTime() =>
+        Assert.Throws<DomainValidationException>(() => new DrillPlan("d", WorkoutObjective.Technique, DrillExecutionMode.TimedSelfPacedRepetition, [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(1), performTime: TimeSpan.FromSeconds(5)));
+
+    private static DrillPlan Called(TimeSpan? performTime) =>
+        new("d", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(6), TimeSpan.FromMilliseconds(450), performTime: performTime);
+
+    [Test]
     public void Constructor_InvalidInputs_Throw()
     {
         var t = new[] { WorkoutPlanFixtures.Jab() };

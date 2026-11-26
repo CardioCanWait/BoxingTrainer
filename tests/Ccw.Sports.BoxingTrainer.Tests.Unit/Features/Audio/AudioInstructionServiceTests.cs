@@ -1,5 +1,6 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
@@ -33,6 +34,20 @@ public sealed class AudioInstructionServiceTests
     private Task<AudioCueResult> Enqueue(string[] techniques, AudioCuePriority priority = AudioCuePriority.Normal, TimeSpan? maxDelay = null, CancellationToken ct = default) =>
         _service.Handle(new EnqueueAudioCueCommand(techniques.Select(Technique).ToArray(), priority, maxDelay), ct);
 
+    private Task<TimeSpan?> Estimate(string technique) => _service.Handle(new EstimateCueQuery([Technique(technique)]), CancellationToken.None);
+
+    /// <summary>Plays the jab recording to its end, one cue after another, each taking <paramref name="extraMs"/> longer than recorded.</summary>
+    private async Task PlayThrough(int recordings, int extraMs)
+    {
+        _player.ExtraTime = Ms(extraMs);
+        for (var i = 0; i < recordings; i++)
+        {
+            var cue = Enqueue(["jab"]);
+            _clock.Advance(TimeSpan.FromSeconds(5));
+            Assert.That((await Done(cue)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
+        }
+    }
+
     private static async Task<AudioCueResult> Done(Task<AudioCueResult> task) => await task.WaitAsync(TimeSpan.FromSeconds(5));
 
     private static TimeSpan Ms(int ms) => TimeSpan.FromMilliseconds(ms);
@@ -51,6 +66,91 @@ public sealed class AudioInstructionServiceTests
             Assert.That(_player.Plays.All(p => p.VoiceId == "test-voice"), Is.True);
         });
     }
+
+    [Test]
+    public async Task FragmentGap_SeparatesTheFragmentsOfOneCue()
+    {
+        var task = _service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")], FragmentGap: Ms(450)), CancellationToken.None);
+        for (var i = 0; i < 20 && !task.IsCompleted; i++)
+        {
+            _clock.Advance(Ms(100));
+            await Task.Delay(1);
+        }
+
+        Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
+        Assert.That(_player.Plays.Select(p => p.Start), Is.EqualTo(new[] { Ms(0), Ms(850) }).Within(Ms(100)));
+    }
+
+    [Test]
+    public async Task StartCondition_ThatNoLongerHoldsWhenTheCueGetsItsTurn_DropsTheCue()
+    {
+        var allowed = true;
+        var first = Enqueue(["jab"]);
+        var second = _service.Handle(new EnqueueAudioCueCommand([Technique("cross")], StartCondition: () => allowed), CancellationToken.None);
+        allowed = false;
+        for (var i = 0; i < 20 && !second.IsCompleted; i++)
+        {
+            _clock.Advance(Ms(100));
+            await Task.Delay(1);
+        }
+
+        Assert.That((await Done(second)).Outcome, Is.EqualTo(AudioCueOutcome.Dropped));
+        Assert.That((await Done(first)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
+        Assert.That(_player.Plays.Select(p => p.Key.Name), Is.EqualTo(new[] { "jab" }));
+    }
+
+    [Test]
+    public void NegativeFragmentGap_IsRefused() =>
+        Assert.Throws<ArgumentException>(() => _ = _service.Handle(new EnqueueAudioCueCommand([Technique("jab")], FragmentGap: Ms(-1)), CancellationToken.None));
+
+    [Test]
+    public async Task EstimateCue_BeforeAnythingWasMeasured_AddsRecordingLengthsGapsAndTheAssumedDelayOfEachRecording() =>
+        Assert.That(await _service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross"), Technique("jab")], Ms(450)), CancellationToken.None), Is.EqualTo(Ms(3250)));
+
+    [Test]
+    public async Task EstimateCue_AfterThreeRecordings_AllowsTheirMeasuredDelay()
+    {
+        await PlayThrough(recordings: 3, extraMs: 200);
+
+        Assert.That(await Estimate("cross"), Is.EqualTo(Ms(700)));
+    }
+
+    [Test]
+    public async Task EstimateCue_WithFewerThanThreeMeasurements_KeepsTheAssumedDelay()
+    {
+        await PlayThrough(recordings: 2, extraMs: 200);
+
+        Assert.That(await Estimate("cross"), Is.EqualTo(Ms(850)));
+    }
+
+    [Test]
+    public async Task EstimateCue_FollowsOnlyTheLastTwentyMeasurements()
+    {
+        await PlayThrough(recordings: 20, extraMs: 800);
+        await PlayThrough(recordings: 11, extraMs: 100);
+
+        Assert.That(await Estimate("jab"), Is.EqualTo(Ms(500)));
+    }
+
+    [Test]
+    public async Task EstimateCue_IgnoresRecordingsThatWereCutOff()
+    {
+        for (var i = 0; i < 3; i++)
+        {
+            using var stop = new CancellationTokenSource();
+            var cue = Enqueue(["jab"], ct: stop.Token);
+            _clock.Advance(Ms(250));
+            await stop.CancelAsync();
+            Assert.That((await Done(cue)).Outcome, Is.EqualTo(AudioCueOutcome.Cancelled));
+        }
+
+        Assert.That(_player.Plays.Count(p => p.Cancelled), Is.EqualTo(3));
+        Assert.That(await Estimate("jab"), Is.EqualTo(Ms(750)));
+    }
+
+    [Test]
+    public async Task EstimateCue_WithAMissingRecording_IsUnknown() =>
+        Assert.That(await _service.Handle(new EstimateCueQuery([Technique("jab"), Technique("burpee")], Ms(450)), CancellationToken.None), Is.Null);
 
     [Test]
     public async Task ConcurrentCues_NeverOverlap_AndAreSeparatedByGap()

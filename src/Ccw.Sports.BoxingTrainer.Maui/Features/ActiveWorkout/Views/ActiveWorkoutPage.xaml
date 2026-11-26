@@ -19,6 +19,12 @@
         <Setter Property="HorizontalOptions" Value="Center" />
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
+    <Style x:Key="ComboLabelStyle" TargetType="views:ComboLabel" BasedOn="{StaticResource ComboText}">
+        <Setter Property="IdleColor" Value="{StaticResource ComboHighlight}" />
+        <Setter Property="CurrentColor" Value="{StaticResource ComboHighlight}" />
+        <Setter Property="SpokenColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="UpcomingColor" Value="{StaticResource ComboUpcoming}" />
+    </Style>
     </ContentPage.Resources>
 
     <!-- Built to be read from a few metres away while training: one big countdown inside a progress ring, large buttons, pace shown in colour. -->
@@ -38,6 +44,10 @@
             <Grid HorizontalOptions="Center">
                 <views:TimerRing Style="{StaticResource TimerRingStyle}" Progress="{Binding ClockProgress}">
                     <views:TimerRing.Triggers>
+                        <DataTrigger TargetType="views:TimerRing" Binding="{Binding UsesCompactRing}" Value="True">
+                            <Setter Property="WidthRequest" Value="{StaticResource TimerRingCompactSize}" />
+                            <Setter Property="HeightRequest" Value="{StaticResource TimerRingCompactSize}" />
+                        </DataTrigger>
                         <DataTrigger TargetType="views:TimerRing" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Faster}">
                             <Setter Property="RingColor" Value="{StaticResource PaceFaster}" />
                         </DataTrigger>
@@ -48,7 +58,16 @@
                 </views:TimerRing>
                 <Label Text="{Binding ClockText}" Style="{StaticResource ClockText}" />
             </Grid>
-            <Label Text="{Binding ComboText}" Style="{StaticResource ComboText}" MaximumWidthRequest="{StaticResource ComboMaxWidth}" HorizontalOptions="Center" />
+            <views:ComboLabel Parts="{Binding ComboParts}" Style="{StaticResource ComboLabelStyle}" MaximumWidthRequest="{StaticResource ComboMaxWidth}" HorizontalOptions="Center">
+                <views:ComboLabel.Triggers>
+                    <DataTrigger TargetType="views:ComboLabel" Binding="{Binding ComboSize}" Value="{x:Static exec:ComboTextSize.Medium}">
+                        <Setter Property="FontSize" Value="{StaticResource FontSizeComboMedium}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="views:ComboLabel" Binding="{Binding ComboSize}" Value="{x:Static exec:ComboTextSize.Small}">
+                        <Setter Property="FontSize" Value="{StaticResource FontSizeComboSmall}" />
+                    </DataTrigger>
+                </views:ComboLabel.Triggers>
+            </views:ComboLabel>
             <Label Text="{Binding PaceText}" Style="{StaticResource PaceText}">
                 <Label.Triggers>
                     <DataTrigger TargetType="Label" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Faster}">
@@ -63,12 +82,14 @@
         </VerticalStackLayout>
         </ScrollView>
 
-        <Grid Grid.Row="4" RowSpacing="{StaticResource SpacingSm}" ColumnSpacing="{StaticResource SpacingSm}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" IsVisible="{Binding ShowControls}">
+        <Grid Grid.Row="4" RowSpacing="{StaticResource SpacingSm}" ColumnSpacing="{StaticResource SpacingSm}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" IsVisible="{Binding ShowControls}">
             <Button Grid.Row="0" Grid.ColumnSpan="2" Text="{Binding PauseResumeText}" Command="{Binding PauseOrResumeCommand}" Style="{StaticResource LargeButton}" />
             <Button Grid.Row="1" Grid.Column="0" Text="{x:Static res:AppResources.ActiveWorkoutSlowerButton}" Command="{Binding SlowerCommand}" IsEnabled="{Binding CanAdjustPace}" Style="{StaticResource PaceSlowerButton}" />
             <Button Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutFasterButton}" Command="{Binding FasterCommand}" IsEnabled="{Binding CanAdjustPace}" Style="{StaticResource PaceFasterButton}" />
             <Button Grid.Row="2" Grid.Column="0" Text="{x:Static res:AppResources.ActiveWorkoutSkipButton}" Command="{Binding SkipDrillCommand}" IsEnabled="{Binding CanSkip}" Style="{StaticResource SecondaryButton}" />
             <Button Grid.Row="2" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutEndButton}" Command="{Binding EndCommand}" Style="{StaticResource DangerButton}" />
+            <!-- Only during the warm-up and the cooldown: leaves the whole block out and carries on -->
+            <Button Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding SkipBlockText}" Command="{Binding SkipBlockCommand}" IsVisible="{Binding CanSkipBlock}" Style="{StaticResource SecondaryButton}" />
         </Grid>
 
         <Button Grid.Row="4" Text="{x:Static res:AppResources.ActiveWorkoutDoneButton}" Command="{Binding CloseCommand}" IsVisible="{Binding IsFinished}" Style="{StaticResource LargeButton}" />

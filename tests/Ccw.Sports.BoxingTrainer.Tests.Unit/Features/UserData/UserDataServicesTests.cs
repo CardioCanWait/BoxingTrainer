@@ -69,9 +69,9 @@ public sealed class UserDataServicesTests
     public async Task Favorites_Save_StoresExactPlanWithClockTimeAndName()
     {
         var port = new InMemoryFavoriteWorkoutsPort();
-        var service = new FavoriteWorkoutsService(port, new FixedClock(UserDataFixtures.Noon));
+        var service = TestFavoriteWorkouts.Service(port, new FixedClock(UserDataFixtures.Noon));
         var lookup = service;
-        var plan = WorkoutPlanFixtures.Workout();
+        var plan = WorkoutPlanFixtures.CalledWorkout();
 
         var saved = await service.Handle(new SaveFavoriteWorkoutCommand(plan, "Mine"));
 
@@ -87,40 +87,40 @@ public sealed class UserDataServicesTests
     public async Task Favorites_SavingTheSamePlanTwice_DoesNotDuplicate()
     {
         var port = new InMemoryFavoriteWorkoutsPort();
-        var service = new FavoriteWorkoutsService(port, new FixedClock(UserDataFixtures.Noon));
-        var plan = WorkoutPlanFixtures.Workout();
+        var service = TestFavoriteWorkouts.Service(port, new FixedClock(UserDataFixtures.Noon));
+        var plan = WorkoutPlanFixtures.CalledWorkout();
 
         var first = await service.Handle(new SaveFavoriteWorkoutCommand(plan));
         var second = await service.Handle(new SaveFavoriteWorkoutCommand(plan, "ignored"));
 
         Assert.That(second, Is.SameAs(first));
         Assert.That(port.SaveCalls, Is.EqualTo(1));
-        Assert.That(await new FavoriteWorkoutsService(port, TimeProvider.System).Handle(new GetFavoriteWorkoutsQuery()), Has.Count.EqualTo(1));
+        Assert.That(await TestFavoriteWorkouts.Service(port).Handle(new GetFavoriteWorkoutsQuery()), Has.Count.EqualTo(1));
     }
 
     [Test]
     public async Task Favorites_OverlappingSavesOfTheSamePlan_YieldOneFavorite()
     {
         var port = new InMemoryFavoriteWorkoutsPort();
-        var service = new FavoriteWorkoutsService(port, new FixedClock(UserDataFixtures.Noon));
-        var plan = WorkoutPlanFixtures.Workout();
+        var service = TestFavoriteWorkouts.Service(port, new FixedClock(UserDataFixtures.Noon));
+        var plan = WorkoutPlanFixtures.CalledWorkout();
 
         var saved = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => service.Handle(new SaveFavoriteWorkoutCommand(plan))));
 
         Assert.That(saved.Select(f => f.Id).Distinct().Count(), Is.EqualTo(1));
-        Assert.That(await new FavoriteWorkoutsService(port, TimeProvider.System).Handle(new GetFavoriteWorkoutsQuery()), Has.Count.EqualTo(1));
+        Assert.That(await TestFavoriteWorkouts.Service(port).Handle(new GetFavoriteWorkoutsQuery()), Has.Count.EqualTo(1));
     }
 
     [Test]
     public async Task Favorites_Remove_ReportsWhetherSomethingWasRemoved()
     {
         var port = new InMemoryFavoriteWorkoutsPort();
-        var service = new FavoriteWorkoutsService(port, new FixedClock(UserDataFixtures.Noon));
-        var saved = await service.Handle(new SaveFavoriteWorkoutCommand(WorkoutPlanFixtures.Workout()));
+        var service = TestFavoriteWorkouts.Service(port, new FixedClock(UserDataFixtures.Noon));
+        var saved = await service.Handle(new SaveFavoriteWorkoutCommand(WorkoutPlanFixtures.CalledWorkout()));
 
         Assert.That(await service.Handle(new RemoveFavoriteWorkoutCommand(saved.Id)), Is.True);
         Assert.That(await service.Handle(new RemoveFavoriteWorkoutCommand(saved.Id)), Is.False);
-        Assert.That(await new FavoriteWorkoutsService(port, TimeProvider.System).Handle(new GetFavoriteWorkoutQuery(saved.Id)), Is.Null);
+        Assert.That(await TestFavoriteWorkouts.Service(port).Handle(new GetFavoriteWorkoutQuery(saved.Id)), Is.Null);
     }
 
     [Test]
@@ -144,7 +144,7 @@ public sealed class UserDataServicesTests
             {
                 await provider.GetRequiredService<UserPreferencesService>().Handle(new SaveUserPreferencesCommand(UserDataFixtures.Preferences()));
                 await provider.GetRequiredService<WorkoutHistoryService>().Handle(new RecordWorkoutCommand(UserDataFixtures.History()));
-                await provider.GetRequiredService<FavoriteWorkoutsService>().Handle(new SaveFavoriteWorkoutCommand(WorkoutPlanFixtures.Workout()));
+                await provider.GetRequiredService<FavoriteWorkoutsService>().Handle(new SaveFavoriteWorkoutCommand(WorkoutPlanFixtures.CalledWorkout()));
             }
 
             await using var restarted = BuildProvider(root);
@@ -152,7 +152,7 @@ public sealed class UserDataServicesTests
             Assert.That(await restarted.GetRequiredService<UserPreferencesService>().Handle(new GetUserPreferencesQuery()), Is.EqualTo(UserDataFixtures.Preferences()));
             Assert.That(await restarted.GetRequiredService<WorkoutHistoryService>().Handle(new GetWorkoutHistoryQuery()), Is.EqualTo(new[] { UserDataFixtures.History() }));
             var favorites = await restarted.GetRequiredService<FavoriteWorkoutsService>().Handle(new GetFavoriteWorkoutsQuery());
-            Assert.That(favorites.Single().Plan, Is.EqualTo(WorkoutPlanFixtures.Workout()));
+            Assert.That(favorites.Single().Plan, Is.EqualTo(WorkoutPlanFixtures.CalledWorkout()));
         }
         finally
         {
@@ -167,6 +167,7 @@ public sealed class UserDataServicesTests
     {
         var services = new ServiceCollection();
         services.AddSingleton(new UserDataStorageLocation(Path.Combine(root, "user-data")));
+        services.AddSingleton(NSubstitute.Substitute.For<Ccw.Foundation.Logging.Abstractions.IAppLogger>());
         services.AddAppServices();
         return services.BuildServiceProvider();
     }

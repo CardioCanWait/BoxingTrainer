@@ -48,6 +48,8 @@
     <x:Double x:Key="TechniqueOptionTileHeight">84</x:Double>
     <x:Double x:Key="DropdownHeight">44</x:Double>
     <x:Double x:Key="TimerRingSize">256</x:Double>
+    <!-- While the warm-up or cooldown shows its extra skip button, and in a workout with very long combinations, the ring gives up this room so the combination stays on screen -->
+    <x:Double x:Key="TimerRingCompactSize">190</x:Double>
     <x:Double x:Key="ComboMaxWidth">560</x:Double>
     <x:Double x:Key="TimerRingThickness">14</x:Double>
     <x:Double x:Key="ControlHeightLarge">68</x:Double>

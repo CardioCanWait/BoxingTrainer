@@ -245,6 +245,12 @@ public static class AppResources
     public static string ActiveWorkoutSlowerButton => Get(nameof(ActiveWorkoutSlowerButton));
     public static string ActiveWorkoutFasterButton => Get(nameof(ActiveWorkoutFasterButton));
     public static string ActiveWorkoutSkipButton => Get(nameof(ActiveWorkoutSkipButton));
+    public static string SheetWarmUpSwitch => Get(nameof(SheetWarmUpSwitch));
+    public static string SheetCoolDownSwitch => Get(nameof(SheetCoolDownSwitch));
+    public static string ActiveWorkoutSkipWarmUpButton => Get(nameof(ActiveWorkoutSkipWarmUpButton));
+    public static string ActiveWorkoutSkipCoolDownButton => Get(nameof(ActiveWorkoutSkipCoolDownButton));
+    public static string SummaryCalledCombinations => Get(nameof(SummaryCalledCombinations));
+    public static string SummaryDrillRepeated => Get(nameof(SummaryDrillRepeated));
     public static string ActiveWorkoutEndButton => Get(nameof(ActiveWorkoutEndButton));
     public static string ActiveWorkoutDoneButton => Get(nameof(ActiveWorkoutDoneButton));
     public static string ActiveWorkoutEndDialogTitle => Get(nameof(ActiveWorkoutEndDialogTitle));
@@ -314,6 +320,11 @@ public static class AppResources
     public static string TechniqueSquatJump => Get(nameof(TechniqueSquatJump));
     public static string TechniqueMountainClimber => Get(nameof(TechniqueMountainClimber));
     public static string TechniqueBurpee => Get(nameof(TechniqueBurpee));
+    public static string TechniqueLightBounce => Get(nameof(TechniqueLightBounce));
+    public static string TechniqueArmCircles => Get(nameof(TechniqueArmCircles));
+    public static string TechniqueJumpingJacks => Get(nameof(TechniqueJumpingJacks));
+    public static string TechniqueHipCircles => Get(nameof(TechniqueHipCircles));
+    public static string TechniqueHighKnees => Get(nameof(TechniqueHighKnees));
     public static string GoalExplainTechnique => Get(nameof(GoalExplainTechnique));
     public static string GoalExplainCoordination => Get(nameof(GoalExplainCoordination));
     public static string GoalExplainSpeed => Get(nameof(GoalExplainSpeed));

@@ -174,10 +174,16 @@ public static class PureCustomWorkoutRequest
     }
 
     /// <summary>
-    /// Total workout time in whole minutes for the summary line: the planner adds a warm-up and a cool-down (with their transition rests) around the chosen
-    /// rounds and rests, so the estimate includes them and matches the planned workout's length.
+    /// Total workout time in whole minutes for the summary line, matching the workout as it will start: the warm-up and the cool-down, each with its transition
+    /// rest, count only when the user has them switched on.
     /// </summary>
-    public static int TotalMinutes(CustomWorkoutOptions options) => (int)Math.Round(TotalDuration(options).TotalMinutes, MidpointRounding.AwayFromZero);
+    public static int TotalMinutes(CustomWorkoutOptions options)
+    {
+        var started = TotalDuration(options)
+            - (options.IncludeWarmUp ? TimeSpan.Zero : WarmUpCoolDownPlanner.WarmUpDuration(options.Skill, options.Intensity) + RestSchedulePolicy.TransitionRest)
+            - (options.IncludeCoolDown ? TimeSpan.Zero : WarmUpCoolDownPlanner.CoolDownDuration(options.Intensity) + RestSchedulePolicy.TransitionRest);
+        return (int)Math.Round(started.TotalMinutes, MidpointRounding.AwayFromZero);
+    }
 
     /// <summary>The exact length of the planned workout for the chosen rounds and rests, including the warm-up, the cool-down and their transition rests.</summary>
     public static TimeSpan TotalDuration(CustomWorkoutOptions options)

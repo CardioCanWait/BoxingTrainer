@@ -4,8 +4,10 @@ namespace Ccw.Sports.BoxingTrainer.Domain.UserData;
 
 /// <summary>
 /// A workout the user saved to repeat later. It stores the complete <see cref="WorkoutPlan"/> as it was, not just the random seed or template
-/// it was generated from, so a later change of the generator or rule set can never alter what the user favourited. The favourite has its own
-/// <see cref="Id"/> (the plan's id identifies the generated workout, not the user's saved copy). Persisted through <c>IFavoriteWorkoutsPort</c>.
+/// it was generated from, so a later change of the generator or rule set does not alter what the user favourited. The one exception: a plan of the old
+/// repetitive style is planned again, with the same shape, the first time the favourite is read; the favourite keeps its id, name and saved time. The
+/// favourite has its own <see cref="Id"/> (the plan's id identifies the generated workout, not the user's saved copy). Persisted through
+/// <c>IFavoriteWorkoutsPort</c>.
 /// </summary>
 public sealed record FavoriteWorkout
 {

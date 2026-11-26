@@ -16,6 +16,9 @@ internal sealed class InMemoryCheckpointPort : IWorkoutCheckpointPort
 
     public bool Failing { get; set; }
 
+    /// <summary>When set, a save completes only after the returned task.</summary>
+    public Func<Task>? SaveDelay { get; set; }
+
     public IReadOnlyList<WorkoutCheckpoint> Saves
     {
         get
@@ -42,7 +45,7 @@ internal sealed class InMemoryCheckpointPort : IWorkoutCheckpointPort
             Stored = checkpoint;
         }
 
-        return Task.CompletedTask;
+        return SaveDelay?.Invoke() ?? Task.CompletedTask;
     }
 
     public Task ClearAsync(CancellationToken cancellationToken = default)

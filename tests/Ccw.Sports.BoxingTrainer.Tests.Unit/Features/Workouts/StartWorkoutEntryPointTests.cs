@@ -50,8 +50,8 @@ public sealed class StartWorkoutEntryPointTests
         _shown = null;
         _navigation = Substitute.For<IAppNavigationService>();
         _navigation.ShowStartWorkoutSheetAsync(Arg.Do<StartWorkoutSheetViewModel>(vm => _shown = vm), Arg.Any<PopupCloser>()).Returns(Task.CompletedTask);
-        _launcher = new WorkoutLaunchService(_navigation);
-        _sheet = new StartWorkoutSheetService(_navigation, _launcher, Substitute.For<IAppLogger>());
+        _launcher = new WorkoutLaunchService(_navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>());
+        _sheet = new StartWorkoutSheetService(_navigation, _launcher, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), new WorkoutTexts(), Substitute.For<IAppLogger>());
     }
 
     private HomeViewModel CreateHomeViewModel()
@@ -66,7 +66,7 @@ public sealed class StartWorkoutEntryPointTests
         return new HomeViewModel(home, new WorkoutTexts(), _launcher, _sheet, _navigation, Substitute.For<IAppLogger>());
     }
 
-    private static FavoriteWorkoutsService NewFavorites() => new(new InMemoryFavoriteWorkoutsPort(), new MutableClock(DateTimeOffset.UnixEpoch));
+    private static FavoriteWorkoutsService NewFavorites() => TestFavoriteWorkouts.Service(new InMemoryFavoriteWorkoutsPort(), new MutableClock(DateTimeOffset.UnixEpoch));
 
     /// <summary>A curated catalog service whose cache holds one downloaded workout, as after a successful sync.</summary>
     private static async Task<CuratedCatalogService> SyncedCuratedCatalogAsync()

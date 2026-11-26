@@ -26,7 +26,7 @@ public sealed class CuratedCatalogServiceTests
 
     private static WorkoutPlan Plan(string id) => new(
         id, CombatSport.Boxing, "boxing-standard", WorkoutObjective.Technique, SkillLevel.Beginner, TrainingMode.Shadowboxing, 4,
-        [WorkoutPlanFixtures.Round($"{id}-r", drills: WorkoutPlanFixtures.Drill($"{id}-d"))]);
+        [WorkoutPlanFixtures.Round($"{id}-r", drills: WorkoutPlanFixtures.CalledDrill($"{id}-d"))]);
 
     /// <summary>Publishes (replaces) the remote catalog with the given workouts at the given catalog version.</summary>
     private void Publish(int catalogVersion, params (string Id, int Version, WorkoutPlan? Plan)[] workouts)
@@ -90,6 +90,20 @@ public sealed class CuratedCatalogServiceTests
         Assert.That(result.Removed, Is.EqualTo(1));
         Assert.That(_cache.Workouts.Keys.Select(k => k[..2]), Is.EqualTo(new[] { "a-" }));
         Assert.That(await CachedIds(), Is.EqualTo(new[] { "a" }));
+    }
+
+    [Test]
+    public async Task Sync_EmptiedCatalog_RemovesCachedWorkouts()
+    {
+        Publish(1, ("a", 1, null), ("b", 1, null));
+        await _service.Handle(new SyncCuratedCatalogCommand());
+        Publish(2);
+
+        var result = await _service.Handle(new SyncCuratedCatalogCommand());
+
+        Assert.That(result.Removed, Is.EqualTo(2));
+        Assert.That(await _service.Handle(new GetCuratedWorkoutsQuery()), Is.Empty);
+        Assert.That(await _cache.ListWorkoutKeysAsync(), Is.Empty);
     }
 
     [Test]

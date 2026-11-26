@@ -1,13 +1,17 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
+using Ccw.Sports.BoxingTrainer.Domain.Generation;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
 
@@ -15,7 +19,10 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// One execution of a <see cref="WorkoutPlan"/>. It walks the blocks of the plan on a <see cref="TrainingClock"/>: the
 /// round length is fixed on that clock, drills run inside it, spoken commands go through <see cref="AudioInstructionService"/>
 /// one cue at a time, and the exercise countdown of a drill with an opening announcement starts only when that announcement
-/// has finished. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
+/// has finished. A called combination is spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
+/// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
+/// a whole call fits; while a call is being said the snapshot names the move. A warm-up movement of thirty seconds and a round exercise of twenty are announced, counted down and started only when they get all their time, and the calls of a round leave room for the exercises still to come. The called shadow boxing of a warm-up is introduced. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
+/// start just ahead of them) and encouragement between calls; every rest is announced, with rotating wordings. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
 /// and wakes on every state change so it can re-evaluate. Every state change goes through
 /// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
 /// all mutable state is guarded by one lock.
@@ -55,10 +62,28 @@ internal sealed class WorkoutRun
     private bool _pausedByStopRequest;
     private bool _stopConfirmed;
     private bool _skipRequested;
+    private bool _blockSkipRequested;
     private string? _recordedEntryId;
     private bool _drillRunning;
+    private int _spokenMove = -1;
+    private int _calledMoves;
     private readonly TechniqueCueStyle _cueStyle;
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
+
+    private static readonly TimeSpan ExerciseWithCountdown = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan ShortExerciseWithCountdown = TimeSpan.FromSeconds(20);
+    // Kept free on top of an exercise's own time, so that a late clock tick or the gap between two cues does not cost the exercise its place.
+    private static readonly TimeSpan ExerciseSlack = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan ImminentMark = TimeSpan.FromMilliseconds(1800);
+    private static readonly TimeSpan MarkLateness = TimeSpan.FromSeconds(4);
+    private static readonly TimeSpan MarkClearance = TimeSpan.FromSeconds(6);
+    private static readonly TimeSpan CheerClearance = TimeSpan.FromSeconds(8);
+    private static readonly TimeSpan QuietTail = TimeSpan.FromMilliseconds(2500);
+
+    private readonly Dictionary<CoachLine, int> _lineTurns = [];
+    private readonly GenerationRandom _encouragement;
+    private PendingMark? _pendingMark;
+    private (TimeSpan At, AudioFragmentKey Phrase)? _nextCheer;
 
     private bool _checkpointsClosed;
     private long _lastCheckpointTimestamp;
@@ -76,6 +101,7 @@ internal sealed class WorkoutRun
         CancellationToken cancellationToken)
     {
         _plan = plan;
+        _encouragement = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
         _cueStyle = cueStyle;
         _resume = resumeFrom;
         _audio = audio;
@@ -186,6 +212,29 @@ internal sealed class WorkoutRun
             }
 
             _skipRequested = true;
+            _spokenMove = -1;
+            SignalWake();
+            _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+        return true;
+    }
+
+    /// <summary>Ends the warm-up or cool-down being run, including its remaining time; false for anything else.</summary>
+    public bool SkipBlock()
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            if (_state != WorkoutExecutionState.Active || _blockKind is not (WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown) || _blockSkipRequested)
+            {
+                return false;
+            }
+
+            _blockSkipRequested = true;
+            _spokenMove = -1;
             SignalWake();
             _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
             snapshot = BuildSnapshot();
@@ -285,6 +334,7 @@ internal sealed class WorkoutRun
         _state = next;
         _pausedFrom = previous;
         _pauseCount++;
+        _spokenMove = -1;
         _clock.Stop();
         _resumed = NewSignal();
         SignalWake();
@@ -327,7 +377,7 @@ internal sealed class WorkoutRun
             var blocks = PureWorkoutTimeline.Blocks(_plan);
             for (var i = _resume?.BlockIndex ?? 0; i < blocks.Count; i++)
             {
-                await RunBlockAsync(blocks[i], isLast: i == blocks.Count - 1, resumePoint: i == _resume?.BlockIndex ? _resume : null);
+                await RunBlockAsync(blocks[i], isLast: i == blocks.Count - 1, Upcoming(blocks, i + 1), resumePoint: i == _resume?.BlockIndex ? _resume : null);
             }
 
             Transition(ExecutionTrigger.Finish, stopClock: true);
@@ -470,7 +520,7 @@ internal sealed class WorkoutRun
                     _clock.Elapsed,
                     _state == WorkoutExecutionState.Completed ? WorkoutCompletionStatus.Completed : WorkoutCompletionStatus.EndedEarly,
                     _adjustments,
-                    _plan.Id);
+                    PureOptionalBlocks.SourceId(_plan.Id));
             }
             catch (DomainValidationException)
             {
@@ -547,6 +597,16 @@ internal sealed class WorkoutRun
         return new WorkoutCheckpoint(_plan.Id, _time.GetUtcNow(), _blockIndex, running, paused, elapsed - _segmentStart, drillIndex, inDrill < TimeSpan.Zero ? TimeSpan.Zero : inDrill, elapsed, _pacePercent, _adjustments);
     }
 
+    /// <summary>A mark that is waiting to be spoken; <see cref="Spoken"/> completes when it has been.</summary>
+    private sealed class PendingMark(TimeSpan at, IReadOnlyList<CoachLine> lines)
+    {
+        public TimeSpan At { get; } = at;
+
+        public IReadOnlyList<CoachLine> Lines { get; } = lines;
+
+        public TaskCompletionSource Spoken { get; } = NewSignal();
+    }
+
     private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private void SignalWake()
@@ -557,7 +617,7 @@ internal sealed class WorkoutRun
     }
 
     private WorkoutExecutionSnapshot BuildSnapshot() =>
-        new(_state, _pausedFrom, _blockIndex, _blockKind, _drillIndex, _clock.Elapsed, _clock.Elapsed - _segmentStart, _segmentEnd - _segmentStart, _pacePercent, _stopRequested);
+        new(_state, _pausedFrom, _blockIndex, _blockKind, _drillIndex, _clock.Elapsed, _clock.Elapsed - _segmentStart, _segmentEnd - _segmentStart, _pacePercent, _stopRequested, _spokenMove, _calledMoves);
 
     private void Transition(ExecutionTrigger trigger, bool startClock = false, bool stopClock = false)
     {
@@ -600,10 +660,13 @@ internal sealed class WorkoutRun
             _blockIndex = blockIndex;
             _blockKind = kind;
             _drillIndex = -1;
+            _spokenMove = -1;
+            _calledMoves = 0;
             _drillCount = drillCount;
             _pastDrills = false;
             _drillRunning = false;
             _skipRequested = false;
+            _blockSkipRequested = false;
             _countdownOrigin = null;
             _segmentStart = start;
             _segmentEnd = end;
@@ -620,6 +683,8 @@ internal sealed class WorkoutRun
         lock (_gate)
         {
             _drillIndex = drillIndex;
+            _spokenMove = -1;
+            _calledMoves = 0;
             _pastDrills = drillIndex < 0;
             _drillRunning = drillIndex >= 0;
             _skipRequested = false;
@@ -640,35 +705,17 @@ internal sealed class WorkoutRun
 
     private TimeSpan Elapsed => Now().Elapsed;
 
-    private async Task RunBlockAsync(WorkoutBlock block, bool isLast, WorkoutCheckpoint? resumePoint)
+    private UpcomingBlock Upcoming(IReadOnlyList<WorkoutBlock> blocks, int index) =>
+        index >= blocks.Count || !PureActiveWorkoutDisplay.TryGetRound(_plan, index, out var number, out var total)
+            ? UpcomingBlock.Other
+            : number == total && total > 1 ? UpcomingBlock.LastRound : UpcomingBlock.Round;
+
+    private async Task RunBlockAsync(WorkoutBlock block, bool isLast, UpcomingBlock upcoming, WorkoutCheckpoint? resumePoint)
     {
-        var round = block.Round;
         var resumeElapsed = resumePoint?.ElapsedInSegment ?? TimeSpan.Zero;
         if (resumePoint?.State != WorkoutExecutionState.Resting)
         {
-            var start = Elapsed - resumeElapsed;
-            var end = start + round.Duration;
-            SetSegment(block.Index, block.Kind, round.Drills.Length, start, end);
-            await SaveCheckpointAsync(force: true);
-            if (block.Kind == WorkoutBlockKind.Round && resumePoint is null)
-            {
-                // Spoken inside the round time; the first drill starts when it has finished so command spacing is measured from real speech.
-                await SpeakAndWaitAsync([PureAudioVocabulary.ForTransition(AudioTransitionCue.RoundStart)], AudioCuePriority.High);
-            }
-
-            // A recovered block restarts the cues of the checkpointed drill, with only that drill's remaining countdown.
-            var firstDrill = resumePoint?.DrillIndex ?? 0;
-            for (var i = firstDrill; i < round.Drills.Length && Elapsed < end; i++)
-            {
-                SetDrill(i);
-                await SaveCheckpointAsync(force: true);
-                await RunDrillAsync(round.Drills[i], end, i == firstDrill ? resumePoint?.ElapsedInDrill ?? TimeSpan.Zero : TimeSpan.Zero);
-                EndDrill();
-            }
-
-            SetDrill(-1);
-            await WaitUntilAsync(end);
-            _audio.Handle(new CancelPendingAudioCommand(StopCurrent: false));
+            await RunWorkSegmentAsync(block, resumePoint);
             if (isLast)
             {
                 return;
@@ -680,17 +727,412 @@ internal sealed class WorkoutRun
 
         if (block.RestAfter > TimeSpan.Zero)
         {
-            Transition(ExecutionTrigger.StartRest);
-            var restStart = Elapsed - resumeElapsed;
-            SetSegment(block.Index, block.Kind, 0, restStart, restStart + block.RestAfter);
-            await SaveCheckpointAsync(force: true);
-            if (resumePoint?.State != WorkoutExecutionState.Resting)
+            await RunRestSegmentAsync(block, upcoming, resumeElapsed);
+        }
+    }
+
+    /// <summary>Runs the drills of a block for exactly its length, with the coach's time calls and encouragement when it calls combinations.</summary>
+    private async Task RunWorkSegmentAsync(WorkoutBlock block, WorkoutCheckpoint? resumePoint)
+    {
+        var round = block.Round;
+        var resumeElapsed = resumePoint?.ElapsedInSegment ?? TimeSpan.Zero;
+        var start = Elapsed - resumeElapsed;
+        var end = start + round.Duration;
+        SetSegment(block.Index, block.Kind, round.Drills.Length, start, end);
+        await SaveCheckpointAsync(force: true);
+        if (block.Kind == WorkoutBlockKind.Round && resumePoint is null)
+        {
+            await OpenRoundAsync(block.Index);
+        }
+
+        var finisher = round.Drills[^1] is { IsFinisher: true, ExecutionMode: DrillExecutionMode.CalledCombination } last ? last : null;
+        var called = round.Drills.Any(d => d.ExecutionMode == DrillExecutionMode.CalledCombination);
+        // The warm-up counts down its own movements; round time calls would talk over them.
+        var marks = called && block.Kind != WorkoutBlockKind.WarmUp ? RunMarksAsync(PureCoachSchedule.RoundMarks(round.Duration, finisher?.Duration), start, end, resumeElapsed) : Task.CompletedTask;
+        if (called)
+        {
+            ScheduleCheer();
+        }
+
+        await RunDrillsAsync(block, finisher, end, resumePoint);
+        SetDrill(-1);
+        if (called)
+        {
+            await CheerQuietTailAsync(end);
+        }
+
+        await WaitUntilAsync(end);
+        await marks;
+        _audio.Handle(new CancelPendingAudioCommand(StopCurrent: false));
+    }
+
+    /// <summary>
+    /// Announces the start of a round (naming the last of several). Spoken inside the round time; the first drill starts when it has finished so command
+    /// spacing is measured from real speech.
+    /// </summary>
+    private async Task OpenRoundAsync(int blockIndex)
+    {
+        var opening = new List<AudioFragmentKey>();
+        if (PureActiveWorkoutDisplay.TryGetRound(_plan, blockIndex, out var number, out var total) && number == total && total > 1
+            && await ResolveAsync(CoachLine.LastRound) is { } lastRound)
+        {
+            opening.Add(lastRound);
+        }
+
+        opening.Add(PureAudioVocabulary.ForTransition(AudioTransitionCue.RoundStart));
+        await SpeakAndWaitAsync(opening, AudioCuePriority.High);
+    }
+
+    private async Task RunDrillsAsync(WorkoutBlock block, DrillPlan? finisher, TimeSpan end, WorkoutCheckpoint? resumePoint)
+    {
+        var round = block.Round;
+        var introduceShadowBoxing = block.Kind == WorkoutBlockKind.WarmUp;
+        // A recovered block restarts the cues of the checkpointed drill, with only that drill's remaining countdown.
+        var firstDrill = resumePoint?.DrillIndex ?? 0;
+        var finisherStart = finisher is null ? end : end - finisher.Duration;
+        // A round of calls, with or without a finisher, keeps room for its exercises; warm-up movements come first and reserve nothing against each other.
+        var guardsExercises = block.Kind != WorkoutBlockKind.WarmUp && round.Drills.Any(d => d.ExecutionMode == DrillExecutionMode.CalledCombination);
+        // Measured once for the round: speech estimates move with the measured voice delay, and an exercise is checked against the length its room was reserved with.
+        var exerciseLengths = guardsExercises ? await ExerciseLengthsAsync(round) : null;
+        var laterExercises = exerciseLengths is null ? new TimeSpan[round.Drills.Length] : ExerciseTimeAfter(round, exerciseLengths);
+        for (var i = firstDrill; i < round.Drills.Length && Elapsed < end && !IsBlockSkipRequested(); i++)
+        {
+            if (round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination)
             {
-                _ = Enqueue([PureAudioVocabulary.ForTransition(AudioTransitionCue.RestStart)], AudioCuePriority.High, null);
+                if (introduceShadowBoxing && await ResolveAsync(CoachLine.WarmUpShadow) is { } introduction)
+                {
+                    await SpeakBoundedAsync([introduction], AudioCuePriority.Normal, end);
+                }
+
+                introduceShadowBoxing = false;
+                await RunCalledBlockDrillAsync(i, round, finisher is not null && i == round.Drills.Length - 1, finisherStart - laterExercises[i], end);
+                continue;
             }
 
-            await WaitUntilAsync(restStart + block.RestAfter);
-            Transition(ExecutionTrigger.EndRest);
+            // Nothing before a finisher may run into its part of the block.
+            if (finisher is not null && !await IntroFitsAsync(round.Drills[i], finisherStart))
+            {
+                continue;
+            }
+
+            // A movement announced with its length gets all of it, or is left out: a warm-up movement before the block ends, a round exercise before the finisher
+            // (or the end) and the exercises after it.
+            var offset = i == firstDrill ? resumePoint?.ElapsedInDrill ?? TimeSpan.Zero : TimeSpan.Zero;
+            if (IsCountedDown(round.Drills[i]) && (block.Kind == WorkoutBlockKind.WarmUp || guardsExercises))
+            {
+                await HoldForImminentMarkAsync();
+                var length = exerciseLengths is null ? await FullLengthAsync(round.Drills[i], offset) : exerciseLengths[i] - offset;
+                if (Elapsed + length > finisherStart - laterExercises[i])
+                {
+                    continue;
+                }
+            }
+
+            SetDrill(i);
+            await SaveCheckpointAsync(force: true);
+            await RunDrillAsync(round.Drills[i], finisherStart, offset);
+            EndDrill();
+        }
+    }
+
+    private async Task RunRestSegmentAsync(WorkoutBlock block, UpcomingBlock upcoming, TimeSpan resumeElapsed)
+    {
+        Transition(ExecutionTrigger.StartRest);
+        var restStart = Elapsed - resumeElapsed;
+        var restEnd = restStart + block.RestAfter;
+        SetSegment(block.Index, block.Kind, 0, restStart, restEnd);
+        await SaveCheckpointAsync(force: true);
+        var announcements = RunMarksAsync(PureCoachSchedule.RestMarks(block.RestAfter, upcoming), restStart, restEnd, resumeElapsed);
+        await WaitUntilAsync(restEnd);
+        await announcements;
+        Transition(ExecutionTrigger.EndRest);
+    }
+
+    /// <summary>
+    /// Runs one called combination of a block. A call of the flow that can no longer be finished before <paramref name="callsEnd"/> (the finisher or the block
+    /// end, less the time of the exercises still to come) is left out; the finisher waits for that moment, its start, and repeats until the block ends.
+    /// </summary>
+    private async Task RunCalledBlockDrillAsync(int index, RoundPlan round, bool isFinisher, TimeSpan callsEnd, TimeSpan blockEnd)
+    {
+        var drill = round.Drills[index];
+        var cues = PureDrillCuePlan.Create(drill, _cueStyle);
+        if (!isFinisher && (await EstimateAsync(cues.Units[0], cues.FragmentGap) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
+        {
+            return;
+        }
+
+        SetDrill(index);
+        await SaveCheckpointAsync(force: true);
+        if (isFinisher)
+        {
+            // Already the current drill while waiting, so a checkpoint taken now resumes at the finisher and not at the call before it.
+            await CheerQuietTailAsync(callsEnd);
+            await WaitUntilAsync(callsEnd);
+        }
+
+        await RunCallsAsync(drill, cues, isFinisher ? blockEnd : callsEnd, isFinisher ? FirstPerformTime(drill, round.RelativeDifficulty) : null);
+        EndDrill();
+    }
+
+    /// <summary>
+    /// Speaks the combination and leaves the time to perform it; a finisher repeats this while a whole call fits before <paramref name="deadline"/> and then
+    /// calls its first two moves once if those still fit. A call cut off by a pause is spoken again after the resume.
+    /// </summary>
+    private async Task RunCallsAsync(DrillPlan drill, DrillCuePlan cues, TimeSpan deadline, TimeSpan? firstFinisherPerform)
+    {
+        var words = cues.Units[0];
+        var repeats = firstFinisherPerform is not null;
+        var perform = firstFinisherPerform ?? drill.PerformTime!.Value;
+        var shortened = false;
+        while (!IsSkipRequested())
+        {
+            await GateAsync();
+            await HoldForImminentMarkAsync();
+            var estimate = await EstimateAsync(words, cues.FragmentGap);
+            if (estimate is not { } speech)
+            {
+                return;
+            }
+
+            if (!Fits(speech, perform, deadline))
+            {
+                if (!repeats || shortened || words.Count < 3)
+                {
+                    return;
+                }
+
+                words = [.. words.Take(2)];
+                perform = drill.PerformTime!.Value;
+                shortened = true;
+                continue;
+            }
+
+            // No countdown origin is recorded: the planned slot of a call is only an estimate of the real speech, and a recovered call restarts anyway.
+            await SaveCheckpointAsync(force: false);
+            // Other speech or a pace change may have used up the time while the call waited its turn: it is checked again as it starts, and a dropped call is re-decided.
+            var allowed = perform;
+            var (result, pausedMeanwhile) = await SpeakCallAsync(words, cues.FragmentGap, () => Fits(speech, allowed, deadline));
+            if (result.Outcome == AudioCueOutcome.Dropped || (result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
+            {
+                continue;
+            }
+
+            await WaitPerformAsync(perform, deadline);
+            if (!repeats)
+            {
+                await CheerIfDueAsync(deadline);
+                return;
+            }
+
+            if (shortened)
+            {
+                return;
+            }
+
+            perform = drill.PerformTime!.Value;
+        }
+    }
+
+    /// <summary>
+    /// Speaks the marks of a segment that runs from <paramref name="segmentStart"/> to <paramref name="segmentEnd"/> when the training clock reaches them; a
+    /// recovered workout leaves out the marks before <paramref name="recoveredAt"/> (zero for a fresh segment). A mark is spoken ahead of any waiting call as
+    /// soon as the voice is free, and dropped when it would be late or would outlast the segment.
+    /// </summary>
+    private Task RunMarksAsync(IReadOnlyList<CoachMark> marks, TimeSpan segmentStart, TimeSpan segmentEnd, TimeSpan recoveredAt)
+    {
+        var due = marks.Where(m => m.Offset >= recoveredAt).Select(m => new PendingMark(segmentStart + m.Offset, m.Lines)).ToList();
+        SetPendingMark(due.Count > 0 ? due[0] : null);
+        return SpeakMarksAsync(due, segmentEnd);
+    }
+
+    private async Task SpeakMarksAsync(List<PendingMark> marks, TimeSpan segmentEnd)
+    {
+        try
+        {
+            for (var i = 0; i < marks.Count; i++)
+            {
+                var mark = marks[i];
+                await WaitUntilAsync(mark.At);
+                if (IsBlockSkipRequested())
+                {
+                    return;
+                }
+                var fragments = new List<AudioFragmentKey>(mark.Lines.Count);
+                foreach (var line in mark.Lines)
+                {
+                    if (await ResolveAsync(line) is { } fragment)
+                    {
+                        fragments.Add(fragment);
+                    }
+                }
+
+                if (fragments.Count > 0)
+                {
+                    await SpeakBoundedAsync(fragments, AudioCuePriority.High, segmentEnd, mark.At + MarkLateness);
+                }
+
+                // The next mark is in place before this one is released, so a call waiting on it sees the right one.
+                SetPendingMark(i + 1 < marks.Count ? marks[i + 1] : null);
+                mark.Spoken.TrySetResult();
+            }
+        }
+        finally
+        {
+            // Whatever ends the track early (a failing voice pack, a stop) must not leave a call waiting for a mark that will never be spoken;
+            // the failure itself reaches the run when the block awaits this task.
+            SetPendingMark(null);
+            foreach (var mark in marks)
+            {
+                mark.Spoken.TrySetResult();
+            }
+        }
+    }
+
+    /// <summary>Speaks a coach cue only if it can end by <paramref name="latestEnd"/> and starts no later than <paramref name="latestStart"/>.</summary>
+    private async Task SpeakBoundedAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan latestEnd, TimeSpan? latestStart = null)
+    {
+        if (await EstimateAsync(fragments, TimeSpan.Zero) is not { } length)
+        {
+            return;
+        }
+
+        await SpeakAndWaitAsync(fragments, priority, () =>
+        {
+            var elapsed = Elapsed;
+            return elapsed + length <= latestEnd && (latestStart is not { } latest || elapsed <= latest);
+        });
+    }
+
+    private void SetPendingMark(PendingMark? mark)
+    {
+        lock (_gate)
+        {
+            _pendingMark = mark;
+        }
+    }
+
+    private PendingMark? NextMark()
+    {
+        lock (_gate)
+        {
+            return _pendingMark;
+        }
+    }
+
+    /// <summary>A call does not start just ahead of a mark: it waits until the mark has been spoken.</summary>
+    private async Task HoldForImminentMarkAsync()
+    {
+        if (NextMark() is { } mark && mark.At - Elapsed <= ImminentMark)
+        {
+            await mark.Spoken.Task.WaitAsync(_ct);
+        }
+    }
+
+    /// <summary>The wording to use now for a coach line: the next one in turn that the voice can speak; null when it can speak none.</summary>
+    private async Task<AudioFragmentKey?> ResolveAsync(CoachLine line)
+    {
+        int turn;
+        lock (_gate)
+        {
+            turn = _lineTurns.GetValueOrDefault(line);
+            _lineTurns[line] = turn + 1;
+        }
+
+        foreach (var key in PureCoachLines.Rotation(line, turn))
+        {
+            if (await EstimateAsync([key], TimeSpan.Zero) is not null)
+            {
+                return key;
+            }
+        }
+
+        return null;
+    }
+
+    private void ScheduleCheer()
+    {
+        var (gap, phrase) = PureCoachSchedule.NextEncouragement(_encouragement);
+        _nextCheer = (Elapsed + gap, phrase);
+    }
+
+    /// <summary>Encourages between two calls when it is time to, unless a fixed point or a mark is close.</summary>
+    private async Task CheerIfDueAsync(TimeSpan deadline)
+    {
+        var elapsed = Elapsed;
+        if (IsSkipRequested() || _nextCheer is not { } cheer || elapsed < cheer.At || deadline - elapsed <= CheerClearance
+            || (NextMark() is { } mark && mark.At - elapsed <= MarkClearance))
+        {
+            return;
+        }
+
+        await SpeakBoundedAsync([cheer.Phrase], AudioCuePriority.Normal, deadline);
+        ScheduleCheer();
+    }
+
+    /// <summary>When no further call fits before <paramref name="until"/> and the wait is noticeable, fills it with encouragement.</summary>
+    private async Task CheerQuietTailAsync(TimeSpan until)
+    {
+        if (IsBlockSkipRequested() || until - Elapsed <= QuietTail || _nextCheer is not { } cheer)
+        {
+            return;
+        }
+
+        await SpeakBoundedAsync([cheer.Phrase], AudioCuePriority.Normal, until);
+        ScheduleCheer();
+    }
+
+    /// <summary>The first call of a finisher has not been performed yet, so it gets the full time of a new combination when that is longer than the planned repeat time.</summary>
+    private TimeSpan FirstPerformTime(DrillPlan drill, int roundIntensity)
+    {
+        var definitions = new List<TechniqueDefinition>(drill.Techniques.Length);
+        foreach (var call in drill.Techniques)
+        {
+            if (!TechniqueCatalog.Default.TryGet(call.TechniqueId, out var definition))
+            {
+                return drill.PerformTime!.Value;
+            }
+
+            definitions.Add(definition);
+        }
+
+        var full = CallTiming.Perform(definitions, _plan.SkillLevel, roundIntensity, memorised: false);
+        return full > drill.PerformTime!.Value ? full : drill.PerformTime.Value;
+    }
+
+    private Task<TimeSpan?> EstimateAsync(IReadOnlyList<AudioFragmentKey> words, TimeSpan gap) => _audio.Handle(new EstimateCueQuery(words, gap), _ct);
+
+    /// <summary>Whether speech of the given length, followed by the time to perform at the current pace, ends before <paramref name="deadline"/>.</summary>
+    private bool Fits(TimeSpan speech, TimeSpan perform, TimeSpan deadline)
+    {
+        var (elapsed, pace) = Now();
+        return elapsed + speech + PureCommandSchedule.ScaledInterval(perform, pace) <= deadline;
+    }
+
+    /// <summary>Whether a drill can still start before <paramref name="deadline"/>: there is time left and its opening announcement, if any, ends in it.</summary>
+    private async Task<bool> IntroFitsAsync(DrillPlan drill, TimeSpan deadline)
+    {
+        var intro = PureDrillCuePlan.Create(drill, _cueStyle).Intro;
+        var speech = intro.Count == 0 ? TimeSpan.Zero : await EstimateAsync(intro, TimeSpan.Zero) ?? TimeSpan.Zero;
+        return Elapsed + speech < deadline;
+    }
+
+    /// <summary>Waits for the time to perform, counted from now (the end of the speech), re-timed by pace changes and never past <paramref name="deadline"/>.</summary>
+    private async Task WaitPerformAsync(TimeSpan perform, TimeSpan deadline)
+    {
+        var spoken = Elapsed;
+        while (!IsSkipRequested())
+        {
+            var (elapsed, pace) = Now();
+            var due = spoken + PureCommandSchedule.ScaledInterval(perform, pace);
+            due = due > deadline ? deadline : due;
+            if (elapsed >= due)
+            {
+                return;
+            }
+
+            var step = elapsed + CheckpointInterval;
+            await WaitStepAsync(step < due ? step : due, null);
+            await SaveCheckpointAsync(force: false);
         }
     }
 
@@ -698,9 +1140,18 @@ internal sealed class WorkoutRun
     {
         var cues = PureDrillCuePlan.Create(drill, _cueStyle);
         var countdownStart = Elapsed;
-        if (cues.Intro.Count > 0)
+        var exercise = IsCountedDown(drill);
+        var intro = cues.Intro;
+        if (drill.Duration == ExerciseWithCountdown && exercise && intro.Count > 0 && intro[^1].Category == AudioFragmentCategory.Duration
+            && await ResolveAsync(CoachLine.ThirtySecondsStart) is { } thirty)
         {
-            await SpeakAndWaitAsync(cues.Intro, AudioCuePriority.Normal);
+            // The name of the movement, then one of the wordings that start a thirty second block.
+            intro = [.. intro.SkipLast(1), thirty];
+        }
+
+        if (intro.Count > 0)
+        {
+            await SpeakAndWaitAsync(intro, AudioCuePriority.Normal);
             countdownStart = Elapsed;
         }
 
@@ -738,7 +1189,7 @@ internal sealed class WorkoutRun
                 bool skipped;
                 lock (_gate)
                 {
-                    skipped = _skipRequested;
+                    skipped = _skipRequested || _blockSkipRequested;
                     now = _clock.Elapsed;
                     if (cueEnd is null && cue.IsCompleted)
                     {
@@ -764,7 +1215,77 @@ internal sealed class WorkoutRun
             }
         }
 
+        if (exercise)
+        {
+            await CountDownAsync(drillEnd, drill.Duration);
+        }
+
         await WaitUntilAsync(drillEnd, endOnSkip: true);
+    }
+
+    /// <summary>Whether the drill is a movement the coach announces and counts down: thirty seconds in a warm-up, twenty in a round.</summary>
+    private static bool IsCountedDown(DrillPlan drill) => drill.ExecutionMode == DrillExecutionMode.Conditioning
+        && (drill.Duration == ExerciseWithCountdown || drill.Duration == ShortExerciseWithCountdown);
+
+    /// <summary>For each counted down drill of a round, the time its announcement and countdown need; zero for the others.</summary>
+    private async Task<TimeSpan[]> ExerciseLengthsAsync(RoundPlan round)
+    {
+        var lengths = new TimeSpan[round.Drills.Length];
+        for (var i = 0; i < round.Drills.Length; i++)
+        {
+            lengths[i] = IsCountedDown(round.Drills[i]) ? await FullLengthAsync(round.Drills[i], TimeSpan.Zero) : TimeSpan.Zero;
+        }
+
+        return lengths;
+    }
+
+    /// <summary>For each drill of a round, the time the exercises after it need, with a little slack for each.</summary>
+    private static TimeSpan[] ExerciseTimeAfter(RoundPlan round, TimeSpan[] lengths)
+    {
+        var after = new TimeSpan[round.Drills.Length];
+        for (var i = round.Drills.Length - 2; i >= 0; i--)
+        {
+            after[i] = after[i + 1] + (IsCountedDown(round.Drills[i + 1]) ? lengths[i + 1] + ExerciseSlack : TimeSpan.Zero);
+        }
+
+        return after;
+    }
+
+    /// <summary>The announcement and the whole remaining countdown of a drill.</summary>
+    private async Task<TimeSpan> FullLengthAsync(DrillPlan drill, TimeSpan offsetInDrill)
+    {
+        var intro = PureDrillCuePlan.Create(drill, _cueStyle).Intro;
+        var speech = intro.Count == 0 ? TimeSpan.Zero : await EstimateAsync(intro, TimeSpan.Zero) ?? TimeSpan.Zero;
+        return speech + (drill.Duration - offsetInDrill);
+    }
+
+    /// <summary>
+    /// The time calls of a movement: twenty seconds left, a word of encouragement, ten seconds left, each only when the movement is long enough for it to come
+    /// well after the announcement (a twenty second one gets the last call).
+    /// </summary>
+    private async Task CountDownAsync(TimeSpan drillEnd, TimeSpan duration)
+    {
+        (int Left, CoachLine? Line)[] calls = [(20, CoachLine.TwentySecondsLeft), (15, null), (10, CoachLine.TenSecondsLeft)];
+        foreach (var (left, line) in calls)
+        {
+            var at = drillEnd - TimeSpan.FromSeconds(left);
+            if (at < Elapsed || TimeSpan.FromSeconds(left + 5) >= duration)
+            {
+                continue;
+            }
+
+            await WaitUntilAsync(at, endOnSkip: true);
+            if (IsSkipRequested())
+            {
+                return;
+            }
+
+            var phrase = line is { } coachLine ? await ResolveAsync(coachLine) : PureCoachSchedule.NextEncouragement(_encouragement).Phrase;
+            if (phrase is not null)
+            {
+                await SpeakBoundedAsync([phrase], AudioCuePriority.High, drillEnd, at + MarkLateness);
+            }
+        }
     }
 
     /// <summary>Marks the drill as over, so a skip arriving between two drills is refused instead of being accepted and then erased by the next drill.</summary>
@@ -781,18 +1302,26 @@ internal sealed class WorkoutRun
     {
         lock (_gate)
         {
-            return _skipRequested;
+            return _skipRequested || _blockSkipRequested;
+        }
+    }
+
+    private bool IsBlockSkipRequested()
+    {
+        lock (_gate)
+        {
+            return _blockSkipRequested;
         }
     }
 
     /// <summary>Queues a cue unless the workout is paused, in which case it is reported as cancelled without reaching the audio scheduler.</summary>
-    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay)
+    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay, TimeSpan fragmentGap = default, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null)
     {
         lock (_gate)
         {
             return _state == WorkoutExecutionState.Paused
                 ? Task.FromResult(AudioCueResult.Of(AudioCueOutcome.Cancelled))
-                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay), _ct);
+                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay, fragmentGap, startCondition, fragmentStarted), _ct);
         }
     }
 
@@ -801,31 +1330,89 @@ internal sealed class WorkoutRun
     /// cannot be spoken at all (voice pack lacks a fragment, player failure) does not stop the workout: the caller carries on
     /// without that announcement, because nothing is playing that its timers would have to wait for.
     /// </summary>
-    private async Task SpeakAndWaitAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority)
+    private async Task SpeakAndWaitAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, Func<bool>? startCondition = null)
     {
         while (true)
         {
-            _ct.ThrowIfCancellationRequested();
-            await GateAsync();
-            int pausesBefore;
-            Task<AudioCueResult> cue;
-            lock (_gate)
-            {
-                pausesBefore = _pauseCount;
-                cue = Enqueue(fragments, priority, null);
-            }
-
-            var result = await cue;
-            bool pausedMeanwhile;
-            lock (_gate)
-            {
-                pausedMeanwhile = _pauseCount != pausesBefore || _state == WorkoutExecutionState.Paused;
-            }
-
+            var (result, pausedMeanwhile) = await SpeakOnceAsync(fragments, priority, default, startCondition);
             if (!(result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
             {
                 return;
             }
+        }
+    }
+
+    /// <summary>Speaks a called combination of the current drill once, naming in the snapshot the move being said.</summary>
+    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakCallAsync(IReadOnlyList<AudioFragmentKey> moves, TimeSpan moveGap, Func<bool> startCondition)
+    {
+        int drill;
+        lock (_gate)
+        {
+            drill = _drillIndex;
+        }
+
+        try
+        {
+            return await SpeakOnceAsync(moves, AudioCuePriority.Normal, moveGap, startCondition, move => ShowSpokenMove(drill, move, moves.Count));
+        }
+        finally
+        {
+            ShowSpokenMove(drill, -1, moves.Count);
+        }
+    }
+
+    private void ShowSpokenMove(int drill, int move, int callLength)
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            // A move reported just as a skip cuts the voice off is not shown.
+            var cutOff = move >= 0 && (_skipRequested || _blockSkipRequested);
+            if (_drillIndex != drill || _state == WorkoutExecutionState.Paused || _spokenMove == move || cutOff)
+            {
+                return;
+            }
+
+            _spokenMove = move;
+            if (move >= 0)
+            {
+                _calledMoves = callLength;
+            }
+
+            snapshot = BuildSnapshot();
+        }
+
+        // Reached from inside Enqueue when the voice starts at once; subscribers must not be called under the lock, so SpeakOnceAsync publishes then.
+        if (!Monitor.IsEntered(_gate))
+        {
+            _publish(snapshot);
+        }
+    }
+
+    /// <summary>Speaks a cue once, waiting first for a pending resume, and reports whether a pause happened while it was queued or spoken.</summary>
+    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null)
+    {
+        _ct.ThrowIfCancellationRequested();
+        await GateAsync();
+        int pausesBefore;
+        Task<AudioCueResult> cue;
+        WorkoutExecutionSnapshot? startedAtOnce;
+        lock (_gate)
+        {
+            pausesBefore = _pauseCount;
+            cue = Enqueue(fragments, priority, null, fragmentGap, startCondition, fragmentStarted);
+            startedAtOnce = fragmentStarted is not null && _spokenMove >= 0 ? BuildSnapshot() : null;
+        }
+
+        if (startedAtOnce is not null)
+        {
+            _publish(startedAtOnce);
+        }
+
+        var result = await cue;
+        lock (_gate)
+        {
+            return (result, _pauseCount != pausesBefore || _state == WorkoutExecutionState.Paused);
         }
     }
 
@@ -840,7 +1427,7 @@ internal sealed class WorkoutRun
     /// <summary>Waits until the training clock reaches <paramref name="target"/>, keeping the checkpoint fresh on long silent stretches (rests, self-paced drills).</summary>
     private async Task WaitUntilAsync(TimeSpan target, bool endOnSkip = false)
     {
-        while (Elapsed < target && !(endOnSkip && IsSkipRequested()))
+        while (Elapsed < target && !IsBlockSkipRequested() && !(endOnSkip && IsSkipRequested()))
         {
             var step = Elapsed + CheckpointInterval;
             await WaitStepAsync(step < target ? step : target, null);

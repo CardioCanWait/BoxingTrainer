@@ -211,7 +211,7 @@ public sealed class CustomizeFromPlanTests
     private static CustomizeViewModel CreateViewModel() => new(
         CreateService(),
         new WorkoutTexts(),
-        new WorkoutLaunchService(Substitute.For<IAppNavigationService>()),
+        new WorkoutLaunchService(Substitute.For<IAppNavigationService>(), new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>()),
         Substitute.For<IAppNavigationService>(),
         Substitute.For<IAppLogger>());
 }

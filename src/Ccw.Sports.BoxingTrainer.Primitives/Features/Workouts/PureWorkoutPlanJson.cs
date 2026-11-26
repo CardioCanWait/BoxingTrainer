@@ -143,6 +143,7 @@ public static class PureWorkoutPlanJson
         CommandIntervalMs = ToMs(drill.CommandInterval),
         RepeatIntervalMs = drill.RepeatInterval is { } repeat ? ToMs(repeat) : null,
         IsFinisher = drill.IsFinisher,
+        PerformTimeMs = drill.PerformTime is { } perform ? ToMs(perform) : null,
         Techniques = drill.Techniques.Select(t => new TechniqueDtoV1
         {
             Id = t.TechniqueId,
@@ -198,7 +199,8 @@ public static class PureWorkoutPlanJson
         duration: FromMs(d.DurationMs, "drill.durationMs"),
         commandInterval: FromMs(d.CommandIntervalMs, "drill.commandIntervalMs"),
         repeatInterval: d.RepeatIntervalMs is { } repeat ? FromMs(repeat, "drill.repeatIntervalMs") : null,
-        isFinisher: d.IsFinisher ?? throw Missing("drill.isFinisher"));
+        isFinisher: d.IsFinisher ?? throw Missing("drill.isFinisher"),
+        performTime: d.PerformTimeMs is { } perform ? FromMs(perform, "drill.performTimeMs") : null);
 
     private static TechniqueCall FromDto(TechniqueDtoV1? t) => FromDtoCore(t ?? throw Missing("technique"));
 

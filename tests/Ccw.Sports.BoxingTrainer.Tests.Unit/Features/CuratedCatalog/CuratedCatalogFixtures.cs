@@ -11,7 +11,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.CuratedCatalog;
 internal static class CuratedCatalogFixtures
 {
     public static byte[] WorkoutBytes(WorkoutPlan? plan = null) =>
-        Encoding.UTF8.GetBytes(PureWorkoutPlanJson.Serialize(plan ?? WorkoutPlanFixtures.Workout()));
+        Encoding.UTF8.GetBytes(PureWorkoutPlanJson.Serialize(plan ?? WorkoutPlanFixtures.CalledWorkout()));
 
     public static CuratedCatalogEntry EntryFor(byte[] bytes, string id = "w1", int version = 1, string path = "workouts/w1.json") =>
         new(id, version, path, Convert.ToHexStringLower(SHA256.HashData(bytes)), bytes.Length);
@@ -20,7 +20,7 @@ internal static class CuratedCatalogFixtures
         WorkoutPlanFixtures.Workout(rounds:
         [
             WorkoutPlanFixtures.Round("r1", drills: new DrillPlan(
-                "d-kick", WorkoutObjective.Technique, DrillExecutionMode.IndividualCommands,
-                [WorkoutPlanFixtures.RearLowKick()], TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(2))),
+                "d-kick", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+                [WorkoutPlanFixtures.RearLowKick()], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(3))),
         ]);
 }

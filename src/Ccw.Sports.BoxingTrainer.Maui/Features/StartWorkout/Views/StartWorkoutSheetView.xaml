@@ -19,6 +19,16 @@
                     <Label Text="{Binding Subtitle}" Style="{StaticResource CaptionText}" />
                 </VerticalStackLayout>
 
+                <!-- The optional blocks: shown only when the workout has them; the choice is remembered -->
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasWarmUp}">
+                    <Label Text="{x:Static res:AppResources.SheetWarmUpSwitch}" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding IncludeWarmUp}" SemanticProperties.Description="{x:Static res:AppResources.SheetWarmUpSwitch}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasCoolDown}">
+                    <Label Text="{x:Static res:AppResources.SheetCoolDownSwitch}" VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding IncludeCoolDown}" SemanticProperties.Description="{x:Static res:AppResources.SheetCoolDownSwitch}" />
+                </Grid>
+
                 <!-- Start: the primary action, as everywhere else in the app -->
                 <Grid>
                     <Button Command="{Binding StartCommand}" SemanticProperties.Description="{x:Static res:AppResources.HomeStartButton}" />

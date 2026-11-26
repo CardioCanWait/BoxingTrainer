@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
@@ -12,7 +13,8 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 /// and cues that waited longer than their maximum start delay are dropped instead of being spoken late. For each cue it
 /// fetches the active manifest from <see cref="IAudioManifestPort"/>, checks the voice pack can speak every fragment
 /// (otherwise the cue is reported as unspeakable and nothing plays) and plays all fragments from that one pack. Time
-/// comes from <see cref="TimeProvider"/> so tests drive it with a virtual clock. State lives in the instance; register it
+/// comes from <see cref="TimeProvider"/> so tests drive it with a virtual clock. Every recording that plays to its end is timed, and the typical extra
+/// time the player takes (<see cref="PureClipDelay"/>) is part of every speech length estimate. State lives in the instance; register it
 /// as a singleton so every caller shares one queue. Each Handle(<see cref="EnqueueAudioCueCommand"/>) task completes
 /// when its cue has ended, and never throws for playback problems; they are reported in the <see cref="AudioCueResult"/>.
 /// </summary>
@@ -22,6 +24,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
 
     private readonly object _gate = new();
     private readonly List<PendingCue> _queue = [];
+    private readonly Queue<TimeSpan> _clipDelays = new(PureClipDelay.Window);
     private PendingCue? _current;
     private bool _draining;
     private long? _lastCueEndTimestamp;
@@ -44,6 +47,11 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
         if (command.MaxStartDelay is { } delay && delay < TimeSpan.Zero)
         {
             throw new ArgumentException("MaxStartDelay must not be negative.", nameof(command));
+        }
+
+        if (command.FragmentGap < TimeSpan.Zero)
+        {
+            throw new ArgumentException("FragmentGap must not be negative.", nameof(command));
         }
 
         if (cancellationToken.IsCancellationRequested)
@@ -72,6 +80,30 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
         return cue.Completion.Task;
     }
 
+    /// <summary>
+    /// How long the fragments take to speak on this device with the active voice pack (their recorded lengths, the delay the player typically adds to each,
+    /// and the gaps between them), or null when the pack lacks one of them.
+    /// </summary>
+    public async Task<TimeSpan?> Handle(EstimateCueQuery query, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(query.Fragments);
+        var manifest = await manifests.GetManifestAsync(cancellationToken);
+        var delay = TypicalClipDelay();
+        var total = query.FragmentGap * Math.Max(0, query.Fragments.Count - 1);
+        foreach (var fragment in query.Fragments)
+        {
+            if (!manifest.TryGetTiming(fragment, out var timing))
+            {
+                return null;
+            }
+
+            total += timing.Duration + delay;
+        }
+
+        return total;
+    }
+
     /// <summary>Discards the waiting cues and, if asked, stops the one being spoken. Waiting cues complete as cancelled.</summary>
     public void Handle(CancelPendingAudioCommand command)
     {
@@ -91,6 +123,32 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
         }
 
         current?.StopPlayback();
+    }
+
+    private TimeSpan TypicalClipDelay()
+    {
+        lock (_gate)
+        {
+            return PureClipDelay.Typical(_clipDelays);
+        }
+    }
+
+    private void MeasureClipDelay(AudioManifest manifest, AudioFragmentKey fragment, TimeSpan taken)
+    {
+        if (!manifest.TryGetTiming(fragment, out var timing))
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            if (_clipDelays.Count == PureClipDelay.Window)
+            {
+                _clipDelays.Dequeue();
+            }
+
+            _clipDelays.Enqueue(PureClipDelay.Sample(taken, timing.Duration));
+        }
     }
 
     private void OnCallerCancelled(PendingCue cue)
@@ -234,11 +292,28 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 return AudioCueResult.Of(AudioCueOutcome.Dropped);
             }
 
-            foreach (var fragment in cue.Command.Fragments)
+            // Asked last, so it sees everything that happened while the cue waited its turn.
+            if (cue.Command.StartCondition is { } condition && !condition())
             {
+                return AudioCueResult.Of(AudioCueOutcome.Dropped);
+            }
+
+            for (var position = 0; position < cue.Command.Fragments.Count; position++)
+            {
+                if (playbackStarted && cue.Command.FragmentGap > TimeSpan.Zero)
+                {
+                    await Task.Delay(cue.Command.FragmentGap, timeProvider, cue.PlaybackToken);
+                }
+
                 cue.PlaybackToken.ThrowIfCancellationRequested();
                 playbackStarted = true;
+                cue.Command.FragmentStarted?.Invoke(position);
+                var fragment = cue.Command.Fragments[position];
+                var started = timeProvider.GetTimestamp();
                 await player.PlayAsync(manifest, fragment, cue.PlaybackToken);
+
+                // Reached only when the recording played to its end: a cut-off, interrupted or failed one says nothing about the delay.
+                MeasureClipDelay(manifest, fragment, timeProvider.GetElapsedTime(started));
             }
 
             return AudioCueResult.Of(AudioCueOutcome.Played);

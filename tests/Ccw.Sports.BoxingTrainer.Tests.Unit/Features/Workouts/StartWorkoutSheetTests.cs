@@ -27,7 +27,7 @@ public sealed class StartWorkoutSheetTests
         _navigation.NavigateToActiveWorkoutAsync().Returns(_ => Record("start"));
         _navigation.NavigateToCustomizeAsync(Arg.Any<Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan?>()).Returns(_ => Record("customize"));
         _navigation.NavigateToSummaryAsync(Arg.Any<Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan>()).Returns(_ => Record("summary"));
-        _launcher = new WorkoutLaunchService(_navigation);
+        _launcher = new WorkoutLaunchService(_navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>());
     }
 
     private Task Record(string call)
@@ -40,7 +40,7 @@ public sealed class StartWorkoutSheetTests
     {
         var closer = new PopupCloser();
         closer.Attach(() => Record("close"));
-        return new StartWorkoutSheetViewModel("Power", "3 rounds · 15 min", plan, _launcher, _navigation, closer, Substitute.For<IAppLogger>());
+        return new StartWorkoutSheetViewModel("Power", "3 rounds · 15 min", plan, Ccw.Sports.BoxingTrainer.Domain.UserData.UserPreferences.Default, _launcher, _navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), new WorkoutTexts(), closer, Substitute.For<IAppLogger>());
     }
 
     [Test]
@@ -104,7 +104,7 @@ public sealed class StartWorkoutSheetTests
     [Test]
     public async Task Actions_StillRunWhenThereIsNothingToClose()
     {
-        var viewModel = new StartWorkoutSheetViewModel("Power", "x", Workout(), _launcher, _navigation, new PopupCloser(), Substitute.For<IAppLogger>());
+        var viewModel = new StartWorkoutSheetViewModel("Power", "x", Workout(), Ccw.Sports.BoxingTrainer.Domain.UserData.UserPreferences.Default, _launcher, _navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), new WorkoutTexts(), new PopupCloser(), Substitute.For<IAppLogger>());
 
         await viewModel.StartCommand.ExecuteAsync(null);
 
@@ -143,7 +143,7 @@ public sealed class StartWorkoutSheetTests
     {
         StartWorkoutSheetViewModel? shown = null;
         _navigation.ShowStartWorkoutSheetAsync(Arg.Do<StartWorkoutSheetViewModel>(vm => shown = vm), Arg.Any<PopupCloser>()).Returns(Task.CompletedTask);
-        var service = new StartWorkoutSheetService(_navigation, _launcher, Substitute.For<IAppLogger>());
+        var service = new StartWorkoutSheetService(_navigation, _launcher, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), new WorkoutTexts(), Substitute.For<IAppLogger>());
 
         await service.ShowAsync("Technique", "2 rounds · 7 min", Workout());
 
@@ -155,7 +155,7 @@ public sealed class StartWorkoutSheetTests
     [Test]
     public void Service_RejectsMissingArguments()
     {
-        var service = new StartWorkoutSheetService(_navigation, _launcher, Substitute.For<IAppLogger>());
+        var service = new StartWorkoutSheetService(_navigation, _launcher, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), new WorkoutTexts(), Substitute.For<IAppLogger>());
 
         Assert.Throws<ArgumentException>(() => service.ShowAsync(" ", "x", Workout()));
         Assert.Throws<ArgumentNullException>(() => service.ShowAsync("x", null!, Workout()));

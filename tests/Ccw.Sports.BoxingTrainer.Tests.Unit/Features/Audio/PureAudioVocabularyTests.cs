@@ -65,7 +65,7 @@ public sealed class PureAudioVocabularyTests
             Assert.That(keys.Distinct().Count(), Is.EqualTo(keys.Count));
             Assert.That(keys.Count, Is.EqualTo(
                 Enum.GetValues<AudioInstructionCue>().Length + Enum.GetValues<AudioTransitionCue>().Length +
-                Enum.GetValues<AudioFeedbackCue>().Length + PureAudioVocabulary.AnnouncedDurationValues().Count));
+                Enum.GetValues<AudioFeedbackCue>().Length + PureAudioVocabulary.AnnouncedDurationValues().Count + PureCoachLines.NewKeys().Count));
             Assert.That(keys.Select(k => k.Category).Distinct(), Is.EquivalentTo(new[]
             {
                 AudioFragmentCategory.Instruction, AudioFragmentCategory.Transition, AudioFragmentCategory.Feedback, AudioFragmentCategory.Duration,

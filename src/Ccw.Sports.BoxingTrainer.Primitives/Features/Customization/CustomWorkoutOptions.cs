@@ -18,6 +18,8 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 /// <param name="Rest">Rest between rounds.</param>
 /// <param name="Restrictions">Technique families to leave out.</param>
 /// <param name="ExcludedTechniqueIds">Individual techniques left out (carried over from the user's preferences).</param>
+/// <param name="IncludeWarmUp">Whether the user's workouts start with the warm-up (carried over from the preferences; it only changes the shown length).</param>
+/// <param name="IncludeCoolDown">Whether they end with the cool-down (likewise).</param>
 public sealed record CustomWorkoutOptions(
     CombatSport Sport,
     TrainingMode TrainingMode,
@@ -28,4 +30,6 @@ public sealed record CustomWorkoutOptions(
     TimeSpan RoundDuration,
     TimeSpan Rest,
     ImmutableArray<RestrictableCategory> Restrictions,
-    ImmutableArray<string> ExcludedTechniqueIds);
+    ImmutableArray<string> ExcludedTechniqueIds,
+    bool IncludeWarmUp = true,
+    bool IncludeCoolDown = true);
