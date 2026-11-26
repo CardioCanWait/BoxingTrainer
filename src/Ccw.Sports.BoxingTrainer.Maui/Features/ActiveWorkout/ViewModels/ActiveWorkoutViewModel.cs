@@ -53,8 +53,17 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     [ObservableProperty]
     private double clockProgress;
 
+    /// <summary>The moves of the current combination, in order, highlighted karaoke style while the coach says them; empty outside a drill.</summary>
     [ObservableProperty]
-    private string comboText = string.Empty;
+    private IReadOnlyList<ComboPart> comboParts = [];
+
+    /// <summary>How large the combination is written, smaller for a long one.</summary>
+    [ObservableProperty]
+    private ComboTextSize comboSize;
+
+    /// <summary>Whether the workout holds a combination so long that the ring makes room for it, for the whole workout so that the screen does not jump.</summary>
+    [ObservableProperty]
+    private bool hasLongCombos;
 
     [ObservableProperty]
     private string paceText = string.Empty;
@@ -132,6 +141,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
         _plan = plan;
         _blocks = PureWorkoutTimeline.Blocks(plan);
+        HasLongCombos = _blocks.SelectMany(block => block.Round.Drills).Any(drill => PureComboDisplay.SizeOf(_workoutTexts.MoveNames(drill)) == ComboTextSize.Small);
         HasWorkout = true;
         PauseResumeText = _texts.PauseResume(false);
         WorkoutTitle = _workoutTexts.CreateCard(plan).Title;
@@ -215,7 +225,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             WorkoutExecutionState.Completed or WorkoutExecutionState.Interrupted => 1,
             _ => PureActiveWorkoutDisplay.Progress(snapshot.SegmentElapsed, snapshot.SegmentDuration),
         };
-        ComboText = CurrentCombo(snapshot);
+        ShowCombo(snapshot);
         PaceText = _texts.Pace(snapshot.PacePercent);
         PaceTone = PureActiveWorkoutDisplay.ToneOf(snapshot.PacePercent);
         IsPaused = snapshot.State == WorkoutExecutionState.Paused;
@@ -256,10 +266,20 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         }
     }
 
-    private string CurrentCombo(WorkoutExecutionSnapshot snapshot) =>
-        snapshot.State == WorkoutExecutionState.Active && snapshot.DrillIndex >= 0 && snapshot.BlockIndex >= 0
-            ? _workoutTexts.ComboText(_blocks[snapshot.BlockIndex].Round.Drills[snapshot.DrillIndex])
-            : string.Empty;
+    private void ShowCombo(WorkoutExecutionSnapshot snapshot)
+    {
+        IReadOnlyList<string> moves = snapshot.State == WorkoutExecutionState.Active && snapshot.DrillIndex >= 0 && snapshot.BlockIndex >= 0
+            ? _workoutTexts.MoveNames(_blocks[snapshot.BlockIndex].Round.Drills[snapshot.DrillIndex])
+            : [];
+        ComboSize = PureComboDisplay.SizeOf(moves);
+
+        // The screen is refreshed several times a second; the label is rebuilt only when something it shows changed.
+        var parts = PureComboDisplay.Parts(moves, snapshot.SpokenMove);
+        if (!ComboParts.SequenceEqual(parts))
+        {
+            ComboParts = parts;
+        }
+    }
 
     [RelayCommand]
     private void PauseOrResume()

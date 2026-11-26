@@ -21,7 +21,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// one cue at a time, and the exercise countdown of a drill with an opening announcement starts only when that announcement
 /// has finished. A called combination is spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
 /// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
-/// a whole call fits. A thirty second movement is announced and counted down; the called shadow boxing of a warm-up is introduced. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
+/// a whole call fits; while a call is being said the snapshot names the move. A thirty second movement is announced and counted down; the called shadow boxing of a warm-up is introduced. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
 /// start just ahead of them) and encouragement between calls; every rest is announced, with rotating wordings. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
 /// and wakes on every state change so it can re-evaluate. Every state change goes through
 /// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
@@ -65,6 +65,7 @@ internal sealed class WorkoutRun
     private bool _blockSkipRequested;
     private string? _recordedEntryId;
     private bool _drillRunning;
+    private int _spokenMove = -1;
     private readonly TechniqueCueStyle _cueStyle;
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
 
@@ -327,6 +328,7 @@ internal sealed class WorkoutRun
         _state = next;
         _pausedFrom = previous;
         _pauseCount++;
+        _spokenMove = -1;
         _clock.Stop();
         _resumed = NewSignal();
         SignalWake();
@@ -609,7 +611,7 @@ internal sealed class WorkoutRun
     }
 
     private WorkoutExecutionSnapshot BuildSnapshot() =>
-        new(_state, _pausedFrom, _blockIndex, _blockKind, _drillIndex, _clock.Elapsed, _clock.Elapsed - _segmentStart, _segmentEnd - _segmentStart, _pacePercent, _stopRequested);
+        new(_state, _pausedFrom, _blockIndex, _blockKind, _drillIndex, _clock.Elapsed, _clock.Elapsed - _segmentStart, _segmentEnd - _segmentStart, _pacePercent, _stopRequested, _spokenMove);
 
     private void Transition(ExecutionTrigger trigger, bool startClock = false, bool stopClock = false)
     {
@@ -652,6 +654,7 @@ internal sealed class WorkoutRun
             _blockIndex = blockIndex;
             _blockKind = kind;
             _drillIndex = -1;
+            _spokenMove = -1;
             _drillCount = drillCount;
             _pastDrills = false;
             _drillRunning = false;
@@ -673,6 +676,7 @@ internal sealed class WorkoutRun
         lock (_gate)
         {
             _drillIndex = drillIndex;
+            _spokenMove = -1;
             _pastDrills = drillIndex < 0;
             _drillRunning = drillIndex >= 0;
             _skipRequested = false;
@@ -886,7 +890,7 @@ internal sealed class WorkoutRun
             await SaveCheckpointAsync(force: false);
             // Other speech or a pace change may have used up the time while the call waited its turn: it is checked again as it starts, and a dropped call is re-decided.
             var allowed = perform;
-            var (result, pausedMeanwhile) = await SpeakOnceAsync(words, AudioCuePriority.Normal, cues.FragmentGap, () => Fits(speech, allowed, deadline));
+            var (result, pausedMeanwhile) = await SpeakCallAsync(words, cues.FragmentGap, () => Fits(speech, allowed, deadline));
             if (result.Outcome == AudioCueOutcome.Dropped || (result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
             {
                 continue;
@@ -1261,13 +1265,13 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Queues a cue unless the workout is paused, in which case it is reported as cancelled without reaching the audio scheduler.</summary>
-    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay, TimeSpan fragmentGap = default, Func<bool>? startCondition = null)
+    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay, TimeSpan fragmentGap = default, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null)
     {
         lock (_gate)
         {
             return _state == WorkoutExecutionState.Paused
                 ? Task.FromResult(AudioCueResult.Of(AudioCueOutcome.Cancelled))
-                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay, fragmentGap, startCondition), _ct);
+                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay, fragmentGap, startCondition, fragmentStarted), _ct);
         }
     }
 
@@ -1288,17 +1292,64 @@ internal sealed class WorkoutRun
         }
     }
 
+    /// <summary>Speaks a called combination of the current drill once, naming in the snapshot the move being said.</summary>
+    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakCallAsync(IReadOnlyList<AudioFragmentKey> moves, TimeSpan moveGap, Func<bool> startCondition)
+    {
+        int drill;
+        lock (_gate)
+        {
+            drill = _drillIndex;
+        }
+
+        try
+        {
+            return await SpeakOnceAsync(moves, AudioCuePriority.Normal, moveGap, startCondition, move => ShowSpokenMove(drill, move));
+        }
+        finally
+        {
+            ShowSpokenMove(drill, -1);
+        }
+    }
+
+    private void ShowSpokenMove(int drill, int move)
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            if (_drillIndex != drill || _state == WorkoutExecutionState.Paused || _spokenMove == move)
+            {
+                return;
+            }
+
+            _spokenMove = move;
+            snapshot = BuildSnapshot();
+        }
+
+        // Reached from inside Enqueue when the voice starts at once; subscribers must not be called under the lock, so SpeakOnceAsync publishes then.
+        if (!Monitor.IsEntered(_gate))
+        {
+            _publish(snapshot);
+        }
+    }
+
     /// <summary>Speaks a cue once, waiting first for a pending resume, and reports whether a pause happened while it was queued or spoken.</summary>
-    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null)
+    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null)
     {
         _ct.ThrowIfCancellationRequested();
         await GateAsync();
         int pausesBefore;
         Task<AudioCueResult> cue;
+        WorkoutExecutionSnapshot? startedAtOnce;
         lock (_gate)
         {
             pausesBefore = _pauseCount;
-            cue = Enqueue(fragments, priority, null, fragmentGap, startCondition);
+            cue = Enqueue(fragments, priority, null, fragmentGap, startCondition, fragmentStarted);
+            startedAtOnce = fragmentStarted is not null && _spokenMove >= 0 ? BuildSnapshot() : null;
+        }
+
+        if (startedAtOnce is not null)
+        {
+            _publish(startedAtOnce);
         }
 
         var result = await cue;

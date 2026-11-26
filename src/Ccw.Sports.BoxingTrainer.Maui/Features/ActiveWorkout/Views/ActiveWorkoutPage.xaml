@@ -19,6 +19,12 @@
         <Setter Property="HorizontalOptions" Value="Center" />
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
+    <Style x:Key="ComboLabelStyle" TargetType="views:ComboLabel" BasedOn="{StaticResource ComboText}">
+        <Setter Property="IdleColor" Value="{StaticResource ComboHighlight}" />
+        <Setter Property="CurrentColor" Value="{StaticResource ComboHighlight}" />
+        <Setter Property="SpokenColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="UpcomingColor" Value="{StaticResource ComboUpcoming}" />
+    </Style>
     </ContentPage.Resources>
 
     <!-- Built to be read from a few metres away while training: one big countdown inside a progress ring, large buttons, pace shown in colour. -->
@@ -42,6 +48,10 @@
                             <Setter Property="WidthRequest" Value="{StaticResource TimerRingCompactSize}" />
                             <Setter Property="HeightRequest" Value="{StaticResource TimerRingCompactSize}" />
                         </DataTrigger>
+                        <DataTrigger TargetType="views:TimerRing" Binding="{Binding HasLongCombos}" Value="True">
+                            <Setter Property="WidthRequest" Value="{StaticResource TimerRingCompactSize}" />
+                            <Setter Property="HeightRequest" Value="{StaticResource TimerRingCompactSize}" />
+                        </DataTrigger>
                         <DataTrigger TargetType="views:TimerRing" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Faster}">
                             <Setter Property="RingColor" Value="{StaticResource PaceFaster}" />
                         </DataTrigger>
@@ -52,7 +62,16 @@
                 </views:TimerRing>
                 <Label Text="{Binding ClockText}" Style="{StaticResource ClockText}" />
             </Grid>
-            <Label Text="{Binding ComboText}" Style="{StaticResource ComboText}" MaximumWidthRequest="{StaticResource ComboMaxWidth}" HorizontalOptions="Center" />
+            <views:ComboLabel Parts="{Binding ComboParts}" Style="{StaticResource ComboLabelStyle}" MaximumWidthRequest="{StaticResource ComboMaxWidth}" HorizontalOptions="Center">
+                <views:ComboLabel.Triggers>
+                    <DataTrigger TargetType="views:ComboLabel" Binding="{Binding ComboSize}" Value="{x:Static exec:ComboTextSize.Medium}">
+                        <Setter Property="FontSize" Value="{StaticResource FontSizeComboMedium}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="views:ComboLabel" Binding="{Binding ComboSize}" Value="{x:Static exec:ComboTextSize.Small}">
+                        <Setter Property="FontSize" Value="{StaticResource FontSizeComboSmall}" />
+                    </DataTrigger>
+                </views:ComboLabel.Triggers>
+            </views:ComboLabel>
             <Label Text="{Binding PaceText}" Style="{StaticResource PaceText}">
                 <Label.Triggers>
                     <DataTrigger TargetType="Label" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Faster}">

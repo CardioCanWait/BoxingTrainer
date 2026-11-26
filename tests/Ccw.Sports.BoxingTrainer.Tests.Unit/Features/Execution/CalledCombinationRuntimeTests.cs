@@ -203,6 +203,79 @@ public sealed class CalledCombinationRuntimeTests
         Assert.That(Starts(rig, "rear-low-kick"), Has.Count.GreaterThanOrEqualTo(3));
     }
 
+    /// <summary>The values the spoken move took one after another, with the changes that repeat the previous value left out.</summary>
+    private static List<int> SpokenMoves(ExecutionTestRig rig) =>
+        rig.Snapshots.Select(s => s.SpokenMove).Aggregate(new List<int> { -1 }, (seen, move) =>
+        {
+            if (seen[^1] != move)
+            {
+                seen.Add(move);
+            }
+
+            return seen;
+        });
+
+    [Test]
+    public async Task Snapshot_FollowsTheSpokenMove()
+    {
+        var rig = new ExecutionTestRig();
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a"), Call("b", 3, WorkoutPlanFixtures.RearLowKick())))), Limit);
+
+        Assert.That(SpokenMoves(rig), Is.EqualTo(new[] { -1, 0, 1, -1, 0, -1 }));
+    }
+
+    [Test]
+    public async Task Snapshot_NamesTheMoveBeingSaidAndKeepsItThroughThePauseBeforeTheNext()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a", 3))));
+        while (Starts(rig, "jab").Count == 0)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        await rig.Pump(TimeSpan.FromMilliseconds(500));
+        Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.Zero, "the pause between two moves");
+        await rig.Pump(TimeSpan.FromMilliseconds(500));
+        Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.EqualTo(1));
+        await rig.PumpUntilDone(run, Limit);
+    }
+
+    [Test]
+    public async Task Snapshot_HasNoSpokenMoveAfterTheCall()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a", 5))));
+        while (Starts(rig, "cross").Count == 0)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        await rig.Pump(TimeSpan.FromSeconds(1));
+        Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.EqualTo(-1));
+        await rig.PumpUntilDone(run, Limit);
+    }
+
+    [Test]
+    public async Task Snapshot_HasNoSpokenMoveWhilePausedAndStartsOverAfterwards()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a"))));
+        while (Starts(rig, "cross").Count == 0)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        rig.Control.Handle(new PauseWorkoutCommand());
+        await ExecutionTestRig.Settle();
+        Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.EqualTo(-1));
+        rig.Control.Handle(new ResumeWorkoutCommand());
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(SpokenMoves(rig), Is.EqualTo(new[] { -1, 0, 1, -1, 0, 1, -1 }));
+    }
+
     [Test]
     public async Task Skip_MovesToTheNextCallAtOnce()
     {

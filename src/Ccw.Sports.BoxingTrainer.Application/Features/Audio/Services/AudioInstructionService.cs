@@ -266,7 +266,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 return AudioCueResult.Of(AudioCueOutcome.Dropped);
             }
 
-            foreach (var fragment in cue.Command.Fragments)
+            for (var position = 0; position < cue.Command.Fragments.Count; position++)
             {
                 if (playbackStarted && cue.Command.FragmentGap > TimeSpan.Zero)
                 {
@@ -275,7 +275,8 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
 
                 cue.PlaybackToken.ThrowIfCancellationRequested();
                 playbackStarted = true;
-                await player.PlayAsync(manifest, fragment, cue.PlaybackToken);
+                cue.Command.FragmentStarted?.Invoke(position);
+                await player.PlayAsync(manifest, cue.Command.Fragments[position], cue.PlaybackToken);
             }
 
             return AudioCueResult.Of(AudioCueOutcome.Played);

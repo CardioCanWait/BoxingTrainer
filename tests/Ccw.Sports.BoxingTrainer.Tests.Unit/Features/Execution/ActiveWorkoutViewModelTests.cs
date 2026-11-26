@@ -88,11 +88,47 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.Headline, Is.EqualTo("Round 1 of 2"));
         Assert.That(_sut.Detail, Is.EqualTo("Drill 1 of 2"));
         Assert.That(_sut.ClockText, Is.EqualTo("0:17").Or.EqualTo("0:18"), "round time left, counted down");
-        Assert.That(_sut.ComboText, Is.Not.Empty);
+        Assert.That(_sut.ComboParts.Select(p => p.Text), Is.EqualTo(new[] { "Jab", "Cross" }));
+        Assert.That(_sut.ComboSize, Is.EqualTo(ComboTextSize.Large));
         Assert.That(_sut.PaceText, Is.EqualTo("Pace 100%"));
         Assert.That(_sut.PaceTone, Is.EqualTo(PaceTone.Nominal));
         Assert.That(_sut.CanAdjustPace && _sut.CanSkip, Is.True);
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+    }
+
+    [TestCase(2, false)]
+    [TestCase(8, true)]
+    public async Task AWorkoutWithAVeryLongCombination_MakesRoomForItFromTheStart(int moves, bool expected)
+    {
+        var longDrill = new DrillPlan("d2", WorkoutObjective.Technique, DrillExecutionMode.Conditioning,
+            Enumerable.Repeat(WorkoutPlanFixtures.RearLowKick(), moves), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(2));
+        _launcher.Prepare(WorkoutPlanFixtures.Workout([
+            WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10), longDrill),
+        ]));
+
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(1));
+
+        Assert.That(_sut.HasLongCombos, Is.EqualTo(expected));
+        await Finish(load);
+    }
+
+    [Test]
+    public async Task WhileACombinationIsCalled_TheMoveBeingSaidIsMarked()
+    {
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+        _launcher.Prepare(WorkoutPlanFixtures.CalledWorkout());
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        while (!_rig.Plays("cross").Any())
+        {
+            await _rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        Assert.That(_sut.ComboParts.Select(p => p.State), Is.EqualTo(new[] { ComboPartState.Spoken, ComboPartState.Current }));
+        await _rig.Pump(TimeSpan.FromSeconds(1));
+        Assert.That(_sut.ComboParts.Select(p => p.State), Has.All.EqualTo(ComboPartState.Idle));
+        await _sut.EndCommand.ExecuteAsync(null);
+        await Finish(load);
     }
 
     [Test]
