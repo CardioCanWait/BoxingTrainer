@@ -790,7 +790,9 @@ internal sealed class WorkoutRun
         // A recovered block restarts the cues of the checkpointed drill, with only that drill's remaining countdown.
         var firstDrill = resumePoint?.DrillIndex ?? 0;
         var finisherStart = finisher is null ? end : end - finisher.Duration;
-        var laterExercises = finisher is null ? new TimeSpan[round.Drills.Length] : await ExerciseTimeAfterAsync(round);
+        // A round of calls, with or without a finisher, keeps room for its exercises; warm-up movements come first and reserve nothing against each other.
+        var guardsExercises = block.Kind != WorkoutBlockKind.WarmUp && round.Drills.Any(d => d.ExecutionMode == DrillExecutionMode.CalledCombination);
+        var laterExercises = guardsExercises ? await ExerciseTimeAfterAsync(round) : new TimeSpan[round.Drills.Length];
         for (var i = firstDrill; i < round.Drills.Length && Elapsed < end && !IsBlockSkipRequested(); i++)
         {
             if (round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination)
@@ -812,9 +814,9 @@ internal sealed class WorkoutRun
             }
 
             // A movement announced with its length gets all of it, or is left out: a warm-up movement before the block ends, a round exercise before the finisher
-            // and the exercises after it.
+            // (or the end) and the exercises after it.
             var offset = i == firstDrill ? resumePoint?.ElapsedInDrill ?? TimeSpan.Zero : TimeSpan.Zero;
-            if (IsCountedDown(round.Drills[i]) && (block.Kind == WorkoutBlockKind.WarmUp || finisher is not null))
+            if (IsCountedDown(round.Drills[i]) && (block.Kind == WorkoutBlockKind.WarmUp || guardsExercises))
             {
                 await HoldForImminentMarkAsync();
                 if (!await RunsInFullAsync(round.Drills[i], offset, finisherStart - laterExercises[i]))

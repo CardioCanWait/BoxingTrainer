@@ -305,6 +305,21 @@ public sealed class CalledCombinationRuntimeTests
     }
 
     [Test]
+    public async Task ARoundWithoutAFinisher_AlsoLeavesItsExerciseAllItsTime()
+    {
+        var rig = new ExecutionTestRig();
+        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(30, Call("a", 5), Call("b", 5), Exercise()))), Limit);
+
+        var exercise = Starts(rig, "jumping-jacks").Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(Starts(rig, "jab").Count(start => start < exercise), Is.EqualTo(1), "the second call would shorten the exercise");
+            Assert.That(Starts(rig, "ten-seconds-left").Count(start => start > exercise), Is.EqualTo(1));
+            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(30).Within(Tolerance));
+        });
+    }
+
+    [Test]
     public async Task AnExerciseThatCannotRunInFullBeforeTheFinisher_IsLeftOut()
     {
         var rig = new ExecutionTestRig();
