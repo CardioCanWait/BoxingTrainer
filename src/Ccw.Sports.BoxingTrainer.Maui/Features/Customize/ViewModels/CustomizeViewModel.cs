@@ -15,7 +15,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
 /// <summary>
 /// View model of the optional customization screen: one page with round length, round count, rest, the focus, equipment mode and the technique families to
 /// include in the workout. Inclusion choices are translated to workout restrictions by <see cref="PureCustomWorkoutRequest"/>, then turned into a plan by <see cref="CustomWorkoutService"/>
-/// and started through <see cref="WorkoutLaunchService"/>; there are no steps, and every control has a sensible default taken from the user's preferences, or, when the screen was opened
+/// and started through <see cref="WorkoutLaunchService"/>; there are no steps, and every control has a sensible default taken from the user's preferences (the weapons of the sports they train are the ones switched on), or, when the screen was opened
 /// from a tapped workout via Shell query parameter <see cref="PlanQueryKey"/>, from the shape of that workout.
 /// </summary>
 public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutTexts texts, WorkoutLaunchService launcher, IAppNavigationService navigation, IAppLogger logger) : ObservableObject, IQueryAttributable
@@ -98,7 +98,7 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
         catch (Exception exception)
         {
             logger.Error(LogCategory, "Loading the customization defaults failed.", exception);
-            _defaults = PureCustomWorkoutRequest.Defaults(CombatSport.Boxing, TrainingMode.HeavyBag, []);
+            _defaults = PureCustomWorkoutRequest.Defaults([CombatSport.Boxing], TrainingMode.HeavyBag, []);
         }
 
         ObjectiveNames = texts.ObjectiveNames(PureCustomWorkoutRequest.Objectives);
@@ -230,7 +230,7 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
     }
 
     private CustomWorkoutOptions CurrentOptions() => PureCustomWorkoutRequest.Compose(
-        _defaults ?? PureCustomWorkoutRequest.Defaults(CombatSport.Boxing, TrainingMode.HeavyBag, []),
+        _defaults ?? PureCustomWorkoutRequest.Defaults([CombatSport.Boxing], TrainingMode.HeavyBag, []),
         ObjectiveIndex, !IsHeavyBag, Rounds, RoundSeconds, RestSeconds, IncludeKicks, IncludeKnees, IncludeElbows, IncludeDefense);
 
     private void Refresh()

@@ -42,14 +42,14 @@ public static class PureWorkoutTemplateCatalog
         [.. All.Where(t => t.Group == group)];
 
     /// <summary>
-    /// Builds the planner request for a template on the user's sport and training mode, never using the techniques the user excluded in the preferences.
+    /// Builds the planner request for a template on the sport picked for templates and the user's training mode, never using the techniques the user excluded in the preferences.
     /// </summary>
     public static WorkoutPlanRequest ToRequest(WorkoutTemplate template, UserPreferences preferences, int seed)
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(preferences);
         return new WorkoutPlanRequest(
-            preferences.Sports[0],
+            preferences.TemplateSport,
             template.Skill,
             template.Objective,
             template.Strategy,
@@ -63,5 +63,5 @@ public static class PureWorkoutTemplateCatalog
 
     /// <summary>Stable plan id for a template planned with the given seed.</summary>
     public static string PlanId(WorkoutTemplate template, UserPreferences preferences, int seed) =>
-        $"{template.Id}-{preferences.Sports[0].ToString().ToLowerInvariant()}-{preferences.TrainingMode.ToString().ToLowerInvariant()}-{seed}";
+        $"{template.Id}-{preferences.TemplateSport.ToString().ToLowerInvariant()}-{preferences.TrainingMode.ToString().ToLowerInvariant()}-{seed}";
 }

@@ -25,7 +25,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Customization;
 [TestFixture]
 public sealed class CustomizeFromPlanTests
 {
-    private static CustomWorkoutOptions Defaults() => PureCustomWorkoutRequest.Defaults(CombatSport.Kickboxing, TrainingMode.HeavyBag, ["slip"]);
+    private static CustomWorkoutOptions Defaults() => PureCustomWorkoutRequest.Defaults([CombatSport.Kickboxing], TrainingMode.HeavyBag, ["slip"]);
 
     private static DrillPlan KickDrill(string id = "dk") =>
         new(id, WorkoutObjective.Technique, DrillExecutionMode.IndividualCommands, [Jab(), RearLowKick()], TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(2));
@@ -202,7 +202,7 @@ public sealed class CustomizeFromPlanTests
         await viewModel.LoadCommand.ExecuteAsync(null);
 
         Assert.That(viewModel.Rounds, Is.EqualTo(Defaults().RoundCount));
-        Assert.That(new[] { viewModel.IncludeKicks, viewModel.IncludeKnees, viewModel.IncludeElbows, viewModel.IncludeDefense }, Is.All.True);
+        Assert.That(new[] { viewModel.IncludeKicks, viewModel.IncludeKnees, viewModel.IncludeElbows, viewModel.IncludeDefense }, Is.EqualTo(new[] { false, false, false, true }));
     }
 
     private static CustomWorkoutService CreateService() =>

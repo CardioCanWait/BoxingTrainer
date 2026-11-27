@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Ccw.Sports.BoxingTrainer.Domain.Generation;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Domain.Planning;
@@ -28,7 +29,8 @@ public sealed record WorkoutPlanRequest
         EmphasisProfile? emphasis = null,
         bool allowConditioning = true,
         IEnumerable<WorkoutObjective>? roundObjectives = null,
-        WorkoutDurationCaps? caps = null)
+        WorkoutDurationCaps? caps = null,
+        IEnumerable<TechniqueCategory>? coveredCategories = null)
     {
         Sport = Guard.Defined(sport, nameof(sport));
         Skill = Guard.Defined(skill, nameof(skill));
@@ -71,6 +73,7 @@ public sealed record WorkoutPlanRequest
         }
 
         RoundObjectives = perRound;
+        CoveredCategories = [.. (coveredCategories ?? []).Select(category => Guard.Defined(category, nameof(coveredCategories))).Distinct().Order()];
     }
 
     /// <summary>Sport the workout is for.</summary>
@@ -120,4 +123,9 @@ public sealed record WorkoutPlanRequest
 
     /// <summary>Duration limits the planned workout must respect.</summary>
     public WorkoutDurationCaps Caps { get; }
+
+    /// <summary>
+    /// Technique families the workout should call at least once each, as far as the ruleset, the level, the excluded techniques and the length of the rounds allow.
+    /// </summary>
+    public ImmutableArray<TechniqueCategory> CoveredCategories { get; }
 }

@@ -4,7 +4,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 
 /// <summary>
-/// The choices on the optional customization screen: sport and equipment mode (heavy bag or shadowboxing), objective, round count and length, rest between
+/// The choices on the optional customization screen: the sports the user trains and the sport this workout counts as, equipment mode (heavy bag or shadowboxing), objective, round count and length, rest between
 /// rounds and the technique families to leave out. Immutable; <see cref="PureCustomWorkoutRequest"/> turns it into a planner request and
 /// <c>CustomWorkoutService</c> offers sensible defaults taken from the user's preferences.
 /// </summary>
@@ -32,4 +32,11 @@ public sealed record CustomWorkoutOptions(
     ImmutableArray<RestrictableCategory> Restrictions,
     ImmutableArray<string> ExcludedTechniqueIds,
     bool IncludeWarmUp = true,
-    bool IncludeCoolDown = true);
+    bool IncludeCoolDown = true)
+{
+    /// <summary>The sports the user trains; the workout's sport is taken from them whenever they allow the selected weapons.</summary>
+    public ImmutableArray<CombatSport> ChosenSports { get; init; } = [Sport];
+
+    /// <summary>The sport of the workout the screen was opened from, kept while it allows the selected weapons; null otherwise.</summary>
+    public CombatSport? SeedSport { get; init; }
+}

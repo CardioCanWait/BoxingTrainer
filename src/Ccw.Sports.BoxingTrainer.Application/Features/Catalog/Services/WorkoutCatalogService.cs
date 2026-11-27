@@ -1,7 +1,9 @@
 using System.Collections.Immutable;
+using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
@@ -11,8 +13,8 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Recommendations;
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 
 /// <summary>
-/// Backs the template catalog screen: lists the built-in templates by group and plans one of them on the sport and equipment mode in the user's preferences.
-/// The catalog itself is static data; only planning touches preferences.
+/// Backs the template catalog screen: lists the built-in templates by group, switches between the sports the user trains and plans a template on the picked
+/// sport with the equipment mode in the user's preferences. The catalog itself is static data; planning and the sport pick touch preferences.
 /// </summary>
 public sealed class WorkoutCatalogService(UserPreferencesService preferences, WorkoutPlanningService planning, TimeProvider time)
 {
@@ -21,6 +23,27 @@ public sealed class WorkoutCatalogService(UserPreferencesService preferences, Wo
     {
         ArgumentNullException.ThrowIfNull(query);
         return [.. PureWorkoutTemplateCatalog.All.GroupBy(t => t.Group)];
+    }
+
+    /// <summary>Returns the sports the user trains and the one templates are planned for.</summary>
+    public async Task<TemplateSports> Handle(GetTemplateSportsQuery query, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var prefs = await preferences.Handle(new GetUserPreferencesQuery(), ct).ConfigureAwait(false);
+        return new TemplateSports(prefs.Sports, prefs.TemplateSport);
+    }
+
+    /// <summary>Picks the sport templates are planned for; throws <see cref="ArgumentException"/> for a sport the user does not train.</summary>
+    public async Task Handle(SelectTemplateSportCommand command, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var prefs = await preferences.Handle(new GetUserPreferencesQuery(), ct).ConfigureAwait(false);
+        if (!prefs.Sports.Contains(command.Sport))
+        {
+            throw new ArgumentException($"The user does not train {command.Sport}.", nameof(command));
+        }
+
+        await preferences.Handle(new SaveUserPreferencesCommand(prefs.WithTemplateSport(command.Sport)), ct).ConfigureAwait(false);
     }
 
     /// <summary>Plans the template; throws <see cref="ArgumentException"/> for an unknown template id.</summary>

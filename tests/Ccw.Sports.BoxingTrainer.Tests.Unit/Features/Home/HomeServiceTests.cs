@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Services;
@@ -97,6 +98,38 @@ public sealed class HomeServiceTests
         Assert.That(plan.TrainingMode, Is.EqualTo(TrainingMode.Shadowboxing));
         Assert.That(plan.Objective, Is.EqualTo(WorkoutObjective.SpeedAndExplosiveness));
     }
+
+    [Test]
+    public async Task SeveralSports_HomeTakesThemInTurn()
+    {
+        _preferences.Stored = new UserPreferences([CombatSport.Boxing, CombatSport.MuayThai], TrainingMode.HeavyBag);
+
+        var start = await _home.Handle(new GetRecommendedStartQuery());
+        var goals = await _home.Handle(new GetGoalWorkoutsQuery());
+
+        Assert.That(start.Plan.Sport, Is.EqualTo(CombatSport.Boxing));
+        Assert.That(goals.Select(g => g.Plan.Sport),
+            Is.EqualTo(new[] { CombatSport.MuayThai, CombatSport.Boxing, CombatSport.MuayThai, CombatSport.Boxing }));
+    }
+
+    [Test]
+    public async Task PlanTemplate_UsesTheSportPickedForTemplates()
+    {
+        _preferences.Stored = new UserPreferences([CombatSport.Boxing, CombatSport.MuayThai], TrainingMode.HeavyBag);
+
+        await _catalog.Handle(new SelectTemplateSportCommand(CombatSport.MuayThai));
+        var sports = await _catalog.Handle(new GetTemplateSportsQuery());
+        var plan = await _catalog.Handle(new PlanTemplateWorkoutQuery("power-rounds"));
+
+        Assert.That(sports.Sports, Is.EqualTo(new[] { CombatSport.Boxing, CombatSport.MuayThai }));
+        Assert.That(sports.Selected, Is.EqualTo(CombatSport.MuayThai));
+        Assert.That(plan.Sport, Is.EqualTo(CombatSport.MuayThai));
+        Assert.That(plan.Id, Does.Contain("muaythai"));
+    }
+
+    [Test]
+    public void SelectTemplateSport_NotChosen_Throws() =>
+        Assert.ThrowsAsync<ArgumentException>(() => _catalog.Handle(new SelectTemplateSportCommand(CombatSport.Kickboxing)));
 
     [Test]
     public void PlanTemplate_UnknownId_Throws() =>

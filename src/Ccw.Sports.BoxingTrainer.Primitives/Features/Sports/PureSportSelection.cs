@@ -45,8 +45,14 @@ public static class PureSportSelection
     {
         ArgumentNullException.ThrowIfNull(chosen);
         ArgumentNullException.ThrowIfNull(switchedOff);
-        var wanted = Enum.GetValues<RestrictableCategory>().Except(switchedOff).ToList();
-        return chosen.Order().Concat(Enum.GetValues<CombatSport>().Order()).First(sport => wanted.All(weapon => Allows(sport, weapon)));
+        return chosen.Order().Concat(Enum.GetValues<CombatSport>().Order()).First(sport => Allows(sport, switchedOff));
+    }
+
+    /// <summary>Whether the sport allows every weapon that is not switched off.</summary>
+    public static bool Allows(CombatSport sport, IReadOnlyCollection<RestrictableCategory> switchedOff)
+    {
+        ArgumentNullException.ThrowIfNull(switchedOff);
+        return Enum.GetValues<RestrictableCategory>().Except(switchedOff).All(weapon => Allows(sport, weapon));
     }
 
     private static bool Allows(CombatSport sport, RestrictableCategory restriction) =>

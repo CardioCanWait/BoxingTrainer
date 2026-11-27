@@ -35,10 +35,10 @@ public sealed class PureHomeGoalsTests
     [Test]
     public void ToOptions_KeepsTheUsersSportEquipmentAndExclusionsAndAppliesTheGoal()
     {
-        var defaults = PureCustomWorkoutRequest.Defaults(CombatSport.Kickboxing, TrainingMode.Shadowboxing, ["slip"]);
+        var defaults = PureCustomWorkoutRequest.Defaults([CombatSport.Kickboxing], TrainingMode.Shadowboxing, ["slip"]);
         var goal = PureHomeGoals.Goals[2];
 
-        var options = PureHomeGoals.ToOptions(defaults, goal);
+        var options = PureHomeGoals.ToOptions(defaults, goal, CombatSport.Kickboxing);
 
         Assert.That(options.Sport, Is.EqualTo(CombatSport.Kickboxing));
         Assert.That(options.TrainingMode, Is.EqualTo(TrainingMode.Shadowboxing));

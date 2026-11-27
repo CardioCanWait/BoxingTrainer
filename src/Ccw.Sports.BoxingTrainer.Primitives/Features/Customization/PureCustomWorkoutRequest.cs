@@ -2,6 +2,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Sports;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 
@@ -63,14 +64,23 @@ public static class PureCustomWorkoutRequest
     /// <summary>Objectives the screen offers.</summary>
     public static IReadOnlyList<WorkoutObjective> Objectives { get; } = Enum.GetValues<WorkoutObjective>();
 
-    /// <summary>Defaults shown first: a balanced intermediate-friendly workout for the user's sport and equipment mode.</summary>
-    public static CustomWorkoutOptions Defaults(CombatSport sport, TrainingMode trainingMode, IEnumerable<string> excludedTechniqueIds) =>
-        new(sport, trainingMode, WorkoutObjective.MixedConditioning, SkillLevel.Intermediate, 5, 4, TimeSpan.FromMinutes(3), TimeSpan.FromSeconds(60),
-            [], [.. excludedTechniqueIds]);
+    /// <summary>
+    /// Defaults shown first: a balanced intermediate-friendly workout for the user's sports and equipment mode, with the weapons none of the sports allows switched off.
+    /// </summary>
+    public static CustomWorkoutOptions Defaults(IReadOnlyList<CombatSport> sports, TrainingMode trainingMode, IEnumerable<string> excludedTechniqueIds)
+    {
+        var switchedOff = PureSportSelection.RestrictionsFor(sports);
+        return new CustomWorkoutOptions(PureSportSelection.SportFor(sports, switchedOff), trainingMode, WorkoutObjective.MixedConditioning, SkillLevel.Intermediate,
+            5, 4, TimeSpan.FromMinutes(3), TimeSpan.FromSeconds(60), [.. switchedOff], [.. excludedTechniqueIds])
+        {
+            ChosenSports = [.. sports],
+        };
+    }
 
     /// <summary>
-    /// Builds the options from the raw controls of the customization screen on top of the defaults (which carry sport, skill, intensity and excluded techniques):
-    /// the picked objective, equipment mode, stepper values and included technique families, clamped into the offered ranges.
+    /// Builds the options from the raw controls of the customization screen on top of the defaults (which carry the sports, skill, intensity and excluded techniques):
+    /// the picked objective, equipment mode, stepper values and included technique families, clamped into the offered ranges. The workout's sport follows the
+    /// included families (see <see cref="PureSportSelection.SportFor"/>), except that a workout the screen was opened from keeps its sport while that allows them.
     /// </summary>
     public static CustomWorkoutOptions Compose(
         CustomWorkoutOptions defaults,
@@ -106,8 +116,12 @@ public static class PureCustomWorkoutRequest
             restrictions.Add(RestrictableCategory.Defense);
         }
 
+        var sport = defaults.SeedSport is { } seed && PureSportSelection.Allows(seed, restrictions)
+            ? seed
+            : PureSportSelection.SportFor(defaults.ChosenSports, restrictions);
         return Clamp(defaults with
         {
+            Sport = sport,
             Objective = Objectives[Math.Clamp(objectiveIndex, 0, Objectives.Count - 1)],
             TrainingMode = shadowboxing ? TrainingMode.Shadowboxing : TrainingMode.HeavyBag,
             RoundCount = Snap(rounds, MinRounds, MaxRounds, RoundCountStep),
@@ -139,6 +153,7 @@ public static class PureCustomWorkoutRequest
         return Clamp(defaults with
         {
             Sport = plan.Sport,
+            SeedSport = plan.Sport,
             TrainingMode = plan.TrainingMode,
             Objective = plan.Objective,
             Skill = plan.SkillLevel,
@@ -235,7 +250,7 @@ public static class PureCustomWorkoutRequest
             .ToList();
     }
 
-    /// <summary>Builds the planner request: independent focus rounds for the chosen objective, never using restricted or excluded techniques.</summary>
+    /// <summary>Builds the planner request: independent focus rounds for the chosen objective, never using restricted or excluded techniques and trying to call every weapon left on.</summary>
     public static WorkoutPlanRequest ToRequest(CustomWorkoutOptions options, int seed)
     {
         var clamped = Clamp(options);
@@ -250,7 +265,11 @@ public static class PureCustomWorkoutRequest
             clamped.Intensity,
             seed,
             trainingMode: clamped.TrainingMode,
-            emphasis: PureExclusionEmphasis.For(excluded));
+            emphasis: PureExclusionEmphasis.For(excluded),
+            // Every weapon left switched on should actually be called, not only be allowed.
+            coveredCategories: Enum.GetValues<RestrictableCategory>()
+                .Where(weapon => weapon != RestrictableCategory.Defense && !clamped.Restrictions.Contains(weapon))
+                .Select(CategoryOf));
     }
 
     /// <summary>The technique category a restriction switches off.</summary>

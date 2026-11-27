@@ -8,7 +8,7 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Generation;
 /// Builds a round of called combinations: a flow from <see cref="CalledFlowGenerator"/>, each call with its move pause and time to perform from
 /// <see cref="CallTiming"/>, followed by a thirty second finisher that repeats one short combination already called (three different punches when there is such a
 /// call). Every weapon and defence the ruleset and level allow may appear from the first round; the first of several rounds only keeps combinations one move
-/// shorter. Techniques marked mandatory are placed first. Conditioning objectives add a twenty second exercise in each full minute of the flow when conditioning
+/// shorter. Techniques marked mandatory are placed first, then the preferred ones the caller passes in, which are dropped quietly when they do not fit. Conditioning objectives add a twenty second exercise in each full minute of the flow when conditioning
 /// is allowed. The planned slots fill the round using a deliberately short speech estimate, so the plan holds a few spare calls; the execution engine only starts
 /// those that can still be finished. Reproducible from the options and round id.
 /// </summary>
@@ -33,7 +33,7 @@ public sealed class CalledRoundGenerator
     /// <param name="restAfter">Rest following the round.</param>
     /// <param name="firstOfSeveral">Whether this is the first of several rounds, which calls shorter combinations.</param>
     /// <exception cref="DomainValidationException">No combination is possible, or the round is too short for the mandatory techniques.</exception>
-    public RoundPlan Generate(string roundId, TimeSpan duration, TimeSpan restAfter, bool firstOfSeveral)
+    public RoundPlan Generate(string roundId, TimeSpan duration, TimeSpan restAfter, bool firstOfSeveral, IReadOnlyList<TechniqueDefinition>? preferred = null)
     {
         Guard.NotBlank(roundId, nameof(roundId));
         Guard.Positive(duration, nameof(duration));
@@ -46,6 +46,7 @@ public sealed class CalledRoundGenerator
         var mandatory = _options.Emphasis.MandatoryIds.Select(_options.Matrix.Get).ToList();
         var required = new Queue<TechniqueDefinition>(mandatory.Where(t => t.Category != TechniqueCategory.Conditioning));
         var exercises = Exercises(random, flowTime, mandatory);
+        var wishes = new List<TechniqueDefinition>(preferred ?? []);
 
         var drills = ImmutableArray.CreateBuilder<DrillPlan>();
         var called = new List<ImmutableArray<TechniqueDefinition>>();
@@ -67,7 +68,26 @@ public sealed class CalledRoundGenerator
                 continue;
             }
 
-            var combination = required.TryPeek(out var wanted) ? flow.NextWith(random, maxLength, wanted) : flow.Next(random, maxLength);
+            ImmutableArray<TechniqueDefinition> combination;
+            if (required.TryPeek(out var wanted))
+            {
+                combination = flow.NextWith(random, maxLength, wanted);
+            }
+            else if (wishes.Count == 0)
+            {
+                combination = flow.Next(random, maxLength);
+            }
+            else if (flow.TryNextWith(random, maxLength, wishes[0]) is { } wished)
+            {
+                combination = wished;
+            }
+            else
+            {
+                // No combination can be built around it, so the wish is given up.
+                wishes.RemoveAt(0);
+                continue;
+            }
+
             var perform = CallTiming.Perform(combination, _options.Skill, _options.Intensity, memorised: false);
             var slot = CallTiming.PlannedSpeech(combination.Length, _options.Skill) + perform;
 
@@ -88,6 +108,9 @@ public sealed class CalledRoundGenerator
             {
                 required.Dequeue();
             }
+
+            // A wish is met by any move of the same family.
+            wishes.RemoveAll(wish => combination.Any(move => move.Category == wish.Category));
 
             drills.Add(Call($"{roundId}-d{drills.Count + 1}", combination, slot, perform, isFinisher: false));
             called.Add(combination);
