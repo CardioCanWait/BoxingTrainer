@@ -1417,30 +1417,33 @@ internal sealed class WorkoutRun
                     _publish(snapshot);
                 }
             };
-        try
+        WorkoutExecutionSnapshot[]? snapshotsToPublish = null;
+        lock (_gate)
         {
-            lock (_gate)
+            try
             {
                 pausesBefore = _pauseCount;
                 cue = Enqueue(fragments, priority, null, fragmentGap, startCondition, callback);
             }
-        }
-        finally
-        {
-            if (deferredSnapshots is not null)
+            finally
             {
-                WorkoutExecutionSnapshot[] snapshotsToPublish;
-                lock (_gate)
+                if (deferredSnapshots is not null)
                 {
                     enqueueInProgress = false;
-                    snapshotsToPublish = [.. deferredSnapshots];
-                    deferredSnapshots.Clear();
+                    if (deferredSnapshots.Count > 0)
+                    {
+                        snapshotsToPublish = [.. deferredSnapshots];
+                        deferredSnapshots.Clear();
+                    }
                 }
+            }
+        }
 
-                foreach (var snapshot in snapshotsToPublish)
-                {
-                    _publish(snapshot);
-                }
+        if (snapshotsToPublish is not null)
+        {
+            foreach (var snapshot in snapshotsToPublish)
+            {
+                _publish(snapshot);
             }
         }
 
