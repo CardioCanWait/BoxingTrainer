@@ -109,4 +109,20 @@ public sealed class PureCuratedWorkoutValidatorTests
 
         Assert.That(result.Failure, Is.EqualTo(CuratedWorkoutFailure.UnsupportedTechnique));
     }
+
+    [Test]
+    public void Validate_RejectsUnsupportedTechniqueInCoolDown()
+    {
+        var round = WorkoutPlanFixtures.Round("r1", drills: WorkoutPlanFixtures.CalledDrill("r1-call"));
+        var coolDown = WorkoutPlanFixtures.Round("cool-down", drills: new DrillPlan(
+            "cool-down-kick", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.RearLowKick()], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450),
+            performTime: TimeSpan.FromSeconds(4)));
+        var plan = WorkoutPlanFixtures.Workout([round], coolDown: coolDown);
+        var bytes = CuratedCatalogFixtures.WorkoutBytes(plan);
+
+        var result = PureCuratedWorkoutValidator.Validate(CuratedCatalogFixtures.EntryFor(bytes), bytes);
+
+        Assert.That(result.Failure, Is.EqualTo(CuratedWorkoutFailure.UnsupportedTechnique));
+    }
 }

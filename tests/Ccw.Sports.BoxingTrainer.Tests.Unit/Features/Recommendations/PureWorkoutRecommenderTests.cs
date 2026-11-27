@@ -305,6 +305,30 @@ public sealed class PureWorkoutRecommenderTests
     }
 
     [Test]
+    public void Recommend_CuratedWorkoutWithExcludedCoolDownTechnique_IsIgnored()
+    {
+        var preferences = new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
+        var matching = Curated("aerobic", WorkoutObjective.AerobicConditioning);
+        var plan = matching.Plan;
+        var jabOnlyRound = WorkoutPlanFixtures.Round("r1", drills: new DrillPlan(
+            "jab-only", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(20), TimeSpan.FromMilliseconds(450),
+            performTime: TimeSpan.FromSeconds(4)));
+        var coolDown = WorkoutPlanFixtures.Round("cool-down", drills: WorkoutPlanFixtures.CalledDrill("cool-down-call"));
+        var curatedWithCoolDown = new CuratedWorkout(new WorkoutPlan(
+            plan.Id, plan.Sport, plan.RulesetId, plan.Objective, plan.SkillLevel, plan.TrainingMode, plan.Intensity,
+            [jabOnlyRound], coolDown: coolDown), matching.Version);
+
+        var result = PureWorkoutRecommender.Recommend(Input(
+            Beginner,
+            [Entry("a", 1, WorkoutObjective.Technique)],
+            [curatedWithCoolDown],
+            preferences));
+
+        Assert.That(result.Source, Is.EqualTo(RecommendationSource.NeedsGeneration));
+    }
+
+    [Test]
     public void Recommend_SeveralCuratedMatches_PicksTheOneDoneLeastRecentlyThenByIdForVariety()
     {
         var first = Curated("aerobic-a", WorkoutObjective.AerobicConditioning);

@@ -1387,9 +1387,8 @@ internal sealed class WorkoutRun
         await GateAsync();
         var pausesBefore = 0;
         Task<AudioCueResult> cue = null!;
-        var enqueueInProgress = true;
-        var deferredSnapshots = new List<WorkoutExecutionSnapshot>();
-        WorkoutExecutionSnapshot[] snapshotsToPublish = [];
+        var enqueueInProgress = fragmentStarted is not null;
+        var deferredSnapshots = fragmentStarted is null ? null : new List<WorkoutExecutionSnapshot>();
         Action<int>? callback = fragmentStarted is null
             ? null
             : position =>
@@ -1405,7 +1404,7 @@ internal sealed class WorkoutRun
                 {
                     if (enqueueInProgress)
                     {
-                        deferredSnapshots.Add(snapshot);
+                        deferredSnapshots!.Add(snapshot);
                     }
                     else
                     {
@@ -1428,16 +1427,20 @@ internal sealed class WorkoutRun
         }
         finally
         {
-            lock (_gate)
+            if (deferredSnapshots is not null)
             {
-                enqueueInProgress = false;
-                snapshotsToPublish = [.. deferredSnapshots];
-                deferredSnapshots.Clear();
-            }
+                WorkoutExecutionSnapshot[] snapshotsToPublish;
+                lock (_gate)
+                {
+                    enqueueInProgress = false;
+                    snapshotsToPublish = [.. deferredSnapshots];
+                    deferredSnapshots.Clear();
+                }
 
-            foreach (var snapshot in snapshotsToPublish)
-            {
-                _publish(snapshot);
+                foreach (var snapshot in snapshotsToPublish)
+                {
+                    _publish(snapshot);
+                }
             }
         }
 
