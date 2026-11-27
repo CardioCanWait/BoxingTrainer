@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
+             xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels"
+             x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.Views.PunchGuideView"
+             x:DataType="vm:PunchGuideViewModel"
+             HorizontalOptions="Fill"
+             VerticalOptions="End"
+             Margin="{StaticResource SheetMargin}"
+             Padding="0"
+             BackgroundColor="{StaticResource SurfaceRaised}"
+             CanBeDismissedByTappingOutsideOfPopup="True">
+    <!-- A bottom sheet over the screen that opened it. The cards scroll; the heading and the close button stay. -->
+    <VerticalStackLayout Spacing="{StaticResource SpacingMd}" Padding="20">
+        <Label Text="{x:Static res:AppResources.VoiceCuesPunchGuideHeading}" Style="{StaticResource FormSectionHeading}" SemanticProperties.HeadingLevel="Level2" />
+        <ScrollView x:Name="CardsScroll">
+            <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
+                <VerticalStackLayout Spacing="{StaticResource SpacingSm}" BindableLayout.ItemsSource="{Binding PunchGuide}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PunchGuideItem">
+                            <Border Style="{StaticResource PunchGuideCard}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
+                                    <Image Source="{Binding Image}" Style="{StaticResource PunchGuideImage}" />
+                                    <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource SpacingSm}" VerticalOptions="Center">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
+                                            <Label Text="{Binding Number}" Style="{StaticResource PunchGuideNumber}" />
+                                            <Label Grid.Column="1" Text="{Binding Name}" Style="{StaticResource RowTitle}" VerticalOptions="Center" />
+                                        </Grid>
+                                        <Label Text="{Binding Description}" Style="{StaticResource RowSubtitle}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Label Text="{x:Static res:AppResources.VoiceCuesSideHint}" Style="{StaticResource BodyText}" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <Grid>
+            <Button Command="{Binding CloseCommand}" SemanticProperties.Description="{x:Static res:AppResources.PunchGuideClose}" />
+            <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
+                <Label Text="{x:Static res:AppResources.PunchGuideClose}" Style="{StaticResource ButtonOverlayLabel}" />
+            </HorizontalStackLayout>
+        </Grid>
+    </VerticalStackLayout>
+</toolkit:Popup>

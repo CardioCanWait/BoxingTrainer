@@ -62,7 +62,7 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
         var manifests = Directory.GetFiles(Path.Combine(FindRepositoryRoot().FullName, "src", "VoicePacks"), "audio-manifest.json", SearchOption.AllDirectories);
 
         Assert.That(voices, Has.Count.EqualTo(manifests.Length));
-        Assert.That(voices.Select(v => (v.VoiceId, v.Speaker, v.Locale)), Does.Contain(("drama3-peter-griff-en-us-v1", "Peter Griff", "en-US")));
+        Assert.That(voices.Select(v => (v.VoiceId, v.Speaker, v.Locale)), Does.Contain(("drama3-peter-griff-en-us-v1", "Coach 1", "en-US")));
     }
 
     [Test]

@@ -1,0 +1,29 @@
+using Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
+using CommunityToolkit.Maui.Extensions;
+
+namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.Views;
+
+/// <summary>The training settings page, reachable from the navigation drawer: sports, the way the coach calls moves and the coach voice.</summary>
+public partial class TrainingSettingsPage : ContentPage
+{
+    private readonly TrainingSettingsViewModel _viewModel;
+
+    /// <summary>Creates the page with its view model.</summary>
+    public TrainingSettingsPage(TrainingSettingsViewModel viewModel)
+    {
+        InitializeComponent();
+        BindingContext = _viewModel = viewModel;
+    }
+
+    /// <summary>Loads the saved choices when the page is navigated to, but not when the punch guide pop-up closes.</summary>
+    protected override void OnNavigatedTo(NavigatedToEventArgs args)
+    {
+        base.OnNavigatedTo(args);
+        if (args.WasPreviousPageACommunityToolkitPopupPage())
+        {
+            return;
+        }
+
+        _viewModel.LoadCommand.Execute(null);
+    }
+}

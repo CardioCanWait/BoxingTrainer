@@ -1,8 +1,8 @@
-namespace Ccw.Sports.BoxingTrainer.Maui.Features.VoiceCues.ViewModels;
+namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 
 /// <summary>
-/// One card of the punch guide on the voice cues page: the standard boxing number, the localized punch name, a one-line
-/// description of how it is thrown, and the bundled photo of the technique. Built by <see cref="VoiceCuesViewModel"/> and
+/// One card of the punch guide pop-up: the standard boxing number, the localized punch name, a one-line
+/// description of how it is thrown, and the bundled photo of the technique. Built by <see cref="PunchGuideViewModel"/> and
 /// only displayed; it carries no behavior.
 /// </summary>
 /// <param name="Number">The standard punch number, 1 to 6, as text.</param>

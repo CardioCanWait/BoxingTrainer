@@ -258,42 +258,34 @@
     <value>Ρυθμισεις widget</value><comment>Navigation bar title for the widget settings page. ccw-localization-max-chars: 25</comment></data>
   <data name="AutoRefreshLabel" xml:space="preserve">
     <value>Αυτοματη ανανεωση (ισχυει για ολα τα widgets)</value><comment>Section label for the auto-refresh interval setting. Clarifies the setting affects every widget, not just one. ccw-localization-max-chars: 60</comment></data>
-  <data name="VoiceCuesLink" xml:space="preserve">
-    <value>Φωνητικές οδηγίες</value><comment>Entry in the navigation drawer and title of the page where the user chooses how the voice coach calls moves (by name or by number). Keep it short. ccw-localization-max-chars: 24</comment></data>
-  <data name="VoiceCuesStyleHeading" xml:space="preserve">
-    <value>Πώς λέει τα χτυπήματα ο προπονητής</value><comment>Heading above the two choices (names or numbers) for how the voice coach calls punches during a workout. ccw-localization-max-chars: 40</comment></data>
-  <data name="VoiceCuesNamesOption" xml:space="preserve">
-    <value>Ονόματα</value><comment>Choice label: the coach says move names such as jab, cross, hook. Shown on a small segmented button next to the Numbers choice. ccw-localization-max-chars: 14</comment></data>
-  <data name="VoiceCuesNumbersOption" xml:space="preserve">
-    <value>Αριθμοί</value><comment>Choice label: the coach says the standard boxing punch numbers (1 to 6) instead of names. Shown on a small segmented button next to the Names choice. ccw-localization-max-chars: 14</comment></data>
   <data name="VoiceCuesPunchGuideHeading" xml:space="preserve">
-    <value>Τα έξι αριθμημένα χτυπήματα</value><comment>Heading of the card on the voice cues page that shows the six standard boxing punches with their numbers and photos. ccw-localization-max-chars: 30</comment></data>
+    <value>Τα έξι αριθμημένα χτυπήματα</value><comment>Heading of the punch guide pop-up that shows the six standard boxing punches with their numbers and photos. ccw-localization-max-chars: 30</comment></data>
   <data name="PunchJabName" xml:space="preserve">
-    <value>Τζαμπ</value><comment>Name of the standard boxing punch number 1, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+    <value>Τζαμπ</value><comment>Name of the standard boxing punch number 1, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
   <data name="PunchJabDescription" xml:space="preserve">
-    <value>Γρήγορο ίσιο χτύπημα με το μπροστινό χέρι.</value><comment>One-line description of how punch number 1 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+    <value>Γρήγορο ίσιο χτύπημα με το μπροστινό χέρι.</value><comment>One-line description of how punch number 1 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
   <data name="PunchCrossName" xml:space="preserve">
-    <value>Κρος</value><comment>Name of the standard boxing punch number 2, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+    <value>Κρος</value><comment>Name of the standard boxing punch number 2, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
   <data name="PunchCrossDescription" xml:space="preserve">
-    <value>Ίσιο χτύπημα με το πίσω χέρι και στροφή γοφών.</value><comment>One-line description of how punch number 2 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+    <value>Ίσιο χτύπημα με το πίσω χέρι και στροφή γοφών.</value><comment>One-line description of how punch number 2 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
   <data name="PunchLeadHookName" xml:space="preserve">
-    <value>Μπροστινό χουκ</value><comment>Name of the standard boxing punch number 3, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+    <value>Μπροστινό χουκ</value><comment>Name of the standard boxing punch number 3, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
   <data name="PunchLeadHookDescription" xml:space="preserve">
-    <value>Κοντό τόξο προς το κεφάλι με το μπροστινό χέρι.</value><comment>One-line description of how punch number 3 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+    <value>Κοντό τόξο προς το κεφάλι με το μπροστινό χέρι.</value><comment>One-line description of how punch number 3 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
   <data name="PunchRearHookName" xml:space="preserve">
-    <value>Πίσω χουκ</value><comment>Name of the standard boxing punch number 4, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+    <value>Πίσω χουκ</value><comment>Name of the standard boxing punch number 4, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
   <data name="PunchRearHookDescription" xml:space="preserve">
-    <value>Κοντό τόξο προς το κεφάλι με το πίσω χέρι.</value><comment>One-line description of how punch number 4 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+    <value>Κοντό τόξο προς το κεφάλι με το πίσω χέρι.</value><comment>One-line description of how punch number 4 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
   <data name="PunchLeadUppercutName" xml:space="preserve">
-    <value>Μπροστινό απερκάτ</value><comment>Name of the standard boxing punch number 5, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+    <value>Μπροστινό απερκάτ</value><comment>Name of the standard boxing punch number 5, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
   <data name="PunchLeadUppercutDescription" xml:space="preserve">
-    <value>Ανοδικό χτύπημα στο πηγούνι με το μπροστινό χέρι.</value><comment>One-line description of how punch number 5 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+    <value>Ανοδικό χτύπημα στο πηγούνι με το μπροστινό χέρι.</value><comment>One-line description of how punch number 5 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
   <data name="PunchRearUppercutName" xml:space="preserve">
-    <value>Πίσω απερκάτ</value><comment>Name of the standard boxing punch number 6, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+    <value>Πίσω απερκάτ</value><comment>Name of the standard boxing punch number 6, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
   <data name="PunchRearUppercutDescription" xml:space="preserve">
-    <value>Ανοδικό χτύπημα στο πηγούνι με το πίσω χέρι.</value><comment>One-line description of how punch number 6 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+    <value>Ανοδικό χτύπημα στο πηγούνι με το πίσω χέρι.</value><comment>One-line description of how punch number 6 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
   <data name="VoiceCuesSideHint" xml:space="preserve">
-    <value>Αν δεν ειπωθεί διαφορετικά, η κίνηση γίνεται στην αντίθετη πλευρά από την προηγούμενη. Οι κινήσεις στην ίδια πλευρά λέγονται «μπροστινό» ή «πίσω», π.χ. «τζαμπ, κρος, πίσω χουκ».</value><comment>Hint on the voice cues page. By default the side alternates from the previous move (after a cross, a hook is a lead hook); when a move should be on the same side as the previous one, the coach says lead (hand or leg nearest the opponent) or rear (furthest from the opponent) first. Keep the quoted example consistent with the translated move names. Never use left or right. ccw-localization-max-chars: 190</comment></data>
+    <value>Αν δεν ειπωθεί διαφορετικά, η κίνηση γίνεται στην αντίθετη πλευρά από την προηγούμενη. Οι κινήσεις στην ίδια πλευρά λέγονται «μπροστινό» ή «πίσω», π.χ. «τζαμπ, κρος, πίσω χουκ».</value><comment>Hint under the punch guide cards. By default the side alternates from the previous move (after a cross, a hook is a lead hook); when a move should be on the same side as the previous one, the coach says lead (hand or leg nearest the opponent) or rear (furthest from the opponent) first. Keep the quoted example consistent with the translated move names. Never use left or right. ccw-localization-max-chars: 190</comment></data>
   <data name="RefreshIntervalFormat" xml:space="preserve">
     <value>Αυτοματη ανανεωση καθε {0:F0} λεπτα</value><comment>Dynamic label showing the selected auto-refresh interval. {0} is replaced by a number — preserve it exactly. ccw-localization-max-chars: 55</comment></data>
   <data name="AppearanceLabel" xml:space="preserve">
@@ -1150,5 +1142,45 @@
   <data name="CuratedEmptyForSports" xml:space="preserve">
     <value>Δεν υπάρχουν ακόμη επιλεγμένες προπονήσεις για τα αθλήματά σας.</value>
     <comment>Message on the curated workouts screen when workouts exist but none belongs to the combat sports the user chose. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="TrainingSettingsTitle" xml:space="preserve">
+    <value>Ρυθμίσεις προπόνησης</value>
+    <comment>Entry in the navigation drawer and title of the page where the user sets the combat sports they train, how the coach calls moves and the coach voice. ccw-localization-max-chars: 26</comment>
+  </data>
+  <data name="SportsHeading" xml:space="preserve">
+    <value>Αθλήματα</value>
+    <comment>Heading above the list of combat sports the user can tick (boxing, kickboxing, Muay Thai). ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="SportsPickHint" xml:space="preserve">
+    <value>Επιλέξτε τουλάχιστον ένα.</value>
+    <comment>Short hint under the combat sport choices: at least one sport must stay selected. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="CoachModeHeading" xml:space="preserve">
+    <value>Τρόπος εντολών προπονητή</value>
+    <comment>Heading above the two ways the voice coach can call moves during a workout (by name or by punch number). ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="CoachModeNames" xml:space="preserve">
+    <value>Τζαμπ, κρος κ.λπ.</value>
+    <comment>Choice: the coach says move names. Shows the first two punch names as an example, then 'etc.'. Use the same words for jab and cross as the punch guide (PunchJabName, PunchCrossName). ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="CoachModeNumbers" xml:space="preserve">
+    <value>1, 2 – κλασικό σύστημα αριθμών</value>
+    <comment>Choice: the coach calls the six standard punches by their numbers (1 jab, 2 cross and so on), the common numbering system of boxing gyms. Keep the digits and the dash. ccw-localization-max-chars: 44</comment>
+  </data>
+  <data name="PunchGuideButton" xml:space="preserve">
+    <value>Οδηγός</value>
+    <comment>Small button with an info icon next to the coach commands choice; it opens the pop-up that explains the numbered punches. The noun guide. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="CoachVoiceHeading" xml:space="preserve">
+    <value>Φωνή</value>
+    <comment>Heading above the list of coach voices the user can choose from. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="CoachPlaySample" xml:space="preserve">
+    <value>Ακούστε δείγμα</value>
+    <comment>Button that plays a short example in the chosen coach voice. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="PunchGuideClose" xml:space="preserve">
+    <value>Κλείσιμο</value>
+    <comment>Button that closes the punch guide pop-up. ccw-localization-max-chars: 14</comment>
   </data>
 </root>

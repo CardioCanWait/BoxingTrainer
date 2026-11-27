@@ -1,0 +1,121 @@
+using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
+using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
+using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
+using NSubstitute;
+using NUnit.Framework;
+
+namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.TrainingSetup;
+
+/// <summary>The coach choices of the tour and the settings page, and the punch guide pop-up they open.</summary>
+[TestFixture]
+public sealed class CoachSetupViewModelTests
+{
+    private InMemorySettings _settings = null!;
+    private IAppNavigationService _navigation = null!;
+    private ExecutionTestRig _rig = null!;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _settings = new InMemorySettings();
+        _navigation = Substitute.For<IAppNavigationService>();
+        _rig = new ExecutionTestRig();
+    }
+
+    private CoachSetupViewModel Create()
+    {
+        var manifests = Substitute.For<IAudioManifestPort>();
+        manifests.ListVoicesAsync(Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult<IReadOnlyList<VoicePackInfo>>(
+            [new VoicePackInfo("a", "Alex", "en-US"), new VoicePackInfo("b", "Billie", "en-US")]));
+        var style = new VoiceCueStyleService(_settings);
+        return new CoachSetupViewModel(
+            style, new VoiceSelectionService(_settings, manifests), new VoiceSampleService(_rig.Audio, style, _rig.Registry), _navigation, Substitute.For<IAppLogger>());
+    }
+
+    [Test]
+    public async Task Opening_ShowsTheSavedChoicesWithoutWritingThem()
+    {
+        var sut = Create();
+
+        await sut.LoadCommand.ExecuteAsync(null);
+
+        Assert.That((sut.IsNames, sut.IsNumbers), Is.EqualTo((true, false)));
+        Assert.That(sut.VoiceOptions.Select(v => (v.Name, v.IsSelected)), Is.EqualTo(new[] { ("Alex", true), ("Billie", false) }));
+        Assert.That(_settings.Values, Is.Empty);
+    }
+
+    [Test]
+    public void ChoosingNumbersAndBack_StoresEachChoice()
+    {
+        var sut = Create();
+
+        sut.IsNumbers = true;
+        Assert.That(_settings.Values[VoiceCueSettingsKeys.CueStyle], Is.EqualTo("numbers"));
+        sut.IsNumbers = false;
+        Assert.That(sut.IsNumbers, Is.True, "clearing a choice does not choose the other one by itself");
+        sut.IsNames = true;
+
+        Assert.That(_settings.Values[VoiceCueSettingsKeys.CueStyle], Is.EqualTo("names"));
+        Assert.That(sut.IsNumbers, Is.False);
+    }
+
+    [Test]
+    public async Task SelectingAVoice_StoresIt()
+    {
+        var sut = Create();
+        await sut.LoadCommand.ExecuteAsync(null);
+
+        await sut.SelectVoiceCommand.ExecuteAsync(sut.VoiceOptions[1]);
+
+        Assert.That(_settings.Values[VoiceCueSettingsKeys.Voice], Is.EqualTo("b"));
+        Assert.That(sut.VoiceOptions.Select(v => v.IsSelected), Is.EqualTo(new[] { false, true }));
+    }
+
+    [Test]
+    public async Task PlaySample_SpeaksInTheChosenStyle()
+    {
+        var sut = Create();
+        sut.IsNumbers = true;
+
+        var playing = sut.PlaySampleCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(3));
+        await playing;
+
+        Assert.That(_rig.Player.Plays.Select(p => p.Key.Name), Is.EqualTo(new[] { "number-1", "number-2" }));
+    }
+
+    [Test]
+    public async Task Guide_OpensThePunchGuidePopup()
+    {
+        await Create().OpenGuideCommand.ExecuteAsync(null);
+
+        await _navigation.Received(1).ShowPunchGuideAsync();
+    }
+
+    [Test]
+    public async Task PunchGuide_ListsTheSixPunchesInOrderAndCloses()
+    {
+        var closed = 0;
+        var closer = new PopupCloser();
+        closer.Attach(() => { closed++; return Task.CompletedTask; });
+        var sut = new PunchGuideViewModel(closer);
+
+        await sut.CloseCommand.ExecuteAsync(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sut.PunchGuide.Select(p => p.Number), Is.EqualTo(new[] { "1", "2", "3", "4", "5", "6" }));
+            Assert.That(sut.PunchGuide.Select(p => p.Name), Has.All.Not.Empty);
+            Assert.That(sut.PunchGuide.Select(p => p.Description), Has.All.Not.Empty);
+            Assert.That(sut.PunchGuide.Select(p => p.Image), Is.Unique.And.All.StartsWith("punch_").And.All.EndsWith(".png"));
+            Assert.That(closed, Is.EqualTo(1));
+        });
+    }
+}

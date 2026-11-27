@@ -2,7 +2,7 @@
   "voiceId": "drama3-peter-griff-en-us-v1",
   "assetFolder": "en-us/peter-griff",
   "locale": "en-US",
-  "speaker": "Peter Griff",
+  "speaker": "Coach 1",
   "provider": "fish-audio",
   "model": "fish-audio/drama-3",
   "voice": "118ac7e294ec43aca931ec72892f7753",

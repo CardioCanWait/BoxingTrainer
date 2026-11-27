@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
+             xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels"
+             x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.Views.CoachSetupView"
+             x:DataType="vm:CoachSetupViewModel">
+    <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
+        <Border Style="{StaticResource CompactCard}">
+            <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingSm}">
+                    <Label Text="{x:Static res:AppResources.CoachModeHeading}" Style="{StaticResource FormSectionHeading}" SemanticProperties.HeadingLevel="Level2" />
+                    <!-- Text and icon are drawn over the button: Android tints a button's own icon. -->
+                    <Grid Grid.Column="1">
+                        <Button Command="{Binding OpenGuideCommand}" Style="{StaticResource InlineAccentButton}"
+                                SemanticProperties.Description="{x:Static res:AppResources.PunchGuideButton}" />
+                        <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}" Padding="{StaticResource InlineButtonContentPadding}">
+                            <Label Text="{StaticResource IconInfo}" Style="{StaticResource IconLabelAccent}" />
+                            <Label Text="{x:Static res:AppResources.PunchGuideButton}" Style="{StaticResource InlineButtonLabel}" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                </Grid>
+                <VerticalStackLayout Spacing="{StaticResource SpacingSm}" RadioButtonGroup.GroupName="CueStyle">
+                    <RadioButton Style="{StaticResource SegmentPillRadio}" Content="{x:Static res:AppResources.CoachModeNames}"
+                                 IsChecked="{Binding IsNames, Mode=TwoWay}"
+                                 SemanticProperties.Description="{x:Static res:AppResources.CoachModeNames}" />
+                    <RadioButton Style="{StaticResource SegmentPillRadio}" Content="{x:Static res:AppResources.CoachModeNumbers}"
+                                 IsChecked="{Binding IsNumbers, Mode=TwoWay}"
+                                 SemanticProperties.Description="{x:Static res:AppResources.CoachModeNumbers}" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+        <Border Style="{StaticResource CompactCard}">
+            <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
+                <Label Text="{x:Static res:AppResources.CoachVoiceHeading}" Style="{StaticResource FormSectionHeading}" SemanticProperties.HeadingLevel="Level2" />
+                <VerticalStackLayout Spacing="{StaticResource SpacingSm}" BindableLayout.ItemsSource="{Binding VoiceOptions}" RadioButtonGroup.GroupName="CoachVoice">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:VoiceOption">
+                            <RadioButton Style="{StaticResource SegmentPillRadio}" Content="{Binding Name}"
+                                         IsChecked="{Binding IsSelected, Mode=TwoWay}" CheckedChanged="OnVoiceCheckedChanged"
+                                         SemanticProperties.Description="{Binding Name}" />
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Grid>
+                    <Button Command="{Binding PlaySampleCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.CoachPlaySample}" />
+                    <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
+                        <Label Text="{StaticResource IconPlay}" Style="{StaticResource ButtonIconInline}" />
+                        <Label Text="{x:Static res:AppResources.CoachPlaySample}" Style="{StaticResource ButtonOverlayLabel}" />
+                    </HorizontalStackLayout>
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+        <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" />
+    </VerticalStackLayout>
+</ContentView>

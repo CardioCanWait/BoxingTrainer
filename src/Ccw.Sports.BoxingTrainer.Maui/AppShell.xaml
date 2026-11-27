@@ -49,10 +49,10 @@
             <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
                 <Label Text="{StaticResource IconTune}" Style="{StaticResource IconLabel}" />
                 <Label Grid.Column="1"
-                       Text="{x:Static res:AppResources.VoiceCuesLink}"
+                       Text="{x:Static res:AppResources.TrainingSettingsTitle}"
                        Style="{StaticResource NavRowLabel}" />
                 <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding OpenVoiceCuesCommand}" />
+                    <TapGestureRecognizer Command="{Binding OpenTrainingSettingsCommand}" />
                 </Grid.GestureRecognizers>
             </Grid>
             <BoxView Style="{StaticResource FormSeparator}" Margin="24,8" />

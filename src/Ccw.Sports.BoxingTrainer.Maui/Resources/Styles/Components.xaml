@@ -311,6 +311,14 @@
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
 
+    <!-- Name inside a sport choice tile. -->
+    <Style x:Key="SportTileLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
     <Style x:Key="OptionTileLabel" TargetType="Label">
         <Setter Property="FontSize" Value="{StaticResource FontSizeCaption}" />
         <Setter Property="HorizontalTextAlignment" Value="Center" />
@@ -404,13 +412,8 @@
         <Setter Property="StrokeThickness" Value="{StaticResource BorderThick}" />
     </Style>
 
-    <Style x:Key="TechniqueOptionTileSelected" TargetType="Border" BasedOn="{StaticResource TechniqueOptionTile}">
-        <Setter Property="Background" Value="{StaticResource SegmentSelectedBrush}" />
-        <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
-        <Setter Property="Shadow">
-            <Shadow Brush="{StaticResource AccentPrimaryBrush}" Offset="0,0" Radius="8" Opacity="0.45" />
-        </Setter>
-    </Style>
+    <!-- Glow of a selected tile; screens light a tile by setting its fill, stroke and this shadow. -->
+    <Shadow x:Key="SelectedTileShadow" Brush="{StaticResource AccentPrimaryBrush}" Offset="0,0" Radius="8" Opacity="0.45" />
 
     <Style x:Key="OptionTileCheckBox" TargetType="CheckBox">
         <Setter Property="Opacity" Value="0.01" />
@@ -548,6 +551,15 @@
     <Style x:Key="InlineAccentButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
         <Setter Property="TextColor" Value="{StaticResource AccentBright}" />
         <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- Text drawn over an inline accent button, next to its icon. -->
+    <Style x:Key="InlineButtonLabel" TargetType="Label">
+        <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="TextColor" Value="{StaticResource AccentBright}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
 
     <!-- Body copy, links and switch rows used by the privacy and notification pages -->
