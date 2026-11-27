@@ -6,25 +6,45 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 namespace Ccw.Sports.BoxingTrainer.Adapters.Driven.Features.Audio.Infrastructure;
 
 /// <summary>
-/// Supplies the active bundled voice pack's semantic fragment timings. It reads the pack identity, locale, keys and measured timing from the
-/// bundled manifest; the player receives the opaque pack identity and separately uses the manifest's validated asset folder through <see cref="PureVoicePackLayout"/>.
+/// Supplies the bundled voice packs and their semantic fragment timings. Every <c>audio-manifest.json</c> under the voice packs folder is embedded in this
+/// assembly, so adding a pack's folder makes it appear in the list. It reads each pack's identity, speaker, locale, keys and measured timing from its
+/// manifest; the player receives the opaque pack identity and separately uses the manifest's validated asset folder through <see cref="PureVoicePackLayout"/>.
 /// </summary>
 public sealed class BundledVoicePackAudioManifestAdapter : IAudioManifestPort
 {
-    private const string ManifestResourceName = "Ccw.Sports.BoxingTrainer.Adapters.Driven.Features.Audio.Resources.audio-manifest.json";
-    private static readonly Lazy<AudioManifest> Manifest = new(ReadManifest);
+    private const string ResourcePrefix = "VoicePacks.";
+    private const string ResourceSuffix = "audio-manifest.json";
+    private static readonly Lazy<IReadOnlyList<(VoicePackInfo Voice, AudioManifest Manifest)>> Packs = new(ReadPacks);
 
     /// <inheritdoc />
-    public ValueTask<AudioManifest> GetManifestAsync(CancellationToken cancellationToken)
+    public ValueTask<IReadOnlyList<VoicePackInfo>> ListVoicesAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        return ValueTask.FromResult(Manifest.Value);
+        return ValueTask.FromResult<IReadOnlyList<VoicePackInfo>>([.. Packs.Value.Select(pack => pack.Voice)]);
     }
 
-    private static AudioManifest ReadManifest()
+    /// <inheritdoc />
+    public ValueTask<AudioManifest> GetManifestAsync(string? voiceId, CancellationToken cancellationToken)
     {
-        using var stream = typeof(BundledVoicePackAudioManifestAdapter).Assembly.GetManifestResourceStream(ManifestResourceName)
-            ?? throw new InvalidOperationException($"Bundled voice manifest resource '{ManifestResourceName}' is missing.");
+        cancellationToken.ThrowIfCancellationRequested();
+        var chosen = Packs.Value.FirstOrDefault(pack => string.Equals(pack.Voice.VoiceId, voiceId, StringComparison.Ordinal));
+        return ValueTask.FromResult(chosen.Manifest ?? Packs.Value[0].Manifest);
+    }
+
+    private static IReadOnlyList<(VoicePackInfo Voice, AudioManifest Manifest)> ReadPacks()
+    {
+        var packs = typeof(BundledVoicePackAudioManifestAdapter).Assembly.GetManifestResourceNames()
+            .Where(name => name.StartsWith(ResourcePrefix, StringComparison.Ordinal) && name.EndsWith(ResourceSuffix, StringComparison.Ordinal))
+            .Select(ReadPack)
+            .OrderBy(pack => pack.Voice.VoiceId, StringComparer.Ordinal)
+            .ToList();
+        return packs.Count > 0 ? packs : throw new InvalidOperationException("No bundled voice manifest resource was found.");
+    }
+
+    private static (VoicePackInfo Voice, AudioManifest Manifest) ReadPack(string resourceName)
+    {
+        using var stream = typeof(BundledVoicePackAudioManifestAdapter).Assembly.GetManifestResourceStream(resourceName)
+            ?? throw new InvalidOperationException($"Bundled voice manifest resource '{resourceName}' is missing.");
         using var document = JsonDocument.Parse(stream);
 
         var root = document.RootElement;
@@ -41,7 +61,7 @@ public sealed class BundledVoicePackAudioManifestAdapter : IAudioManifestPort
             .Select(ReadEntry)
             .ToArray();
 
-        return new AudioManifest(voiceId, locale, entries, assetFolder);
+        return (new VoicePackInfo(voiceId, RequiredString(root, "speaker"), locale), new AudioManifest(voiceId, locale, entries, assetFolder));
     }
 
     private static KeyValuePair<AudioFragmentKey, AudioFragmentTiming> ReadEntry(JsonElement item)

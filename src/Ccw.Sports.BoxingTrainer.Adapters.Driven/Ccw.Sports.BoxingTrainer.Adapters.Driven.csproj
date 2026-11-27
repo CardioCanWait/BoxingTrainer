@@ -9,8 +9,9 @@
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Primitives\Ccw.Sports.BoxingTrainer.Primitives.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="..\VoicePacks\en-us\peter-griff\audio-manifest.json">
-      <LogicalName>Ccw.Sports.BoxingTrainer.Adapters.Driven.Features.Audio.Resources.audio-manifest.json</LogicalName>
+    <!-- Every voice pack's manifest: a new pack folder is listed without further changes. -->
+    <EmbeddedResource Include="..\VoicePacks\**\audio-manifest.json">
+      <LogicalName>VoicePacks.%(RecursiveDir)audio-manifest.json</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>

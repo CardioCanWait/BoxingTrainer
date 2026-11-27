@@ -11,7 +11,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 /// through <see cref="IAudioPlayerPort"/> strictly one fragment at a time, so cues can never overlap whatever the
 /// timing of the requests. Waiting cues are ordered by priority then arrival, a short gap separates consecutive cues,
 /// and cues that waited longer than their maximum start delay are dropped instead of being spoken late. For each cue it
-/// fetches the active manifest from <see cref="IAudioManifestPort"/>, checks the voice pack can speak every fragment
+/// fetches the manifest of the voice chosen in <see cref="VoiceSelectionService"/> (the first available one when the head provides no selection) from <see cref="IAudioManifestPort"/>, checks the voice pack can speak every fragment
 /// (otherwise the cue is reported as unspeakable and nothing plays) and plays all fragments from that one pack. Time
 /// comes from <see cref="TimeProvider"/> so tests drive it with a virtual clock. Every recording that plays to its end is timed, and the typical extra
 /// time the player takes (<see cref="PureClipDelay"/>) is part of every speech length estimate. State lives in the instance; register it
@@ -19,7 +19,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 /// when its cue has ended, and never throws for playback problems; they are reported in the <see cref="AudioCueResult"/>. When an idle cue starts synchronously,
 /// <see cref="EnqueueAudioCueCommand.StartCondition"/> and <see cref="EnqueueAudioCueCommand.FragmentStarted"/> may run inline on the caller's Handle stack.
 /// </summary>
-public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManifestPort manifests, TimeProvider timeProvider)
+public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManifestPort manifests, TimeProvider timeProvider, VoiceSelectionService? voices = null)
 {
     private static readonly TimeSpan CueGap = TimeSpan.FromMilliseconds(150);
 
@@ -89,7 +89,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
     {
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(query.Fragments);
-        var manifest = await manifests.GetManifestAsync(cancellationToken);
+        var manifest = await manifests.GetManifestAsync(voices?.SelectedVoiceId, cancellationToken);
         var delay = TypicalClipDelay();
         var total = query.FragmentGap * Math.Max(0, query.Fragments.Count - 1);
         foreach (var fragment in query.Fragments)
@@ -275,7 +275,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 return AudioCueResult.Of(AudioCueOutcome.Dropped);
             }
 
-            var manifest = await manifests.GetManifestAsync(cue.PlaybackToken);
+            var manifest = await manifests.GetManifestAsync(voices?.SelectedVoiceId, cue.PlaybackToken);
             if (cue.PlaybackToken.IsCancellationRequested)
             {
                 return AudioCueResult.Of(AudioCueOutcome.Cancelled);

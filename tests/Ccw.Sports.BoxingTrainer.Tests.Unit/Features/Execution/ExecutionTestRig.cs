@@ -42,7 +42,7 @@ internal sealed class ExecutionTestRig
         var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds);
         Player = new MockAudioPlayer(manifest, Clock);
         var manifests = Substitute.For<IAudioManifestPort>();
-        manifests.GetManifestAsync(Arg.Any<CancellationToken>()).Returns(_ => Interlocked.Exchange(ref _failingLookups, 0) == 0
+        manifests.GetManifestAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(_ => Interlocked.Exchange(ref _failingLookups, 0) == 0
             ? ValueTask.FromResult(manifest)
             : throw new InvalidOperationException("voice pack unreadable"));
         Audio = new AudioInstructionService(Player, manifests, Clock);
