@@ -67,7 +67,7 @@ internal sealed class WorkoutRun
     private bool _drillRunning;
     private int _spokenMove = -1;
     private int _calledMoves;
-    private readonly TechniqueCueStyle _cueStyle;
+    private TechniqueCueStyle _cueStyle;
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
 
     private static readonly TimeSpan ExerciseWithCountdown = TimeSpan.FromSeconds(30);
@@ -124,6 +124,43 @@ internal sealed class WorkoutRun
             _pauseCount = 1;
             _resumed = NewSignal();
         }
+    }
+
+    /// <summary>True once the workout completed or was ended early.</summary>
+    public bool IsOver
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _state is WorkoutExecutionState.Completed or WorkoutExecutionState.Interrupted;
+            }
+        }
+    }
+
+    /// <summary>How techniques are called from the next command on.</summary>
+    public TechniqueCueStyle CueStyle
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _cueStyle;
+            }
+        }
+    }
+
+    /// <summary>Changes how techniques are called; the command being spoken finishes as it started.</summary>
+    public void SetCueStyle(TechniqueCueStyle cueStyle)
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            _cueStyle = cueStyle;
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
     }
 
     /// <summary>Current view of the run.</summary>
@@ -612,7 +649,7 @@ internal sealed class WorkoutRun
     }
 
     private WorkoutExecutionSnapshot BuildSnapshot() =>
-        new(_state, _pausedFrom, _blockIndex, _blockKind, _drillIndex, _clock.Elapsed, _clock.Elapsed - _segmentStart, _segmentEnd - _segmentStart, _pacePercent, _stopRequested, _spokenMove, _calledMoves);
+        new(_state, _pausedFrom, _blockIndex, _blockKind, _drillIndex, _clock.Elapsed, _clock.Elapsed - _segmentStart, _segmentEnd - _segmentStart, _pacePercent, _stopRequested, _spokenMove, _calledMoves, _cueStyle);
 
     private void Transition(ExecutionTrigger trigger, bool startClock = false, bool stopClock = false)
     {
@@ -850,7 +887,7 @@ internal sealed class WorkoutRun
     private async Task RunCalledBlockDrillAsync(int index, RoundPlan round, bool isFinisher, TimeSpan callsEnd, TimeSpan blockEnd)
     {
         var drill = round.Drills[index];
-        var cues = PureDrillCuePlan.Create(drill, _cueStyle);
+        var cues = PureDrillCuePlan.Create(drill, CueStyle);
         if (!isFinisher && (await EstimateAsync(cues.Units[0], cues.FragmentGap) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
         {
             return;
@@ -865,7 +902,7 @@ internal sealed class WorkoutRun
             await WaitUntilAsync(callsEnd);
         }
 
-        await RunCallsAsync(drill, cues, isFinisher ? blockEnd : callsEnd, isFinisher ? FirstPerformTime(drill, round.RelativeDifficulty) : null);
+        await RunCallsAsync(drill, isFinisher ? blockEnd : callsEnd, isFinisher ? FirstPerformTime(drill, round.RelativeDifficulty) : null);
         EndDrill();
     }
 
@@ -873,9 +910,8 @@ internal sealed class WorkoutRun
     /// Speaks the combination and leaves the time to perform it; a finisher repeats this while a whole call fits before <paramref name="deadline"/> and then
     /// calls its first two moves once if those still fit. A call cut off by a pause is spoken again after the resume.
     /// </summary>
-    private async Task RunCallsAsync(DrillPlan drill, DrillCuePlan cues, TimeSpan deadline, TimeSpan? firstFinisherPerform)
+    private async Task RunCallsAsync(DrillPlan drill, TimeSpan deadline, TimeSpan? firstFinisherPerform)
     {
-        var words = cues.Units[0];
         var repeats = firstFinisherPerform is not null;
         var perform = firstFinisherPerform ?? drill.PerformTime!.Value;
         var shortened = false;
@@ -883,6 +919,9 @@ internal sealed class WorkoutRun
         {
             await GateAsync();
             await HoldForImminentMarkAsync();
+            // Built for every call, so a switch between names and numbers applies to the next one.
+            var cues = PureDrillCuePlan.Create(drill, CueStyle);
+            IReadOnlyList<AudioFragmentKey> words = shortened ? [.. cues.Units[0].Take(2)] : cues.Units[0];
             var estimate = await EstimateAsync(words, cues.FragmentGap);
             if (estimate is not { } speech)
             {
@@ -896,7 +935,6 @@ internal sealed class WorkoutRun
                     return;
                 }
 
-                words = [.. words.Take(2)];
                 perform = drill.PerformTime!.Value;
                 shortened = true;
                 continue;
@@ -1106,7 +1144,7 @@ internal sealed class WorkoutRun
     /// <summary>Whether a drill can still start before <paramref name="deadline"/>: there is time left and its opening announcement, if any, ends in it.</summary>
     private async Task<bool> IntroFitsAsync(DrillPlan drill, TimeSpan deadline)
     {
-        var intro = PureDrillCuePlan.Create(drill, _cueStyle).Intro;
+        var intro = PureDrillCuePlan.Create(drill, CueStyle).Intro;
         var speech = intro.Count == 0 ? TimeSpan.Zero : await EstimateAsync(intro, TimeSpan.Zero) ?? TimeSpan.Zero;
         return Elapsed + speech < deadline;
     }
@@ -1133,7 +1171,7 @@ internal sealed class WorkoutRun
 
     private async Task RunDrillAsync(DrillPlan drill, TimeSpan blockEnd, TimeSpan offsetInDrill)
     {
-        var cues = PureDrillCuePlan.Create(drill, _cueStyle);
+        var cues = PureDrillCuePlan.Create(drill, CueStyle);
         var countdownStart = Elapsed;
         var exercise = IsCountedDown(drill);
         var intro = cues.Intro;
@@ -1170,7 +1208,7 @@ internal sealed class WorkoutRun
         var exhausted = false;
         while (!exhausted && cues.Units.Count > 0 && Elapsed < drillEnd && !IsSkipRequested())
         {
-            var unit = cues.UnitAt(unitIndex++)!;
+            var unit = PureDrillCuePlan.Create(drill, CueStyle).UnitAt(unitIndex++)!;
             await SaveCheckpointAsync(force: false);
             var (lastStart, pace) = Now();
             var maxDelay = PureCommandSchedule.ScaledInterval(cues.UnitInterval, pace);
@@ -1249,7 +1287,7 @@ internal sealed class WorkoutRun
     /// <summary>The announcement and the whole remaining countdown of a drill.</summary>
     private async Task<TimeSpan> FullLengthAsync(DrillPlan drill, TimeSpan offsetInDrill)
     {
-        var intro = PureDrillCuePlan.Create(drill, _cueStyle).Intro;
+        var intro = PureDrillCuePlan.Create(drill, CueStyle).Intro;
         var speech = intro.Count == 0 ? TimeSpan.Zero : await EstimateAsync(intro, TimeSpan.Zero) ?? TimeSpan.Zero;
         return speech + (drill.Duration - offsetInDrill);
     }

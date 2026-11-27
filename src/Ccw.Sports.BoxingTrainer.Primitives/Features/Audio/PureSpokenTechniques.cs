@@ -69,6 +69,13 @@ public static class PureSpokenTechniques
     public static IReadOnlyList<AudioFragmentKey> BareKeys() =>
         SidedFamilies.Select(family => new AudioFragmentKey(AudioFragmentCategory.Technique, family)).ToArray();
 
+    /// <summary>The standard number (1 to 6) of a punch, or null for a technique that is always called by name.</summary>
+    public static int? NumberFor(string techniqueId)
+    {
+        var index = Array.FindIndex(StandardNumbers, n => string.Equals(n.TechniqueId, techniqueId, StringComparison.Ordinal));
+        return index < 0 ? null : index + 1;
+    }
+
     /// <summary>The number keys <see cref="TechniqueCueStyle.Numbers"/> needs, for the punches 1 to 6 in order.</summary>
     public static IReadOnlyList<AudioFragmentKey> NumberKeys() =>
         StandardNumbers.Select(n => new AudioFragmentKey(AudioFragmentCategory.Technique, n.KeyName)).ToArray();

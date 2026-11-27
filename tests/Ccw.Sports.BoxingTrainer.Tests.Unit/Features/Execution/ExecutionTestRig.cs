@@ -52,6 +52,7 @@ internal sealed class ExecutionTestRig
         AudioSession = new RecordingAudioSession();
         Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle);
         Control = new WorkoutControlService(registry);
+        CueStyles = new WorkoutCueStyleService(registry, voiceCueStyle);
         Recovery = new WorkoutRecoveryService(Checkpoints);
         Engine.SnapshotChanged += (_, s) => Snapshots.Add(s);
     }
@@ -75,6 +76,8 @@ internal sealed class ExecutionTestRig
     public RecordingAudioSession AudioSession { get; }
 
     public WorkoutControlService Control { get; }
+
+    public WorkoutCueStyleService CueStyles { get; }
 
     public ActiveWorkoutRegistry Registry { get; }
 
