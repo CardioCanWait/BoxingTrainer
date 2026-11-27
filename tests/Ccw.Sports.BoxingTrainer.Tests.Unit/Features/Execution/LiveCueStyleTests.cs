@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
@@ -27,7 +28,77 @@ public sealed class LiveCueStyleTests
     private static (ExecutionTestRig Rig, VoiceCueStyleService Style) Rig()
     {
         var style = new VoiceCueStyleService(new InMemorySettings());
-        return (new ExecutionTestRig(style), style);
+        // The long exercise name stands for other speech that makes the next command wait for the voice.
+        return (new ExecutionTestRig(style, new Dictionary<string, int> { ["jumping-jacks"] = 1500 }), style);
+    }
+
+    /// <summary>Occupies the voice just before the next command is due, so that command is still waiting when the style is switched.</summary>
+    private static async Task SwitchWhileTheNextCommandWaits(ExecutionTestRig rig, TimeSpan untilJustBeforeIt)
+    {
+        await rig.Pump(untilJustBeforeIt);
+        var blocker = rig.Audio.Handle(new EnqueueAudioCueCommand([new AudioFragmentKey(AudioFragmentCategory.Technique, "jumping-jacks")], AudioCuePriority.High), CancellationToken.None);
+        await rig.Pump(TimeSpan.FromMilliseconds(600));
+        rig.CueStyles.Handle(new ToggleCueStyleCommand());
+        await rig.PumpUntilDone(blocker, Limit);
+    }
+
+    private static List<string> AfterTheBlocker(ExecutionTestRig rig) => [.. Spoken(rig).SkipWhile(name => name != "jumping-jacks").Skip(1)];
+
+    [Test]
+    public async Task ACommandWaitingForTheVoice_IsSpokenInTheNewStyle()
+    {
+        var (rig, _) = Rig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, WorkoutPlanFixtures.Drill("d", DrillExecutionMode.IndividualCommands, 20))));
+        await PumpUntil(rig, () => Spoken(rig).Count >= 1);
+        var interval = WorkoutPlanFixtures.Drill("d", DrillExecutionMode.IndividualCommands, 20).CommandInterval;
+
+        await SwitchWhileTheNextCommandWaits(rig, interval - TimeSpan.FromMilliseconds(300));
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(AfterTheBlocker(rig), Is.Not.Empty.And.All.StartsWith("number-"));
+        Assert.That(AfterTheBlocker(rig)[0], Is.EqualTo("number-2"), "the waiting command is spoken, not skipped");
+    }
+
+    [Test]
+    public async Task ACallWaitingForTheVoice_IsSpokenInTheNewStyle()
+    {
+        var (rig, _) = Rig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a"), Call("b"))));
+        await PumpUntil(rig, () => rig.Plays("cross").Any());
+
+        // The first call ends 400 ms after its last move starts; the next one follows three seconds later.
+        await SwitchWhileTheNextCommandWaits(rig, TimeSpan.FromMilliseconds(3000));
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(AfterTheBlocker(rig), Is.EqualTo(new[] { "number-1", "number-2" }));
+    }
+
+    [Test]
+    public async Task TheShortenedLastFinisherCall_UsesNumbersToo()
+    {
+        var (rig, _) = Rig();
+        var finisher = new DrillPlan("finisher", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(), WorkoutPlanFixtures.RearLowKick()],
+            TimeSpan.FromSeconds(30), Pause, isFinisher: true, performTime: TimeSpan.FromSeconds(3));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(30, finisher)));
+        await PumpUntil(rig, () => rig.Plays("rear-low-kick").Any());
+
+        rig.CueStyles.Handle(new ToggleCueStyleCommand());
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(Spoken(rig).TakeLast(3), Is.EqualTo(new[] { "rear-low-kick", "number-1", "number-2" }));
+    }
+
+    [Test]
+    public void OverlappingSwitches_LeaveTheSavedAndTheReturnedStylesInStep()
+    {
+        var (rig, style) = Rig();
+
+        var results = new System.Collections.Concurrent.ConcurrentBag<TechniqueCueStyle>();
+        Parallel.For(0, 200, _ => results.Add(rig.CueStyles.Handle(new ToggleCueStyleCommand())));
+
+        Assert.That(results.Count(r => r == TechniqueCueStyle.Numbers), Is.EqualTo(100), "every switch takes effect");
+        Assert.That(style.Handle(new GetVoiceCueStyleQuery()), Is.EqualTo(TechniqueCueStyle.Names));
     }
 
     private static async Task PumpUntil(ExecutionTestRig rig, Func<bool> condition)

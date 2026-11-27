@@ -35,7 +35,8 @@ internal sealed class ExecutionTestRig
     {
     }
 
-    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, IReadOnlyDictionary<string, int> milliseconds, params string[] techniquesMissingFromVoicePack)
+    /// <summary>Creates the rig with a cue style source and fragments of their own lengths.</summary>
+    public ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, IReadOnlyDictionary<string, int> milliseconds, params string[] techniquesMissingFromVoicePack)
     {
         Clock = new VirtualAudioClock();
         var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds);

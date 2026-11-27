@@ -14,15 +14,20 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 /// </summary>
 public sealed class WorkoutCueStyleService(ActiveWorkoutRegistry registry, VoiceCueStyleService? voiceCueStyle = null)
 {
-    /// <summary>Switches between names and numbers and returns the new style.</summary>
+    private readonly Lock _switching = new();
+
+    /// <summary>Switches between names and numbers and returns the new style; overlapping switches are applied one after the other.</summary>
     public TechniqueCueStyle Handle(ToggleCueStyleCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var run = registry.Current is { IsOver: false } current ? current : null;
-        var style = run?.CueStyle ?? voiceCueStyle?.Handle(new GetVoiceCueStyleQuery()) ?? TechniqueCueStyle.Names;
-        var next = style == TechniqueCueStyle.Names ? TechniqueCueStyle.Numbers : TechniqueCueStyle.Names;
-        voiceCueStyle?.Handle(new SaveVoiceCueStyleCommand(next));
-        run?.SetCueStyle(next);
-        return next;
+        lock (_switching)
+        {
+            var run = registry.Current is { IsOver: false } current ? current : null;
+            var style = run?.CueStyle ?? voiceCueStyle?.Handle(new GetVoiceCueStyleQuery()) ?? TechniqueCueStyle.Names;
+            var next = style == TechniqueCueStyle.Names ? TechniqueCueStyle.Numbers : TechniqueCueStyle.Names;
+            voiceCueStyle?.Handle(new SaveVoiceCueStyleCommand(next));
+            run?.SetCueStyle(next);
+            return next;
+        }
     }
 }

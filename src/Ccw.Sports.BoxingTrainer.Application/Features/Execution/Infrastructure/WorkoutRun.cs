@@ -639,6 +639,14 @@ internal sealed class WorkoutRun
         public TaskCompletionSource Spoken { get; } = NewSignal();
     }
 
+    /// <summary>Why the wait after a drill's command ended.</summary>
+    private enum CommandWait
+    {
+        NextIsDue,
+        NoneLeft,
+        Replaced,
+    }
+
     private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private void SignalWake()
@@ -920,7 +928,8 @@ internal sealed class WorkoutRun
             await GateAsync();
             await HoldForImminentMarkAsync();
             // Built for every call, so a switch between names and numbers applies to the next one.
-            var cues = PureDrillCuePlan.Create(drill, CueStyle);
+            var style = CueStyle;
+            var cues = PureDrillCuePlan.Create(drill, style);
             IReadOnlyList<AudioFragmentKey> words = shortened ? [.. cues.Units[0].Take(2)] : cues.Units[0];
             var estimate = await EstimateAsync(words, cues.FragmentGap);
             if (estimate is not { } speech)
@@ -942,9 +951,10 @@ internal sealed class WorkoutRun
 
             // No countdown origin is recorded: the planned slot of a call is only an estimate of the real speech, and a recovered call restarts anyway.
             await SaveCheckpointAsync(force: false);
-            // Other speech or a pace change may have used up the time while the call waited its turn: it is checked again as it starts, and a dropped call is re-decided.
+            // Other speech or a pace change may have used up the time while the call waited its turn, and the user may have switched between names and numbers:
+            // both are checked again as it starts, and a dropped call is re-decided.
             var allowed = perform;
-            var (result, pausedMeanwhile) = await SpeakCallAsync(words, cues.FragmentGap, () => Fits(speech, allowed, deadline));
+            var (result, pausedMeanwhile) = await SpeakCallAsync(words, cues.FragmentGap, () => CueStyle == style && Fits(speech, allowed, deadline));
             if (result.Outcome == AudioCueOutcome.Dropped || (result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
             {
                 continue;
@@ -1208,43 +1218,21 @@ internal sealed class WorkoutRun
         var exhausted = false;
         while (!exhausted && cues.Units.Count > 0 && Elapsed < drillEnd && !IsSkipRequested())
         {
-            var unit = PureDrillCuePlan.Create(drill, CueStyle).UnitAt(unitIndex++)!;
+            var style = CueStyle;
+            var unit = PureDrillCuePlan.Create(drill, style).UnitAt(unitIndex++)!;
             await SaveCheckpointAsync(force: false);
             var (lastStart, pace) = Now();
             var maxDelay = PureCommandSchedule.ScaledInterval(cues.UnitInterval, pace);
-            var cue = Enqueue(unit, AudioCuePriority.Normal, maxDelay > TimeSpan.Zero ? maxDelay : null);
-            TimeSpan? cueEnd = null;
-            while (true)
+            // A command still waiting for the voice when the user switches between names and numbers is dropped and queued again in the new style.
+            var cue = Enqueue(unit, AudioCuePriority.Normal, maxDelay > TimeSpan.Zero ? maxDelay : null, startCondition: () => CueStyle == style);
+            switch (await WaitForNextCommandAsync(cue, style, lastStart, cues.UnitInterval, drillEnd))
             {
-                _ct.ThrowIfCancellationRequested();
-                TimeSpan now;
-                TimeSpan due;
-                bool skipped;
-                lock (_gate)
-                {
-                    skipped = _skipRequested || _blockSkipRequested;
-                    now = _clock.Elapsed;
-                    if (cueEnd is null && cue.IsCompleted)
-                    {
-                        cueEnd = now;
-                    }
-
-                    due = PureCommandSchedule.NextDue(lastStart, cueEnd ?? lastStart, cues.UnitInterval, _pacePercent);
-                }
-
-                if (skipped || !PureCommandSchedule.StartsBefore(due, drillEnd))
-                {
+                case CommandWait.Replaced:
+                    unitIndex--;
+                    break;
+                case CommandWait.NoneLeft:
                     exhausted = true;
                     break;
-                }
-
-                if (now >= due && cueEnd is not null)
-                {
-                    break;
-                }
-
-                await WaitStepAsync(now >= due ? null : due, cue);
-                await SaveCheckpointAsync(force: false);
             }
         }
 
@@ -1255,6 +1243,55 @@ internal sealed class WorkoutRun
 
         await WaitUntilAsync(drillEnd, endOnSkip: true);
     }
+
+    /// <summary>
+    /// Waits, after a command of a drill was queued, until the next one is due and this one has ended. Returns early when no further command fits the drill, a
+    /// skip ends it, or this command has to be queued again because the user switched between names and numbers before it started.
+    /// </summary>
+    private async Task<CommandWait> WaitForNextCommandAsync(Task<AudioCueResult> cue, TechniqueCueStyle style, TimeSpan lastStart, TimeSpan interval, TimeSpan drillEnd)
+    {
+        TimeSpan? cueEnd = null;
+        while (true)
+        {
+            _ct.ThrowIfCancellationRequested();
+            TimeSpan now;
+            TimeSpan due;
+            bool skipped;
+            lock (_gate)
+            {
+                skipped = _skipRequested || _blockSkipRequested;
+                now = _clock.Elapsed;
+                if (cueEnd is null && cue.IsCompleted)
+                {
+                    cueEnd = now;
+                }
+
+                due = PureCommandSchedule.NextDue(lastStart, cueEnd ?? lastStart, interval, _pacePercent);
+            }
+
+            if (!skipped && WasReplaced(cue, style))
+            {
+                return CommandWait.Replaced;
+            }
+
+            if (skipped || !PureCommandSchedule.StartsBefore(due, drillEnd))
+            {
+                return CommandWait.NoneLeft;
+            }
+
+            if (now >= due && cueEnd is not null)
+            {
+                return CommandWait.NextIsDue;
+            }
+
+            await WaitStepAsync(now >= due ? null : due, cue);
+            await SaveCheckpointAsync(force: false);
+        }
+    }
+
+    /// <summary>Whether a command was dropped before it started because it was still worded in a style the user has since switched away from.</summary>
+    private bool WasReplaced(Task<AudioCueResult> cue, TechniqueCueStyle style) =>
+        cue.IsCompletedSuccessfully && cue.Result.Outcome == AudioCueOutcome.Dropped && CueStyle != style;
 
     /// <summary>Whether the drill is a movement the coach announces and counts down: thirty seconds in a warm-up, twenty in a round.</summary>
     private static bool IsCountedDown(DrillPlan drill) => drill.ExecutionMode == DrillExecutionMode.Conditioning
