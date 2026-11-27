@@ -100,6 +100,58 @@ public sealed class AudioInstructionServiceTests
     }
 
     [Test]
+    public async Task Handle_InvokesStartAndFragmentCallbacksInlineWhenAnIdleCueStartsSynchronously()
+    {
+        var handleReturned = false;
+        var conditionRan = false;
+        var fragmentStarted = false;
+
+        var task = _service.Handle(new EnqueueAudioCueCommand(
+            [Technique("jab")],
+            StartCondition: () =>
+            {
+                Assert.That(handleReturned, Is.False);
+                conditionRan = true;
+                return true;
+            },
+            FragmentStarted: _ =>
+            {
+                Assert.That(handleReturned, Is.False);
+                fragmentStarted = true;
+            }), CancellationToken.None);
+        handleReturned = true;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(conditionRan, Is.True);
+            Assert.That(fragmentStarted, Is.True);
+        });
+
+        _clock.Advance(TimeSpan.FromSeconds(5));
+        Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
+    }
+
+    [Test]
+    public async Task FragmentStarted_ForAQueuedCueRunsAfterHandleReturns()
+    {
+        var first = Enqueue(["jab"]);
+        var handleReturned = false;
+        var fragmentStarted = false;
+        var second = _service.Handle(new EnqueueAudioCueCommand([Technique("cross")], FragmentStarted: _ =>
+        {
+            Assert.That(handleReturned, Is.True);
+            fragmentStarted = true;
+        }), CancellationToken.None);
+        handleReturned = true;
+
+        Assert.That(fragmentStarted, Is.False, "the second cue is still waiting behind the current cue");
+        _clock.Advance(TimeSpan.FromSeconds(5));
+        Assert.That((await Done(first)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
+        Assert.That((await Done(second)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
+        Assert.That(fragmentStarted, Is.True);
+    }
+
+    [Test]
     public void NegativeFragmentGap_IsRefused() =>
         Assert.Throws<ArgumentException>(() => _ = _service.Handle(new EnqueueAudioCueCommand([Technique("jab")], FragmentGap: Ms(-1)), CancellationToken.None));
 

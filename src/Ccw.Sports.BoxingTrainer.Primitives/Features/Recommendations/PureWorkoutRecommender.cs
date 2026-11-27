@@ -3,6 +3,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Recommendations;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Recommendations;
 
@@ -163,13 +164,10 @@ public static class PureWorkoutRecommender
 
     /// <summary>A curated plan fits the specification only if every technique it calls is legal under the specification's ruleset (curated rulesetId strings are not compared: their naming is owned by the published catalog).</summary>
     private static bool AllLegal(WorkoutPlan plan, SportRuleset ruleset) =>
-        AllCalls(plan).All(t => TechniqueCatalog.Default.TryGet(t.TechniqueId, out var definition) && ruleset.IsLegal(definition));
-
-    private static IEnumerable<TechniqueCall> AllCalls(WorkoutPlan plan) =>
-        plan.Rounds.Concat(plan.WarmUp is null ? [] : [plan.WarmUp]).Concat(plan.CoolDown is null ? [] : [plan.CoolDown])
-            .SelectMany(r => r.Drills).SelectMany(d => d.Techniques);
+        PureWorkoutTimeline.AllDrills(plan).SelectMany(d => d.Techniques)
+            .All(t => TechniqueCatalog.Default.TryGet(t.TechniqueId, out var definition) && ruleset.IsLegal(definition));
 
     private static bool UsesExcludedTechnique(WorkoutPlan plan, HashSet<string> excluded) =>
         excluded.Count > 0
-        && AllCalls(plan).Any(t => excluded.Contains(t.TechniqueId));
+        && PureWorkoutTimeline.AllDrills(plan).SelectMany(d => d.Techniques).Any(t => excluded.Contains(t.TechniqueId));
 }

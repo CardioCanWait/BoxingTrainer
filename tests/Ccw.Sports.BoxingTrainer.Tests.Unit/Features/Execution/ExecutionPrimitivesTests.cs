@@ -151,6 +151,24 @@ public sealed class ExecutionPrimitivesTests
     }
 
     [Test]
+    public void CuePlan_CalledCombinationUsesOneUnitAndCommandIntervalAsFragmentGap()
+    {
+        var drill = new DrillPlan("called", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450),
+            performTime: TimeSpan.FromSeconds(4));
+
+        var plan = PureDrillCuePlan.Create(drill, TechniqueCueStyle.Names);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(plan.Units, Has.Count.EqualTo(1));
+            Assert.That(plan.Units[0].Select(key => key.Name), Is.EqualTo(new[] { "jab", "cross" }));
+            Assert.That(plan.FragmentGap, Is.EqualTo(TimeSpan.FromMilliseconds(450)));
+            Assert.That(plan.UnitInterval, Is.EqualTo(TimeSpan.Zero));
+        });
+    }
+
+    [Test]
     public void CuePlan_ContinuousAndCoachPacedUseOneWholeUnit()
     {
         var continuous = PureDrillCuePlan.Create(WorkoutPlanFixtures.Drill(mode: DrillExecutionMode.ContinuousSequence), TechniqueCueStyle.Names);

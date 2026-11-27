@@ -202,38 +202,33 @@ internal sealed class WorkoutRun
 
     /// <summary>Ends the drill being run so the next one starts at once; false when no drill is running (preparing, resting, paused, between drills or over).</summary>
     public bool SkipDrill()
-    {
-        WorkoutExecutionSnapshot snapshot;
-        lock (_gate)
-        {
-            if (_state != WorkoutExecutionState.Active || !_drillRunning || _skipRequested)
-            {
-                return false;
-            }
-
-            _skipRequested = true;
-            _spokenMove = -1;
-            SignalWake();
-            _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
-            snapshot = BuildSnapshot();
-        }
-
-        _publish(snapshot);
-        return true;
-    }
+        => SkipActiveUnit(block: false);
 
     /// <summary>Ends the warm-up or cool-down being run, including its remaining time; false for anything else.</summary>
     public bool SkipBlock()
+        => SkipActiveUnit(block: true);
+
+    private bool SkipActiveUnit(bool block)
     {
         WorkoutExecutionSnapshot snapshot;
         lock (_gate)
         {
-            if (_state != WorkoutExecutionState.Active || _blockKind is not (WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown) || _blockSkipRequested)
+            if (_state != WorkoutExecutionState.Active
+                || (block ? _blockKind is not (WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown) : !_drillRunning)
+                || (block ? _blockSkipRequested : _skipRequested))
             {
                 return false;
             }
 
-            _blockSkipRequested = true;
+            if (block)
+            {
+                _blockSkipRequested = true;
+            }
+            else
+            {
+                _skipRequested = true;
+            }
+
             _spokenMove = -1;
             SignalWake();
             _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
@@ -1357,20 +1352,22 @@ internal sealed class WorkoutRun
         }
         finally
         {
-            ShowSpokenMove(drill, -1, moves.Count);
+            if (ShowSpokenMove(drill, -1, moves.Count) is { } snapshot)
+            {
+                _publish(snapshot);
+            }
         }
     }
 
-    private void ShowSpokenMove(int drill, int move, int callLength)
+    private WorkoutExecutionSnapshot? ShowSpokenMove(int drill, int move, int callLength)
     {
-        WorkoutExecutionSnapshot snapshot;
         lock (_gate)
         {
             // A move reported just as a skip cuts the voice off is not shown.
             var cutOff = move >= 0 && (_skipRequested || _blockSkipRequested);
             if (_drillIndex != drill || _state == WorkoutExecutionState.Paused || _spokenMove == move || cutOff)
             {
-                return;
+                return null;
             }
 
             _spokenMove = move;
@@ -1379,34 +1376,69 @@ internal sealed class WorkoutRun
                 _calledMoves = callLength;
             }
 
-            snapshot = BuildSnapshot();
-        }
-
-        // Reached from inside Enqueue when the voice starts at once; subscribers must not be called under the lock, so SpeakOnceAsync publishes then.
-        if (!Monitor.IsEntered(_gate))
-        {
-            _publish(snapshot);
+            return BuildSnapshot();
         }
     }
 
     /// <summary>Speaks a cue once, waiting first for a pending resume, and reports whether a pause happened while it was queued or spoken.</summary>
-    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null)
+    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null, Func<int, WorkoutExecutionSnapshot?>? fragmentStarted = null)
     {
         _ct.ThrowIfCancellationRequested();
         await GateAsync();
-        int pausesBefore;
-        Task<AudioCueResult> cue;
-        WorkoutExecutionSnapshot? startedAtOnce;
-        lock (_gate)
-        {
-            pausesBefore = _pauseCount;
-            cue = Enqueue(fragments, priority, null, fragmentGap, startCondition, fragmentStarted);
-            startedAtOnce = fragmentStarted is not null && _spokenMove >= 0 ? BuildSnapshot() : null;
-        }
+        var pausesBefore = 0;
+        Task<AudioCueResult> cue = null!;
+        var enqueueInProgress = true;
+        var deferredSnapshots = new List<WorkoutExecutionSnapshot>();
+        WorkoutExecutionSnapshot[] snapshotsToPublish = [];
+        Action<int>? callback = fragmentStarted is null
+            ? null
+            : position =>
+            {
+                var snapshot = fragmentStarted(position);
+                if (snapshot is null)
+                {
+                    return;
+                }
 
-        if (startedAtOnce is not null)
+                var publishNow = false;
+                lock (_gate)
+                {
+                    if (enqueueInProgress)
+                    {
+                        deferredSnapshots.Add(snapshot);
+                    }
+                    else
+                    {
+                        publishNow = true;
+                    }
+                }
+
+                if (publishNow)
+                {
+                    _publish(snapshot);
+                }
+            };
+        try
         {
-            _publish(startedAtOnce);
+            lock (_gate)
+            {
+                pausesBefore = _pauseCount;
+                cue = Enqueue(fragments, priority, null, fragmentGap, startCondition, callback);
+            }
+        }
+        finally
+        {
+            lock (_gate)
+            {
+                enqueueInProgress = false;
+                snapshotsToPublish = [.. deferredSnapshots];
+                deferredSnapshots.Clear();
+            }
+
+            foreach (var snapshot in snapshotsToPublish)
+            {
+                _publish(snapshot);
+            }
         }
 
         var result = await cue;

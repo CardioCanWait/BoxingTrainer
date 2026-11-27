@@ -79,6 +79,7 @@ public sealed class CoachLineRuntimeTests
         await rig.Pump(TimeSpan.FromSeconds(5));
 
         Assert.That(rig.Control.Handle(new SkipBlockCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new SkipBlockCommand()), Is.False, "a block skip cannot be requested twice before the workout advances");
         await rig.Pump(TimeSpan.FromSeconds(1));
         Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Resting), "the rest after the warm-up still runs");
         var summary = await rig.PumpUntilDone(run, Limit);

@@ -16,7 +16,8 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 /// comes from <see cref="TimeProvider"/> so tests drive it with a virtual clock. Every recording that plays to its end is timed, and the typical extra
 /// time the player takes (<see cref="PureClipDelay"/>) is part of every speech length estimate. State lives in the instance; register it
 /// as a singleton so every caller shares one queue. Each Handle(<see cref="EnqueueAudioCueCommand"/>) task completes
-/// when its cue has ended, and never throws for playback problems; they are reported in the <see cref="AudioCueResult"/>.
+/// when its cue has ended, and never throws for playback problems; they are reported in the <see cref="AudioCueResult"/>. When an idle cue starts synchronously,
+/// <see cref="EnqueueAudioCueCommand.StartCondition"/> and <see cref="EnqueueAudioCueCommand.FragmentStarted"/> may run inline on the caller's Handle stack.
 /// </summary>
 public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManifestPort manifests, TimeProvider timeProvider)
 {

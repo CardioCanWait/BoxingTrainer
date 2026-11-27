@@ -1,4 +1,5 @@
 using System.Text;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.CuratedCatalog;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
@@ -87,6 +88,22 @@ public sealed class PureCuratedWorkoutValidatorTests
     public void Validate_RejectsTechniqueTheSportDoesNotPermit()
     {
         var bytes = CuratedCatalogFixtures.WorkoutBytes(CuratedCatalogFixtures.BoxingWorkoutWithKick());
+
+        var result = PureCuratedWorkoutValidator.Validate(CuratedCatalogFixtures.EntryFor(bytes), bytes);
+
+        Assert.That(result.Failure, Is.EqualTo(CuratedWorkoutFailure.UnsupportedTechnique));
+    }
+
+    [Test]
+    public void Validate_RejectsUnsupportedTechniqueInWarmUp()
+    {
+        var round = WorkoutPlanFixtures.Round("r1", drills: WorkoutPlanFixtures.CalledDrill("r1-call"));
+        var warmUp = WorkoutPlanFixtures.Round("warm-up", drills: new DrillPlan(
+            "warm-up-kick", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.RearLowKick()], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450),
+            performTime: TimeSpan.FromSeconds(4)));
+        var plan = WorkoutPlanFixtures.Workout([round], warmUp);
+        var bytes = CuratedCatalogFixtures.WorkoutBytes(plan);
 
         var result = PureCuratedWorkoutValidator.Validate(CuratedCatalogFixtures.EntryFor(bytes), bytes);
 
