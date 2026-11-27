@@ -157,7 +157,7 @@ public sealed class StartWorkoutEntryPointTests
 
         Assert.That(_shown, Is.Not.Null);
         Assert.That(_shown!.Title, Is.EqualTo(entry.Name));
-        Assert.That(_shown.Subtitle, Is.EqualTo(entry.Summary));
+        Assert.That(_shown.Subtitle, Does.StartWith(new WorkoutTexts().SportName(Ccw.Sports.BoxingTrainer.Domain.Workouts.CombatSport.Boxing) + " · "));
         Assert.That(viewModel.HasFailed, Is.False);
         await _navigation.DidNotReceive().NavigateToActiveWorkoutAsync();
         Assert.That(_launcher.Pending, Is.Null);

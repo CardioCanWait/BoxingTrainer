@@ -12,13 +12,16 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels;
 /// <summary>
 /// View model of the template catalog: lists the ready-made workouts grouped by training objective and opens the shared Start Workout pop-up for the chosen one,
 /// planned on the equipment mode from the user's preferences through <see cref="WorkoutCatalogService"/>. Someone who trains several sports also gets a switch
-/// that picks the sport templates are planned for; the pick is saved.
+/// that picks the sport templates are planned for; the pick is saved. Picks are saved one after another, the latest one wins, and a template is planned only
+/// after they are stored, so the workout always matches the switch.
 /// </summary>
 public partial class CatalogViewModel(WorkoutCatalogService catalog, WorkoutTexts texts, StartWorkoutSheetService sheet, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Catalog";
 
-    private CombatSport _selectedSport;
+    private CombatSport _savedSport;
+    private CombatSport _pickedSport;
+    private Task _saving = Task.CompletedTask;
 
     [ObservableProperty]
     private IReadOnlyList<TemplateSection> sections = [];
@@ -41,10 +44,11 @@ public partial class CatalogViewModel(WorkoutCatalogService catalog, WorkoutText
         HasFailed = false;
         HasSaveFailed = false;
         Sections = texts.CreateTemplateSections(catalog.Handle(new GetTemplateCatalogQuery()));
+        await _saving;
         try
         {
             var sports = await catalog.Handle(new GetTemplateSportsQuery(), CancellationToken.None);
-            _selectedSport = sports.Selected;
+            _savedSport = _pickedSport = sports.Selected;
             SportOptions = texts.CreateSportOptions(sports.Sports, sport => sport == sports.Selected);
             HasSportChoice = sports.Sports.Count > 1;
         }
@@ -56,30 +60,48 @@ public partial class CatalogViewModel(WorkoutCatalogService catalog, WorkoutText
         }
     }
 
-    [RelayCommand]
-    private async Task SelectSportAsync(SportOption? option)
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task SelectSportAsync(SportOption? option)
     {
-        if (option is null || option.Sport == _selectedSport)
+        if (option is null || option.Sport == _pickedSport)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         logger.Info(LogCategory, $"UserAction: SelectTemplateSport {option.Sport}");
-        HasSaveFailed = false;
+        _pickedSport = option.Sport;
+        ShowSelection(option.Sport);
+        _saving = SaveSportAsync(_saving, option.Sport);
+        return _saving;
+    }
+
+    /// <summary>Stores a pick once the previous one is done; a failed latest pick puts the switch back on the stored sport.</summary>
+    private async Task SaveSportAsync(Task previous, CombatSport sport)
+    {
+        await previous;
         try
         {
-            await catalog.Handle(new SelectTemplateSportCommand(option.Sport), CancellationToken.None);
-            _selectedSport = option.Sport;
+            await catalog.Handle(new SelectTemplateSportCommand(sport), CancellationToken.None);
+            _savedSport = sport;
+            HasSaveFailed = false;
         }
         catch (Exception exception)
         {
-            logger.Error(LogCategory, $"Picking {option.Sport} for the templates failed.", exception);
+            logger.Error(LogCategory, $"Picking {sport} for the templates failed.", exception);
             HasSaveFailed = true;
+            if (_pickedSport == sport)
+            {
+                _pickedSport = _savedSport;
+                ShowSelection(_savedSport);
+            }
         }
+    }
 
+    private void ShowSelection(CombatSport sport)
+    {
         foreach (var offered in SportOptions)
         {
-            offered.IsSelected = offered.Sport == _selectedSport;
+            offered.IsSelected = offered.Sport == sport;
         }
     }
 
@@ -95,8 +117,9 @@ public partial class CatalogViewModel(WorkoutCatalogService catalog, WorkoutText
         HasFailed = false;
         try
         {
+            await _saving;
             var plan = await catalog.Handle(new PlanTemplateWorkoutQuery(entry.TemplateId), CancellationToken.None);
-            await sheet.ShowAsync(entry.Name, entry.Summary, plan);
+            await sheet.ShowAsync(entry.Name, texts.SportSummary(plan), plan);
         }
         catch (Exception exception)
         {
