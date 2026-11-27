@@ -85,6 +85,22 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.CanSwitchCueStyle, Is.False);
     }
 
+    [Test]
+    public async Task TheCueStyleButton_LeavesWithTheOtherControlsWhenTheWorkoutFails()
+    {
+        var load = await StartAsync();
+        var running = _sut.CanSwitchCueStyle;
+        var changed = new List<string?>();
+        _sut.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+
+        _sut.HasFailed = true;
+
+        Assert.That((running, _sut.CanSwitchCueStyle), Is.EqualTo((true, false)));
+        Assert.That(changed, Does.Contain(nameof(ActiveWorkoutViewModel.CanSwitchCueStyle)));
+        _sut.HasFailed = false;
+        await Finish(load);
+    }
+
     private async Task<Task> StartAsync()
     {
         _launcher.Prepare(Plan);
