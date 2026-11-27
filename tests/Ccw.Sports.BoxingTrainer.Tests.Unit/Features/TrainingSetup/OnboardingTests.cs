@@ -2,6 +2,8 @@ using System.Globalization;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui;
 using Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
@@ -34,14 +36,14 @@ public sealed class OnboardingTests
     }
 
     /// <summary>A tour view model over in-memory stores, also used to build the tour page in startup tests.</summary>
-    internal static OnboardingViewModel CreateTour(InMemorySettings settings, OnboardingService service)
+    internal static OnboardingViewModel CreateTour(InMemorySettings settings, OnboardingService service, IUserPreferencesPort? preferences = null)
     {
         var rig = new ExecutionTestRig();
         var style = new VoiceCueStyleService(settings);
         var coach = new CoachSetupViewModel(
             style, new VoiceSelectionService(settings, Substitute.For<IAudioManifestPort>()), new VoiceSampleService(rig.Audio, style, rig.Registry),
             Substitute.For<IAppNavigationService>(), Substitute.For<IAppLogger>());
-        var sports = new SportChoiceViewModel(new UserPreferencesService(new InMemoryUserPreferencesPort()), new WorkoutTexts(), Substitute.For<IAppLogger>());
+        var sports = new SportChoiceViewModel(new UserPreferencesService(preferences ?? new InMemoryUserPreferencesPort()), new WorkoutTexts(), Substitute.For<IAppLogger>());
         return new OnboardingViewModel(sports, coach, service, Substitute.For<IAppLogger>());
     }
 
@@ -92,6 +94,51 @@ public sealed class OnboardingTests
         _sut.SkipCommand.Execute(null);
 
         Assert.That(new OnboardingService(_settings).IsCompleted, Is.True);
+    }
+
+    [Test]
+    public async Task Skip_WhileASportIsBeingSaved_CompletesOnlyAfterTheSave()
+    {
+        var store = new InMemoryUserPreferencesPort();
+        var gate = new GatedUserPreferencesPort(store);
+        var tour = CreateTour(_settings, _service, gate);
+        await tour.Sports.LoadCommand.ExecuteAsync(null);
+        var save = gate.HoldNextSave();
+        var muayThai = tour.Sports.Options.Single(o => o.Sport == CombatSport.MuayThai);
+        muayThai.IsSelected = true;
+        var saving = tour.Sports.ToggleCommand.ExecuteAsync(muayThai);
+
+        var skipping = tour.SkipCommand.ExecuteAsync(null);
+        var doneEarly = _service.IsCompleted;
+        save.SetResult();
+        await Task.WhenAll(saving, skipping);
+
+        Assert.That((doneEarly, _service.IsCompleted), Is.EqualTo((false, true)));
+        Assert.That(store.Stored!.Sports, Does.Contain(CombatSport.MuayThai));
+    }
+
+    [Test]
+    public async Task Skip_WhenThePendingSaveFails_ShowsTheSportPageAndTheNextSkipLeaves()
+    {
+        var store = new InMemoryUserPreferencesPort();
+        var gate = new GatedUserPreferencesPort(store);
+        var tour = CreateTour(_settings, _service, gate);
+        await tour.Sports.LoadCommand.ExecuteAsync(null);
+        var save = gate.HoldNextSave();
+        var muayThai = tour.Sports.Options.Single(o => o.Sport == CombatSport.MuayThai);
+        muayThai.IsSelected = true;
+        var saving = tour.Sports.ToggleCommand.ExecuteAsync(muayThai);
+        tour.PageIndex = 3;
+
+        var skipping = tour.SkipCommand.ExecuteAsync(null);
+        store.Failure = new UserDataStoreException(UserDataStoreError.Unavailable, "down");
+        save.SetResult();
+        await Task.WhenAll(saving, skipping);
+        var afterFirst = (tour.PageIndex, tour.Sports.HasSaveFailed, _service.IsCompleted);
+        await tour.SkipCommand.ExecuteAsync(null);
+
+        Assert.That(afterFirst, Is.EqualTo((1, true, false)));
+        Assert.That(_service.IsCompleted, Is.True);
     }
 
     [Test]

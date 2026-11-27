@@ -64,6 +64,9 @@ public partial class CoachSetupViewModel(
         }
     }
 
+    /// <summary>Completes when every voice pick made so far has been saved or has failed.</summary>
+    public Task PendingSave => _savingVoice;
+
     [RelayCommand]
     private async Task LoadAsync()
     {

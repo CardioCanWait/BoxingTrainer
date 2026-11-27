@@ -134,9 +134,9 @@ public sealed class MauiStartupCompositionTests
             new Ccw.Sports.BoxingTrainer.Maui.UiServices.Language.SystemUiCulture("en-US"),
             Substitute.For<IAppLogger>()));
 
-    internal static IServiceProvider CreateServiceProvider(Func<AppShell> shellFactory, PrivacyPolicyService? privacyPolicy = null, OnboardingService? onboarding = null)
+    internal static IServiceProvider CreateServiceProvider(Func<AppShell> shellFactory, PrivacyPolicyService? privacyPolicy = null, OnboardingService? onboarding = null, INotificationRuleStore? rules = null)
     {
-        var lifecycle = CreateNotificationLifecycle();
+        var lifecycle = CreateNotificationLifecycle(rules);
         var routeNavigator = CreateRouteNavigator();
         var serviceProvider = Substitute.For<IServiceProvider>();
         serviceProvider.GetService(typeof(AppShell)).Returns(_ => shellFactory());
@@ -164,9 +164,9 @@ public sealed class MauiStartupCompositionTests
     private static NotificationRouteNavigator CreateRouteNavigator() =>
         new(new NotificationActivationDispatcher(Substitute.For<IAppLogger>(), new NoOpTelemetry()));
 
-    private static NotificationAppLifecycle CreateNotificationLifecycle()
+    private static NotificationAppLifecycle CreateNotificationLifecycle(INotificationRuleStore? rules)
     {
-        var store = Substitute.For<INotificationRuleStore>();
+        var store = rules ?? Substitute.For<INotificationRuleStore>();
         store.GetAll().Returns([]);
         var permission = Substitute.For<INotificationPermission>();
         permission.GetStatusAsync(Arg.Any<CancellationToken>()).Returns(NotificationPermissionStatus.Unavailable);

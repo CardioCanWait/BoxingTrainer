@@ -8,11 +8,13 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 /// <summary>
 /// View model of the first-start setup tour: four pages (what the app does, the sports, the coach, how a workout works) walked with Next and Back. The sport and
 /// coach pages use the same view models as the training settings page, so every choice is saved as it is made. Every page can be skipped; skipping or finishing
-/// completes the tour through <see cref="OnboardingService"/> and keeps the choices made so far.
+/// completes the tour through <see cref="OnboardingService"/> once the choices made so far are saved.
 /// </summary>
 public partial class OnboardingViewModel(SportChoiceViewModel sports, CoachSetupViewModel coach, OnboardingService onboarding, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Onboarding";
+    private const int SportsPage = 1;
+    private const int CoachPage = 2;
     private const int LastPage = 3;
 
     [ObservableProperty]
@@ -29,10 +31,10 @@ public partial class OnboardingViewModel(SportChoiceViewModel sports, CoachSetup
     public bool IsWelcomePage => PageIndex == 0;
 
     /// <summary>Whether the sport page is shown.</summary>
-    public bool IsSportsPage => PageIndex == 1;
+    public bool IsSportsPage => PageIndex == SportsPage;
 
     /// <summary>Whether the coach page is shown.</summary>
-    public bool IsCoachPage => PageIndex == 2;
+    public bool IsCoachPage => PageIndex == CoachPage;
 
     /// <summary>Whether the page about training is shown.</summary>
     public bool IsWorkoutPage => PageIndex == LastPage;
@@ -47,16 +49,16 @@ public partial class OnboardingViewModel(SportChoiceViewModel sports, CoachSetup
     private Task LoadAsync() => Task.WhenAll(Sports.LoadCommand.ExecuteAsync(null), Coach.LoadCommand.ExecuteAsync(null));
 
     [RelayCommand]
-    private void Next()
+    private Task NextAsync()
     {
         if (IsWorkoutPage)
         {
             logger.Info(LogCategory, "UserAction: FinishTour");
-            onboarding.Complete();
-            return;
+            return CompleteAsync();
         }
 
         PageIndex++;
+        return Task.CompletedTask;
     }
 
     [RelayCommand]
@@ -69,9 +71,32 @@ public partial class OnboardingViewModel(SportChoiceViewModel sports, CoachSetup
     }
 
     [RelayCommand]
-    private void Skip()
+    private Task SkipAsync()
     {
         logger.Info(LogCategory, $"UserAction: SkipTour on page {PageIndex + 1}");
-        onboarding.Complete();
+        return CompleteAsync();
+    }
+
+    /// <summary>
+    /// Completes the tour once the choices are saved. A save that fails during this wait returns to its page, where the error is shown; leaving again
+    /// completes the tour, so a device that cannot save never traps the user.
+    /// </summary>
+    private async Task CompleteAsync()
+    {
+        var sportsHadFailed = Sports.HasSaveFailed;
+        var coachHadFailed = Coach.HasSaveFailed;
+        await Task.WhenAll(Sports.PendingSave, Coach.PendingSave);
+        if (Sports.HasSaveFailed && !sportsHadFailed)
+        {
+            PageIndex = SportsPage;
+        }
+        else if (Coach.HasSaveFailed && !coachHadFailed)
+        {
+            PageIndex = CoachPage;
+        }
+        else
+        {
+            onboarding.Complete();
+        }
     }
 }

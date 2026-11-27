@@ -23,6 +23,7 @@ public partial class App : Microsoft.Maui.Controls.Application
 {
     private readonly IServiceProvider _services;
     private int _appStarted;
+    private Window? _tourWindow;
 
     public App(IServiceProvider services, ISettings settings, AppLanguageService languageService)
     {
@@ -40,7 +41,7 @@ public partial class App : Microsoft.Maui.Controls.Application
         if (policy.IsAccepted)
         {
             var window = new Window();
-            ShowTourOrShell(window);
+            ShowTourOrShell(window, isOnScreen: false);
             return window;
         }
 
@@ -58,7 +59,7 @@ public partial class App : Microsoft.Maui.Controls.Application
         try
         {
             await policy.AskAsync(promptPage);
-            await MainThread.InvokeOnMainThreadAsync(() => ShowTourOrShell(window));
+            await MainThread.InvokeOnMainThreadAsync(() => ShowTourOrShell(window, isOnScreen: true));
         }
         catch (Exception exception)
         {
@@ -66,16 +67,17 @@ public partial class App : Microsoft.Maui.Controls.Application
         }
     }
 
-    /// <summary>Puts the setup tour on the window while it is not done, and the shell otherwise.</summary>
-    private void ShowTourOrShell(Window window)
+    /// <summary>Puts the setup tour on the window while it is not done, and the shell otherwise. <paramref name="isOnScreen"/> says the window is already showing a page.</summary>
+    private void ShowTourOrShell(Window window, bool isOnScreen)
     {
         var onboarding = _services.GetRequiredService<OnboardingService>();
         if (onboarding.IsCompleted)
         {
-            ShowShell(window);
+            ShowShell(window, isOnScreen);
             return;
         }
 
+        _tourWindow = window;
         window.Page = _services.GetRequiredService<OnboardingPage>();
         _ = ContinueAfterTourAsync(onboarding, window);
     }
@@ -87,7 +89,11 @@ public partial class App : Microsoft.Maui.Controls.Application
         {
             // Resumes on the UI thread, where the window was shown.
             await onboarding.Completion;
-            ShowShell(window);
+            // A recreated window replaces the one before it: only the latest one gets the shell.
+            if (ReferenceEquals(window, _tourWindow))
+            {
+                ShowShell(window, isOnScreen: true);
+            }
         }
         catch (Exception exception)
         {
@@ -95,14 +101,14 @@ public partial class App : Microsoft.Maui.Controls.Application
         }
     }
 
-    private void ShowShell(Window window)
+    private void ShowShell(Window window, bool isOnScreen)
     {
         window.Page = _services.GetRequiredService<AppShell>();
-        StartApp(window);
+        StartApp(window, isOnScreen);
     }
 
     /// <summary>Starts the app's background work and hooks for a window whose page is the shell.</summary>
-    private void StartApp(Window window)
+    private void StartApp(Window window, bool isOnScreen)
     {
         if (Interlocked.Exchange(ref _appStarted, 1) != 0)
         {
@@ -111,6 +117,12 @@ public partial class App : Microsoft.Maui.Controls.Application
 
         _services.GetRequiredService<CuratedCatalogLaunchSync>().Start();
         _services.GetRequiredService<NotificationRouteNavigator>().Attach();
-        _services.GetRequiredService<NotificationAppLifecycle>().Attach(window);
+        var notifications = _services.GetRequiredService<NotificationAppLifecycle>();
+        notifications.Attach(window);
+        if (isOnScreen)
+        {
+            // The window was activated before the hooks existed, so this start's foreground check would otherwise wait for the next return to the app.
+            _ = notifications.HandleForegroundAsync();
+        }
     }
 }

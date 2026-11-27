@@ -52,6 +52,9 @@ public partial class SportChoiceViewModel(UserPreferencesService preferences, Wo
         }
     }
 
+    /// <summary>Completes when every sport change made so far has been saved or has failed.</summary>
+    public Task PendingSave => _saving;
+
     /// <summary>Applies the selection state the control gave <paramref name="option"/>.</summary>
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task ToggleAsync(SportOption? option)

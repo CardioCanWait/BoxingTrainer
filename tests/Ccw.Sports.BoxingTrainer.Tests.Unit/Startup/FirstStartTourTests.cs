@@ -1,5 +1,6 @@
 using Ccw.Foundation.Abstractions;
 using Ccw.Foundation.Language;
+using Ccw.Foundation.Notifications;
 using Ccw.Sports.BoxingTrainer.Maui;
 using Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.Views;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Onboarding;
@@ -22,32 +23,63 @@ public sealed class FirstStartTourTests
     [TearDown]
     public void TearDown() => DispatcherProvider.SetCurrent(null);
 
-    [Test]
-    public void CreateWindow_OnFirstStart_ShowsTheTourAndBuildsTheShellOnlyWhenItIsDone()
+    private AppLanguageService _language = null!;
+    private OnboardingService _onboarding = null!;
+    private INotificationRuleStore _rules = null!;
+    private int _shells;
+
+    private App CreateFirstStartApp()
     {
         var settings = Substitute.For<ISettings>();
-        var languageService = new AppLanguageService(settings, new AppLanguageOptions(_ => { }, [], () => LanguagePickerTexts.Default));
+        _language = new AppLanguageService(settings, new AppLanguageOptions(_ => { }, [], () => LanguagePickerTexts.Default));
         var tourSettings = new InMemorySettings();
-        var onboarding = new OnboardingService(tourSettings);
-        var shells = 0;
+        _onboarding = new OnboardingService(tourSettings);
+        _rules = Substitute.For<INotificationRuleStore>();
+        _rules.GetAll().Returns([]);
+        _shells = 0;
+        AppShell? shell = null;
         var provider = MauiStartupCompositionTests.CreateServiceProvider(
             () =>
             {
-                shells++;
-                return MauiStartupCompositionTests.CreateShell(languageService);
+                _shells++;
+                return shell ??= MauiStartupCompositionTests.CreateShell(_language);
             },
-            onboarding: onboarding);
-        OnboardingPage? tour = null;
-        provider.GetService(typeof(OnboardingPage)).Returns(_ => tour = new OnboardingPage(OnboardingTests.CreateTour(tourSettings, onboarding)));
-        var app = new App(provider, settings, languageService);
+            onboarding: _onboarding,
+            rules: _rules);
+        provider.GetService(typeof(OnboardingPage)).Returns(_ => new OnboardingPage(OnboardingTests.CreateTour(tourSettings, _onboarding)));
+        return new App(provider, settings, _language);
+    }
 
-        var window = (Window)((Microsoft.Maui.IApplication)app).CreateWindow(null);
-        var first = (Page: window.Page, Shells: shells);
-        onboarding.Complete();
+    private static Window CreateWindow(App app) => (Window)((Microsoft.Maui.IApplication)app).CreateWindow(null);
 
-        Assert.That(first, Is.EqualTo(((Page?)tour, 0)));
+    [Test]
+    public void CreateWindow_OnFirstStart_ShowsTheTourAndBuildsTheShellOnlyWhenItIsDone()
+    {
+        var window = CreateWindow(CreateFirstStartApp());
+        var first = (Tour: window.Page is OnboardingPage, Shells: _shells, Checked: _rules.ReceivedCalls().Count());
+
+        _onboarding.Complete();
+
+        Assert.That(first, Is.EqualTo((true, 0, 0)));
         Assert.That(() => window.Page, Is.InstanceOf<AppShell>().After(2000, 20));
-        Assert.That(shells, Is.EqualTo(1));
+        Assert.That(_shells, Is.EqualTo(1));
+        // The window was on screen before the notification hooks existed, so the foreground check runs at once.
+        Assert.That(() => _rules.ReceivedCalls().Count(), Is.GreaterThan(0).After(2000, 20));
+    }
+
+    [Test]
+    public async Task AWindowRecreatedDuringTheTour_AloneGetsTheShell()
+    {
+        var app = CreateFirstStartApp();
+        var old = CreateWindow(app);
+        var current = CreateWindow(app);
+
+        _onboarding.Complete();
+
+        Assert.That(() => current.Page, Is.InstanceOf<AppShell>().After(2000, 20));
+        await Task.Delay(100);
+        Assert.That(old.Page, Is.InstanceOf<OnboardingPage>());
+        Assert.That(_shells, Is.EqualTo(1));
     }
 
     /// <summary>Gives every thread a dispatcher that runs work at once.</summary>
