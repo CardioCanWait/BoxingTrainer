@@ -2,6 +2,7 @@ using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Sports;
@@ -22,6 +23,7 @@ public partial class SportChoiceViewModel(UserPreferencesService preferences, Wo
     private IReadOnlyList<CombatSport> _saved = [];
     private IReadOnlyList<CombatSport> _picked = [];
     private Task _saving = Task.CompletedTask;
+    private int _picks;
 
     [ObservableProperty]
     private IReadOnlyList<SportOption> options = [];
@@ -37,10 +39,19 @@ public partial class SportChoiceViewModel(UserPreferencesService preferences, Wo
     {
         HasSaveFailed = false;
         HasLoadFailed = false;
-        await _saving;
         try
         {
-            var stored = await preferences.Handle(new GetUserPreferencesQuery(), CancellationToken.None);
+            UserPreferences stored;
+            int seen;
+            do
+            {
+                // A change made while the choices are read would be overwritten by the older answer, so they are read again.
+                seen = _picks;
+                await _saving;
+                stored = await preferences.Handle(new GetUserPreferencesQuery(), CancellationToken.None);
+            }
+            while (seen != _picks);
+
             _saved = _picked = stored.Sports;
             Options = texts.CreateSportOptions(Enum.GetValues<CombatSport>(), _picked.Contains);
         }
@@ -74,6 +85,8 @@ public partial class SportChoiceViewModel(UserPreferencesService preferences, Wo
 
         logger.Info(LogCategory, $"UserAction: ToggleSport {option.Sport} {option.IsSelected}");
         _picked = changed;
+        HasSaveFailed = false;
+        _picks++;
         _saving = SaveAsync(_saving, changed);
         return _saving;
     }

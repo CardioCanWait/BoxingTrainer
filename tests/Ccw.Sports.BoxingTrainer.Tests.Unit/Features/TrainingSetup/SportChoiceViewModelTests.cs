@@ -120,6 +120,19 @@ public sealed class SportChoiceViewModelTests
     }
 
     [Test]
+    public async Task AChangeMadeWhileTheScreenReloads_IsNotOverwritten()
+    {
+        var read = _gate.HoldNextLoad();
+
+        var reloading = _sut.LoadCommand.ExecuteAsync(null);
+        await SetAsync(CombatSport.MuayThai, true);
+        read.SetResult();
+        await reloading;
+
+        Assert.That(Selected, Is.EqualTo(new[] { CombatSport.Boxing, CombatSport.MuayThai }));
+    }
+
+    [Test]
     public async Task AChangeThatCannotBeSaved_ShowsTheStoredChoiceAndSaysSo()
     {
         _store.Failure = new UserDataStoreException(UserDataStoreError.Unavailable, "down");

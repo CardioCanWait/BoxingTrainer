@@ -1,3 +1,4 @@
+using Ccw.Foundation;
 using Ccw.Foundation.Abstractions;
 using Ccw.Foundation.Language;
 using Ccw.Foundation.Notifications;
@@ -26,6 +27,7 @@ public sealed class FirstStartTourTests
     private AppLanguageService _language = null!;
     private OnboardingService _onboarding = null!;
     private INotificationRuleStore _rules = null!;
+    private IAppStartupSequence _startup = null!;
     private int _shells;
 
     private App CreateFirstStartApp()
@@ -46,6 +48,8 @@ public sealed class FirstStartTourTests
             },
             onboarding: _onboarding,
             rules: _rules);
+        _startup = Substitute.For<IAppStartupSequence>();
+        provider.GetService(typeof(IAppStartupSequence)).Returns(_startup);
         provider.GetService(typeof(OnboardingPage)).Returns(_ => new OnboardingPage(OnboardingTests.CreateTour(tourSettings, _onboarding)));
         return new App(provider, settings, _language);
     }
@@ -57,6 +61,7 @@ public sealed class FirstStartTourTests
     {
         var window = CreateWindow(CreateFirstStartApp());
         var first = (Tour: window.Page is OnboardingPage, Shells: _shells, Checked: _rules.ReceivedCalls().Count());
+        var startedEarly = _startup.ReceivedCalls().Any();
 
         _onboarding.Complete();
 
@@ -65,6 +70,9 @@ public sealed class FirstStartTourTests
         Assert.That(_shells, Is.EqualTo(1));
         // The window was on screen before the notification hooks existed, so the foreground check runs at once.
         Assert.That(() => _rules.ReceivedCalls().Count(), Is.GreaterThan(0).After(2000, 20));
+        // Foundation's startup call is repeated once the shell exists, so that it can attach its screen tracking.
+        Assert.That(startedEarly, Is.False);
+        Assert.That(() => _startup.ReceivedCalls().Count(), Is.EqualTo(1).After(2000, 20));
     }
 
     [Test]

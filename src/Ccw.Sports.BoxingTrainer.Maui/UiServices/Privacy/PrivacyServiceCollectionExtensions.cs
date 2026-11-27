@@ -1,5 +1,6 @@
 using Ccw.Sports.BoxingTrainer.CompositionRoot;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Language;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Onboarding;
 using Ccw.Foundation.Abstractions;
 using Ccw.Foundation.Language;
 using Ccw.Foundation.Maui.Logging;
@@ -11,7 +12,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Privacy;
 /// <summary>
 /// Registers the app's privacy services in one place so <see cref="MauiProgram"/> stays small: the privacy options entry
 /// (<see cref="PrivacySettingsService"/>), the privacy policy prompt and link (<see cref="PrivacyPolicyService"/>) and the
-/// alert display that holds back other alerts until the policy is accepted (<see cref="PolicyGatedAlertDisplay"/>).
+/// alert display that holds back other alerts until the policy is accepted and the setup tour is done (<see cref="PolicyGatedAlertDisplay"/>).
 /// </summary>
 public static class PrivacyServiceCollectionExtensions
 {
@@ -34,7 +35,9 @@ public static class PrivacyServiceCollectionExtensions
         services.AddKeyedSingleton<Func<(bool AdsPersonalized, bool CrashReports), Task<(bool AdsPersonalized, bool CrashReports)?>>>(
             ConsentNoticeKeys.HuaweiPrivacyChoicesPrompt,
             (sp, _) => sp.GetRequiredService<PrivacyChoicesPromptService>().ShowAsync);
-        services.AddSingleton<IAlertDisplay>(sp => new PolicyGatedAlertDisplay(new MauiAlertDisplay(), () => sp.GetRequiredService<PrivacyPolicyService>().IsAccepted));
+        services.AddSingleton<IAlertDisplay>(sp => new PolicyGatedAlertDisplay(
+            new MauiAlertDisplay(),
+            () => sp.GetRequiredService<PrivacyPolicyService>().IsAccepted && sp.GetRequiredService<OnboardingService>().IsCompleted));
         return services;
     }
 }

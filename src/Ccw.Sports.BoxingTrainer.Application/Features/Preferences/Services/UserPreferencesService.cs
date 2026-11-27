@@ -27,7 +27,8 @@ public sealed class UserPreferencesService(IUserPreferencesPort store)
         }
 
         // A failed write is reported to whoever asked for it; the read only has to come after it.
-        await pending.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        await pending.WaitAsync(ct).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        ct.ThrowIfCancellationRequested();
         return await ReadAsync(ct).ConfigureAwait(false);
     }
 

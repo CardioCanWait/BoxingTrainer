@@ -138,6 +138,23 @@ public sealed class SportChoiceScreensTests
     }
 
     [Test]
+    public async Task Templates_APickMadeWhileTheScreenReloads_IsNotOverwritten()
+    {
+        Train(CombatSport.Boxing, CombatSport.MuayThai);
+        var screen = Templates();
+        await screen.LoadCommand.ExecuteAsync(null);
+        var read = _gate.HoldNextLoad();
+
+        var reloading = screen.LoadCommand.ExecuteAsync(null);
+        await screen.SelectSportCommand.ExecuteAsync(screen.SportOptions.Single(o => o.Sport == CombatSport.MuayThai));
+        read.SetResult();
+        await reloading;
+
+        Assert.That(screen.SportOptions.Single(o => o.IsSelected).Sport, Is.EqualTo(CombatSport.MuayThai));
+        Assert.That(_store.Stored!.TemplateSport, Is.EqualTo(CombatSport.MuayThai));
+    }
+
+    [Test]
     public void Cards_NameTheSport()
     {
         var plan = Workout();

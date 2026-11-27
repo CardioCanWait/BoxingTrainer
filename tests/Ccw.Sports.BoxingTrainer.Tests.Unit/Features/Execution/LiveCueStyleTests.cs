@@ -1,8 +1,10 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
@@ -36,10 +38,22 @@ public sealed class LiveCueStyleTests
     private static async Task SwitchWhileTheNextCommandWaits(ExecutionTestRig rig, TimeSpan untilJustBeforeIt)
     {
         await rig.Pump(untilJustBeforeIt);
-        var blocker = rig.Audio.Handle(new EnqueueAudioCueCommand([new AudioFragmentKey(AudioFragmentCategory.Technique, "jumping-jacks")], AudioCuePriority.High), CancellationToken.None);
+        var blocker = Block(rig);
         await rig.Pump(TimeSpan.FromMilliseconds(600));
         rig.CueStyles.Handle(new ToggleCueStyleCommand());
         await rig.PumpUntilDone(blocker, Limit);
+    }
+
+    /// <summary>Occupies the voice with the long exercise name.</summary>
+    private static Task<AudioCueResult> Block(ExecutionTestRig rig) =>
+        rig.Audio.Handle(new EnqueueAudioCueCommand([new AudioFragmentKey(AudioFragmentCategory.Technique, "jumping-jacks")], AudioCuePriority.High), CancellationToken.None);
+
+    private static void SlowToTheLimit(ExecutionTestRig rig)
+    {
+        for (var step = 0; step < 10; step++)
+        {
+            rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Slower));
+        }
     }
 
     private static List<string> AfterTheBlocker(ExecutionTestRig rig) => [.. Spoken(rig).SkipWhile(name => name != "jumping-jacks").Skip(1)];
@@ -57,6 +71,28 @@ public sealed class LiveCueStyleTests
 
         Assert.That(AfterTheBlocker(rig), Is.Not.Empty.And.All.StartsWith("number-"));
         Assert.That(AfterTheBlocker(rig)[0], Is.EqualTo("number-2"), "the waiting command is spoken, not skipped");
+    }
+
+    [Test]
+    public async Task ACommandDroppedAsLate_IsNotSpokenAgainWhenTheStyleIsSwitched()
+    {
+        var drill = WorkoutPlanFixtures.Drill("d", DrillExecutionMode.IndividualCommands, 30);
+        var interval = drill.CommandInterval;
+        var rig = new ExecutionTestRig(new VoiceCueStyleService(new InMemorySettings()),
+            new Dictionary<string, int> { ["jumping-jacks"] = (int)(interval.TotalMilliseconds * 1.2) });
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(30, drill)));
+        await PumpUntil(rig, () => Spoken(rig).Count >= 1);
+        await rig.Pump(interval - TimeSpan.FromMilliseconds(300));
+        var blocker = Block(rig);
+        await rig.Pump(TimeSpan.FromMilliseconds(600));
+        // A slower pace puts the next command off, so the late one is dropped before the next is due.
+        SlowToTheLimit(rig);
+        await rig.PumpUntilDone(blocker, Limit);
+        await rig.Pump(TimeSpan.FromMilliseconds(100));
+        rig.CueStyles.Handle(new ToggleCueStyleCommand());
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(AfterTheBlocker(rig)[0], Is.EqualTo("number-1"), "the late second command is gone; the third one follows");
     }
 
     [Test]

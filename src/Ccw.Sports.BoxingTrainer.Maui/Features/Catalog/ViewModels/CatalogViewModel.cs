@@ -2,6 +2,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Foundation.Logging.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -22,6 +23,7 @@ public partial class CatalogViewModel(WorkoutCatalogService catalog, WorkoutText
     private CombatSport _savedSport;
     private CombatSport _pickedSport;
     private Task _saving = Task.CompletedTask;
+    private int _picks;
 
     [ObservableProperty]
     private IReadOnlyList<TemplateSection> sections = [];
@@ -44,10 +46,19 @@ public partial class CatalogViewModel(WorkoutCatalogService catalog, WorkoutText
         HasFailed = false;
         HasSaveFailed = false;
         Sections = texts.CreateTemplateSections(catalog.Handle(new GetTemplateCatalogQuery()));
-        await _saving;
         try
         {
-            var sports = await catalog.Handle(new GetTemplateSportsQuery(), CancellationToken.None);
+            TemplateSports sports;
+            int seen;
+            do
+            {
+                // A pick made while the sports are read would be overwritten by the older answer, so they are read again.
+                seen = _picks;
+                await _saving;
+                sports = await catalog.Handle(new GetTemplateSportsQuery(), CancellationToken.None);
+            }
+            while (seen != _picks);
+
             _savedSport = _pickedSport = sports.Selected;
             SportOptions = texts.CreateSportOptions(sports.Sports, sport => sport == sports.Selected);
             HasSportChoice = sports.Sports.Count > 1;
@@ -71,6 +82,7 @@ public partial class CatalogViewModel(WorkoutCatalogService catalog, WorkoutText
         logger.Info(LogCategory, $"UserAction: SelectTemplateSport {option.Sport}");
         _pickedSport = option.Sport;
         ShowSelection(option.Sport);
+        _picks++;
         _saving = SaveSportAsync(_saving, option.Sport);
         return _saving;
     }

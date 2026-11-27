@@ -4,6 +4,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -28,6 +29,7 @@ public partial class CoachSetupViewModel(
     private string _savedVoiceId = string.Empty;
     private string _pickedVoiceId = string.Empty;
     private Task _savingVoice = Task.CompletedTask;
+    private int _picks;
 
     [ObservableProperty]
     private IReadOnlyList<VoiceOption> voiceOptions = [];
@@ -73,10 +75,19 @@ public partial class CoachSetupViewModel(
         HasSaveFailed = false;
         HasLoadFailed = false;
         Show(style.Handle(new GetVoiceCueStyleQuery()));
-        await _savingVoice;
         try
         {
-            var choices = await voices.Handle(new GetVoicesQuery(), CancellationToken.None);
+            VoiceChoices choices;
+            int seen;
+            do
+            {
+                // A pick made while the voices are read would be overwritten by the older answer, so they are read again.
+                seen = _picks;
+                await _savingVoice;
+                choices = await voices.Handle(new GetVoicesQuery(), CancellationToken.None);
+            }
+            while (seen != _picks);
+
             _savedVoiceId = _pickedVoiceId = choices.SelectedVoiceId;
             VoiceOptions = [.. choices.Voices.Select(v => new VoiceOption(v.VoiceId, v.Speaker, v.VoiceId == _savedVoiceId))];
         }
@@ -100,6 +111,7 @@ public partial class CoachSetupViewModel(
         HasSaveFailed = false;
         _pickedVoiceId = option.VoiceId;
         ShowVoice(option.VoiceId);
+        _picks++;
         _savingVoice = SaveVoiceAsync(_savingVoice, option.VoiceId);
         return _savingVoice;
     }

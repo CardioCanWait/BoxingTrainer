@@ -15,12 +15,14 @@ internal sealed class GatedUserPreferencesPort(InMemoryUserPreferencesPort inner
 
     public async Task<UserPreferences?> LoadAsync(CancellationToken cancellationToken = default)
     {
+        // The answer is taken before the wait, as a slow read returns what was stored when it started.
+        var stored = await inner.LoadAsync(cancellationToken);
         if (Interlocked.Exchange(ref _load, null) is { } gate)
         {
             await gate.Task;
         }
 
-        return await inner.LoadAsync(cancellationToken);
+        return stored;
     }
 
     public async Task SaveAsync(UserPreferences preferences, CancellationToken cancellationToken = default)

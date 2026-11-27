@@ -1224,8 +1224,18 @@ internal sealed class WorkoutRun
             var (lastStart, pace) = Now();
             var maxDelay = PureCommandSchedule.ScaledInterval(cues.UnitInterval, pace);
             // A command still waiting for the voice when the user switches between names and numbers is dropped and queued again in the new style.
-            var cue = Enqueue(unit, AudioCuePriority.Normal, maxDelay > TimeSpan.Zero ? maxDelay : null, startCondition: () => CueStyle == style);
-            switch (await WaitForNextCommandAsync(cue, style, lastStart, cues.UnitInterval, drillEnd))
+            var rejected = false;
+            var cue = Enqueue(unit, AudioCuePriority.Normal, maxDelay > TimeSpan.Zero ? maxDelay : null, startCondition: () =>
+            {
+                var current = CueStyle == style;
+                if (!current)
+                {
+                    Volatile.Write(ref rejected, true);
+                }
+
+                return current;
+            });
+            switch (await WaitForNextCommandAsync(cue, () => Volatile.Read(ref rejected), lastStart, cues.UnitInterval, drillEnd))
             {
                 case CommandWait.Replaced:
                     unitIndex--;
@@ -1248,7 +1258,7 @@ internal sealed class WorkoutRun
     /// Waits, after a command of a drill was queued, until the next one is due and this one has ended. Returns early when no further command fits the drill, a
     /// skip ends it, or this command has to be queued again because the user switched between names and numbers before it started.
     /// </summary>
-    private async Task<CommandWait> WaitForNextCommandAsync(Task<AudioCueResult> cue, TechniqueCueStyle style, TimeSpan lastStart, TimeSpan interval, TimeSpan drillEnd)
+    private async Task<CommandWait> WaitForNextCommandAsync(Task<AudioCueResult> cue, Func<bool> rejectedForStyle, TimeSpan lastStart, TimeSpan interval, TimeSpan drillEnd)
     {
         TimeSpan? cueEnd = null;
         while (true)
@@ -1269,7 +1279,8 @@ internal sealed class WorkoutRun
                 due = PureCommandSchedule.NextDue(lastStart, cueEnd ?? lastStart, interval, _pacePercent);
             }
 
-            if (!skipped && WasReplaced(cue, style))
+            // Asked of the command itself: the style may have been switched back since, and a command dropped as late was not rejected for its style.
+            if (!skipped && cue.IsCompletedSuccessfully && rejectedForStyle())
             {
                 return CommandWait.Replaced;
             }
@@ -1288,10 +1299,6 @@ internal sealed class WorkoutRun
             await SaveCheckpointAsync(force: false);
         }
     }
-
-    /// <summary>Whether a command was dropped before it started because it was still worded in a style the user has since switched away from.</summary>
-    private bool WasReplaced(Task<AudioCueResult> cue, TechniqueCueStyle style) =>
-        cue.IsCompletedSuccessfully && cue.Result.Outcome == AudioCueOutcome.Dropped && CueStyle != style;
 
     /// <summary>Whether the drill is a movement the coach announces and counts down: thirty seconds in a warm-up, twenty in a round.</summary>
     private static bool IsCountedDown(DrillPlan drill) => drill.ExecutionMode == DrillExecutionMode.Conditioning

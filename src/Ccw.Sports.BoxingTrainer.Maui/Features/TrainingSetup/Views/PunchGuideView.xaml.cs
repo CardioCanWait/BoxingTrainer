@@ -17,6 +17,10 @@ public partial class PunchGuideView : Popup
         BindingContext = viewModel;
         closer.Attach(() => CloseAsync());
         SheetPopupHost.ShowScreenBehind(this);
-        CardsScroll.MaximumHeightRequest = screenHeight * CardsHeightShare;
+        // A page that was not measured yet reports no height; the cards are then left to size themselves.
+        if (screenHeight > 0)
+        {
+            CardsScroll.MaximumHeightRequest = screenHeight * CardsHeightShare;
+        }
     }
 }

@@ -4,6 +4,7 @@ using Ccw.Sports.BoxingTrainer.Maui.UiServices.CuratedCatalog;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Notifications;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Onboarding;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Privacy;
+using Ccw.Foundation;
 using Ccw.Foundation.Abstractions;
 using Ccw.Foundation.Language;
 using Ccw.Foundation.Maui.Logging;
@@ -121,8 +122,10 @@ public partial class App : Microsoft.Maui.Controls.Application
         notifications.Attach(window);
         if (isOnScreen)
         {
-            // The window was activated before the hooks existed, so this start's foreground check would otherwise wait for the next return to the app.
+            // The window was activated before the shell and its hooks existed, so this start's foreground check, and Foundation's Shell screen tracking
+            // (attached by a startup call once a Shell exists), would otherwise wait for the next return to the app.
             _ = notifications.HandleForegroundAsync();
+            _ = _services.GetService<IAppStartupSequence>()?.StartAsync();
         }
     }
 }

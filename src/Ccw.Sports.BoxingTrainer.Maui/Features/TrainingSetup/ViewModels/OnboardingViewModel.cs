@@ -85,7 +85,16 @@ public partial class OnboardingViewModel(SportChoiceViewModel sports, CoachSetup
     {
         var sportsHadFailed = Sports.HasSaveFailed;
         var coachHadFailed = Coach.HasSaveFailed;
-        await Task.WhenAll(Sports.PendingSave, Coach.PendingSave);
+        Task sports;
+        Task coach;
+        do
+        {
+            sports = Sports.PendingSave;
+            coach = Coach.PendingSave;
+            await Task.WhenAll(sports, coach);
+        }
+        while (!ReferenceEquals(sports, Sports.PendingSave) || !ReferenceEquals(coach, Coach.PendingSave));
+
         if (Sports.HasSaveFailed && !sportsHadFailed)
         {
             PageIndex = SportsPage;
