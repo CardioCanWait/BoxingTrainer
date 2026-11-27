@@ -360,8 +360,8 @@
     <comment>One-line description under the Technique home goal card: the workout gradually builds combinations from simple to advanced. ccw-localization-max-chars: 90</comment>
   </data>
   <data name="HomeGoalCoordinationDescription" xml:space="preserve">
-    <value>계속 바뀌는 콤비네이션과 단발 펀치. 지시에 집중하세요!</value>
-    <comment>One-line description under the Coordination home goal card: combinations keep changing and single punches are mixed in, so the user must listen to the coach's instructions. ccw-localization-max-chars: 90</comment>
+    <value>계속 바뀌는 콤비네이션과 단발 타격. 지시에 집중하세요!</value>
+    <comment>One-line description under the Coordination home goal card: combinations keep changing and single strikes (punches, kicks, knees or elbows) are mixed in, so the user must listen to the coach's instructions. ccw-localization-max-chars: 90</comment>
   </data>
   <data name="HomeGoalHighIntensityDescription" xml:space="preserve">
     <value>짧고 강한 라운드</value>
@@ -476,16 +476,8 @@
     <comment>Name of a beginner workout template that teaches basic punches and defence. ccw-localization-max-chars: 30</comment>
   </data>
   <data name="TemplateTechniqueBasicsDescription" xml:space="preserve">
-    <value>깨끗한 기본 펀치와 방어를 단계별로 배웁니다.</value>
+    <value>깨끗한 기본 타격과 방어를 단계별로 배웁니다.</value>
     <comment>One-line description of the Technique Basics workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="TemplateTechniqueCombinationsName" xml:space="preserve">
-    <value>기술 콤비네이션</value>
-    <comment>Name of an intermediate workout template that links moves into combinations. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateTechniqueCombinationsDescription" xml:space="preserve">
-    <value>동작을 부드러운 콤비네이션으로 연결합니다.</value>
-    <comment>One-line description of the Technique Combinations workout template. ccw-localization-max-chars: 70</comment>
   </data>
   <data name="TemplateCoordinationFlowName" xml:space="preserve">
     <value>협응 플로우</value>
@@ -494,14 +486,6 @@
   <data name="TemplateCoordinationFlowDescription" xml:space="preserve">
     <value>동작 사이의 리듬과 균형을 기르는 라운드.</value>
     <comment>One-line description of the Coordination Flow workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="TemplateSpeedHandsName" xml:space="preserve">
-    <value>스피드 핸드</value>
-    <comment>Name of a workout template for fast, explosive strikes. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateSpeedHandsDescription" xml:space="preserve">
-    <value>빠르고 폭발적인 타격을 위한 짧고 날카로운 라운드.</value>
-    <comment>One-line description of the Speed Hands workout template. ccw-localization-max-chars: 70</comment>
   </data>
   <data name="TemplatePowerRoundsName" xml:space="preserve">
     <value>파워 라운드</value>
@@ -526,14 +510,6 @@
   <data name="TemplateIntervalBurnerDescription" xml:space="preserve">
     <value>강한 몰아치기와 짧은 휴식으로 빠르게 소모.</value>
     <comment>One-line description of the Interval Burner workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="TemplateMixedConditioningName" xml:space="preserve">
-    <value>복합 컨디셔닝</value>
-    <comment>Name of a workout template that mixes cardio and strength work. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateMixedConditioningDescription" xml:space="preserve">
-    <value>유산소와 근력의 균형 잡힌 조합.</value>
-    <comment>One-line description of the Mixed Conditioning workout template. ccw-localization-max-chars: 70</comment>
   </data>
   <data name="TemplateFightSimulationName" xml:space="preserve">
     <value>실전 시뮬레이션</value>
@@ -1142,5 +1118,37 @@
   <data name="TechniqueHighKnees" xml:space="preserve">
     <value>무릎 높이 들기</value>
     <comment>Warm-up exercise: running on the spot lifting the knees high. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="SportBoxing" xml:space="preserve">
+    <value>복싱</value>
+    <comment>Name of the combat sport boxing (punches only). Use the name practitioners and federations use in this language. Shown on selection buttons and in workout summary lines. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="SportKickboxing" xml:space="preserve">
+    <value>킥복싱</value>
+    <comment>Name of the combat sport kickboxing (punches and kicks, here under K-1 rules). Use the name practitioners and federations use in this language. Shown on selection buttons and in workout summary lines. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="SportMuayThai" xml:space="preserve">
+    <value>무에타이</value>
+    <comment>Name of the combat sport Muay Thai (Thai boxing: punches, kicks, knees and elbows). Use the name practitioners and federations use in this language. Shown on selection buttons and in workout summary lines. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="WorkoutSportSummaryFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>ccw-localization-invariant: layout only. Joins the sport name {0} and the localized rounds-and-minutes summary {1} with a separator.</comment>
+  </data>
+  <data name="CatalogSportSwitchDescription" xml:space="preserve">
+    <value>종목</value>
+    <comment>Screen reader hint of the buttons above the workout templates that switch which combat sport the templates are made for. The singular word for sport. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ChoiceSaveFailed" xml:space="preserve">
+    <value>선택을 저장하지 못했습니다. 다시 시도해 주세요.</value>
+    <comment>Error message shown when a choice the user just made (for example the sport, the voice or the way the coach calls moves) could not be stored. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="CuratedShowAllSports" xml:space="preserve">
+    <value>모든 종목 보기</value>
+    <comment>Label of a switch on the curated workouts screen that also lists workouts of combat sports the user did not choose. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="CuratedEmptyForSports" xml:space="preserve">
+    <value>선택한 종목의 추천 운동이 아직 없습니다.</value>
+    <comment>Message on the curated workouts screen when workouts exist but none belongs to the combat sports the user chose. ccw-localization-max-chars: 80</comment>
   </data>
 </root>

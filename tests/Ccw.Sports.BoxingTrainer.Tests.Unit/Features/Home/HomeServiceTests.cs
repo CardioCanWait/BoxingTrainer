@@ -93,11 +93,11 @@ public sealed class HomeServiceTests
     {
         _preferences.Stored = new UserPreferences([CombatSport.MuayThai], TrainingMode.Shadowboxing);
 
-        var plan = await _catalog.Handle(new PlanTemplateWorkoutQuery("speed-hands"));
+        var plan = await _catalog.Handle(new PlanTemplateWorkoutQuery("power-rounds"));
 
         Assert.That(plan.Sport, Is.EqualTo(CombatSport.MuayThai));
         Assert.That(plan.TrainingMode, Is.EqualTo(TrainingMode.Shadowboxing));
-        Assert.That(plan.Objective, Is.EqualTo(WorkoutObjective.SpeedAndExplosiveness));
+        Assert.That(plan.Objective, Is.EqualTo(WorkoutObjective.Power));
     }
 
     [Test]

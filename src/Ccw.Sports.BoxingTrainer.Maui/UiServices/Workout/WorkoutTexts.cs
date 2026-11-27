@@ -48,6 +48,30 @@ public sealed class WorkoutTexts
     public string Summary(int rounds, int minutes) =>
         string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSummaryFormat, rounds, minutes);
 
+    /// <summary>The localized name of a combat sport.</summary>
+    public string SportName(CombatSport sport) => sport switch
+    {
+        CombatSport.Boxing => AppResources.SportBoxing,
+        CombatSport.Kickboxing => AppResources.SportKickboxing,
+        CombatSport.MuayThai => AppResources.SportMuayThai,
+        _ => throw new ArgumentOutOfRangeException(nameof(sport), sport, "Unknown sport."),
+    };
+
+    /// <summary>The summary line that also names the sport, for example "Muay Thai · 4 rounds · 15 min"; used where workouts of different sports can appear.</summary>
+    public string SportSummary(WorkoutPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSportSummaryFormat, SportName(plan.Sport), Summary(plan));
+    }
+
+    /// <summary>The choices a screen offers for the given sports, in the given order; those matched by <paramref name="isSelected"/> start selected.</summary>
+    public IReadOnlyList<SportOption> CreateSportOptions(IEnumerable<CombatSport> sports, Func<CombatSport, bool> isSelected)
+    {
+        ArgumentNullException.ThrowIfNull(sports);
+        ArgumentNullException.ThrowIfNull(isSelected);
+        return [.. sports.Select(sport => new SportOption(sport, SportName(sport), isSelected(sport)))];
+    }
+
     /// <summary>The localized names of the given objectives, in order.</summary>
     public IReadOnlyList<string> ObjectiveNames(IEnumerable<WorkoutObjective> objectives)
     {
@@ -154,10 +178,10 @@ public sealed class WorkoutTexts
 
     /// <summary>Builds the home goal card for a goal workout.</summary>
     public GoalCard CreateGoalCard(WorkoutObjective objective, WorkoutPlan plan) =>
-        new(GoalTitle(objective), GoalDescription(objective), Summary(plan), GoalImage(objective), plan);
+        new(GoalTitle(objective), GoalDescription(objective), SportSummary(plan), GoalImage(objective), plan);
 
-    /// <summary>A card entry titled by the plan's objective.</summary>
-    public WorkoutCard CreateCard(WorkoutPlan plan) => new(ObjectiveName(plan.Objective), Summary(plan), plan);
+    /// <summary>A card entry titled by the plan's objective, naming its sport.</summary>
+    public WorkoutCard CreateCard(WorkoutPlan plan) => new(ObjectiveName(plan.Objective), SportSummary(plan), plan);
 
     /// <summary>The localized heading of a template group.</summary>
     public string GroupName(TemplateGroup group) => group switch
@@ -176,12 +200,12 @@ public sealed class WorkoutTexts
         return [.. groups.Select(g => new TemplateSection(GroupName(g.Key), g.Select(CreateTemplateEntry)))];
     }
 
-    /// <summary>Builds list rows for workouts; a plan found in <paramref name="favorites"/> gets that favorite's id so its star shows as set.</summary>
+    /// <summary>Builds list rows for curated workouts, naming each one's sport; a plan found in <paramref name="favorites"/> gets that favorite's id so its star shows as set.</summary>
     public IReadOnlyList<WorkoutRow> CreateRows(IEnumerable<WorkoutPlan> plans, IReadOnlyList<FavoriteWorkout> favorites)
     {
         ArgumentNullException.ThrowIfNull(plans);
         ArgumentNullException.ThrowIfNull(favorites);
-        return [.. plans.Select(p => new WorkoutRow(ObjectiveName(p.Objective), Summary(p), p, PureFavoriteMatch.FavoriteIdFor(favorites, p)))];
+        return [.. plans.Select(p => new WorkoutRow(ObjectiveName(p.Objective), SportSummary(p), p, PureFavoriteMatch.FavoriteIdFor(favorites, p)))];
     }
 
     /// <summary>Builds list rows for saved favorites, titled by the favorite's own name when it has one.</summary>
@@ -211,13 +235,10 @@ public sealed class WorkoutTexts
     private static string TemplateName(string id) => id switch
     {
         "technique-basics" => AppResources.TemplateTechniqueBasicsName,
-        "technique-combinations" => AppResources.TemplateTechniqueCombinationsName,
         "coordination-flow" => AppResources.TemplateCoordinationFlowName,
-        "speed-hands" => AppResources.TemplateSpeedHandsName,
         "power-rounds" => AppResources.TemplatePowerRoundsName,
         "aerobic-base" => AppResources.TemplateAerobicBaseName,
         "interval-burner" => AppResources.TemplateIntervalBurnerName,
-        "mixed-conditioning" => AppResources.TemplateMixedConditioningName,
         "fight-simulation" => AppResources.TemplateFightSimulationName,
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown template."),
     };
@@ -225,13 +246,10 @@ public sealed class WorkoutTexts
     private static string TemplateDescription(string id) => id switch
     {
         "technique-basics" => AppResources.TemplateTechniqueBasicsDescription,
-        "technique-combinations" => AppResources.TemplateTechniqueCombinationsDescription,
         "coordination-flow" => AppResources.TemplateCoordinationFlowDescription,
-        "speed-hands" => AppResources.TemplateSpeedHandsDescription,
         "power-rounds" => AppResources.TemplatePowerRoundsDescription,
         "aerobic-base" => AppResources.TemplateAerobicBaseDescription,
         "interval-burner" => AppResources.TemplateIntervalBurnerDescription,
-        "mixed-conditioning" => AppResources.TemplateMixedConditioningDescription,
         "fight-simulation" => AppResources.TemplateFightSimulationDescription,
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown template."),
     };

@@ -150,7 +150,7 @@ public sealed class StartWorkoutEntryPointTests
     {
         var catalog = new WorkoutCatalogService(Preferences(), Planning(), new MutableClock(DateTimeOffset.UnixEpoch));
         var viewModel = new CatalogViewModel(catalog, new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
-        viewModel.LoadCommand.Execute(null);
+        await viewModel.LoadCommand.ExecuteAsync(null);
         var entry = viewModel.Sections.First().First();
 
         await viewModel.OpenTemplateCommand.ExecuteAsync(entry);
@@ -183,7 +183,7 @@ public sealed class StartWorkoutEntryPointTests
     [Test]
     public async Task Curated_TappingACuratedWorkoutOpensThePopupForIt()
     {
-        var viewModel = new CuratedViewModel(await SyncedCuratedCatalogAsync(), NewFavorites(), new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
+        var viewModel = new CuratedViewModel(new CuratedBrowseService(await SyncedCuratedCatalogAsync(), Preferences()), NewFavorites(), new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
         await viewModel.LoadCommand.ExecuteAsync(null);
         var row = viewModel.Rows.Single();
 

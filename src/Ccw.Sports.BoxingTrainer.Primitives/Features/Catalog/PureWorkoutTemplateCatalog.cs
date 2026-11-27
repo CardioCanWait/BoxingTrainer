@@ -19,13 +19,10 @@ public static class PureWorkoutTemplateCatalog
     public static ImmutableArray<WorkoutTemplate> All { get; } =
     [
         new("technique-basics", TemplateGroup.Technique, WorkoutObjective.Technique, SkillLevel.Beginner, ProgressionStrategy.TechnicalProgression, 3, Two, 3),
-        new("technique-combinations", TemplateGroup.Technique, WorkoutObjective.Technique, SkillLevel.Intermediate, ProgressionStrategy.TechnicalProgression, 4, Three, 4),
         new("coordination-flow", TemplateGroup.Technique, WorkoutObjective.Coordination, SkillLevel.Beginner, ProgressionStrategy.IndependentFocusRounds, 4, Two, 3),
-        new("speed-hands", TemplateGroup.Speed, WorkoutObjective.SpeedAndExplosiveness, SkillLevel.Intermediate, ProgressionStrategy.IndependentFocusRounds, 4, Two, 6),
         new("power-rounds", TemplateGroup.Speed, WorkoutObjective.Power, SkillLevel.Intermediate, ProgressionStrategy.IndependentFocusRounds, 4, Three, 7),
         new("aerobic-base", TemplateGroup.Conditioning, WorkoutObjective.AerobicConditioning, SkillLevel.Beginner, ProgressionStrategy.IndependentFocusRounds, 5, Three, 4),
         new("interval-burner", TemplateGroup.Conditioning, WorkoutObjective.HighIntensityConditioning, SkillLevel.Intermediate, ProgressionStrategy.IndependentFocusRounds, 6, Two, 8),
-        new("mixed-conditioning", TemplateGroup.Conditioning, WorkoutObjective.MixedConditioning, SkillLevel.Beginner, ProgressionStrategy.IndependentFocusRounds, 5, Three, 5),
         new("fight-simulation", TemplateGroup.Fighting, WorkoutObjective.FightOriented, SkillLevel.Advanced, ProgressionStrategy.TechnicalProgression, 6, Three, 7),
     ];
 

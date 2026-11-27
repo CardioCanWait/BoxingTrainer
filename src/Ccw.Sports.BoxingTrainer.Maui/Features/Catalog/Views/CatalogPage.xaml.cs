@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using CommunityToolkit.Maui.Extensions;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.Views;
@@ -13,6 +14,15 @@ public partial class CatalogPage : ContentPage
     {
         InitializeComponent();
         BindingContext = _viewModel = viewModel;
+    }
+
+    // Only the button that became checked reports the pick; the one that lost the check is ignored.
+    private void OnSportCheckedChanged(object? sender, CheckedChangedEventArgs args)
+    {
+        if (args.Value && sender is RadioButton { BindingContext: SportOption option })
+        {
+            _viewModel.SelectSportCommand.Execute(option);
+        }
     }
 
     /// <summary>Reloads when the tab is navigated to, but not when the Start Workout popup closes.</summary>

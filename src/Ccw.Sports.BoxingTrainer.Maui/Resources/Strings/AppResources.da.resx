@@ -361,7 +361,7 @@
   </data>
   <data name="HomeGoalCoordinationDescription" xml:space="preserve">
     <value>Skiftende kombinationer, enkelte slag. Fokus på instruktionerne!</value>
-    <comment>One-line description under the Coordination home goal card: combinations keep changing and single punches are mixed in, so the user must listen to the coach's instructions. ccw-localization-max-chars: 90</comment>
+    <comment>One-line description under the Coordination home goal card: combinations keep changing and single strikes (punches, kicks, knees or elbows) are mixed in, so the user must listen to the coach's instructions. ccw-localization-max-chars: 90</comment>
   </data>
   <data name="HomeGoalHighIntensityDescription" xml:space="preserve">
     <value>Korte, hårde runder</value>
@@ -479,14 +479,6 @@
     <value>Lær rene grundslag og forsvar trin for trin.</value>
     <comment>One-line description of the Technique Basics workout template. ccw-localization-max-chars: 70</comment>
   </data>
-  <data name="TemplateTechniqueCombinationsName" xml:space="preserve">
-    <value>Teknikkombinationer</value>
-    <comment>Name of an intermediate workout template that links moves into combinations. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateTechniqueCombinationsDescription" xml:space="preserve">
-    <value>Sæt bevægelser sammen til flydende kombinationer.</value>
-    <comment>One-line description of the Technique Combinations workout template. ccw-localization-max-chars: 70</comment>
-  </data>
   <data name="TemplateCoordinationFlowName" xml:space="preserve">
     <value>Koordinationsflow</value>
     <comment>Name of a workout template that builds rhythm and balance between moves. ccw-localization-max-chars: 30</comment>
@@ -494,14 +486,6 @@
   <data name="TemplateCoordinationFlowDescription" xml:space="preserve">
     <value>Runder, der opbygger rytme og balance mellem bevægelser.</value>
     <comment>One-line description of the Coordination Flow workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="TemplateSpeedHandsName" xml:space="preserve">
-    <value>Hurtige hænder</value>
-    <comment>Name of a workout template for fast, explosive strikes. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateSpeedHandsDescription" xml:space="preserve">
-    <value>Korte, skarpe runder til hurtige og eksplosive slag.</value>
-    <comment>One-line description of the Speed Hands workout template. ccw-localization-max-chars: 70</comment>
   </data>
   <data name="TemplatePowerRoundsName" xml:space="preserve">
     <value>Kraftrunder</value>
@@ -526,14 +510,6 @@
   <data name="TemplateIntervalBurnerDescription" xml:space="preserve">
     <value>Hårde udbrud og korte pauser for hurtig forbrænding.</value>
     <comment>One-line description of the Interval Burner workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="TemplateMixedConditioningName" xml:space="preserve">
-    <value>Blandet kondition</value>
-    <comment>Name of a workout template that mixes cardio and strength work. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateMixedConditioningDescription" xml:space="preserve">
-    <value>En afbalanceret blanding af kondi og styrke.</value>
-    <comment>One-line description of the Mixed Conditioning workout template. ccw-localization-max-chars: 70</comment>
   </data>
   <data name="TemplateFightSimulationName" xml:space="preserve">
     <value>Kampsimulering</value>
@@ -1142,5 +1118,37 @@
   <data name="TechniqueHighKnees" xml:space="preserve">
     <value>Høje knæløft</value>
     <comment>Warm-up exercise: running on the spot lifting the knees high. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="SportBoxing" xml:space="preserve">
+    <value>Boksning</value>
+    <comment>Name of the combat sport boxing (punches only). Use the name practitioners and federations use in this language. Shown on selection buttons and in workout summary lines. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="SportKickboxing" xml:space="preserve">
+    <value>Kickboxing</value>
+    <comment>Name of the combat sport kickboxing (punches and kicks, here under K-1 rules). Use the name practitioners and federations use in this language. Shown on selection buttons and in workout summary lines. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="SportMuayThai" xml:space="preserve">
+    <value>Muay Thai</value>
+    <comment>Name of the combat sport Muay Thai (Thai boxing: punches, kicks, knees and elbows). Use the name practitioners and federations use in this language. Shown on selection buttons and in workout summary lines. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="WorkoutSportSummaryFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>ccw-localization-invariant: layout only. Joins the sport name {0} and the localized rounds-and-minutes summary {1} with a separator.</comment>
+  </data>
+  <data name="CatalogSportSwitchDescription" xml:space="preserve">
+    <value>Sport</value>
+    <comment>Screen reader hint of the buttons above the workout templates that switch which combat sport the templates are made for. The singular word for sport. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ChoiceSaveFailed" xml:space="preserve">
+    <value>Dit valg kunne ikke gemmes. Prøv igen.</value>
+    <comment>Error message shown when a choice the user just made (for example the sport, the voice or the way the coach calls moves) could not be stored. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="CuratedShowAllSports" xml:space="preserve">
+    <value>Vis alle sportsgrene</value>
+    <comment>Label of a switch on the curated workouts screen that also lists workouts of combat sports the user did not choose. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="CuratedEmptyForSports" xml:space="preserve">
+    <value>Ingen udvalgte træninger til dine sportsgrene endnu.</value>
+    <comment>Message on the curated workouts screen when workouts exist but none belongs to the combat sports the user chose. ccw-localization-max-chars: 80</comment>
   </data>
 </root>

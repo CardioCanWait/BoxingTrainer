@@ -360,8 +360,8 @@
     <comment>One-line description under the Technique home goal card: the workout gradually builds combinations from simple to advanced. ccw-localization-max-chars: 90</comment>
   </data>
   <data name="HomeGoalCoordinationDescription" xml:space="preserve">
-    <value>Combo thay đổi, các cú đấm đơn. Tập trung vào chỉ dẫn!</value>
-    <comment>One-line description under the Coordination home goal card: combinations keep changing and single punches are mixed in, so the user must listen to the coach's instructions. ccw-localization-max-chars: 90</comment>
+    <value>Combo thay đổi, các đòn đơn. Tập trung vào chỉ dẫn!</value>
+    <comment>One-line description under the Coordination home goal card: combinations keep changing and single strikes (punches, kicks, knees or elbows) are mixed in, so the user must listen to the coach's instructions. ccw-localization-max-chars: 90</comment>
   </data>
   <data name="HomeGoalHighIntensityDescription" xml:space="preserve">
     <value>Hiệp ngắn, cường độ cao</value>
@@ -476,16 +476,8 @@
     <comment>Name of a beginner workout template that teaches basic punches and defence. ccw-localization-max-chars: 30</comment>
   </data>
   <data name="TemplateTechniqueBasicsDescription" xml:space="preserve">
-    <value>Học các cú đấm cơ bản và phòng thủ sạch sẽ từng bước.</value>
+    <value>Học đòn đánh cơ bản và phòng thủ chuẩn xác từng bước.</value>
     <comment>One-line description of the Technique Basics workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="TemplateTechniqueCombinationsName" xml:space="preserve">
-    <value>Kết hợp kỹ thuật</value>
-    <comment>Name of an intermediate workout template that links moves into combinations. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateTechniqueCombinationsDescription" xml:space="preserve">
-    <value>Nối các động tác thành chuỗi mượt mà.</value>
-    <comment>One-line description of the Technique Combinations workout template. ccw-localization-max-chars: 70</comment>
   </data>
   <data name="TemplateCoordinationFlowName" xml:space="preserve">
     <value>Dòng phối hợp</value>
@@ -494,14 +486,6 @@
   <data name="TemplateCoordinationFlowDescription" xml:space="preserve">
     <value>Các hiệp rèn nhịp điệu và thăng bằng giữa các động tác.</value>
     <comment>One-line description of the Coordination Flow workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="TemplateSpeedHandsName" xml:space="preserve">
-    <value>Tay nhanh</value>
-    <comment>Name of a workout template for fast, explosive strikes. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateSpeedHandsDescription" xml:space="preserve">
-    <value>Hiệp ngắn, sắc cho các cú đánh nhanh và bùng nổ.</value>
-    <comment>One-line description of the Speed Hands workout template. ccw-localization-max-chars: 70</comment>
   </data>
   <data name="TemplatePowerRoundsName" xml:space="preserve">
     <value>Hiệp sức mạnh</value>
@@ -526,14 +510,6 @@
   <data name="TemplateIntervalBurnerDescription" xml:space="preserve">
     <value>Bứt tốc mạnh và nghỉ ngắn để đốt năng lượng nhanh.</value>
     <comment>One-line description of the Interval Burner workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="TemplateMixedConditioningName" xml:space="preserve">
-    <value>Thể lực kết hợp</value>
-    <comment>Name of a workout template that mixes cardio and strength work. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateMixedConditioningDescription" xml:space="preserve">
-    <value>Pha trộn cân bằng giữa cardio và sức mạnh.</value>
-    <comment>One-line description of the Mixed Conditioning workout template. ccw-localization-max-chars: 70</comment>
   </data>
   <data name="TemplateFightSimulationName" xml:space="preserve">
     <value>Mô phỏng trận đấu</value>
@@ -1142,5 +1118,37 @@
   <data name="TechniqueHighKnees" xml:space="preserve">
     <value>Chạy nâng cao đùi</value>
     <comment>Warm-up exercise: running on the spot lifting the knees high. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="SportBoxing" xml:space="preserve">
+    <value>Quyền Anh</value>
+    <comment>Name of the combat sport boxing (punches only). Use the name practitioners and federations use in this language. Shown on selection buttons and in workout summary lines. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="SportKickboxing" xml:space="preserve">
+    <value>Kickboxing</value>
+    <comment>Name of the combat sport kickboxing (punches and kicks, here under K-1 rules). Use the name practitioners and federations use in this language. Shown on selection buttons and in workout summary lines. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="SportMuayThai" xml:space="preserve">
+    <value>Muay Thái</value>
+    <comment>Name of the combat sport Muay Thai (Thai boxing: punches, kicks, knees and elbows). Use the name practitioners and federations use in this language. Shown on selection buttons and in workout summary lines. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="WorkoutSportSummaryFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>ccw-localization-invariant: layout only. Joins the sport name {0} and the localized rounds-and-minutes summary {1} with a separator.</comment>
+  </data>
+  <data name="CatalogSportSwitchDescription" xml:space="preserve">
+    <value>Môn thể thao</value>
+    <comment>Screen reader hint of the buttons above the workout templates that switch which combat sport the templates are made for. The singular word for sport. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ChoiceSaveFailed" xml:space="preserve">
+    <value>Không lưu được lựa chọn của bạn. Vui lòng thử lại.</value>
+    <comment>Error message shown when a choice the user just made (for example the sport, the voice or the way the coach calls moves) could not be stored. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="CuratedShowAllSports" xml:space="preserve">
+    <value>Hiện tất cả môn</value>
+    <comment>Label of a switch on the curated workouts screen that also lists workouts of combat sports the user did not choose. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="CuratedEmptyForSports" xml:space="preserve">
+    <value>Chưa có bài tập tuyển chọn cho các môn của bạn.</value>
+    <comment>Message on the curated workouts screen when workouts exist but none belongs to the combat sports the user chose. ccw-localization-max-chars: 80</comment>
   </data>
 </root>

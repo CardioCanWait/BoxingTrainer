@@ -7,13 +7,18 @@
              x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Curated.Views.CuratedPage"
              x:DataType="vm:CuratedViewModel"
              Title="{x:Static res:AppResources.TabCurated}">
-    <Grid>
-        <VerticalStackLayout IsVisible="{Binding HasFailed}" Spacing="{StaticResource SpacingMd}" Margin="{StaticResource EmptyStateMargin}" VerticalOptions="Center">
+    <Grid RowDefinitions="Auto,*">
+        <!-- Shown only when there are workouts of sports the user did not choose. -->
+        <Grid IsVisible="{Binding HasOtherSports}" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingMd}" Margin="{StaticResource SportSwitchMargin}">
+            <Label Text="{x:Static res:AppResources.CuratedShowAllSports}" VerticalOptions="Center" />
+            <Switch Grid.Column="1" IsToggled="{Binding ShowAllSports, Mode=TwoWay}" SemanticProperties.Description="{x:Static res:AppResources.CuratedShowAllSports}" />
+        </Grid>
+        <VerticalStackLayout Grid.Row="1" IsVisible="{Binding HasFailed}" Spacing="{StaticResource SpacingMd}" Margin="{StaticResource EmptyStateMargin}" VerticalOptions="Center">
             <Label Text="{x:Static res:AppResources.HomeLoadFailed}" Style="{StaticResource EmptyStateText}" />
             <Button Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
         </VerticalStackLayout>
-        <Label IsVisible="{Binding IsEmpty}" Text="{x:Static res:AppResources.CuratedEmpty}" Style="{StaticResource EmptyStateText}" />
-        <CollectionView ItemsSource="{Binding Rows}" SelectionMode="None">
+        <Label Grid.Row="1" IsVisible="{Binding IsEmpty}" Text="{Binding EmptyText}" Style="{StaticResource EmptyStateText}" />
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Rows}" SelectionMode="None">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="ui:WorkoutRow">
                     <Border Style="{StaticResource ListItemCard}">
