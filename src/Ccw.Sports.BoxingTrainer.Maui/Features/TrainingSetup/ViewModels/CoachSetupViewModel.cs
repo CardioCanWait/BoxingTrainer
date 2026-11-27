@@ -12,7 +12,8 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 /// <summary>
 /// The coach choices shared by the setup tour and the training settings page: whether moves are called by name or by punch number (saved at once through
 /// <see cref="VoiceCueStyleService"/>), the coach voice (<see cref="VoiceSelectionService"/>), a short sample of both (<see cref="VoiceSampleService"/>) and the
-/// punch guide pop-up opened through <see cref="IAppNavigationService"/>.
+/// punch guide pop-up opened through <see cref="IAppNavigationService"/>. Voice picks are saved one after another so the latest wins, and voices that cannot
+/// be loaded can be loaded again.
 /// </summary>
 public partial class CoachSetupViewModel(
     VoiceCueStyleService style,
@@ -24,13 +25,18 @@ public partial class CoachSetupViewModel(
     private const string LogCategory = "CoachSetup";
 
     private TechniqueCueStyle _cueStyle = style.Handle(new GetVoiceCueStyleQuery());
-    private string _selectedVoiceId = string.Empty;
+    private string _savedVoiceId = string.Empty;
+    private string _pickedVoiceId = string.Empty;
+    private Task _savingVoice = Task.CompletedTask;
 
     [ObservableProperty]
     private IReadOnlyList<VoiceOption> voiceOptions = [];
 
     [ObservableProperty]
     private bool hasSaveFailed;
+
+    [ObservableProperty]
+    private bool hasLoadFailed;
 
     /// <summary>Whether moves are called by name; setting it to <see langword="true"/> chooses names.</summary>
     public bool IsNames
@@ -62,44 +68,66 @@ public partial class CoachSetupViewModel(
     private async Task LoadAsync()
     {
         HasSaveFailed = false;
+        HasLoadFailed = false;
         Show(style.Handle(new GetVoiceCueStyleQuery()));
+        await _savingVoice;
         try
         {
             var choices = await voices.Handle(new GetVoicesQuery(), CancellationToken.None);
-            _selectedVoiceId = choices.SelectedVoiceId;
-            VoiceOptions = [.. choices.Voices.Select(v => new VoiceOption(v.VoiceId, v.Speaker, v.VoiceId == _selectedVoiceId))];
+            _savedVoiceId = _pickedVoiceId = choices.SelectedVoiceId;
+            VoiceOptions = [.. choices.Voices.Select(v => new VoiceOption(v.VoiceId, v.Speaker, v.VoiceId == _savedVoiceId))];
         }
         catch (Exception exception)
         {
             logger.Error(LogCategory, "Loading the coach voices failed.", exception);
             VoiceOptions = [];
+            HasLoadFailed = true;
         }
     }
 
     [RelayCommand(AllowConcurrentExecutions = true)]
-    private async Task SelectVoiceAsync(VoiceOption? option)
+    private Task SelectVoiceAsync(VoiceOption? option)
     {
-        if (option is null || option.VoiceId == _selectedVoiceId)
+        if (option is null || option.VoiceId == _pickedVoiceId)
         {
-            return;
+            return Task.CompletedTask;
         }
 
         logger.Info(LogCategory, "UserAction: SelectVoice");
         HasSaveFailed = false;
+        _pickedVoiceId = option.VoiceId;
+        ShowVoice(option.VoiceId);
+        _savingVoice = SaveVoiceAsync(_savingVoice, option.VoiceId);
+        return _savingVoice;
+    }
+
+    /// <summary>Stores a voice pick once the previous one is done; a failed latest pick selects the stored voice again.</summary>
+    private async Task SaveVoiceAsync(Task previous, string voiceId)
+    {
+        await previous;
         try
         {
-            await voices.Handle(new SelectVoiceCommand(option.VoiceId), CancellationToken.None);
-            _selectedVoiceId = option.VoiceId;
+            await voices.Handle(new SelectVoiceCommand(voiceId), CancellationToken.None);
+            _savedVoiceId = voiceId;
+            HasSaveFailed = false;
         }
         catch (Exception exception)
         {
             logger.Error(LogCategory, "Saving the coach voice failed.", exception);
             HasSaveFailed = true;
+            if (_pickedVoiceId == voiceId)
+            {
+                _pickedVoiceId = _savedVoiceId;
+                ShowVoice(_savedVoiceId);
+            }
         }
+    }
 
+    private void ShowVoice(string voiceId)
+    {
         foreach (var offered in VoiceOptions)
         {
-            offered.IsSelected = offered.VoiceId == _selectedVoiceId;
+            offered.IsSelected = offered.VoiceId == voiceId;
         }
     }
 
@@ -108,6 +136,7 @@ public partial class CoachSetupViewModel(
     private async Task PlaySampleAsync()
     {
         logger.Info(LogCategory, "UserAction: PlayVoiceSample");
+        await _savingVoice;
         try
         {
             await samples.Handle(new PlayVoiceSampleCommand(), CancellationToken.None);

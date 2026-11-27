@@ -31,6 +31,7 @@
                 </DataTemplate>
             </BindableLayout.ItemTemplate>
         </VerticalStackLayout>
+        <Button IsVisible="{Binding HasLoadFailed}" Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
         <Label Text="{x:Static res:AppResources.SportsPickHint}" Style="{StaticResource CaptionText}" />
         <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" />
     </VerticalStackLayout>

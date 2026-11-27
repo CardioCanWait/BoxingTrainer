@@ -37,13 +37,11 @@ public sealed class WorkoutCatalogService(UserPreferencesService preferences, Wo
     public async Task Handle(SelectTemplateSportCommand command, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var prefs = await preferences.Handle(new GetUserPreferencesQuery(), ct).ConfigureAwait(false);
-        if (!prefs.Sports.Contains(command.Sport))
-        {
-            throw new ArgumentException($"The user does not train {command.Sport}.", nameof(command));
-        }
-
-        await preferences.Handle(new SaveUserPreferencesCommand(prefs.WithTemplateSport(command.Sport)), ct).ConfigureAwait(false);
+        await preferences.Handle(
+            new ChangeUserPreferencesCommand(current => current.Sports.Contains(command.Sport)
+                ? current.WithTemplateSport(command.Sport)
+                : throw new ArgumentException($"The user does not train {command.Sport}.", nameof(command))),
+            ct).ConfigureAwait(false);
     }
 
     /// <summary>Plans the template; throws <see cref="ArgumentException"/> for an unknown template id.</summary>

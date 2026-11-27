@@ -12,7 +12,8 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 
 /// <summary>
 /// The choice of the combat sports the user trains, shared by the setup tour and the training settings page. At least one sport stays selected. Every change is
-/// saved through <see cref="UserPreferencesService"/>, one after another so the latest choice wins; when it cannot be saved the stored choice is shown again.
+/// saved through <see cref="UserPreferencesService"/>, one after another so the latest choice wins; when it cannot be saved the stored choice is shown again. When the
+/// choices cannot be loaded the screen offers to try again.
 /// </summary>
 public partial class SportChoiceViewModel(UserPreferencesService preferences, WorkoutTexts texts, IAppLogger logger) : ObservableObject
 {
@@ -28,10 +29,14 @@ public partial class SportChoiceViewModel(UserPreferencesService preferences, Wo
     [ObservableProperty]
     private bool hasSaveFailed;
 
+    [ObservableProperty]
+    private bool hasLoadFailed;
+
     [RelayCommand]
     private async Task LoadAsync()
     {
         HasSaveFailed = false;
+        HasLoadFailed = false;
         await _saving;
         try
         {
@@ -43,6 +48,7 @@ public partial class SportChoiceViewModel(UserPreferencesService preferences, Wo
         {
             logger.Error(LogCategory, "Loading the chosen sports failed.", exception);
             Options = [];
+            HasLoadFailed = true;
         }
     }
 

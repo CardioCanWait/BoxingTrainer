@@ -1,6 +1,5 @@
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands;
-using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
@@ -109,8 +108,7 @@ public sealed partial class StartWorkoutSheetViewModel : ObservableObject
         await previous.ConfigureAwait(true);
         try
         {
-            var current = await _preferences.Handle(new GetUserPreferencesQuery()).ConfigureAwait(true);
-            await _preferences.Handle(new SaveUserPreferencesCommand(current.WithOptionalBlocks(warmUp, coolDown))).ConfigureAwait(true);
+            await _preferences.Handle(new ChangeUserPreferencesCommand(current => current.WithOptionalBlocks(warmUp, coolDown))).ConfigureAwait(true);
         }
         catch (UserDataStoreException exception)
         {

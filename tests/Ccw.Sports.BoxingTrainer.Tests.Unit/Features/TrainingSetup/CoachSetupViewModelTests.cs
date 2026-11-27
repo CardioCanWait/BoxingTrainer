@@ -20,6 +20,7 @@ public sealed class CoachSetupViewModelTests
     private InMemorySettings _settings = null!;
     private IAppNavigationService _navigation = null!;
     private ExecutionTestRig _rig = null!;
+    private Func<Task> _listing = null!;
 
     [SetUp]
     public void SetUp()
@@ -27,13 +28,19 @@ public sealed class CoachSetupViewModelTests
         _settings = new InMemorySettings();
         _navigation = Substitute.For<IAppNavigationService>();
         _rig = new ExecutionTestRig();
+        _listing = () => Task.CompletedTask;
+    }
+
+    private async Task<IReadOnlyList<VoicePackInfo>> ListAsync()
+    {
+        await _listing();
+        return [new VoicePackInfo("a", "Alex", "en-US"), new VoicePackInfo("b", "Billie", "en-US")];
     }
 
     private CoachSetupViewModel Create()
     {
         var manifests = Substitute.For<IAudioManifestPort>();
-        manifests.ListVoicesAsync(Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult<IReadOnlyList<VoicePackInfo>>(
-            [new VoicePackInfo("a", "Alex", "en-US"), new VoicePackInfo("b", "Billie", "en-US")]));
+        manifests.ListVoicesAsync(Arg.Any<CancellationToken>()).Returns(_ => new ValueTask<IReadOnlyList<VoicePackInfo>>(ListAsync()));
         var style = new VoiceCueStyleService(_settings);
         return new CoachSetupViewModel(
             style, new VoiceSelectionService(_settings, manifests), new VoiceSampleService(_rig.Audio, style, _rig.Registry), _navigation, Substitute.For<IAppLogger>());
@@ -76,6 +83,51 @@ public sealed class CoachSetupViewModelTests
 
         Assert.That(_settings.Values[VoiceCueSettingsKeys.Voice], Is.EqualTo("b"));
         Assert.That(sut.VoiceOptions.Select(v => v.IsSelected), Is.EqualTo(new[] { false, true }));
+    }
+
+    [Test]
+    public async Task PickingBackWhileTheFirstVoiceIsBeingSaved_KeepsTheLatestPick()
+    {
+        var sut = Create();
+        await sut.LoadCommand.ExecuteAsync(null);
+        var held = new TaskCompletionSource();
+        _listing = () => { _listing = () => Task.CompletedTask; return held.Task; };
+
+        var first = sut.SelectVoiceCommand.ExecuteAsync(sut.VoiceOptions[1]);
+        var second = sut.SelectVoiceCommand.ExecuteAsync(sut.VoiceOptions[0]);
+        held.SetResult();
+        await Task.WhenAll(first, second);
+
+        Assert.That(_settings.Values[VoiceCueSettingsKeys.Voice], Is.EqualTo("a"));
+        Assert.That(sut.VoiceOptions.Select(v => v.IsSelected), Is.EqualTo(new[] { true, false }));
+    }
+
+    [Test]
+    public async Task AVoiceThatCannotBeSaved_SelectsTheStoredOneAgainAndSaysSo()
+    {
+        var sut = Create();
+        await sut.LoadCommand.ExecuteAsync(null);
+        _listing = () => Task.FromException(new IOException("down"));
+
+        await sut.SelectVoiceCommand.ExecuteAsync(sut.VoiceOptions[1]);
+
+        Assert.That(sut.HasSaveFailed, Is.True);
+        Assert.That(sut.VoiceOptions.Select(v => v.IsSelected), Is.EqualTo(new[] { true, false }));
+    }
+
+    [Test]
+    public async Task VoicesThatCannotBeRead_CanBeLoadedAgain()
+    {
+        var sut = Create();
+        _listing = () => Task.FromException(new IOException("down"));
+        await sut.LoadCommand.ExecuteAsync(null);
+        var failed = (sut.HasLoadFailed, sut.VoiceOptions.Count, sut.HasSaveFailed);
+        _listing = () => Task.CompletedTask;
+
+        await sut.LoadCommand.ExecuteAsync(null);
+
+        Assert.That(failed, Is.EqualTo((true, 0, false)));
+        Assert.That((sut.HasLoadFailed, sut.VoiceOptions.Count), Is.EqualTo((false, 2)));
     }
 
     [Test]

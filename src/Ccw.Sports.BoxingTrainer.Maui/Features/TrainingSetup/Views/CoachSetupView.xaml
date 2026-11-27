@@ -33,6 +33,7 @@
         <Border Style="{StaticResource CompactCard}">
             <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
                 <Label Text="{x:Static res:AppResources.CoachVoiceHeading}" Style="{StaticResource FormSectionHeading}" SemanticProperties.HeadingLevel="Level2" />
+                <Button IsVisible="{Binding HasLoadFailed}" Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
                 <VerticalStackLayout Spacing="{StaticResource SpacingSm}" BindableLayout.ItemsSource="{Binding VoiceOptions}" RadioButtonGroup.GroupName="CoachVoice">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:VoiceOption">

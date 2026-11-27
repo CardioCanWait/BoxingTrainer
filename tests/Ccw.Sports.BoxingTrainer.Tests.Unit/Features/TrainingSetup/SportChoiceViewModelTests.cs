@@ -18,6 +18,7 @@ public sealed class SportChoiceViewModelTests
 {
     private InMemoryUserPreferencesPort _store = null!;
     private GatedUserPreferencesPort _gate = null!;
+    private UserPreferencesService _preferences = null!;
     private SportChoiceViewModel _sut = null!;
 
     [SetUp]
@@ -26,9 +27,12 @@ public sealed class SportChoiceViewModelTests
         AppResources.Culture = CultureInfo.GetCultureInfo("en");
         _store = new InMemoryUserPreferencesPort();
         _gate = new GatedUserPreferencesPort(_store);
-        _sut = new SportChoiceViewModel(new UserPreferencesService(_gate), new WorkoutTexts(), Substitute.For<IAppLogger>());
+        _preferences = new UserPreferencesService(_gate);
+        _sut = Create();
         await _sut.LoadCommand.ExecuteAsync(null);
     }
+
+    private SportChoiceViewModel Create() => new(_preferences, new WorkoutTexts(), Substitute.For<IAppLogger>());
 
     [TearDown]
     public void TearDown() => AppResources.Culture = null;
@@ -80,6 +84,39 @@ public sealed class SportChoiceViewModelTests
         await Task.WhenAll(first, second);
 
         Assert.That(_store.Stored!.Sports, Is.EqualTo(new[] { CombatSport.Kickboxing }));
+    }
+
+    [Test]
+    public async Task AScreenOpenedWhileAnEarlierOneIsStillSaving_ShowsAndKeepsTheLatestChoice()
+    {
+        var save = _gate.HoldNextSave();
+        var earlier = SetAsync(CombatSport.Kickboxing, true);
+
+        var reopened = Create();
+        var loading = reopened.LoadCommand.ExecuteAsync(null);
+        var shownEarly = reopened.Options.Count;
+        save.SetResult();
+        await Task.WhenAll(earlier, loading);
+        var muayThai = reopened.Options.Single(o => o.Sport == CombatSport.MuayThai);
+        muayThai.IsSelected = true;
+        await reopened.ToggleCommand.ExecuteAsync(muayThai);
+
+        Assert.That(shownEarly, Is.Zero);
+        Assert.That(_store.Stored!.Sports, Is.EqualTo(new[] { CombatSport.Boxing, CombatSport.Kickboxing, CombatSport.MuayThai }));
+    }
+
+    [Test]
+    public async Task SportsThatCannotBeRead_CanBeLoadedAgain()
+    {
+        _store.Failure = new UserDataStoreException(UserDataStoreError.Unavailable, "down");
+        await _sut.LoadCommand.ExecuteAsync(null);
+        var failed = (_sut.HasLoadFailed, _sut.Options.Count, _sut.HasSaveFailed);
+        _store.Failure = null;
+
+        await _sut.LoadCommand.ExecuteAsync(null);
+
+        Assert.That(failed, Is.EqualTo((true, 0, false)));
+        Assert.That((_sut.HasLoadFailed, _sut.Options.Count), Is.EqualTo((false, 3)));
     }
 
     [Test]
