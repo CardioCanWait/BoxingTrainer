@@ -20,7 +20,7 @@ public sealed class CustomWorkoutService(UserPreferencesService preferences, Wor
     {
         ArgumentNullException.ThrowIfNull(query);
         var prefs = await preferences.Handle(new GetUserPreferencesQuery(), ct).ConfigureAwait(false);
-        return PureCustomWorkoutRequest.Defaults(prefs.Sport, prefs.TrainingMode, prefs.ExcludedTechniqueIds) with
+        return PureCustomWorkoutRequest.Defaults(prefs.Sports[0], prefs.TrainingMode, prefs.ExcludedTechniqueIds) with
         {
             IncludeWarmUp = prefs.IncludeWarmUp,
             IncludeCoolDown = prefs.IncludeCoolDown,

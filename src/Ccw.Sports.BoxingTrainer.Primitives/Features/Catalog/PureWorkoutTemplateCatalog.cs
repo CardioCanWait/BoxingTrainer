@@ -49,7 +49,7 @@ public static class PureWorkoutTemplateCatalog
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(preferences);
         return new WorkoutPlanRequest(
-            preferences.Sport,
+            preferences.Sports[0],
             template.Skill,
             template.Objective,
             template.Strategy,
@@ -63,5 +63,5 @@ public static class PureWorkoutTemplateCatalog
 
     /// <summary>Stable plan id for a template planned with the given seed.</summary>
     public static string PlanId(WorkoutTemplate template, UserPreferences preferences, int seed) =>
-        $"{template.Id}-{preferences.Sport.ToString().ToLowerInvariant()}-{preferences.TrainingMode.ToString().ToLowerInvariant()}-{seed}";
+        $"{template.Id}-{preferences.Sports[0].ToString().ToLowerInvariant()}-{preferences.TrainingMode.ToString().ToLowerInvariant()}-{seed}";
 }

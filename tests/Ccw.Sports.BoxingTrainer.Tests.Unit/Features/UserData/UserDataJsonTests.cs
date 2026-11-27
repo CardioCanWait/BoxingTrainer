@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.UserData;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
@@ -50,6 +51,25 @@ public sealed class UserDataJsonTests
         Assert.That(PureUserPreferencesJson.Deserialize(PureUserPreferencesJson.Serialize(original)), Is.EqualTo(original));
         Assert.That(PureUserPreferencesJson.Deserialize(PreferencesV1), Is.EqualTo(original));
         Assert.That(PureUserPreferencesJson.Serialize(original), Does.Contain("\"schemaVersion\": 1"));
+    }
+
+    [Test]
+    public void Preferences_SeveralSports_RoundTrip_KeepingTheFirstAsSport()
+    {
+        var original = new UserPreferences([CombatSport.Kickboxing, CombatSport.MuayThai], TrainingMode.HeavyBag, templateSport: CombatSport.MuayThai);
+
+        var json = PureUserPreferencesJson.Serialize(original);
+
+        Assert.That(PureUserPreferencesJson.Deserialize(json), Is.EqualTo(original));
+        Assert.That(json, Does.Contain("\"sport\": \"kickboxing\""));
+        Assert.That(json, Does.Contain("\"sports\""));
+        Assert.That(json, Does.Contain("\"templateSport\": \"muayThai\""));
+    }
+
+    [Test]
+    public void Preferences_WithOnlyTheSingleSport_ReadAsThatSport()
+    {
+        Assert.That(PureUserPreferencesJson.Deserialize(PreferencesV1).Sports, Is.EqualTo(new[] { CombatSport.MuayThai }));
     }
 
     [Test]

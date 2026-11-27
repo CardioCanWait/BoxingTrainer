@@ -16,7 +16,12 @@ internal sealed class UserPreferencesDocumentV1
 
 internal sealed class UserPreferencesDtoV1
 {
+    // The first of the sports; documents written before several sports could be chosen carry only this one.
     public string? Sport { get; set; }
+
+    public List<string?>? Sports { get; set; }
+
+    public string? TemplateSport { get; set; }
 
     public string? TrainingMode { get; set; }
 

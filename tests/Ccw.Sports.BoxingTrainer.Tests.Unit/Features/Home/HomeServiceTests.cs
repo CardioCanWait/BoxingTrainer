@@ -89,7 +89,7 @@ public sealed class HomeServiceTests
     [Test]
     public async Task PlanTemplate_UsesTheSportAndEquipmentModeFromPreferences()
     {
-        _preferences.Stored = new UserPreferences(CombatSport.MuayThai, TrainingMode.Shadowboxing);
+        _preferences.Stored = new UserPreferences([CombatSport.MuayThai], TrainingMode.Shadowboxing);
 
         var plan = await _catalog.Handle(new PlanTemplateWorkoutQuery("speed-hands"));
 
@@ -113,7 +113,7 @@ public sealed class HomeServiceTests
     [Test]
     public async Task Customization_DefaultsFollowPreferences_AndPlanHonoursChoices()
     {
-        _preferences.Stored = new UserPreferences(CombatSport.Kickboxing, TrainingMode.Shadowboxing, excludedTechniqueIds: ["lead-hook"]);
+        _preferences.Stored = new UserPreferences([CombatSport.Kickboxing], TrainingMode.Shadowboxing, excludedTechniqueIds: ["lead-hook"]);
 
         var defaults = await _custom.Handle(new GetCustomWorkoutDefaultsQuery());
         var plan = await _custom.Handle(new PlanCustomWorkoutQuery(defaults with { RoundCount = 3, Rest = TimeSpan.FromSeconds(30) }));

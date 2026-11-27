@@ -78,7 +78,7 @@ public sealed class SavedWorkoutUpgradeTests
     [Test]
     public async Task RebuiltFavourite_UsesEveryWeaponAndLeavesOutTheExcludedTechniques()
     {
-        _preferences.Stored = new UserPreferences(CombatSport.Kickboxing, TrainingMode.HeavyBag, excludedTechniqueIds: ["lead-hook"]);
+        _preferences.Stored = new UserPreferences([CombatSport.Kickboxing], TrainingMode.HeavyBag, excludedTechniqueIds: ["lead-hook"]);
         var punchesOnly = new WorkoutPlan("k1", CombatSport.Kickboxing, "k-1", WorkoutObjective.Technique, SkillLevel.Intermediate, TrainingMode.HeavyBag, 5,
             [Round("r1", 180, 0)]);
         await SavedAsync(punchesOnly);

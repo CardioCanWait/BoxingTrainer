@@ -11,7 +11,7 @@ public sealed class UserDataModelTests
     [Test]
     public void Preferences_NormalizeIds_TrimDistinctSorted()
     {
-        var prefs = new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, [" gloves ", "bag", "gloves"], ["b", "a"]);
+        var prefs = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, [" gloves ", "bag", "gloves"], ["b", "a"]);
 
         Assert.That(prefs.Equipment, Is.EqualTo(new[] { "bag", "gloves" }));
         Assert.That(prefs.ExcludedTechniqueIds, Is.EqualTo(new[] { "a", "b" }));
@@ -20,8 +20,8 @@ public sealed class UserDataModelTests
     [Test]
     public void Preferences_EqualRegardlessOfInputOrder()
     {
-        var a = new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, ["x", "y"]);
-        var b = new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, ["y", "x"]);
+        var a = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, ["x", "y"]);
+        var b = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, ["y", "x"]);
 
         Assert.That(a, Is.EqualTo(b));
         Assert.That(a.GetHashCode(), Is.EqualTo(b.GetHashCode()));
@@ -30,7 +30,7 @@ public sealed class UserDataModelTests
     [Test]
     public void Preferences_Default_IsBoxingHeavyBagWithoutExtras()
     {
-        Assert.That(UserPreferences.Default.Sport, Is.EqualTo(CombatSport.Boxing));
+        Assert.That(UserPreferences.Default.Sports, Is.EqualTo(new[] { CombatSport.Boxing }));
         Assert.That(UserPreferences.Default.TrainingMode, Is.EqualTo(TrainingMode.HeavyBag));
         Assert.That(UserPreferences.Default.Equipment, Is.Empty);
         Assert.That(UserPreferences.Default.ExcludedTechniqueIds, Is.Empty);
@@ -39,10 +39,36 @@ public sealed class UserDataModelTests
     [Test]
     public void Preferences_Invalid_Throws()
     {
-        Assert.Throws<DomainValidationException>(() => new UserPreferences((CombatSport)99, TrainingMode.HeavyBag));
-        Assert.Throws<DomainValidationException>(() => new UserPreferences(CombatSport.Boxing, (TrainingMode)0));
-        Assert.Throws<DomainValidationException>(() => new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, [" "]));
-        Assert.Throws<DomainValidationException>(() => new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, null, [null!]));
+        Assert.Throws<DomainValidationException>(() => new UserPreferences([(CombatSport)99], TrainingMode.HeavyBag));
+        Assert.Throws<DomainValidationException>(() => new UserPreferences([CombatSport.Boxing], (TrainingMode)0));
+        Assert.Throws<DomainValidationException>(() => new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, [" "]));
+        Assert.Throws<DomainValidationException>(() => new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, null, [null!]));
+    }
+
+    [Test]
+    public void Preferences_Sports_AreDistinctAndInSportOrder()
+    {
+        var prefs = new UserPreferences([CombatSport.MuayThai, CombatSport.Boxing, CombatSport.Boxing], TrainingMode.HeavyBag);
+
+        Assert.That(prefs.Sports, Is.EqualTo(new[] { CombatSport.Boxing, CombatSport.MuayThai }));
+        Assert.That(prefs, Is.EqualTo(new UserPreferences([CombatSport.Boxing, CombatSport.MuayThai], TrainingMode.HeavyBag)));
+    }
+
+    [Test]
+    public void Preferences_WithoutASport_Throws()
+    {
+        Assert.Throws<DomainValidationException>(() => new UserPreferences([], TrainingMode.HeavyBag));
+    }
+
+    [Test]
+    public void Preferences_TemplateSport_FallsBackToTheFirstChosenSport()
+    {
+        var picked = new UserPreferences([CombatSport.Boxing, CombatSport.MuayThai], TrainingMode.HeavyBag, templateSport: CombatSport.MuayThai);
+
+        Assert.That(picked.TemplateSport, Is.EqualTo(CombatSport.MuayThai));
+        Assert.That(picked.WithSports([CombatSport.Boxing, CombatSport.Kickboxing]).TemplateSport, Is.EqualTo(CombatSport.Boxing));
+        Assert.That(picked.WithOptionalBlocks(false, false).TemplateSport, Is.EqualTo(CombatSport.MuayThai));
+        Assert.That(picked.WithTemplateSport(CombatSport.Boxing).TemplateSport, Is.EqualTo(CombatSport.Boxing));
     }
 
     [Test]

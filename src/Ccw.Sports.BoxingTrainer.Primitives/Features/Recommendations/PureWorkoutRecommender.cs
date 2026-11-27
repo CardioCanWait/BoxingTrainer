@@ -77,7 +77,7 @@ public static class PureWorkoutRecommender
     private static WorkoutRecommendation Starter(RecommendationInput input)
     {
         var preferences = input.Preferences;
-        var plan = PureStarterWorkout.Create(preferences.Sport, preferences.TrainingMode, preferences.ExcludedTechniqueIds);
+        var plan = PureStarterWorkout.Create(preferences.Sports[0], preferences.TrainingMode, preferences.ExcludedTechniqueIds);
         var spec = CreateSpec(preferences, AdaptationProfile.Starter, SkillLevel.Beginner, WorkoutObjective.Technique);
         return plan is null
             ? new WorkoutRecommendation(RecommendationSource.NeedsGeneration, RecommendationReason.FirstSession, spec, null)
@@ -115,8 +115,8 @@ public static class PureWorkoutRecommender
         };
 
         return new WorkoutRecommendationSpec(
-            preferences.Sport,
-            SportRuleset.DefaultFor(preferences.Sport).Id,
+            preferences.Sports[0],
+            SportRuleset.DefaultFor(preferences.Sports[0]).Id,
             objective,
             skill,
             preferences.TrainingMode,

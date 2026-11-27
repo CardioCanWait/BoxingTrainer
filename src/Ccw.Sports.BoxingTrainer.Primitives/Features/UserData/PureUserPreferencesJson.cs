@@ -23,7 +23,9 @@ public static class PureUserPreferencesJson
             SchemaVersion = CurrentSchemaVersion,
             Preferences = new UserPreferencesDtoV1
             {
-                Sport = PureWorkoutPlanWireNames.ToWire(preferences.Sport),
+                Sport = PureWorkoutPlanWireNames.ToWire(preferences.Sports[0]),
+                Sports = [.. preferences.Sports.Select(PureWorkoutPlanWireNames.ToWire)],
+                TemplateSport = PureWorkoutPlanWireNames.ToWire(preferences.TemplateSport),
                 TrainingMode = PureWorkoutPlanWireNames.ToWire(preferences.TrainingMode),
                 Equipment = [.. preferences.Equipment],
                 ExcludedTechniqueIds = [.. preferences.ExcludedTechniqueIds],
@@ -49,11 +51,14 @@ public static class PureUserPreferencesJson
     {
         var p = document.Preferences ?? throw PureUserDataJsonReader.Missing("preferences");
         return new UserPreferences(
-            PureWorkoutPlanWireNames.ParseSport(p.Sport),
+            p.Sports is null
+                ? [PureWorkoutPlanWireNames.ParseSport(p.Sport)]
+                : [.. PureUserDataJsonReader.Items(p.Sports, "preferences.sports").Select(PureWorkoutPlanWireNames.ParseSport)],
             PureWorkoutPlanWireNames.ParseTrainingMode(p.TrainingMode),
             PureUserDataJsonReader.Items(p.Equipment, "preferences.equipment"),
             PureUserDataJsonReader.Items(p.ExcludedTechniqueIds, "preferences.excludedTechniqueIds"),
             p.IncludeWarmUp ?? true,
-            p.IncludeCoolDown ?? true);
+            p.IncludeCoolDown ?? true,
+            p.TemplateSport is null ? null : PureWorkoutPlanWireNames.ParseSport(p.TemplateSport));
     }
 }

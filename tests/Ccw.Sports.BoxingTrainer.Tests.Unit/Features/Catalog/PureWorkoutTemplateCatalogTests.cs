@@ -40,7 +40,7 @@ public sealed class PureWorkoutTemplateCatalogTests
     public void Plan_EveryTemplateOnEverySportAndMode_IsValid(string templateId, CombatSport sport, TrainingMode mode)
     {
         var template = PureWorkoutTemplateCatalog.Find(templateId)!;
-        var preferences = new UserPreferences(sport, mode);
+        var preferences = new UserPreferences([sport], mode);
 
         var plan = new WorkoutPlanner().Plan(PureWorkoutTemplateCatalog.ToRequest(template, preferences, 7), PureWorkoutTemplateCatalog.PlanId(template, preferences, 7));
         var report = new WorkoutValidator().Validate(plan);
@@ -55,7 +55,7 @@ public sealed class PureWorkoutTemplateCatalogTests
     public void ToRequest_CarriesExcludedTechniquesFromPreferences()
     {
         var template = PureWorkoutTemplateCatalog.Find("technique-basics")!;
-        var preferences = new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, excludedTechniqueIds: ["lead-hook"]);
+        var preferences = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, excludedTechniqueIds: ["lead-hook"]);
 
         var request = PureWorkoutTemplateCatalog.ToRequest(template, preferences, 1);
 

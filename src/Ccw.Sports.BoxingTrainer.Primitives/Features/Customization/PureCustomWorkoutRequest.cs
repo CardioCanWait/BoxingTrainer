@@ -227,7 +227,7 @@ public static class PureCustomWorkoutRequest
     public static IReadOnlyList<string> RestrictedTechniqueIds(IEnumerable<RestrictableCategory> restrictions)
     {
         ArgumentNullException.ThrowIfNull(restrictions);
-        var categories = restrictions.Select(ToCategory).ToHashSet();
+        var categories = restrictions.Select(CategoryOf).ToHashSet();
         return TechniqueCatalog.Default.All
             .Where(t => categories.Contains(t.Category))
             .Select(t => t.Id)
@@ -253,7 +253,8 @@ public static class PureCustomWorkoutRequest
             emphasis: PureExclusionEmphasis.For(excluded));
     }
 
-    private static TechniqueCategory ToCategory(RestrictableCategory restriction) => restriction switch
+    /// <summary>The technique category a restriction switches off.</summary>
+    public static TechniqueCategory CategoryOf(RestrictableCategory restriction) => restriction switch
     {
         RestrictableCategory.Kicks => TechniqueCategory.Kick,
         RestrictableCategory.Knees => TechniqueCategory.Knee,

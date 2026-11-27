@@ -10,7 +10,7 @@ internal static class UserDataFixtures
     public static readonly DateTimeOffset Noon = new(2026, 11, 11, 12, 0, 0, TimeSpan.Zero);
 
     public static UserPreferences Preferences() =>
-        new(CombatSport.MuayThai, TrainingMode.Shadowboxing, ["gloves", "bag"], ["knee-strike", "elbow-strike"]);
+        new([CombatSport.MuayThai], TrainingMode.Shadowboxing, ["gloves", "bag"], ["knee-strike", "elbow-strike"]);
 
     public static WorkoutHistoryEntry History(string id = "h1", DateTimeOffset? completedAt = null, WorkoutCompletionStatus status = WorkoutCompletionStatus.Completed) =>
         new(id, completedAt ?? Noon, CombatSport.Boxing, WorkoutObjective.Power, TimeSpan.FromMinutes(21), status,
