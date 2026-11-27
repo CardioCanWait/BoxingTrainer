@@ -108,6 +108,17 @@ public static class AppResources
     public static string WidgetGalleryResizeHint => Get(nameof(WidgetGalleryResizeHint));
     public static string WidgetSettingsTitle => Get(nameof(WidgetSettingsTitle));
     public static string AutoRefreshLabel => Get(nameof(AutoRefreshLabel));
+    public static string OnboardingWelcomeTitle => Get(nameof(OnboardingWelcomeTitle));
+    public static string OnboardingWelcomeText => Get(nameof(OnboardingWelcomeText));
+    public static string OnboardingSportsTitle => Get(nameof(OnboardingSportsTitle));
+    public static string OnboardingSportsText => Get(nameof(OnboardingSportsText));
+    public static string OnboardingWorkoutTitle => Get(nameof(OnboardingWorkoutTitle));
+    public static string OnboardingToggleText => Get(nameof(OnboardingToggleText));
+    public static string OnboardingSettingsText => Get(nameof(OnboardingSettingsText));
+    public static string OnboardingSkip => Get(nameof(OnboardingSkip));
+    public static string OnboardingBack => Get(nameof(OnboardingBack));
+    public static string OnboardingNext => Get(nameof(OnboardingNext));
+    public static string OnboardingStart => Get(nameof(OnboardingStart));
     public static string TrainingSettingsTitle => Get(nameof(TrainingSettingsTitle));
     public static string SportsHeading => Get(nameof(SportsHeading));
     public static string SportsPickHint => Get(nameof(SportsPickHint));

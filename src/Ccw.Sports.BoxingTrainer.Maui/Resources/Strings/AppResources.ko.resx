@@ -1183,4 +1183,48 @@
     <value>닫기</value>
     <comment>Button that closes the punch guide pop-up. ccw-localization-max-chars: 14</comment>
   </data>
+  <data name="OnboardingWelcomeTitle" xml:space="preserve">
+    <value>주머니 속 나만의 코치</value>
+    <comment>Headline of the first page of the first-start setup tour: the app acts as a boxing or martial arts coach on the phone. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="OnboardingWelcomeText" xml:space="preserve">
+    <value>코치가 콤비네이션을 불러주고 라운드 시간을 재니, 훈련에만 집중하세요.</value>
+    <comment>Text of the first page of the setup tour: the voice coach says which punch combinations to throw and keeps the round timer, so the user only trains. ccw-localization-max-chars: 130</comment>
+  </data>
+  <data name="OnboardingSportsTitle" xml:space="preserve">
+    <value>어떤 운동을 하시나요?</value>
+    <comment>Headline of the setup tour page where the user ticks the combat sports they practise. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="OnboardingSportsText" xml:space="preserve">
+    <value>하나 이상 선택하세요. 해당 종목의 운동을 보여드려요.</value>
+    <comment>Text under the headline of the sport page of the setup tour: several sports may be ticked and the app then proposes workouts for them. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="OnboardingWorkoutTitle" xml:space="preserve">
+    <value>운동 중에는</value>
+    <comment>Headline of the last setup tour page, which explains what can be done while a workout is running. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="OnboardingToggleText" xml:space="preserve">
+    <value>왼쪽 위 버튼을 눌러 이름과 번호를 전환하세요. 다음 지시부터 바로 적용됩니다.</value>
+    <comment>Text of the last setup tour page. A button in the top left corner of the workout screen switches whether the coach calls moves by name or by punch number, also in the middle of a round. ccw-localization-max-chars: 170</comment>
+  </data>
+  <data name="OnboardingSettingsText" xml:space="preserve">
+    <value>모든 항목은 나중에 메뉴의 훈련 설정에서 바꿀 수 있어요.</value>
+    <comment>Closing text of the setup tour: every choice made in the tour can be changed on the Training settings page of the app menu. Use the same words for that page as TrainingSettingsTitle. ccw-localization-max-chars: 100</comment>
+  </data>
+  <data name="OnboardingSkip" xml:space="preserve">
+    <value>건너뛰기</value>
+    <comment>Button of the setup tour that leaves the tour at once and opens the app. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="OnboardingBack" xml:space="preserve">
+    <value>이전</value>
+    <comment>Button of the setup tour that returns to the previous page. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="OnboardingNext" xml:space="preserve">
+    <value>다음</value>
+    <comment>Button of the setup tour that goes to the next page. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="OnboardingStart" xml:space="preserve">
+    <value>훈련 시작</value>
+    <comment>Button on the last page of the setup tour that finishes the tour and opens the app. ccw-localization-max-chars: 24</comment>
+  </data>
 </root>

@@ -9,6 +9,13 @@ public partial class SportPickerView : ContentView
     /// <summary>Creates the view.</summary>
     public SportPickerView() => InitializeComponent();
 
+    /// <summary>Whether the "pick at least one" hint is shown; a screen whose own text already says so turns it off.</summary>
+    public bool ShowsHint
+    {
+        get => PickHint.IsVisible;
+        set => PickHint.IsVisible = value;
+    }
+
     private void OnSportCheckedChanged(object? sender, CheckedChangedEventArgs args)
     {
         if (sender is CheckBox { BindingContext: SportOption option } && BindingContext is SportChoiceViewModel viewModel)

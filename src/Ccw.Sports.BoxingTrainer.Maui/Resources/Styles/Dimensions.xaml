@@ -23,6 +23,7 @@
     <Thickness x:Key="SportSwitchMargin">16,12,16,4</Thickness>
     <Thickness x:Key="SportSegmentMargin">4,0</Thickness>
     <Thickness x:Key="InlineButtonContentPadding">8,0</Thickness>
+    <Thickness x:Key="LeadingButtonMargin">0,0,12,0</Thickness>
     <Thickness x:Key="ButtonPadding">24,12</Thickness>
     <Thickness x:Key="NavRowMargin">16,4</Thickness>
     <Thickness x:Key="ListItemMargin">16,6</Thickness>

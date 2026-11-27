@@ -8,6 +8,8 @@ using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.CuratedCatalog;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Privacy;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Notifications;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Onboarding;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
 using Ccw.Sports.BoxingTrainer.Application.Features.Notifications.Services;
 using Ccw.Foundation.Abstractions;
 using Ccw.Foundation.Consent;
@@ -124,7 +126,15 @@ public sealed class MauiStartupCompositionTests
         });
     }
 
-    private static IServiceProvider CreateServiceProvider(Func<AppShell> shellFactory, PrivacyPolicyService? privacyPolicy = null)
+    internal static AppShell CreateShell(AppLanguageService languageService) =>
+        new(new AppMenuViewModel(
+            Substitute.For<IAppNavigationService>(),
+            Substitute.For<ILanguagePickerLauncher>(),
+            languageService,
+            new Ccw.Sports.BoxingTrainer.Maui.UiServices.Language.SystemUiCulture("en-US"),
+            Substitute.For<IAppLogger>()));
+
+    internal static IServiceProvider CreateServiceProvider(Func<AppShell> shellFactory, PrivacyPolicyService? privacyPolicy = null, OnboardingService? onboarding = null)
     {
         var lifecycle = CreateNotificationLifecycle();
         var routeNavigator = CreateRouteNavigator();
@@ -140,6 +150,14 @@ public sealed class MauiStartupCompositionTests
             new Ccw.Sports.BoxingTrainer.Maui.UiServices.Language.SystemUiCulture("en-US"),
             new AppLoggerService(Substitute.For<IAppLogger>()));
         serviceProvider.GetService(typeof(PrivacyPolicyService)).Returns(policy);
+        if (onboarding is null)
+        {
+            var done = new InMemorySettings();
+            onboarding = new OnboardingService(done);
+            onboarding.Complete();
+        }
+
+        serviceProvider.GetService(typeof(OnboardingService)).Returns(onboarding);
         return serviceProvider;
     }
 

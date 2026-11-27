@@ -1183,4 +1183,48 @@
     <value>Lukk</value>
     <comment>Button that closes the punch guide pop-up. ccw-localization-max-chars: 14</comment>
   </data>
+  <data name="OnboardingWelcomeTitle" xml:space="preserve">
+    <value>Treneren din i lomma</value>
+    <comment>Headline of the first page of the first-start setup tour: the app acts as a boxing or martial arts coach on the phone. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="OnboardingWelcomeText" xml:space="preserve">
+    <value>Treneren roper kombinasjonene og tar tiden på rundene, så du bare kan trene.</value>
+    <comment>Text of the first page of the setup tour: the voice coach says which punch combinations to throw and keeps the round timer, so the user only trains. ccw-localization-max-chars: 130</comment>
+  </data>
+  <data name="OnboardingSportsTitle" xml:space="preserve">
+    <value>Hva trener du?</value>
+    <comment>Headline of the setup tour page where the user ticks the combat sports they practise. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="OnboardingSportsText" xml:space="preserve">
+    <value>Velg én eller flere. Vi viser deg økter for dem.</value>
+    <comment>Text under the headline of the sport page of the setup tour: several sports may be ticked and the app then proposes workouts for them. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="OnboardingWorkoutTitle" xml:space="preserve">
+    <value>Under økten</value>
+    <comment>Headline of the last setup tour page, which explains what can be done while a workout is running. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="OnboardingToggleText" xml:space="preserve">
+    <value>Trykk på knappen øverst til venstre for å bytte mellom navn og tall. Neste kommando bruker valget ditt.</value>
+    <comment>Text of the last setup tour page. A button in the top left corner of the workout screen switches whether the coach calls moves by name or by punch number, also in the middle of a round. ccw-localization-max-chars: 170</comment>
+  </data>
+  <data name="OnboardingSettingsText" xml:space="preserve">
+    <value>Du kan endre alt senere i menyen under Treningsinnstillinger.</value>
+    <comment>Closing text of the setup tour: every choice made in the tour can be changed on the Training settings page of the app menu. Use the same words for that page as TrainingSettingsTitle. ccw-localization-max-chars: 100</comment>
+  </data>
+  <data name="OnboardingSkip" xml:space="preserve">
+    <value>Hopp over</value>
+    <comment>Button of the setup tour that leaves the tour at once and opens the app. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="OnboardingBack" xml:space="preserve">
+    <value>Tilbake</value>
+    <comment>Button of the setup tour that returns to the previous page. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="OnboardingNext" xml:space="preserve">
+    <value>Neste</value>
+    <comment>Button of the setup tour that goes to the next page. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="OnboardingStart" xml:space="preserve">
+    <value>Start treningen</value>
+    <comment>Button on the last page of the setup tour that finishes the tour and opens the app. ccw-localization-max-chars: 24</comment>
+  </data>
 </root>

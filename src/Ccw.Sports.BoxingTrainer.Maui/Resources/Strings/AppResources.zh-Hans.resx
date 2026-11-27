@@ -1183,4 +1183,48 @@
     <value>关闭</value>
     <comment>Button that closes the punch guide pop-up. ccw-localization-max-chars: 14</comment>
   </data>
+  <data name="OnboardingWelcomeTitle" xml:space="preserve">
+    <value>口袋里的私人教练</value>
+    <comment>Headline of the first page of the first-start setup tour: the app acts as a boxing or martial arts coach on the phone. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="OnboardingWelcomeText" xml:space="preserve">
+    <value>教练喊出组合并为回合计时，你只管训练。</value>
+    <comment>Text of the first page of the setup tour: the voice coach says which punch combinations to throw and keeps the round timer, so the user only trains. ccw-localization-max-chars: 130</comment>
+  </data>
+  <data name="OnboardingSportsTitle" xml:space="preserve">
+    <value>你练什么？</value>
+    <comment>Headline of the setup tour page where the user ticks the combat sports they practise. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="OnboardingSportsText" xml:space="preserve">
+    <value>可多选。我们会为你显示这些项目的训练。</value>
+    <comment>Text under the headline of the sport page of the setup tour: several sports may be ticked and the app then proposes workouts for them. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="OnboardingWorkoutTitle" xml:space="preserve">
+    <value>训练过程中</value>
+    <comment>Headline of the last setup tour page, which explains what can be done while a workout is running. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="OnboardingToggleText" xml:space="preserve">
+    <value>点按左上角按钮即可在名称和数字之间切换，下一条口令立即生效。</value>
+    <comment>Text of the last setup tour page. A button in the top left corner of the workout screen switches whether the coach calls moves by name or by punch number, also in the middle of a round. ccw-localization-max-chars: 170</comment>
+  </data>
+  <data name="OnboardingSettingsText" xml:space="preserve">
+    <value>之后可在菜单的“训练设置”中更改所有内容。</value>
+    <comment>Closing text of the setup tour: every choice made in the tour can be changed on the Training settings page of the app menu. Use the same words for that page as TrainingSettingsTitle. ccw-localization-max-chars: 100</comment>
+  </data>
+  <data name="OnboardingSkip" xml:space="preserve">
+    <value>跳过</value>
+    <comment>Button of the setup tour that leaves the tour at once and opens the app. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="OnboardingBack" xml:space="preserve">
+    <value>返回</value>
+    <comment>Button of the setup tour that returns to the previous page. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="OnboardingNext" xml:space="preserve">
+    <value>下一步</value>
+    <comment>Button of the setup tour that goes to the next page. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="OnboardingStart" xml:space="preserve">
+    <value>开始训练</value>
+    <comment>Button on the last page of the setup tour that finishes the tour and opens the app. ccw-localization-max-chars: 24</comment>
+  </data>
 </root>
