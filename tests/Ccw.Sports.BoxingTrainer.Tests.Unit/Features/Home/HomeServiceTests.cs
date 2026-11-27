@@ -14,6 +14,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Recommendations.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Recommendations;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Validation;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
@@ -110,6 +111,12 @@ public sealed class HomeServiceTests
         Assert.That(start.Plan.Sport, Is.EqualTo(CombatSport.Boxing));
         Assert.That(goals.Select(g => g.Plan.Sport),
             Is.EqualTo(new[] { CombatSport.MuayThai, CombatSport.Boxing, CombatSport.MuayThai, CombatSport.Boxing }));
+        foreach (var plan in goals.Select(g => g.Plan).Prepend(start.Plan))
+        {
+            var ruleset = SportRuleset.Find(plan.Sport, plan.RulesetId)!;
+            var called = plan.Rounds.SelectMany(r => r.Drills).SelectMany(d => d.Techniques).Select(c => c.TechniqueId).Distinct();
+            Assert.That(called.Where(id => !ruleset.IsLegal(TechniqueCatalog.Default.Get(id))), Is.Empty, plan.Id);
+        }
     }
 
     [Test]

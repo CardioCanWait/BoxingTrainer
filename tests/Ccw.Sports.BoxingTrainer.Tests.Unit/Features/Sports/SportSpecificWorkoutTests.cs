@@ -80,6 +80,17 @@ public sealed class SportSpecificWorkoutTests
     }
 
     [Test]
+    public void EveryKickExcluded_KneesAndElbowsAreStillCalled([Range(1, 10)] int seed)
+    {
+        var kicks = PureCustomWorkoutRequest.RestrictedTechniqueIds([RestrictableCategory.Kicks]);
+        var options = PureCustomWorkoutRequest.Defaults([CombatSport.MuayThai], TrainingMode.HeavyBag, kicks);
+
+        var plan = new WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(options, seed));
+
+        Assert.That(Categories(plan), Is.SupersetOf(new[] { TechniqueCategory.Knee, TechniqueCategory.Elbow }).And.Not.Contain(TechniqueCategory.Kick));
+    }
+
+    [Test]
     public void OpenedFromAWorkout_KeepsItsSportWhileItAllowsTheWeapons()
     {
         var plan = new WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(Defaults(CombatSport.MuayThai), 3));

@@ -86,7 +86,7 @@ public sealed class WorkoutPlanner
     private ImmutableArray<RoundPlan> Independent(WorkoutPlanRequest request, TransitionMatrix matrix)
     {
         var rounds = ImmutableArray.CreateBuilder<RoundPlan>(request.RoundCount);
-        var missing = request.CoveredCategories.ToList();
+        var missing = Coverable(request, matrix);
         for (var i = 0; i < request.RoundCount; i++)
         {
             var objective = request.RoundObjectives.IsEmpty ? request.Objective : request.RoundObjectives[i];
@@ -99,7 +99,7 @@ public sealed class WorkoutPlanner
     private ImmutableArray<RoundPlan> Progression(WorkoutPlanRequest request, TransitionMatrix matrix)
     {
         var rounds = ImmutableArray.CreateBuilder<RoundPlan>(request.RoundCount);
-        var missing = request.CoveredCategories.ToList();
+        var missing = Coverable(request, matrix);
         for (var i = 0; i < request.RoundCount; i++)
         {
             var stage = StageOf(i, request.RoundCount);
@@ -123,6 +123,14 @@ public sealed class WorkoutPlanner
         _ => (int)((long)roundIndex * StageCount / roundCount),
     };
 
+    /// <summary>The requested families that have at least one move to call, so a family that has none never takes another one's place.</summary>
+    private static List<TechniqueCategory> Coverable(WorkoutPlanRequest request, TransitionMatrix matrix) =>
+        [.. request.CoveredCategories.Where(category => Callable(request, matrix, category).Count > 0)];
+
+    /// <summary>The moves of a family a combination may be built around: allowed by the ruleset and level, not excluded and not changing the stance.</summary>
+    private static List<TechniqueDefinition> Callable(WorkoutPlanRequest request, TransitionMatrix matrix, TechniqueCategory category) =>
+        [.. matrix.Techniques.Where(t => t.Category == category && t.StanceEffect != StanceEffect.Changes && request.Emphasis.IsAllowed(t.Id))];
+
     /// <summary>
     /// Shares the families still missing among the rounds left, so they do not all crowd into the first one, and picks the move that stands for each of them.
     /// </summary>
@@ -133,8 +141,7 @@ public sealed class WorkoutPlanner
         var preferred = new List<TechniqueDefinition>(share);
         foreach (var category in missing.Take(share))
         {
-            var pool = matrix.Techniques.Where(t => t.Category == category && request.Emphasis.IsAllowed(t.Id)).ToList();
-            if (WeightedPicker.TryPick(random, pool, request.Emphasis.WeightPercent, out var technique))
+            if (WeightedPicker.TryPick(random, Callable(request, matrix, category), request.Emphasis.WeightPercent, out var technique))
             {
                 preferred.Add(technique);
             }
