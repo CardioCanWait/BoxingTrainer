@@ -3,6 +3,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
@@ -110,5 +111,27 @@ public sealed class VoiceSelectionTests
         Assert.That(playing.IsCompletedSuccessfully, Is.True);
         await cancel.CancelAsync();
         await rig.PumpUntilDone(run, TimeSpan.FromMinutes(1));
+    }
+
+    [Test]
+    public async Task Sample_DoesNotCutOffTheClosingAnnouncement()
+    {
+        var rig = new ExecutionTestRig();
+        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry);
+        var run = rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout(
+            [WorkoutPlanFixtures.Round("r1", 5, 0, WorkoutPlanFixtures.Drill("d", DrillExecutionMode.TimedSelfPacedRepetition, 5))])));
+        for (var i = 0; i < 600 && rig.Engine.Snapshot?.State != WorkoutExecutionState.Completed; i++)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        Assert.That(run.IsCompleted, Is.False, "the closing announcement is still playing");
+        // The drill announced its own moves earlier; the sample must not add to them.
+        var announced = rig.Plays("jab").Count();
+        var playing = sample.Handle(new PlayVoiceSampleCommand());
+
+        Assert.That(playing.IsCompletedSuccessfully, Is.True);
+        await rig.PumpUntilDone(run, TimeSpan.FromMinutes(1));
+        Assert.That(rig.Plays("jab").Count(), Is.EqualTo(announced));
     }
 }

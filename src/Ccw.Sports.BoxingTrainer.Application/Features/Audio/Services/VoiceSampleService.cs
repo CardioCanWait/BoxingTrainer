@@ -1,14 +1,13 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
-using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 
 /// <summary>
 /// Lets the user hear the chosen voice and style before training: it speaks <see cref="PureVoiceSample"/> through <see cref="AudioInstructionService"/>,
-/// replacing a sample still playing. A running workout (see <see cref="ActiveWorkoutRegistry"/>) shares that queue, so no sample is played during one.
+/// replacing a sample still playing. A running workout (see <see cref="ActiveWorkoutRegistry.IsRunning"/>) shares that queue until its closing announcement has ended, so no sample is played until then.
 /// </summary>
 public sealed class VoiceSampleService(AudioInstructionService audio, VoiceCueStyleService style, ActiveWorkoutRegistry workouts)
 {
@@ -18,7 +17,7 @@ public sealed class VoiceSampleService(AudioInstructionService audio, VoiceCueSt
     public async Task Handle(PlayVoiceSampleCommand command, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(command);
-        if (workouts.Snapshot is { State: not (WorkoutExecutionState.Completed or WorkoutExecutionState.Interrupted) })
+        if (workouts.IsRunning)
         {
             return;
         }
