@@ -1227,4 +1227,16 @@
     <value>開始訓練</value>
     <comment>Button on the last page of the setup tour that finishes the tour and opens the app. ccw-localization-max-chars: 24</comment>
   </data>
+  <data name="WorkoutCueStyleNames" xml:space="preserve">
+    <value>刺拳、直拳</value>
+    <comment>Text of the small button at the top left of the workout screen while the coach calls moves by name: the first two punch names as an example (same words as PunchJabName and PunchCrossName). Where those do not fit, use the short word for move names. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="WorkoutCueStyleNumbers" xml:space="preserve">
+    <value>1, 2</value>
+    <comment>ccw-localization-invariant: digits only. Text of the small button at the top left of the workout screen while the coach calls the six standard punches by number.</comment>
+  </data>
+  <data name="WorkoutCueStyleDescription" xml:space="preserve">
+    <value>在名稱和數字之間切換</value>
+    <comment>Screen reader hint of the small button at the top left of the workout screen that switches whether the coach calls moves by name or by punch number. ccw-localization-max-chars: 60</comment>
+  </data>
 </root>

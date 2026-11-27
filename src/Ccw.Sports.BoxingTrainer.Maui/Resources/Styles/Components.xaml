@@ -553,6 +553,14 @@
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
 
+    <!-- Small outlined switch on the workout screen showing how the coach calls punches. -->
+    <Style x:Key="CueStyleButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="Padding" Value="{StaticResource ToggleTilePadding}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
     <!-- Text drawn over an inline accent button, next to its icon. -->
     <Style x:Key="InlineButtonLabel" TargetType="Label">
         <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />

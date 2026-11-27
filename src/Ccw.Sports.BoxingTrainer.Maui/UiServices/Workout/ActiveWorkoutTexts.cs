@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
@@ -92,4 +93,8 @@ public sealed class ActiveWorkoutTexts
 
     private static string Format(string format, params object[] arguments) =>
         string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, format, arguments);
+
+    /// <summary>The label of the names-or-numbers button for the style in use.</summary>
+    public string CueStyle(TechniqueCueStyle cueStyle) =>
+        cueStyle == TechniqueCueStyle.Numbers ? AppResources.WorkoutCueStyleNumbers : AppResources.WorkoutCueStyleNames;
 }

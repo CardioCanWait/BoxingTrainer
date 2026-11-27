@@ -1,7 +1,9 @@
 using System.Globalization;
+using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Recommendations;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Favorites;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
@@ -141,11 +143,16 @@ public sealed class WorkoutTexts
         _ => techniqueId,
     };
 
-    /// <summary>The localized names of the moves of a drill's combination, in order, for example "Przedni prosty", "Tylny prosty".</summary>
-    public IReadOnlyList<string> MoveNames(DrillPlan drill)
+    /// <summary>
+    /// The moves of a drill's combination as the screen writes them, in order: localized names, for example "Przedni prosty", "Tylny prosty", and in
+    /// <see cref="TechniqueCueStyle.Numbers"/> the six standard punches as their numbers, matching what the coach says.
+    /// </summary>
+    public IReadOnlyList<string> MoveNames(DrillPlan drill, TechniqueCueStyle cueStyle = TechniqueCueStyle.Names)
     {
         ArgumentNullException.ThrowIfNull(drill);
-        return drill.Techniques.Select(technique => TechniqueName(technique.TechniqueId)).ToList();
+        return drill.Techniques.Select(technique => cueStyle == TechniqueCueStyle.Numbers && PureSpokenTechniques.NumberFor(technique.TechniqueId) is { } number
+            ? number.ToString(AppResources.Culture ?? CultureInfo.CurrentUICulture)
+            : TechniqueName(technique.TechniqueId)).ToList();
     }
 
     /// <summary>The localized title of a home goal card.</summary>

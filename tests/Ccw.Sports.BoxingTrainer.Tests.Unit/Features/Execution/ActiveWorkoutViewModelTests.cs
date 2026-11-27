@@ -10,6 +10,7 @@ using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Foundation.UserPromptCoordination;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 using NSubstitute;
 using NUnit.Framework;
 
@@ -33,7 +34,7 @@ public sealed class ActiveWorkoutViewModelTests
         _rig = new ExecutionTestRig();
         _navigation = Substitute.For<IAppNavigationService>();
         _launcher = new WorkoutLaunchService(_navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>());
-        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery);
+        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry));
         _alerts = Substitute.For<IAlertDisplay>();
         _sut = new ActiveWorkoutViewModel(coordinator, _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
     }
@@ -62,6 +63,26 @@ public sealed class ActiveWorkoutViewModelTests
         await _alerts.DidNotReceive().ConfirmAsync("Continue workout?", Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
         Assert.That(_sut.Headline, Is.Not.EqualTo("Paused"));
         await Finish(load);
+    }
+
+    [Test]
+    public async Task TheCueStyleButton_SwitchesWhatTheCoachAndTheScreenCall()
+    {
+        var plan = WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.TimedSelfPacedRepetition, 20))]);
+        _launcher.Prepare(plan);
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(8));
+        var named = (_sut.CanSwitchCueStyle, _sut.CueStyleText, Combo: _sut.ComboParts.Select(p => p.Text).First());
+
+        _sut.ToggleCueStyleCommand.Execute(null);
+        var numbered = (_sut.CueStyleText, Combo: _sut.ComboParts.Select(p => p.Text).First());
+        _sut.ToggleCueStyleCommand.Execute(null);
+
+        Assert.That(named, Is.EqualTo((true, "Jab, cross", "Jab")));
+        Assert.That(numbered, Is.EqualTo(("1, 2", "1")));
+        Assert.That(_sut.CueStyleText, Is.EqualTo("Jab, cross"));
+        await Finish(load);
+        Assert.That(_sut.CanSwitchCueStyle, Is.False);
     }
 
     private async Task<Task> StartAsync()
