@@ -380,8 +380,8 @@
     <comment>Button under the home screen error message that tries to prepare the recommended workout again. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="WorkoutSummaryFormat" xml:space="preserve">
-    <value>{0} סיבובים · {1} דק׳</value>
-    <comment>Summary line of a workout shown on cards and lists. {0} is the number of rounds, {1} the total length in minutes; keep both placeholders. ccw-localization-max-chars: 32</comment>
+    <value>{0:plural(he):סיבוב אחד|{} סיבובים} · {1} דק׳</value>
+    <comment>Summary line of a workout shown on cards and lists. {0} is the number of rounds, {1} the total length in minutes; keep both. Where the word for round changes with the number, {0:plural(xx):...} lists its forms separated by | for the plural rule of language xx, and {} is the number inside a form; keep the number and order of the forms. Every resulting line must stay within 32 characters; the limit here counts the whole template. ccw-localization-max-chars: 100</comment>
   </data>
   <data name="ObjectiveTechnique" xml:space="preserve">
     <value>טכניקה</value>
@@ -1028,8 +1028,8 @@
     <comment>Line between two blocks in the workout summary showing the break. {0} is the rest length as minutes:seconds, for example 1:00; keep the placeholder. ccw-localization-max-chars: 24</comment>
   </data>
   <data name="SummaryIntervalsFormat" xml:space="preserve">
-    <value>{0} עבודה, {1} מנוחה, {2} פעמים</value>
-    <comment>Line describing a repeating work/rest structure inside a round. {0} is the work length, {1} the rest length (both minutes:seconds) and {2} the number of repetitions; keep all placeholders. ccw-localization-max-chars: 48</comment>
+    <value>{0} עבודה, {1} מנוחה, {2:plural(he):פעם אחת|{} פעמים}</value>
+    <comment>Line describing a repeating work/rest structure inside a round. {0} is the work length, {1} the rest length (both minutes:seconds) and {2} the number of repetitions; keep all three. Where the word for times changes with the number, {2:plural(xx):...} lists its forms separated by | for the plural rule of language xx, and {} is the number inside a form; keep the number and order of the forms. Every resulting line must stay within 48 characters; the limit here counts the whole template. ccw-localization-max-chars: 120</comment>
   </data>
   <data name="SummarySeconds" xml:space="preserve">
     <value>{0} שנ׳</value>

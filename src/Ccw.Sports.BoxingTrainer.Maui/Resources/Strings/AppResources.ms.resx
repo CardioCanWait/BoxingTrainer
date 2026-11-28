@@ -381,7 +381,7 @@
   </data>
   <data name="WorkoutSummaryFormat" xml:space="preserve">
     <value>{0} pusingan · {1} min</value>
-    <comment>Summary line of a workout shown on cards and lists. {0} is the number of rounds, {1} the total length in minutes; keep both placeholders. ccw-localization-max-chars: 32</comment>
+    <comment>Summary line of a workout shown on cards and lists. {0} is the number of rounds, {1} the total length in minutes; keep both. Where the word for round changes with the number, {0:plural(xx):...} lists its forms separated by | for the plural rule of language xx, and {} is the number inside a form; keep the number and order of the forms. Every resulting line must stay within 32 characters; the limit here counts the whole template. ccw-localization-max-chars: 100</comment>
   </data>
   <data name="ObjectiveTechnique" xml:space="preserve">
     <value>Teknik</value>
@@ -1029,7 +1029,7 @@
   </data>
   <data name="SummaryIntervalsFormat" xml:space="preserve">
     <value>{0} kerja, {1} rehat, {2} kali</value>
-    <comment>Line describing a repeating work/rest structure inside a round. {0} is the work length, {1} the rest length (both minutes:seconds) and {2} the number of repetitions; keep all placeholders. ccw-localization-max-chars: 48</comment>
+    <comment>Line describing a repeating work/rest structure inside a round. {0} is the work length, {1} the rest length (both minutes:seconds) and {2} the number of repetitions; keep all three. Where the word for times changes with the number, {2:plural(xx):...} lists its forms separated by | for the plural rule of language xx, and {} is the number inside a form; keep the number and order of the forms. Every resulting line must stay within 48 characters; the limit here counts the whole template. ccw-localization-max-chars: 120</comment>
   </data>
   <data name="SummarySeconds" xml:space="preserve">
     <value>{0} s</value>

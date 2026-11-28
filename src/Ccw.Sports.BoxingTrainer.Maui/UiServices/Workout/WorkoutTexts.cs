@@ -6,6 +6,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Favorites;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Language;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
@@ -43,12 +44,12 @@ public sealed class WorkoutTexts
     public string Summary(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSummaryFormat, plan.Rounds.Length, PureWorkoutSummary.Minutes(plan));
+        return Summary(plan.Rounds.Length, PureWorkoutSummary.Minutes(plan));
     }
 
     /// <summary>The localized summary line for a given number of rounds and total minutes.</summary>
     public string Summary(int rounds, int minutes) =>
-        string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSummaryFormat, rounds, minutes);
+        PurePluralFormat.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSummaryFormat, rounds, minutes);
 
     /// <summary>The localized name of a combat sport.</summary>
     public string SportName(CombatSport sport) => sport switch
@@ -237,7 +238,7 @@ public sealed class WorkoutTexts
         template.Id,
         TemplateName(template.Id),
         TemplateDescription(template.Id),
-        string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSummaryFormat, template.RoundCount, PureWorkoutSummary.Minutes(template.RoundDuration * template.RoundCount)));
+        Summary(template.RoundCount, PureWorkoutSummary.Minutes(template.RoundDuration * template.RoundCount)));
 
     private static string TemplateName(string id) => id switch
     {
