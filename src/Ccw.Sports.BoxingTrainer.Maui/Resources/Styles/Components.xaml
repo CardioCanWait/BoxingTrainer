@@ -88,6 +88,16 @@
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
 
+    <!-- Icon and text drawn over a button whose text may need a second line: the text column is limited to the button's width. -->
+    <Style x:Key="WrappingButtonContent" TargetType="Grid">
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="ColumnSpacing" Value="{StaticResource SpacingSm}" />
+        <Setter Property="Padding" Value="{StaticResource WrappingButtonContentPadding}" />
+        <Setter Property="InputTransparent" Value="True" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
     <Style x:Key="ButtonOverlayLabel" TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource OnAccent}" />
         <Setter Property="FontFamily" Value="{StaticResource FontDisplay}" />
@@ -95,6 +105,7 @@
         <Setter Property="CharacterSpacing" Value="1.5" />
         <Setter Property="TextTransform" Value="Uppercase" />
         <Setter Property="VerticalOptions" Value="Center" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
         <Setter Property="InputTransparent" Value="True" />
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>

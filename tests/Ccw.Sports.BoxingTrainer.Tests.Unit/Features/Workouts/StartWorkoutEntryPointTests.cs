@@ -112,6 +112,7 @@ public sealed class StartWorkoutEntryPointTests
 
         Assert.That(viewModel.HasGoalCards, Is.True);
         Assert.That(viewModel.GoalCards, Has.Count.EqualTo(4));
+        Assert.That(viewModel.GoalCards.Select(c => (c.Row, c.Column)), Is.EqualTo(new[] { (0, 0), (0, 1), (1, 0), (1, 1) }));
         Assert.That(viewModel.GoalCards.Select(c => c.Image), Is.EqualTo(new[] { "goal_technique.jpg", "goal_coordination.jpg", "goal_high_intensity.jpg", "goal_oxygen.jpg" }));
         Assert.That(viewModel.GoalCards.All(c => c.Title.Length > 0 && c.Description.Length > 0 && c.Summary.Length > 0), Is.True);
 

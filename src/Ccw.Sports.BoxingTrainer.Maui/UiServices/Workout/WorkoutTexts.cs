@@ -184,8 +184,8 @@ public sealed class WorkoutTexts
     };
 
     /// <summary>Builds the home goal card for a goal workout.</summary>
-    public GoalCard CreateGoalCard(WorkoutObjective objective, WorkoutPlan plan) =>
-        new(GoalTitle(objective), GoalDescription(objective), SportSummary(plan), GoalImage(objective), plan);
+    public GoalCard CreateGoalCard(WorkoutObjective objective, WorkoutPlan plan, int position) =>
+        new(GoalTitle(objective), GoalDescription(objective), SportSummary(plan), GoalImage(objective), plan, position);
 
     /// <summary>A card entry titled by the plan's objective, naming its sport.</summary>
     public WorkoutCard CreateCard(WorkoutPlan plan) => new(ObjectiveName(plan.Objective), SportSummary(plan), plan);

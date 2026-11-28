@@ -161,7 +161,7 @@ public sealed class SportChoiceScreensTests
         var texts = new WorkoutTexts();
 
         Assert.That(texts.CreateCard(plan).Subtitle, Is.EqualTo($"{texts.SportName(plan.Sport)} · {texts.Summary(plan)}"));
-        Assert.That(texts.CreateGoalCard(WorkoutObjective.Technique, plan).Summary, Is.EqualTo(texts.SportSummary(plan)));
+        Assert.That(texts.CreateGoalCard(WorkoutObjective.Technique, plan, 0).Summary, Is.EqualTo(texts.SportSummary(plan)));
     }
 
     [Test]

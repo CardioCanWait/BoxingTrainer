@@ -32,7 +32,7 @@
                         <VerticalStackLayout VerticalOptions="Center" Spacing="2">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingSm}">
                                 <Label Text="{StaticResource IconTimer}" Style="{StaticResource HeroMetadataIcon}" />
-                                <Label Grid.Column="1" Text="{Binding CardSummary}" Style="{StaticResource HeroMetadataText}" LineBreakMode="TailTruncation" MaxLines="1" />
+                                <Label Grid.Column="1" Text="{Binding CardSummary}" Style="{StaticResource HeroMetadataText}" LineBreakMode="WordWrap" MaxLines="2" />
                             </Grid>
                             <Label Text="{Binding CardReason}" Style="{StaticResource CaptionText}" LineBreakMode="TailTruncation" MaxLines="2" />
                         </VerticalStackLayout>
@@ -69,10 +69,12 @@
             <!-- Goal cards: workouts by training goal in a two-column vertical grid; each opens the Start Workout pop-up. -->
             <VerticalStackLayout IsVisible="{Binding HasGoalCards}" Spacing="{StaticResource SpacingSm}" Padding="20,0,20,24">
                 <Label Text="{x:Static res:AppResources.HomeGoalsHeading}" Style="{StaticResource FormSectionHeading}" />
-                <FlexLayout BindableLayout.ItemsSource="{Binding GoalCards}" Wrap="Wrap" Direction="Row" JustifyContent="SpaceBetween">
+                <!-- A grid, so every card is measured at the width it is drawn with and its description is never cut off. -->
+                <Grid BindableLayout.ItemsSource="{Binding GoalCards}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                      ColumnSpacing="{StaticResource SpacingMd}" RowSpacing="{StaticResource SpacingMd}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="wk:GoalCard">
-                            <Border Style="{StaticResource HeroCard}" FlexLayout.Basis="48%" Margin="0,0,0,12"
+                            <Border Style="{StaticResource HeroCard}" Grid.Row="{Binding Row}" Grid.Column="{Binding Column}"
                                     SemanticProperties.Description="{Binding Title}">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=OpenGoalCommand, x:DataType=vm:HomeViewModel}"
@@ -82,14 +84,14 @@
                                     <Image Source="{Binding Image}" Aspect="AspectFill" />
                                     <VerticalStackLayout Grid.Row="1" Padding="10,8" Spacing="2">
                                         <Label Text="{Binding Title}" Style="{StaticResource NavBarTitle}" MaxLines="2" LineBreakMode="TailTruncation" />
-                                        <Label Text="{Binding Description}" Style="{StaticResource CaptionText}" MaxLines="3" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Description}" Style="{StaticResource CaptionText}" />
                                         <Label Text="{Binding Summary}" Style="{StaticResource CaptionText}" MaxLines="1" LineBreakMode="TailTruncation" />
                                     </VerticalStackLayout>
                                 </Grid>
                             </Border>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
-                </FlexLayout>
+                </Grid>
             </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
