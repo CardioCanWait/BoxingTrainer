@@ -44,6 +44,7 @@ public sealed class WorkoutLiveControlTests
         Assert.That(rig.Engine.Snapshot!.DrillIndex, Is.EqualTo(0));
 
         Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.False, "a drill skip cannot be requested twice before the workout advances");
         await rig.Pump(TimeSpan.FromMilliseconds(500));
 
         Assert.That(rig.Engine.Snapshot!.DrillIndex, Is.EqualTo(1));

@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.CuratedCatalog;
@@ -105,7 +106,7 @@ public static class PureCuratedWorkoutValidator
             return CuratedWorkoutValidation.Fail(CuratedWorkoutFailure.IdMismatch, $"'{entry.Id}': the file contains workout '{plan.Id}'.");
         }
 
-        var unsupported = AllDrills(plan).SelectMany(d => d.Techniques)
+        var unsupported = PureWorkoutTimeline.AllDrills(plan).SelectMany(d => d.Techniques)
             .FirstOrDefault(t => !SportRuleset.All.Any(r => r.Sport == plan.Sport && r.AllowedCategories.Contains(t.Category)));
         if (unsupported is not null)
         {
@@ -119,6 +120,4 @@ public static class PureCuratedWorkoutValidator
             : CuratedWorkoutValidation.Ok(plan);
     }
 
-    private static IEnumerable<DrillPlan> AllDrills(WorkoutPlan plan) =>
-        new[] { plan.WarmUp }.Concat(plan.Rounds).Append(plan.CoolDown).Where(r => r is not null).SelectMany(r => r!.Drills);
 }

@@ -28,6 +28,13 @@ public sealed record WorkoutBlock(int Index, WorkoutBlockKind Kind, RoundPlan Ro
 /// </summary>
 public static class PureWorkoutTimeline
 {
+    /// <summary>Drills in workout order: warm-up, rounds, then cool-down.</summary>
+    internal static IEnumerable<DrillPlan> AllDrills(WorkoutPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return Blocks(plan).SelectMany(block => block.Round.Drills);
+    }
+
     /// <summary>The blocks in running order.</summary>
     public static IReadOnlyList<WorkoutBlock> Blocks(WorkoutPlan plan)
     {

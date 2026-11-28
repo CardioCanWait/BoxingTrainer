@@ -234,6 +234,38 @@ public sealed class CalledCombinationRuntimeTests
     }
 
     [Test]
+    public async Task InlineMoveSnapshot_IsPublishedOutsideTheWorkoutLock()
+    {
+        var rig = new ExecutionTestRig();
+        var inlinePublication = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task<bool>? pauseCommand = null;
+        var pauseStarted = 0;
+        rig.Engine.SnapshotChanged += (_, snapshot) =>
+        {
+            if (snapshot.DrillIndex != 1 || snapshot.SpokenMove < 0 || Interlocked.Exchange(ref pauseStarted, 1) != 0)
+            {
+                return;
+            }
+
+            pauseCommand = Task.Run(() => rig.Control.Handle(new PauseWorkoutCommand()));
+            var completedWhilePublishing = pauseCommand.Wait(TimeSpan.FromSeconds(2));
+            inlinePublication.TrySetResult(completedWhilePublishing && pauseCommand.Result);
+        };
+
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(30, Call("a"), Call("b"))));
+        while (!inlinePublication.Task.IsCompleted && !run.IsCompleted)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        Assert.That(inlinePublication.Task.IsCompleted, Is.True, "the second call emits an inline fragment snapshot");
+        Assert.That(await inlinePublication.Task, Is.True, "another thread can take the workout lock during snapshot publication");
+        Assert.That(await pauseCommand!, Is.True, "the concurrent pause was accepted");
+        rig.Control.Handle(new ResumeWorkoutCommand());
+        await rig.PumpUntilDone(run, Limit);
+    }
+
+    [Test]
     public async Task Snapshot_NamesTheMoveBeingSaidAndKeepsItThroughThePauseBeforeTheNext()
     {
         var rig = new ExecutionTestRig();
@@ -282,6 +314,31 @@ public sealed class CalledCombinationRuntimeTests
         await rig.PumpUntilDone(run, Limit);
 
         Assert.That(SpokenMoves(rig), Is.EqualTo(new[] { -1, 0, 1, -1, 0, 1, -1 }));
+    }
+
+    [Test]
+    public async Task Snapshot_FollowsTheSpokenMoveWhenTheNextCallWaitsBehindQueuedSpeech()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(30, Call("a"), Call("b"))));
+        while (Starts(rig, "cross").Count == 0)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        await rig.Pump(TimeSpan.FromSeconds(2));
+        var interruption = Enumerable.Repeat(
+            new AudioFragmentKey(AudioFragmentCategory.Technique, "rear-low-kick"), 16).ToArray();
+        _ = rig.Audio.Handle(new EnqueueAudioCueCommand(interruption, AudioCuePriority.High), CancellationToken.None);
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Plays("rear-low-kick").Count(), Is.EqualTo(16), "the higher-priority cue is played while the call waits");
+            Assert.That(Starts(rig, "jab")[1], Is.GreaterThanOrEqualTo(rig.Plays("rear-low-kick").Last().End!.Value.TotalSeconds),
+                "the second called combination starts after the queued cue finishes");
+            Assert.That(SpokenMoves(rig), Is.EqualTo(new[] { -1, 0, 1, -1, 0, 1, -1 }));
+        });
     }
 
     private static DrillPlan Exercise(string id = "x") =>
@@ -375,6 +432,25 @@ public sealed class CalledCombinationRuntimeTests
         Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.True);
 
         Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.EqualTo(-1), "the voice was cut off");
+        await rig.PumpUntilDone(run, Limit);
+    }
+
+    [Test]
+    public async Task SkipBlock_ClearsTheSpokenMoveAtOnce()
+    {
+        var rig = new ExecutionTestRig();
+        var warmUp = WorkoutPlanFixtures.Round("warm-up", 10, 0, Call("warm-up-call"));
+        var mainRound = WorkoutPlanFixtures.Round("r1", 20, 0, Call("main-call"));
+        var plan = WorkoutPlanFixtures.Workout([mainRound], warmUp);
+        var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
+        while (Starts(rig, "cross").Count == 0)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        Assert.That(rig.Engine.Snapshot!.BlockKind, Is.EqualTo(Ccw.Sports.BoxingTrainer.Primitives.Features.Execution.WorkoutBlockKind.WarmUp));
+        Assert.That(rig.Control.Handle(new SkipBlockCommand()), Is.True);
+        Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.EqualTo(-1), "skipping the warm-up cuts off the spoken move");
         await rig.PumpUntilDone(run, Limit);
     }
 

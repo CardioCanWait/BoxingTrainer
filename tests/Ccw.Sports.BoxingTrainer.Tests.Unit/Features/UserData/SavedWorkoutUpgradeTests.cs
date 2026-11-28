@@ -195,4 +195,23 @@ public sealed class SavedWorkoutUpgradeTests
             Assert.That(PureWorkoutStyle.NeedsUpgrade(With(Finisher(30))), Is.False);
         });
     }
+
+    [Test]
+    public void NeedsUpgrade_InspectsWarmUpAndCoolDownDrills()
+    {
+        var repeated = Drill("warm-repeat", DrillExecutionMode.IndividualCommands);
+        var warmUp = Round("warm-up", 120, 0, repeated);
+        var round = Round("main", 120, 0, CalledDrill("main-call"));
+        var coolDown = Round("cool-down", 120, 0, Timed(31));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(PureWorkoutStyle.NeedsUpgrade(Workout([round], warmUp)), Is.True, "warm-up drills are included");
+            Assert.That(PureWorkoutStyle.NeedsUpgrade(Workout([round], coolDown: coolDown)), Is.True, "cool-down drills are included");
+            Assert.That(PureWorkoutStyle.NeedsUpgrade(Workout([round])), Is.False, "optional blocks may be absent");
+        });
+
+        static DrillPlan Timed(int seconds) => new("timed", WorkoutObjective.Technique, DrillExecutionMode.Conditioning,
+            [Jab()], TimeSpan.FromSeconds(seconds), TimeSpan.FromSeconds(1));
+    }
 }

@@ -4,6 +4,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Recommendations;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
 using static Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Recommendations.RecommendationFixtures;
 
@@ -275,6 +276,54 @@ public sealed class PureWorkoutRecommenderTests
         var preferences = new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
 
         var result = PureWorkoutRecommender.Recommend(Input(Beginner, [Entry("a", 1, WorkoutObjective.Technique)], [Curated("aerobic", WorkoutObjective.AerobicConditioning)], preferences));
+
+        Assert.That(result.Source, Is.EqualTo(RecommendationSource.NeedsGeneration));
+    }
+
+    [Test]
+    public void Recommend_CuratedWorkoutWithExcludedWarmUpTechnique_IsIgnored()
+    {
+        var preferences = new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
+        var matching = Curated("aerobic", WorkoutObjective.AerobicConditioning);
+        var plan = matching.Plan;
+        var jabOnlyRound = WorkoutPlanFixtures.Round("r1", drills: new DrillPlan(
+            "jab-only", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(20), TimeSpan.FromMilliseconds(450),
+            performTime: TimeSpan.FromSeconds(4)));
+        var warmUp = WorkoutPlanFixtures.Round("warm-up", drills: WorkoutPlanFixtures.CalledDrill("warm-up-call"));
+        var curatedWithWarmUp = new CuratedWorkout(new WorkoutPlan(
+            plan.Id, plan.Sport, plan.RulesetId, plan.Objective, plan.SkillLevel, plan.TrainingMode, plan.Intensity,
+            [jabOnlyRound], warmUp), matching.Version);
+
+        var result = PureWorkoutRecommender.Recommend(Input(
+            Beginner,
+            [Entry("a", 1, WorkoutObjective.Technique)],
+            [curatedWithWarmUp],
+            preferences));
+
+        Assert.That(result.Source, Is.EqualTo(RecommendationSource.NeedsGeneration));
+    }
+
+    [Test]
+    public void Recommend_CuratedWorkoutWithExcludedCoolDownTechnique_IsIgnored()
+    {
+        var preferences = new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
+        var matching = Curated("aerobic", WorkoutObjective.AerobicConditioning);
+        var plan = matching.Plan;
+        var jabOnlyRound = WorkoutPlanFixtures.Round("r1", drills: new DrillPlan(
+            "jab-only", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(20), TimeSpan.FromMilliseconds(450),
+            performTime: TimeSpan.FromSeconds(4)));
+        var coolDown = WorkoutPlanFixtures.Round("cool-down", drills: WorkoutPlanFixtures.CalledDrill("cool-down-call"));
+        var curatedWithCoolDown = new CuratedWorkout(new WorkoutPlan(
+            plan.Id, plan.Sport, plan.RulesetId, plan.Objective, plan.SkillLevel, plan.TrainingMode, plan.Intensity,
+            [jabOnlyRound], coolDown: coolDown), matching.Version);
+
+        var result = PureWorkoutRecommender.Recommend(Input(
+            Beginner,
+            [Entry("a", 1, WorkoutObjective.Technique)],
+            [curatedWithCoolDown],
+            preferences));
 
         Assert.That(result.Source, Is.EqualTo(RecommendationSource.NeedsGeneration));
     }

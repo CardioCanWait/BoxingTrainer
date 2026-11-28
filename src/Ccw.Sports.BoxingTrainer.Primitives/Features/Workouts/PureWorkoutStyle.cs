@@ -2,6 +2,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
@@ -20,7 +21,7 @@ public static class PureWorkoutStyle
     public static bool NeedsUpgrade(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return Drills(plan).Any(drill => drill.ExecutionMode switch
+        return PureWorkoutTimeline.AllDrills(plan).Any(drill => drill.ExecutionMode switch
         {
             DrillExecutionMode.CalledCombination => drill.IsFinisher && drill.Duration > LongestRepeatedBlock,
             DrillExecutionMode.Conditioning => drill.Duration > LongestRepeatedBlock,
@@ -81,9 +82,6 @@ public static class PureWorkoutStyle
 
     private static RoundPlan WithRest(RoundPlan round, TimeSpan rest) =>
         new(round.Id, round.Focus, round.Duration, round.Drills, round.RelativeDifficulty, rest, round.Intervals);
-
-    private static IEnumerable<DrillPlan> Drills(WorkoutPlan plan) =>
-        new[] { plan.WarmUp }.Concat(plan.Rounds).Append(plan.CoolDown).Where(block => block is not null).SelectMany(block => block!.Drills);
 
     /// <summary>FNV-1a, because the framework's string hash differs from one app start to the next.</summary>
     private static int StableSeed(string text) =>

@@ -197,8 +197,6 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
         }
     }
 
-    private static string Clock(int seconds) => PureActiveWorkoutDisplay.FormatClock(TimeSpan.FromSeconds(seconds));
-
     partial void OnRoundsChanged(double value) => SnapOrRefresh(value, PureCustomWorkoutRequest.MinRounds, PureCustomWorkoutRequest.MaxRounds, PureCustomWorkoutRequest.RoundCountStep, PureCustomWorkoutRequest.LargestFittingRounds, snapped => Rounds = snapped);
 
     partial void OnRoundSecondsChanged(double value) => SnapOrRefresh(value, PureCustomWorkoutRequest.MinRoundSeconds, PureCustomWorkoutRequest.MaxRoundSeconds, PureCustomWorkoutRequest.RoundStepSeconds, PureCustomWorkoutRequest.LargestFittingRoundSeconds, snapped => RoundSeconds = snapped);
