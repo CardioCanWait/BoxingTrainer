@@ -29,6 +29,7 @@ public sealed class PluralSummaryTextsTests
     [TestCase("pl", 3, "3 rundy · 15 min")]
     [TestCase("pl", 5, "5 rund · 15 min")]
     [TestCase("pl", 12, "12 rund · 15 min")]
+    [TestCase("pl", 21, "21 rund · 15 min")]
     [TestCase("pl", 22, "22 rundy · 15 min")]
     [TestCase("cs", 1, "1 kolo · 15 min")]
     [TestCase("cs", 3, "3 kola · 15 min")]
@@ -81,6 +82,7 @@ public sealed class PluralSummaryTextsTests
     [TestCase("en", 4, "0:20 work, 0:10 rest, 4 times")]
     [TestCase("pl", 1, "0:20 pracy, 0:10 przerwy, 1 raz")]
     [TestCase("pl", 3, "0:20 pracy, 0:10 przerwy, 3 razy")]
+    [TestCase("pl", 21, "0:20 pracy, 0:10 przerwy, 21 razy")]
     [TestCase("ru", 3, "0:20 работы, 0:10 отдыха, 3 раза")]
     [TestCase("ru", 5, "0:20 работы, 0:10 отдыха, 5 раз")]
     [TestCase("uk", 1, "0:20 роботи, 0:10 відпочинку, 1 раз")]
@@ -128,14 +130,15 @@ public sealed class PluralSummaryTextsTests
     }
 
     /// <summary>Slovenian has more plural forms than the English text it is shown, so the rule has to follow the text, not the device.</summary>
-    [TestCase(1, "1 round · 15 min")]
-    [TestCase(3, "3 rounds · 15 min")]
-    [TestCase(5, "5 rounds · 15 min")]
-    public void AnUnsupportedDeviceLanguage_UsesTheEnglishRuleWithTheEnglishText(int rounds, string expected)
+    [TestCase(1, "1 round · 15 min", "0:20 work, 0:10 rest, 1 time")]
+    [TestCase(3, "3 rounds · 15 min", "0:20 work, 0:10 rest, 3 times")]
+    [TestCase(5, "5 rounds · 15 min", "0:20 work, 0:10 rest, 5 times")]
+    public void AnUnsupportedDeviceLanguage_UsesTheEnglishRuleWithTheEnglishText(int count, string summary, string intervals)
     {
         AppResources.Culture = CultureInfo.GetCultureInfo("sl");
 
-        Assert.That(_texts.Summary(rounds, 15), Is.EqualTo(expected));
+        Assert.That(_texts.Summary(count, 15), Is.EqualTo(summary));
+        Assert.That(Intervals(count), Is.EqualTo(intervals));
     }
 
     private string Intervals(int repetitions)
