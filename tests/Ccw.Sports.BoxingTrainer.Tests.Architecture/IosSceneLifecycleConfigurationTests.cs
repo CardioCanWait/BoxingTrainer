@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using NUnit.Framework;
 
@@ -24,6 +25,23 @@ public sealed class IosSceneLifecycleConfigurationTests
         Assert.That(root.Elements("key").Count(key => key.Value == "UIApplicationSceneManifest"), Is.EqualTo(1));
         Assert.That(rootEntries.ContainsKey("UIApplicationSceneManifest"), Is.True);
 
+        foreach (var environment in new[] { "Dev", "Prod" })
+        {
+            var partialManifestPath = Path.Combine(
+                RepositoryRoot,
+                "src",
+                "Ccw.Sports.BoxingTrainer.Maui",
+                "Platforms",
+                "iOS",
+                "Environments",
+                environment,
+                "Configuration.plist");
+            var partialManifest = XDocument.Load(partialManifestPath);
+            var partialRoot = partialManifest.Root?.Element("dict")
+                ?? throw new InvalidOperationException($"The {environment} iOS partial manifest has no root dictionary.");
+            Assert.That(ReadDictionary(partialRoot).ContainsKey("UIApplicationSceneManifest"), Is.False);
+        }
+
         var sceneManifest = rootEntries["UIApplicationSceneManifest"];
         Assert.That(sceneManifest.Name.LocalName, Is.EqualTo("dict"));
         var sceneManifestEntries = ReadDictionary(sceneManifest);
@@ -47,8 +65,12 @@ public sealed class IosSceneLifecycleConfigurationTests
             "SceneDelegate.cs");
         Assert.That(File.Exists(delegatePath), Is.True);
         var delegateSource = File.ReadAllText(delegatePath);
-        Assert.That(delegateSource, Does.Contain("[Register(\"SceneDelegate\")]"));
-        Assert.That(delegateSource, Does.Contain("public class SceneDelegate : MauiUISceneDelegate"));
+        Assert.That(
+            Regex.IsMatch(
+                delegateSource,
+                @"(?m)^\s*\[Register\(""SceneDelegate""\)\]\s*public\s+(?:(?:sealed|abstract|partial)\s+)*class\s+SceneDelegate\s*:\s*MauiUISceneDelegate\b",
+                RegexOptions.CultureInvariant | RegexOptions.NonBacktracking),
+            Is.True);
     }
 
     private static IReadOnlyDictionary<string, XElement> ReadDictionary(XElement dictionary)
