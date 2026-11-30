@@ -283,7 +283,7 @@ public sealed class PureWorkoutRecommenderTests
     [Test]
     public void Recommend_CuratedWorkoutWithExcludedWarmUpTechnique_IsIgnored()
     {
-        var preferences = new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
+        var preferences = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
         var matching = Curated("aerobic", WorkoutObjective.AerobicConditioning);
         var plan = matching.Plan;
         var jabOnlyRound = WorkoutPlanFixtures.Round("r1", drills: new DrillPlan(
@@ -307,7 +307,7 @@ public sealed class PureWorkoutRecommenderTests
     [Test]
     public void Recommend_CuratedWorkoutWithExcludedCoolDownTechnique_IsIgnored()
     {
-        var preferences = new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
+        var preferences = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
         var matching = Curated("aerobic", WorkoutObjective.AerobicConditioning);
         var plan = matching.Plan;
         var jabOnlyRound = WorkoutPlanFixtures.Round("r1", drills: new DrillPlan(
