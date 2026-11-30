@@ -2,6 +2,7 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
+using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 
@@ -16,7 +17,8 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 public sealed class ActiveWorkoutCoordinator(
     WorkoutExecutionService engine,
     WorkoutControlService controls,
-    WorkoutRecoveryService recovery)
+    WorkoutRecoveryService recovery,
+    WorkoutCueStyleService cueStyles)
 {
     /// <summary>Raised after every state or position change of the run, from whichever thread caused it.</summary>
     public event EventHandler<WorkoutExecutionSnapshot>? SnapshotChanged
@@ -49,6 +51,9 @@ public sealed class ActiveWorkoutCoordinator(
 
     /// <summary>Skips the warm-up or cool-down being run.</summary>
     public bool SkipBlock() => controls.Handle(new SkipBlockCommand());
+
+    /// <summary>Switches between calling punches by name and by number, from the next command, and returns the new style.</summary>
+    public TechniqueCueStyle ToggleCueStyle() => cueStyles.Handle(new ToggleCueStyleCommand());
 
     /// <summary>First step of ending early: pauses and flags the stop as awaiting confirmation.</summary>
     public bool RequestStop() => controls.Handle(new RequestStopCommand());

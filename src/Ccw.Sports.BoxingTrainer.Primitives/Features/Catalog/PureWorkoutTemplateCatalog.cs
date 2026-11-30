@@ -19,13 +19,10 @@ public static class PureWorkoutTemplateCatalog
     public static ImmutableArray<WorkoutTemplate> All { get; } =
     [
         new("technique-basics", TemplateGroup.Technique, WorkoutObjective.Technique, SkillLevel.Beginner, ProgressionStrategy.TechnicalProgression, 3, Two, 3),
-        new("technique-combinations", TemplateGroup.Technique, WorkoutObjective.Technique, SkillLevel.Intermediate, ProgressionStrategy.TechnicalProgression, 4, Three, 4),
         new("coordination-flow", TemplateGroup.Technique, WorkoutObjective.Coordination, SkillLevel.Beginner, ProgressionStrategy.IndependentFocusRounds, 4, Two, 3),
-        new("speed-hands", TemplateGroup.Speed, WorkoutObjective.SpeedAndExplosiveness, SkillLevel.Intermediate, ProgressionStrategy.IndependentFocusRounds, 4, Two, 6),
         new("power-rounds", TemplateGroup.Speed, WorkoutObjective.Power, SkillLevel.Intermediate, ProgressionStrategy.IndependentFocusRounds, 4, Three, 7),
         new("aerobic-base", TemplateGroup.Conditioning, WorkoutObjective.AerobicConditioning, SkillLevel.Beginner, ProgressionStrategy.IndependentFocusRounds, 5, Three, 4),
         new("interval-burner", TemplateGroup.Conditioning, WorkoutObjective.HighIntensityConditioning, SkillLevel.Intermediate, ProgressionStrategy.IndependentFocusRounds, 6, Two, 8),
-        new("mixed-conditioning", TemplateGroup.Conditioning, WorkoutObjective.MixedConditioning, SkillLevel.Beginner, ProgressionStrategy.IndependentFocusRounds, 5, Three, 5),
         new("fight-simulation", TemplateGroup.Fighting, WorkoutObjective.FightOriented, SkillLevel.Advanced, ProgressionStrategy.TechnicalProgression, 6, Three, 7),
     ];
 
@@ -42,14 +39,14 @@ public static class PureWorkoutTemplateCatalog
         [.. All.Where(t => t.Group == group)];
 
     /// <summary>
-    /// Builds the planner request for a template on the user's sport and training mode, never using the techniques the user excluded in the preferences.
+    /// Builds the planner request for a template on the sport picked for templates and the user's training mode, never using the techniques the user excluded in the preferences.
     /// </summary>
     public static WorkoutPlanRequest ToRequest(WorkoutTemplate template, UserPreferences preferences, int seed)
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(preferences);
         return new WorkoutPlanRequest(
-            preferences.Sport,
+            preferences.TemplateSport,
             template.Skill,
             template.Objective,
             template.Strategy,
@@ -63,5 +60,5 @@ public static class PureWorkoutTemplateCatalog
 
     /// <summary>Stable plan id for a template planned with the given seed.</summary>
     public static string PlanId(WorkoutTemplate template, UserPreferences preferences, int seed) =>
-        $"{template.Id}-{preferences.Sport.ToString().ToLowerInvariant()}-{preferences.TrainingMode.ToString().ToLowerInvariant()}-{seed}";
+        $"{template.Id}-{preferences.TemplateSport.ToString().ToLowerInvariant()}-{preferences.TrainingMode.ToString().ToLowerInvariant()}-{seed}";
 }

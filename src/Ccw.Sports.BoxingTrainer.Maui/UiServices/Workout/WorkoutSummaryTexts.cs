@@ -1,6 +1,7 @@
 using System.Globalization;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Language;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
@@ -52,7 +53,8 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
             ? Format(AppResources.SummaryFocusFormat, workoutTexts.ObjectiveName(block.Focus))
             : null;
         var intervals = block.Intervals is { } schedule
-            ? Format(
+            ? PurePluralFormat.Format(
+                Culture,
                 AppResources.SummaryIntervalsFormat,
                 PureActiveWorkoutDisplay.FormatClock(schedule.WorkDuration),
                 PureActiveWorkoutDisplay.FormatClock(schedule.RestDuration),

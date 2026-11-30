@@ -12,7 +12,7 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Planning;
 /// its own objective (explicit per round or the request objective) at the workout intensity. With <see cref="ProgressionStrategy.TechnicalProgression"/> the
 /// rounds map onto six stages whose objective and intensity rise from technique through coordination to the requested objective. Rest after a round comes from
 /// <see cref="RestSchedulePolicy"/> using the round's own intensity, warm-up and cooldown from <see cref="WarmUpCoolDownPlanner"/>. The result is fully
-/// deterministic for a request and respects <see cref="WorkoutDurationCaps"/>.
+/// deterministic for a request, tries to call every family in <see cref="WorkoutPlanRequest.CoveredCategories"/> at least once and respects <see cref="WorkoutDurationCaps"/>.
 /// </summary>
 public sealed class WorkoutPlanner
 {
@@ -86,10 +86,11 @@ public sealed class WorkoutPlanner
     private ImmutableArray<RoundPlan> Independent(WorkoutPlanRequest request, TransitionMatrix matrix)
     {
         var rounds = ImmutableArray.CreateBuilder<RoundPlan>(request.RoundCount);
+        var missing = Coverable(request, matrix);
         for (var i = 0; i < request.RoundCount; i++)
         {
             var objective = request.RoundObjectives.IsEmpty ? request.Objective : request.RoundObjectives[i];
-            rounds.Add(BuildRound(request, matrix, i, objective, request.Intensity));
+            rounds.Add(BuildRound(request, matrix, i, objective, request.Intensity, missing));
         }
 
         return rounds.ToImmutable();
@@ -98,6 +99,7 @@ public sealed class WorkoutPlanner
     private ImmutableArray<RoundPlan> Progression(WorkoutPlanRequest request, TransitionMatrix matrix)
     {
         var rounds = ImmutableArray.CreateBuilder<RoundPlan>(request.RoundCount);
+        var missing = Coverable(request, matrix);
         for (var i = 0; i < request.RoundCount; i++)
         {
             var stage = StageOf(i, request.RoundCount);
@@ -108,7 +110,7 @@ public sealed class WorkoutPlanner
                 _ => request.Objective,
             };
             var intensity = Math.Clamp(request.Intensity + StageIntensityOffset[stage], RoundPlan.MinDifficulty, RoundPlan.MaxDifficulty);
-            rounds.Add(BuildRound(request, matrix, i, objective, intensity));
+            rounds.Add(BuildRound(request, matrix, i, objective, intensity, missing));
         }
 
         return rounds.ToImmutable();
@@ -121,13 +123,46 @@ public sealed class WorkoutPlanner
         _ => (int)((long)roundIndex * StageCount / roundCount),
     };
 
-    private static RoundPlan BuildRound(WorkoutPlanRequest request, TransitionMatrix matrix, int roundIndex, WorkoutObjective objective, int intensity)
+    /// <summary>The requested families that have at least one move to call, so a family that has none never takes another one's place.</summary>
+    private static List<TechniqueCategory> Coverable(WorkoutPlanRequest request, TransitionMatrix matrix) =>
+        [.. request.CoveredCategories.Where(category => Callable(request, matrix, category).Count > 0)];
+
+    /// <summary>The moves of a family a combination may be built around: allowed by the ruleset and level, not excluded and not changing the stance.</summary>
+    private static List<TechniqueDefinition> Callable(WorkoutPlanRequest request, TransitionMatrix matrix, TechniqueCategory category) =>
+        [.. matrix.Techniques.Where(t => t.Category == category && t.StanceEffect != StanceEffect.Changes && request.Emphasis.IsAllowed(t.Id))];
+
+    /// <summary>
+    /// Shares the families still missing among the rounds left, so they do not all crowd into the first one, and picks the move that stands for each of them.
+    /// </summary>
+    private static List<TechniqueDefinition> Preferred(WorkoutPlanRequest request, TransitionMatrix matrix, int roundIndex, List<TechniqueCategory> missing)
+    {
+        var share = (missing.Count + request.RoundCount - roundIndex - 1) / (request.RoundCount - roundIndex);
+        var random = new GenerationRandom(request.Seed).Fork($"cover:{roundIndex}");
+        var preferred = new List<TechniqueDefinition>(share);
+        foreach (var category in missing.Take(share))
+        {
+            if (WeightedPicker.TryPick(random, Callable(request, matrix, category), request.Emphasis.WeightPercent, out var technique))
+            {
+                preferred.Add(technique);
+            }
+        }
+
+        return preferred;
+    }
+
+    private static RoundPlan BuildRound(
+        WorkoutPlanRequest request, TransitionMatrix matrix, int roundIndex, WorkoutObjective objective, int intensity, List<TechniqueCategory> missing)
     {
         var rest = roundIndex == request.RoundCount - 1
             ? (request.IncludeCoolDown ? RestSchedulePolicy.TransitionRest : TimeSpan.Zero)
             : Min(RestSchedulePolicy.RestAfterRound(objective, intensity, request.Skill), request.Caps.MaxRest);
         var options = new GenerationOptions(matrix, objective, intensity, request.Seed, request.Emphasis, request.TrainingMode, request.AllowConditioning);
-        return new CalledRoundGenerator(options).Generate($"r{roundIndex + 1}", request.RoundDuration, rest, firstOfSeveral: roundIndex == 0 && request.RoundCount > 1);
+        var preferred = missing.Count == 0 ? null : Preferred(request, matrix, roundIndex, missing);
+        var round = new CalledRoundGenerator(options).Generate(
+            $"r{roundIndex + 1}", request.RoundDuration, rest, firstOfSeveral: roundIndex == 0 && request.RoundCount > 1, preferred);
+        var called = round.Drills.SelectMany(drill => drill.Techniques).Select(t => t.Category).ToHashSet();
+        missing.RemoveAll(called.Contains);
+        return round;
     }
 
     private static TimeSpan Min(TimeSpan a, TimeSpan b) => a < b ? a : b;

@@ -65,7 +65,7 @@ public sealed class WorkoutExecutionCompositionTests
     public async Task DefaultManifestPortProvidesTheBundledVoicePack()
     {
         using var provider = Build(withAudioPorts: false);
-        var manifest = await provider.GetRequiredService<IAudioManifestPort>().GetManifestAsync(CancellationToken.None);
+        var manifest = await provider.GetRequiredService<IAudioManifestPort>().GetManifestAsync(null, CancellationToken.None);
 
         Assert.Multiple(() =>
         {

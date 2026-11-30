@@ -33,7 +33,12 @@
     </Shell.BackButtonBehavior>
 
     <Grid Padding="{StaticResource PagePadding}" RowSpacing="{StaticResource SpacingMd}" RowDefinitions="Auto,Auto,Auto,*,Auto">
-        <Label Grid.Row="0" Text="{Binding WorkoutTitle}" Style="{StaticResource WorkoutTitleText}" />
+        <!-- Below the title bar: the names-or-numbers switch on the left, the workout's title beside it. -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
+            <Button Text="{Binding CueStyleText}" Command="{Binding ToggleCueStyleCommand}" IsVisible="{Binding CanSwitchCueStyle}"
+                    Style="{StaticResource CueStyleButton}" SemanticProperties.Hint="{x:Static res:AppResources.WorkoutCueStyleDescription}" />
+            <Label Grid.Column="1" Text="{Binding WorkoutTitle}" Style="{StaticResource WorkoutTitleText}" VerticalOptions="Center" />
+        </Grid>
 
         <Label Grid.Row="1" Text="{Binding Headline}" Style="{StaticResource WorkoutHeadline}" />
 

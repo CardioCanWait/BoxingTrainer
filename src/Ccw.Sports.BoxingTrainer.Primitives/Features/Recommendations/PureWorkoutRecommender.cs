@@ -4,6 +4,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Sports;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Recommendations;
 
@@ -15,7 +16,7 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Recommendations;
 /// never completed first, then the one completed longest ago (an ended-early session does not count as training the objective), then the one trained least often,
 /// then a fixed rotation order. The objective of the most recent session (even an unfinished one) is skipped unless it is the only suitable one, so two
 /// recommendations in a row differ.</item>
-/// <item>The specification takes sport and mode from the preferences and intensity, complexity and pace from the profile (intensity nudged by the objective).</item>
+/// <item>The specification takes the first chosen sport and the mode from the preferences and intensity, complexity and pace from the profile (intensity nudged by the objective).</item>
 /// <item>A curated workout that matches the specification (sport, mode, objective, level not above the estimate, none of the excluded techniques) is preferred,
 /// the one closest to the user's level first, then the one done least recently; otherwise the specification is returned for a generator to realise.</item>
 /// </list>
@@ -74,10 +75,13 @@ public static class PureWorkoutRecommender
         _ => false,
     };
 
+    // The home screen offers the recommendation first, so it takes the first turn among the chosen sports.
+    private static CombatSport RecommendedSport(UserPreferences preferences) => PureSportSelection.Turn(preferences.Sports, 0);
+
     private static WorkoutRecommendation Starter(RecommendationInput input)
     {
         var preferences = input.Preferences;
-        var plan = PureStarterWorkout.Create(preferences.Sport, preferences.TrainingMode, preferences.ExcludedTechniqueIds);
+        var plan = PureStarterWorkout.Create(RecommendedSport(preferences), preferences.TrainingMode, preferences.ExcludedTechniqueIds);
         var spec = CreateSpec(preferences, AdaptationProfile.Starter, SkillLevel.Beginner, WorkoutObjective.Technique);
         return plan is null
             ? new WorkoutRecommendation(RecommendationSource.NeedsGeneration, RecommendationReason.FirstSession, spec, null)
@@ -115,8 +119,8 @@ public static class PureWorkoutRecommender
         };
 
         return new WorkoutRecommendationSpec(
-            preferences.Sport,
-            SportRuleset.DefaultFor(preferences.Sport).Id,
+            RecommendedSport(preferences),
+            SportRuleset.DefaultFor(RecommendedSport(preferences)).Id,
             objective,
             skill,
             preferences.TrainingMode,

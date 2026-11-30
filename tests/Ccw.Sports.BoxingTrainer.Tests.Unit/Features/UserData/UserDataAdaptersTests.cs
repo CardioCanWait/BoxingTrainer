@@ -53,7 +53,7 @@ public sealed class UserDataAdaptersTests
     {
         var adapter = new UserPreferencesAdapter(_location);
         await adapter.SaveAsync(UserDataFixtures.Preferences());
-        var changed = new UserPreferences(CombatSport.Kickboxing, TrainingMode.HeavyBag, ["wraps"]);
+        var changed = new UserPreferences([CombatSport.Kickboxing], TrainingMode.HeavyBag, ["wraps"]);
         await adapter.SaveAsync(changed);
 
         Assert.That(await adapter.LoadAsync(), Is.EqualTo(changed));

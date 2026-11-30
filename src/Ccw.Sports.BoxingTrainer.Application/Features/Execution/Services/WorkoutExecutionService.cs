@@ -11,7 +11,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 
 /// <summary>
 /// Starts a workout run: from the beginning, or from a checkpoint to continue an interrupted workout (the run then begins paused
-/// so nothing is spoken before the user is ready). The technique cue style (names or numbers, from <see cref="VoiceCueStyleService"/>; names when the head provides none) is read once when the run starts. While a run lasts it holds the platform's <see cref="IAudioSessionPort"/> session, when the head provides one, so speech continues with the screen locked. The run itself (training clock, spoken commands through
+/// so nothing is spoken before the user is ready). The technique cue style (names or numbers, from <see cref="VoiceCueStyleService"/>; names when the head provides none) is read when the run starts and can be switched while it runs through <see cref="WorkoutCueStyleService"/>. While a run lasts it holds the platform's <see cref="IAudioSessionPort"/> session, when the head provides one, so speech continues with the screen locked. The run itself (training clock, spoken commands through
 /// <see cref="AudioInstructionService"/>, state machine, history recording, checkpointing) is an internal object registered in the
 /// <see cref="ActiveWorkoutRegistry"/>; the live controls (pause, resume, pace, skip, the two-step stop) live in
 /// <see cref="WorkoutControlService"/> and checkpoint lookup in <see cref="WorkoutRecoveryService"/>. All time comes from

@@ -3,6 +3,8 @@ using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.Views;
+using Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Summary.ViewModels;
 using CommunityToolkit.Maui;
 using CommunityToolkit.Maui.Extensions;
@@ -41,7 +43,19 @@ public sealed class AppNavigationService : IAppNavigationService
     public Task NavigateToWidgetsAsync() => TryGoToAsync(AppShell.WidgetsRoute);
 
     /// <inheritdoc />
-    public Task NavigateToVoiceCuesAsync() => TryGoToAsync(AppShell.VoiceCuesRoute);
+    public Task NavigateToTrainingSettingsAsync() => TryGoToAsync(AppShell.TrainingSettingsRoute);
+
+    /// <inheritdoc />
+    public Task ShowPunchGuideAsync()
+    {
+        if (CurrentPage() is not { } page)
+        {
+            return Task.CompletedTask;
+        }
+
+        var closer = new PopupCloser();
+        return ShowSheetAsync(new PunchGuideView(new PunchGuideViewModel(closer), closer, page.Height));
+    }
 
     /// <inheritdoc />
     public Task NavigateToCustomizeAsync(WorkoutPlan? plan = null) =>
@@ -111,7 +125,7 @@ public sealed class AppNavigationService : IAppNavigationService
     /// </summary>
     private async Task<bool> ShowSheetAsync(Popup popup)
     {
-        if (Shell.Current?.CurrentPage is not { } page || Interlocked.Exchange(ref _sheetOpen, 1) == 1)
+        if (CurrentPage() is not { } page || Interlocked.Exchange(ref _sheetOpen, 1) == 1)
         {
             return false;
         }
@@ -132,6 +146,10 @@ public sealed class AppNavigationService : IAppNavigationService
             Volatile.Write(ref _sheetOpen, 0);
         }
     }
+
+    // The page on screen: the Shell's current page, or the window's page before the Shell is shown (the first-start setup tour).
+    private static Page? CurrentPage() =>
+        Shell.Current?.CurrentPage ?? Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault()?.Page;
 
     private static Task TryGoToAsync(string route, IDictionary<string, object>? parameters = null) =>
         Shell.Current is { } shell

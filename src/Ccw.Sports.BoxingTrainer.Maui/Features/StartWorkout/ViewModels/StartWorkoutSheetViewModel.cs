@@ -1,6 +1,5 @@
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands;
-using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
@@ -92,19 +91,24 @@ public sealed partial class StartWorkoutSheetViewModel : ObservableObject
         _saving = SaveAsync(_saving, IncludeWarmUp, IncludeCoolDown);
     }
 
-    // The caller's summary line is kept as it is unless it is the standard one of the whole workout, which then follows the switches.
-    private string SubtitleForChoice() =>
-        _givenSubtitle == _texts.Summary(_plan)
-            ? _texts.Summary(PureOptionalBlocks.Apply(_plan, IncludeWarmUp, IncludeCoolDown))
-            : _givenSubtitle;
+    // The caller's summary line is kept as it is unless it is a standard one of the whole workout (with or without the sport), which then follows the switches.
+    private string SubtitleForChoice()
+    {
+        var chosen = PureOptionalBlocks.Apply(_plan, IncludeWarmUp, IncludeCoolDown);
+        if (_givenSubtitle == _texts.Summary(_plan))
+        {
+            return _texts.Summary(chosen);
+        }
+
+        return _givenSubtitle == _texts.SportSummary(_plan) ? _texts.SportSummary(chosen) : _givenSubtitle;
+    }
 
     private async Task SaveAsync(Task previous, bool warmUp, bool coolDown)
     {
         await previous.ConfigureAwait(true);
         try
         {
-            var current = await _preferences.Handle(new GetUserPreferencesQuery()).ConfigureAwait(true);
-            await _preferences.Handle(new SaveUserPreferencesCommand(current.WithOptionalBlocks(warmUp, coolDown))).ConfigureAwait(true);
+            await _preferences.Handle(new ChangeUserPreferencesCommand(current => current.WithOptionalBlocks(warmUp, coolDown))).ConfigureAwait(true);
         }
         catch (UserDataStoreException exception)
         {

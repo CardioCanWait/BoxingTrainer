@@ -15,12 +15,12 @@ using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Customization;
 
-/// <summary>New customization screens begin with every technique family included.</summary>
+/// <summary>New customization screens begin with the weapons of the chosen sports.</summary>
 [TestFixture]
 public sealed class CustomizeViewModelTests
 {
     [Test]
-    public async Task LoadAsync_ResetsTechniqueFamiliesToIncluded()
+    public async Task LoadAsync_ForABoxer_SelectsDefenceOnly()
     {
         var preferences = new UserPreferencesService(new InMemoryUserPreferencesPort());
         var planning = new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator());
@@ -41,7 +41,7 @@ public sealed class CustomizeViewModelTests
 
         Assert.That(
             new[] { viewModel.IncludeKicks, viewModel.IncludeKnees, viewModel.IncludeElbows, viewModel.IncludeDefense },
-            Is.All.True);
+            Is.EqualTo(new[] { false, false, false, true }));
     }
 
     [Test]
@@ -145,7 +145,7 @@ public sealed class CustomizeViewModelTests
         Assert.That(viewModel.RoundSeconds, Is.EqualTo(600), "the control that was not just changed stays");
         Assert.That(viewModel.Rounds, Is.LessThan(12));
         Assert.That(PureCustomWorkoutRequest.FitsWorkoutLimit(PureCustomWorkoutRequest.Compose(
-            PureCustomWorkoutRequest.Defaults(Ccw.Sports.BoxingTrainer.Domain.Workouts.CombatSport.Boxing, Ccw.Sports.BoxingTrainer.Domain.Workouts.TrainingMode.HeavyBag, []),
+            PureCustomWorkoutRequest.Defaults([Ccw.Sports.BoxingTrainer.Domain.Workouts.CombatSport.Boxing], Ccw.Sports.BoxingTrainer.Domain.Workouts.TrainingMode.HeavyBag, []),
             0, false, viewModel.Rounds, viewModel.RoundSeconds, viewModel.RestSeconds, true, true, true, true)), Is.True);
     }
 }

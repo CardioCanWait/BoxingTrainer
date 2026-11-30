@@ -7,9 +7,24 @@
              x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.Views.CatalogPage"
              x:DataType="vm:CatalogViewModel"
              Title="{x:Static res:AppResources.TabTemplates}">
-    <Grid RowDefinitions="Auto,*">
-        <Label IsVisible="{Binding HasFailed}" Text="{x:Static res:AppResources.HomeLoadFailed}" Style="{StaticResource ErrorText}" Margin="{StaticResource PagePadding}" />
-        <CollectionView Grid.Row="1" ItemsSource="{Binding Sections}" IsGrouped="True" SelectionMode="None">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <VerticalStackLayout>
+            <Label IsVisible="{Binding HasFailed}" Text="{x:Static res:AppResources.HomeLoadFailed}" Style="{StaticResource ErrorText}" Margin="{StaticResource PagePadding}" />
+            <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" Margin="{StaticResource PagePadding}" />
+        </VerticalStackLayout>
+        <!-- The sport the templates are made for; shown only to someone who trains several. -->
+        <FlexLayout Grid.Row="1" IsVisible="{Binding HasSportChoice}" BindableLayout.ItemsSource="{Binding SportOptions}"
+                    RadioButtonGroup.GroupName="TemplateSport" Direction="Row" Margin="{StaticResource SportSwitchMargin}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="ui:SportOption">
+                    <RadioButton Style="{StaticResource SegmentPillRadio}" Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                 CheckedChanged="OnSportCheckedChanged" FlexLayout.Basis="0" FlexLayout.Grow="1" Margin="{StaticResource SportSegmentMargin}"
+                                 SemanticProperties.Description="{Binding Name}"
+                                 SemanticProperties.Hint="{x:Static res:AppResources.CatalogSportSwitchDescription}" />
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </FlexLayout>
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Sections}" IsGrouped="True" SelectionMode="None">
             <CollectionView.GroupHeaderTemplate>
                 <DataTemplate x:DataType="ui:TemplateSection">
                     <Label Text="{Binding Heading}" Style="{StaticResource GroupHeader}" />

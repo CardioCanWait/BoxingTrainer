@@ -42,13 +42,13 @@ public sealed class RecommendationServiceTests
         var result = await _service.Handle(new GetRecommendedWorkoutQuery());
 
         Assert.That(result.Source, Is.EqualTo(RecommendationSource.Starter));
-        Assert.That(result.Plan!.Sport, Is.EqualTo(UserPreferences.Default.Sport));
+        Assert.That(result.Plan!.Sport, Is.EqualTo(UserPreferences.Default.Sports[0]));
     }
 
     [Test]
     public async Task Handle_UsesStoredPreferencesProfileAndHistory()
     {
-        _preferences.Stored = new UserPreferences(CombatSport.Kickboxing, TrainingMode.Shadowboxing);
+        _preferences.Stored = new UserPreferences([CombatSport.Kickboxing], TrainingMode.Shadowboxing);
         _profile.Stored = RecommendationFixtures.Advanced;
         await _history.AppendAsync(RecommendationFixtures.Entry("a", 1, WorkoutObjective.Technique));
 

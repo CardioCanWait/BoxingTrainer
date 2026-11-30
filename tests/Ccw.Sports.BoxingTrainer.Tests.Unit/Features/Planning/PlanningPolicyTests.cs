@@ -161,7 +161,7 @@ public sealed class PlanningPolicyTests
         {
             foreach (var sport in Enum.GetValues<CombatSport>())
             {
-                var preferences = new UserPreferences(sport, TrainingMode.HeavyBag);
+                var preferences = new UserPreferences([sport], TrainingMode.HeavyBag);
                 var plan = new WorkoutPlanner().Plan(PureWorkoutTemplateCatalog.ToRequest(template, preferences, seed: 4));
                 var drills = new[] { plan.WarmUp }.Concat(plan.Rounds).Append(plan.CoolDown).Where(r => r is not null).SelectMany(r => r!.Drills);
 

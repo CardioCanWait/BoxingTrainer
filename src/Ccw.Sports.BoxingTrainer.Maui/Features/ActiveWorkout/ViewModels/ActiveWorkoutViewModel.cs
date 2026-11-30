@@ -15,7 +15,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels;
 /// <summary>
 /// View model of the active workout screen. It starts the plan handed over through <see cref="WorkoutLaunchService"/> on the execution engine (through
 /// <see cref="ActiveWorkoutCoordinator"/>), shows what the engine reports (status headline, countdown, current combination, pace) and forwards the large
-/// Pause/Resume, Slower, Faster and Skip buttons. The countdown is read live from the engine several times a second, and also whenever the engine reports a
+/// Pause/Resume, Slower, Faster, Skip and names-or-numbers buttons. The countdown is read live from the engine several times a second, and also whenever the engine reports a
 /// change, so state changes appear at once. Values are always assigned on the thread that created the view model (the UI thread in the app).
 /// </summary>
 public partial class ActiveWorkoutViewModel : ObservableObject
@@ -80,14 +80,17 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowControls))]
+    [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
     private bool isFinished;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowControls))]
+    [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
     private bool hasFailed;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowControls))]
+    [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
     private bool hasWorkout;
 
     [ObservableProperty]
@@ -95,6 +98,15 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
     [ObservableProperty]
     private bool canAdjustPace;
+
+    /// <summary>Whether the engine is running the workout, as opposed to not started yet or ended.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
+    private bool isRunUnderWay;
+
+    /// <summary>The label of that button: the way the coach is calling punches now.</summary>
+    [ObservableProperty]
+    private string cueStyleText = string.Empty;
 
     [ObservableProperty]
     private bool canSkip;
@@ -121,6 +133,9 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
     /// <summary>True while the live controls (pause, pace, skip, end) are offered: a workout is loaded and has not ended or failed.</summary>
     public bool ShowControls => HasWorkout && !IsFinished && !HasFailed;
+
+    /// <summary>Whether the button that switches between names and numbers is offered: a run is under way and the live controls are shown.</summary>
+    public bool CanSwitchCueStyle => ShowControls && IsRunUnderWay;
 
     /// <summary>The summary of the finished run; null while it runs.</summary>
     public WorkoutRunSummary? Summary { get; private set; }
@@ -234,6 +249,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         PaceText = _texts.Pace(snapshot.PacePercent);
         PaceTone = PureActiveWorkoutDisplay.ToneOf(snapshot.PacePercent);
         IsPaused = snapshot.State == WorkoutExecutionState.Paused;
+        IsRunUnderWay = snapshot.State is not (WorkoutExecutionState.Completed or WorkoutExecutionState.Interrupted);
+        CueStyleText = _texts.CueStyle(snapshot.CueStyle);
         CanAdjustPace = live;
         CanSkip = snapshot.State == WorkoutExecutionState.Active && snapshot.DrillIndex >= 0;
         CanSkipBlock = snapshot.State == WorkoutExecutionState.Active && snapshot.BlockKind is WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown;
@@ -274,7 +291,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private void ShowCombo(WorkoutExecutionSnapshot snapshot)
     {
         IReadOnlyList<string> moves = snapshot.State == WorkoutExecutionState.Active && snapshot.DrillIndex >= 0 && snapshot.BlockIndex >= 0
-            ? PureComboDisplay.Called(_workoutTexts.MoveNames(_blocks[snapshot.BlockIndex].Round.Drills[snapshot.DrillIndex]), snapshot.CalledMoves)
+            ? PureComboDisplay.Called(_workoutTexts.MoveNames(_blocks[snapshot.BlockIndex].Round.Drills[snapshot.DrillIndex], snapshot.CueStyle), snapshot.CalledMoves)
             : [];
         ComboSize = PureComboDisplay.SizeOf(moves);
 
@@ -291,6 +308,14 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     {
         _logger.Info(LogCategory, IsPaused ? "UserAction: Resume" : "UserAction: Pause");
         _ = IsPaused ? _workout.Resume() : _workout.Pause();
+        Refresh();
+    }
+
+    [RelayCommand]
+    private void ToggleCueStyle()
+    {
+        _logger.Info(LogCategory, "UserAction: ToggleCueStyle");
+        _ = _workout.ToggleCueStyle();
         Refresh();
     }
 

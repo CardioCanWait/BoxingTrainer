@@ -129,7 +129,7 @@ public sealed class PureCustomWorkoutRequestTests
         Assert.That(options.RoundDuration, Is.EqualTo(TimeSpan.FromSeconds(150)));
         Assert.That(options.Rest, Is.EqualTo(TimeSpan.FromSeconds(50)));
         Assert.That(options.Restrictions, Is.EqualTo(new[] { RestrictableCategory.Kicks, RestrictableCategory.Elbows }));
-        Assert.That(options.Sport, Is.EqualTo(defaults.Sport));
+        Assert.That(options.Sport, Is.EqualTo(CombatSport.Kickboxing), "knees stay selected, so the workout counts as the narrowest sport allowing them");
     }
 
     [Test]

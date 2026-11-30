@@ -1,0 +1,184 @@
+using System.Globalization;
+using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
+using Ccw.Sports.BoxingTrainer.Domain.Planning;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
+using Ccw.Sports.BoxingTrainer.Domain.Validation;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Maui;
+using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
+using NSubstitute;
+using NUnit.Framework;
+using static Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts.WorkoutPlanFixtures;
+
+namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Sports;
+
+/// <summary>What the screens show for the sports the user trains: the template sport switch and the summary lines that name the sport.</summary>
+[TestFixture]
+public sealed class SportChoiceScreensTests
+{
+    private InMemoryUserPreferencesPort _store = null!;
+    private GatedUserPreferencesPort _gate = null!;
+    private UserPreferencesService _preferences = null!;
+    private StartWorkoutSheetService _sheet = null!;
+    private StartWorkoutSheetViewModel? _shown;
+
+    [SetUp]
+    public void SetUp()
+    {
+        AppResources.Culture = CultureInfo.GetCultureInfo("en");
+        _store = new InMemoryUserPreferencesPort();
+        _gate = new GatedUserPreferencesPort(_store);
+        _preferences = new UserPreferencesService(_gate);
+        var navigation = Substitute.For<IAppNavigationService>();
+        _shown = null;
+        navigation.ShowStartWorkoutSheetAsync(Arg.Do<StartWorkoutSheetViewModel>(vm => _shown = vm), Arg.Any<PopupCloser>()).Returns(Task.CompletedTask);
+        var launcher = new WorkoutLaunchService(navigation, _preferences, Substitute.For<IAppLogger>());
+        _sheet = new StartWorkoutSheetService(navigation, launcher, _preferences, new WorkoutTexts(), Substitute.For<IAppLogger>());
+    }
+
+    [TearDown]
+    public void TearDown() => AppResources.Culture = null;
+
+    private void Train(params CombatSport[] sports) => _store.Stored = new UserPreferences(sports, TrainingMode.HeavyBag);
+
+    private CatalogViewModel Templates()
+    {
+        var catalog = new WorkoutCatalogService(_preferences, new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()), new MutableClock(DateTimeOffset.UnixEpoch));
+        return new CatalogViewModel(catalog, new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
+    }
+
+    [Test]
+    public async Task Templates_OneSport_HasNoSwitch()
+    {
+        Train(CombatSport.MuayThai);
+        var screen = Templates();
+
+        await screen.LoadCommand.ExecuteAsync(null);
+
+        Assert.That(screen.HasSportChoice, Is.False);
+        Assert.That(screen.Sections.SelectMany(s => s).Count(), Is.EqualTo(6));
+    }
+
+    [Test]
+    public async Task Templates_PickingASportSavesItAndTheNextVisitShowsIt()
+    {
+        Train(CombatSport.Boxing, CombatSport.MuayThai);
+        var screen = Templates();
+        await screen.LoadCommand.ExecuteAsync(null);
+        var muayThai = screen.SportOptions.Single(o => o.Sport == CombatSport.MuayThai);
+
+        muayThai.IsSelected = true;
+        await screen.SelectSportCommand.ExecuteAsync(muayThai);
+        var reopened = Templates();
+        await reopened.LoadCommand.ExecuteAsync(null);
+
+        Assert.That(screen.HasSportChoice, Is.True);
+        Assert.That(screen.SportOptions.Where(o => o.IsSelected).Select(o => o.Name), Is.EqualTo(new[] { "Muay Thai" }));
+        Assert.That(_store.Stored!.TemplateSport, Is.EqualTo(CombatSport.MuayThai));
+        Assert.That(reopened.SportOptions.Single(o => o.IsSelected).Sport, Is.EqualTo(CombatSport.MuayThai));
+    }
+
+    [Test]
+    public async Task Templates_APickThatCannotBeSaved_KeepsThePreviousSportAndSaysSo()
+    {
+        Train(CombatSport.Boxing, CombatSport.MuayThai);
+        var screen = Templates();
+        await screen.LoadCommand.ExecuteAsync(null);
+        var muayThai = screen.SportOptions.Single(o => o.Sport == CombatSport.MuayThai);
+        _store.Failure = new UserDataStoreException(UserDataStoreError.Unavailable, "down");
+
+        muayThai.IsSelected = true;
+        await screen.SelectSportCommand.ExecuteAsync(muayThai);
+
+        Assert.That(screen.HasSaveFailed, Is.True);
+        Assert.That(screen.SportOptions.Single(o => o.IsSelected).Sport, Is.EqualTo(CombatSport.Boxing));
+    }
+
+    [Test]
+    public async Task Templates_ATemplateOpenedWhileThePickIsBeingSaved_UsesThePickedSport()
+    {
+        Train(CombatSport.Boxing, CombatSport.MuayThai);
+        var screen = Templates();
+        await screen.LoadCommand.ExecuteAsync(null);
+        var save = _gate.HoldNextSave();
+
+        var picking = screen.SelectSportCommand.ExecuteAsync(screen.SportOptions.Single(o => o.Sport == CombatSport.MuayThai));
+        var opening = screen.OpenTemplateCommand.ExecuteAsync(screen.Sections.First().First());
+        var openedEarly = _shown is not null;
+        save.SetResult();
+        await Task.WhenAll(picking, opening);
+
+        Assert.That(openedEarly, Is.False);
+        Assert.That(_shown!.Subtitle, Does.StartWith("Muay Thai · "));
+    }
+
+    [Test]
+    public async Task Templates_PickingBackWhileTheFirstPickIsBeingSaved_KeepsTheLatestPick()
+    {
+        Train(CombatSport.Boxing, CombatSport.MuayThai);
+        var screen = Templates();
+        await screen.LoadCommand.ExecuteAsync(null);
+        var save = _gate.HoldNextSave();
+
+        var first = screen.SelectSportCommand.ExecuteAsync(screen.SportOptions.Single(o => o.Sport == CombatSport.MuayThai));
+        var second = screen.SelectSportCommand.ExecuteAsync(screen.SportOptions.Single(o => o.Sport == CombatSport.Boxing));
+        save.SetResult();
+        await Task.WhenAll(first, second);
+
+        Assert.That(_store.Stored!.TemplateSport, Is.EqualTo(CombatSport.Boxing));
+    }
+
+    [Test]
+    public async Task Templates_APickMadeWhileTheScreenReloads_IsNotOverwritten()
+    {
+        Train(CombatSport.Boxing, CombatSport.MuayThai);
+        var screen = Templates();
+        await screen.LoadCommand.ExecuteAsync(null);
+        var read = _gate.HoldNextLoad();
+
+        var reloading = screen.LoadCommand.ExecuteAsync(null);
+        await screen.SelectSportCommand.ExecuteAsync(screen.SportOptions.Single(o => o.Sport == CombatSport.MuayThai));
+        read.SetResult();
+        await reloading;
+
+        Assert.That(screen.SportOptions.Single(o => o.IsSelected).Sport, Is.EqualTo(CombatSport.MuayThai));
+        Assert.That(_store.Stored!.TemplateSport, Is.EqualTo(CombatSport.MuayThai));
+    }
+
+    [Test]
+    public void Cards_NameTheSport()
+    {
+        var plan = Workout();
+        var texts = new WorkoutTexts();
+
+        Assert.That(texts.CreateCard(plan).Subtitle, Is.EqualTo($"{texts.SportName(plan.Sport)} · {texts.Summary(plan)}"));
+        Assert.That(texts.CreateGoalCard(WorkoutObjective.Technique, plan, 0).Summary, Is.EqualTo(texts.SportSummary(plan)));
+    }
+
+    [Test]
+    public void Popup_SummaryWithTheSport_StillFollowsTheWarmUpSwitch()
+    {
+        var plan = Workout(warmUp: Round("w", 120, 30));
+        var texts = new WorkoutTexts();
+        var navigation = Substitute.For<IAppNavigationService>();
+        var popup = new StartWorkoutSheetViewModel(
+            "Power", texts.SportSummary(plan), plan, UserPreferences.Default,
+            new WorkoutLaunchService(navigation, _preferences, Substitute.For<IAppLogger>()),
+            navigation, _preferences, texts, new PopupCloser(), Substitute.For<IAppLogger>());
+        var withWarmUp = popup.Subtitle;
+
+        popup.IncludeWarmUp = false;
+
+        Assert.That(withWarmUp, Is.EqualTo(texts.SportSummary(plan)));
+        Assert.That(popup.Subtitle, Is.Not.EqualTo(withWarmUp).And.StartWith(texts.SportName(plan.Sport)));
+    }
+}

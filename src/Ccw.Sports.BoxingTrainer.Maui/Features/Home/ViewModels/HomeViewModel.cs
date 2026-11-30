@@ -82,7 +82,7 @@ public partial class HomeViewModel(HomeService home, WorkoutTexts texts, Workout
             GoalCards.Clear();
             foreach (var goal in goals)
             {
-                GoalCards.Add(texts.CreateGoalCard(goal.Objective, goal.Plan));
+                GoalCards.Add(texts.CreateGoalCard(goal.Objective, goal.Plan, GoalCards.Count));
             }
         }
         catch (Exception exception)

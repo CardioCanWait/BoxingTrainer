@@ -8,12 +8,13 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Recommendations.Services;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Home;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Recommendations;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Sports;
 
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Home.Services;
 
 /// <summary>
 /// Backs the home screen: turns the recommendation into a playable plan. A starter or curated recommendation already carries its plan; one that needs generation
-/// is planned here from its spec with a per-day seed, so the card shows the same workout all day, and the spec's rest is applied to the plan. It also plans the goal cards (technique, coordination, high intensity, aerobic) on top of the user's own defaults.
+/// is planned here from its spec with a per-day seed, so the card shows the same workout all day, and the spec's rest is applied to the plan. It also plans the goal cards (technique, coordination, high intensity, aerobic) on top of the user's own defaults; the recommendation and the cards take the chosen sports in turn, the recommendation first.
 /// </summary>
 public sealed class HomeService(RecommendationService recommendations, WorkoutPlanningService planning, TimeProvider time, CustomWorkoutService custom)
 {
@@ -33,7 +34,7 @@ public sealed class HomeService(RecommendationService recommendations, WorkoutPl
         return new RecommendedStart(recommendation, PureWorkoutRestOverride.Apply(planned.Plan, recommendation.Spec.RestDuration));
     }
 
-    /// <summary>Returns the goal-based workouts for the home cards, planned on the user's sport, equipment and excluded techniques with a per-day seed.</summary>
+    /// <summary>Returns the goal-based workouts for the home cards, each planned for its turn's sport with the user's equipment and excluded techniques and a per-day seed.</summary>
     public async Task<IReadOnlyList<GoalWorkout>> Handle(GetGoalWorkoutsQuery query, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(query);
@@ -41,7 +42,9 @@ public sealed class HomeService(RecommendationService recommendations, WorkoutPl
         var goals = new List<GoalWorkout>(PureHomeGoals.Goals.Count);
         foreach (var goal in PureHomeGoals.Goals)
         {
-            var plan = await custom.Handle(new PlanCustomWorkoutQuery(PureHomeGoals.ToOptions(defaults, goal)), ct).ConfigureAwait(false);
+            // The recommendation takes the first turn, so the first goal card takes the second.
+            var sport = PureSportSelection.Turn(defaults.ChosenSports, goals.Count + 1);
+            var plan = await custom.Handle(new PlanCustomWorkoutQuery(PureHomeGoals.ToOptions(defaults, goal, sport)), ct).ConfigureAwait(false);
             goals.Add(new GoalWorkout(goal.Objective, plan));
         }
 

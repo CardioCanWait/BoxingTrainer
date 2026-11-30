@@ -5,6 +5,9 @@
     <RootNamespace>Ccw.Sports.BoxingTrainer.Primitives</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="SmartFormat" Version="3.6.2" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Domain\Ccw.Sports.BoxingTrainer.Domain.csproj" />
   </ItemGroup>
 </Project>

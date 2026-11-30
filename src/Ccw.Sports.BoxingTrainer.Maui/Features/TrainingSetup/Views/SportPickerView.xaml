@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
+             xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels"
+             xmlns:ui="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout"
+             x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.Views.SportPickerView"
+             x:DataType="vm:SportChoiceViewModel">
+    <!-- One tile per combat sport; a tile is lit while its sport is selected. -->
+    <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
+        <VerticalStackLayout Spacing="{StaticResource SpacingSm}" BindableLayout.ItemsSource="{Binding Options}">
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="ui:SportOption">
+                    <Grid>
+                        <Border Style="{StaticResource TechniqueOptionTile}" InputTransparent="True">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                    <!-- Single properties, not the whole style: clearing a trigger that set Style leaves the tile unstyled. -->
+                                    <Setter Property="Background" Value="{StaticResource SegmentSelectedBrush}" />
+                                    <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
+                                    <Setter Property="Shadow" Value="{StaticResource SelectedTileShadow}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Label Text="{Binding Name}" Style="{StaticResource SportTileLabel}" AutomationProperties.IsInAccessibleTree="False" />
+                        </Border>
+                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                  CheckedChanged="OnSportCheckedChanged"
+                                  Style="{StaticResource OptionTileCheckBox}"
+                                  SemanticProperties.Description="{Binding Name}" />
+                    </Grid>
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
+        <Button IsVisible="{Binding HasLoadFailed}" Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
+        <Label x:Name="PickHint" Text="{x:Static res:AppResources.SportsPickHint}" Style="{StaticResource CaptionText}" />
+        <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" />
+    </VerticalStackLayout>
+</ContentView>

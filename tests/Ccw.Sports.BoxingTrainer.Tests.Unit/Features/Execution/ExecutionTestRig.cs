@@ -35,13 +35,14 @@ internal sealed class ExecutionTestRig
     {
     }
 
-    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, IReadOnlyDictionary<string, int> milliseconds, params string[] techniquesMissingFromVoicePack)
+    /// <summary>Creates the rig with a cue style source and fragments of their own lengths.</summary>
+    public ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, IReadOnlyDictionary<string, int> milliseconds, params string[] techniquesMissingFromVoicePack)
     {
         Clock = new VirtualAudioClock();
         var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds);
         Player = new MockAudioPlayer(manifest, Clock);
         var manifests = Substitute.For<IAudioManifestPort>();
-        manifests.GetManifestAsync(Arg.Any<CancellationToken>()).Returns(_ => Interlocked.Exchange(ref _failingLookups, 0) == 0
+        manifests.GetManifestAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(_ => Interlocked.Exchange(ref _failingLookups, 0) == 0
             ? ValueTask.FromResult(manifest)
             : throw new InvalidOperationException("voice pack unreadable"));
         Audio = new AudioInstructionService(Player, manifests, Clock);
@@ -52,6 +53,7 @@ internal sealed class ExecutionTestRig
         AudioSession = new RecordingAudioSession();
         Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle);
         Control = new WorkoutControlService(registry);
+        CueStyles = new WorkoutCueStyleService(registry, voiceCueStyle);
         Recovery = new WorkoutRecoveryService(Checkpoints);
         Engine.SnapshotChanged += (_, s) => Snapshots.Add(s);
     }
@@ -75,6 +77,8 @@ internal sealed class ExecutionTestRig
     public RecordingAudioSession AudioSession { get; }
 
     public WorkoutControlService Control { get; }
+
+    public WorkoutCueStyleService CueStyles { get; }
 
     public ActiveWorkoutRegistry Registry { get; }
 

@@ -29,6 +29,18 @@ public sealed class ActiveWorkoutRegistry
         }
     }
 
+    /// <summary>True from the start of a run until its task has fully completed, so including its closing announcement after the workout itself is over.</summary>
+    public bool IsRunning
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _task is { IsCompleted: false };
+            }
+        }
+    }
+
     internal WorkoutRun? Current
     {
         get

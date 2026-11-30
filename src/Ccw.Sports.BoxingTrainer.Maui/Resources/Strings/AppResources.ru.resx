@@ -258,42 +258,34 @@
     <value>Настройки виджета</value><comment>Navigation bar title for the widget settings page. ccw-localization-max-chars: 25</comment></data>
   <data name="AutoRefreshLabel" xml:space="preserve">
     <value>Автообновление (для всех виджетов)</value><comment>Section label for the auto-refresh interval setting. Clarifies the setting affects every widget, not just one. ccw-localization-max-chars: 60</comment></data>
-  <data name="VoiceCuesLink" xml:space="preserve">
-    <value>Голосовые подсказки</value><comment>Entry in the navigation drawer and title of the page where the user chooses how the voice coach calls moves (by name or by number). Keep it short. ccw-localization-max-chars: 24</comment></data>
-  <data name="VoiceCuesStyleHeading" xml:space="preserve">
-    <value>Как тренер называет удары</value><comment>Heading above the two choices (names or numbers) for how the voice coach calls punches during a workout. ccw-localization-max-chars: 40</comment></data>
-  <data name="VoiceCuesNamesOption" xml:space="preserve">
-    <value>Названия</value><comment>Choice label: the coach says move names such as jab, cross, hook. Shown on a small segmented button next to the Numbers choice. ccw-localization-max-chars: 14</comment></data>
-  <data name="VoiceCuesNumbersOption" xml:space="preserve">
-    <value>Номера</value><comment>Choice label: the coach says the standard boxing punch numbers (1 to 6) instead of names. Shown on a small segmented button next to the Names choice. ccw-localization-max-chars: 14</comment></data>
   <data name="VoiceCuesPunchGuideHeading" xml:space="preserve">
-    <value>Шесть пронумерованных ударов</value><comment>Heading of the card on the voice cues page that shows the six standard boxing punches with their numbers and photos. ccw-localization-max-chars: 30</comment></data>
+    <value>Шесть пронумерованных ударов</value><comment>Heading of the punch guide pop-up that shows the six standard boxing punches with their numbers and photos. ccw-localization-max-chars: 30</comment></data>
   <data name="PunchJabName" xml:space="preserve">
-    <value>Джеб</value><comment>Name of the standard boxing punch number 1, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+    <value>Джеб</value><comment>Name of the standard boxing punch number 1, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
   <data name="PunchJabDescription" xml:space="preserve">
-    <value>Быстрый прямой удар передней рукой.</value><comment>One-line description of how punch number 1 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+    <value>Быстрый прямой удар передней рукой.</value><comment>One-line description of how punch number 1 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
   <data name="PunchCrossName" xml:space="preserve">
-    <value>Кросс</value><comment>Name of the standard boxing punch number 2, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+    <value>Кросс</value><comment>Name of the standard boxing punch number 2, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
   <data name="PunchCrossDescription" xml:space="preserve">
-    <value>Прямой удар задней рукой с поворотом бёдер.</value><comment>One-line description of how punch number 2 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+    <value>Прямой удар задней рукой с поворотом бёдер.</value><comment>One-line description of how punch number 2 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
   <data name="PunchLeadHookName" xml:space="preserve">
-    <value>Передний хук</value><comment>Name of the standard boxing punch number 3, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+    <value>Передний хук</value><comment>Name of the standard boxing punch number 3, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
   <data name="PunchLeadHookDescription" xml:space="preserve">
-    <value>Короткий удар дугой в голову передней рукой.</value><comment>One-line description of how punch number 3 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+    <value>Короткий удар дугой в голову передней рукой.</value><comment>One-line description of how punch number 3 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
   <data name="PunchRearHookName" xml:space="preserve">
-    <value>Задний хук</value><comment>Name of the standard boxing punch number 4, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+    <value>Задний хук</value><comment>Name of the standard boxing punch number 4, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
   <data name="PunchRearHookDescription" xml:space="preserve">
-    <value>Короткий удар дугой в голову задней рукой.</value><comment>One-line description of how punch number 4 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+    <value>Короткий удар дугой в голову задней рукой.</value><comment>One-line description of how punch number 4 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
   <data name="PunchLeadUppercutName" xml:space="preserve">
-    <value>Передний апперкот</value><comment>Name of the standard boxing punch number 5, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+    <value>Передний апперкот</value><comment>Name of the standard boxing punch number 5, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
   <data name="PunchLeadUppercutDescription" xml:space="preserve">
-    <value>Удар снизу вверх в подбородок передней рукой.</value><comment>One-line description of how punch number 5 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+    <value>Удар снизу вверх в подбородок передней рукой.</value><comment>One-line description of how punch number 5 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
   <data name="PunchRearUppercutName" xml:space="preserve">
-    <value>Задний апперкот</value><comment>Name of the standard boxing punch number 6, shown on its card in the punch guide of the voice cues page. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
+    <value>Задний апперкот</value><comment>Name of the standard boxing punch number 6, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
   <data name="PunchRearUppercutDescription" xml:space="preserve">
-    <value>Удар снизу вверх в подбородок задней рукой.</value><comment>One-line description of how punch number 6 is thrown, shown on its card in the punch guide of the voice cues page. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+    <value>Удар снизу вверх в подбородок задней рукой.</value><comment>One-line description of how punch number 6 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
   <data name="VoiceCuesSideHint" xml:space="preserve">
-    <value>Если не сказано иное, удар выполняется с противоположной стороны относительно предыдущего. Удары с той же стороны называются «передний» или «задний», например «джеб, кросс, задний хук».</value><comment>Hint on the voice cues page. By default the side alternates from the previous move (after a cross, a hook is a lead hook); when a move should be on the same side as the previous one, the coach says lead (hand or leg nearest the opponent) or rear (furthest from the opponent) first. Keep the quoted example consistent with the translated move names. Never use left or right. ccw-localization-max-chars: 190</comment></data>
+    <value>Если не сказано иное, удар выполняется с противоположной стороны относительно предыдущего. Удары с той же стороны называются «передний» или «задний», например «джеб, кросс, задний хук».</value><comment>Hint under the punch guide cards. By default the side alternates from the previous move (after a cross, a hook is a lead hook); when a move should be on the same side as the previous one, the coach says lead (hand or leg nearest the opponent) or rear (furthest from the opponent) first. Keep the quoted example consistent with the translated move names. Never use left or right. ccw-localization-max-chars: 190</comment></data>
   <data name="RefreshIntervalFormat" xml:space="preserve">
     <value>Автоматически обновлять каждые {0:F0} минут</value><comment>Dynamic label showing the selected auto-refresh interval. {0} is replaced by a number — preserve it exactly. ccw-localization-max-chars: 55</comment></data>
   <data name="AppearanceLabel" xml:space="preserve">
@@ -361,7 +353,7 @@
   </data>
   <data name="HomeGoalCoordinationDescription" xml:space="preserve">
     <value>Меняющиеся комбинации и одиночные удары. Следите за командами!</value>
-    <comment>One-line description under the Coordination home goal card: combinations keep changing and single punches are mixed in, so the user must listen to the coach's instructions. ccw-localization-max-chars: 90</comment>
+    <comment>One-line description under the Coordination home goal card: combinations keep changing and single strikes (punches, kicks, knees or elbows) are mixed in, so the user must listen to the coach's instructions. ccw-localization-max-chars: 90</comment>
   </data>
   <data name="HomeGoalHighIntensityDescription" xml:space="preserve">
     <value>Короткие тяжёлые раунды</value>
@@ -388,8 +380,8 @@
     <comment>Button under the home screen error message that tries to prepare the recommended workout again. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="WorkoutSummaryFormat" xml:space="preserve">
-    <value>{0} раундов · {1} мин</value>
-    <comment>Summary line of a workout shown on cards and lists. {0} is the number of rounds, {1} the total length in minutes; keep both placeholders. ccw-localization-max-chars: 32</comment>
+    <value>{0:plural(ru):{} раунд|{} раунда|{} раундов} · {1} мин</value>
+    <comment>Summary line of a workout shown on cards and lists. {0} is the number of rounds, {1} the total length in minutes; keep both. Where the word for round changes with the number, {0:plural(xx):...} lists its forms separated by | for the plural rule of language xx, and {} is the number inside a form; keep the number and order of the forms. Every resulting line must stay within 32 characters; the limit here counts the whole template. ccw-localization-max-chars: 100</comment>
   </data>
   <data name="ObjectiveTechnique" xml:space="preserve">
     <value>Техника</value>
@@ -479,14 +471,6 @@
     <value>Освойте чистые базовые удары и защиту шаг за шагом.</value>
     <comment>One-line description of the Technique Basics workout template. ccw-localization-max-chars: 70</comment>
   </data>
-  <data name="TemplateTechniqueCombinationsName" xml:space="preserve">
-    <value>Комбинации техники</value>
-    <comment>Name of an intermediate workout template that links moves into combinations. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateTechniqueCombinationsDescription" xml:space="preserve">
-    <value>Соединяйте движения в плавные комбинации.</value>
-    <comment>One-line description of the Technique Combinations workout template. ccw-localization-max-chars: 70</comment>
-  </data>
   <data name="TemplateCoordinationFlowName" xml:space="preserve">
     <value>Поток координации</value>
     <comment>Name of a workout template that builds rhythm and balance between moves. ccw-localization-max-chars: 30</comment>
@@ -494,14 +478,6 @@
   <data name="TemplateCoordinationFlowDescription" xml:space="preserve">
     <value>Раунды, развивающие ритм и баланс между движениями.</value>
     <comment>One-line description of the Coordination Flow workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="TemplateSpeedHandsName" xml:space="preserve">
-    <value>Быстрые руки</value>
-    <comment>Name of a workout template for fast, explosive strikes. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateSpeedHandsDescription" xml:space="preserve">
-    <value>Короткие резкие раунды для быстрых взрывных ударов.</value>
-    <comment>One-line description of the Speed Hands workout template. ccw-localization-max-chars: 70</comment>
   </data>
   <data name="TemplatePowerRoundsName" xml:space="preserve">
     <value>Силовые раунды</value>
@@ -526,14 +502,6 @@
   <data name="TemplateIntervalBurnerDescription" xml:space="preserve">
     <value>Жёсткие рывки и короткий отдых для быстрого расхода энергии.</value>
     <comment>One-line description of the Interval Burner workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="TemplateMixedConditioningName" xml:space="preserve">
-    <value>Смешанная подготовка</value>
-    <comment>Name of a workout template that mixes cardio and strength work. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateMixedConditioningDescription" xml:space="preserve">
-    <value>Сбалансированный микс кардио и силы.</value>
-    <comment>One-line description of the Mixed Conditioning workout template. ccw-localization-max-chars: 70</comment>
   </data>
   <data name="TemplateFightSimulationName" xml:space="preserve">
     <value>Симуляция боя</value>
@@ -1060,8 +1028,8 @@
     <comment>Line between two blocks in the workout summary showing the break. {0} is the rest length as minutes:seconds, for example 1:00; keep the placeholder. ccw-localization-max-chars: 24</comment>
   </data>
   <data name="SummaryIntervalsFormat" xml:space="preserve">
-    <value>{0} работы, {1} отдыха, {2} раз</value>
-    <comment>Line describing a repeating work/rest structure inside a round. {0} is the work length, {1} the rest length (both minutes:seconds) and {2} the number of repetitions; keep all placeholders. ccw-localization-max-chars: 48</comment>
+    <value>{0} работы, {1} отдыха, {2:plural(ru):{} раз|{} раза|{} раз}</value>
+    <comment>Line describing a repeating work/rest structure inside a round. {0} is the work length, {1} the rest length (both minutes:seconds) and {2} the number of repetitions; keep all three. Where the word for times changes with the number, {2:plural(xx):...} lists its forms separated by | for the plural rule of language xx, and {} is the number inside a form; keep the number and order of the forms. Every resulting line must stay within 48 characters; the limit here counts the whole template. ccw-localization-max-chars: 120</comment>
   </data>
   <data name="SummarySeconds" xml:space="preserve">
     <value>{0} с</value>
@@ -1142,5 +1110,133 @@
   <data name="TechniqueHighKnees" xml:space="preserve">
     <value>Высокие колени</value>
     <comment>Warm-up exercise: running on the spot lifting the knees high. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="SportBoxing" xml:space="preserve">
+    <value>Бокс</value>
+    <comment>Name of the combat sport boxing (punches only). Use the name practitioners and federations use in this language. Shown on selection buttons and in workout summary lines. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="SportKickboxing" xml:space="preserve">
+    <value>Кикбоксинг</value>
+    <comment>Name of the combat sport kickboxing (punches and kicks, here under K-1 rules). Use the name practitioners and federations use in this language. Shown on selection buttons and in workout summary lines. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="SportMuayThai" xml:space="preserve">
+    <value>Муай-тай</value>
+    <comment>Name of the combat sport Muay Thai (Thai boxing: punches, kicks, knees and elbows). Use the name practitioners and federations use in this language. Shown on selection buttons and in workout summary lines. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="WorkoutSportSummaryFormat" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>ccw-localization-invariant: layout only. Joins the sport name {0} and the localized rounds-and-minutes summary {1} with a separator.</comment>
+  </data>
+  <data name="CatalogSportSwitchDescription" xml:space="preserve">
+    <value>Вид спорта</value>
+    <comment>Screen reader hint of the buttons above the workout templates that switch which combat sport the templates are made for. The singular word for sport. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="ChoiceSaveFailed" xml:space="preserve">
+    <value>Не удалось сохранить выбор. Повторите попытку.</value>
+    <comment>Error message shown when a choice the user just made (for example the sport, the voice or the way the coach calls moves) could not be stored. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="CuratedShowAllSports" xml:space="preserve">
+    <value>Показать все виды спорта</value>
+    <comment>Label of a switch on the curated workouts screen that also lists workouts of combat sports the user did not choose. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="CuratedEmptyForSports" xml:space="preserve">
+    <value>Пока нет подобранных тренировок для ваших видов спорта.</value>
+    <comment>Message on the curated workouts screen when workouts exist but none belongs to the combat sports the user chose. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="TrainingSettingsTitle" xml:space="preserve">
+    <value>Настройки тренировок</value>
+    <comment>Entry in the navigation drawer and title of the page where the user sets the combat sports they train, how the coach calls moves and the coach voice. ccw-localization-max-chars: 26</comment>
+  </data>
+  <data name="SportsHeading" xml:space="preserve">
+    <value>Виды спорта</value>
+    <comment>Heading above the list of combat sports the user can tick (boxing, kickboxing, Muay Thai). ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="SportsPickHint" xml:space="preserve">
+    <value>Выберите хотя бы один.</value>
+    <comment>Short hint under the combat sport choices: at least one sport must stay selected. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="CoachModeHeading" xml:space="preserve">
+    <value>Режим команд тренера</value>
+    <comment>Heading above the two ways the voice coach can call moves during a workout (by name or by punch number). ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="CoachModeNames" xml:space="preserve">
+    <value>Джеб, кросс и т. д.</value>
+    <comment>Choice: the coach says move names. Shows the first two punch names as an example, then 'etc.'. Use the same words for jab and cross as the punch guide (PunchJabName, PunchCrossName). ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="CoachModeNumbers" xml:space="preserve">
+    <value>1, 2 – стандартная система номеров</value>
+    <comment>Choice: the coach calls the six standard punches by their numbers (1 jab, 2 cross and so on), the common numbering system of boxing gyms. Keep the digits and the dash. ccw-localization-max-chars: 44</comment>
+  </data>
+  <data name="PunchGuideButton" xml:space="preserve">
+    <value>Справка</value>
+    <comment>Small button with an info icon next to the coach commands choice; it opens the pop-up that explains the numbered punches. The noun guide. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="CoachVoiceHeading" xml:space="preserve">
+    <value>Голос</value>
+    <comment>Heading above the list of coach voices the user can choose from. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="CoachPlaySample" xml:space="preserve">
+    <value>Прослушать пример</value>
+    <comment>Button that plays a short example in the chosen coach voice. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="PunchGuideClose" xml:space="preserve">
+    <value>Закрыть</value>
+    <comment>Button that closes the punch guide pop-up. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="OnboardingWelcomeTitle" xml:space="preserve">
+    <value>Тренер у вас в кармане</value>
+    <comment>Headline of the first page of the first-start setup tour: the app acts as a boxing or martial arts coach on the phone. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="OnboardingWelcomeText" xml:space="preserve">
+    <value>Тренер называет комбинации и следит за временем раундов, а вы просто тренируетесь.</value>
+    <comment>Text of the first page of the setup tour: the voice coach says which punch combinations to throw and keeps the round timer, so the user only trains. ccw-localization-max-chars: 130</comment>
+  </data>
+  <data name="OnboardingSportsTitle" xml:space="preserve">
+    <value>Чем вы занимаетесь?</value>
+    <comment>Headline of the setup tour page where the user ticks the combat sports they practise. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="OnboardingSportsText" xml:space="preserve">
+    <value>Выберите один или несколько. Мы покажем тренировки для них.</value>
+    <comment>Text under the headline of the sport page of the setup tour: several sports may be ticked and the app then proposes workouts for them. ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="OnboardingWorkoutTitle" xml:space="preserve">
+    <value>Во время тренировки</value>
+    <comment>Headline of the last setup tour page, which explains what can be done while a workout is running. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="OnboardingToggleText" xml:space="preserve">
+    <value>Кнопка слева вверху переключает названия и номера. Уже следующая команда учтёт ваш выбор.</value>
+    <comment>Text of the last setup tour page. A button in the top left corner of the workout screen switches whether the coach calls moves by name or by punch number, also in the middle of a round. ccw-localization-max-chars: 170</comment>
+  </data>
+  <data name="OnboardingSettingsText" xml:space="preserve">
+    <value>Всё можно изменить позже в меню, в разделе «Настройки тренировок».</value>
+    <comment>Closing text of the setup tour: every choice made in the tour can be changed on the Training settings page of the app menu. Use the same words for that page as TrainingSettingsTitle. ccw-localization-max-chars: 100</comment>
+  </data>
+  <data name="OnboardingSkip" xml:space="preserve">
+    <value>Пропустить</value>
+    <comment>Button of the setup tour that leaves the tour at once and opens the app. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="OnboardingBack" xml:space="preserve">
+    <value>Назад</value>
+    <comment>Button of the setup tour that returns to the previous page. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="OnboardingNext" xml:space="preserve">
+    <value>Далее</value>
+    <comment>Button of the setup tour that goes to the next page. ccw-localization-max-chars: 14</comment>
+  </data>
+  <data name="OnboardingStart" xml:space="preserve">
+    <value>Начать тренировки</value>
+    <comment>Button on the last page of the setup tour that finishes the tour and opens the app. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="WorkoutCueStyleNames" xml:space="preserve">
+    <value>Джеб, кросс</value>
+    <comment>Text of the small button at the top left of the workout screen while the coach calls moves by name: the first two punch names as an example (same words as PunchJabName and PunchCrossName). Where those do not fit, use the short word for move names. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="WorkoutCueStyleNumbers" xml:space="preserve">
+    <value>1, 2</value>
+    <comment>ccw-localization-invariant: digits only. Text of the small button at the top left of the workout screen while the coach calls the six standard punches by number.</comment>
+  </data>
+  <data name="WorkoutCueStyleDescription" xml:space="preserve">
+    <value>Переключить названия и номера</value>
+    <comment>Screen reader hint of the small button at the top left of the workout screen that switches whether the coach calls moves by name or by punch number. ccw-localization-max-chars: 60</comment>
   </data>
 </root>

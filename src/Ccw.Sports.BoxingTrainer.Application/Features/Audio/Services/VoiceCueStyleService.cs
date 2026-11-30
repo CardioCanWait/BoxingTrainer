@@ -7,7 +7,7 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 
 /// <summary>
-/// The voice cues page's use case: loads and saves how the coach calls techniques (<see cref="TechniqueCueStyle"/>) in the app
+/// The use case behind the coach command mode setting: loads and saves how the coach calls techniques (<see cref="TechniqueCueStyle"/>) in the app
 /// settings under <see cref="VoiceCueSettingsKeys.CueStyle"/>. <see cref="Execution.Services.WorkoutExecutionService"/> reads it
 /// when a workout starts, so a change applies from the next workout. Parsing is done by <see cref="PureVoiceCueSettings"/>.
 /// </summary>

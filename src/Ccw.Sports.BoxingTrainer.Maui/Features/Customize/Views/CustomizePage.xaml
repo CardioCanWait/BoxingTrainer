@@ -72,7 +72,7 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <!-- Include: four technique tiles start selected and are lit when included. -->
+                <!-- Include: one tile per technique family, lit when included. The triggers set single properties: clearing a trigger that set Style leaves a tile unstyled. -->
                 <Border Style="{StaticResource CompactCard}">
                     <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
@@ -86,7 +86,9 @@
                                         InputTransparent="True">
                                     <Border.Triggers>
                                         <DataTrigger TargetType="Border" Binding="{Binding IncludeKicks}" Value="True">
-                                            <Setter Property="Style" Value="{StaticResource TechniqueOptionTileSelected}" />
+                                            <Setter Property="Background" Value="{StaticResource SegmentSelectedBrush}" />
+                                            <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
+                                            <Setter Property="Shadow" Value="{StaticResource SelectedTileShadow}" />
                                         </DataTrigger>
                                     </Border.Triggers>
                                     <VerticalStackLayout Spacing="{StaticResource SpacingXs}"
@@ -113,7 +115,9 @@
                                         InputTransparent="True">
                                     <Border.Triggers>
                                         <DataTrigger TargetType="Border" Binding="{Binding IncludeKnees}" Value="True">
-                                            <Setter Property="Style" Value="{StaticResource TechniqueOptionTileSelected}" />
+                                            <Setter Property="Background" Value="{StaticResource SegmentSelectedBrush}" />
+                                            <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
+                                            <Setter Property="Shadow" Value="{StaticResource SelectedTileShadow}" />
                                         </DataTrigger>
                                     </Border.Triggers>
                                     <VerticalStackLayout Spacing="{StaticResource SpacingXs}"
@@ -140,7 +144,9 @@
                                         InputTransparent="True">
                                     <Border.Triggers>
                                         <DataTrigger TargetType="Border" Binding="{Binding IncludeElbows}" Value="True">
-                                            <Setter Property="Style" Value="{StaticResource TechniqueOptionTileSelected}" />
+                                            <Setter Property="Background" Value="{StaticResource SegmentSelectedBrush}" />
+                                            <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
+                                            <Setter Property="Shadow" Value="{StaticResource SelectedTileShadow}" />
                                         </DataTrigger>
                                     </Border.Triggers>
                                     <VerticalStackLayout Spacing="{StaticResource SpacingXs}"
@@ -167,7 +173,9 @@
                                         InputTransparent="True">
                                     <Border.Triggers>
                                         <DataTrigger TargetType="Border" Binding="{Binding IncludeDefense}" Value="True">
-                                            <Setter Property="Style" Value="{StaticResource TechniqueOptionTileSelected}" />
+                                            <Setter Property="Background" Value="{StaticResource SegmentSelectedBrush}" />
+                                            <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
+                                            <Setter Property="Shadow" Value="{StaticResource SelectedTileShadow}" />
                                         </DataTrigger>
                                     </Border.Triggers>
                                     <VerticalStackLayout Spacing="{StaticResource SpacingXs}"

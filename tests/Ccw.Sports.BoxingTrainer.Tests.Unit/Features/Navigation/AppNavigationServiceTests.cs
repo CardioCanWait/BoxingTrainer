@@ -20,7 +20,8 @@ public sealed class AppNavigationServiceTests
             Assert.DoesNotThrowAsync(sut.NavigateToReleaseHistoryAsync);
             Assert.DoesNotThrowAsync(sut.NavigateToNotificationsAsync);
             Assert.DoesNotThrowAsync(sut.NavigateToWidgetsAsync);
-            Assert.DoesNotThrowAsync(sut.NavigateToVoiceCuesAsync);
+            Assert.DoesNotThrowAsync(sut.NavigateToTrainingSettingsAsync);
+            Assert.DoesNotThrowAsync(sut.ShowPunchGuideAsync);
             Assert.DoesNotThrowAsync(() => sut.NavigateToCustomizeAsync());
             Assert.DoesNotThrowAsync(() => sut.NavigateToSummaryAsync(WorkoutPlanFixtures.Workout()));
             Assert.DoesNotThrowAsync(sut.NavigateToActiveWorkoutAsync);

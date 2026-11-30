@@ -32,28 +32,28 @@
                 <!-- Start: the primary action, as everywhere else in the app -->
                 <Grid>
                     <Button Command="{Binding StartCommand}" SemanticProperties.Description="{x:Static res:AppResources.HomeStartButton}" />
-                    <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
+                    <Grid Style="{StaticResource WrappingButtonContent}" ColumnDefinitions="Auto,*">
                         <Label Text="{StaticResource IconPlay}" Style="{StaticResource ButtonIconInline}" />
-                        <Label Text="{x:Static res:AppResources.HomeStartButton}" Style="{StaticResource ButtonOverlayLabel}" />
-                    </HorizontalStackLayout>
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.HomeStartButton}" Style="{StaticResource ButtonOverlayLabel}" />
+                    </Grid>
                 </Grid>
 
                 <!-- Customize: opens the customization screen prefilled from this workout -->
                 <Grid>
                     <Button Command="{Binding CustomizeCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.CustomizeTitle}" />
-                    <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
+                    <Grid Style="{StaticResource WrappingButtonContent}" ColumnDefinitions="Auto,*">
                         <Label Text="{StaticResource IconTune}" Style="{StaticResource ButtonIconInline}" />
-                        <Label Text="{x:Static res:AppResources.CustomizeTitle}" Style="{StaticResource ButtonOverlayLabel}" />
-                    </HorizontalStackLayout>
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeTitle}" Style="{StaticResource ButtonOverlayLabel}" />
+                    </Grid>
                 </Grid>
 
                 <!-- See Summary: the read-only text summary of the whole workout -->
                 <Grid>
                     <Button Command="{Binding SummaryCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.SheetSummaryButton}" />
-                    <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
+                    <Grid Style="{StaticResource WrappingButtonContent}" ColumnDefinitions="Auto,*">
                         <Label Text="{StaticResource IconTemplates}" Style="{StaticResource ButtonIconInline}" />
-                        <Label Text="{x:Static res:AppResources.SheetSummaryButton}" Style="{StaticResource ButtonOverlayLabel}" />
-                    </HorizontalStackLayout>
+                        <Label Grid.Column="1" Text="{x:Static res:AppResources.SheetSummaryButton}" Style="{StaticResource ButtonOverlayLabel}" />
+                    </Grid>
                 </Grid>
             </VerticalStackLayout>
 </toolkit:Popup>

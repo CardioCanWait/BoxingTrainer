@@ -10,7 +10,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Navigation.ViewModels;
 
 /// <summary>
 /// View-model of the app's drawer menu (the hamburger menu of the Shell). It manages app-wide destinations
-/// such as About &amp; Privacy, Notifications, Widgets and the in-app Language picker, delegating to <see cref="ILanguagePickerLauncher"/>, and <see cref="IAppNavigationService"/>. It also exposes the
+/// such as About &amp; Privacy, Training settings, Notifications, Widgets and the in-app Language picker, delegating to <see cref="ILanguagePickerLauncher"/>, and <see cref="IAppNavigationService"/>. It also exposes the
 /// flag of the language in effect for the language row; <see cref="RefreshLanguageFlagCommand"/> re-reads it whenever the
 /// drawer opens, because the picker (Foundation) offers no change notification.
 /// </summary>
@@ -59,13 +59,13 @@ public partial class AppMenuViewModel(
         return navigation.NavigateToWidgetsAsync();
     }
 
-    /// <summary>Closes the drawer and opens the voice cues page.</summary>
+    /// <summary>Closes the drawer and opens the training settings page.</summary>
     [RelayCommand]
-    private Task OpenVoiceCuesAsync()
+    private Task OpenTrainingSettingsAsync()
     {
-        logger.Info(LogCategory, "UserAction: OpenVoiceCues");
+        logger.Info(LogCategory, "UserAction: OpenTrainingSettings");
         navigation.CloseFlyout();
-        return navigation.NavigateToVoiceCuesAsync();
+        return navigation.NavigateToTrainingSettingsAsync();
     }
 
     /// <summary>Closes the drawer and opens the app's notification settings.</summary>

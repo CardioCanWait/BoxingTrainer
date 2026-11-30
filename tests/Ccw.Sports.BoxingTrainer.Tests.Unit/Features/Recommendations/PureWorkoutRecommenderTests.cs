@@ -30,7 +30,7 @@ public sealed class PureWorkoutRecommenderTests
     [Test]
     public void Recommend_StarterFollowsPreferencesAndExclusions()
     {
-        var preferences = new UserPreferences(CombatSport.Kickboxing, TrainingMode.Shadowboxing, excludedTechniqueIds: ["jab"]);
+        var preferences = new UserPreferences([CombatSport.Kickboxing], TrainingMode.Shadowboxing, excludedTechniqueIds: ["jab"]);
 
         var result = PureWorkoutRecommender.Recommend(Input(preferences: preferences));
 
@@ -49,7 +49,7 @@ public sealed class PureWorkoutRecommenderTests
     [Test]
     public void Recommend_StarterImpossibleBecauseOfExclusions_AsksForGeneration()
     {
-        var preferences = new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, excludedTechniqueIds:
+        var preferences = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, excludedTechniqueIds:
             ["jab", "cross", "lead-hook", "rear-hook", "lead-uppercut", "rear-uppercut", "body-jab", "body-cross", "lead-body-hook", "rear-body-hook"]);
 
         var result = PureWorkoutRecommender.Recommend(Input(preferences: preferences));
@@ -201,7 +201,7 @@ public sealed class PureWorkoutRecommenderTests
     public void Recommend_SpecTakesDialsFromTheProfileAndModeFromPreferences()
     {
         var profile = new AdaptationProfile(6.4, 112.4, 7.6);
-        var preferences = new UserPreferences(CombatSport.MuayThai, TrainingMode.Shadowboxing, excludedTechniqueIds: ["lead-elbow"]);
+        var preferences = new UserPreferences([CombatSport.MuayThai], TrainingMode.Shadowboxing, excludedTechniqueIds: ["lead-elbow"]);
 
         var spec = PureWorkoutRecommender.Recommend(Input(profile, [Entry("a", 1, WorkoutObjective.Technique)], preferences: preferences)).Spec;
 
@@ -273,7 +273,7 @@ public sealed class PureWorkoutRecommenderTests
     [Test]
     public void Recommend_CuratedWorkoutWithAnExcludedTechnique_IsIgnored()
     {
-        var preferences = new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
+        var preferences = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
 
         var result = PureWorkoutRecommender.Recommend(Input(Beginner, [Entry("a", 1, WorkoutObjective.Technique)], [Curated("aerobic", WorkoutObjective.AerobicConditioning)], preferences));
 
@@ -283,7 +283,7 @@ public sealed class PureWorkoutRecommenderTests
     [Test]
     public void Recommend_CuratedWorkoutWithExcludedWarmUpTechnique_IsIgnored()
     {
-        var preferences = new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
+        var preferences = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
         var matching = Curated("aerobic", WorkoutObjective.AerobicConditioning);
         var plan = matching.Plan;
         var jabOnlyRound = WorkoutPlanFixtures.Round("r1", drills: new DrillPlan(
@@ -307,7 +307,7 @@ public sealed class PureWorkoutRecommenderTests
     [Test]
     public void Recommend_CuratedWorkoutWithExcludedCoolDownTechnique_IsIgnored()
     {
-        var preferences = new UserPreferences(CombatSport.Boxing, TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
+        var preferences = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
         var matching = Curated("aerobic", WorkoutObjective.AerobicConditioning);
         var plan = matching.Plan;
         var jabOnlyRound = WorkoutPlanFixtures.Round("r1", drills: new DrillPlan(
@@ -354,7 +354,7 @@ public sealed class PureWorkoutRecommenderTests
         var drill = new DrillPlan("d", WorkoutObjective.AerobicConditioning, DrillExecutionMode.IndividualCommands, [elbow], TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(2));
         var round = new RoundPlan("r", WorkoutObjective.AerobicConditioning, TimeSpan.FromMinutes(2), [drill], 3, TimeSpan.Zero);
         var plan = new WorkoutPlan("k1-elbows", CombatSport.Kickboxing, "full-contact", WorkoutObjective.AerobicConditioning, SkillLevel.Beginner, TrainingMode.HeavyBag, 4, [round]);
-        var preferences = new UserPreferences(CombatSport.Kickboxing, TrainingMode.HeavyBag);
+        var preferences = new UserPreferences([CombatSport.Kickboxing], TrainingMode.HeavyBag);
 
         var result = PureWorkoutRecommender.Recommend(Input(Beginner, [Entry("a", 1, WorkoutObjective.Technique)], [new CuratedWorkout(plan, 1)], preferences));
 

@@ -112,6 +112,7 @@ public sealed class StartWorkoutEntryPointTests
 
         Assert.That(viewModel.HasGoalCards, Is.True);
         Assert.That(viewModel.GoalCards, Has.Count.EqualTo(4));
+        Assert.That(viewModel.GoalCards.Select(c => (c.Row, c.Column)), Is.EqualTo(new[] { (0, 0), (0, 1), (1, 0), (1, 1) }));
         Assert.That(viewModel.GoalCards.Select(c => c.Image), Is.EqualTo(new[] { "goal_technique.jpg", "goal_coordination.jpg", "goal_high_intensity.jpg", "goal_oxygen.jpg" }));
         Assert.That(viewModel.GoalCards.All(c => c.Title.Length > 0 && c.Description.Length > 0 && c.Summary.Length > 0), Is.True);
 
@@ -150,14 +151,14 @@ public sealed class StartWorkoutEntryPointTests
     {
         var catalog = new WorkoutCatalogService(Preferences(), Planning(), new MutableClock(DateTimeOffset.UnixEpoch));
         var viewModel = new CatalogViewModel(catalog, new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
-        viewModel.LoadCommand.Execute(null);
+        await viewModel.LoadCommand.ExecuteAsync(null);
         var entry = viewModel.Sections.First().First();
 
         await viewModel.OpenTemplateCommand.ExecuteAsync(entry);
 
         Assert.That(_shown, Is.Not.Null);
         Assert.That(_shown!.Title, Is.EqualTo(entry.Name));
-        Assert.That(_shown.Subtitle, Is.EqualTo(entry.Summary));
+        Assert.That(_shown.Subtitle, Does.StartWith(new WorkoutTexts().SportName(Ccw.Sports.BoxingTrainer.Domain.Workouts.CombatSport.Boxing) + " · "));
         Assert.That(viewModel.HasFailed, Is.False);
         await _navigation.DidNotReceive().NavigateToActiveWorkoutAsync();
         Assert.That(_launcher.Pending, Is.Null);
@@ -183,7 +184,7 @@ public sealed class StartWorkoutEntryPointTests
     [Test]
     public async Task Curated_TappingACuratedWorkoutOpensThePopupForIt()
     {
-        var viewModel = new CuratedViewModel(await SyncedCuratedCatalogAsync(), NewFavorites(), new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
+        var viewModel = new CuratedViewModel(new CuratedBrowseService(await SyncedCuratedCatalogAsync(), Preferences()), NewFavorites(), new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
         await viewModel.LoadCommand.ExecuteAsync(null);
         var row = viewModel.Rows.Single();
 

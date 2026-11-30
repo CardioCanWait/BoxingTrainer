@@ -12,7 +12,7 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
     [Test]
     public async Task GetManifestAsync_ReturnsEveryPackKeyAndMeasuredTiming()
     {
-        var manifest = await new BundledVoicePackAudioManifestAdapter().GetManifestAsync(CancellationToken.None);
+        var manifest = await new BundledVoicePackAudioManifestAdapter().GetManifestAsync(null, CancellationToken.None);
         var techniqueKeys = TechniqueCatalog.Default.All.Select(t => new AudioFragmentKey(AudioFragmentCategory.Technique, t.Id));
         var expectedKeys = PureAudioVocabulary.FixedKeys().Concat(techniqueKeys).Concat(PureAudioVocabulary.SpokenVariantKeys()).ToHashSet();
 
@@ -34,8 +34,8 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
     public async Task GetManifestAsync_ReusesTheImmutableBundledManifest()
     {
         var adapter = new BundledVoicePackAudioManifestAdapter();
-        var first = await adapter.GetManifestAsync(CancellationToken.None);
-        var second = await adapter.GetManifestAsync(CancellationToken.None);
+        var first = await adapter.GetManifestAsync(null, CancellationToken.None);
+        var second = await adapter.GetManifestAsync(null, CancellationToken.None);
 
         Assert.That(second, Is.SameAs(first));
     }
@@ -43,7 +43,7 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
     [Test]
     public async Task EveryManifestKeyHasABundledMp3()
     {
-        var manifest = await new BundledVoicePackAudioManifestAdapter().GetManifestAsync(CancellationToken.None);
+        var manifest = await new BundledVoicePackAudioManifestAdapter().GetManifestAsync(null, CancellationToken.None);
         var assetsRoot = FindRepositoryRoot().FullName;
         var rawRoot = Path.Combine(assetsRoot, "src", "Ccw.Sports.BoxingTrainer.Maui", "Resources", "Raw");
         var missing = manifest.Keys
@@ -53,6 +53,27 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
             .Count(path => path is null);
 
         Assert.That(missing, Is.Zero, "Every manifest fragment must resolve to a bundled audio file.");
+    }
+
+    [Test]
+    public async Task ListVoicesAsync_ListsEveryVoicePackFolder()
+    {
+        var voices = await new BundledVoicePackAudioManifestAdapter().ListVoicesAsync(CancellationToken.None);
+        var manifests = Directory.GetFiles(Path.Combine(FindRepositoryRoot().FullName, "src", "VoicePacks"), "audio-manifest.json", SearchOption.AllDirectories);
+
+        Assert.That(voices, Has.Count.EqualTo(manifests.Length));
+        Assert.That(voices.Select(v => (v.VoiceId, v.Speaker, v.Locale)), Does.Contain(("drama3-peter-griff-en-us-v1", "Coach 1", "en-US")));
+    }
+
+    [Test]
+    public async Task GetManifestAsync_ForAVoiceNoLongerShipped_FallsBackToAShippedOne()
+    {
+        var adapter = new BundledVoicePackAudioManifestAdapter();
+        var voices = await adapter.ListVoicesAsync(CancellationToken.None);
+
+        var manifest = await adapter.GetManifestAsync("gone", CancellationToken.None);
+
+        Assert.That(manifest.VoiceId, Is.EqualTo(voices[0].VoiceId));
     }
 
     private static DirectoryInfo FindRepositoryRoot()

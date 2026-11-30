@@ -97,9 +97,12 @@ public static class CompositionExtensions
     {
         services.TryAddSingleton<AudioInstructionService>();
         services.TryAddSingleton<VoiceCueStyleService>();
+        services.TryAddSingleton<VoiceSelectionService>();
+        services.TryAddSingleton<VoiceSampleService>();
         services.TryAddSingleton<ActiveWorkoutRegistry>();
         services.TryAddSingleton<WorkoutExecutionService>();
         services.TryAddSingleton<WorkoutControlService>();
+        services.TryAddSingleton<WorkoutCueStyleService>();
         services.TryAddSingleton<WorkoutRecoveryService>();
     }
 

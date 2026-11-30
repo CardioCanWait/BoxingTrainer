@@ -11,17 +11,20 @@ using CommunityToolkit.Mvvm.Input;
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Curated.ViewModels;
 
 /// <summary>
-/// View model of the curated workouts list: shows the workouts cached from the curated catalog (offline once downloaded), lets the user star one to save it
-/// as a favorite or unstar it, and opens the shared Start Workout pop-up for the chosen one when it is tapped.
+/// View model of the curated workouts list: shows the workouts cached from the curated catalog (offline once downloaded) for the sports the user trains, or for
+/// every sport while the user asks for it (that choice is not saved), through <see cref="CuratedBrowseService"/>. It lets the user star one to save it as a
+/// favorite or unstar it, and opens the shared Start Workout pop-up for the chosen one when it is tapped. When loads overlap, only the latest one is shown.
 /// </summary>
 public partial class CuratedViewModel(
-    CuratedCatalogService curated,
+    CuratedBrowseService curated,
     FavoriteWorkoutsService favorites,
     WorkoutTexts texts,
     StartWorkoutSheetService sheet,
     IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Curated";
+
+    private int _latestLoad;
 
     [ObservableProperty]
     private IReadOnlyList<WorkoutRow> rows = [];
@@ -32,24 +35,52 @@ public partial class CuratedViewModel(
     [ObservableProperty]
     private bool hasFailed;
 
+    [ObservableProperty]
+    private bool showAllSports;
+
+    [ObservableProperty]
+    private bool hasOtherSports;
+
+    [ObservableProperty]
+    private string emptyText = string.Empty;
+
     [RelayCommand]
     private async Task LoadAsync()
     {
+        var load = ++_latestLoad;
         HasFailed = false;
         try
         {
-            var workouts = await curated.Handle(new GetCuratedWorkoutsQuery(), CancellationToken.None);
+            var browse = await curated.Handle(new GetCuratedBrowseQuery(ShowAllSports), CancellationToken.None);
             var saved = await favorites.Handle(new GetFavoriteWorkoutsQuery(), CancellationToken.None);
-            Rows = texts.CreateRows(workouts.Select(w => w.Plan), saved);
+            if (load != _latestLoad)
+            {
+                return;
+            }
+
+            Rows = texts.CreateRows(browse.Workouts.Select(w => w.Plan), saved);
+            HasOtherSports = browse.HasOtherSports;
+            EmptyText = browse.HasOtherSports ? AppResources.CuratedEmptyForSports : AppResources.CuratedEmpty;
         }
         catch (Exception exception)
         {
             logger.Error(LogCategory, "Loading curated workouts failed.", exception);
+            if (load != _latestLoad)
+            {
+                return;
+            }
+
             Rows = [];
             HasFailed = true;
         }
 
         IsEmpty = !HasFailed && Rows.Count == 0;
+    }
+
+    partial void OnShowAllSportsChanged(bool value)
+    {
+        logger.Info(LogCategory, $"UserAction: ShowAllSports {value}");
+        LoadCommand.Execute(null);
     }
 
     [RelayCommand]

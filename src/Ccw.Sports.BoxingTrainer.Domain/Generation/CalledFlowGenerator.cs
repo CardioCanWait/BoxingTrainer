@@ -70,6 +70,15 @@ public sealed class CalledFlowGenerator
     {
         ArgumentNullException.ThrowIfNull(random);
         ArgumentNullException.ThrowIfNull(required);
+        return TryNextWith(random, maxLength, required)
+            ?? throw new DomainValidationException($"No combination can hold the mandatory technique '{required.Id}'.");
+    }
+
+    /// <summary>A new combination that contains <paramref name="required"/>, or null when none can be built around it.</summary>
+    public ImmutableArray<TechniqueDefinition>? TryNextWith(GenerationRandom random, int maxLength, TechniqueDefinition required)
+    {
+        ArgumentNullException.ThrowIfNull(random);
+        ArgumentNullException.ThrowIfNull(required);
         for (var attempt = 0; attempt < Attempts; attempt++)
         {
             if (Seed(random, 2 + random.NextInt(Math.Min(3, maxLength - 1))) is not { } seed)
@@ -84,7 +93,7 @@ public sealed class CalledFlowGenerator
             }
         }
 
-        throw new DomainValidationException($"No combination can hold the mandatory technique '{required.Id}'.");
+        return null;
     }
 
     private ImmutableArray<TechniqueDefinition> Take(ImmutableArray<TechniqueDefinition> combination, int? newChainLength)
