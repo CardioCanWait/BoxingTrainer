@@ -31,7 +31,7 @@ public static class ProviderPromptServiceCollectionExtensions
             () => new WhatsNewTexts(
                 AppResources.WhatsNewTitle, AppResources.WhatsNewDismissButton, AppResources.WhatsNewShowPreviousChanges),
             colorsProvider: () => new WhatsNewColors(
-                ThemeColor("BackgroundColor"), ThemeColor("PrimaryTextColor"), ThemeColor("AccentColor"), ThemeColor("OnAccentColor"))));
+                ThemeColor("Background"), ThemeColor("TextPrimary"), ThemeColor("AccentPrimary"), ThemeColor("OnAccent"))));
         services.AddSingleton<IWhatsNewHistoryNavigator, WhatsNewHistoryNavigator>();
         return services;
     }
