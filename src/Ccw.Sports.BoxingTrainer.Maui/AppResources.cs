@@ -31,12 +31,6 @@ public static class AppResources
     public static string MainPageHeading => Get(nameof(MainPageHeading));
     public static string OpenDevConsoleButton => Get(nameof(OpenDevConsoleButton));
 
-    // ═══ Review Prompt ═══
-    public static string ReviewPromptTitle => Get(nameof(ReviewPromptTitle));
-    public static string ReviewPromptMessage => Get(nameof(ReviewPromptMessage));
-    public static string ReviewPromptRateButton => Get(nameof(ReviewPromptRateButton));
-    public static string ReviewPromptLaterButton => Get(nameof(ReviewPromptLaterButton));
-
     // ═══ What's New ═══
     public static string WhatsNewTitle => Get(nameof(WhatsNewTitle));
     public static string WhatsNewDismissButton => Get(nameof(WhatsNewDismissButton));

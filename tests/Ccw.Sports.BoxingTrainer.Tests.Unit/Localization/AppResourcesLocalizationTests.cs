@@ -15,17 +15,6 @@ public sealed class AppResourcesLocalizationTests
     }
 
     [Test]
-    public void PolishCulture_UsesPolishReviewPromptStrings()
-    {
-        AppResources.Culture = CultureInfo.GetCultureInfo("pl");
-
-        Assert.That(AppResources.ReviewPromptTitle, Is.EqualTo("Podoba Ci się aplikacja?"));
-        Assert.That(AppResources.ReviewPromptMessage, Is.EqualTo("Czy chciałbyś nas ocenić? To bardzo pomaga!"));
-        Assert.That(AppResources.ReviewPromptRateButton, Is.EqualTo("Oceń teraz"));
-        Assert.That(AppResources.ReviewPromptLaterButton, Is.EqualTo("Może później"));
-    }
-
-    [Test]
     public void PolishCulture_UsesPolishWhatsNewStrings()
     {
         AppResources.Culture = CultureInfo.GetCultureInfo("pl");
