@@ -1,7 +1,9 @@
 using Ccw.Foundation.Ads;
 using Ccw.Foundation.Ads.Maui.iOS;
 using Ccw.Sports.BoxingTrainer.Maui.iOS.Features.Audio;
+using Ccw.Sports.BoxingTrainer.Maui.iOS.Features.Platform;
 using Ccw.Sports.BoxingTrainer.Maui.iOS.Features.Widgets.Infrastructure;
+using Ccw.Sports.BoxingTrainer.CompositionRoot;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driving;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Notifications;
@@ -63,6 +65,8 @@ public static class PlatformCompositionExtensions
 #endif
         AddWidgets(services);
         AddAudio(services);
+        services.AddAppleStoreListing();
+        services.AddSingleton<IStoreUpdateAvailabilityPort, IosStoreUpdateAvailabilityAdapter>();
         AddAds(services);
         services.AddShinyNotificationPresentation();
         services.AddIosNotificationTrigger(new IosBackgroundRefreshOptions(NotificationPlatformIds.IosRefreshTaskIdentifier));

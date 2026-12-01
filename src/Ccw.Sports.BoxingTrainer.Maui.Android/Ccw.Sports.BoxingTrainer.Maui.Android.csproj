@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0-android</TargetFramework>
+    <!-- Keep native AARs isolated by environment/store/ads flavor so later builds cannot consume stale artifacts. -->
+    <BaseOutputPath>bin/$(CcwEnvironment)/$(CcwStoreFlavor)/$(CcwAdsMode)/</BaseOutputPath>
     <AssemblyName>Ccw.Sports.BoxingTrainer.Maui.Android</AssemblyName>
     <RootNamespace>Ccw.Sports.BoxingTrainer.Maui.Android</RootNamespace>
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
@@ -8,7 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Ports\Ccw.Sports.BoxingTrainer.Ports.csproj" />
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Primitives\Ccw.Sports.BoxingTrainer.Primitives.csproj" />
-    <PackageReference Include="CardioCanWait.Foundation.Notifications" Version="1.47.1126" />
+    <PackageReference Include="CardioCanWait.Foundation.Notifications" Version="1.48.1126-alpha" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
@@ -20,12 +22,42 @@
          the base libraries required by Material, rather than suppressing NU1608. -->
     <PackageReference Include="Xamarin.AndroidX.Activity.Ktx" Version="1.13.0.1" />
     <PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.6.0.1" />
-    <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.8.9.3" />
     <PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData" Version="2.11.0.1" />
     <PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData.Core.Ktx" Version="2.11.0.1" />
     <PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime.Ktx" Version="2.11.0.1" />
     <PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime.Ktx.Android" Version="2.11.0.1" />
     <PackageReference Include="Xamarin.AndroidX.Lifecycle.ViewModel.Ktx" Version="2.11.0.1" />
     <PackageReference Include="Xamarin.AndroidX.SavedState.SavedState.Ktx" Version="1.5.0.1" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android' And '$(CcwStoreFlavor)' == 'Google'">
+    <PackageReference Include="Xamarin.Google.Android.Play.App.Update" Version="2.1.0.20" />
+    <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android' And '$(CcwStoreFlavor)' != 'Google'">
+    <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.8.9.3" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android' And '$(CcwStoreFlavor)' == 'Huawei'">
+    <AndroidMavenLibrary Include="com.huawei.hms:update" Version="5.0.2.300" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:appservice" Version="6.16.2.300" Repository="https://developer.huawei.com/repo/" VerifyDependencies="false" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:base" Version="6.13.0.303" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:hmscoreinstaller" Version="6.13.0.303" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:apptouch" Version="6.3.0.303" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:availableupdate" Version="6.13.0.303" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:baselegacyapi" Version="6.13.0.303" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:ui" Version="6.13.0.303" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:stats" Version="6.13.0.303" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:device" Version="6.13.0.303" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:log" Version="6.13.0.303" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:componentverifysdk" Version="13.3.1.301" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:ag-homecountry" Version="12.4.1.301" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:network-grs" Version="8.0.1.304" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:network-common" Version="8.0.1.304" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:network-framework-compat" Version="8.0.1.304" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:hatool" Version="6.13.0.303" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hmf:tasks" Version="1.5.2.301" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.agconnect:agconnect-core" Version="1.9.1.304" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.android.hms:security-base" Version="1.2.1.304" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.android.hms:security-encrypt" Version="1.2.1.304" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.android.hms:security-ssl" Version="1.2.1.304" Repository="https://developer.huawei.com/repo/" Bind="false" />
   </ItemGroup>
 </Project>

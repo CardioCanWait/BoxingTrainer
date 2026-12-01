@@ -751,6 +751,38 @@
     <value>Svaren kunde inte sparas. Försök igen.</value>
     <comment>Error shown on the feedback page when saving the answers failed; the user can press Submit again. ccw-localization-max-chars: 60</comment>
   </data>
+  <data name="UpdateAvailableTitle" xml:space="preserve">
+    <value>Det finns en ny version av appen.</value>
+    <comment>Heading of the pop-up that tells the user a newer version of the app is available in the store (the notes of the new versions are listed below it). A full sentence.</comment>
+  </data>
+  <data name="RequiredUpdateMessage" xml:space="preserve">
+    <value>Uppdatera appen för att fortsätta använda den.</value>
+    <comment>Shown in the blocking update popup; tells the user they must update the app before continuing to use it.</comment>
+  </data>
+  <data name="UpdateBadgeDescription" xml:space="preserve">
+    <value>Uppdatering tillgänglig. Öppnar appbutiken.</value>
+    <comment>Screen reader description of the gold Update badge in the top bar: says an update is available and that tapping opens the app store.</comment>
+  </data>
+  <data name="UpdateButton" xml:space="preserve">
+    <value>Uppdatera</value>
+    <comment>Label of the gold badge in the top bar and of the pop-up button; tapping it opens the app store listing where the update can be downloaded. A short verb such as "Update".</comment>
+  </data>
+  <data name="UpdateLaterButton" xml:space="preserve">
+    <value>Inte nu</value>
+    <comment>Button that closes the new version pop-up without updating. Short, polite refusal such as "Not now".</comment>
+  </data>
+  <data name="UpdateStoreUnavailable" xml:space="preserve">
+    <value>Appbutiken kunde inte öppnas på den här enheten.</value>
+    <comment>Message of the alert shown when the Update button could not open the app store on this device.</comment>
+  </data>
+  <data name="UpdateVersionHeading" xml:space="preserve">
+    <value>Version {0}</value>
+    <comment>Heading of one released version in the new version pop-up. {0} is the version number, for example 1.31.0 (keep the placeholder).</comment>
+  </data>
+  <data name="WhatsNewLink" xml:space="preserve">
+    <value>Nyheter</value>
+    <comment>Entry in the navigation drawer, above About &amp; Privacy, that opens the About tab listing what changed in each version. Keep it short.</comment>
+  </data>
   <data name="AboutAndPrivacyLink" xml:space="preserve">
     <value>Om &amp; Integritet</value>
     <comment>Entry in the navigation drawer and title of the page that has an About tab and a Privacy tab. Keep it short.</comment>

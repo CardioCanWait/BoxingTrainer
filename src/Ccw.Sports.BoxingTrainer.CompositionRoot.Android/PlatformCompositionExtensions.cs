@@ -1,4 +1,6 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.AppUpdate;
 using Ccw.Sports.BoxingTrainer.CompositionRoot;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.AppUpdate;
 using Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Maui.Android.Features.Notifications;
 using Ccw.Sports.BoxingTrainer.Maui.Android.Features.Platform;
@@ -16,6 +18,7 @@ using Ccw.Foundation.Notifications.Shiny.Android;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Handlers;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.Maui.Hosting;
 
 namespace Ccw.Sports.BoxingTrainer.CompositionRoot.Android;
@@ -146,6 +149,8 @@ public static class PlatformCompositionExtensions
     public static void AddPlatformProviders(IServiceCollection services)
     {
         AddReview(services);
+        AddStoreListing(services);
+        AddStoreUpdateAvailability(services);
         AddAds(services);
         // Select presentation independently from the GMS-free Shiny.Jobs WorkManager trigger.
 #if CCW_STORE_HUAWEI
@@ -178,6 +183,50 @@ public static class PlatformCompositionExtensions
         services.AddSingleton<IWidgetPinPort, AndroidWidgetPinAdapter>();
         services.AddSingleton<IWidgetUpdaterPort, AndroidWidgetUpdaterAdapter>();
     }
+
+    /// <summary>Selects the store the Update button opens: the installer's store, with the store flavor of the build as the fallback.</summary>
+    private static void AddStoreListing(IServiceCollection services)
+    {
+#if CCW_STORE_GOOGLE
+        AddAndroidStoreListing(services, "google");
+#elif CCW_STORE_SAMSUNG
+        AddAndroidStoreListing(services, "samsung");
+#elif CCW_STORE_HUAWEI
+        AddAndroidStoreListing(services, "huawei");
+#endif
+    }
+
+    private static void AddStoreUpdateAvailability(IServiceCollection services)
+    {
+#if CCW_STORE_GOOGLE
+        AddAndroidStoreUpdateAvailability(services, "google");
+#elif CCW_STORE_SAMSUNG
+        AddAndroidStoreUpdateAvailability(services, "samsung");
+#elif CCW_STORE_HUAWEI
+        AddAndroidStoreUpdateAvailability(services, "huawei");
+#endif
+    }
+
+    /// <summary>
+    /// Registers the Update button's target: the store the app was installed from (see <see cref="AndroidStoreListingAdapter"/>), with the store of this build flavor as the fallback.
+    /// It replaces the no-op default of the shared composition root.
+    /// </summary>
+    private static void AddAndroidStoreListing(IServiceCollection services, string flavorStore) =>
+        services.AddSingleton<IStoreListingPort>(provider =>
+            new AndroidStoreListingAdapter(flavorStore, provider.GetRequiredService<IOptions<AppUpdateSettings>>().Value.AppGalleryAppId));
+
+    private static void AddAndroidStoreUpdateAvailability(IServiceCollection services, string flavorStore) =>
+        services.AddSingleton<IStoreUpdateAvailabilityPort>(provider =>
+        {
+            var settings = provider.GetRequiredService<IOptionsMonitor<RequiredAppUpdateSettings>>();
+            return new AndroidStoreUpdateAvailabilityAdapter(
+                flavorStore,
+                () =>
+                {
+                    var requiredSettings = settings.Get("RequiredAppUpdate");
+                    return (requiredSettings.SamsungRequiredVersion, requiredSettings.SamsungRequiredVersionCode);
+                });
+        });
 
     private static void AddReview(IServiceCollection services)
     {

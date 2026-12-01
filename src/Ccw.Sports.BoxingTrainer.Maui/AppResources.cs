@@ -31,6 +31,7 @@ public static class AppResources
     public static string MainPageHeading => Get(nameof(MainPageHeading));
     public static string OpenDevConsoleButton => Get(nameof(OpenDevConsoleButton));
 
+
     // ═══ What's New ═══
     public static string WhatsNewTitle => Get(nameof(WhatsNewTitle));
     public static string WhatsNewDismissButton => Get(nameof(WhatsNewDismissButton));
@@ -53,6 +54,21 @@ public static class AppResources
     public static string AboutMoreApps => Get(nameof(AboutMoreApps));
     public static string ChangesHeading => Get(nameof(ChangesHeading));
     public static string ChangesEmpty => Get(nameof(ChangesEmpty));
+    /// <summary>Heading of the new version pop-up.</summary>
+    public static string UpdateAvailableTitle => Get(nameof(UpdateAvailableTitle));
+    /// <summary>Required-update notice that tells users they must update before continuing to use the app.</summary>
+    public static string RequiredUpdateMessage => Get(nameof(RequiredUpdateMessage));
+    /// <summary>Gold Update badge label and pop-up button that opens the store.</summary>
+    public static string UpdateButton => Get(nameof(UpdateButton));
+    /// <summary>Pop-up button that closes it without updating.</summary>
+    public static string UpdateLaterButton => Get(nameof(UpdateLaterButton));
+    /// <summary>Message when the store could not be opened.</summary>
+    public static string UpdateStoreUnavailable => Get(nameof(UpdateStoreUnavailable));
+    /// <summary>"Version {0}" heading of a released version in the pop-up.</summary>
+    public static string UpdateVersionHeading => Get(nameof(UpdateVersionHeading));
+    /// <summary>Screen reader description of the Update badge.</summary>
+    public static string UpdateBadgeDescription => Get(nameof(UpdateBadgeDescription));
+    public static string WhatsNewLink => Get(nameof(WhatsNewLink));
     public static string AboutAndPrivacyLink => Get(nameof(AboutAndPrivacyLink));
     public static string AboutTab => Get(nameof(AboutTab));
     public static string PrivacyTab => Get(nameof(PrivacyTab));

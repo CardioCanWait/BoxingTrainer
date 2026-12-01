@@ -93,6 +93,8 @@ public static class AppServiceComposition
 
         // App Head
         services.AddSingleton<AppMenuViewModel>();
+        services.AddSingleton<Ccw.Sports.BoxingTrainer.Maui.UiServices.AppUpdate.AppUpdateState>();
+        services.AddSingleton<Ccw.Sports.BoxingTrainer.Maui.UiServices.AppUpdate.UpdatePopupCoordinator>();
         services.AddSingleton<AppShell>();
         services.AddSingleton<IAppNavigationService, AppNavigationService>();
         services.AddPresentation();

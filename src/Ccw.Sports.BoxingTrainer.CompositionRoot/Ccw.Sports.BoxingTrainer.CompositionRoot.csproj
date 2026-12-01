@@ -12,11 +12,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.0" />
-    <PackageReference Include="CardioCanWait.Foundation.Abstractions" Version="1.47.1126" />
-    <PackageReference Include="CardioCanWait.Foundation" Version="1.47.1126" />
-    <PackageReference Include="CardioCanWait.Foundation.Notifications" Version="1.47.1126" />
-    <PackageReference Include="CardioCanWait.Foundation.AppCheck" Version="1.47.1126" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.3" />
+    <PackageReference Include="CardioCanWait.Foundation.Abstractions" Version="1.48.1126-alpha" />
+    <PackageReference Include="CardioCanWait.Foundation" Version="1.48.1126-alpha" />
+    <PackageReference Include="CardioCanWait.Foundation.Notifications" Version="1.48.1126-alpha" />
+    <PackageReference Include="CardioCanWait.Foundation.WhatsNew" Version="1.48.1126-alpha" />
+    <PackageReference Include="CardioCanWait.Foundation.AppCheck" Version="1.48.1126-alpha" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,4 +25,8 @@
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Application\Ccw.Sports.BoxingTrainer.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Ports\Ccw.Sports.BoxingTrainer.Ports.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.3" />
+  </ItemGroup>
 </Project>

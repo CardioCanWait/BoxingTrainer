@@ -6,6 +6,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Services;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.CuratedCatalog;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.CuratedCatalog;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.AppUpdate;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Privacy;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Notifications;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Onboarding;
@@ -142,6 +143,7 @@ public sealed class MauiStartupCompositionTests
         serviceProvider.GetService(typeof(AppShell)).Returns(_ => shellFactory());
         serviceProvider.GetService(typeof(NotificationAppLifecycle)).Returns(lifecycle);
         serviceProvider.GetService(typeof(NotificationRouteNavigator)).Returns(routeNavigator);
+        serviceProvider.GetService(typeof(UpdatePopupCoordinator)).Returns(CreateUpdatePopupCoordinator());
         serviceProvider.GetService(typeof(CuratedCatalogLaunchSync)).Returns(new CuratedCatalogLaunchSync(
             new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()), Substitute.For<IAppLogger>()));
         var policy = privacyPolicy ?? new PrivacyPolicyService(
@@ -159,6 +161,20 @@ public sealed class MauiStartupCompositionTests
 
         serviceProvider.GetService(typeof(OnboardingService)).Returns(onboarding);
         return serviceProvider;
+    }
+
+    /// <summary>An update coordinator over inert ports: its check finds no update (the installed version is unknown), so the start-up tests never show the pop-up.</summary>
+    private static UpdatePopupCoordinator CreateUpdatePopupCoordinator()
+    {
+        var installed = Substitute.For<Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven.IInstalledVersionPort>();
+        var service = new Ccw.Sports.BoxingTrainer.Application.Features.AppUpdate.Services.AppUpdateService(
+            installed,
+            Substitute.For<Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven.IReleaseNotesPort>(),
+            Substitute.For<Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven.IStoreListingPort>(),
+            Substitute.For<Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven.IStoreUpdateAvailabilityPort>(),
+            Substitute.For<Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven.IUpdateDismissalPort>(),
+            () => new Ccw.Sports.BoxingTrainer.Application.Features.AppUpdate.RequiredAppUpdateSettings());
+        return new UpdatePopupCoordinator(new AppUpdateState(service), new AppLoggerService(Substitute.For<IAppLogger>()));
     }
 
     private static NotificationRouteNavigator CreateRouteNavigator() =>

@@ -1,5 +1,6 @@
 using Ccw.Sports.BoxingTrainer.Maui.Features.Privacy.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.Views;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.AppUpdate;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.CuratedCatalog;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Notifications;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Onboarding;
@@ -120,6 +121,8 @@ public partial class App : Microsoft.Maui.Controls.Application
         _services.GetRequiredService<NotificationRouteNavigator>().Attach();
         var notifications = _services.GetRequiredService<NotificationAppLifecycle>();
         notifications.Attach(window);
+        // Checks for a newer version of the app and, when the user has not dismissed it, shows the "new version" pop-up; the top-bar Update badge follows the same check.
+        _services.GetRequiredService<UpdatePopupCoordinator>().Attach(window);
         if (isOnScreen)
         {
             // The window was activated before the shell and its hooks existed, so this start's foreground check, and Foundation's Shell screen tracking

@@ -19,6 +19,6 @@ public sealed class EnvironmentIntermediatePathTests
             TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", "..", "Directory.Build.props")));
 
         Assert.That(props, Does.Contain("<_CcwEnvironmentSegment>$(CcwEnvironment)</_CcwEnvironmentSegment>"));
-        Assert.That(props, Does.Contain("<BaseIntermediateOutputPath>$(_CcwIntermediateRoot)$(_CcwEnvironmentSegment)\\$(MSBuildProjectName)\\</BaseIntermediateOutputPath>"));
+        Assert.That(props, Does.Contain("<BaseIntermediateOutputPath>$(_CcwIntermediateRoot)$(_CcwEnvironmentSegment)\\$(_CcwFlavorIntermediate)$(MSBuildProjectName)\\</BaseIntermediateOutputPath>"));
     }
 }

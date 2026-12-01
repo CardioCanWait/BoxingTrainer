@@ -13,9 +13,9 @@ variables:
   huawei-extra-publish-props: -p:CcwAdsMode=Huawei -p:CcwEnvironment=Prod
   firebase-extra-publish-props: -p:CcwAdsMode=AdMob -p:CcwEnvironment=Dev
   artifacts-dir: artifacts
-  # Release notes history is generated before the build into this folder (gitignored) and bundled as raw assets for
-  # Foundation's What's new module.
-  release-notes-bundle-dir: src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/whats-new
+  # Release notes (BLK-76, BLK-100): generated before the build, used as the store changelog and published to the shared
+  # release-notes feed after the production promotion. The app id is the app's folder there (AppUpdate AppId).
+  release-notes-app-id: boxing-trainer
   google-play-track: internal
   # Google Play and Firebase are set up (projects boxingtrainer-dev and boxingtrainer-prod, see firebase/environments.md).
   # The maui-app template starts pack-firebase and the Remote Config deploys automatically on master; they need the

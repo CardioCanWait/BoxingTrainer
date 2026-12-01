@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+  x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.AppUpdate.Views.UpdateBadgeView"
+  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+  xmlns:state="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.UiServices.AppUpdate"
+  xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
+  x:DataType="state:AppUpdateState"
+  IsVisible="{Binding HasUpdate}"
+  VerticalOptions="Center">
+
+  <!-- The gold "Update" pill: visible while a newer version exists, whatever happened to the pop-up; tapping it opens the store.
+       The transparent outer grid makes the tappable area at least 44 points high (the pill alone is about 24) and carries the screen reader text,
+       so the pill's own label is hidden from screen readers. -->
+  <Grid
+    MinimumHeightRequest="44"
+    MinimumWidthRequest="44"
+    BackgroundColor="{StaticResource HitAreaTransparent}"
+    SemanticProperties.Description="{x:Static res:AppResources.UpdateBadgeDescription}">
+    <Border
+      BackgroundColor="{StaticResource UpdateBadgeColor}"
+      StrokeThickness="0"
+      Padding="10,4"
+      Margin="4,0,8,0"
+      HorizontalOptions="Center"
+      VerticalOptions="Center">
+      <Border.StrokeShape>
+        <RoundRectangle CornerRadius="12" />
+      </Border.StrokeShape>
+      <Label
+        Text="{x:Static res:AppResources.UpdateButton}"
+        FontFamily="{StaticResource FontSemiBold}"
+        FontSize="{StaticResource FontSizeCaption}"
+        TextColor="{StaticResource Background}"
+        LineBreakMode="NoWrap"
+        VerticalOptions="Center"
+        AutomationProperties.IsInAccessibleTree="False" />
+    </Border>
+    <Grid.GestureRecognizers>
+      <TapGestureRecognizer Tapped="OnTapped" />
+    </Grid.GestureRecognizers>
+  </Grid>
+</ContentView>

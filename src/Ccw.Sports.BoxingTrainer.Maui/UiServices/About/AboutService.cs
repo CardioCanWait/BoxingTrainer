@@ -5,10 +5,10 @@ using Microsoft.Maui.ApplicationModel;
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.About;
 
 /// <summary>
-/// Supplies the facts shown on the About tab: the installed app version, the release notes of every bundled version and the
+/// Supplies the facts shown on the About tab: the installed app version, the release notes of the released versions and the
 /// publisher's page, which it opens in the system browser, so the About view model needs no direct platform API access. Version and
 /// notes come from Foundation's What's new module (<see cref="IInstalledVersionSource"/>, the same version the DevConsole shows, and
-/// <see cref="IWhatsNewSource"/>, the release-notes history the build pipeline bundles, newest first).
+/// <see cref="IWhatsNewSource"/>, the history served by the shared release-notes feed, newest first).
 /// Missing or unreadable notes give an empty history and never throw.
 /// </summary>
 public sealed class AboutService(IInstalledVersionSource installedVersion, IWhatsNewSource whatsNew, IAppLogger logger)
@@ -27,7 +27,7 @@ public sealed class AboutService(IInstalledVersionSource installedVersion, IWhat
     /// <summary>Opens the publisher's page in the system browser.</summary>
     public Task OpenPublisherPageAsync() => Launcher.OpenAsync(PublisherUrl);
 
-    /// <summary>Reads the release notes of every bundled version, newest first; empty when none are bundled or reading fails.</summary>
+    /// <summary>Reads the release notes of the released versions, newest first; empty when the feed has none or cannot be reached.</summary>
     public async Task<IReadOnlyList<ReleaseNotesEntry>> GetReleaseHistoryAsync()
     {
         try
