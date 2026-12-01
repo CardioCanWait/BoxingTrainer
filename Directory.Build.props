@@ -20,7 +20,8 @@
 
     <!--
       Intermediate-path strategy:
-      - non-Windows: repo-local _obj\{CcwEnvironment}\{ProjectName}\
+      - non-Windows: repo-local _obj\{CcwEnvironment}\{ProjectName}\, with the MAUI heads and platform composition
+        roots additionally isolated by store and ads flavor because their restore graphs vary by those properties.
       - Windows: force a short root (C:\_ccwobj\{CcwEnvironment}\{ProjectName}\) to avoid
         Android/R8 command-line path-length failures in Release publish.
       Every CcwEnvironment (Dev|Prod) has its own intermediate tree. The pipeline compiles the app as Dev in the shared
@@ -32,14 +33,17 @@
     <_CcwIntermediateRoot Condition="'$(OS)' == 'Windows_NT'">$(SystemDrive)\_ccwobj\</_CcwIntermediateRoot>
     <_CcwEnvironmentSegment>$(CcwEnvironment)</_CcwEnvironmentSegment>
     <_CcwEnvironmentSegment Condition="'$(_CcwEnvironmentSegment)' == ''">NoEnvironment</_CcwEnvironmentSegment>
-    <BaseIntermediateOutputPath>$(_CcwIntermediateRoot)$(_CcwEnvironmentSegment)\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <!-- These projects resolve store/ads-specific platform packages and project references, so their restore/intermediate
+         state must not be shared across build flavors. -->
+    <_CcwFlavorIntermediate Condition="'$(MSBuildProjectName)' == 'Ccw.Sports.BoxingTrainer.Maui' Or '$(MSBuildProjectName)' == 'Ccw.Sports.BoxingTrainer.Maui.Android' Or '$(MSBuildProjectName)' == 'Ccw.Sports.BoxingTrainer.Maui.iOS' Or '$(MSBuildProjectName)' == 'Ccw.Sports.BoxingTrainer.CompositionRoot.Android' Or '$(MSBuildProjectName)' == 'Ccw.Sports.BoxingTrainer.CompositionRoot.iOS'">$(CcwStoreFlavor)\$(CcwAdsMode)\</_CcwFlavorIntermediate>
+    <BaseIntermediateOutputPath>$(_CcwIntermediateRoot)$(_CcwEnvironmentSegment)\$(_CcwFlavorIntermediate)$(MSBuildProjectName)\</BaseIntermediateOutputPath>
     <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
     <!-- iOS bundle resources are copied incrementally by timestamp. Dev needs its own final output as well as
          intermediates, or a preceding Prod build can leave the production Firebase plist in the Dev app.
          Prod retains the bin/Release path consumed by the Apple packaging pipeline. -->
     <BaseOutputPath Condition="'$(CcwEnvironment)' == 'Dev' And '$(TargetFramework)' == 'net10.0-ios'">bin/Dev/</BaseOutputPath>
-    <!-- Keep stale in-project obj trees out of SDK globs when intermediates are redirected to _obj. -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);**\obj\**</DefaultItemExcludes>
+    <!-- Keep generated output/intermediate trees out of Android's recursive AAR/JAR globs. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);**\obj\**;**\bin\**</DefaultItemExcludes>
     <DefaultExcludesInProjectFolder>$(DefaultExcludesInProjectFolder);obj\**</DefaultExcludesInProjectFolder>
   </PropertyGroup>
 

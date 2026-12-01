@@ -52,6 +52,12 @@ public sealed class AppMenuViewModelTests
     }
 
     [Test]
+    public void OpenWhatsNewCommand_IsAlwaysAvailable()
+    {
+        Assert.That(_sut.OpenWhatsNewCommand.CanExecute(null), Is.True);
+    }
+
+    [Test]
     public async Task OpenLanguagePickerCommand_InvokesLanguagePickerLauncher_AndLogsUserAction()
     {
         _languagePicker.ShowAsync().Returns(Task.CompletedTask);

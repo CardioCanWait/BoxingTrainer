@@ -46,6 +46,10 @@
 
     <!-- Status -->
     <Color x:Key="Warning">#F59E0B</Color>
+    <!-- The gold "Update" pill and accents of the new version pop-up; dark text (Background) on it is above 7:1. -->
+    <!-- Invisible but tappable: a transparent fill makes the whole area of a view receive taps. -->
+    <Color x:Key="HitAreaTransparent">#00000000</Color>
+    <Color x:Key="UpdateBadgeColor">#F5B800</Color>
     <Color x:Key="Danger">#B91C1C</Color>
     <Color x:Key="DangerText">#EF4444</Color>
     <Color x:Key="OnDanger">#FFFFFF</Color>

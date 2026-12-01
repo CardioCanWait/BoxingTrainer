@@ -50,7 +50,7 @@
                         </Grid>
                     </Border>
 
-                    <!-- Change log: the installed version, then the release notes of every bundled version, newest first,
+                    <!-- Change log: the installed version, then the release notes of the released versions, newest first,
                          each under its version and date. -->
                     <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
                         <Label Text="{x:Static res:AppResources.ChangesHeading}" Style="{StaticResource GroupHeader}" Padding="0" />

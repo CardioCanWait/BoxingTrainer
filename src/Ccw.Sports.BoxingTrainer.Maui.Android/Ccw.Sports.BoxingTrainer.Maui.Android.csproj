@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0-android</TargetFramework>
+    <!-- Keep native AARs isolated by environment/store/ads flavor so later builds cannot consume stale artifacts. -->
+    <BaseOutputPath>bin/$(CcwEnvironment)/$(CcwStoreFlavor)/$(CcwAdsMode)/</BaseOutputPath>
     <AssemblyName>Ccw.Sports.BoxingTrainer.Maui.Android</AssemblyName>
     <RootNamespace>Ccw.Sports.BoxingTrainer.Maui.Android</RootNamespace>
     <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
@@ -8,7 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Ports\Ccw.Sports.BoxingTrainer.Ports.csproj" />
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Primitives\Ccw.Sports.BoxingTrainer.Primitives.csproj" />
-    <PackageReference Include="CardioCanWait.Foundation.Notifications" Version="1.47.1126" />
+    <PackageReference Include="CardioCanWait.Foundation.Notifications" Version="1.50.1126" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
@@ -20,12 +22,40 @@
          the base libraries required by Material, rather than suppressing NU1608. -->
     <PackageReference Include="Xamarin.AndroidX.Activity.Ktx" Version="1.13.0.1" />
     <PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.6.0.1" />
-    <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.8.9.3" />
     <PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData" Version="2.11.0.1" />
     <PackageReference Include="Xamarin.AndroidX.Lifecycle.LiveData.Core.Ktx" Version="2.11.0.1" />
     <PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime.Ktx" Version="2.11.0.1" />
     <PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime.Ktx.Android" Version="2.11.0.1" />
     <PackageReference Include="Xamarin.AndroidX.Lifecycle.ViewModel.Ktx" Version="2.11.0.1" />
     <PackageReference Include="Xamarin.AndroidX.SavedState.SavedState.Ktx" Version="1.5.0.1" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android' And '$(CcwStoreFlavor)' == 'Google'">
+    <PackageReference Include="Xamarin.Google.Android.Play.App.Update" Version="2.1.0.20" />
+    <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android' And '$(CcwStoreFlavor)' != 'Google'">
+    <PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.8.9.3" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android' And '$(CcwStoreFlavor)' == 'Huawei'">
+    <!-- AppGallery update check (HuaweiAppUpdateAdapter). Each Huawei library must come from exactly one source: the
+         Foundation Huawei packages already bring HMS libraries as NuGet bindings, and a second copy from Maven fails the
+         Android manifest merge. NuGet supplies every library it publishes. JavaArtifact tells the Java dependency check
+         which Maven library a binding stands for; the check does not accept the 6.12 bindings for the 6.7 requirements. -->
+    <PackageReference Include="Huawei.Hms.Opendevice" Version="6.9.0.300" />
+    <!-- Update 4.0.4.301 asks for SecuritySsl 1.2.0.302, which nuget.org does not have (NU1603). -->
+    <PackageReference Include="Huawei.Android.Hms.SecuritySsl" Version="1.2.0.307" />
+    <!-- Holds classes the HMS network libraries call at runtime; no NuGet package depends on it. -->
+    <PackageReference Include="Huawei.Hms.NetworkFrameworkCompat" Version="6.0.4.300" />
+    <PackageReference Include="Huawei.Hms.Availableupdate" Version="6.9.0.300" JavaArtifact="com.huawei.hms:availableupdate:6.9.0.300" />
+    <PackageReference Include="Huawei.Hms.Base" Version="6.9.0.300" JavaArtifact="com.huawei.hms:base:6.9.0.300" />
+    <PackageReference Include="Huawei.Hms.Device" Version="6.9.0.300" JavaArtifact="com.huawei.hms:device:6.9.0.300" />
+    <PackageReference Include="Huawei.Hms.Log" Version="6.9.0.300" JavaArtifact="com.huawei.hms:log:6.9.0.300" />
+    <PackageReference Include="Huawei.Hms.Stats" Version="6.9.0.300" JavaArtifact="com.huawei.hms:stats:6.9.0.300" />
+    <PackageReference Include="Huawei.Hms.Ui" Version="6.9.0.300" JavaArtifact="com.huawei.hms:ui:6.9.0.300" />
+    <PackageReference Include="Huawei.Hms.Update" Version="4.0.4.301" JavaArtifact="com.huawei.hms:update:4.0.4.301" />
+    <!-- Not published on nuget.org. Newer appservice releases need HMS libraries newer than nuget.org has. -->
+    <AndroidMavenLibrary Include="com.huawei.hms:appservice" Version="6.10.0.300" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:hmscoreinstaller" Version="6.7.0.300" Repository="https://developer.huawei.com/repo/" Bind="false" />
+    <AndroidMavenLibrary Include="com.huawei.hms:apptouch" Version="5.0.2.300" Repository="https://developer.huawei.com/repo/" Bind="false" />
   </ItemGroup>
 </Project>

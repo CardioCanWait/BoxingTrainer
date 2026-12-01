@@ -33,7 +33,7 @@ public static class CompositionExtensions
 {
     /// <summary>
     /// Registers app-owned services that remain outside Foundation after extraction.
-    /// Notification use cases, StarterKit's sample rule, and App Check device attestation are registered here;
+    /// Notification use cases, StarterKit's sample rule, App Check device attestation and the new-version feature (<see cref="AppUpdateCompositionExtensions.AddAppUpdate"/>) are registered here;
     /// Foundation's notification module and localized text providers are supplied by the MAUI startup composition.
     /// </summary>
     public static IServiceCollection AddAppServices(
@@ -45,6 +45,7 @@ public static class CompositionExtensions
         services.TryAddTransient<NotificationRulesService>();
         services.TryAddTransient<NotificationStatusService>();
         services.TryAddTransient<NotificationRunService>();
+        services.AddAppUpdate();
         AddWidgets(services);
         AddUserData(services);
         AddWorkoutExecution(services);
@@ -104,4 +105,5 @@ public static class CompositionExtensions
         services.TryAddSingleton<WorkoutCueStyleService>();
         services.TryAddSingleton<WorkoutRecoveryService>();
     }
+
 }

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+  x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.AppUpdate.Views.UpdateAvailablePage"
+  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+  xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.AppUpdate.ViewModels"
+  xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
+  x:DataType="vm:UpdateAvailableViewModel"
+  Shell.NavBarIsVisible="False"
+  BackgroundColor="{StaticResource Background}">
+
+  <Grid RowDefinitions="Auto,*,Auto" Padding="16,12,16,0" RowSpacing="12" SafeAreaEdges="All">
+
+    <!-- Heading: the news, and which version it is. -->
+    <VerticalStackLayout Grid.Row="0" Spacing="4">
+      <Label
+        Text="{x:Static res:AppResources.UpdateAvailableTitle}"
+        FontFamily="{StaticResource FontSemiBold}"
+        FontSize="{StaticResource FontSizeSubtitle}"
+        TextColor="{StaticResource TextPrimary}"
+        SemanticProperties.HeadingLevel="Level1" />
+      <Label Text="{Binding LatestVersionText}" FontFamily="{StaticResource FontSemiBold}" FontSize="{StaticResource FontSizeCaption}" TextColor="{StaticResource UpdateBadgeColor}" />
+      <Label Text="{Binding RequiredUpdateText}" IsVisible="{Binding IsRequired}" FontSize="{StaticResource FontSizeBody}" TextColor="{StaticResource TextPrimary}" />
+    </VerticalStackLayout>
+
+    <!-- The notes of every version released since the installed one, newest first. -->
+    <ScrollView Grid.Row="1">
+      <VerticalStackLayout Spacing="14" Padding="0,0,0,8" BindableLayout.ItemsSource="{Binding Releases}">
+        <BindableLayout.ItemTemplate>
+          <DataTemplate x:DataType="vm:UpdateReleaseItem">
+            <Border Style="{StaticResource CardBorder}" Padding="16">
+              <VerticalStackLayout Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                  <Label Text="{Binding Heading}" FontFamily="{StaticResource FontSemiBold}" FontSize="{StaticResource FontSizeBody}" TextColor="{StaticResource UpdateBadgeColor}" VerticalOptions="Center" />
+                  <Label Grid.Column="1" Text="{Binding Date}" FontSize="{StaticResource FontSizeCaption}" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                </Grid>
+                <Label Text="{Binding Title}" FontFamily="{StaticResource FontSemiBold}" FontSize="{StaticResource FontSizeBodyLarge}" TextColor="{StaticResource TextPrimary}" />
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Blocks}">
+                  <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:UpdateBlockItem">
+                      <VerticalStackLayout>
+                        <Label Text="{Binding Text}" IsVisible="{Binding IsHeading}" FontFamily="{StaticResource FontSemiBold}" FontSize="{StaticResource FontSizeBody}" TextColor="{StaticResource TextPrimary}" Margin="0,4,0,0" SemanticProperties.HeadingLevel="Level2" />
+                        <Label Text="{Binding Text}" IsVisible="{Binding IsParagraph}" FontSize="{StaticResource FontSizeBody}" TextColor="{StaticResource TextSecondary}" />
+                        <VerticalStackLayout IsVisible="{Binding IsBullets}" Spacing="4" BindableLayout.ItemsSource="{Binding Bullets}">
+                          <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                              <Label Text="{Binding .}" FontSize="{StaticResource FontSizeBody}" TextColor="{StaticResource TextSecondary}" />
+                            </DataTemplate>
+                          </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <Image Source="{Binding ImageSource}" IsVisible="{Binding IsImage}" Aspect="AspectFit" MaximumHeightRequest="240" HorizontalOptions="Start" SemanticProperties.Description="{Binding Text}" />
+                      </VerticalStackLayout>
+                    </DataTemplate>
+                  </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+              </VerticalStackLayout>
+            </Border>
+          </DataTemplate>
+        </BindableLayout.ItemTemplate>
+      </VerticalStackLayout>
+    </ScrollView>
+
+    <!-- Optional updates have two choices; required updates only offer the store action. -->
+    <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="12" Padding="0,4,0,12">
+      <Button
+        Text="{x:Static res:AppResources.UpdateLaterButton}"
+        Command="{Binding RequestLaterCommand}"
+        IsVisible="{Binding IsOptional}"
+        BackgroundColor="{StaticResource HitAreaTransparent}"
+        BorderColor="{StaticResource TextMuted}"
+        BorderWidth="1"
+        TextColor="{StaticResource TextPrimary}"
+        AutomationId="UpdateLater" />
+      <Button
+        Grid.Column="{Binding UpdateButtonGridColumn}"
+        Grid.ColumnSpan="{Binding UpdateButtonGridColumnSpan}"
+        Text="{x:Static res:AppResources.UpdateButton}"
+        Command="{Binding RequestUpdateCommand}"
+        BackgroundColor="{StaticResource UpdateBadgeColor}"
+        TextColor="{StaticResource Background}"
+        FontFamily="{StaticResource FontSemiBold}"
+        AutomationId="UpdateNow" />
+    </Grid>
+  </Grid>
+</ContentPage>

@@ -25,13 +25,13 @@ public static class ProviderPromptServiceCollectionExtensions
         services.AddKeyedSingleton<Func<ConsentPromptTexts>>(CompositionRoot.ConsentNoticeKeys.HuaweiTelemetry, (_, _) => () => new ConsentPromptTexts(
             AppResources.HuaweiTelemetryConsentTitle, AppResources.HuaweiTelemetryConsentMessage,
             AppResources.HuaweiConsentAllow, AppResources.HuaweiConsentDeny));
-        // Shows the newest entry of the bundled release-notes history once after an update; the texts are read when the
+        // Shows the installed version's release notes from the shared feed once after an update; the texts are read when the
         // popup opens. Its "Show previous changes" button opens the About tab through WhatsNewHistoryNavigator.
         services.AddWhatsNew(new WhatsNewOptions(
             () => new WhatsNewTexts(
                 AppResources.WhatsNewTitle, AppResources.WhatsNewDismissButton, AppResources.WhatsNewShowPreviousChanges),
             colorsProvider: () => new WhatsNewColors(
-                ThemeColor("BackgroundColor"), ThemeColor("PrimaryTextColor"), ThemeColor("AccentColor"), ThemeColor("OnAccentColor"))));
+                ThemeColor("Background"), ThemeColor("TextPrimary"), ThemeColor("AccentPrimary"), ThemeColor("OnAccent"))));
         services.AddSingleton<IWhatsNewHistoryNavigator, WhatsNewHistoryNavigator>();
         return services;
     }

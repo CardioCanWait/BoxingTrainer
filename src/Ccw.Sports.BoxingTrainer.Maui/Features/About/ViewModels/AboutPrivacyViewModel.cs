@@ -14,7 +14,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.About.ViewModels;
 /// View model of the About &amp; Privacy page, which has two tabs and opens on Privacy unless the navigation query asks for About
 /// (<see cref="TabQueryKey"/>=<see cref="AboutTabQueryValue"/>, sent by the What's new popup's "Show previous changes"; Shell passes the
 /// query to the page's binding context through <see cref="IQueryAttributable"/>). About shows the publisher card, the app
-/// version and the release notes of every bundled version, newest first, each under its version and date; Privacy links the privacy policy and offers "Adapt privacy settings", which runs <see cref="PrivacySettingsService"/> and, when the
+/// version and the release notes of the released versions, newest first, each under its version and date; Privacy links the privacy policy and offers "Adapt privacy settings", which runs <see cref="PrivacySettingsService"/> and, when the
 /// consent form cannot be shown, tells the user that no tracking is happening. The developer console button is hidden until
 /// <see cref="PureSecretTapGate.RequiredTaps"/> taps on the page (<see cref="RegisterTapCommand"/>); the reveal is never stored,
 /// so every new visit (<see cref="ResetCommand"/>) starts hidden again.
@@ -50,7 +50,7 @@ public partial class AboutPrivacyViewModel(
     [ObservableProperty]
     private bool isPrivacyUnavailableMessageVisible;
 
-    /// <summary>The release notes of every bundled version, newest first; empty when none are available.</summary>
+    /// <summary>The release notes of the released versions, newest first; empty when none are available.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNoChanges))]
     private IReadOnlyList<ReleaseNotesItem> releases = [];
@@ -71,7 +71,7 @@ public partial class AboutPrivacyViewModel(
     void IQueryAttributable.ApplyQueryAttributes(IDictionary<string, object> query) =>
         _openOnAboutTab = query.TryGetValue(TabQueryKey, out var tab) && AboutTabQueryValue.Equals(tab as string, StringComparison.Ordinal);
 
-    /// <summary>Reads the release notes of every bundled version shown under the version on the About tab.</summary>
+    /// <summary>Reads the release notes of the released versions shown under the version on the About tab.</summary>
     [RelayCommand]
     private async Task LoadAsync()
     {

@@ -33,6 +33,15 @@ public partial class AppMenuViewModel(
     private void RefreshLanguageFlag() => LanguageFlag = PureLanguageFlag.Resolve(
         appLanguage.Current.CultureCode, systemCulture.Name, LanguageFlags.For, LanguageFlags.Globe);
 
+    /// <summary>Closes the drawer and opens the About tab, which lists what is new in each version: a shortcut past the Privacy tab.</summary>
+    [RelayCommand]
+    private Task OpenWhatsNewAsync()
+    {
+        logger.Info(LogCategory, "UserAction: OpenWhatsNew");
+        navigation.CloseFlyout();
+        return navigation.NavigateToReleaseHistoryAsync();
+    }
+
     /// <summary>Closes the drawer and opens the About &amp; Privacy page.</summary>
     [RelayCommand]
     private Task OpenAboutAndPrivacyAsync()
