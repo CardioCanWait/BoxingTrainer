@@ -8,7 +8,7 @@
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Domain\Ccw.Sports.BoxingTrainer.Domain.csproj" />
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Ports\Ccw.Sports.BoxingTrainer.Ports.csproj" />
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Primitives\Ccw.Sports.BoxingTrainer.Primitives.csproj" />
-    <PackageReference Include="CardioCanWait.Foundation.Abstractions" Version="1.48.1126-alpha" />
-    <PackageReference Include="CardioCanWait.Foundation.Notifications" Version="1.48.1126-alpha" />
+    <PackageReference Include="CardioCanWait.Foundation.Abstractions" Version="1.50.1126" />
+    <PackageReference Include="CardioCanWait.Foundation.Notifications" Version="1.50.1126" />
   </ItemGroup>
 </Project>
