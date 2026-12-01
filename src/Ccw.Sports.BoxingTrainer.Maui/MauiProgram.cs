@@ -69,7 +69,6 @@ public static partial class MauiProgram
 
         builder.AddDevConsole(
             new DevConsoleOptions(
-                reviewInfoProvider: CompositionExtensions.CreateDevConsoleReviewInfoProvider(),
                 storeFlavor: BuildFlavor.Store,
                 adsMode: BuildFlavor.AdsMode));
 

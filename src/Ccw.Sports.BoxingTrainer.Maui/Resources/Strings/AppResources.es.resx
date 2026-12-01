@@ -62,22 +62,6 @@
     <value>Drillio - Boxing Trainer</value>
     <comment>Main heading shown on the home page. This is the application name — treat as an invariant brand name and keep the same value across localized resx files.</comment>
   </data>
-  <data name="ReviewPromptTitle" xml:space="preserve">
-    <value>¿Disfrutando la app?</value>
-    <comment>Title of the in-app review prompt dialog shown to eligible users after multiple opens.</comment>
-  </data>
-  <data name="ReviewPromptMessage" xml:space="preserve">
-    <value>¿Te gustaría valorarnos? ¡Nos ayuda mucho!</value>
-    <comment>Body text of the in-app review prompt dialog asking the user to rate the app.</comment>
-  </data>
-  <data name="ReviewPromptRateButton" xml:space="preserve">
-    <value>Valorar ahora</value>
-    <comment>Affirmative action button label in the review prompt dialog — user accepts to rate the app.</comment>
-  </data>
-  <data name="ReviewPromptLaterButton" xml:space="preserve">
-    <value>Quizás más tarde</value>
-    <comment>Dismissal button label in the review prompt dialog — user defers rating to a later time.</comment>
-  </data>
   <data name="OpenDevConsoleButton" xml:space="preserve">
     <value>Open Developer Console</value>
     <comment>Label for the button on the main page that opens the developer/debug console.</comment>

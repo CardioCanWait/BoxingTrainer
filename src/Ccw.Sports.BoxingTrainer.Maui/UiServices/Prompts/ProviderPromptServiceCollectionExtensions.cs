@@ -7,19 +7,16 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Prompts;
 
 /// <summary>
-/// Registers the localized texts and colors of the Foundation prompts the app shows (review request, Huawei Ads consent
-/// notice and what's new popup). Ads show no prompt of their own: placements are registered in the ad registry and shown
-/// directly at natural transition points. Every text is read when its prompt opens, so
-/// it follows the language in effect then. Called by <see cref="MauiProgram"/> after Foundation, and kept in its own
+/// Registers localized consent notice texts and What's new presentation options. Ads show no prompt of their own: placements
+/// are registered in the ad registry and shown directly at natural transition points. Text providers read current app resources
+/// when each prompt opens, so they follow the language in effect then. Called by <see cref="MauiProgram"/> after Foundation, and kept in its own
 /// class so the bootstrap class stays within the class coupling limit.
 /// </summary>
 public static class ProviderPromptServiceCollectionExtensions
 {
     public static IServiceCollection AddProviderPromptOptions(this IServiceCollection services)
     {
-        services.AddReview(new ReviewPromptOptions(() => new ReviewPromptTexts(
-            AppResources.ReviewPromptTitle, AppResources.ReviewPromptMessage,
-            AppResources.ReviewPromptRateButton, AppResources.ReviewPromptLaterButton)));
+        services.AddReview(new ReviewRequestOptions());
         // Huawei Ads consent notice texts (used only by the Huawei flavor); read when the notice is shown so they follow the app language.
         services.AddKeyedSingleton<Func<ConsentPromptTexts>>(CompositionRoot.ConsentNoticeKeys.HuaweiAds, (_, _) => () => new ConsentPromptTexts(
             AppResources.HuaweiConsentTitle, AppResources.HuaweiConsentMessage,

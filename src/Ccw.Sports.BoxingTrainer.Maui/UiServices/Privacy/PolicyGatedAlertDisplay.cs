@@ -3,7 +3,7 @@ using Ccw.Foundation.UserPromptCoordination;
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Privacy;
 
 /// <summary>
-/// Wraps Foundation's alert display so no alert (ads consent notice, review prompt, what's new) appears before the user
+/// Wraps Foundation's alert display so no alert (ads consent notice or what's new) appears before the user
 /// has answered the first-launch privacy notice (<see cref="PrivacyPolicyService.IsAccepted"/>) and finished or skipped the setup tour
 /// (<c>OnboardingService.IsCompleted</c>), both passed in as one function. While either is pending it reports itself as unavailable, so callers that wait for availability (the Huawei consent notice) wait instead
 /// of recording a decline, and confirm prompts return false like they do without a window. Once both are done, calls pass straight through. Registered after Foundation in <see cref="MauiProgram"/> so it replaces the default display.

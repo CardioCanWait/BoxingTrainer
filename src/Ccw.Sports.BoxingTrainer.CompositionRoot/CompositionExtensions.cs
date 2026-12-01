@@ -8,7 +8,6 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
-using Ccw.Sports.BoxingTrainer.Application.Features.Review.Infrastructure;
 using Ccw.Sports.BoxingTrainer.Application.Features.Notifications;
 using Ccw.Sports.BoxingTrainer.Application.Features.Notifications.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Widgets.Services;
@@ -105,11 +104,4 @@ public static class CompositionExtensions
         services.TryAddSingleton<WorkoutCueStyleService>();
         services.TryAddSingleton<WorkoutRecoveryService>();
     }
-
-    /// <summary>
-    /// Creates the app-owned review-state provider that feeds Foundation's DevConsole review page
-    /// from the same persisted keys the app's review feature already uses.
-    /// </summary>
-    public static IDevConsoleReviewInfoProvider CreateDevConsoleReviewInfoProvider()
-        => new AppReviewInfoProvider(new MauiSettings());
 }
