@@ -34,7 +34,8 @@ public sealed class AboutService(IInstalledVersionSource installedVersion, IWhat
         {
             return await whatsNew.ReadEntriesAsync().ConfigureAwait(false);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        // The history is read without a caller token, so a timeout (a cancellation) is a failed read like any other and must not reach the page.
+        catch (Exception ex)
         {
             logger.Log(LogCategory, ex, "Reading the release notes failed");
             return [];

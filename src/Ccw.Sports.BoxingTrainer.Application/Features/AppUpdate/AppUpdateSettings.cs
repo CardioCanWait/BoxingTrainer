@@ -13,8 +13,7 @@ public sealed class AppUpdateSettings
     public const string DefaultBaseUrl = "https://cardiocanwait-releasenotes.pages.dev/";
 
     /// <summary>
-    /// The folder name of this app in the release notes site, keyed by the app's identity: the kebab-case form of the app key (<c>BoxingTrainer</c> here, which the StarterKit bootstrap replaces with the
-    /// real app key, so <c>WorkoutTracker</c> becomes <c>workout-tracker</c>).
+    /// The folder name of this app in the release notes site, keyed by the app's identity: the kebab-case form of the app key (<c>BoxingTrainer</c> here, so <c>boxing-trainer</c>).
     /// </summary>
     public static readonly string DefaultAppId = PureReleaseNotesAddress.AppIdFromAppKey("BoxingTrainer");
 
