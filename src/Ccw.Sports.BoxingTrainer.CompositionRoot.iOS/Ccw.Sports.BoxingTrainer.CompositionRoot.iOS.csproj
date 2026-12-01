@@ -7,9 +7,9 @@
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CardioCanWait.Foundation.Ads.Maui.iOS" Version="1.36.25116" />
-    <PackageReference Include="CardioCanWait.Foundation.Notifications.Shiny" Version="1.36.25116" />
-    <PackageReference Include="CardioCanWait.Foundation.Notifications.iOS" Version="1.36.25116" />
+    <PackageReference Include="CardioCanWait.Foundation.Ads.Maui.iOS" Version="1.46.1126-alpha" />
+    <PackageReference Include="CardioCanWait.Foundation.Notifications.Shiny" Version="1.46.1126-alpha" />
+    <PackageReference Include="CardioCanWait.Foundation.Notifications.iOS" Version="1.46.1126-alpha" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.CompositionRoot\Ccw.Sports.BoxingTrainer.CompositionRoot.csproj" />
@@ -17,14 +17,14 @@
   </ItemGroup>
   <!-- ARTIFACT BUILD CONDITIONALS: native provider variants selected by store and ads mode. -->
   <ItemGroup Condition="'$(CcwStoreFlavor)' == 'Apple'">
-    <PackageReference Include="CardioCanWait.Foundation.AppCheck.Firebase.iOS" Version="1.36.25116" />
-    <PackageReference Include="CardioCanWait.Foundation.Review.Apple" Version="1.36.25116" />
+    <PackageReference Include="CardioCanWait.Foundation.AppCheck.Firebase.iOS" Version="1.46.1126-alpha" />
+    <PackageReference Include="CardioCanWait.Foundation.Review.Apple" Version="1.46.1126-alpha" />
   </ItemGroup>
   <ItemGroup Condition="'$(CcwAdsMode)' == 'AdMob' And '$(CcwStoreFlavor)' == 'Apple'">
-    <PackageReference Include="CardioCanWait.Foundation.Ads.AdMob" Version="1.36.25116" />
-    <PackageReference Include="CardioCanWait.Foundation.Ads.AdMob.iOS" Version="1.36.25116" />
-    <PackageReference Include="CardioCanWait.Foundation.Consent.Ump.iOS" Version="1.36.25116" />
-    <PackageReference Include="CardioCanWait.Foundation.Telemetry.Firebase.iOS" Version="1.36.25116" />
-    <PackageReference Include="CardioCanWait.Foundation.RemoteConfig.Firebase.iOS" Version="1.36.25116" />
+    <PackageReference Include="CardioCanWait.Foundation.Ads.AdMob" Version="1.46.1126-alpha" />
+    <PackageReference Include="CardioCanWait.Foundation.Ads.AdMob.iOS" Version="1.46.1126-alpha" />
+    <PackageReference Include="CardioCanWait.Foundation.Consent.Ump.iOS" Version="1.46.1126-alpha" />
+    <PackageReference Include="CardioCanWait.Foundation.Telemetry.Firebase.iOS" Version="1.46.1126-alpha" />
+    <PackageReference Include="CardioCanWait.Foundation.RemoteConfig.Firebase.iOS" Version="1.46.1126-alpha" />
   </ItemGroup>
 </Project>

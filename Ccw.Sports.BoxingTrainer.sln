@@ -59,8 +59,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		.vscode\launch.json = .vscode\launch.json
 	EndProjectSection
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Review", "Review", "{59B1D689-C802-155A-6D77-AF7904CC9A0A}"
-EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "UserPromptCoordination", "UserPromptCoordination", "{2124B0AC-A211-4BDB-84FA-BD2E95B18137}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Ccw.Sports.BoxingTrainer.CompositionRoot.Android", "src\Ccw.Sports.BoxingTrainer.CompositionRoot.Android\Ccw.Sports.BoxingTrainer.CompositionRoot.Android.csproj", "{733697B3-BF4A-4E2B-BAFE-D00D2A9AB492}"
