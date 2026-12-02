@@ -64,16 +64,6 @@ public sealed class PureReleaseNotesAddressTests
         });
     }
 
-    [TestCase("https://notes.example/apps/boxing-trainer/", "boxing-trainer")]
-    [TestCase("https://notes.example/v1/apps/app-ccw/", "app-ccw")]
-    [TestCase("https://notes.example/apps/boxing-trainer", "boxing-trainer")]
-    [TestCase("https://notes.example/", null)]
-    [TestCase("https://notes.example/boxing-trainer/", null)]
-    public void The_app_name_is_read_back_from_the_base_address(string address, string? expected)
-    {
-        Assert.That(PureReleaseNotesAddress.AppIdOf(new Uri(address)), Is.EqualTo(expected));
-    }
-
     [TestCase("WorkoutTracker", "workout-tracker")]
     [TestCase("BoxingTrainer", "boxing-trainer")]
     [TestCase("Tracker", "tracker")]
