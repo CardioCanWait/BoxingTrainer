@@ -81,12 +81,29 @@ public sealed class WorkoutSurveyViewModelTests
     }
 
     [Test]
-    public void MovingTheSlider_SelectsTheNearestAnswerAndSnapsToIt()
+    public void DraggingTheSlider_SelectsTheNearestAnswerLiveWithoutMovingTheThumb()
+    {
+        _sut.Difficulty.SliderPosition = 1.1;
+        Assert.That(_sut.Difficulty.SelectedValue, Is.EqualTo((int)DifficultyFeedback.Right));
+        Assert.That(_sut.Difficulty.SliderPosition, Is.EqualTo(1.1), "a slow drag must be able to cross the halfway point");
+
+        _sut.Difficulty.SliderPosition = 1.4;
+        Assert.That(_sut.Difficulty.SelectedValue, Is.EqualTo((int)DifficultyFeedback.Right));
+
+        _sut.Difficulty.SliderPosition = 1.6;
+        Assert.That(_sut.Difficulty.SelectedValue, Is.EqualTo((int)DifficultyFeedback.TooComplex));
+        Assert.That(_sut.Difficulty.SliderPosition, Is.EqualTo(1.6));
+    }
+
+    [Test]
+    public void ReleasingTheThumb_SnapsItOntoTheSelectedAnswer()
     {
         _sut.Difficulty.SliderPosition = 1.8;
 
-        Assert.That(_sut.Difficulty.SelectedValue, Is.EqualTo((int)DifficultyFeedback.TooComplex));
+        _sut.Difficulty.SnapCommand.Execute(null);
+
         Assert.That(_sut.Difficulty.SliderPosition, Is.EqualTo(2));
+        Assert.That(_sut.Difficulty.SelectedValue, Is.EqualTo((int)DifficultyFeedback.TooComplex));
     }
 
     [Test]

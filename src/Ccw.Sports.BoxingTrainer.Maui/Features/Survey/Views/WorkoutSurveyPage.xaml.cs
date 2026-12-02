@@ -14,10 +14,14 @@ public partial class WorkoutSurveyPage : ContentPage
         BindingContext = _viewModel = viewModel;
     }
 
-    /// <summary>Saves the answers instead of dropping them when the system Back gesture or button is used; the view model navigates back itself once they are stored.</summary>
+    /// <summary>Saves the answers instead of dropping them when the system Back gesture or button is used; the view model navigates back itself once they are stored. Back is swallowed while a save is already running, so repeated presses cannot start several saves or navigations.</summary>
     protected override bool OnBackButtonPressed()
     {
-        _ = _viewModel.SubmitCommand.ExecuteAsync(null);
+        if (_viewModel.SubmitCommand.CanExecute(null))
+        {
+            _ = _viewModel.SubmitCommand.ExecuteAsync(null);
+        }
+
         return true;
     }
 
