@@ -62,12 +62,6 @@ public static class PureReleaseNotesAddress
         return new Uri($"{baseUrl.Trim().TrimEnd('/')}/apps/{appId!.Trim()}/");
     }
 
-    /// <summary>Returns the app name of a base address built by <see cref="BaseAddress"/> (the last path segment, <c>apps/&lt;appId&gt;/</c>), which is what the downloaded files must name as their <c>appId</c>; null when the address has no such segment.</summary>
-    public static string? AppIdOf(Uri baseAddress)
-    {
-        var segments = baseAddress.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        return segments.Length >= 2 && segments[^2] == "apps" ? segments[^1] : null;
-    }
 
     private static string? SiteProblem(string? baseUrl)
     {
