@@ -33,17 +33,17 @@
     </Shell.BackButtonBehavior>
 
     <Grid Padding="{StaticResource PagePadding}" RowSpacing="{StaticResource SpacingMd}" RowDefinitions="Auto,Auto,Auto,*,Auto">
-        <!-- Below the title bar: the instruction mode switch (caption plus button) on the left, the workout's title beside it. -->
-        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
+        <!-- Below the title bar: the instruction mode switch (caption plus button) on the left, the workout's title on its own full-width row so large fonts never cut it off. -->
+        <VerticalStackLayout Grid.Row="0" Spacing="{StaticResource SpacingSm}">
             <!-- A caption names what the switch is; the button below shows the mode the coach uses now and one tap changes it. -->
-            <VerticalStackLayout IsVisible="{Binding CanSwitchCueStyle}" Spacing="{StaticResource SpacingXs}" VerticalOptions="Center">
+            <VerticalStackLayout IsVisible="{Binding CanSwitchCueStyle}" Spacing="{StaticResource SpacingXs}" HorizontalOptions="Start">
                 <Label Text="{x:Static res:AppResources.WorkoutCueStyleCaption}" Style="{StaticResource CaptionText}" AutomationProperties.IsInAccessibleTree="False" />
                 <Button Text="{Binding CueStyleText}" Command="{Binding ToggleCueStyleCommand}"
                         Style="{StaticResource CueStyleButton}"
                         SemanticProperties.Hint="{x:Static res:AppResources.WorkoutCueStyleDescription}" />
             </VerticalStackLayout>
-            <Label Grid.Column="1" Text="{Binding WorkoutTitle}" Style="{StaticResource WorkoutTitleText}" VerticalOptions="Center" />
-        </Grid>
+            <Label Text="{Binding WorkoutTitle}" Style="{StaticResource WorkoutTitleText}" />
+        </VerticalStackLayout>
 
         <Label Grid.Row="1" Text="{Binding Headline}" Style="{StaticResource WorkoutHeadline}" />
 

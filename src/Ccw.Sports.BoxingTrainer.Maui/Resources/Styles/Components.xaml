@@ -461,7 +461,8 @@
     <!-- Active workout: read from a few metres away. -->
     <Style x:Key="WorkoutTitleText" TargetType="Label" BasedOn="{StaticResource HeroCaption}">
         <Setter Property="HorizontalTextAlignment" Value="Center" />
-        <Setter Property="LineBreakMode" Value="TailTruncation" />
+        <Setter Property="LineBreakMode" Value="WordWrap" />
+        <Setter Property="MaxLines" Value="2" />
         <Setter Property="SemanticProperties.HeadingLevel" Value="None" />
     </Style>
 
