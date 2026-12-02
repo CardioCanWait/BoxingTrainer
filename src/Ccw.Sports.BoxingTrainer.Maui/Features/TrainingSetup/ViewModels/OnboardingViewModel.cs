@@ -27,7 +27,7 @@ public partial class OnboardingViewModel(SportChoiceViewModel sports, CoachSetup
     /// <summary>The coach choices of the third page.</summary>
     public CoachSetupViewModel Coach { get; } = coach;
 
-    /// <summary>Whether the page that says what the app does is shown.</summary>
+    /// <summary>Whether the welcome page, which says that a few quick setup steps follow, is shown.</summary>
     public bool IsWelcomePage => PageIndex == 0;
 
     /// <summary>Whether the sport page is shown.</summary>
