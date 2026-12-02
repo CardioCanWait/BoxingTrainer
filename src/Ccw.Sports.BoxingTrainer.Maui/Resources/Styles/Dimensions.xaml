@@ -31,9 +31,6 @@
     <Thickness x:Key="ListItemPadding">16</Thickness>
     <Thickness x:Key="ListHeaderPadding">20,20,20,4</Thickness>
     <Thickness x:Key="EmptyStateMargin">32</Thickness>
-    <Thickness x:Key="ChoiceTilePadding">16,12</Thickness>
-    <Thickness x:Key="ChoiceTileMargin">0,0,8,8</Thickness>
-    <Thickness x:Key="ChoiceRowMargin">0,0,0,8</Thickness>
     <Thickness x:Key="DialogPagePadding">24</Thickness>
     <x:Double x:Key="BorderThick">2</x:Double>
 

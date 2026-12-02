@@ -708,8 +708,8 @@
     <comment>Title of the short feedback page shown after a workout. ccw-localization-max-chars: 30</comment>
   </data>
   <data name="SurveyExertionQuestion" xml:space="preserve">
-    <value>얼마나 힘들었나요? 1 = 쉬움, 10 = 최대</value>
-    <comment>First question of the feedback page: the user rates their physical exertion on a scale of 1 to 10 using buttons numbered 1 to 10. ccw-localization-max-chars: 60</comment>
+    <value>얼마나 힘들었나요?</value>
+    <comment>First question of the feedback page: how physically hard the workout was, answered on a three-position slider whose positions are labelled easy, just right and too hard. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="SurveyPacingQuestion" xml:space="preserve">
     <value>지시 속도는 어땠나요?</value>
@@ -719,13 +719,21 @@
     <value>콤비네이션은 얼마나 어려웠나요?</value>
     <comment>Third question of the feedback page: whether the technique combinations were too simple, about right or too complex. ccw-localization-max-chars: 50</comment>
   </data>
+  <data name="SurveyEasy" xml:space="preserve">
+    <value>쉬움</value>
+    <comment>Answer to the effort question: the workout was easy, so the next ones may get harder. ccw-localization-max-chars: 16</comment>
+  </data>
+  <data name="SurveyTooHard" xml:space="preserve">
+    <value>너무 힘듦</value>
+    <comment>Answer to the effort question: the workout was too hard, so the next ones should get easier. ccw-localization-max-chars: 20</comment>
+  </data>
   <data name="SurveyTooSlow" xml:space="preserve">
     <value>너무 느림</value>
     <comment>Answer to the pace question: the commands came too slowly. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="SurveyJustRight" xml:space="preserve">
     <value>딱 좋음</value>
-    <comment>Answer to the pace question and to the difficulty question: it was about right, no change wanted. ccw-localization-max-chars: 20</comment>
+    <comment>Middle answer of all three questions (effort, pace and difficulty): it was about right, no change wanted. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="SurveyTooFast" xml:space="preserve">
     <value>너무 빠름</value>
@@ -740,12 +748,8 @@
     <comment>Answer to the difficulty question: the combinations were too hard. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="SurveySubmitButton" xml:space="preserve">
-    <value>보내기</value>
-    <comment>Large button on the feedback page that sends the three answers. ccw-localization-max-chars: 16</comment>
-  </data>
-  <data name="SurveySkipButton" xml:space="preserve">
-    <value>나중에</value>
-    <comment>Button on the feedback page that closes it without answering. ccw-localization-max-chars: 16</comment>
+    <value>저장하고 다음에 반영</value>
+    <comment>Single large button on the feedback page: saves the three answers, which are used to adapt the next workouts. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="SurveyFailed" xml:space="preserve">
     <value>답변을 저장하지 못했습니다. 다시 시도하세요.</value>
