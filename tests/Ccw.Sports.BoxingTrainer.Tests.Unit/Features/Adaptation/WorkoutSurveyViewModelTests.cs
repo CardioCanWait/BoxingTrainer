@@ -12,7 +12,7 @@ using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
 
-/// <summary>The post-workout survey: the three questions, what is pre-selected, when Submit is possible and that the answers reach the adaptation profile.</summary>
+/// <summary>The post-workout survey: the three slider questions, that all start in the middle, that the single button stores the defaults and that the answers reach the adaptation profile.</summary>
 [TestFixture]
 public sealed class WorkoutSurveyViewModelTests
 {
@@ -44,48 +44,85 @@ public sealed class WorkoutSurveyViewModelTests
     }
 
     [Test]
-    public void Questions_OfferTenExertionLevelsAndThreeAnswersEach()
+    public void Questions_OfferThreeAnswersEach()
     {
-        Assert.That(_sut.Exertion.Choices.Select(c => c.Label), Is.EqualTo(Enumerable.Range(1, 10).Select(n => n.ToString(CultureInfo.InvariantCulture))));
+        Assert.That(_sut.Effort.Choices.Select(c => c.Label), Is.EqualTo(new[] { "Easy", "Just right", "Too hard" }));
         Assert.That(_sut.Pacing.Choices.Select(c => c.Label), Is.EqualTo(new[] { "Too slow", "Just right", "Too fast" }));
         Assert.That(_sut.Difficulty.Choices.Select(c => c.Label), Is.EqualTo(new[] { "Too simple", "Just right", "Too complex" }));
+        Assert.That(_sut.Questions, Is.EqualTo(new[] { _sut.Effort, _sut.Pacing, _sut.Difficulty }));
     }
 
     [Test]
-    public void PaceAndDifficultyStartOnJustRight_ExertionStartsUnanswered()
+    public void AllThreeSlidersStartInTheMiddle()
     {
+        Assert.That(_sut.Effort.SelectedValue, Is.EqualTo((int)EffortFeedback.Right));
         Assert.That(_sut.Pacing.SelectedValue, Is.EqualTo((int)PacingFeedback.Right));
         Assert.That(_sut.Difficulty.SelectedValue, Is.EqualTo((int)DifficultyFeedback.Right));
-        Assert.That(_sut.Exertion.SelectedValue, Is.Null);
+        Assert.That(_sut.Questions.Select(q => q.SliderPosition), Is.All.EqualTo(1));
     }
 
     [Test]
-    public async Task Submit_NeedsAnExertionAnswerAndASession()
+    public async Task Submit_NeedsOnlyASession()
     {
         Assert.That(_sut.SubmitCommand.CanExecute(null), Is.False, "no session yet");
         await OpenForAsync("h1");
-        Assert.That(_sut.SubmitCommand.CanExecute(null), Is.False, "no exertion yet");
 
-        _sut.Exertion.Choices[6].SelectCommand.Execute(null);
-
-        Assert.That(_sut.SubmitCommand.CanExecute(null), Is.True);
+        Assert.That(_sut.SubmitCommand.CanExecute(null), Is.True, "the defaults can be confirmed as they are");
     }
 
     [Test]
-    public async Task SelectingAnAnswer_DeselectsTheOthers()
+    public void SelectingAnAnswer_DeselectsTheOthersAndMovesTheSlider()
     {
         _sut.Pacing.Choices[0].SelectCommand.Execute(null);
 
         Assert.That(_sut.Pacing.Choices.Select(c => c.IsSelected), Is.EqualTo(new[] { true, false, false }));
         Assert.That(_sut.Pacing.SelectedValue, Is.EqualTo((int)PacingFeedback.TooSlow));
-        await Task.CompletedTask;
+        Assert.That(_sut.Pacing.SliderPosition, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void DraggingTheSlider_SelectsTheNearestAnswerLiveWithoutMovingTheThumb()
+    {
+        _sut.Difficulty.SliderPosition = 1.1;
+        Assert.That(_sut.Difficulty.SelectedValue, Is.EqualTo((int)DifficultyFeedback.Right));
+        Assert.That(_sut.Difficulty.SliderPosition, Is.EqualTo(1.1), "a slow drag must be able to cross the halfway point");
+
+        _sut.Difficulty.SliderPosition = 1.4;
+        Assert.That(_sut.Difficulty.SelectedValue, Is.EqualTo((int)DifficultyFeedback.Right));
+
+        _sut.Difficulty.SliderPosition = 1.6;
+        Assert.That(_sut.Difficulty.SelectedValue, Is.EqualTo((int)DifficultyFeedback.TooComplex));
+        Assert.That(_sut.Difficulty.SliderPosition, Is.EqualTo(1.6));
+    }
+
+    [Test]
+    public void ReleasingTheThumb_SnapsItOntoTheSelectedAnswer()
+    {
+        _sut.Difficulty.SliderPosition = 1.8;
+
+        _sut.Difficulty.SnapCommand.Execute(null);
+
+        Assert.That(_sut.Difficulty.SliderPosition, Is.EqualTo(2));
+        Assert.That(_sut.Difficulty.SelectedValue, Is.EqualTo((int)DifficultyFeedback.TooComplex));
+    }
+
+    [Test]
+    public async Task Submit_WithTheDefaults_StoresTheAnswersAndLeaves()
+    {
+        await OpenForAsync("h1");
+
+        await _sut.SubmitCommand.ExecuteAsync(null);
+
+        var profile = await _adaptation.Handle(new GetAdaptationProfileQuery());
+        Assert.That(profile.FeedbackCount, Is.EqualTo(1));
+        await _navigation.Received(1).NavigateBackAsync();
     }
 
     [Test]
     public async Task Submit_AppliesTheAnswersToTheAdaptationProfile()
     {
         await OpenForAsync("h1");
-        _sut.Exertion.Choices[1].SelectCommand.Execute(null);
+        _sut.Effort.Choices[0].SelectCommand.Execute(null);
         _sut.Pacing.Choices[0].SelectCommand.Execute(null);
 
         await _sut.SubmitCommand.ExecuteAsync(null);
@@ -99,7 +136,7 @@ public sealed class WorkoutSurveyViewModelTests
     public async Task Submit_ForAnUnknownSession_ShowsTheFailureAndAllowsARetry()
     {
         await OpenForAsync("unknown");
-        _sut.Exertion.Choices[4].SelectCommand.Execute(null);
+        _sut.Effort.Choices[2].SelectCommand.Execute(null);
 
         await _sut.SubmitCommand.ExecuteAsync(null);
 
@@ -123,7 +160,7 @@ public sealed class WorkoutSurveyViewModelTests
         await _history.AppendAsync(UserDataFixtures.History(odd));
         ((IQueryAttributable)_sut).ApplyQueryAttributes(new Dictionary<string, object> { [WorkoutSurveyViewModel.EntryIdQueryKey] = Uri.EscapeDataString(odd) });
         await _sut.LoadCommand.ExecuteAsync(null);
-        _sut.Exertion.Choices[4].SelectCommand.Execute(null);
+        _sut.Effort.Choices[2].SelectCommand.Execute(null);
 
         await _sut.SubmitCommand.ExecuteAsync(null);
 
