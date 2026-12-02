@@ -64,7 +64,6 @@ public sealed class PureReleaseNotesAddressTests
         });
     }
 
-
     [TestCase("WorkoutTracker", "workout-tracker")]
     [TestCase("BoxingTrainer", "boxing-trainer")]
     [TestCase("Tracker", "tracker")]

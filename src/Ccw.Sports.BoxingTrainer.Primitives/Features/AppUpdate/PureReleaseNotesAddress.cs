@@ -62,7 +62,6 @@ public static class PureReleaseNotesAddress
         return new Uri($"{baseUrl.Trim().TrimEnd('/')}/apps/{appId!.Trim()}/");
     }
 
-
     private static string? SiteProblem(string? baseUrl)
     {
         if (string.IsNullOrWhiteSpace(baseUrl))
