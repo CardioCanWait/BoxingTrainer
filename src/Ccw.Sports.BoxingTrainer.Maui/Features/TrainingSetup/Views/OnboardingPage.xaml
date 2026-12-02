@@ -18,6 +18,7 @@
                     </Border>
                     <Label Text="{x:Static res:AppResources.OnboardingWelcomeTitle}" Style="{StaticResource Headline}" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1" />
                     <Label Text="{x:Static res:AppResources.OnboardingWelcomeText}" Style="{StaticResource BodyText}" HorizontalTextAlignment="Center" />
+                    <Label Text="{x:Static res:AppResources.OnboardingWelcomeQuickNote}" Style="{StaticResource CaptionText}" HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
 
                 <VerticalStackLayout IsVisible="{Binding IsSportsPage}" Spacing="{StaticResource SpacingLg}">

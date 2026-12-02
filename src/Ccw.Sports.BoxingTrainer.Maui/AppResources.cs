@@ -123,6 +123,7 @@ public static class AppResources
     public static string WorkoutCueStyleDescription => Get(nameof(WorkoutCueStyleDescription));
     public static string OnboardingWelcomeTitle => Get(nameof(OnboardingWelcomeTitle));
     public static string OnboardingWelcomeText => Get(nameof(OnboardingWelcomeText));
+    public static string OnboardingWelcomeQuickNote => Get(nameof(OnboardingWelcomeQuickNote));
     public static string OnboardingSportsTitle => Get(nameof(OnboardingSportsTitle));
     public static string OnboardingSportsText => Get(nameof(OnboardingSportsText));
     public static string OnboardingWorkoutTitle => Get(nameof(OnboardingWorkoutTitle));

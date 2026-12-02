@@ -1200,12 +1200,16 @@
     <comment>Button that closes the punch guide pop-up. ccw-localization-max-chars: 14</comment>
   </data>
   <data name="OnboardingWelcomeTitle" xml:space="preserve">
-    <value>Coach mo, nasa bulsa mo</value>
-    <comment>Headline of the first page of the first-start setup tour: the app acts as a boxing or martial arts coach on the phone. ccw-localization-max-chars: 40</comment>
+    <value>Maligayang pagdating sa Drillio - Boxing Trainer</value>
+    <comment>Headline of the first page of the first-start setup tour: it welcomes the user to the app. Keep the app name Drillio - Boxing Trainer unchanged. ccw-localization-max-chars: 56</comment>
   </data>
   <data name="OnboardingWelcomeText" xml:space="preserve">
-    <value>Isinisigaw ng coach ang mga combo at inoorasan ang rounds, kaya mag-ensayo ka lang.</value>
-    <comment>Text of the first page of the setup tour: the voice coach says which punch combinations to throw and keeps the round timer, so the user only trains. ccw-localization-max-chars: 130</comment>
+    <value>Daanan natin ang ilang paunang hakbang sa pag-set up.</value>
+    <comment>Text under the headline of the first page of the setup tour: it says that a few initial configuration steps follow. ccw-localization-max-chars: 72</comment>
+  </data>
+  <data name="OnboardingWelcomeQuickNote" xml:space="preserve">
+    <value>Hindi ito tatagal nang higit sa isang suntok sa bag: jab, cross.</value>
+    <comment>Short playful note under the text of the first page of the setup tour: the setup takes no longer than a quick punch combination on the bag, a jab followed by a cross. Use the established boxing terms for jab and cross in this language, the same as PunchJabName and PunchCrossName, and keep the light, friendly tone. ccw-localization-max-chars: 96</comment>
   </data>
   <data name="OnboardingSportsTitle" xml:space="preserve">
     <value>Ano ang ini-ensayo mo?</value>
