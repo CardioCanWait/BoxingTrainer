@@ -6,7 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 
 /// <summary>
-/// View model of the first-start setup tour: four pages (what the app does, the sports, the coach, how a workout works) walked with Next and Back. The sport and
+/// View model of the first-start setup tour: four pages (a welcome that says a few quick setup steps follow, the sports, the coach, how a workout works) walked with Next and Back. The sport and
 /// coach pages use the same view models as the training settings page, so every choice is saved as it is made. Every page can be skipped; skipping or finishing
 /// completes the tour through <see cref="OnboardingService"/> once the choices made so far are saved.
 /// </summary>
