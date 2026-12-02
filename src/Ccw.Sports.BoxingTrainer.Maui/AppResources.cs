@@ -118,6 +118,7 @@ public static class AppResources
     public static string WidgetGalleryResizeHint => Get(nameof(WidgetGalleryResizeHint));
     public static string WidgetSettingsTitle => Get(nameof(WidgetSettingsTitle));
     public static string AutoRefreshLabel => Get(nameof(AutoRefreshLabel));
+    public static string WorkoutCueStyleCaption => Get(nameof(WorkoutCueStyleCaption));
     public static string WorkoutCueStyleNames => Get(nameof(WorkoutCueStyleNames));
     public static string WorkoutCueStyleNumbers => Get(nameof(WorkoutCueStyleNumbers));
     public static string WorkoutCueStyleDescription => Get(nameof(WorkoutCueStyleDescription));

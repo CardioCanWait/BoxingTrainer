@@ -1247,13 +1247,17 @@
     <value>Antrenmana başla</value>
     <comment>Button on the last page of the setup tour that finishes the tour and opens the app. ccw-localization-max-chars: 24</comment>
   </data>
+  <data name="WorkoutCueStyleCaption" xml:space="preserve">
+    <value>Talimat modu</value>
+    <comment>Small caption above the mode button at the top left of the workout screen. Names what the button does: it sets how the coach gives instructions during the workout, by punch names or by punch numbers. Use the same wording for the mode as the other two strings WorkoutCueStyleNames and WorkoutCueStyleNumbers. ccw-localization-max-chars: 24</comment>
+  </data>
   <data name="WorkoutCueStyleNames" xml:space="preserve">
-    <value>Jab, cross</value>
-    <comment>Text of the small button at the top left of the workout screen while the coach calls moves by name: the first two punch names as an example (same words as PunchJabName and PunchCrossName). Where those do not fit, use the short word for move names. ccw-localization-max-chars: 16</comment>
+    <value>Yumruk adları</value>
+    <comment>Text of the small button at the top left of the workout screen while the coach calls moves by name (jab, cross and so on). Names the instruction mode, not an example. Same idea as the setup choice CoachModeNames. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="WorkoutCueStyleNumbers" xml:space="preserve">
-    <value>1, 2</value>
-    <comment>ccw-localization-invariant: digits only. Text of the small button at the top left of the workout screen while the coach calls the six standard punches by number.</comment>
+    <value>Sayı sistemi</value>
+    <comment>Text of the small button at the top left of the workout screen while the coach calls the six standard punches by number (1 jab, 2 cross and so on), the common numbering system of boxing gyms. Names the instruction mode, not an example. Same idea as the setup choice CoachModeNumbers. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="WorkoutCueStyleDescription" xml:space="preserve">
     <value>İsim ve numara arasında geçiş yap</value>

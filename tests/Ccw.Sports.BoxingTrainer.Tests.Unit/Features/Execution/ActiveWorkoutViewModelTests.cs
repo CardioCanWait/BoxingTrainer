@@ -78,9 +78,9 @@ public sealed class ActiveWorkoutViewModelTests
         var numbered = (_sut.CueStyleText, Combo: _sut.ComboParts.Select(p => p.Text).First());
         _sut.ToggleCueStyleCommand.Execute(null);
 
-        Assert.That(named, Is.EqualTo((true, "Jab, cross", "Jab")));
-        Assert.That(numbered, Is.EqualTo(("1, 2", "1")));
-        Assert.That(_sut.CueStyleText, Is.EqualTo("Jab, cross"));
+        Assert.That(named, Is.EqualTo((true, "Punch names", "Jab")));
+        Assert.That(numbered, Is.EqualTo(("Numeric system", "1")));
+        Assert.That(_sut.CueStyleText, Is.EqualTo("Punch names"));
         await Finish(load);
         Assert.That(_sut.CanSwitchCueStyle, Is.False);
     }
