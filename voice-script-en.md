@@ -20,7 +20,7 @@ Technique phrases and the spoken wording of durations are proposals; the instruc
 - Keep the CLI generation manifest alongside the audio. It records each phrase key, exact text, output path, model, voice, locale, response format, byte size and OpenRouter generation id, but not duration or edge silence. Also produce the application timing manifest with each trimmed file's duration, measured leading and trailing silence, voice id and locale. It has no file paths or URLs. The application schedules pauses between phrase files.
 - Do not add recordings that are not listed. Do not rename keys.
 
-The 2 warm-up movements and 13 cool-down exercises added in BXT-47 are recorded with Graham only; the Peter Griff pack is closed and does not hold them.
+The 2 warm-up movements and 13 cool-down exercises added in BXT-47 are recorded with Graham only; the Peter Griff pack is closed and does not hold them. Their calm takes and generation manifest are in `voice-generation/en-us/graham`, in the layout of BXT-45's recording tool, which trims and packages them once the phrases are listed in its `phrases.json` (tone `calm`).
 
 ## 1. Techniques (77): `voices/{voiceId}/technique/{name}`
 

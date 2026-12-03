@@ -1,0 +1,20 @@
+{
+  "character": "Graham",
+  "speaker": "Graham",
+  "provider": "Fish Audio",
+  "providerAccess": "OpenRouter speech API",
+  "source": "https://fish.audio/m/d16c5ee7505e4403b1f56b3d4d6aadc3/",
+  "model": "fish-audio/drama-3",
+  "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+  "voiceId": "drama3-graham-en-us-v1",
+  "assetFolder": "en-us/graham",
+  "locale": "en-US",
+  "responseFormat": "mp3",
+  "recordNewPhrases": true,
+  "directions": {
+    "calm": "Very soft, quiet, calm and relaxing voice, slow and gentle, low energy, like guiding a relaxation; not energetic, never announcing, never shouting",
+    "motivating": "Motivating coach, steady and supportive, positive energy; speaking clearly, not shouting, never tense or angry",
+    "push": "Coach urging the athlete through the last seconds; more intense and uplifting, motivating, never angry",
+    "command": "Very energetic, loud and driving boxing coach calling a command in the middle of a hard round; short punchy call; crisp consonants; no extra words"
+  }
+}
