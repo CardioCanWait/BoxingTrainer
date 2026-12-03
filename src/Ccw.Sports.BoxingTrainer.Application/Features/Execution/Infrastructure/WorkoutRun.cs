@@ -660,7 +660,7 @@ internal sealed class WorkoutRun
     }
 
     private WorkoutExecutionSnapshot BuildSnapshot() =>
-        new(_state, _pausedFrom, _blockIndex, _blockKind, _drillIndex, _clock.Elapsed, _clock.Elapsed - _segmentStart, _segmentEnd - _segmentStart, _pacePercent, _stopRequested, _spokenMove, _calledMoves, _cueStyle);
+        new(_state, _pausedFrom, _blockIndex, _blockKind, _drillIndex, _clock.Elapsed, _clock.Elapsed - _segmentStart, _segmentEnd - _segmentStart, _pacePercent, _stopRequested, _spokenMove, _calledMoves, _cueStyle, _stance);
 
     private void Transition(ExecutionTrigger trigger, bool startClock = false, bool stopClock = false)
     {

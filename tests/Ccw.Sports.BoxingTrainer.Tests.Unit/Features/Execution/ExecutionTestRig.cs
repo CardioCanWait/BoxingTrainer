@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
@@ -37,6 +38,16 @@ internal sealed class ExecutionTestRig
 
     /// <summary>Creates the rig with a cue style source and fragments of their own lengths.</summary>
     public ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, IReadOnlyDictionary<string, int> milliseconds, params string[] techniquesMissingFromVoicePack)
+        : this(voiceCueStyle, null, milliseconds, techniquesMissingFromVoicePack)
+    {
+    }
+
+    public ExecutionTestRig(FighterStanceService fighterStance)
+        : this(null, fighterStance, new Dictionary<string, int>(), [])
+    {
+    }
+
+    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack)
     {
         Clock = new VirtualAudioClock();
         var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds);
@@ -51,7 +62,7 @@ internal sealed class ExecutionTestRig
         Registry = new ActiveWorkoutRegistry();
         var registry = Registry;
         AudioSession = new RecordingAudioSession();
-        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle);
+        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance);
         Control = new WorkoutControlService(registry);
         CueStyles = new WorkoutCueStyleService(registry, voiceCueStyle);
         Recovery = new WorkoutRecoveryService(Checkpoints);
@@ -62,7 +73,7 @@ internal sealed class ExecutionTestRig
     {
         var keys = PureAudioVocabulary.FixedKeys()
             .Concat(PureSpokenTechniques.NumberKeys())
-            .Concat(new[] { "jab", "cross", "right-low-kick", "jumping-jacks" }.Select(n => new AudioFragmentKey(AudioFragmentCategory.Technique, n)))
+            .Concat(new[] { "jab", "cross", "right-low-kick", "left-low-kick", "jumping-jacks" }.Select(n => new AudioFragmentKey(AudioFragmentCategory.Technique, n)))
             .Where(k => !techniquesMissingFromVoicePack.Contains(k.Name));
         return new AudioManifest("test-voice", "en-US", keys.Select(k => KeyValuePair.Create(k, new AudioFragmentTiming(TimeSpan.FromMilliseconds(milliseconds.GetValueOrDefault(k.Name, 400))))));
     }
