@@ -18,7 +18,17 @@ internal static class DefaultTechniqueVocabulary
     private static readonly CombatSport[] ThaiOnly = [CombatSport.MuayThai];
 
     /// <summary>The warm-up movements in the order a warm-up runs them.</summary>
-    private static readonly string[] WarmUpIds = ["light-bounce", "arm-circles", "jumping-jacks", "hip-circles", "high-knees"];
+    private static readonly string[] WarmUpIds = ["light-bounce", "arm-circles", "jumping-jacks", "torso-twists", "hip-circles", "bodyweight-squats", "high-knees"];
+
+    /// <summary>
+    /// The cool-down exercises, standing ones first and floor ones after them, the order a cool-down keeps. All are symmetrical, so no side change has to be called.
+    /// The last one, deep breathing, closes every cool-down.
+    /// </summary>
+    private static readonly string[] CoolDownIds =
+    [
+        "neck-rolls", "shoulder-rolls", "chest-stretch", "upper-back-stretch", "standing-forward-fold", "wide-leg-fold", "plank", "cat-cow", "cobra-stretch",
+        "childs-pose", "butterfly-stretch", "knees-to-chest", "deep-breathing",
+    ];
 
     public static IReadOnlyList<TechniqueDefinition> Create()
     {
@@ -78,11 +88,15 @@ internal static class DefaultTechniqueVocabulary
         Conditioning(list, "mountain-climber", 15, Beginner);
         Conditioning(list, "burpee", 15, Intermediate);
 
-        // Warm-up movements.
+        // Warm-up movements and cool-down exercises.
         foreach (var id in WarmUpIds)
         {
-            list.Add(new TechniqueDefinition(id, TechniqueCategory.WarmUp, None, TargetLevel.None, Mid, 15, Key(id), Beginner, Quick,
-                StanceEffect.None, true, AllSports));
+            Calm(list, id, TechniqueCategory.WarmUp);
+        }
+
+        foreach (var id in CoolDownIds)
+        {
+            Calm(list, id, TechniqueCategory.CoolDown);
         }
 
         return list;
@@ -104,6 +118,10 @@ internal static class DefaultTechniqueVocabulary
 
     private static void Conditioning(List<TechniqueDefinition> list, string id, int weight, SkillLevel skill) =>
         list.Add(new TechniqueDefinition(id, TechniqueCategory.Conditioning, None, TargetLevel.None, Mid, weight, Key(id), skill, Committed,
+            StanceEffect.None, true, AllSports));
+
+    private static void Calm(List<TechniqueDefinition> list, string id, TechniqueCategory category) =>
+        list.Add(new TechniqueDefinition(id, category, None, TargetLevel.None, Mid, 15, Key(id), Beginner, Quick,
             StanceEffect.None, true, AllSports));
 
     private static string Key(string id) => "technique." + id;

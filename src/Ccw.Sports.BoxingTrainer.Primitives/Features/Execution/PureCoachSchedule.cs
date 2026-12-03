@@ -102,5 +102,22 @@ public static class PureCoachSchedule
         return (gap, phrases[random.NextInt(phrases.Length)]);
     }
 
+    /// <summary>
+    /// What to say halfway through a warm-up or cool-down exercise, which never tells the user to fight: a cool-down only reminds them to breathe, a warm-up
+    /// also cheers them on.
+    /// </summary>
+    public static AudioFragmentKey CalmEncouragement(GenerationRandom random, bool coolDown)
+    {
+        ArgumentNullException.ThrowIfNull(random);
+        var breathe = PureAudioVocabulary.ForInstruction(AudioInstructionCue.Breathe);
+        if (coolDown)
+        {
+            return breathe;
+        }
+
+        AudioFragmentKey[] phrases = [PureAudioVocabulary.ForFeedback(AudioFeedbackCue.Good), PureAudioVocabulary.ForFeedback(AudioFeedbackCue.KeepGoing), breathe];
+        return phrases[random.NextInt(phrases.Length)];
+    }
+
     private static CoachMark Before(TimeSpan end, int seconds, CoachLine line) => new(end - TimeSpan.FromSeconds(seconds), [line]);
 }

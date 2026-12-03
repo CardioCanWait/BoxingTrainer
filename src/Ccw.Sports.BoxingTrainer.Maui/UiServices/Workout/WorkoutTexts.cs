@@ -48,11 +48,14 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "Unknown reason."),
     };
 
-    /// <summary>The localized summary line of a plan, for example "4 rounds · 15 min".</summary>
+    /// <summary>
+    /// The localized summary line of a plan, for example "4 rounds · 15 min". The length is that of the plan as it would run, so a stored warm-up or cool-down with
+    /// strikes counts with its replacement (<see cref="PureCalmBlocks"/>).
+    /// </summary>
     public string Summary(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return Summary(plan.Rounds.Length, PureWorkoutSummary.Minutes(plan));
+        return Summary(plan.Rounds.Length, PureWorkoutSummary.Minutes(PureCalmBlocks.Apply(plan, [])));
     }
 
     /// <summary>The localized summary line for a given number of rounds and total minutes.</summary>
@@ -289,6 +292,21 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         "jumping-jacks" => AppResources.TechniqueJumpingJacks,
         "hip-circles" => AppResources.TechniqueHipCircles,
         "high-knees" => AppResources.TechniqueHighKnees,
+        "torso-twists" => AppResources.TechniqueTorsoTwists,
+        "bodyweight-squats" => AppResources.TechniqueBodyweightSquats,
+        "neck-rolls" => AppResources.TechniqueNeckRolls,
+        "shoulder-rolls" => AppResources.TechniqueShoulderRolls,
+        "chest-stretch" => AppResources.TechniqueChestStretch,
+        "upper-back-stretch" => AppResources.TechniqueUpperBackStretch,
+        "standing-forward-fold" => AppResources.TechniqueStandingForwardFold,
+        "wide-leg-fold" => AppResources.TechniqueWideLegFold,
+        "plank" => AppResources.TechniquePlank,
+        "cat-cow" => AppResources.TechniqueCatCow,
+        "cobra-stretch" => AppResources.TechniqueCobraStretch,
+        "childs-pose" => AppResources.TechniqueChildsPose,
+        "butterfly-stretch" => AppResources.TechniqueButterflyStretch,
+        "knees-to-chest" => AppResources.TechniqueKneesToChest,
+        "deep-breathing" => AppResources.TechniqueDeepBreathing,
         _ => techniqueId,
     };
 }

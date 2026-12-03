@@ -87,7 +87,8 @@ public sealed class WorkoutExecutionService(
         }
 
         var drills = block.Round.Drills;
-        return resume.ElapsedInSegment <= block.Round.Duration
+        // A warm-up or cool-down runs past its planned length when its announcements overrun.
+        return (block.Kind is WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown || resume.ElapsedInSegment <= block.Round.Duration)
             && resume.DrillIndex <= drills.Length
             && (resume.DrillIndex == drills.Length ? resume.ElapsedInDrill == TimeSpan.Zero : resume.ElapsedInDrill <= drills[resume.DrillIndex].Duration);
     }

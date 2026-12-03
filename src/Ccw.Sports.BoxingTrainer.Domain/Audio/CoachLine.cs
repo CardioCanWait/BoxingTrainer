@@ -39,9 +39,6 @@ public enum CoachLine
     /// <summary>The last round starts.</summary>
     LastRound = 11,
 
-    /// <summary>The easy shadow boxing of the warm-up starts.</summary>
-    WarmUpShadow = 12,
-
     /// <summary>A reminder to breathe.</summary>
     Breathe = 13,
 }

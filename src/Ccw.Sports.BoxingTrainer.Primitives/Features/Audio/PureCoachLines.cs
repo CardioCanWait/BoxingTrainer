@@ -22,7 +22,6 @@ public static class PureCoachLines
         (CoachLine.NextRound, null, "next-round"),
         (CoachLine.LastRoundComing, null, "last-round-coming"),
         (CoachLine.LastRound, Transition("last-round"), "last-round"),
-        (CoachLine.WarmUpShadow, null, "warm-up-shadow"),
     ];
 
     private const int Wordings = 3;

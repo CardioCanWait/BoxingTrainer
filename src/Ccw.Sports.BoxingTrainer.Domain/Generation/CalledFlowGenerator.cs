@@ -114,7 +114,7 @@ public sealed class CalledFlowGenerator
 
     private bool IsCallable(TechniqueDefinition technique) =>
         _options.Emphasis.IsAllowed(technique.Id)
-        && technique.Category is not (TechniqueCategory.Conditioning or TechniqueCategory.WarmUp)
+        && technique.Category is not (TechniqueCategory.Conditioning or TechniqueCategory.WarmUp or TechniqueCategory.CoolDown)
         && technique.StanceEffect != StanceEffect.Changes
         && (technique.IsStrike || Defences.Contains(technique.Id) || technique.Id == Retreat
             || _options.Emphasis.Get(technique.Id) == TechniqueEmphasis.Mandatory);

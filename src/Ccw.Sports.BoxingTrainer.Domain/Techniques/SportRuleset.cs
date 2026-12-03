@@ -16,6 +16,7 @@ public sealed class SportRuleset
     private static readonly TechniqueCategory[] Common =
     [
         TechniqueCategory.Punch, TechniqueCategory.Defense, TechniqueCategory.Footwork, TechniqueCategory.Conditioning, TechniqueCategory.WarmUp,
+        TechniqueCategory.CoolDown,
     ];
 
     /// <summary>Boxing: punches, defences, simple footwork and conditioning.</summary>

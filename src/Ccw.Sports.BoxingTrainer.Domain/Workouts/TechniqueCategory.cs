@@ -26,4 +26,7 @@ public enum TechniqueCategory
 
     /// <summary>Warm-up movements such as jumping jacks and arm circles; never part of a combination.</summary>
     WarmUp = 8,
+
+    /// <summary>Cool-down exercises such as stretches, planks and deep breathing; never part of a combination.</summary>
+    CoolDown = 9,
 }

@@ -9,7 +9,8 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 
 /// <summary>
-/// The single hand-off from every "start" button (home card, templates, curated, favorites, history, customization) to the workout screen: it leaves out the warm-up
+/// The single hand-off from every "start" button (home card, templates, curated, favorites, history, customization) to the workout screen: it replaces a fighting
+/// warm-up or cool-down (<see cref="PureCalmBlocks"/>), leaves out the warm-up
 /// or cool-down the user switched off, remembers the plan to run and navigates to the active-workout destination, which reads <see cref="Pending"/> when it opens.
 /// When the saved choice cannot be read the workout runs whole. Keeping the hand-off here means no list or card knows how the workout screen works, so that
 /// screen can change without touching them.
@@ -45,12 +46,13 @@ public sealed class WorkoutLaunchService(IAppNavigationService navigation, UserP
         try
         {
             var choice = await preferences.Handle(new GetUserPreferencesQuery()).ConfigureAwait(true);
-            Prepare(PureOptionalBlocks.Apply(plan, choice.IncludeWarmUp, choice.IncludeCoolDown));
+            // The home screen starts a recommendation directly, which may be a stored workout with an old warm-up or cool-down.
+            Prepare(PureOptionalBlocks.Apply(PureCalmBlocks.Apply(plan, choice.ExcludedTechniqueIds), choice.IncludeWarmUp, choice.IncludeCoolDown));
         }
         catch (UserDataStoreException exception)
         {
             logger.Error(LogCategory, "The warm-up and cool-down choice could not be read; the workout runs whole.", exception);
-            Prepare(plan);
+            Prepare(PureCalmBlocks.Apply(plan, []));
         }
 
         await navigation.NavigateToActiveWorkoutAsync().ConfigureAwait(true);

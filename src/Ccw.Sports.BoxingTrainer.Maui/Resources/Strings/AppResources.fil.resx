@@ -1189,6 +1189,66 @@
     <value>High knees</value>
     <comment>Warm-up exercise: running on the spot lifting the knees high. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
   </data>
+  <data name="TechniqueTorsoTwists" xml:space="preserve">
+    <value>Pag-ikot ng katawan</value>
+    <comment>Warm-up exercise: standing and turning the upper body from side to side. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueBodyweightSquats" xml:space="preserve">
+    <value>Squat na walang pabigat</value>
+    <comment>Warm-up exercise: squats without weights. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueNeckRolls" xml:space="preserve">
+    <value>Pag-ikot ng leeg</value>
+    <comment>Cool-down exercise: slowly circling the head to loosen the neck. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueShoulderRolls" xml:space="preserve">
+    <value>Pag-ikot ng balikat</value>
+    <comment>Cool-down exercise: slowly rolling the shoulders. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueChestStretch" xml:space="preserve">
+    <value>Stretch ng dibdib</value>
+    <comment>Cool-down exercise: opening the chest by drawing the arms back. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueUpperBackStretch" xml:space="preserve">
+    <value>Stretch ng itaas na likod</value>
+    <comment>Cool-down exercise: reaching the arms forward and rounding the upper back. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueStandingForwardFold" xml:space="preserve">
+    <value>Pagyuko paharap</value>
+    <comment>Cool-down exercise: standing, bending forward towards the toes. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueWideLegFold" xml:space="preserve">
+    <value>Pagyuko na bukang binti</value>
+    <comment>Cool-down exercise: bending forward with the legs wide apart. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniquePlank" xml:space="preserve">
+    <value>Plank</value>
+    <comment>Cool-down exercise: holding the body straight on forearms and toes. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueCatCow" xml:space="preserve">
+    <value>Cat-cow</value>
+    <comment>Cool-down exercise: on hands and knees, alternately arching and rounding the back (yoga cat-cow). A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueCobraStretch" xml:space="preserve">
+    <value>Cobra stretch</value>
+    <comment>Cool-down exercise: lying face down and pushing the chest up (yoga cobra). A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueChildsPose" xml:space="preserve">
+    <value>Child's pose</value>
+    <comment>Cool-down exercise: kneeling and resting forward with arms stretched out (yoga child's pose). A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueButterflyStretch" xml:space="preserve">
+    <value>Butterfly stretch</value>
+    <comment>Cool-down exercise: sitting with the soles of the feet together. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueKneesToChest" xml:space="preserve">
+    <value>Tuhod sa dibdib</value>
+    <comment>Cool-down exercise: lying on the back, hugging both knees to the chest. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueDeepBreathing" xml:space="preserve">
+    <value>Malalim na paghinga</value>
+    <comment>Cool-down exercise: slow deep breaths that end the session. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
   <data name="SportBoxing" xml:space="preserve">
     <value>Boksing</value>
     <comment>Name of the combat sport boxing (punches only). Use the name practitioners and federations use in this language. Shown on selection buttons and in workout summary lines. ccw-localization-max-chars: 16</comment>

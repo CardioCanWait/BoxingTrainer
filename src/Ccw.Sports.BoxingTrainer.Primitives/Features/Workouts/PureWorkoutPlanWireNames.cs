@@ -114,6 +114,7 @@ internal static class PureWorkoutPlanWireNames
         TechniqueCategory.Footwork => "footwork",
         TechniqueCategory.Conditioning => "conditioning",
         TechniqueCategory.WarmUp => "warmUp",
+        TechniqueCategory.CoolDown => "coolDown",
         _ => throw Unmapped(value),
     };
 
@@ -127,6 +128,7 @@ internal static class PureWorkoutPlanWireNames
         "footwork" => TechniqueCategory.Footwork,
         "conditioning" => TechniqueCategory.Conditioning,
         "warmUp" => TechniqueCategory.WarmUp,
+        "coolDown" => TechniqueCategory.CoolDown,
         _ => throw Unknown(nameof(TechniqueDtoV1.Category), wire),
     };
 

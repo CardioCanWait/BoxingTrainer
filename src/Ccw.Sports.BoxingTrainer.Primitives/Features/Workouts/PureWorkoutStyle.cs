@@ -84,6 +84,6 @@ public static class PureWorkoutStyle
         new(round.Id, round.Focus, round.Duration, round.Drills, round.RelativeDifficulty, rest, round.Intervals);
 
     /// <summary>FNV-1a, because the framework's string hash differs from one app start to the next.</summary>
-    private static int StableSeed(string text) =>
+    internal static int StableSeed(string text) =>
         unchecked((int)text.Aggregate(2166136261u, (hash, character) => (hash ^ character) * 16777619u));
 }

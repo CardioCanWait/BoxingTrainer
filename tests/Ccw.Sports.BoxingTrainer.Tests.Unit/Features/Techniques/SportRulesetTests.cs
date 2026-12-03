@@ -21,6 +21,7 @@ public sealed class SportRulesetTests
             Assert.That(Categories(SportRuleset.Boxing), Is.EquivalentTo(new[]
             {
                 TechniqueCategory.Punch, TechniqueCategory.Defense, TechniqueCategory.Footwork, TechniqueCategory.Conditioning, TechniqueCategory.WarmUp,
+                TechniqueCategory.CoolDown,
             }));
             Assert.That(Legal(SportRuleset.Boxing), Does.Contain("jab").And.Contain("slip").And.Not.Contain("rear-low-kick").And.Not.Contain("check-kick"));
         });
