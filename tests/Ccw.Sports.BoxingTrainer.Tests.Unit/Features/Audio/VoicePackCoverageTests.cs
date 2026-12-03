@@ -79,6 +79,21 @@ public sealed class VoicePackCoverageTests
     public void ExactlyOneVoice_IsTheDefaultAndItIsComplete() =>
         Assert.That(Voices().Where(v => v.IsDefault).Select(v => v.Incomplete), Is.EqualTo(new[] { false }));
 
+    /// <summary>The app reads only the indexes, so they must be the same voices with the same default as the voice folders say.</summary>
+    [Test]
+    public void TheIndexes_AreThoseOfTheVoicesAndAgreeOnTheDefault()
+    {
+        var packs = Path.Combine(Root, "src", "VoicePacks");
+        var indexed = Directory.GetFiles(packs, "audio-manifest.json", SearchOption.AllDirectories).Select(path =>
+        {
+            using var document = JsonDocument.Parse(File.ReadAllText(path));
+            return (Path.GetRelativePath(packs, Path.GetDirectoryName(path)!).Replace(Path.DirectorySeparatorChar, '/'),
+                document.RootElement.TryGetProperty("isDefault", out var isDefault) && isDefault.GetBoolean());
+        });
+
+        Assert.That(indexed, Is.EquivalentTo(Voices().Select(v => (v.AssetFolder, v.IsDefault))));
+    }
+
     [Test]
     public void EveryIndex_MatchesItsFiles()
     {

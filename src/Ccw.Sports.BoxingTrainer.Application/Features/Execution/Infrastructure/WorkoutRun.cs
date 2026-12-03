@@ -82,7 +82,6 @@ internal sealed class WorkoutRun
     private static readonly TimeSpan CheerClearance = TimeSpan.FromSeconds(8);
     private static readonly TimeSpan QuietTail = TimeSpan.FromMilliseconds(2500);
 
-    // The wording chosen for a thirty second exercise, kept so the time reserved for it and the words spoken are the same recording.
     private readonly GenerationRandom _encouragement;
     private PendingMark? _pendingMark;
     private (TimeSpan At, AudioFragmentKey Phrase)? _nextCheer;

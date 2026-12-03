@@ -48,6 +48,18 @@ class PlanTests(unittest.TestCase):
             self.assertEqual(["normal/transition/rest-start/1.mp3"], [p.relative_to(source).as_posix() for p in source.rglob("*.mp3")])
             self.assertFalse((source / "calm").exists())
 
+    def test_dropping_a_wording_updates_the_generation_manifest_when_nothing_is_generated(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "source"
+            source.mkdir()
+            manifest = Path(folder) / "generation-manifest.json"
+            rows = voice_pack.plan(TONES)[:1]
+
+            kept = voice_pack.drop_unlisted(rows, {rows[0]["file"]: {}, "normal/transition/rest-start/9.mp3": {}}, manifest, [source])
+
+            self.assertEqual([rows[0]["file"]], list(kept))
+            self.assertEqual([rows[0]["file"]], list(json.loads(manifest.read_text())["recordings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -100,13 +100,14 @@ public sealed class AudioManifest
     /// </summary>
     public bool TryGetTiming(AudioFragmentKey key, out AudioFragmentTiming timing)
     {
-        if (!TryResolve(key, out var recorded))
+        var takes = Takes(key);
+        if (takes.Count == 0)
         {
             timing = null!;
             return false;
         }
 
-        timing = key.Take is null ? Takes(key).Select(k => _entries[k]).MaxBy(t => t.Duration)! : _entries[recorded];
+        timing = key.Take is null ? takes.Select(k => _entries[k]).MaxBy(t => t.Duration)! : _entries[takes.FirstOrDefault(k => k.Take == key.Take) ?? takes[0]];
         return true;
     }
 

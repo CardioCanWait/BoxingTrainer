@@ -8,7 +8,7 @@ Technique phrases and the spoken wording of durations are proposals; the instruc
 ## Recording (BXT-45)
 This file documents the meaning of the phrase keys. The wordings and how they are said are in `voice-generation/en-us/tones/{normal,energetic,relaxing}.json`; to record, follow the "Coach voice recordings" note in `AGENTS.md`. A recording is `voices/{assetFolder}/{tone}/{category}/{name}/{take}.mp3`, one take per wording. A new phrase goes into this file and into every tone file the app says it in. Keys are lowercase kebab-case and are not renamed. A coach line with several wordings has one key (for example `transition.rest-start`), not numbered keys.
 
-## 1. Techniques (77): `voices/{voiceId}/technique/{name}`
+## 1. Techniques (77)
 
 Sided techniques are recorded as "left" and "right". The app picks the side from the technique's lead or rear limb and the user's stance (orthodox: lead is left; southpaw: lead is right), so one set of clips serves both stances.
 
@@ -126,7 +126,7 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 | technique.knees-to-chest | Knees to chest |
 | technique.deep-breathing | Deep breathing |
 
-## 2. Instructions (6): `voices/{voiceId}/instruction/{name}`
+## 2. Instructions (6)
 | Key | Spoken text |
 |---|---|
 | instruction.keep-guard-up | Hands up! |
@@ -138,7 +138,7 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 
 Note: `instruction.switch-stance` and `technique.switch-stance` are two separate recordings with the same wording; the instruction is a coaching cue, the technique is a drilled movement. Record both, and they may be identical.
 
-## 3. Transitions (7): `voices/{voiceId}/transition/{name}`
+## 3. Transitions (7)
 | Key | Spoken text |
 |---|---|
 | transition.get-ready | Get ready |
@@ -149,7 +149,7 @@ Note: `instruction.switch-stance` and `technique.switch-stance` are two separate
 | transition.last-round | Last round |
 | transition.workout-complete | Workout complete |
 
-## 4. Feedback (6): `voices/{voiceId}/feedback/{name}`
+## 4. Feedback (6)
 | Key | Spoken text | Context |
 |---|---|---|
 | feedback.good | Good! | encouragement |
@@ -159,7 +159,7 @@ Note: `instruction.switch-stance` and `technique.switch-stance` are two separate
 | feedback.slowing-down | Okay, slowing down! | spoken right after the user pressed Slower |
 | feedback.speeding-up | Speeding up! | spoken right after the user pressed Faster |
 
-## 5. Durations (11): `voices/{voiceId}/duration/{name}`
+## 5. Durations (11)
 Whole phrases, used in drill announcements after the technique name(s).
 | Key | Spoken text |
 |---|---|

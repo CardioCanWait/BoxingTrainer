@@ -58,6 +58,21 @@ def prune(folder: Path, wanted: set[str]) -> None:
             path.rmdir()
 
 
+def save(manifest_path: Path, recorded: dict) -> None:
+    manifest_path.write_text(json.dumps({"version": 2, "recordings": dict(sorted(recorded.items()))}, indent=2) + "\n")
+
+
+def drop_unlisted(rows: list[dict], recorded: dict, manifest_path: Path, folders: list[Path]) -> dict:
+    """Removes what is no longer planned, from the folders and from the generation manifest, even when nothing is left to generate."""
+    files = {row["file"] for row in rows}
+    for folder in folders:
+        prune(folder, files)
+    kept = {file: entry for file, entry in recorded.items() if file in files}
+    if len(kept) != len(recorded):
+        save(manifest_path, kept)
+    return kept
+
+
 def outdated(rows: list[dict], recorded: dict, voice: dict, source: Path) -> list[dict]:
     """The rows that have to be generated again."""
     def current(row: dict) -> bool:
@@ -131,16 +146,13 @@ def main() -> None:
         return
 
     assets = ROOT / "src" / "Ccw.Sports.BoxingTrainer.Maui" / "Resources" / "Raw" / "voices" / voice["assetFolder"]
-    files = {row["file"] for row in rows}
-    recorded = {file: entry for file, entry in recorded.items() if file in files}
-    prune(source, files)
-    prune(assets, files)
+    recorded = drop_unlisted(rows, recorded, manifest_path, [source, assets])
     for number, row in enumerate(wanted, 1):
         print(f"[{number}/{len(wanted)}] {row['file']}", flush=True)
         # The packaged file goes first: once the take is on record, only a missing asset makes it be trimmed again.
         (assets / row["file"]).unlink(missing_ok=True)
         recorded[row["file"]] = generate(row, voice, source)
-        manifest_path.write_text(json.dumps({"version": 2, "recordings": dict(sorted(recorded.items()))}, indent=2) + "\n")
+        save(manifest_path, recorded)
 
     fragments = []
     for row in rows:
