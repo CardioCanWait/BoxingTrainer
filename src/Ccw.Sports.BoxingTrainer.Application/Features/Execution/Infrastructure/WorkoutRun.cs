@@ -1095,7 +1095,7 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Speaks a coach cue only if it can end by <paramref name="latestEnd"/> and starts no later than <paramref name="latestStart"/>.</summary>
-    private async Task SpeakBoundedAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan latestEnd, TimeSpan? latestStart = null)
+    private async Task SpeakBoundedAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan latestEnd, TimeSpan? latestStart = null, bool unlessSkipped = false)
     {
         // The wording is chosen first, so the length checked is the length of what is spoken.
         fragments = await _audio.Handle(new ChooseTakesQuery(fragments), _ct);
@@ -1107,7 +1107,7 @@ internal sealed class WorkoutRun
         await SpeakAndWaitAsync(fragments, priority, () =>
         {
             var elapsed = Elapsed;
-            return elapsed + length <= latestEnd && (latestStart is not { } latest || elapsed <= latest);
+            return elapsed + length <= latestEnd && (latestStart is not { } latest || elapsed <= latest) && !(unlessSkipped && IsSkipRequested());
         });
     }
 
@@ -1498,12 +1498,6 @@ internal sealed class WorkoutRun
         var at = announced + BeforeFirstPart;
         while (told < PartsPerExercise && _explanation.Next is { } part)
         {
-            await WaitUntilAsync(at, endOnSkip: true);
-            if (IsSkipRequested())
-            {
-                break;
-            }
-
             // The wording is chosen first, so the length checked is the length of what is spoken.
             var words = await _audio.Handle(new ChooseTakesQuery(Toned([part])), _ct);
             if (await EstimateAsync(words, TimeSpan.Zero) is not { } length)
@@ -1512,7 +1506,15 @@ internal sealed class WorkoutRun
                 break;
             }
 
-            if (!await SpeakWholeAsync(words, drillEnd - ExplanationTail - length))
+            // No waiting for a part that cannot be said any more: the exercise's own calls and the next announcement stay on time.
+            var latestStart = drillEnd - ExplanationTail - length;
+            if (at > latestStart)
+            {
+                break;
+            }
+
+            await WaitUntilAsync(at, endOnSkip: true);
+            if (!await SpeakWholeAsync(words, latestStart))
             {
                 break;
             }
@@ -1530,7 +1532,7 @@ internal sealed class WorkoutRun
     {
         while (Elapsed <= latestStart && !IsSkipRequested())
         {
-            var (result, pausedMeanwhile) = await SpeakOnceAsync(words, AudioCuePriority.Normal, default, () => Elapsed <= latestStart);
+            var (result, pausedMeanwhile) = await SpeakOnceAsync(words, AudioCuePriority.Normal, default, () => Elapsed <= latestStart && !IsSkipRequested());
             if (result.Outcome == AudioCueOutcome.Played)
             {
                 return true;
@@ -1551,7 +1553,7 @@ internal sealed class WorkoutRun
         await WaitUntilAsync(at, endOnSkip: true);
         if (!IsSkipRequested())
         {
-            await SpeakBoundedAsync(Toned([PureWarmUpExplanation.AlmostThere]), AudioCuePriority.High, drillEnd, at + MarkLateness);
+            await SpeakBoundedAsync(Toned([PureWarmUpExplanation.AlmostThere]), AudioCuePriority.High, drillEnd, at + MarkLateness, unlessSkipped: true);
         }
     }
 

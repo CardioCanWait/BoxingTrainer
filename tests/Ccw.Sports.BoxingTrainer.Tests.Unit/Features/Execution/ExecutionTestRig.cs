@@ -51,8 +51,8 @@ internal sealed class ExecutionTestRig
     public static ExecutionTestRig WithEveryTone() => new(null, null, new Dictionary<string, int>(), [], everyTone: true);
 
     /// <summary>Creates the rig with the warm-up explanation, switched on unless <paramref name="explanation"/> says otherwise.</summary>
-    public static ExecutionTestRig WithWarmUpExplanation(IReadOnlyDictionary<string, int>? milliseconds = null, WarmUpExplanationService? explanation = null, string? missing = null) =>
-        new(null, null, milliseconds ?? new Dictionary<string, int>(), missing is null ? [] : [missing], explanation: explanation ?? new(new InMemorySettings()));
+    public static ExecutionTestRig WithWarmUpExplanation(IReadOnlyDictionary<string, int>? milliseconds = null, WarmUpExplanationService? explanation = null, string? missing = null, FighterStanceService? stance = null) =>
+        new(null, stance, milliseconds ?? new Dictionary<string, int>(), missing is null ? [] : [missing], explanation: explanation ?? new(new InMemorySettings()));
 
     private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack, bool everyTone = false, WarmUpExplanationService? explanation = null)
     {

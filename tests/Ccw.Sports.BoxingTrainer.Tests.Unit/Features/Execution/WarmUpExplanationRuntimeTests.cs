@@ -3,6 +3,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
@@ -151,6 +152,82 @@ public sealed class WarmUpExplanationRuntimeTests
     }
 
     [Test]
+    public async Task APartThatEndsLate_DelaysNeitherAlmostThereNorTheNextExercise()
+    {
+        var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 22500 }), Plan(2));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Seconds(rig, "almost-there") - Seconds(rig, "thirty-seconds-start"), Is.EqualTo(0.4 + 25).Within(0.5));
+            Assert.That(Seconds(rig, "thirty-seconds-start", 1) - Seconds(rig, "thirty-seconds-start"), Is.EqualTo(0.4 + 30 + 0.8).Within(0.6));
+        });
+    }
+
+    /// <summary>Resumes a workout whose first warm-up exercise (block 0) was interrupted after <paramref name="secondsDone"/> and runs it to the end.</summary>
+    private static async Task<ExecutionTestRig> ResumeAsync(ExecutionTestRig rig, double secondsDone)
+    {
+        var done = TimeSpan.FromSeconds(secondsDone);
+        var checkpoint = new WorkoutCheckpoint("w1", DateTimeOffset.UnixEpoch, 0, WorkoutExecutionState.Active, true, done, 0, done, done, 100, []);
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(2), checkpoint));
+        rig.Control.Handle(new ResumeWorkoutCommand());
+        await rig.PumpUntilDone(run, Limit);
+        return rig;
+    }
+
+    [TestCase(1.0)]
+    [TestCase(29.0)]
+    public async Task ARecoveredWarmUp_StartsTheTalkOverAndKeepsTheExerciseOnTime(double secondsDone)
+    {
+        var rig = await ResumeAsync(ExecutionTestRig.WithWarmUpExplanation(), secondsDone);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Told(rig).FirstOrDefault(), Is.EqualTo(Parts[0]));
+            Assert.That(Seconds(rig, "thirty-seconds-start", 1) - Seconds(rig, "thirty-seconds-start"), Is.LessThan(30 - secondsDone + 1.5));
+        });
+    }
+
+    [Test]
+    public async Task ARecoveredExerciseWithNoRoomForAPart_StillMakesItsTimeCall()
+    {
+        var rig = await ResumeAsync(ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 20000 }), 19.5);
+
+        Assert.That(TimeCallsInTheWarmUp(rig), Does.Contain("ten-seconds-left"));
+    }
+
+    [Test]
+    public async Task ASouthpaw_HearsTheirOwnSameSideExample()
+    {
+        var stances = new FighterStanceService(new InMemorySettings());
+        stances.Handle(new SaveFighterStanceCommand(FighterStance.Southpaw));
+
+        var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(stance: stances), Plan(6));
+
+        Assert.That(Told(rig), Is.EqualTo(PureWarmUpExplanation.Parts(FighterStance.Southpaw).Select(k => k.Name)));
+    }
+
+    [Test]
+    public async Task AStopDuringAPart_CutsItOff()
+    {
+        var rig = ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 4000 });
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan()));
+        while (!rig.Plays(Parts[0]).Any())
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        rig.Control.Handle(new RequestStopCommand());
+        rig.Control.Handle(new ConfirmStopCommand());
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Plays(Parts[0]).Single().Cancelled, Is.True);
+            Assert.That(Told(rig), Has.Length.EqualTo(1));
+        });
+    }
+
+    [Test]
     public async Task ASkippedWarmUp_SaysNothingMore()
     {
         var rig = ExecutionTestRig.WithWarmUpExplanation();
@@ -166,6 +243,7 @@ public sealed class WarmUpExplanationRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(Told(rig), Is.EqualTo(Parts.Take(1)));
+            Assert.That(rig.Plays(Parts[0]).Single().Cancelled, Is.True);
             Assert.That(rig.Plays("almost-there"), Is.Empty);
         });
     }
