@@ -140,7 +140,7 @@ public sealed class WorkoutExecutionServiceTests
         var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
         await rig.PumpUntilDone(run, Limit);
 
-        var announcementEnd = rig.Plays("30-seconds").Single().End!.Value;
+        var announcementEnd = rig.Plays("thirty-seconds-start").Single().End!.Value;
         var firstDrill2Call = rig.Plays("jab").First(p => p.Start > announcementEnd).Start;
         Assert.Multiple(() =>
         {
@@ -266,7 +266,7 @@ public sealed class WorkoutExecutionServiceTests
         var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
 
         Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
-        Assert.That(rig.Plays("30-seconds").Count(), Is.EqualTo(0));
+        Assert.That(rig.Plays("thirty-seconds-start").Count(), Is.EqualTo(0));
         Assert.That(summary.TrainingElapsed, Is.EqualTo(TimeSpan.FromSeconds(30)).Within(150).Milliseconds);
     }
 }

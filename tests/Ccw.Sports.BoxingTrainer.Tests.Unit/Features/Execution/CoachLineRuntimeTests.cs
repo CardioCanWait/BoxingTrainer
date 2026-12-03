@@ -1,4 +1,4 @@
-﻿using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
@@ -34,11 +34,10 @@ public sealed class CoachLineRuntimeTests
         rig.Plays(name).First().Start.TotalSeconds - rig.Plays("round-start").First().Start.TotalSeconds;
 
     [Test]
-    public async Task Exercise_IsFittedWithTheWordingThatWillBeSpoken()
+    public async Task RoundExercise_IsFittedWithTheLengthOfItsAnnouncement()
     {
-        // Only a round leaves an exercise out. The second exercise gets the second wording, whose length the first one has to leave free: too much for the first,
-        // while the second still fits and is spoken with the very wording that was measured.
-        var rig = new ExecutionTestRig(new Dictionary<string, int> { ["thirty-seconds-start-2"] = 5000 });
+        // Only a round leaves an exercise out. With a long announcement the first exercise cannot leave the second its time, while the second still fits.
+        var rig = new ExecutionTestRig(new Dictionary<string, int> { ["thirty-seconds-start"] = 5000 });
         var movement = new TechniqueCall("jumping-jacks", TechniqueCategory.Conditioning, StanceLimb.None);
         DrillPlan Exercise(string id) => new(id, WorkoutObjective.Technique, DrillExecutionMode.Conditioning, [movement], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
         var plan = WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 66, 0, Exercise("e1"), Exercise("e2"), Call("r1-c"))]);
@@ -48,7 +47,7 @@ public sealed class CoachLineRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(rig.Plays("jumping-jacks").Count(), Is.EqualTo(1));
-            Assert.That(rig.Plays("thirty-seconds-start-2").Count(), Is.EqualTo(1));
+            Assert.That(rig.Plays("thirty-seconds-start").Count(), Is.EqualTo(1));
         });
     }
 
@@ -61,7 +60,7 @@ public sealed class CoachLineRuntimeTests
         {
             Assert.That(Offset(rig, "one-minute-left"), Is.EqualTo(60).Within(2.5));
             Assert.That(Offset(rig, "finisher"), Is.EqualTo(90).Within(Tolerance));
-            Assert.That(Offset(rig, "20-seconds"), Is.EqualTo(100).Within(2.5));
+            Assert.That(Offset(rig, "twenty-seconds-left"), Is.EqualTo(100).Within(2.5));
             Assert.That(Offset(rig, "ten-seconds-left"), Is.EqualTo(110).Within(2.5));
             Assert.That(rig.Player.OverlapDetected, Is.False);
         });
@@ -210,7 +209,7 @@ public sealed class CoachLineRuntimeTests
     [Test]
     public async Task ATimeCallThatWouldOutlastTheRound_IsDropped()
     {
-        var slow = new[] { "ten-seconds-left", "ten-seconds-left-2", "ten-seconds-left-3" }.ToDictionary(n => n, _ => 15000);
+        var slow = new Dictionary<string, int> { ["ten-seconds-left"] = 15000 };
         var rig = new ExecutionTestRig(slow);
 
         var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)]))), Limit);
@@ -237,14 +236,6 @@ public sealed class CoachLineRuntimeTests
         Assert.That(run.Exception?.InnerException, Is.InstanceOf<InvalidOperationException>());
     }
 
-    [Test]
-    public async Task AMissingWording_IsReplacedByAnotherOne()
-    {
-        var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)]), "finisher");
-
-        Assert.That(rig.Plays("finisher-2").Count(), Is.EqualTo(1));
-    }
-
     private static DrillPlan Exercise(string id) =>
         new(id, WorkoutObjective.Technique, DrillExecutionMode.Conditioning, [new TechniqueCall("jumping-jacks", TechniqueCategory.WarmUp)],
             TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
@@ -256,11 +247,11 @@ public sealed class CoachLineRuntimeTests
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: warmUp));
 
         var start = rig.Plays("jumping-jacks").First().Start.TotalSeconds;
-        var announced = rig.Plays("30-seconds").First().End!.Value.TotalSeconds;
+        var announced = rig.Plays("thirty-seconds-start").First().End!.Value.TotalSeconds;
         Assert.Multiple(() =>
         {
             Assert.That(announced - start, Is.LessThan(2), "name, then thirty seconds");
-            Assert.That(rig.Plays("20-seconds").First().Start.TotalSeconds - announced, Is.EqualTo(10).Within(Tolerance));
+            Assert.That(rig.Plays("twenty-seconds-left").First().Start.TotalSeconds - announced, Is.EqualTo(10).Within(Tolerance));
             Assert.That(rig.Plays("ten-seconds-left").First().Start.TotalSeconds - announced, Is.EqualTo(20).Within(Tolerance));
         });
     }

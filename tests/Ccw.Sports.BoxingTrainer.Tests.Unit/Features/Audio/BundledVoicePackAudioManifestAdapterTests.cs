@@ -28,8 +28,9 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
             Assert.That(manifest.VoiceId, Is.EqualTo("drama3-peter-griff-en-us-v1"));
             Assert.That(manifest.Locale, Is.EqualTo("en-US"));
             Assert.That(manifest.AssetFolder, Is.EqualTo("en-us/peter-griff"));
-            Assert.That(manifest.Keys, Is.EquivalentTo(expectedKeys));
-            Assert.That(manifest.Count, Is.EqualTo(119));
+            Assert.That(manifest.Keys.Select(k => k.Line).Distinct(), Is.EquivalentTo(expectedKeys));
+            Assert.That(manifest.Keys.Select(k => k.Tone), Is.All.EqualTo(VoiceTone.Energetic));
+            Assert.That(manifest.Count, Is.EqualTo(122));
             Assert.That(manifest.TryGetTiming(new AudioFragmentKey(AudioFragmentCategory.Technique, "jab"), out var jab), Is.True);
             Assert.That(jab.Duration, Is.EqualTo(TimeSpan.FromMilliseconds(469)));
             Assert.That(jab.LeadingSilence, Is.EqualTo(TimeSpan.FromMilliseconds(30)));

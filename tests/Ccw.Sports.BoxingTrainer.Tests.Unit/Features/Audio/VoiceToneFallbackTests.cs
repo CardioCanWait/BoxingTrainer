@@ -4,7 +4,7 @@ using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Audio;
 
-/// <summary>Which recording a manifest picks for a toned key, and where a toned recording is stored.</summary>
+/// <summary>Which recording a manifest picks for a key with a tone and take, and where such a recording is stored.</summary>
 [TestFixture]
 public sealed class VoiceToneFallbackTests
 {
@@ -19,33 +19,52 @@ public sealed class VoiceToneFallbackTests
 
     [Test]
     public void TryResolve_PrefersTheToneAskedFor() =>
-        Assert.That(Resolved(VoiceTone.Calm, VoiceTone.Command, VoiceTone.Calm), Is.EqualTo(VoiceTone.Calm));
-
-    [TestCase(VoiceTone.Calm)]
-    [TestCase(VoiceTone.Motivating)]
-    [TestCase(VoiceTone.Command)]
-    public void TryResolve_UsesTheOnlyRecordingOfASingleTonePack(VoiceTone asked) =>
-        Assert.That(Resolved(asked, [null]), Is.Null);
+        Assert.That(Resolved(VoiceTone.Normal, VoiceTone.Energetic, VoiceTone.Normal), Is.EqualTo(VoiceTone.Normal));
 
     [Test]
-    public void TryResolve_ReplacesAQuietLineWithAShoutOnlyWhenNothingElseExists()
+    public void TryResolve_ReplacesAQuietLineWithACommandOnlyWhenNothingElseExists() => Assert.Multiple(() =>
     {
+        Assert.That(Resolved(VoiceTone.Relaxing, VoiceTone.Energetic, VoiceTone.Normal), Is.EqualTo(VoiceTone.Normal));
+        Assert.That(Resolved(VoiceTone.Relaxing, VoiceTone.Energetic), Is.EqualTo(VoiceTone.Energetic));
+    });
+
+    [Test]
+    public void HasTone_IsTrueOnlyForTheVeryToneOrAKeyWithoutOne()
+    {
+        var manifest = AudioTestManifests.With((Jab.WithTone(VoiceTone.Energetic), 400));
+
         Assert.Multiple(() =>
         {
-            Assert.That(Resolved(VoiceTone.Calm, VoiceTone.Command, VoiceTone.Motivating), Is.EqualTo(VoiceTone.Motivating));
-            Assert.That(Resolved(VoiceTone.Calm, VoiceTone.Command), Is.EqualTo(VoiceTone.Command));
+            Assert.That(manifest.HasTone(Jab), Is.True);
+            Assert.That(manifest.HasTone(Jab.WithTone(VoiceTone.Energetic)), Is.True);
+            Assert.That(manifest.HasTone(Jab.WithTone(VoiceTone.Normal)), Is.False);
+        });
+    }
+
+    [Test]
+    public void Takes_ListsTheWordingsOfTheToneAndAKeyWithoutATakeIsTimedByTheLongest()
+    {
+        var normal = Jab.WithTone(VoiceTone.Normal);
+        var manifest = AudioTestManifests.With((normal.WithTake(2), 700), (normal.WithTake(1), 400), (Jab.WithTone(VoiceTone.Energetic).WithTake(1), 900));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(manifest.Takes(normal).Select(k => k.Take), Is.EqualTo(new int?[] { 1, 2 }));
+            Assert.That(manifest.TryGetTiming(normal, out var longest) ? longest.Duration.TotalMilliseconds : 0, Is.EqualTo(700));
+            Assert.That(manifest.TryGetTiming(normal.WithTake(1), out var first) ? first.Duration.TotalMilliseconds : 0, Is.EqualTo(400));
         });
     }
 
     [Test]
     public void TryResolve_WithoutAnyRecordingOfTheLineFails() =>
-        Assert.That(AudioTestManifests.Basic().TryResolve(AudioTestManifests.Technique("duck").WithTone(VoiceTone.Calm), out _), Is.False);
+        Assert.That(AudioTestManifests.Basic().TryResolve(AudioTestManifests.Technique("duck").WithTone(VoiceTone.Normal), out _), Is.False);
 
     [Test]
-    public void Layout_PutsAToneInItsOwnFolder() => Assert.Multiple(() =>
+    public void Layout_PutsAToneAndATakeInTheirOwnFolders() => Assert.Multiple(() =>
     {
-        Assert.That(PureVoicePackLayout.RelativePathWithoutExtension("en-us/graham", Jab.WithTone(VoiceTone.Calm)), Is.EqualTo("voices/en-us/graham/calm/technique/jab"));
+        var take = Jab.WithTone(VoiceTone.Normal).WithTake(2);
+        Assert.That(PureVoicePackLayout.RelativePathWithoutExtension("en-us/graham", take), Is.EqualTo("voices/en-us/graham/normal/technique/jab/2"));
         Assert.That(PureVoicePackLayout.RelativePathWithoutExtension("en-us/graham", Jab), Is.EqualTo("voices/en-us/graham/technique/jab"));
-        Assert.That(Jab.WithTone(VoiceTone.Calm).Value, Is.EqualTo("technique.jab@calm"));
+        Assert.That(take.Value, Is.EqualTo("technique.jab@normal#2"));
     });
 }

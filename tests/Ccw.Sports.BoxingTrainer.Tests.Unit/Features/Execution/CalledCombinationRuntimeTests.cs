@@ -371,7 +371,7 @@ public sealed class CalledCombinationRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(Starts(rig, "jab").Count(start => start < exercise), Is.EqualTo(1), "the second call would shorten the exercise");
-            Assert.That(Starts(rig, "ten-seconds-left").Count(start => start > exercise), Is.EqualTo(1));
+            Assert.That(Starts(rig, "ten-seconds-left").Count(start => start > exercise), Is.EqualTo(2), "the exercise's countdown and the round's time call");
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(32).Within(Tolerance));
         });
     }

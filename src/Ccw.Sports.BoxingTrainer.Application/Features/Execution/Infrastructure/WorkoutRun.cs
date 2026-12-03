@@ -82,9 +82,7 @@ internal sealed class WorkoutRun
     private static readonly TimeSpan CheerClearance = TimeSpan.FromSeconds(8);
     private static readonly TimeSpan QuietTail = TimeSpan.FromMilliseconds(2500);
 
-    private readonly Dictionary<CoachLine, int> _lineTurns = [];
     // The wording chosen for a thirty second exercise, kept so the time reserved for it and the words spoken are the same recording.
-    private readonly Dictionary<string, AudioFragmentKey> _exerciseLengthWordings = [];
     private readonly GenerationRandom _encouragement;
     private PendingMark? _pendingMark;
     private (TimeSpan At, AudioFragmentKey Phrase)? _nextCheer;
@@ -1058,7 +1056,7 @@ internal sealed class WorkoutRun
 
                 if (fragments.Count > 0)
                 {
-                    await SpeakBoundedAsync(Toned(fragments, timeCall: true), AudioCuePriority.High, segmentEnd, mark.At + MarkLateness);
+                    await SpeakBoundedAsync(Toned(fragments), AudioCuePriority.High, segmentEnd, mark.At + MarkLateness);
                 }
 
                 // The next mark is in place before this one is released, so a call waiting on it sees the right one.
@@ -1081,6 +1079,8 @@ internal sealed class WorkoutRun
     /// <summary>Speaks a coach cue only if it can end by <paramref name="latestEnd"/> and starts no later than <paramref name="latestStart"/>.</summary>
     private async Task SpeakBoundedAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan latestEnd, TimeSpan? latestStart = null)
     {
+        // The wording is chosen first, so the length checked is the length of what is spoken.
+        fragments = await _audio.Handle(new ChooseTakesQuery(fragments), _ct);
         if (await EstimateAsync(fragments, TimeSpan.Zero) is not { } length)
         {
             return;
@@ -1118,25 +1118,11 @@ internal sealed class WorkoutRun
         }
     }
 
-    /// <summary>The wording to use now for a coach line: the next one in turn that the voice can speak; null when it can speak none.</summary>
+    /// <summary>The key of a coach line when a voice can speak it; otherwise null.</summary>
     private async Task<AudioFragmentKey?> ResolveAsync(CoachLine line)
     {
-        int turn;
-        lock (_gate)
-        {
-            turn = _lineTurns.GetValueOrDefault(line);
-            _lineTurns[line] = turn + 1;
-        }
-
-        foreach (var key in PureCoachLines.Rotation(line, turn))
-        {
-            if (await EstimateAsync([key], TimeSpan.Zero) is not null)
-            {
-                return key;
-            }
-        }
-
-        return null;
+        var key = PureCoachLines.Key(line);
+        return await EstimateAsync([key], TimeSpan.Zero) is null ? null : key;
     }
 
     private void ScheduleCheer()
@@ -1193,15 +1179,19 @@ internal sealed class WorkoutRun
     /// The fragments in the tone of the part of the training that is running (a paused workout counts as the part it was paused in). Applied before estimating as well
     /// as speaking, because recordings of one line differ in length between tones.
     /// </summary>
-    private IReadOnlyList<AudioFragmentKey> Toned(IReadOnlyList<AudioFragmentKey> fragments, bool timeCall = false)
+    private IReadOnlyList<AudioFragmentKey> Toned(IReadOnlyList<AudioFragmentKey> fragments)
     {
         CoachMoment moment;
         lock (_gate)
         {
             var state = _state == WorkoutExecutionState.Paused ? _pausedFrom : _state;
-            moment = state != WorkoutExecutionState.Active || _blockKind != WorkoutBlockKind.Round
-                ? CoachMoment.Easy
-                : timeCall ? CoachMoment.RoundTimeCall : CoachMoment.RoundCall;
+            moment = state != WorkoutExecutionState.Active ? CoachMoment.Easy
+                : _blockKind switch
+                {
+                    WorkoutBlockKind.Round => CoachMoment.Round,
+                    WorkoutBlockKind.CoolDown => CoachMoment.CoolDown,
+                    _ => CoachMoment.Easy,
+                };
         }
 
         return PureCoachTone.Apply(fragments, moment);
@@ -1360,22 +1350,14 @@ internal sealed class WorkoutRun
         }
     }
 
-    /// <summary>
-    /// The opening announcement of a drill as it will be spoken: a thirty second exercise ends with one of the wordings that start a thirty second block, chosen the
-    /// first time it is asked for.
-    /// </summary>
+    /// <summary>The opening announcement of a drill as it will be spoken: a thirty second exercise ends with the line that starts a thirty second block.</summary>
     private async Task<IReadOnlyList<AudioFragmentKey>> IntroAsync(DrillPlan drill)
     {
         var intro = PureDrillCuePlan.Create(drill, CueStyle, _stance).Intro;
-        if (drill.Duration == ExerciseWithCountdown && IsCountedDown(drill) && intro.Count > 0 && intro[^1].Category == AudioFragmentCategory.Duration)
+        if (drill.Duration == ExerciseWithCountdown && IsCountedDown(drill) && intro.Count > 0 && intro[^1].Category == AudioFragmentCategory.Duration
+            && await ResolveAsync(CoachLine.ThirtySecondsStart) is { } start)
         {
-            if (!_exerciseLengthWordings.TryGetValue(drill.Id, out var wording))
-            {
-                wording = await ResolveAsync(CoachLine.ThirtySecondsStart) ?? intro[^1];
-                _exerciseLengthWordings[drill.Id] = wording;
-            }
-
-            intro = [.. intro.SkipLast(1), wording];
+            intro = [.. intro.SkipLast(1), start];
         }
 
         return Toned(intro);
@@ -1455,7 +1437,7 @@ internal sealed class WorkoutRun
             var phrase = line is { } coachLine ? await ResolveAsync(coachLine) : HalfwayEncouragement();
             if (phrase is not null)
             {
-                await SpeakBoundedAsync(Toned([phrase], timeCall: true), AudioCuePriority.High, drillEnd, at + MarkLateness);
+                await SpeakBoundedAsync(Toned([phrase]), AudioCuePriority.High, drillEnd, at + MarkLateness);
             }
         }
     }

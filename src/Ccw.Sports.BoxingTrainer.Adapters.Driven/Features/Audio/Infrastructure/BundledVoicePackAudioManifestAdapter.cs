@@ -7,14 +7,14 @@ namespace Ccw.Sports.BoxingTrainer.Adapters.Driven.Features.Audio.Infrastructure
 
 /// <summary>
 /// Supplies the bundled voice packs and their semantic fragment timings. Every <c>audio-manifest.json</c> under the voice packs folder is embedded in this
-/// assembly, so adding a pack's folder makes it appear in the list. It reads each pack's identity, speaker, locale, keys and measured timing from its
-/// manifest; the player receives the opaque pack identity and separately uses the manifest's validated asset folder through <see cref="PureVoicePackLayout"/>.
+/// assembly, so adding a pack's folder makes it appear in the list. It reads each pack's identity, speaker, locale, recordings (key, tone and take) and their
+/// measured timing from its manifest, lists the pack marked <c>isDefault</c> first; the player receives the opaque pack identity and separately uses the manifest's validated asset folder through <see cref="PureVoicePackLayout"/>.
 /// </summary>
 public sealed class BundledVoicePackAudioManifestAdapter : IAudioManifestPort
 {
     private const string ResourcePrefix = "VoicePacks.";
     private const string ResourceSuffix = "audio-manifest.json";
-    private static readonly Lazy<IReadOnlyList<(VoicePackInfo Voice, AudioManifest Manifest)>> Packs = new(ReadPacks);
+    private static readonly Lazy<IReadOnlyList<(VoicePackInfo Voice, AudioManifest Manifest, bool IsDefault)>> Packs = new(ReadPacks);
 
     /// <inheritdoc />
     public ValueTask<IReadOnlyList<VoicePackInfo>> ListVoicesAsync(CancellationToken cancellationToken)
@@ -31,17 +31,18 @@ public sealed class BundledVoicePackAudioManifestAdapter : IAudioManifestPort
         return ValueTask.FromResult(chosen.Manifest ?? Packs.Value[0].Manifest);
     }
 
-    private static IReadOnlyList<(VoicePackInfo Voice, AudioManifest Manifest)> ReadPacks()
+    private static IReadOnlyList<(VoicePackInfo Voice, AudioManifest Manifest, bool IsDefault)> ReadPacks()
     {
         var packs = typeof(BundledVoicePackAudioManifestAdapter).Assembly.GetManifestResourceNames()
             .Where(name => name.StartsWith(ResourcePrefix, StringComparison.Ordinal) && name.EndsWith(ResourceSuffix, StringComparison.Ordinal))
             .Select(ReadPack)
-            .OrderBy(pack => pack.Voice.VoiceId, StringComparer.Ordinal)
+            .OrderByDescending(pack => pack.IsDefault)
+            .ThenBy(pack => pack.Voice.VoiceId, StringComparer.Ordinal)
             .ToList();
         return packs.Count > 0 ? packs : throw new InvalidOperationException("No bundled voice manifest resource was found.");
     }
 
-    private static (VoicePackInfo Voice, AudioManifest Manifest) ReadPack(string resourceName)
+    private static (VoicePackInfo Voice, AudioManifest Manifest, bool IsDefault) ReadPack(string resourceName)
     {
         using var stream = typeof(BundledVoicePackAudioManifestAdapter).Assembly.GetManifestResourceStream(resourceName)
             ?? throw new InvalidOperationException($"Bundled voice manifest resource '{resourceName}' is missing.");
@@ -61,7 +62,8 @@ public sealed class BundledVoicePackAudioManifestAdapter : IAudioManifestPort
             .Select(ReadEntry)
             .ToArray();
 
-        return (new VoicePackInfo(voiceId, RequiredString(root, "speaker"), locale), new AudioManifest(voiceId, locale, entries, assetFolder));
+        return (new VoicePackInfo(voiceId, RequiredString(root, "speaker"), locale), new AudioManifest(voiceId, locale, entries, assetFolder),
+            root.TryGetProperty("isDefault", out var isDefault) && isDefault.GetBoolean());
     }
 
     private static KeyValuePair<AudioFragmentKey, AudioFragmentTiming> ReadEntry(JsonElement item)
@@ -88,18 +90,16 @@ public sealed class BundledVoicePackAudioManifestAdapter : IAudioManifestPort
             TimeSpan.FromMilliseconds(RequiredInt32(item, "leadingSilenceMs")),
             TimeSpan.FromMilliseconds(RequiredInt32(item, "trailingSilenceMs")));
 
-        return KeyValuePair.Create(new AudioFragmentKey(category, value[(separator + 1)..], ReadTone(item)), timing);
+        return KeyValuePair.Create(new AudioFragmentKey(category, value[(separator + 1)..], ReadTone(item), RequiredInt32(item, "take")), timing);
     }
 
-    private static VoiceTone? ReadTone(JsonElement item) => !item.TryGetProperty("tone", out var tone)
-        ? null
-        : tone.GetString() switch
-        {
-            "calm" => VoiceTone.Calm,
-            "motivating" => VoiceTone.Motivating,
-            "command" => VoiceTone.Command,
-            var other => throw new JsonException($"Voice manifest tone '{other}' is not supported."),
-        };
+    private static VoiceTone ReadTone(JsonElement item) => RequiredString(item, "tone") switch
+    {
+        "normal" => VoiceTone.Normal,
+        "energetic" => VoiceTone.Energetic,
+        "relaxing" => VoiceTone.Relaxing,
+        var other => throw new JsonException($"Voice manifest tone '{other}' is not supported."),
+    };
 
     private static string RequiredString(JsonElement element, string propertyName)
     {

@@ -1,18 +1,17 @@
 namespace Ccw.Sports.BoxingTrainer.Domain.Audio;
 
 /// <summary>
-/// How a line is delivered. The same words are recorded once per tone a workout needs them in; which one is spoken depends on the line and the part of the training
-/// (see the tone table in Primitives). An <see cref="AudioFragmentKey"/> carries the tone, and <see cref="AudioManifest"/> falls back to another recording of the same
-/// line when a voice pack lacks it.
+/// How a recorded line is delivered. A voice pack may record one line in several tones; which one is wanted at a moment of the workout is decided by the tone
+/// table in Primitives, and the tone travels with the <see cref="AudioFragmentKey"/> to the player.
 /// </summary>
 public enum VoiceTone
 {
-    /// <summary>Soft, quiet and relaxing: lead-in, warm-up, rests, cool-down.</summary>
-    Calm = 1,
+    /// <summary>Friendly, calm and explanatory, at conversational volume: the warm-up, rests and the announcements of a round that are not commands.</summary>
+    Normal = 1,
 
-    /// <summary>Supportive and positive, never tense or angry: time calls and encouragement during rounds.</summary>
-    Motivating = 2,
+    /// <summary>A coach's command during a round: firm and energetic, never screaming.</summary>
+    Energetic = 2,
 
-    /// <summary>A shouted call during rounds.</summary>
-    Command = 3,
+    /// <summary>Very soft, quiet and slow, like a yoga teacher: the cool-down.</summary>
+    Relaxing = 3,
 }

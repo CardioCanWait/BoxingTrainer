@@ -23,7 +23,7 @@ public sealed class CoachToneRuntimeTests
     private static IEnumerable<VoiceTone?> Tones(ExecutionTestRig rig, string name) => rig.Plays(name).Select(p => p.Key.Tone);
 
     [Test]
-    public async Task WarmUpRestAndCoolDownAreCalmAndRoundsAreNot()
+    public async Task EachPartOfTheWorkoutHasItsTone()
     {
         var rig = ExecutionTestRig.WithEveryTone();
         var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 90, 60), CalledRound("r2", 40)], warmUp: CalledRound("w", 40, 20), coolDown: CalledRound("c", 90));
@@ -33,21 +33,24 @@ public sealed class CoachToneRuntimeTests
         var roundStart = rig.Plays("round-start").First().Start;
         var firstRoundEnd = roundStart + TimeSpan.FromSeconds(89);
         var coolDownStart = rig.Plays("round-end").Last().Start + TimeSpan.FromSeconds(1);
+        var closing = rig.Plays("workout-complete").Single().Start;
         Assert.Multiple(() =>
         {
-            Assert.That(Tones(rig, "get-ready"), Is.EqualTo(new VoiceTone?[] { VoiceTone.Calm }));
-            Assert.That(rig.Player.Plays.Where(p => p.Start < roundStart).Select(p => p.Key.Tone), Is.All.EqualTo(VoiceTone.Calm), "warm-up and its rest");
-            Assert.That(rig.Plays("round-start").Select(p => p.Key.Tone), Is.All.EqualTo(VoiceTone.Command));
-            Assert.That(rig.Plays("jab").Where(p => p.Start > roundStart && p.Start < firstRoundEnd).Select(p => p.Key.Tone), Is.All.EqualTo(VoiceTone.Command));
-            Assert.That(rig.Plays("one-minute-left").First(p => p.Start > roundStart).Key.Tone, Is.EqualTo(VoiceTone.Motivating));
-            Assert.That(Tones(rig, "rest-start"), Is.All.EqualTo(VoiceTone.Calm));
-            Assert.That(Tones(rig, "last-round"), Is.EqualTo(new VoiceTone?[] { VoiceTone.Motivating }));
-            Assert.That(rig.Player.Plays.Where(p => p.Start > coolDownStart).Select(p => p.Key.Tone), Is.All.EqualTo(VoiceTone.Calm), "cool-down and closing");
+            Assert.That(Tones(rig, "get-ready"), Is.EqualTo(new VoiceTone?[] { VoiceTone.Normal }));
+            Assert.That(rig.Player.Plays.Where(p => p.Start < roundStart).Select(p => p.Key.Tone), Is.All.EqualTo(VoiceTone.Normal), "warm-up and its rest");
+            Assert.That(rig.Plays("round-start").Select(p => p.Key.Tone), Is.All.EqualTo(VoiceTone.Energetic));
+            Assert.That(rig.Plays("jab").Where(p => p.Start > roundStart && p.Start < firstRoundEnd).Select(p => p.Key.Tone), Is.All.EqualTo(VoiceTone.Energetic));
+            Assert.That(rig.Plays("one-minute-left").First(p => p.Start > roundStart).Key.Tone, Is.EqualTo(VoiceTone.Normal));
+            Assert.That(rig.Plays("ten-seconds-left").First(p => p.Start > roundStart).Key.Tone, Is.EqualTo(VoiceTone.Energetic));
+            Assert.That(Tones(rig, "rest-start"), Is.All.EqualTo(VoiceTone.Normal));
+            Assert.That(Tones(rig, "last-round"), Is.EqualTo(new VoiceTone?[] { VoiceTone.Normal }));
+            Assert.That(rig.Player.Plays.Where(p => p.Start > coolDownStart && p.Start < closing).Select(p => p.Key.Tone), Is.All.EqualTo(VoiceTone.Relaxing), "cool-down");
+            Assert.That(Tones(rig, "workout-complete"), Is.EqualTo(new VoiceTone?[] { VoiceTone.Normal }));
         });
     }
 
     [Test]
-    public async Task PaceConfirmationDuringARoundIsCalm()
+    public async Task PaceConfirmationDuringARoundIsNormal()
     {
         var rig = ExecutionTestRig.WithEveryTone();
         var run = rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)])));
@@ -56,6 +59,6 @@ public sealed class CoachToneRuntimeTests
         rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Slower));
         await rig.PumpUntilDone(run, Limit);
 
-        Assert.That(Tones(rig, "slowing-down"), Is.EqualTo(new VoiceTone?[] { VoiceTone.Calm }));
+        Assert.That(Tones(rig, "slowing-down"), Is.EqualTo(new VoiceTone?[] { VoiceTone.Normal }));
     }
 }

@@ -1,6 +1,7 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Domain.Generation;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
@@ -11,8 +12,10 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 /// through <see cref="IAudioPlayerPort"/> strictly one fragment at a time, so cues can never overlap whatever the
 /// timing of the requests. Waiting cues are ordered by priority then arrival, a short gap separates consecutive cues,
 /// and cues that waited longer than their maximum start delay are dropped instead of being spoken late. For each cue it
-/// fetches the manifest of the voice chosen in <see cref="VoiceSelectionService"/> (the first available one when the head provides no selection) from <see cref="IAudioManifestPort"/>, checks the voice pack can speak every fragment
-/// (otherwise the cue is reported as unspeakable and nothing plays) and plays all fragments from that one pack. Time
+/// fetches from <see cref="IAudioManifestPort"/> the manifest of the voice chosen in <see cref="VoiceSelectionService"/> and that of the default voice (the first
+/// available one, also used when the head provides no selection). A fragment is spoken by the chosen voice when it has the line in the tone asked for, otherwise by the
+/// default voice; a cue with a line neither of them has is reported as unspeakable and nothing plays. When a line has several takes, one is picked at random for each
+/// use, never the take played last. Time
 /// comes from <see cref="TimeProvider"/> so tests drive it with a virtual clock. Every recording that plays to its end is timed, and the typical extra
 /// time the player takes (<see cref="PureClipDelay"/>) is part of every speech length estimate. State lives in the instance; register it
 /// as a singleton so every caller shares one queue. Each Handle(<see cref="EnqueueAudioCueCommand"/>) task completes
@@ -29,6 +32,8 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
     private PendingCue? _current;
     private bool _draining;
     private long? _lastCueEndTimestamp;
+    private readonly Dictionary<(string Voice, AudioFragmentKey Line, VoiceTone? Tone), int?> _lastTakes = [];
+    private readonly GenerationRandom _takes = new(unchecked((int)timeProvider.GetUtcNow().Ticks));
 
     /// <summary>Queues a cue and completes when it has been spoken, dropped, cancelled or has failed.</summary>
     public Task<AudioCueResult> Handle(EnqueueAudioCueCommand command, CancellationToken cancellationToken)
@@ -82,19 +87,19 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
     }
 
     /// <summary>
-    /// How long the fragments take to speak on this device with the active voice pack (their recorded lengths, the delay the player typically adds to each,
-    /// and the gaps between them), or null when the pack lacks one of them.
+    /// How long the fragments take to speak on this device with the chosen voice (their recorded lengths, the longest wording where none is chosen yet, the delay the
+    /// player typically adds to each, and the gaps between them), or null when no voice can speak one of them.
     /// </summary>
     public async Task<TimeSpan?> Handle(EstimateCueQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
         ArgumentNullException.ThrowIfNull(query.Fragments);
-        var manifest = await manifests.GetManifestAsync(voices?.SelectedVoiceId, cancellationToken);
+        var voice = await VoiceAsync(cancellationToken);
         var delay = TypicalClipDelay();
         var total = query.FragmentGap * Math.Max(0, query.Fragments.Count - 1);
         foreach (var fragment in query.Fragments)
         {
-            if (!manifest.TryGetTiming(fragment, out var timing))
+            if (voice.Speaking(fragment) is not { } manifest || !manifest.TryGetTiming(fragment, out var timing))
             {
                 return null;
             }
@@ -103,6 +108,41 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
         }
 
         return total;
+    }
+
+    /// <summary>The fragments, each with the wording to speak next; a fragment no voice can speak is left as it is.</summary>
+    public async Task<IReadOnlyList<AudioFragmentKey>> Handle(ChooseTakesQuery query, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentNullException.ThrowIfNull(query.Fragments);
+        var voice = await VoiceAsync(cancellationToken);
+        return [.. query.Fragments.Select(f => voice.Speaking(f) is { } manifest ? ChooseTake(manifest, f) : f)];
+    }
+
+    private async Task<Voice> VoiceAsync(CancellationToken cancellationToken)
+    {
+        var chosen = await manifests.GetManifestAsync(voices?.SelectedVoiceId, cancellationToken);
+        var fallback = await manifests.GetManifestAsync(null, cancellationToken);
+        return new Voice(chosen, fallback);
+    }
+
+    private AudioFragmentKey ChooseTake(AudioManifest manifest, AudioFragmentKey fragment)
+    {
+        var takes = manifest.Takes(fragment);
+        if (fragment.Take is not null || takes.Count == 0)
+        {
+            return fragment;
+        }
+
+        lock (_gate)
+        {
+            if (takes.Count > 1 && _lastTakes.TryGetValue((manifest.VoiceId, fragment.Line, takes[0].Tone), out var last))
+            {
+                takes = [.. takes.Where(k => k.Take != last)];
+            }
+
+            return fragment.WithTake(takes[_takes.NextInt(takes.Count)].Take);
+        }
     }
 
     /// <summary>Discards the waiting cues and, if asked, stops the one being spoken. Waiting cues complete as cancelled.</summary>
@@ -275,14 +315,14 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 return AudioCueResult.Of(AudioCueOutcome.Dropped);
             }
 
-            var manifest = await manifests.GetManifestAsync(voices?.SelectedVoiceId, cue.PlaybackToken);
+            var voice = await VoiceAsync(cue.PlaybackToken);
             if (cue.PlaybackToken.IsCancellationRequested)
             {
                 return AudioCueResult.Of(AudioCueOutcome.Cancelled);
             }
 
-            var missing = manifest.FindMissing(cue.Command.Fragments);
-            if (missing.Count > 0)
+            var missing = cue.Command.Fragments.Where(f => voice.Speaking(f) is null).Distinct().ToArray();
+            if (missing.Length > 0)
             {
                 return new AudioCueResult(AudioCueOutcome.Unspeakable, missing);
             }
@@ -309,8 +349,14 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 cue.PlaybackToken.ThrowIfCancellationRequested();
                 playbackStarted = true;
                 cue.Command.FragmentStarted?.Invoke(position);
-                // Every fragment was checked above, so the pack has a recording of it, in the tone asked for or the nearest one.
-                manifest.TryResolve(cue.Command.Fragments[position], out var fragment);
+                // Every fragment was checked above, so a voice has a recording of it, in the tone asked for or the nearest one.
+                var manifest = voice.Speaking(cue.Command.Fragments[position])!;
+                manifest.TryResolve(ChooseTake(manifest, cue.Command.Fragments[position]), out var fragment);
+                lock (_gate)
+                {
+                    _lastTakes[(manifest.VoiceId, fragment.Line, fragment.Tone)] = fragment.Take;
+                }
+
                 var started = timeProvider.GetTimestamp();
                 await player.PlayAsync(manifest, fragment, cue.PlaybackToken);
 
@@ -336,6 +382,17 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 _lastCueEndTimestamp = timeProvider.GetTimestamp();
             }
         }
+    }
+
+    /// <summary>The chosen voice and the default one that stands in for what it lacks.</summary>
+    private sealed record Voice(AudioManifest Chosen, AudioManifest Fallback)
+    {
+        public AudioManifest? Speaking(AudioFragmentKey key) =>
+            Chosen.HasTone(key) ? Chosen
+            : Fallback.HasTone(key) ? Fallback
+            : Fallback.Contains(key) ? Fallback
+            : Chosen.Contains(key) ? Chosen
+            : null;
     }
 
     private sealed class PendingCue

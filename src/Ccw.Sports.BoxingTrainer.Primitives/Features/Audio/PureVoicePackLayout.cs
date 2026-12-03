@@ -1,10 +1,11 @@
+using System.Globalization;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
 /// <summary>
 /// Deterministic mapping from a voice pack and semantic fragment to its place in the pack's folder tree:
-/// <c>voices/{assetFolder}/{category}/{name}</c>, or <c>voices/{assetFolder}/{tone}/{category}/{name}</c> for a recording made in a tone, plus one of the supported audio extensions. The asset folder is a validated locale/person
+/// <c>voices/{assetFolder}/{tone}/{category}/{name}/{take}</c> plus one of the supported audio extensions; the tone and take folders are left out for a key without them. The asset folder is a validated locale/person
 /// pair and is independent of the pack's opaque stable id. Voice packs live either in app data
 /// (downloaded) or in the app bundle (shipped), both using this same relative layout, so the platform adapters only decide the root. The asset folder
 /// comes from a manifest that may have been downloaded, so it is validated before it ever reaches a file API.
@@ -31,7 +32,8 @@ public static class PureVoicePackLayout
         }
 
         var tone = key.Tone is { } value ? value.ToString().ToLowerInvariant() + "/" : string.Empty;
-        return $"{RootFolder}/{assetFolder}/{tone}{key.Category.ToString().ToLowerInvariant()}/{key.Name}";
+        var take = key.Take is { } number ? "/" + number.ToString(CultureInfo.InvariantCulture) : string.Empty;
+        return $"{RootFolder}/{assetFolder}/{tone}{key.Category.ToString().ToLowerInvariant()}/{key.Name}{take}";
     }
 
     /// <summary>All candidate relative paths of the fragment, one per supported extension, in preference order.</summary>
