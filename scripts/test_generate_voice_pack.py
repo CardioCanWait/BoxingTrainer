@@ -47,6 +47,7 @@ class PlanTests(unittest.TestCase):
             for field in ("character", "provider", "model", "voice", "source", "directions", "recordNewPhrases"):
                 self.assertIn(field, voice, path)
             if voice["recordNewPhrases"]:
+                self.assertEqual(set(phrases["toneRequirements"]), set(voice["directions"]), "a direction per required tone")
                 rows = voice_pack.plan(phrases, voice)
                 self.assertEqual(len(rows), len({row["file"] for row in rows}))
 

@@ -1,5 +1,11 @@
 {
   "locale": "en-US",
+  "toneRequirements": {
+    "command": "Calls and commands during the training rounds: quite energetic, loud and driving, short and punchy.",
+    "calm": "Warm-up, cool-down, rests, the lead-in and the closing: soft, rather quiet, slow, calm and relaxing; not energetic and never shouting. Also Rest, Breathe and the pace confirmations everywhere.",
+    "motivating": "Time calls and encouragement during rounds: supportive and positive, rather calm; never tense or angry.",
+    "push": "Last ten seconds and finisher: more intense and uplifting, motivating; never angry."
+  },
   "phrases": [
     {"key": "duration.1-minute", "text": "One minute!", "tones": ["command", "calm"]},
     {"key": "duration.10-seconds", "text": "Ten seconds!", "tones": ["command", "calm"]},

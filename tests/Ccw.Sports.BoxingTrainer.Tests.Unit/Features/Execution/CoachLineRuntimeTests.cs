@@ -34,6 +34,24 @@ public sealed class CoachLineRuntimeTests
         rig.Plays(name).First().Start.TotalSeconds - rig.Plays("round-start").First().Start.TotalSeconds;
 
     [Test]
+    public async Task Exercise_IsFittedWithTheWordingThatWillBeSpoken()
+    {
+        // The second exercise gets the second wording, which is long enough that the movement no longer fits the block.
+        var rig = new ExecutionTestRig(new Dictionary<string, int> { ["thirty-seconds-start-2"] = 5000 });
+        var movement = new TechniqueCall("jumping-jacks", TechniqueCategory.WarmUp, StanceLimb.None);
+        DrillPlan Exercise(string id) => new(id, WorkoutObjective.Technique, DrillExecutionMode.Conditioning, [movement], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+        var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: WorkoutPlanFixtures.Round("w", 65, 0, Exercise("w1"), Exercise("w2")));
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Plays("jumping-jacks").Count(), Is.EqualTo(1));
+            Assert.That(rig.Plays("thirty-seconds-start-2"), Is.Empty);
+        });
+    }
+
+    [Test]
     public async Task CalledRound_SpeaksTheTimeCalls()
     {
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 120)]));

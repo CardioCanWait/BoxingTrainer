@@ -83,6 +83,8 @@ internal sealed class WorkoutRun
     private static readonly TimeSpan QuietTail = TimeSpan.FromMilliseconds(2500);
 
     private readonly Dictionary<CoachLine, int> _lineTurns = [];
+    // The wording chosen for a thirty second exercise, kept so the time reserved for it and the words spoken are the same recording.
+    private readonly Dictionary<string, AudioFragmentKey> _exerciseLengthWordings = [];
     private readonly GenerationRandom _encouragement;
     private PendingMark? _pendingMark;
     private (TimeSpan At, AudioFragmentKey Phrase)? _nextCheer;
@@ -1217,7 +1219,7 @@ internal sealed class WorkoutRun
     /// <summary>Whether a drill can still start before <paramref name="deadline"/>: there is time left and its opening announcement, if any, ends in it.</summary>
     private async Task<bool> IntroFitsAsync(DrillPlan drill, TimeSpan deadline)
     {
-        var intro = Toned(PureDrillCuePlan.Create(drill, CueStyle, _stance).Intro);
+        var intro = await IntroAsync(drill);
         var speech = intro.Count == 0 ? TimeSpan.Zero : await EstimateAsync(intro, TimeSpan.Zero) ?? TimeSpan.Zero;
         return Elapsed + speech < deadline;
     }
@@ -1247,17 +1249,10 @@ internal sealed class WorkoutRun
         var cues = PureDrillCuePlan.Create(drill, CueStyle, _stance);
         var countdownStart = Elapsed;
         var exercise = IsCountedDown(drill);
-        var intro = cues.Intro;
-        if (drill.Duration == ExerciseWithCountdown && exercise && intro.Count > 0 && intro[^1].Category == AudioFragmentCategory.Duration
-            && await ResolveAsync(CoachLine.ThirtySecondsStart) is { } thirty)
-        {
-            // The name of the movement, then one of the wordings that start a thirty second block.
-            intro = [.. intro.SkipLast(1), thirty];
-        }
-
+        var intro = await IntroAsync(drill);
         if (intro.Count > 0)
         {
-            await SpeakAndWaitAsync(Toned(intro), AudioCuePriority.Normal);
+            await SpeakAndWaitAsync(intro, AudioCuePriority.Normal);
             countdownStart = Elapsed;
         }
 
@@ -1365,6 +1360,27 @@ internal sealed class WorkoutRun
         }
     }
 
+    /// <summary>
+    /// The opening announcement of a drill as it will be spoken: a thirty second exercise ends with one of the wordings that start a thirty second block, chosen the
+    /// first time it is asked for.
+    /// </summary>
+    private async Task<IReadOnlyList<AudioFragmentKey>> IntroAsync(DrillPlan drill)
+    {
+        var intro = PureDrillCuePlan.Create(drill, CueStyle, _stance).Intro;
+        if (drill.Duration == ExerciseWithCountdown && IsCountedDown(drill) && intro.Count > 0 && intro[^1].Category == AudioFragmentCategory.Duration)
+        {
+            if (!_exerciseLengthWordings.TryGetValue(drill.Id, out var wording))
+            {
+                wording = await ResolveAsync(CoachLine.ThirtySecondsStart) ?? intro[^1];
+                _exerciseLengthWordings[drill.Id] = wording;
+            }
+
+            intro = [.. intro.SkipLast(1), wording];
+        }
+
+        return Toned(intro);
+    }
+
     /// <summary>Whether the drill is a movement the coach announces and counts down: thirty seconds in a warm-up or cool-down, twenty in a round.</summary>
     private static bool IsCountedDown(DrillPlan drill) => drill.ExecutionMode == DrillExecutionMode.Conditioning
         && (drill.Duration == ExerciseWithCountdown || drill.Duration == ShortExerciseWithCountdown);
@@ -1396,7 +1412,7 @@ internal sealed class WorkoutRun
     /// <summary>The announcement and the whole remaining countdown of a drill.</summary>
     private async Task<TimeSpan> FullLengthAsync(DrillPlan drill, TimeSpan offsetInDrill)
     {
-        var intro = Toned(PureDrillCuePlan.Create(drill, CueStyle, _stance).Intro);
+        var intro = await IntroAsync(drill);
         var speech = intro.Count == 0 ? TimeSpan.Zero : await EstimateAsync(intro, TimeSpan.Zero) ?? TimeSpan.Zero;
         return speech + (drill.Duration - offsetInDrill);
     }
