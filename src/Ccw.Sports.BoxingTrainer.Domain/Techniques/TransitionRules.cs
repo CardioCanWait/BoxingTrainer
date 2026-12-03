@@ -49,7 +49,7 @@ public static class TransitionRules
     }
 
     /// <summary>Exercises and warm-up movements each follow only their own kind.</summary>
-    private static bool IsIsolated(TechniqueDefinition technique) => technique.Category is TechniqueCategory.Conditioning or TechniqueCategory.WarmUp;
+    private static bool IsIsolated(TechniqueDefinition technique) => technique.Category is TechniqueCategory.Conditioning or TechniqueCategory.WarmUp or TechniqueCategory.CoolDown;
 
     /// <summary>
     /// Whether <paramref name="counter"/> is a valid counter: <paramref name="defense"/> must answer the

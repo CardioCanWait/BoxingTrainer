@@ -233,7 +233,7 @@ public sealed class CoachLineRuntimeTests
     [Test]
     public async Task WarmUpExercise_IsAnnouncedAndCountedDown()
     {
-        var warmUp = WorkoutPlanFixtures.Round("w", 66, 0, Exercise("w-1"), Call("w-c"));
+        var warmUp = WorkoutPlanFixtures.Round("w", 33, 0, Exercise("w-1"));
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: warmUp));
 
         var start = rig.Plays("jumping-jacks").First().Start.TotalSeconds;
@@ -243,8 +243,6 @@ public sealed class CoachLineRuntimeTests
             Assert.That(announced - start, Is.LessThan(2), "name, then thirty seconds");
             Assert.That(rig.Plays("20-seconds").First().Start.TotalSeconds - announced, Is.EqualTo(10).Within(Tolerance));
             Assert.That(rig.Plays("ten-seconds-left").First().Start.TotalSeconds - announced, Is.EqualTo(20).Within(Tolerance));
-            Assert.That(rig.Plays("warm-up-shadow").Count(), Is.EqualTo(1), "the shadow boxing is introduced once");
-            Assert.That(rig.Plays("warm-up-shadow").First().Start.TotalSeconds, Is.GreaterThan(announced + 29));
         });
     }
 
@@ -267,6 +265,21 @@ public sealed class CoachLineRuntimeTests
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 20, 0, Call("r1-a"))], warmUp: warmUp));
 
         Assert.That(rig.Player.Plays.Select(p => p.Key.Name).TakeWhile(n => n != "round-start"), Has.None.AnyOf("one-minute-left", "ten-seconds-left"), "during the warm-up");
+    }
+
+    [Test]
+    public async Task CoolDownExercise_ThatTheVoicePackCannotName_StillRunsItsWholeTime()
+    {
+        var coolDown = WorkoutPlanFixtures.Round("c", 66, 0, Exercise("c-1"), Exercise("c-2"));
+
+        var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], coolDown: coolDown), "jumping-jacks");
+
+        var afterRound = rig.Player.Plays.SkipWhile(p => p.Key.Name != "round-end").Select(p => p.Key.Name).ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Plays("jumping-jacks"), Is.Empty);
+            Assert.That(afterRound.Count(n => n.StartsWith("ten-seconds-left", StringComparison.Ordinal)), Is.EqualTo(2), "both exercises are counted down");
+        });
     }
 
     [Test]

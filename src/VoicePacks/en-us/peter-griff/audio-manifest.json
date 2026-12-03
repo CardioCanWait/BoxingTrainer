@@ -717,24 +717,6 @@
       "trailingSilenceMs": 80
     },
     {
-      "key": "transition.warm-up-shadow",
-      "durationMs": 2105,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80
-    },
-    {
-      "key": "transition.warm-up-shadow-2",
-      "durationMs": 1891,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80
-    },
-    {
-      "key": "transition.warm-up-shadow-3",
-      "durationMs": 1761,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80
-    },
-    {
       "key": "transition.workout-complete",
       "durationMs": 1234,
       "leadingSilenceMs": 30,

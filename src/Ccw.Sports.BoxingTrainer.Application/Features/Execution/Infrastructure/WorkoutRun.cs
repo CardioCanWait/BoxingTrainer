@@ -829,7 +829,8 @@ internal sealed class WorkoutRun
     private async Task RunDrillsAsync(WorkoutBlock block, DrillPlan? finisher, TimeSpan end, WorkoutCheckpoint? resumePoint)
     {
         var round = block.Round;
-        var introduceShadowBoxing = block.Kind == WorkoutBlockKind.WarmUp;
+        // The warm-up and cool-down hold only counted down exercises; each gets all of its time or is left out.
+        var optionalBlock = block.Kind is WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown;
         // A recovered block restarts the cues of the checkpointed drill, with only that drill's remaining countdown.
         var firstDrill = resumePoint?.DrillIndex ?? 0;
         var finisherStart = finisher is null ? end : end - finisher.Duration;
@@ -842,12 +843,6 @@ internal sealed class WorkoutRun
         {
             if (round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination)
             {
-                if (introduceShadowBoxing && await ResolveAsync(CoachLine.WarmUpShadow) is { } introduction)
-                {
-                    await SpeakBoundedAsync([introduction], AudioCuePriority.Normal, end);
-                }
-
-                introduceShadowBoxing = false;
                 await RunCalledBlockDrillAsync(i, round, finisher is not null && i == round.Drills.Length - 1, finisherStart - laterExercises[i], end);
                 continue;
             }
@@ -861,7 +856,7 @@ internal sealed class WorkoutRun
             // A movement announced with its length gets all of it, or is left out: a warm-up movement before the block ends, a round exercise before the finisher
             // (or the end) and the exercises after it.
             var offset = i == firstDrill ? resumePoint?.ElapsedInDrill ?? TimeSpan.Zero : TimeSpan.Zero;
-            if (IsCountedDown(round.Drills[i]) && (block.Kind == WorkoutBlockKind.WarmUp || guardsExercises))
+            if (IsCountedDown(round.Drills[i]) && (optionalBlock || guardsExercises))
             {
                 await HoldForImminentMarkAsync();
                 var length = exerciseLengths is null ? await FullLengthAsync(round.Drills[i], offset) : exerciseLengths[i] - offset;

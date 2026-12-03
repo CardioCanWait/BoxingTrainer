@@ -9,11 +9,18 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Audio;
 [TestFixture]
 public sealed class BundledVoicePackAudioManifestAdapterTests
 {
+    /// <summary>Exercises added after the Peter Griff pack was closed for new recordings (BXT-47); they are recorded with Graham only.</summary>
+    private static readonly string[] NotRecordedByTheClosedPack =
+    [
+        "torso-twists", "bodyweight-squats", "neck-rolls", "shoulder-rolls", "chest-stretch", "upper-back-stretch", "standing-forward-fold", "wide-leg-fold",
+        "plank", "cat-cow", "cobra-stretch", "childs-pose", "butterfly-stretch", "knees-to-chest", "deep-breathing",
+    ];
+
     [Test]
     public async Task GetManifestAsync_ReturnsEveryPackKeyAndMeasuredTiming()
     {
         var manifest = await new BundledVoicePackAudioManifestAdapter().GetManifestAsync(null, CancellationToken.None);
-        var techniqueKeys = TechniqueCatalog.Default.All.Where(t => !PureSpokenTechniques.IsSided(t.Id)).Select(t => new AudioFragmentKey(AudioFragmentCategory.Technique, t.Id));
+        var techniqueKeys = TechniqueCatalog.Default.All.Where(t => !PureSpokenTechniques.IsSided(t.Id) && !NotRecordedByTheClosedPack.Contains(t.Id)).Select(t => new AudioFragmentKey(AudioFragmentCategory.Technique, t.Id));
         var expectedKeys = PureAudioVocabulary.FixedKeys().Concat(techniqueKeys).Concat(PureAudioVocabulary.SpokenVariantKeys()).ToHashSet();
 
         Assert.Multiple(() =>
@@ -22,7 +29,7 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
             Assert.That(manifest.Locale, Is.EqualTo("en-US"));
             Assert.That(manifest.AssetFolder, Is.EqualTo("en-us/peter-griff"));
             Assert.That(manifest.Keys, Is.EquivalentTo(expectedKeys));
-            Assert.That(manifest.Count, Is.EqualTo(122));
+            Assert.That(manifest.Count, Is.EqualTo(119));
             Assert.That(manifest.TryGetTiming(new AudioFragmentKey(AudioFragmentCategory.Technique, "jab"), out var jab), Is.True);
             Assert.That(jab.Duration, Is.EqualTo(TimeSpan.FromMilliseconds(469)));
             Assert.That(jab.LeadingSilence, Is.EqualTo(TimeSpan.FromMilliseconds(30)));
