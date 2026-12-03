@@ -119,6 +119,26 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
         return [.. query.Fragments.Select(f => voice.Speaking(f) is { } manifest ? ChooseTake(manifest, f) : f)];
     }
 
+    /// <summary>
+    /// A take chosen ahead of its cue may have been played in the meantime. It is then swapped for another one that is no longer, so a length checked for the cue
+    /// still holds; when every other take is longer it is kept.
+    /// </summary>
+    private AudioFragmentKey NotARepeat(AudioManifest manifest, AudioFragmentKey fragment)
+    {
+        var takes = manifest.Takes(fragment);
+        lock (_gate)
+        {
+            if (takes.Count < 2 || !_lastTakes.TryGetValue((manifest.VoiceId, fragment.Line, takes[0].Tone), out var last) || last != fragment.Take
+                || !manifest.TryGetTiming(fragment, out var chosen))
+            {
+                return fragment;
+            }
+
+            var others = takes.Where(k => k.Take != last && manifest.TryGetTiming(k, out var timing) && timing.Duration <= chosen.Duration).ToArray();
+            return others.Length == 0 ? fragment : fragment.WithTake(others[_takes.NextInt(others.Length)].Take);
+        }
+    }
+
     private async Task<Voice> VoiceAsync(CancellationToken cancellationToken)
     {
         var chosen = await manifests.GetManifestAsync(voices?.SelectedVoiceId, cancellationToken);
@@ -351,7 +371,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 cue.Command.FragmentStarted?.Invoke(position);
                 // Every fragment was checked above, so a voice has a recording of it, in the tone asked for or the nearest one.
                 var manifest = voice.Speaking(cue.Command.Fragments[position])!;
-                manifest.TryResolve(ChooseTake(manifest, cue.Command.Fragments[position]), out var fragment);
+                manifest.TryResolve(NotARepeat(manifest, ChooseTake(manifest, cue.Command.Fragments[position])), out var fragment);
                 lock (_gate)
                 {
                     _lastTakes[(manifest.VoiceId, fragment.Line, fragment.Tone)] = fragment.Take;

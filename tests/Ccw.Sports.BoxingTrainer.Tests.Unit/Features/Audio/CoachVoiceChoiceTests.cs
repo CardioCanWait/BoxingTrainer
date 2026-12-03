@@ -78,6 +78,20 @@ public sealed class CoachVoiceChoiceTests
         });
     }
 
+    [TestCase(400, 2)]
+    [TestCase(900, 1)]
+    public async Task ATakeChosenTwiceBeforeItsCuePlays_IsSwappedOnlyForOneThatIsNoLonger(int otherTake, int expectedSecond)
+    {
+        var normal = Line.WithTone(VoiceTone.Normal);
+        var voice = Voice("only", (normal.WithTake(1), 400), (normal.WithTake(2), otherTake));
+        var (service, played) = Rig(voice, voice);
+
+        await service.Handle(new EnqueueAudioCueCommand([normal.WithTake(1)]), CancellationToken.None);
+        await service.Handle(new EnqueueAudioCueCommand([normal.WithTake(1)]), CancellationToken.None);
+
+        Assert.That(played.Select(p => p.Key.Take), Is.EqualTo(new int?[] { 1, expectedSecond }));
+    }
+
     [Test]
     public async Task AChosenTake_IsTheOnePlayed()
     {
