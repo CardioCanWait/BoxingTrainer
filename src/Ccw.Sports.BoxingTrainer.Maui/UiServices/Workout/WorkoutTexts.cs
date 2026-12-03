@@ -1,12 +1,16 @@
 using System.Globalization;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Recommendations;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Favorites;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Language;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Techniques;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
@@ -14,9 +18,13 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 /// <summary>
 /// Turns workout domain values (objectives, recommendation reasons, plans) into the localized texts the screens show. It reads <see cref="AppResources"/> on
 /// every call so the texts follow the language chosen at runtime, and keeps that lookup out of the view models, which only assign the results.
+/// Technique names say left and right according to the user's stance, read from <see cref="FighterStanceService"/> (orthodox without one).
 /// </summary>
-public sealed class WorkoutTexts
+public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
 {
+    /// <summary>The user's saved stance, by which technique names say left and right.</summary>
+    public FighterStance Stance => fighterStance?.Handle(new GetFighterStanceQuery()) ?? FighterStance.Orthodox;
+
     /// <summary>The localized name of a training objective.</summary>
     public string ObjectiveName(WorkoutObjective objective) => objective switch
     {
@@ -91,69 +99,39 @@ public sealed class WorkoutTexts
     /// <summary>The localized label of the rest stepper, for example "Rest: 60 s".</summary>
     public string RestLabel(int seconds) => string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.CustomizeRestFormat, seconds);
 
-    /// <summary>The localized name of a technique, used by the workout summary and by the active workout screen; an unknown key is shown as it is rather than hiding part of a combination.</summary>
-    public string TechniqueName(string techniqueId) => techniqueId switch
-    {
-        "jab" => AppResources.TechniqueJab,
-        "cross" => AppResources.TechniqueCross,
-        "lead-hook" => AppResources.TechniqueLeadHook,
-        "rear-hook" => AppResources.TechniqueRearHook,
-        "lead-uppercut" => AppResources.TechniqueLeadUppercut,
-        "rear-uppercut" => AppResources.TechniqueRearUppercut,
-        "body-jab" => AppResources.TechniqueBodyJab,
-        "body-cross" => AppResources.TechniqueBodyCross,
-        "lead-body-hook" => AppResources.TechniqueLeadBodyHook,
-        "rear-body-hook" => AppResources.TechniqueRearBodyHook,
-        "lead-teep" => AppResources.TechniqueLeadTeep,
-        "rear-teep" => AppResources.TechniqueRearTeep,
-        "lead-low-kick" => AppResources.TechniqueLeadLowKick,
-        "rear-low-kick" => AppResources.TechniqueRearLowKick,
-        "lead-middle-kick" => AppResources.TechniqueLeadMiddleKick,
-        "rear-middle-kick" => AppResources.TechniqueRearMiddleKick,
-        "lead-high-kick" => AppResources.TechniqueLeadHighKick,
-        "rear-high-kick" => AppResources.TechniqueRearHighKick,
-        "switch-kick" => AppResources.TechniqueSwitchKick,
-        "lead-knee" => AppResources.TechniqueLeadKnee,
-        "rear-knee" => AppResources.TechniqueRearKnee,
-        "lead-elbow" => AppResources.TechniqueLeadElbow,
-        "rear-elbow" => AppResources.TechniqueRearElbow,
-        "downward-elbow" => AppResources.TechniqueDownwardElbow,
-        "slip" => AppResources.TechniqueSlip,
-        "duck" => AppResources.TechniqueDuck,
-        "roll" => AppResources.TechniqueRoll,
-        "lean-back" => AppResources.TechniqueLeanBack,
-        "parry" => AppResources.TechniqueParry,
-        "block-high" => AppResources.TechniqueBlockHigh,
-        "block-body" => AppResources.TechniqueBlockBody,
-        "check-kick" => AppResources.TechniqueCheckKick,
-        "step-back" => AppResources.TechniqueStepBack,
-        "step-forward" => AppResources.TechniqueStepForward,
-        "pivot" => AppResources.TechniquePivot,
-        "sidestep" => AppResources.TechniqueSidestep,
-        "switch-stance" => AppResources.TechniqueSwitchStance,
-        "sprawl" => AppResources.TechniqueSprawl,
-        "pushup" => AppResources.TechniquePushup,
-        "squat-jump" => AppResources.TechniqueSquatJump,
-        "mountain-climber" => AppResources.TechniqueMountainClimber,
-        "burpee" => AppResources.TechniqueBurpee,
-        "light-bounce" => AppResources.TechniqueLightBounce,
-        "arm-circles" => AppResources.TechniqueArmCircles,
-        "jumping-jacks" => AppResources.TechniqueJumpingJacks,
-        "hip-circles" => AppResources.TechniqueHipCircles,
-        "high-knees" => AppResources.TechniqueHighKnees,
-        _ => techniqueId,
-    };
+    /// <summary>
+    /// The localized name of a technique in the user's stance, saying left or right for a technique that has a side; an unknown key is shown as it is
+    /// rather than hiding part of a combination.
+    /// </summary>
+    public string TechniqueName(string techniqueId) => Name(techniqueId, PureFighterStance.IsLeft(true, Stance));
 
     /// <summary>
-    /// The moves of a drill's combination as the screen writes them, in order: localized names, for example "Przedni prosty", "Tylny prosty", and in
+    /// The localized names of one combination's techniques, in order, used by the workout summary and by the active workout screen. A stance switch
+    /// inside the combination exchanges left and right for the moves after it.
+    /// </summary>
+    /// <param name="techniqueIds">The technique ids of the combination.</param>
+    /// <param name="stance">The stance to write for; the saved one when omitted.</param>
+    public IReadOnlyList<string> TechniqueNames(IReadOnlyList<string> techniqueIds, FighterStance? stance = null)
+    {
+        var leadIsLeft = PureFighterStance.LeadIsLeft(techniqueIds, stance ?? Stance, TechniqueCatalog.Default);
+        return [.. techniqueIds.Select((id, index) => Name(id, leadIsLeft[index]))];
+    }
+
+    /// <summary>
+    /// The moves of a drill's combination as the screen writes them, in order: localized names, for example "Jab", "Cross", "Left hook", and in
     /// <see cref="TechniqueCueStyle.Numbers"/> the six standard punches as their numbers, matching what the coach says.
     /// </summary>
-    public IReadOnlyList<string> MoveNames(DrillPlan drill, TechniqueCueStyle cueStyle = TechniqueCueStyle.Names)
+    /// <param name="drill">The drill whose combination is written.</param>
+    /// <param name="cueStyle">Names or standard punch numbers.</param>
+    /// <param name="stance">The stance of the run; the saved one when omitted.</param>
+    public IReadOnlyList<string> MoveNames(DrillPlan drill, TechniqueCueStyle cueStyle = TechniqueCueStyle.Names, FighterStance? stance = null)
     {
         ArgumentNullException.ThrowIfNull(drill);
-        return drill.Techniques.Select(technique => cueStyle == TechniqueCueStyle.Numbers && PureSpokenTechniques.NumberFor(technique.TechniqueId) is { } number
+        string[] ids = [.. drill.Techniques.Select(technique => technique.TechniqueId)];
+        var names = TechniqueNames(ids, stance);
+        return [.. ids.Select((id, index) => cueStyle == TechniqueCueStyle.Numbers && PureSpokenTechniques.NumberFor(id) is { } number
             ? number.ToString(AppResources.Culture ?? CultureInfo.CurrentUICulture)
-            : TechniqueName(technique.TechniqueId)).ToList();
+            : names[index])];
     }
 
     /// <summary>The localized title of a home goal card.</summary>
@@ -260,5 +238,57 @@ public sealed class WorkoutTexts
         "interval-burner" => AppResources.TemplateIntervalBurnerDescription,
         "fight-simulation" => AppResources.TemplateFightSimulationDescription,
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown template."),
+    };
+
+    private static string Name(string techniqueId, bool leadIsLeft) => techniqueId switch
+    {
+        "jab" => leadIsLeft ? AppResources.TechniqueJab : AppResources.TechniqueJabSouthpaw,
+        "cross" => leadIsLeft ? AppResources.TechniqueCross : AppResources.TechniqueCrossSouthpaw,
+        "lead-hook" => leadIsLeft ? AppResources.TechniqueLeftHook : AppResources.TechniqueRightHook,
+        "rear-hook" => leadIsLeft ? AppResources.TechniqueRightHook : AppResources.TechniqueLeftHook,
+        "lead-uppercut" => leadIsLeft ? AppResources.TechniqueLeftUppercut : AppResources.TechniqueRightUppercut,
+        "rear-uppercut" => leadIsLeft ? AppResources.TechniqueRightUppercut : AppResources.TechniqueLeftUppercut,
+        "body-jab" => leadIsLeft ? AppResources.TechniqueBodyJab : AppResources.TechniqueBodyJabSouthpaw,
+        "body-cross" => leadIsLeft ? AppResources.TechniqueBodyCross : AppResources.TechniqueBodyCrossSouthpaw,
+        "lead-body-hook" => leadIsLeft ? AppResources.TechniqueLeftBodyHook : AppResources.TechniqueRightBodyHook,
+        "rear-body-hook" => leadIsLeft ? AppResources.TechniqueRightBodyHook : AppResources.TechniqueLeftBodyHook,
+        "lead-teep" => leadIsLeft ? AppResources.TechniqueLeftTeep : AppResources.TechniqueRightTeep,
+        "rear-teep" => leadIsLeft ? AppResources.TechniqueRightTeep : AppResources.TechniqueLeftTeep,
+        "lead-low-kick" => leadIsLeft ? AppResources.TechniqueLeftLowKick : AppResources.TechniqueRightLowKick,
+        "rear-low-kick" => leadIsLeft ? AppResources.TechniqueRightLowKick : AppResources.TechniqueLeftLowKick,
+        "lead-middle-kick" => leadIsLeft ? AppResources.TechniqueLeftMiddleKick : AppResources.TechniqueRightMiddleKick,
+        "rear-middle-kick" => leadIsLeft ? AppResources.TechniqueRightMiddleKick : AppResources.TechniqueLeftMiddleKick,
+        "lead-high-kick" => leadIsLeft ? AppResources.TechniqueLeftHighKick : AppResources.TechniqueRightHighKick,
+        "rear-high-kick" => leadIsLeft ? AppResources.TechniqueRightHighKick : AppResources.TechniqueLeftHighKick,
+        "switch-kick" => AppResources.TechniqueSwitchKick,
+        "lead-knee" => leadIsLeft ? AppResources.TechniqueLeftKnee : AppResources.TechniqueRightKnee,
+        "rear-knee" => leadIsLeft ? AppResources.TechniqueRightKnee : AppResources.TechniqueLeftKnee,
+        "lead-elbow" => leadIsLeft ? AppResources.TechniqueLeftElbow : AppResources.TechniqueRightElbow,
+        "rear-elbow" => leadIsLeft ? AppResources.TechniqueRightElbow : AppResources.TechniqueLeftElbow,
+        "downward-elbow" => AppResources.TechniqueDownwardElbow,
+        "slip" => AppResources.TechniqueSlip,
+        "duck" => AppResources.TechniqueDuck,
+        "roll" => AppResources.TechniqueRoll,
+        "lean-back" => AppResources.TechniqueLeanBack,
+        "parry" => AppResources.TechniqueParry,
+        "block-high" => AppResources.TechniqueBlockHigh,
+        "block-body" => AppResources.TechniqueBlockBody,
+        "check-kick" => AppResources.TechniqueCheckKick,
+        "step-back" => AppResources.TechniqueStepBack,
+        "step-forward" => AppResources.TechniqueStepForward,
+        "pivot" => AppResources.TechniquePivot,
+        "sidestep" => AppResources.TechniqueSidestep,
+        "switch-stance" => AppResources.TechniqueSwitchStance,
+        "sprawl" => AppResources.TechniqueSprawl,
+        "pushup" => AppResources.TechniquePushup,
+        "squat-jump" => AppResources.TechniqueSquatJump,
+        "mountain-climber" => AppResources.TechniqueMountainClimber,
+        "burpee" => AppResources.TechniqueBurpee,
+        "light-bounce" => AppResources.TechniqueLightBounce,
+        "arm-circles" => AppResources.TechniqueArmCircles,
+        "jumping-jacks" => AppResources.TechniqueJumpingJacks,
+        "hip-circles" => AppResources.TechniqueHipCircles,
+        "high-knees" => AppResources.TechniqueHighKnees,
+        _ => techniqueId,
     };
 }

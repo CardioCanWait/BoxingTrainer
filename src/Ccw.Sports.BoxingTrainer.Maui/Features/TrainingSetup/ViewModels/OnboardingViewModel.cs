@@ -6,25 +6,29 @@ using CommunityToolkit.Mvvm.Input;
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 
 /// <summary>
-/// View model of the first-start setup tour: four pages (a welcome that says a few quick setup steps follow, the sports, the coach, how a workout works) walked with Next and Back. The sport and
+/// View model of the first-start setup tour: five pages (a welcome that says a few quick setup steps follow, the sports, the stance, the coach, how a workout works) walked with Next and Back. The sport, stance and
 /// coach pages use the same view models as the training settings page, so every choice is saved as it is made. Every page can be skipped; skipping or finishing
 /// completes the tour through <see cref="OnboardingService"/> once the choices made so far are saved.
 /// </summary>
-public partial class OnboardingViewModel(SportChoiceViewModel sports, CoachSetupViewModel coach, OnboardingService onboarding, IAppLogger logger) : ObservableObject
+public partial class OnboardingViewModel(SportChoiceViewModel sports, StanceChoiceViewModel stance, CoachSetupViewModel coach, OnboardingService onboarding, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Onboarding";
     private const int SportsPage = 1;
-    private const int CoachPage = 2;
-    private const int LastPage = 3;
+    private const int StancePage = 2;
+    private const int CoachPage = 3;
+    private const int LastPage = 4;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsWelcomePage), nameof(IsSportsPage), nameof(IsCoachPage), nameof(IsWorkoutPage), nameof(CanGoBack), nameof(NextText))]
+    [NotifyPropertyChangedFor(nameof(IsWelcomePage), nameof(IsSportsPage), nameof(IsStancePage), nameof(IsCoachPage), nameof(IsWorkoutPage), nameof(CanGoBack), nameof(NextText))]
     private int pageIndex;
 
     /// <summary>The combat sports choice of the second page.</summary>
     public SportChoiceViewModel Sports { get; } = sports;
 
-    /// <summary>The coach choices of the third page.</summary>
+    /// <summary>The stance choice of the third page.</summary>
+    public StanceChoiceViewModel Stance { get; } = stance;
+
+    /// <summary>The coach choices of the fourth page.</summary>
     public CoachSetupViewModel Coach { get; } = coach;
 
     /// <summary>Whether the welcome page, which says that a few quick setup steps follow, is shown.</summary>
@@ -32,6 +36,9 @@ public partial class OnboardingViewModel(SportChoiceViewModel sports, CoachSetup
 
     /// <summary>Whether the sport page is shown.</summary>
     public bool IsSportsPage => PageIndex == SportsPage;
+
+    /// <summary>Whether the stance page is shown.</summary>
+    public bool IsStancePage => PageIndex == StancePage;
 
     /// <summary>Whether the coach page is shown.</summary>
     public bool IsCoachPage => PageIndex == CoachPage;
@@ -46,7 +53,11 @@ public partial class OnboardingViewModel(SportChoiceViewModel sports, CoachSetup
     public string NextText => IsWorkoutPage ? AppResources.OnboardingStart : AppResources.OnboardingNext;
 
     [RelayCommand]
-    private Task LoadAsync() => Task.WhenAll(Sports.LoadCommand.ExecuteAsync(null), Coach.LoadCommand.ExecuteAsync(null));
+    private Task LoadAsync()
+    {
+        Stance.LoadCommand.Execute(null);
+        return Task.WhenAll(Sports.LoadCommand.ExecuteAsync(null), Coach.LoadCommand.ExecuteAsync(null));
+    }
 
     [RelayCommand]
     private Task NextAsync()

@@ -130,8 +130,8 @@ public sealed class WorkoutSummaryTextsTests
     {
         AppResources.Culture = CultureInfo.GetCultureInfo("pl");
 
-        Assert.That(_texts.TechniqueName("lead-hook"), Is.EqualTo("Sierp przedni"));
-        Assert.That(_texts.TechniqueName("lead-uppercut"), Is.EqualTo("Hak przedni"));
+        Assert.That(_texts.TechniqueName("lead-hook"), Is.EqualTo("Lewy sierp"));
+        Assert.That(_texts.TechniqueName("lead-uppercut"), Is.EqualTo("Lewy hak"));
     }
 
     [Test]
@@ -142,11 +142,11 @@ public sealed class WorkoutSummaryTextsTests
             TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(2));
         var workoutTexts = new WorkoutTexts();
 
-        Assert.That(workoutTexts.MoveNames(drill), Is.EqualTo(new[] { "Jab", "Cross", "Lead hook" }));
+        Assert.That(workoutTexts.MoveNames(drill), Is.EqualTo(new[] { "Jab", "Cross", "Left hook" }));
 
         AppResources.Culture = CultureInfo.GetCultureInfo("pl");
 
-        Assert.That(workoutTexts.MoveNames(drill), Is.EqualTo(new[] { "Przedni prosty", "Tylny prosty", "Sierp przedni" }));
+        Assert.That(workoutTexts.MoveNames(drill), Is.EqualTo(new[] { "Lewy prosty", "Prawy prosty", "Lewy sierp" }));
     }
 
     [TestCase(4.0, 4.0)]

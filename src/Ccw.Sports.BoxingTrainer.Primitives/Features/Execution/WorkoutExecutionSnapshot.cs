@@ -1,5 +1,6 @@
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 
@@ -21,6 +22,7 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 /// <param name="SpokenMove">Zero-based move of the current called combination that is being said (kept through the pause before the next one), or -1 while the combination is not being said.</param>
 /// <param name="CalledMoves">How many moves, from the first, the latest call of the current drill said (a shortened finisher says fewer than it has); zero before the first call.</param>
 /// <param name="CueStyle">Whether the six standard punches are called, and to be shown, as numbers.</param>
+/// <param name="Stance">The stance the run was started with, which decides what is called and shown as left or right.</param>
 public sealed record WorkoutExecutionSnapshot(
     WorkoutExecutionState State,
     WorkoutExecutionState? PausedFrom,
@@ -34,4 +36,5 @@ public sealed record WorkoutExecutionSnapshot(
     bool StopRequested = false,
     int SpokenMove = -1,
     int CalledMoves = 0,
-    TechniqueCueStyle CueStyle = TechniqueCueStyle.Names);
+    TechniqueCueStyle CueStyle = TechniqueCueStyle.Names,
+    FighterStance Stance = FighterStance.Orthodox);

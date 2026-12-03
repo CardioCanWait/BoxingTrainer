@@ -1,6 +1,7 @@
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Techniques;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
@@ -8,12 +9,13 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 /// Decides which recorded clip the coach speaks for each technique of one combination. A technique that exists in a lead
 /// and a rear form (hook, uppercut, body hook, teep/front kick, low/middle/high kick, knee, elbow) is spoken bare
 /// ("hook") when its side is the opposite of the previous strike, which is the default the app teaches the user, and with
-/// an explicit "lead"/"rear" clip ("rear hook") when it is on the same side as the previous strike or opens the combination.
-/// Lead hand and lead leg share one side scale, as do rear hand and rear leg. Defences, footwork and conditioning never
-/// change the tracked side; a technique whose <see cref="StanceEffect"/> is <see cref="StanceEffect.Changes"/> flips it,
-/// because lead and rear are exchanged afterwards. In <see cref="TechniqueCueStyle.Numbers"/> the six standard punches
-/// are spoken as numbers; every other technique follows the name rules. Everything is stance-relative (no left/right) and
-/// deterministic, with no playback or timing. Consumed by <see cref="Execution.PureDrillCuePlan"/>.
+/// an explicit "left"/"right" clip ("right hook") when it is on the same side as the previous strike or opens the
+/// combination. Which side is left follows the user's <see cref="FighterStance"/> and any stance switch earlier in the
+/// combination (<see cref="PureFighterStance"/>). Lead hand and lead leg share one side scale, as do rear hand and rear leg.
+/// Defences, footwork and conditioning never change the tracked side; a technique whose <see cref="StanceEffect"/> is
+/// <see cref="StanceEffect.Changes"/> flips it, because lead and rear are exchanged afterwards. In
+/// <see cref="TechniqueCueStyle.Numbers"/> the six standard punches are spoken as numbers (which stay stance-relative); every
+/// other technique follows the name rules. Deterministic, with no playback or timing. Consumed by <see cref="Execution.PureDrillCuePlan"/>.
 /// </summary>
 public static class PureSpokenTechniques
 {
@@ -38,27 +40,34 @@ public static class PureSpokenTechniques
     /// <summary>Resolves the clip to speak for each of <paramref name="calls"/>, in order; the combination starts with no previous strike.</summary>
     /// <param name="calls">The techniques of one combination, in the order they are called.</param>
     /// <param name="style">Names or standard punch numbers.</param>
+    /// <param name="stance">The user's stance, which decides the explicit side words.</param>
     /// <param name="catalog">Source of each technique's stance effect; ids missing from it have no effect.</param>
-    public static IReadOnlyList<AudioFragmentKey> Resolve(IReadOnlyList<TechniqueCall> calls, TechniqueCueStyle style, TechniqueCatalog catalog)
+    public static IReadOnlyList<AudioFragmentKey> Resolve(
+        IReadOnlyList<TechniqueCall> calls, TechniqueCueStyle style, FighterStance stance, TechniqueCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(calls);
         ArgumentNullException.ThrowIfNull(catalog);
 
         var keys = new List<AudioFragmentKey>(calls.Count);
         Side? tracked = null;
+        var orientation = StanceOrientation.Original;
         foreach (var call in calls)
         {
             var side = SideOf(call);
-            keys.Add(KeyFor(call, side, tracked, style));
+            keys.Add(KeyFor(call, side, tracked, style, stance, orientation));
 
             if (side is not null)
             {
                 tracked = side;
             }
 
-            if (tracked is not null && catalog.TryGet(call.TechniqueId, out var definition) && definition.StanceEffect == StanceEffect.Changes)
+            if (catalog.TryGet(call.TechniqueId, out var definition) && definition.StanceEffect == StanceEffect.Changes)
             {
-                tracked = Opposite(tracked.Value);
+                orientation = orientation == StanceOrientation.Original ? StanceOrientation.Switched : StanceOrientation.Original;
+                if (tracked is not null)
+                {
+                    tracked = Opposite(tracked.Value);
+                }
             }
         }
 
@@ -68,6 +77,17 @@ public static class PureSpokenTechniques
     /// <summary>The bare (side-less) technique keys a complete voice pack needs, one per sided family.</summary>
     public static IReadOnlyList<AudioFragmentKey> BareKeys() =>
         SidedFamilies.Select(family => new AudioFragmentKey(AudioFragmentCategory.Technique, family)).ToArray();
+
+    /// <summary>The explicit side keys a complete voice pack needs: a left and a right clip per sided family.</summary>
+    public static IReadOnlyList<AudioFragmentKey> SidedKeys() =>
+        SidedFamilies.SelectMany(family => new[] { Sided(true, family), Sided(false, family) }).ToArray();
+
+    /// <summary>Whether a technique exists in a lead and a rear form, so it has no clip of its own id and is spoken bare or as left or right.</summary>
+    public static bool IsSided(string techniqueId)
+    {
+        ArgumentNullException.ThrowIfNull(techniqueId);
+        return FamilyOf(techniqueId) is not null;
+    }
 
     /// <summary>The standard number (1 to 6) of a punch, or null for a technique that is always called by name.</summary>
     public static int? NumberFor(string techniqueId)
@@ -80,7 +100,8 @@ public static class PureSpokenTechniques
     public static IReadOnlyList<AudioFragmentKey> NumberKeys() =>
         StandardNumbers.Select(n => new AudioFragmentKey(AudioFragmentCategory.Technique, n.KeyName)).ToArray();
 
-    private static AudioFragmentKey KeyFor(TechniqueCall call, Side? side, Side? tracked, TechniqueCueStyle style)
+    private static AudioFragmentKey KeyFor(
+        TechniqueCall call, Side? side, Side? tracked, TechniqueCueStyle style, FighterStance stance, StanceOrientation orientation)
     {
         if (style == TechniqueCueStyle.Numbers)
         {
@@ -94,13 +115,18 @@ public static class PureSpokenTechniques
         }
 
         var family = FamilyOf(call.TechniqueId);
-        if (family is not null && side is not null && tracked is not null && side.Value == Opposite(tracked.Value))
+        if (family is null || side is null)
         {
-            return new AudioFragmentKey(AudioFragmentCategory.Technique, family);
+            return PureAudioVocabulary.ForTechnique(call);
         }
 
-        return PureAudioVocabulary.ForTechnique(call);
+        return tracked is not null && side.Value == Opposite(tracked.Value)
+            ? new AudioFragmentKey(AudioFragmentCategory.Technique, family)
+            : Sided(PureFighterStance.IsLeft(side.Value == Side.Lead, stance, orientation), family);
     }
+
+    private static AudioFragmentKey Sided(bool left, string family) =>
+        new(AudioFragmentCategory.Technique, (left ? "left-" : "right-") + family);
 
     private static string? FamilyOf(string techniqueId)
     {

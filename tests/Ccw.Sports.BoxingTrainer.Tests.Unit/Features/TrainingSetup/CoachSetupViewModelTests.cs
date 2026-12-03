@@ -157,7 +157,7 @@ public sealed class CoachSetupViewModelTests
         var closed = 0;
         var closer = new PopupCloser();
         closer.Attach(() => { closed++; return Task.CompletedTask; });
-        var sut = new PunchGuideViewModel(closer);
+        var sut = new PunchGuideViewModel(closer, new WorkoutTexts());
 
         await sut.CloseCommand.ExecuteAsync(null);
 

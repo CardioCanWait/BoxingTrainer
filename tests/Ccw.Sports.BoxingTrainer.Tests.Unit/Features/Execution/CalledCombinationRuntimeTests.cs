@@ -76,7 +76,7 @@ public sealed class CalledCombinationRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(Starts(rig, "jab"), Has.Count.EqualTo(1));
-            Assert.That(Starts(rig, "rear-low-kick"), Has.Count.EqualTo(1));
+            Assert.That(Starts(rig, "right-low-kick"), Has.Count.EqualTo(1));
         });
     }
 
@@ -87,7 +87,7 @@ public sealed class CalledCombinationRuntimeTests
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Call("a"), Finisher()))), Limit);
 
         var roundStart = Starts(rig, "round-start")[0];
-        var kicks = Starts(rig, "rear-low-kick");
+        var kicks = Starts(rig, "right-low-kick");
         var last = rig.Player.Plays.Where(p => p.Key.Category == AudioFragmentCategory.Technique).Last();
         Assert.Multiple(() =>
         {
@@ -106,7 +106,7 @@ public sealed class CalledCombinationRuntimeTests
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Call("a"), Finisher(4.6)))), Limit);
 
         var jabsInFinisher = Starts(rig, "jab").Count - 1;
-        Assert.That(jabsInFinisher, Is.EqualTo(Starts(rig, "rear-low-kick").Count + 1));
+        Assert.That(jabsInFinisher, Is.EqualTo(Starts(rig, "right-low-kick").Count + 1));
         var finisherCalls = rig.Snapshots.Where(s => s.DrillIndex == 1 && s.SpokenMove >= 0).ToList();
         Assert.Multiple(() =>
         {
@@ -174,7 +174,7 @@ public sealed class CalledCombinationRuntimeTests
 
         // Just before the second call is due, other speech takes the voice for long enough that the call could no longer be finished.
         await rig.Pump(TimeSpan.FromSeconds(4));
-        var jab = new AudioFragmentKey(AudioFragmentCategory.Technique, "rear-low-kick");
+        var jab = new AudioFragmentKey(AudioFragmentCategory.Technique, "right-low-kick");
         _ = rig.Audio.Handle(new EnqueueAudioCueCommand([jab, jab, jab, jab], AudioCuePriority.High), CancellationToken.None);
         await rig.PumpUntilDone(run, Limit);
 
@@ -208,7 +208,7 @@ public sealed class CalledCombinationRuntimeTests
         Assert.That(rig.Checkpoints.Stored!.DrillIndex, Is.EqualTo(1));
         rig.Control.Handle(new ResumeWorkoutCommand());
         await rig.PumpUntilDone(run, Limit);
-        Assert.That(Starts(rig, "rear-low-kick"), Has.Count.GreaterThanOrEqualTo(3));
+        Assert.That(Starts(rig, "right-low-kick"), Has.Count.GreaterThanOrEqualTo(3));
     }
 
     /// <summary>The values the spoken move took one after another, with the changes that repeat the previous value left out.</summary>
@@ -328,14 +328,14 @@ public sealed class CalledCombinationRuntimeTests
 
         await rig.Pump(TimeSpan.FromSeconds(2));
         var interruption = Enumerable.Repeat(
-            new AudioFragmentKey(AudioFragmentCategory.Technique, "rear-low-kick"), 16).ToArray();
+            new AudioFragmentKey(AudioFragmentCategory.Technique, "right-low-kick"), 16).ToArray();
         _ = rig.Audio.Handle(new EnqueueAudioCueCommand(interruption, AudioCuePriority.High), CancellationToken.None);
         await rig.PumpUntilDone(run, Limit);
 
         Assert.Multiple(() =>
         {
-            Assert.That(rig.Plays("rear-low-kick").Count(), Is.EqualTo(16), "the higher-priority cue is played while the call waits");
-            Assert.That(Starts(rig, "jab")[1], Is.GreaterThanOrEqualTo(rig.Plays("rear-low-kick").Last().End!.Value.TotalSeconds),
+            Assert.That(rig.Plays("right-low-kick").Count(), Is.EqualTo(16), "the higher-priority cue is played while the call waits");
+            Assert.That(Starts(rig, "jab")[1], Is.GreaterThanOrEqualTo(rig.Plays("right-low-kick").Last().End!.Value.TotalSeconds),
                 "the second called combination starts after the queued cue finishes");
             Assert.That(SpokenMoves(rig), Is.EqualTo(new[] { -1, 0, 1, -1, 0, 1, -1 }));
         });
@@ -468,6 +468,6 @@ public sealed class CalledCombinationRuntimeTests
         Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.True);
         await rig.PumpUntilDone(run, Limit);
 
-        Assert.That(Starts(rig, "rear-low-kick")[0] - Starts(rig, "cross")[0], Is.LessThan(3));
+        Assert.That(Starts(rig, "right-low-kick")[0] - Starts(rig, "cross")[0], Is.LessThan(3));
     }
 }

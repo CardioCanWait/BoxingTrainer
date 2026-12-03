@@ -30,6 +30,12 @@
                     <setup:SportPickerView BindingContext="{Binding Sports}" ShowsHint="False" />
                 </VerticalStackLayout>
 
+                <VerticalStackLayout IsVisible="{Binding IsStancePage}" Spacing="{StaticResource SpacingLg}">
+                    <Label Text="{x:Static res:AppResources.OnboardingStanceTitle}" Style="{StaticResource Headline}" HorizontalTextAlignment="Center" SemanticProperties.HeadingLevel="Level1" />
+                    <Label Text="{x:Static res:AppResources.OnboardingStanceText}" Style="{StaticResource BodyText}" HorizontalTextAlignment="Center" />
+                    <setup:StancePickerView BindingContext="{Binding Stance}" />
+                </VerticalStackLayout>
+
                 <VerticalStackLayout IsVisible="{Binding IsCoachPage}">
                     <setup:CoachSetupView BindingContext="{Binding Coach}" />
                 </VerticalStackLayout>

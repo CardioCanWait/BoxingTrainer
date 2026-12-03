@@ -434,6 +434,25 @@
         <Setter Property="MinimumWidthRequest" Value="{StaticResource TouchTarget}" />
     </Style>
 
+    <!-- Radio drawn invisibly over a choice tile, so the whole tile is the radio button. -->
+    <Style x:Key="OptionTileRadio" TargetType="RadioButton">
+        <Setter Property="Opacity" Value="0.01" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <Setter Property="VerticalOptions" Value="Fill" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+        <Setter Property="MinimumWidthRequest" Value="{StaticResource TouchTarget}" />
+    </Style>
+
+    <!-- Guard stance picture inside a stance tile; the mirrored variant shows the southpaw stance. -->
+    <Style x:Key="StanceImage" TargetType="Image">
+        <Setter Property="HeightRequest" Value="{StaticResource StanceImageHeight}" />
+        <Setter Property="Aspect" Value="AspectFit" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+    <Style x:Key="StanceMirroredImage" TargetType="Image" BasedOn="{StaticResource StanceImage}">
+        <Setter Property="ScaleX" Value="-1" />
+    </Style>
+
     <Style x:Key="SummaryVerticalDivider" TargetType="BoxView">
         <Setter Property="WidthRequest" Value="{StaticResource VerticalDividerWidth}" />
         <Setter Property="HeightRequest" Value="{StaticResource VerticalDividerHeight}" />

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
+             xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels"
+             x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.Views.StancePickerView"
+             x:DataType="vm:StanceChoiceViewModel">
+    <!-- One tile per stance, side by side; the southpaw picture is the orthodox one mirrored. -->
+    <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpacingSm}" RadioButtonGroup.GroupName="FighterStance">
+            <Grid Grid.Column="0">
+                <Border Style="{StaticResource TechniqueOptionTile}" InputTransparent="True">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsOrthodox}" Value="True">
+                            <!-- Single properties, not the whole style: clearing a trigger that set Style leaves the tile unstyled. -->
+                            <Setter Property="Background" Value="{StaticResource SegmentSelectedBrush}" />
+                            <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
+                            <Setter Property="Shadow" Value="{StaticResource SelectedTileShadow}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <VerticalStackLayout Spacing="{StaticResource SpacingSm}" AutomationProperties.ExcludedWithChildren="True">
+                        <Image Source="stance_guard.jpg" Style="{StaticResource StanceImage}" />
+                        <Label Text="{x:Static res:AppResources.StanceOrthodoxName}" Style="{StaticResource SportTileLabel}" />
+                        <Label Text="{x:Static res:AppResources.StanceOrthodoxDescription}" Style="{StaticResource CaptionText}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+                <RadioButton IsChecked="{Binding IsOrthodox, Mode=TwoWay}"
+                             Style="{StaticResource OptionTileRadio}"
+                             SemanticProperties.Description="{x:Static res:AppResources.StanceOrthodoxName}"
+                             SemanticProperties.Hint="{x:Static res:AppResources.StanceOrthodoxDescription}" />
+            </Grid>
+            <Grid Grid.Column="1">
+                <Border Style="{StaticResource TechniqueOptionTile}" InputTransparent="True">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsSouthpaw}" Value="True">
+                            <!-- Single properties, not the whole style: clearing a trigger that set Style leaves the tile unstyled. -->
+                            <Setter Property="Background" Value="{StaticResource SegmentSelectedBrush}" />
+                            <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
+                            <Setter Property="Shadow" Value="{StaticResource SelectedTileShadow}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <VerticalStackLayout Spacing="{StaticResource SpacingSm}" AutomationProperties.ExcludedWithChildren="True">
+                        <Image Source="stance_guard.jpg" Style="{StaticResource StanceMirroredImage}" />
+                        <Label Text="{x:Static res:AppResources.StanceSouthpawName}" Style="{StaticResource SportTileLabel}" />
+                        <Label Text="{x:Static res:AppResources.StanceSouthpawDescription}" Style="{StaticResource CaptionText}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+                <RadioButton IsChecked="{Binding IsSouthpaw, Mode=TwoWay}"
+                             Style="{StaticResource OptionTileRadio}"
+                             SemanticProperties.Description="{x:Static res:AppResources.StanceSouthpawName}"
+                             SemanticProperties.Hint="{x:Static res:AppResources.StanceSouthpawDescription}" />
+            </Grid>
+        </Grid>
+        <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" />
+    </VerticalStackLayout>
+</ContentView>
