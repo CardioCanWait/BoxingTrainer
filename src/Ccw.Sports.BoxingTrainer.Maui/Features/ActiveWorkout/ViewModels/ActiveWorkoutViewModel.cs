@@ -245,6 +245,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             WorkoutExecutionState.Completed or WorkoutExecutionState.Interrupted => 1,
             _ => PureActiveWorkoutDisplay.Progress(snapshot.SegmentElapsed, snapshot.SegmentDuration),
         };
+        CanSkipBlock = snapshot.State == WorkoutExecutionState.Active && snapshot.BlockKind is WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown;
         ShowCombo(snapshot);
         PaceText = _texts.Pace(snapshot.PacePercent);
         PaceTone = PureActiveWorkoutDisplay.ToneOf(snapshot.PacePercent);
@@ -253,7 +254,6 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         CueStyleText = _texts.CueStyle(snapshot.CueStyle);
         CanAdjustPace = live;
         CanSkip = snapshot.State == WorkoutExecutionState.Active && snapshot.DrillIndex >= 0;
-        CanSkipBlock = snapshot.State == WorkoutExecutionState.Active && snapshot.BlockKind is WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown;
         SkipBlockText = _texts.SkipBlock(snapshot.BlockKind);
         PauseResumeText = _texts.PauseResume(IsPaused);
     }
@@ -293,7 +293,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         IReadOnlyList<string> moves = snapshot.State == WorkoutExecutionState.Active && snapshot.DrillIndex >= 0 && snapshot.BlockIndex >= 0
             ? PureComboDisplay.Called(_workoutTexts.MoveNames(_blocks[snapshot.BlockIndex].Round.Drills[snapshot.DrillIndex], snapshot.CueStyle, snapshot.Stance), snapshot.CalledMoves)
             : [];
-        ComboSize = PureComboDisplay.SizeOf(moves);
+        ComboSize = PureComboDisplay.SizeOf(moves, CanSkipBlock);
 
         // The screen is refreshed several times a second; the label is rebuilt only when something it shows changed.
         var parts = PureComboDisplay.Parts(moves, snapshot.SpokenMove);

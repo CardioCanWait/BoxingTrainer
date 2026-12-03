@@ -22,6 +22,20 @@
                 </VerticalStackLayout>
             </Border>
             <views:CoachSetupView BindingContext="{Binding Coach}" />
+            <Border Style="{StaticResource CompactCard}" BindingContext="{Binding WarmUpExplanation}" x:DataType="vm:WarmUpExplanationViewModel">
+                <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingSm}">
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="{x:Static res:AppResources.WarmUpExplanationSwitch}" Style="{StaticResource FormSectionHeading}" />
+                            <Label Text="{x:Static res:AppResources.WarmUpExplanationHint}" Style="{StaticResource CaptionText}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" VerticalOptions="Center" IsToggled="{Binding IsOn, Mode=TwoWay}"
+                                SemanticProperties.Description="{x:Static res:AppResources.WarmUpExplanationSwitch}"
+                                SemanticProperties.Hint="{x:Static res:AppResources.WarmUpExplanationHint}" />
+                    </Grid>
+                    <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" />
+                </VerticalStackLayout>
+            </Border>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

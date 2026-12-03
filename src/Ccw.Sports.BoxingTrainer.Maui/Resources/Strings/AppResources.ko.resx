@@ -1429,4 +1429,12 @@
     <value>줄 없이 줄넘기</value>
     <comment>Warm-up exercise: hopping as when skipping rope, without a rope. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
   </data>
+  <data name="WarmUpExplanationSwitch" xml:space="preserve">
+    <value>운동 방식 설명</value>
+    <comment>Label of a settings switch: whether the coach explains how a workout works. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="WarmUpExplanationHint" xml:space="preserve">
+    <value>코치가 준비 운동 중에 설명해 줍니다.</value>
+    <comment>Caption under that switch, saying when the explanation is spoken. "Coach" is the voice that calls the moves. ccw-localization-max-chars: 64</comment>
+  </data>
 </root>

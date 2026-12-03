@@ -156,6 +156,8 @@ public static class AppResources
     public static string VoiceCuesSideHint => Get(nameof(VoiceCuesSideHint));
     public static string VoiceCuesSideHintSouthpaw => Get(nameof(VoiceCuesSideHintSouthpaw));
     public static string StanceHeading => Get(nameof(StanceHeading));
+    public static string WarmUpExplanationSwitch => Get(nameof(WarmUpExplanationSwitch));
+    public static string WarmUpExplanationHint => Get(nameof(WarmUpExplanationHint));
     public static string OnboardingStanceTitle => Get(nameof(OnboardingStanceTitle));
     public static string OnboardingStanceText => Get(nameof(OnboardingStanceText));
     public static string StanceOrthodoxName => Get(nameof(StanceOrthodoxName));
