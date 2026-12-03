@@ -5,6 +5,9 @@ Source of truth: `PureAudioVocabulary` (Primitives), `AudioInstructionCue` / `Au
 Total: **134 recordings** = 77 technique + 6 instruction + 34 transition (7 cues and 27 coach line wordings) + 6 feedback + 11 duration.
 Technique phrases and the spoken wording of durations are proposals; the instruction, transition and feedback phrases are fixed by the code comments.
 
+## Voices and tones (BXT-45)
+`voice-generation/en-us/phrases.json` is the list the recordings are generated from, with the tones of every phrase; `voice-generation/en-us/<voice>/voice.json` describes each voice and the direction of each tone; `scripts/generate-voice-pack.py` records and packages them. Toned recordings are stored as `voices/{assetFolder}/{tone}/{category}/{name}.mp3`. The rules below describe the first, single-tone pack and the wording of the phrases.
+
 ## Output rules for the generating agent
 
 - Generic batch input: `voice-requests/boxingtrainer-en.jsonl`. Each JSONL row has an `id`, exact `text`, and relative `output` path; the CLI does not parse this Markdown table or contain BoxingTrainer-specific rules.

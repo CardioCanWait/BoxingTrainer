@@ -18,6 +18,11 @@ English,Spanish,Portuguese (Brazil),French,German,Japanese,Korean,Chinese (Simpl
 - Never put brand names such as UFC in the prompt: the model prints the logo on the clothes. Ask for "plain black MMA competition fight shorts with gold side stripes and no lettering" and check every result for text or logos before using it.
 - Generate through an OpenRouter image model, with the API key read from the macOS Keychain only (service `openrouter-tts`, account `openrouter-api-key`; never print it); ask the user before spending credits. The BXT-32 goal card images used `google/gemini-3.1-flash-image` (about 0.07 USD per image). Note the generator in a comment next to the `MauiImage` include.
 
+# Coach voice recordings
+- The voice for new and re-recorded coach lines is the one whose `voice-generation/<locale>/<voice>/voice.json` has `recordNewPhrases: true` (now Graham, Fish Audio). Each voice has its own folder with that file: character, provider (Fish Audio or ElevenLabs), model, voice id, source page and the direction of every tone. Read it before recording anything; add a new voice as a new folder with its own `voice.json`.
+- Phrases and the tones each is recorded in live once in `voice-generation/<locale>/phrases.json`. Add or change lines there, then run `python3 scripts/generate-voice-pack.py voice-generation/en-us/graham` (use `--dry-run` first). It records only what is missing or changed, trims it and writes the pack's `audio-manifest.json`. It spends OpenRouter credits: ask the owner first.
+- Tones: calm (soft, rather quiet, relaxing, never energetic: lead-in, warm-up, rests, cool-down), motivating (time calls and encouragement in rounds), command (shouted calls in rounds). Which tone the app asks for is decided by `PureCoachTone`. Never normalise loudness: calm lines are meant to be quieter.
+
 # Store listing & privacy policy
 - The Boxing Trainer app page lives on cardiocanwait.com (`https://www.cardiocanwait.com/boxingtrainer/`; privacy policy: `https://www.cardiocanwait.com/boxingtrainer/privacy.html`), and that page hosts the privacy policy.
 - Use that page URL as the app website, and the same page as the privacy policy URL, in store consoles (Google Play Console etc.).
