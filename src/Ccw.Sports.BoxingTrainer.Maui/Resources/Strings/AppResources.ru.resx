@@ -293,11 +293,11 @@
     <comment>Title of the setup tour page that asks the user for their fighting stance. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="OnboardingStanceText" xml:space="preserve">
-    <value>По ней тренер говорит «левый» и «правый». Не знаете? Выберите правостороннюю.</value>
+    <value>По ней тренер говорит «левый» и «правый». Не знаете? Выберите левостороннюю.</value>
     <comment>Short text under that title: the coach names left and right according to the stance; a user who does not know should pick the orthodox one (use the same name as StanceOrthodoxName). ccw-localization-max-chars: 90</comment>
   </data>
   <data name="StanceOrthodoxName" xml:space="preserve">
-    <value>Правосторонняя</value>
+    <value>Левосторонняя</value>
     <comment>Name of the stance with the left foot and left hand in front. Use the established boxing term of the language, not a word-for-word translation. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="StanceOrthodoxDescription" xml:space="preserve">
@@ -305,7 +305,7 @@
     <comment>Description under the orthodox stance picture. The sides are the fighter's own. ccw-localization-max-chars: 70</comment>
   </data>
   <data name="StanceSouthpawName" xml:space="preserve">
-    <value>Левосторонняя</value>
+    <value>Правосторонняя</value>
     <comment>Name of the stance with the right foot and right hand in front. Use the established boxing term of the language, not a word-for-word translation. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="StanceSouthpawDescription" xml:space="preserve">
