@@ -150,6 +150,14 @@ public sealed class OptionalBlocksTests
     }
 
     [Test]
+    public async Task Start_WithoutThePopUp_ReplacesAFightingCoolDown()
+    {
+        await _launcher.StartAsync(Workout(coolDown: Round("c", 90, 0, CalledDrill("c-d"))));
+
+        Assert.That(_launcher.Pending!.CoolDown!.Drills.SelectMany(d => d.Techniques).Select(t => t.Category), Has.All.EqualTo(TechniqueCategory.CoolDown));
+    }
+
+    [Test]
     public async Task Sheet_ShowsTheSavedChoiceAndTheLengthItGives()
     {
         _store.Stored = Choice(warmUp: false, coolDown: true);
