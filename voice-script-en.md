@@ -10,11 +10,11 @@ Technique phrases and the spoken wording of durations are proposals; the instruc
 - Generic batch input: `voice-requests/boxingtrainer-en.jsonl`. Each JSONL row has an `id`, exact `text`, and relative `output` path; the CLI does not parse this Markdown table or contain BoxingTrainer-specific rules.
 - Language/locale: English, `en-US`. Suggested voice id: `en-us-coach` (1 to 64 chars of letters, digits, `-`, `_`, `.`; must not start with a dot).
 - One file per row below. The JSONL `output` path is relative to the selected output directory and follows `voices/{voiceId}/{category}/{name}.mp3`, with category lowercase (`technique`, `instruction`, `duration`, `transition`, `feedback`).
-  Example: `voices/en-us-coach/technique/lead-hook.mp3`.
-- Key = `category.name` (for example `technique.lead-hook`). Names are lowercase kebab-case and must not be changed.
+  Example: `voices/en-us-coach/technique/left-hook.mp3`.
+- Key = `category.name` (for example `technique.left-hook`). Names are lowercase kebab-case and must not be changed.
 - Voice: a single consistent coach voice, clear, firm, energetic, loud enough to be heard over music and gym noise. Same voice, pace and loudness for every file.
 - Each file is ONE short phrase, spoken exactly as written in the "Spoken text" column, with no extra words and no sentence-final trailing breath or noise.
-- Trim phrase-edge silence after generation to about 50 ms or less at the start and about 100 ms or less at the end, with no sentence-final trailing breath or noise. Do not generate pause files or add silence buffers to phrase assets; the application controls pauses and fragment timing during playback. The scheduler concatenates fragments (for example `technique.jab` + `technique.cross` + `technique.lead-hook`), so techniques must sound natural when chained, with neutral intonation and no falling "end of sentence" tone. Techniques are commands, spoken as short punchy calls.
+- Trim phrase-edge silence after generation to about 50 ms or less at the start and about 100 ms or less at the end, with no sentence-final trailing breath or noise. Do not generate pause files or add silence buffers to phrase assets; the application controls pauses and fragment timing during playback. The scheduler concatenates fragments (for example `technique.jab` + `technique.cross` + `technique.left-hook`), so techniques must sound natural when chained, with neutral intonation and no falling "end of sentence" tone. Techniques are commands, spoken as short punchy calls.
 - Durations are whole phrases and are never built from digit fragments.
 - Techniques are also used in drill announcements, for example "Burpees" followed by "Thirty seconds!", so conditioning names are spoken in a form that works as both a command and an announcement.
 - Keep the CLI generation manifest alongside the audio. It records each phrase key, exact text, output path, model, voice, locale, response format, byte size and OpenRouter generation id, but not duration or edge silence. Also produce the application timing manifest with each trimmed file's duration, measured leading and trailing silence, voice id and locale. It has no file paths or URLs. The application schedules pauses between phrase files.
@@ -22,46 +22,46 @@ Technique phrases and the spoken wording of durations are proposals; the instruc
 
 ## 1. Techniques (62): `voices/{voiceId}/technique/{name}`
 
-Stance-relative: "lead" is the front hand or leg, "rear" the back hand or leg. This works for orthodox and southpaw alike, so never say "left" or "right".
+Sided techniques are recorded as "left" and "right". The app picks the side from the technique's lead or rear limb and the user's stance (orthodox: lead is left; southpaw: lead is right), so one set of clips serves both stances.
 
 ### Punches (10)
 | Key | Spoken text |
 |---|---|
 | technique.jab | Jab |
 | technique.cross | Cross |
-| technique.lead-hook | Lead hook |
-| technique.rear-hook | Rear hook |
-| technique.lead-uppercut | Lead uppercut |
-| technique.rear-uppercut | Rear uppercut |
+| technique.left-hook | Left hook |
+| technique.right-hook | Right hook |
+| technique.left-uppercut | Left uppercut |
+| technique.right-uppercut | Right uppercut |
 | technique.body-jab | Body jab |
 | technique.body-cross | Body cross |
-| technique.lead-body-hook | Lead body hook |
-| technique.rear-body-hook | Rear body hook |
+| technique.left-body-hook | Left body hook |
+| technique.right-body-hook | Right body hook |
 
 ### Kicks (9)
 | Key | Spoken text |
 |---|---|
-| technique.lead-teep | Lead front kick |
-| technique.rear-teep | Rear front kick |
-| technique.lead-low-kick | Lead low kick |
-| technique.rear-low-kick | Rear low kick |
-| technique.lead-middle-kick | Lead middle kick |
-| technique.rear-middle-kick | Rear middle kick |
-| technique.lead-high-kick | Lead high kick |
-| technique.rear-high-kick | Rear high kick |
+| technique.left-teep | Left front kick |
+| technique.right-teep | Right front kick |
+| technique.left-low-kick | Left low kick |
+| technique.right-low-kick | Right low kick |
+| technique.left-middle-kick | Left middle kick |
+| technique.right-middle-kick | Right middle kick |
+| technique.left-high-kick | Left high kick |
+| technique.right-high-kick | Right high kick |
 | technique.switch-kick | Switch kick |
 
 ### Knees and elbows (5)
 | Key | Spoken text |
 |---|---|
-| technique.lead-knee | Lead knee |
-| technique.rear-knee | Rear knee |
-| technique.lead-elbow | Lead elbow |
-| technique.rear-elbow | Rear elbow |
+| technique.left-knee | Left knee |
+| technique.right-knee | Right knee |
+| technique.left-elbow | Left elbow |
+| technique.right-elbow | Right elbow |
 | technique.downward-elbow | Downward elbow |
 
 ### Spoken variants (15): bare side-less calls and punch numbers
-Used by the cue style and side rules (BXT-27). A bare clip is spoken when the technique is on the side opposite to the previous strike; the explicit lead/rear clips above are spoken when it is on the same side or opens the combination. The teep is spoken as "front kick" (its key stays `teep`). Number clips are used when the user chooses numeric cues (1 jab, 2 cross, 3 lead hook, 4 rear hook, 5 lead uppercut, 6 rear uppercut).
+Used by the cue style and side rules (BXT-27). A bare clip is spoken when the technique is on the side opposite to the previous strike; the explicit left/right clips above are spoken when it is on the same side or opens the combination. The teep is spoken as "front kick" (its key stays `teep`). Number clips are used when the user chooses numeric cues (1 jab, 2 cross, 3 lead hook, 4 rear hook, 5 lead uppercut, 6 rear uppercut, in stance terms).
 | Key | Spoken text |
 |---|---|
 | technique.hook | Hook |

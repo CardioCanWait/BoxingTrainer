@@ -117,12 +117,12 @@ public sealed class LiveCueStyleTests
             [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(), WorkoutPlanFixtures.RearLowKick()],
             TimeSpan.FromSeconds(30), Pause, isFinisher: true, performTime: TimeSpan.FromSeconds(3));
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(30, finisher)));
-        await PumpUntil(rig, () => rig.Plays("rear-low-kick").Any());
+        await PumpUntil(rig, () => rig.Plays("right-low-kick").Any());
 
         rig.CueStyles.Handle(new ToggleCueStyleCommand());
         await rig.PumpUntilDone(run, Limit);
 
-        Assert.That(Spoken(rig).TakeLast(3), Is.EqualTo(new[] { "rear-low-kick", "number-1", "number-2" }));
+        Assert.That(Spoken(rig).TakeLast(3), Is.EqualTo(new[] { "right-low-kick", "number-1", "number-2" }));
     }
 
     [Test]

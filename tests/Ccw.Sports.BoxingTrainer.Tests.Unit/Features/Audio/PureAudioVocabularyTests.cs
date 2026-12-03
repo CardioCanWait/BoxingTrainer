@@ -43,14 +43,14 @@ public sealed class PureAudioVocabularyTests
         Assert.That(PureAudioVocabulary.AnnouncedDurationValues().All(d => PureAudioVocabulary.TryForDuration(d, out _)), Is.True);
 
     [Test]
-    public void SpokenVariantKeys_AreFifteenDistinctTechniqueKeys()
+    public void SpokenVariantKeys_AreThirtyThreeDistinctTechniqueKeys()
     {
         var keys = PureAudioVocabulary.SpokenVariantKeys();
 
         Assert.Multiple(() =>
         {
-            Assert.That(keys, Has.Count.EqualTo(15));
-            Assert.That(keys.Distinct().Count(), Is.EqualTo(15));
+            Assert.That(keys, Has.Count.EqualTo(33));
+            Assert.That(keys.Distinct().Count(), Is.EqualTo(33));
             Assert.That(keys.Select(k => k.Category), Is.All.EqualTo(AudioFragmentCategory.Technique));
         });
     }

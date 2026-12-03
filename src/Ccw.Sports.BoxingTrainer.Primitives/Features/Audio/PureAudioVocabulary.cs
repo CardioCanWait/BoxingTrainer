@@ -107,12 +107,13 @@ public static class PureAudioVocabulary
     }
 
     /// <summary>
-    /// The technique clips a complete voice pack needs in addition to the per-technique keys: the bare (side-less) clips
-    /// spoken when a technique is on the opposite side of the previous strike, and the punch numbers 1 to 6.
+    /// The technique clips a complete voice pack needs in addition to the keys of the techniques that have no side: the bare
+    /// (side-less) clips spoken when a technique is on the opposite side of the previous strike, the explicit left and right
+    /// clips, and the punch numbers 1 to 6.
     /// See <see cref="PureSpokenTechniques"/>.
     /// </summary>
     public static IReadOnlyList<AudioFragmentKey> SpokenVariantKeys() =>
-        [.. PureSpokenTechniques.BareKeys(), .. PureSpokenTechniques.NumberKeys()];
+        [.. PureSpokenTechniques.BareKeys(), .. PureSpokenTechniques.SidedKeys(), .. PureSpokenTechniques.NumberKeys()];
 
     /// <summary>The distinct technique keys needed to speak all <paramref name="calls"/>, in first-seen order.</summary>
     public static IReadOnlyList<AudioFragmentKey> TechniqueKeys(IEnumerable<TechniqueCall> calls)

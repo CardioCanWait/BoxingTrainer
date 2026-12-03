@@ -13,7 +13,7 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
     public async Task GetManifestAsync_ReturnsEveryPackKeyAndMeasuredTiming()
     {
         var manifest = await new BundledVoicePackAudioManifestAdapter().GetManifestAsync(null, CancellationToken.None);
-        var techniqueKeys = TechniqueCatalog.Default.All.Select(t => new AudioFragmentKey(AudioFragmentCategory.Technique, t.Id));
+        var techniqueKeys = TechniqueCatalog.Default.All.Where(t => !PureSpokenTechniques.IsSided(t.Id)).Select(t => new AudioFragmentKey(AudioFragmentCategory.Technique, t.Id));
         var expectedKeys = PureAudioVocabulary.FixedKeys().Concat(techniqueKeys).Concat(PureAudioVocabulary.SpokenVariantKeys()).ToHashSet();
 
         Assert.Multiple(() =>

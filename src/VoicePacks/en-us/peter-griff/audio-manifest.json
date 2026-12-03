@@ -261,62 +261,62 @@
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.lead-body-hook",
-      "durationMs": 1032,
+      "key": "technique.lean-back",
+      "durationMs": 687,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.lead-elbow",
-      "durationMs": 841,
+      "key": "technique.left-body-hook",
+      "durationMs": 1090,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.lead-high-kick",
-      "durationMs": 1195,
+      "key": "technique.left-elbow",
+      "durationMs": 793,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.lead-hook",
+      "key": "technique.left-high-kick",
+      "durationMs": 1064,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.left-hook",
       "durationMs": 723,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.lead-knee",
-      "durationMs": 995,
+      "key": "technique.left-knee",
+      "durationMs": 715,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.lead-low-kick",
-      "durationMs": 1026,
+      "key": "technique.left-low-kick",
+      "durationMs": 1082,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.lead-middle-kick",
-      "durationMs": 1189,
+      "key": "technique.left-middle-kick",
+      "durationMs": 1246,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.lead-teep",
-      "durationMs": 1215,
+      "key": "technique.left-teep",
+      "durationMs": 1004,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.lead-uppercut",
-      "durationMs": 954,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80
-    },
-    {
-      "key": "technique.lean-back",
-      "durationMs": 687,
+      "key": "technique.left-uppercut",
+      "durationMs": 889,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
@@ -399,56 +399,56 @@
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.rear-body-hook",
-      "durationMs": 1315,
+      "key": "technique.right-body-hook",
+      "durationMs": 1055,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.rear-elbow",
-      "durationMs": 1026,
+      "key": "technique.right-elbow",
+      "durationMs": 782,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.rear-high-kick",
-      "durationMs": 1179,
+      "key": "technique.right-high-kick",
+      "durationMs": 965,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.rear-hook",
-      "durationMs": 809,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80
-    },
-    {
-      "key": "technique.rear-knee",
-      "durationMs": 868,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 79
-    },
-    {
-      "key": "technique.rear-low-kick",
-      "durationMs": 1190,
+      "key": "technique.right-hook",
+      "durationMs": 688,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 78
     },
     {
-      "key": "technique.rear-middle-kick",
-      "durationMs": 1072,
+      "key": "technique.right-knee",
+      "durationMs": 707,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.rear-teep",
-      "durationMs": 1119,
+      "key": "technique.right-low-kick",
+      "durationMs": 972,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },
     {
-      "key": "technique.rear-uppercut",
-      "durationMs": 986,
+      "key": "technique.right-middle-kick",
+      "durationMs": 1024,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 76
+    },
+    {
+      "key": "technique.right-teep",
+      "durationMs": 1010,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80
+    },
+    {
+      "key": "technique.right-uppercut",
+      "durationMs": 890,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80
     },

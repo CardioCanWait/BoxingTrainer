@@ -68,6 +68,7 @@ internal sealed class WorkoutRun
     private int _spokenMove = -1;
     private int _calledMoves;
     private TechniqueCueStyle _cueStyle;
+    private readonly FighterStance _stance;
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
 
     private static readonly TimeSpan ExerciseWithCountdown = TimeSpan.FromSeconds(30);
@@ -97,12 +98,14 @@ internal sealed class WorkoutRun
         IAudioSessionPort? session,
         TimeProvider time,
         TechniqueCueStyle cueStyle,
+        FighterStance stance,
         Action<WorkoutExecutionSnapshot> publish,
         CancellationToken cancellationToken)
     {
         _plan = plan;
         _encouragement = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
         _cueStyle = cueStyle;
+        _stance = stance;
         _resume = resumeFrom;
         _audio = audio;
         _history = history;
@@ -895,7 +898,7 @@ internal sealed class WorkoutRun
     private async Task RunCalledBlockDrillAsync(int index, RoundPlan round, bool isFinisher, TimeSpan callsEnd, TimeSpan blockEnd)
     {
         var drill = round.Drills[index];
-        var cues = PureDrillCuePlan.Create(drill, CueStyle);
+        var cues = PureDrillCuePlan.Create(drill, CueStyle, _stance);
         if (!isFinisher && (await EstimateAsync(cues.Units[0], cues.FragmentGap) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
         {
             return;
@@ -929,7 +932,7 @@ internal sealed class WorkoutRun
             await HoldForImminentMarkAsync();
             // Built for every call, so a switch between names and numbers applies to the next one.
             var style = CueStyle;
-            var cues = PureDrillCuePlan.Create(drill, style);
+            var cues = PureDrillCuePlan.Create(drill, style, _stance);
             IReadOnlyList<AudioFragmentKey> words = shortened ? [.. cues.Units[0].Take(2)] : cues.Units[0];
             var estimate = await EstimateAsync(words, cues.FragmentGap);
             if (estimate is not { } speech)
@@ -1154,7 +1157,7 @@ internal sealed class WorkoutRun
     /// <summary>Whether a drill can still start before <paramref name="deadline"/>: there is time left and its opening announcement, if any, ends in it.</summary>
     private async Task<bool> IntroFitsAsync(DrillPlan drill, TimeSpan deadline)
     {
-        var intro = PureDrillCuePlan.Create(drill, CueStyle).Intro;
+        var intro = PureDrillCuePlan.Create(drill, CueStyle, _stance).Intro;
         var speech = intro.Count == 0 ? TimeSpan.Zero : await EstimateAsync(intro, TimeSpan.Zero) ?? TimeSpan.Zero;
         return Elapsed + speech < deadline;
     }
@@ -1181,7 +1184,7 @@ internal sealed class WorkoutRun
 
     private async Task RunDrillAsync(DrillPlan drill, TimeSpan blockEnd, TimeSpan offsetInDrill)
     {
-        var cues = PureDrillCuePlan.Create(drill, CueStyle);
+        var cues = PureDrillCuePlan.Create(drill, CueStyle, _stance);
         var countdownStart = Elapsed;
         var exercise = IsCountedDown(drill);
         var intro = cues.Intro;
@@ -1219,7 +1222,7 @@ internal sealed class WorkoutRun
         while (!exhausted && cues.Units.Count > 0 && Elapsed < drillEnd && !IsSkipRequested())
         {
             var style = CueStyle;
-            var unit = PureDrillCuePlan.Create(drill, style).UnitAt(unitIndex++)!;
+            var unit = PureDrillCuePlan.Create(drill, style, _stance).UnitAt(unitIndex++)!;
             await SaveCheckpointAsync(force: false);
             var (lastStart, pace) = Now();
             var maxDelay = PureCommandSchedule.ScaledInterval(cues.UnitInterval, pace);
@@ -1331,7 +1334,7 @@ internal sealed class WorkoutRun
     /// <summary>The announcement and the whole remaining countdown of a drill.</summary>
     private async Task<TimeSpan> FullLengthAsync(DrillPlan drill, TimeSpan offsetInDrill)
     {
-        var intro = PureDrillCuePlan.Create(drill, CueStyle).Intro;
+        var intro = PureDrillCuePlan.Create(drill, CueStyle, _stance).Intro;
         var speech = intro.Count == 0 ? TimeSpan.Zero : await EstimateAsync(intro, TimeSpan.Zero) ?? TimeSpan.Zero;
         return speech + (drill.Duration - offsetInDrill);
     }
