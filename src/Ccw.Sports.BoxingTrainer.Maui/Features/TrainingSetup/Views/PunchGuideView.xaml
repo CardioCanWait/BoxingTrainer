@@ -22,7 +22,7 @@
                         <DataTemplate x:DataType="vm:PunchGuideItem">
                             <Border Style="{StaticResource PunchGuideCard}">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
-                                    <Image Source="{Binding Image}" Style="{StaticResource PunchGuideImage}" />
+                                    <Image Source="{Binding Image}" ScaleX="{Binding ImageScaleX}" Style="{StaticResource PunchGuideImage}" />
                                     <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource SpacingSm}" VerticalOptions="Center">
                                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingMd}">
                                             <Label Text="{Binding Number}" Style="{StaticResource PunchGuideNumber}" />
@@ -35,7 +35,7 @@
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
-                <Label Text="{x:Static res:AppResources.VoiceCuesSideHint}" Style="{StaticResource BodyText}" />
+                <Label Text="{Binding SideHint}" Style="{StaticResource BodyText}" />
             </VerticalStackLayout>
         </ScrollView>
         <Grid>

@@ -51,6 +51,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddScreen<WorkoutSurveyPage, WorkoutSurveyViewModel>();
         services.AddWidgetsFeature();
         services.AddTransient<SportChoiceViewModel>();
+        services.AddTransient<StanceChoiceViewModel>();
         services.AddTransient<CoachSetupViewModel>();
         services.AddScreen<TrainingSettingsPage, TrainingSettingsViewModel>();
         services.AddSingleton<OnboardingService>();

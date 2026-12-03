@@ -21,9 +21,11 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 /// <summary>
 /// The <see cref="IAppNavigationService"/> over MAUI Shell: it exists so that ViewModels and services never reference <c>Shell.Current</c> directly. Every
 /// target goes through one null-safe helper, so each operation does nothing before the Shell exists (headless and unit-test execution) instead of throwing.
+/// The punch guide it opens takes its names from <see cref="WorkoutTexts"/>.
 /// </summary>
-public sealed class AppNavigationService : IAppNavigationService
+public sealed class AppNavigationService(WorkoutTexts? workoutTexts = null) : IAppNavigationService
 {
+    private readonly WorkoutTexts _workoutTexts = workoutTexts ?? new WorkoutTexts();
     private int _sheetOpen;
 
     /// <inheritdoc />
@@ -54,7 +56,7 @@ public sealed class AppNavigationService : IAppNavigationService
         }
 
         var closer = new PopupCloser();
-        return ShowSheetAsync(new PunchGuideView(new PunchGuideViewModel(closer), closer, page.Height));
+        return ShowSheetAsync(new PunchGuideView(new PunchGuideViewModel(closer, _workoutTexts), closer, page.Height));
     }
 
     /// <inheritdoc />

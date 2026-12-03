@@ -108,7 +108,7 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
             DrillExecutionMode.CalledCombination => Format(AppResources.SummaryDrillRepeated, PureActiveWorkoutDisplay.FormatClock(drill.Duration)),
             _ => throw new ArgumentOutOfRangeException(nameof(drill), drill.Mode, "Unknown drill mode."),
         };
-        var techniques = string.Join(TechniqueSeparator, drill.Techniques.Select(t => TechniqueName(t.TechniqueId)));
+        var techniques = string.Join(TechniqueSeparator, workoutTexts.TechniqueNames([.. drill.Techniques.Select(t => t.TechniqueId)]));
         return new SummaryDrillView(techniques, description, drill.IsFinisher ? AppResources.SummaryFinisher : null);
     }
 

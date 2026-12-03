@@ -34,4 +34,31 @@ public static class PureFighterStance
     /// <param name="orientation">Whether an earlier stance switch of the same sequence exchanged lead and rear.</param>
     public static bool IsLeft(bool isLead, FighterStance stance, StanceOrientation orientation = StanceOrientation.Original) =>
         isLead ^ (stance == FighterStance.Southpaw) ^ (orientation == StanceOrientation.Switched);
+
+    /// <summary>
+    /// For each technique of one combination, in order, whether the lead side is the left side at that moment. A technique whose
+    /// <see cref="StanceEffect"/> is <see cref="StanceEffect.Changes"/> exchanges the sides for the techniques after it. The written
+    /// counterpart of the tracking <see cref="Audio.PureSpokenTechniques"/> does for the spoken clips.
+    /// </summary>
+    /// <param name="techniqueIds">The technique ids of one combination, in order.</param>
+    /// <param name="stance">The user's own stance.</param>
+    /// <param name="catalog">Source of each technique's stance effect; ids missing from it have no effect.</param>
+    public static IReadOnlyList<bool> LeadIsLeft(IReadOnlyList<string> techniqueIds, FighterStance stance, TechniqueCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(techniqueIds);
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        var sides = new bool[techniqueIds.Count];
+        var orientation = StanceOrientation.Original;
+        for (var i = 0; i < sides.Length; i++)
+        {
+            sides[i] = IsLeft(true, stance, orientation);
+            if (catalog.TryGet(techniqueIds[i], out var definition) && definition.StanceEffect == StanceEffect.Changes)
+            {
+                orientation = orientation == StanceOrientation.Original ? StanceOrientation.Switched : StanceOrientation.Original;
+            }
+        }
+
+        return sides;
+    }
 }

@@ -244,32 +244,74 @@
     <value>Automaattinen paivitys (koskee kaikkia widgetteja)</value><comment>Section label for the auto-refresh interval setting. Clarifies the setting affects every widget, not just one. ccw-localization-max-chars: 60</comment></data>
   <data name="VoiceCuesPunchGuideHeading" xml:space="preserve">
     <value>Kuusi numeroitua iskua</value><comment>Heading of the punch guide pop-up that shows the six standard boxing punches with their numbers and photos. ccw-localization-max-chars: 30</comment></data>
-  <data name="PunchJabName" xml:space="preserve">
-    <value>Jab</value><comment>Name of the standard boxing punch number 1, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
-  <data name="PunchJabDescription" xml:space="preserve">
-    <value>Nopea suora isku etukädellä.</value><comment>One-line description of how punch number 1 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
-  <data name="PunchCrossName" xml:space="preserve">
-    <value>Cross</value><comment>Name of the standard boxing punch number 2, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
-  <data name="PunchCrossDescription" xml:space="preserve">
-    <value>Suora isku takakädellä lantiota kiertäen.</value><comment>One-line description of how punch number 2 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
-  <data name="PunchLeadHookName" xml:space="preserve">
-    <value>Etukoukku</value><comment>Name of the standard boxing punch number 3, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
-  <data name="PunchLeadHookDescription" xml:space="preserve">
-    <value>Lyhyt kaari päähän etukädellä.</value><comment>One-line description of how punch number 3 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
-  <data name="PunchRearHookName" xml:space="preserve">
-    <value>Takakoukku</value><comment>Name of the standard boxing punch number 4, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
-  <data name="PunchRearHookDescription" xml:space="preserve">
-    <value>Lyhyt kaari päähän takakädellä.</value><comment>One-line description of how punch number 4 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
-  <data name="PunchLeadUppercutName" xml:space="preserve">
-    <value>Etualakoukku</value><comment>Name of the standard boxing punch number 5, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
-  <data name="PunchLeadUppercutDescription" xml:space="preserve">
-    <value>Ylöspäin suuntautuva isku leukaan etukädellä.</value><comment>One-line description of how punch number 5 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
-  <data name="PunchRearUppercutName" xml:space="preserve">
-    <value>Taka-alakoukku</value><comment>Name of the standard boxing punch number 6, shown on its card in the punch guide pop-up. Use the established boxing term of the language; "lead" means the hand nearest the opponent and "rear" the hand furthest from it (same words as the hint VoiceCuesSideHint). Never use left or right. ccw-localization-max-chars: 24</comment></data>
-  <data name="PunchRearUppercutDescription" xml:space="preserve">
-    <value>Ylöspäin suuntautuva isku leukaan takakädellä.</value><comment>One-line description of how punch number 6 is thrown, shown on its card in the punch guide pop-up. "Lead" is the hand nearest the opponent and "rear" the hand furthest from it. ccw-localization-max-chars: 60</comment></data>
+  <data name="PunchJabLeftDescription" xml:space="preserve">
+    <value>Nopea suora isku vasemmalla kädellä.</value>
+    <comment>One-line description of how the jab is thrown with the left hand, shown on its card in the punch guide pop-up to users whose stance uses that hand for this punch. The side is the fighter's own left. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="PunchJabRightDescription" xml:space="preserve">
+    <value>Nopea suora isku oikealla kädellä.</value>
+    <comment>One-line description of how the jab is thrown with the right hand, shown on its card in the punch guide pop-up to users whose stance uses that hand for this punch. The side is the fighter's own right. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="PunchCrossLeftDescription" xml:space="preserve">
+    <value>Suora isku vasemmalla kädellä lantiota kiertäen.</value>
+    <comment>One-line description of how the cross is thrown with the left hand, shown on its card in the punch guide pop-up to users whose stance uses that hand for this punch. The side is the fighter's own left. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="PunchCrossRightDescription" xml:space="preserve">
+    <value>Suora isku oikealla kädellä lantiota kiertäen.</value>
+    <comment>One-line description of how the cross is thrown with the right hand, shown on its card in the punch guide pop-up to users whose stance uses that hand for this punch. The side is the fighter's own right. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="PunchHookLeftDescription" xml:space="preserve">
+    <value>Lyhyt kaari päähän vasemmalla kädellä.</value>
+    <comment>One-line description of how a hook is thrown with the left hand, shown on its card in the punch guide pop-up to users whose stance uses that hand for this punch. The side is the fighter's own left. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="PunchHookRightDescription" xml:space="preserve">
+    <value>Lyhyt kaari päähän oikealla kädellä.</value>
+    <comment>One-line description of how a hook is thrown with the right hand, shown on its card in the punch guide pop-up to users whose stance uses that hand for this punch. The side is the fighter's own right. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="PunchUppercutLeftDescription" xml:space="preserve">
+    <value>Ylöspäin suuntautuva isku leukaan vasemmalla.</value>
+    <comment>One-line description of how an uppercut is thrown with the left hand, shown on its card in the punch guide pop-up to users whose stance uses that hand for this punch. The side is the fighter's own left. ccw-localization-max-chars: 60</comment>
+  </data>
+  <data name="PunchUppercutRightDescription" xml:space="preserve">
+    <value>Ylöspäin suuntautuva isku leukaan oikealla.</value>
+    <comment>One-line description of how an uppercut is thrown with the right hand, shown on its card in the punch guide pop-up to users whose stance uses that hand for this punch. The side is the fighter's own right. ccw-localization-max-chars: 60</comment>
+  </data>
   <data name="VoiceCuesSideHint" xml:space="preserve">
-    <value>Ellei toisin sanota, isku tehdään edelliselle vastakkaiselle puolelle. Samalle puolelle tulevat iskut ovat "etu" tai "taka", esim. "jab, cross, takakoukku".</value><comment>Hint under the punch guide cards. By default the side alternates from the previous move (after a cross, a hook is a lead hook); when a move should be on the same side as the previous one, the coach says lead (hand or leg nearest the opponent) or rear (furthest from the opponent) first. Keep the quoted example consistent with the translated move names. Never use left or right. ccw-localization-max-chars: 190</comment></data>
+    <value>Ellei toisin sanota, isku tehdään edelliselle vastakkaiselle puolelle. Saman puolen iskuissa sanotaan "vasen" tai "oikea", esim. "jab, cross, oikea koukku".</value>
+    <comment>Hint under the punch guide cards, shown to users in the orthodox stance. By default the side alternates from the previous move (after a cross, a hook is thrown with the other hand); when a move should be on the same side as the previous one, the coach says left or right (the fighter's own side) first. Keep the quoted example consistent with the translated move names. ccw-localization-max-chars: 190</comment>
+  </data>
+  <data name="VoiceCuesSideHintSouthpaw" xml:space="preserve">
+    <value>Ellei toisin sanota, isku tehdään edelliselle vastakkaiselle puolelle. Saman puolen iskuissa sanotaan "vasen" tai "oikea", esim. "jab, cross, vasen koukku".</value>
+    <comment>Hint under the punch guide cards, shown to users in the southpaw stance. By default the side alternates from the previous move (after a cross, a hook is thrown with the other hand); when a move should be on the same side as the previous one, the coach says left or right (the fighter's own side) first. Keep the quoted example consistent with the translated move names. ccw-localization-max-chars: 190</comment>
+  </data>
+  <data name="StanceHeading" xml:space="preserve">
+    <value>Asento</value>
+    <comment>Heading above the choice of fighting stance (orthodox or southpaw) in the settings. Use the established boxing term. ccw-localization-max-chars: 24</comment>
+  </data>
+  <data name="OnboardingStanceTitle" xml:space="preserve">
+    <value>Missä asennossa ottelet?</value>
+    <comment>Title of the setup tour page that asks the user for their fighting stance. ccw-localization-max-chars: 40</comment>
+  </data>
+  <data name="OnboardingStanceText" xml:space="preserve">
+    <value>Valmentaja sanoo vasen ja oikea sen mukaan. Etkö tiedä? Valitse ortodoksi.</value>
+    <comment>Short text under that title: the coach names left and right according to the stance; a user who does not know should pick the orthodox one (use the same name as StanceOrthodoxName). ccw-localization-max-chars: 90</comment>
+  </data>
+  <data name="StanceOrthodoxName" xml:space="preserve">
+    <value>Ortodoksi</value>
+    <comment>Name of the stance with the left foot and left hand in front. Use the established boxing term of the language, not a word-for-word translation. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="StanceOrthodoxDescription" xml:space="preserve">
+    <value>Vasen jalka ja käsi edessä. Yleinen oikeakätisillä.</value>
+    <comment>Description under the orthodox stance picture. The sides are the fighter's own. ccw-localization-max-chars: 70</comment>
+  </data>
+  <data name="StanceSouthpawName" xml:space="preserve">
+    <value>Southpaw</value>
+    <comment>Name of the stance with the right foot and right hand in front. Use the established boxing term of the language, not a word-for-word translation. ccw-localization-max-chars: 20</comment>
+  </data>
+  <data name="StanceSouthpawDescription" xml:space="preserve">
+    <value>Oikea jalka ja käsi edessä. Yleinen vasenkätisillä.</value>
+    <comment>Description under the southpaw stance picture. The sides are the fighter's own. ccw-localization-max-chars: 70</comment>
+  </data>
   <data name="RefreshIntervalFormat" xml:space="preserve">
     <value>Paivita automaattisesti {0:F0} minuutin valein</value><comment>Dynamic label showing the selected auto-refresh interval. {0} is replaced by a number — preserve it exactly. ccw-localization-max-chars: 55</comment></data>
   <data name="AppearanceLabel" xml:space="preserve">
@@ -829,171 +871,187 @@
   </data>
   <data name="TechniqueJab" xml:space="preserve">
     <value>Jab</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Quick straight punch with the lead (front) hand. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Straight punch with the front hand: the left hand in the orthodox stance, the right hand in the southpaw stance. This string is shown to users in the orthodox stance; if the language names this punch by its side, use the side for that stance. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueJabSouthpaw" xml:space="preserve">
+    <value>Jab</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Straight punch with the front hand: the left hand in the orthodox stance, the right hand in the southpaw stance. This string is shown to users in the southpaw stance; if the language names this punch by its side, use the side for that stance. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueCross" xml:space="preserve">
     <value>Cross</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Straight punch with the rear (back) hand. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Straight punch with the back hand: the right hand in the orthodox stance, the left hand in the southpaw stance. This string is shown to users in the orthodox stance; if the language names this punch by its side, use the side for that stance. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueLeadHook" xml:space="preserve">
-    <value>Etukäden koukku</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Curved punch to the head with the lead hand. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueCrossSouthpaw" xml:space="preserve">
+    <value>Cross</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Straight punch with the back hand: the right hand in the orthodox stance, the left hand in the southpaw stance. This string is shown to users in the southpaw stance; if the language names this punch by its side, use the side for that stance. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueRearHook" xml:space="preserve">
-    <value>Takakäden koukku</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Curved punch to the head with the rear hand. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueLeftHook" xml:space="preserve">
+    <value>Vasen koukku</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Curved punch to the head with the left hand. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueLeadUppercut" xml:space="preserve">
-    <value>Etukäden alakoukku</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Rising punch from below with the lead hand. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueRightHook" xml:space="preserve">
+    <value>Oikea koukku</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Curved punch to the head with the right hand. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueRearUppercut" xml:space="preserve">
-    <value>Takakäden alakoukku</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Rising punch from below with the rear hand. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueLeftUppercut" xml:space="preserve">
+    <value>Vasen alakoukku</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Rising punch from below with the left hand. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueRightUppercut" xml:space="preserve">
+    <value>Oikea alakoukku</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Rising punch from below with the right hand. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueBodyJab" xml:space="preserve">
     <value>Jab vartaloon</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Jab aimed at the body. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Jab aimed at the body (front hand: left when orthodox, right when southpaw). This string is shown to users in the orthodox stance; if the language names this punch by its side, use the side for that stance. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueBodyJabSouthpaw" xml:space="preserve">
+    <value>Jab vartaloon</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Jab aimed at the body (front hand: left when orthodox, right when southpaw). This string is shown to users in the southpaw stance; if the language names this punch by its side, use the side for that stance. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueBodyCross" xml:space="preserve">
     <value>Cross vartaloon</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Cross aimed at the body. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Cross aimed at the body (back hand: right when orthodox, left when southpaw). This string is shown to users in the orthodox stance; if the language names this punch by its side, use the side for that stance. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueLeadBodyHook" xml:space="preserve">
-    <value>Etukäden vartalokoukku</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Hook with the lead hand aimed at the body (liver/ribs). ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueBodyCrossSouthpaw" xml:space="preserve">
+    <value>Cross vartaloon</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Cross aimed at the body (back hand: right when orthodox, left when southpaw). This string is shown to users in the southpaw stance; if the language names this punch by its side, use the side for that stance. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueRearBodyHook" xml:space="preserve">
-    <value>Takakäden vartalokoukku</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Hook with the rear hand aimed at the body. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueLeftBodyHook" xml:space="preserve">
+    <value>Vasen vartalokoukku</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Hook with the left hand aimed at the body (liver/ribs). ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueLeadTeep" xml:space="preserve">
-    <value>Etujalan front kick</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Muay Thai push kick with the lead leg (also called front kick / push kick). ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueRightBodyHook" xml:space="preserve">
+    <value>Oikea vartalokoukku</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Hook with the right hand aimed at the body. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueRearTeep" xml:space="preserve">
-    <value>Takajalan front kick</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Muay Thai push kick with the rear leg. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueLeftTeep" xml:space="preserve">
+    <value>Vasen front kick</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Muay Thai push kick with the left leg (also called front kick / push kick). ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueLeadLowKick" xml:space="preserve">
-    <value>Etujalan low kick</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Kick to the thigh/leg with the lead leg. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueRightTeep" xml:space="preserve">
+    <value>Oikea front kick</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Muay Thai push kick with the right leg. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueRearLowKick" xml:space="preserve">
-    <value>Takajalan low kick</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Kick to the thigh/leg with the rear leg. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueLeftLowKick" xml:space="preserve">
+    <value>Vasen low kick</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Kick to the thigh/leg with the left leg. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueLeadMiddleKick" xml:space="preserve">
-    <value>Etujalan middle kick</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Roundhouse kick to the body/ribs with the lead leg. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueRightLowKick" xml:space="preserve">
+    <value>Oikea low kick</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Kick to the thigh/leg with the right leg. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueRearMiddleKick" xml:space="preserve">
-    <value>Takajalan middle kick</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Roundhouse kick to the body/ribs with the rear leg. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueLeftMiddleKick" xml:space="preserve">
+    <value>Vasen middle kick</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Roundhouse kick to the body/ribs with the left leg. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueLeadHighKick" xml:space="preserve">
-    <value>Etujalan high kick</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Roundhouse kick to the head with the lead leg. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueRightMiddleKick" xml:space="preserve">
+    <value>Oikea middle kick</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Roundhouse kick to the body/ribs with the right leg. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueRearHighKick" xml:space="preserve">
-    <value>Takajalan high kick</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Roundhouse kick to the head with the rear leg. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueLeftHighKick" xml:space="preserve">
+    <value>Vasen high kick</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Roundhouse kick to the head with the left leg. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueRightHighKick" xml:space="preserve">
+    <value>Oikea high kick</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Roundhouse kick to the head with the right leg. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueSwitchKick" xml:space="preserve">
     <value>Vaihtopotku</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Kick where the fighter quickly swaps the legs and kicks with the new lead leg. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Kick where the fighter quickly swaps the legs and kicks with the new lead leg. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueLeadKnee" xml:space="preserve">
-    <value>Etujalan polvi</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Knee strike with the lead leg. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueLeftKnee" xml:space="preserve">
+    <value>Vasen polvi</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Knee strike with the left leg. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueRearKnee" xml:space="preserve">
-    <value>Takajalan polvi</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Knee strike with the rear leg. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueRightKnee" xml:space="preserve">
+    <value>Oikea polvi</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Knee strike with the right leg. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueLeadElbow" xml:space="preserve">
-    <value>Etukäden kyynärpää</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Elbow strike with the lead arm. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueLeftElbow" xml:space="preserve">
+    <value>Vasen kyynärpää</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Elbow strike with the left arm. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueRearElbow" xml:space="preserve">
-    <value>Takakäden kyynärpää</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Elbow strike with the rear arm. ccw-localization-max-chars: 28</comment>
+  <data name="TechniqueRightElbow" xml:space="preserve">
+    <value>Oikea kyynärpää</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Elbow strike with the right arm. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueDownwardElbow" xml:space="preserve">
     <value>Kyynärpää alaspäin</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Elbow strike chopping downward. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Elbow strike chopping downward. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueSlip" xml:space="preserve">
     <value>Väistö</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: moving the head off the line of a punch. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Defence: moving the head off the line of a punch. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueDuck" xml:space="preserve">
     <value>Painuminen</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: dropping under a punch or kick. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Defence: dropping under a punch or kick. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueRoll" xml:space="preserve">
     <value>Koukun alitus</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: bending and rolling under a hook. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Defence: bending and rolling under a hook. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueLeanBack" xml:space="preserve">
     <value>Taakse nojaus</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: leaning the upper body back out of range. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Defence: leaning the upper body back out of range. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueParry" xml:space="preserve">
     <value>Käsitorjunta</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: slapping a punch aside with the hand. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Defence: slapping a punch aside with the hand. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueBlockHigh" xml:space="preserve">
     <value>Torjunta ylös</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: blocking a strike to the head with the guard. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Defence: blocking a strike to the head with the guard. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueBlockBody" xml:space="preserve">
     <value>Torjunta vartalolle</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: blocking a strike to the body. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Defence: blocking a strike to the body. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueCheckKick" xml:space="preserve">
     <value>Potkun torjunta</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Defence: lifting the shin to stop an incoming leg kick. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Defence: lifting the shin to stop an incoming leg kick. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueStepBack" xml:space="preserve">
     <value>Askel taakse</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Footwork: stepping backward. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Footwork: stepping backward. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueStepForward" xml:space="preserve">
     <value>Askel eteen</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Footwork: stepping forward. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Footwork: stepping forward. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniquePivot" xml:space="preserve">
     <value>Pivot</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Footwork: turning on the front foot to change the angle. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Footwork: turning on the front foot to change the angle. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueSidestep" xml:space="preserve">
     <value>Sivuaskel</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Footwork: stepping to the side. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Footwork: stepping to the side. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueSwitchStance" xml:space="preserve">
     <value>Asennonvaihto</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Footwork: swapping the lead and rear sides (orthodox/southpaw). ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Footwork: swapping which foot is in front (orthodox/southpaw). ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueSprawl" xml:space="preserve">
     <value>Sprawlit</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Conditioning exercise: sprawl (dropping the hips back and down, like a takedown defence). Plural, used as a call. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Conditioning exercise: sprawl (dropping the hips back and down, like a takedown defence). Plural, used as a call. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniquePushup" xml:space="preserve">
     <value>Punnerrukset</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Conditioning exercise. Plural, used as a call. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Conditioning exercise. Plural, used as a call. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueSquatJump" xml:space="preserve">
     <value>Kyykkyhypyt</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Conditioning exercise: jumping out of a squat. Plural, used as a call. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Conditioning exercise: jumping out of a squat. Plural, used as a call. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueMountainClimber" xml:space="preserve">
     <value>Vuorikiipeilijät</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Conditioning exercise: running knees-to-chest in a plank position. Plural, used as a call. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Conditioning exercise: running knees-to-chest in a plank position. Plural, used as a call. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueBurpee" xml:space="preserve">
     <value>Burpeet</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). 'Lead' means the front hand or leg and 'rear' the back hand or leg (stance-relative, never left/right). Conditioning exercise. Plural, used as a call. ccw-localization-max-chars: 28</comment>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Conditioning exercise. Plural, used as a call. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="GoalExplainTechnique" xml:space="preserve">
     <value>Puhtaita, hallittuja yhdistelmiä. Laatu ennen nopeutta.</value>

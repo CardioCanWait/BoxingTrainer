@@ -18,7 +18,7 @@ using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.TrainingSetup;
 
-/// <summary>The first-start setup tour: its four pages, leaving it, and showing again until it was finished or skipped.</summary>
+/// <summary>The first-start setup tour: its five pages, leaving it, and showing again until it was finished or skipped.</summary>
 [TestFixture]
 public sealed class OnboardingTests
 {
@@ -44,19 +44,20 @@ public sealed class OnboardingTests
             style, new VoiceSelectionService(settings, Substitute.For<IAudioManifestPort>()), new VoiceSampleService(rig.Audio, style, rig.Registry),
             Substitute.For<IAppNavigationService>(), Substitute.For<IAppLogger>());
         var sports = new SportChoiceViewModel(new UserPreferencesService(preferences ?? new InMemoryUserPreferencesPort()), new WorkoutTexts(), Substitute.For<IAppLogger>());
-        return new OnboardingViewModel(sports, coach, service, Substitute.For<IAppLogger>());
+        var stance = new StanceChoiceViewModel(new FighterStanceService(settings), Substitute.For<IAppLogger>());
+        return new OnboardingViewModel(sports, stance, coach, service, Substitute.For<IAppLogger>());
     }
 
     [TearDown]
     public void TearDown() => AppResources.Culture = null;
 
-    private (bool, bool, bool, bool) Shown => (_sut.IsWelcomePage, _sut.IsSportsPage, _sut.IsCoachPage, _sut.IsWorkoutPage);
+    private (bool, bool, bool, bool, bool) Shown => (_sut.IsWelcomePage, _sut.IsSportsPage, _sut.IsStancePage, _sut.IsCoachPage, _sut.IsWorkoutPage);
 
     [Test]
-    public void Next_WalksTheFourPagesAndFinishesOnTheLast()
+    public void Next_WalksTheFivePagesAndFinishesOnTheLast()
     {
-        var pages = new List<(bool, bool, bool, bool)> { Shown };
-        for (var i = 0; i < 3; i++)
+        var pages = new List<(bool, bool, bool, bool, bool)> { Shown };
+        for (var i = 0; i < 4; i++)
         {
             _sut.NextCommand.Execute(null);
             pages.Add(Shown);
@@ -66,7 +67,11 @@ public sealed class OnboardingTests
         var startLabel = _sut.NextText;
         _sut.NextCommand.Execute(null);
 
-        Assert.That(pages, Is.EqualTo(new[] { (true, false, false, false), (false, true, false, false), (false, false, true, false), (false, false, false, true) }));
+        Assert.That(pages, Is.EqualTo(new[]
+        {
+            (true, false, false, false, false), (false, true, false, false, false), (false, false, true, false, false),
+            (false, false, false, true, false), (false, false, false, false, true),
+        }));
         Assert.That((doneBeforeStart, startLabel), Is.EqualTo((false, "Start training")));
         Assert.That((_service.IsCompleted, _service.Completion.IsCompleted), Is.EqualTo((true, true)));
     }
@@ -87,6 +92,7 @@ public sealed class OnboardingTests
     [TestCase(1)]
     [TestCase(2)]
     [TestCase(3)]
+    [TestCase(4)]
     public void Skip_OnAnyPage_CompletesTheTour(int page)
     {
         _sut.PageIndex = page;

@@ -15,6 +15,12 @@
                     <views:SportPickerView BindingContext="{Binding Sports}" />
                 </VerticalStackLayout>
             </Border>
+            <Border Style="{StaticResource CompactCard}">
+                <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
+                    <Label Text="{x:Static res:AppResources.StanceHeading}" Style="{StaticResource FormSectionHeading}" SemanticProperties.HeadingLevel="Level2" />
+                    <views:StancePickerView BindingContext="{Binding Stance}" />
+                </VerticalStackLayout>
+            </Border>
             <views:CoachSetupView BindingContext="{Binding Coach}" />
         </VerticalStackLayout>
     </ScrollView>
