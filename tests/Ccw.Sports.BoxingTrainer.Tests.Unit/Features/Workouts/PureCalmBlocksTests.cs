@@ -44,6 +44,31 @@ public sealed class PureCalmBlocksTests
     }
 
     [Test]
+    public void Apply_GivesOtherExercisesAnotherId()
+    {
+        var old = WorkoutPlanFixtures.Workout(warmUp: Fighting("warmup", 20));
+
+        var all = PureCalmBlocks.Apply(old, []);
+        var fewer = PureCalmBlocks.Apply(old, ["jumping-jacks"]);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(fewer.Id, Is.Not.EqualTo(all.Id), "a checkpoint is not resumed on other exercises");
+            Assert.That(PureOptionalBlocks.SourceId(fewer.Id), Is.EqualTo(old.Id));
+        });
+    }
+
+    [Test]
+    public void Apply_KeepsTheBlockIds_SoRoundsCalledLikeABlockDoNotClash()
+    {
+        var old = WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("warmup", 180, 0)], warmUp: Fighting("intro", 20), coolDown: Fighting("outro", 0));
+
+        var plan = PureCalmBlocks.Apply(old, []);
+
+        Assert.That((plan.WarmUp!.Id, plan.CoolDown!.Id), Is.EqualTo(("intro", "outro")));
+    }
+
+    [Test]
     public void Apply_HonoursExcludedExercises()
     {
         var plan = PureCalmBlocks.Apply(WorkoutPlanFixtures.Workout(warmUp: Fighting("warmup", 20)), ["jumping-jacks"]);
