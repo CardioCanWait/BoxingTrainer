@@ -354,7 +354,7 @@ public sealed class WorkoutExecutionRuntimeTests
         rig.Control.Handle(new ResumeWorkoutCommand());
         var summary = await rig.PumpUntilDone(run, Limit);
 
-        Assert.That(rig.Plays("30-seconds").Count() + rig.Plays("20-seconds").Count(), Is.EqualTo(1), "the interrupted drill is announced again");
+        Assert.That(rig.Plays("thirty-seconds-start").Count() + rig.Plays("20-seconds").Count(), Is.EqualTo(1), "the interrupted drill is announced again");
         Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(40).Within(0.3));
     }
 

@@ -11,9 +11,9 @@ namespace Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 /// </summary>
 public interface IAudioManifestPort
 {
-    /// <summary>Returns every available voice, ordered by voice id.</summary>
+    /// <summary>Returns every available voice, the default voice first and the others ordered by voice id.</summary>
     ValueTask<IReadOnlyList<VoicePackInfo>> ListVoicesAsync(CancellationToken cancellationToken);
 
-    /// <summary>Returns the manifest of the voice <paramref name="voiceId"/>, or of the first available voice when it is null or no longer available.</summary>
+    /// <summary>Returns the manifest of the voice <paramref name="voiceId"/>, or of the default (first available) voice when it is null or no longer available.</summary>
     ValueTask<AudioManifest> GetManifestAsync(string? voiceId, CancellationToken cancellationToken);
 }

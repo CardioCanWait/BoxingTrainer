@@ -140,6 +140,12 @@ English,Spanish,Portuguese (Brazil),French,German,Japanese,Korean,Chinese (Simpl
 - Read `AGENTS.architecture.md` before architectural changes.
 - Prefer fixing architecture in code over suppression; suppression is a last resort with justification.
 
+# Coach voice recordings
+- The voice for new and re-recorded coach lines is the one whose `voice-generation/<locale>/<voice>/voice.json` has `recordNewPhrases: true` (now Graham, Fish Audio, also the app's default voice). Each voice has its own folder with that file, which only says who speaks: character, provider (Fish Audio or ElevenLabs), model, voice id, source page, and whether it is the default or incomplete. Read it before recording anything; add a new voice as a new folder with its own `voice.json`.
+- Wordings live once per locale in `voice-generation/<locale>/tones/normal.json`, `energetic.json` and `relaxing.json`, shared by all voices. Each tone file holds its description, the instruction sent to the model and, per phrase key, one or more wordings (write the text exactly as it should be said). The request sent is `[instruction] wording` (Fish Audio syntax; another provider may need its own).
+- After editing run `python3 scripts/generate-voice-pack.py voice-generation/en-us/graham` (use `--dry-run` first). It records only what is missing or changed, removes what is no longer listed, trims, and writes the pack's `audio-manifest.json`, the only file the app reads (files, measured lengths, SHA-256). It spends OpenRouter credits: ask the owner first. Unit tests check that every complete voice has every recording, that each index matches its files and that the tone files cover what the app can say.
+- Which tone the app asks for is one table, `PureCoachTone`: rounds are energetic except the listed informative lines and encouragement; lead-in, warm-up, rests and closing normal; cool-down relaxing. Never normalise loudness: quiet lines are meant to be quieter.
+
 # Store listing & privacy policy
 - The Boxing Trainer app page lives on cardiocanwait.com (`https://www.cardiocanwait.com/boxingtrainer/`; privacy policy: `https://www.cardiocanwait.com/boxingtrainer/privacy.html`), and that page hosts the privacy policy.
 - Use that page URL as the app website, and the same page as the privacy policy URL, in store consoles (Google Play Console etc.).

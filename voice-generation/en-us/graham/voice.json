@@ -11,10 +11,6 @@
   "locale": "en-US",
   "responseFormat": "mp3",
   "recordNewPhrases": true,
-  "directions": {
-    "calm": "Very soft, quiet, calm and relaxing voice, slow and gentle, low energy, like guiding a relaxation; not energetic, never announcing, never shouting",
-    "motivating": "Motivating coach, steady and supportive, positive energy; speaking clearly, not shouting, never tense or angry",
-    "push": "Coach urging the athlete through the last seconds; more intense and uplifting, motivating, never angry",
-    "command": "Very energetic, loud and driving boxing coach calling a command in the middle of a hard round; short punchy call; crisp consonants; no extra words"
-  }
+  "isDefault": true,
+  "incomplete": false
 }

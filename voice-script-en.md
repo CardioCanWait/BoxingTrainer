@@ -2,27 +2,13 @@
 
 Source of truth: `PureAudioVocabulary` (Primitives), `AudioInstructionCue` / `AudioTransitionCue` / `AudioFeedbackCue` (Domain/Audio),
 `DefaultTechniqueVocabulary` (Domain/Techniques), `PureVoicePackLayout` (Primitives), as of master `efb1f4c`.
-Total: **134 recordings** = 77 technique + 6 instruction + 34 transition (7 cues and 27 coach line wordings) + 6 feedback + 11 duration.
+Total: **115 phrase keys** = 77 technique + 6 instruction + 15 transition (7 cues and 8 more coach lines) + 6 feedback + 11 duration. Which of them each tone records is in the tone files.
 Technique phrases and the spoken wording of durations are proposals; the instruction, transition and feedback phrases are fixed by the code comments.
 
-## Output rules for the generating agent
+## Recording (BXT-45)
+This file documents the meaning of the phrase keys. The wordings and how they are said are in `voice-generation/en-us/tones/{normal,energetic,relaxing}.json`; to record, follow the "Coach voice recordings" note in `AGENTS.md`. A recording is `voices/{assetFolder}/{tone}/{category}/{name}/{take}.mp3`, one take per wording. A new phrase goes into this file and into every tone file the app says it in. Keys are lowercase kebab-case and are not renamed. A coach line with several wordings has one key (for example `transition.rest-start`), not numbered keys.
 
-- Generic batch input: `voice-requests/boxingtrainer-en.jsonl`. Each JSONL row has an `id`, exact `text`, and relative `output` path; the CLI does not parse this Markdown table or contain BoxingTrainer-specific rules.
-- Language/locale: English, `en-US`. Suggested voice id: `en-us-coach` (1 to 64 chars of letters, digits, `-`, `_`, `.`; must not start with a dot).
-- One file per row below. The JSONL `output` path is relative to the selected output directory and follows `voices/{voiceId}/{category}/{name}.mp3`, with category lowercase (`technique`, `instruction`, `duration`, `transition`, `feedback`).
-  Example: `voices/en-us-coach/technique/left-hook.mp3`.
-- Key = `category.name` (for example `technique.left-hook`). Names are lowercase kebab-case and must not be changed.
-- Voice: a single consistent coach voice, clear, firm, energetic, loud enough to be heard over music and gym noise. Same voice, pace and loudness for every file.
-- Each file is ONE short phrase, spoken exactly as written in the "Spoken text" column, with no extra words and no sentence-final trailing breath or noise.
-- Trim phrase-edge silence after generation to about 50 ms or less at the start and about 100 ms or less at the end, with no sentence-final trailing breath or noise. Do not generate pause files or add silence buffers to phrase assets; the application controls pauses and fragment timing during playback. The scheduler concatenates fragments (for example `technique.jab` + `technique.cross` + `technique.left-hook`), so techniques must sound natural when chained, with neutral intonation and no falling "end of sentence" tone. Techniques are commands, spoken as short punchy calls.
-- Durations are whole phrases and are never built from digit fragments.
-- Techniques are also used in drill announcements, for example "Burpees" followed by "Thirty seconds!", so conditioning names are spoken in a form that works as both a command and an announcement.
-- Keep the CLI generation manifest alongside the audio. It records each phrase key, exact text, output path, model, voice, locale, response format, byte size and OpenRouter generation id, but not duration or edge silence. Also produce the application timing manifest with each trimmed file's duration, measured leading and trailing silence, voice id and locale. It has no file paths or URLs. The application schedules pauses between phrase files.
-- Do not add recordings that are not listed. Do not rename keys.
-
-The 2 warm-up movements and 13 cool-down exercises added in BXT-47 are recorded with Graham only; the Peter Griff pack is closed and does not hold them. Their calm takes and generation manifest are in `voice-generation/en-us/graham`, in the layout of BXT-45's recording tool, which trims and packages them once the phrases are listed in its `phrases.json` (tone `calm`).
-
-## 1. Techniques (77): `voices/{voiceId}/technique/{name}`
+## 1. Techniques (77)
 
 Sided techniques are recorded as "left" and "right". The app picks the side from the technique's lead or rear limb and the user's stance (orthodox: lead is left; southpaw: lead is right), so one set of clips serves both stances.
 
@@ -140,7 +126,7 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 | technique.knees-to-chest | Knees to chest |
 | technique.deep-breathing | Deep breathing |
 
-## 2. Instructions (6): `voices/{voiceId}/instruction/{name}`
+## 2. Instructions (6)
 | Key | Spoken text |
 |---|---|
 | instruction.keep-guard-up | Hands up! |
@@ -152,7 +138,7 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 
 Note: `instruction.switch-stance` and `technique.switch-stance` are two separate recordings with the same wording; the instruction is a coaching cue, the technique is a drilled movement. Record both, and they may be identical.
 
-## 3. Transitions (7): `voices/{voiceId}/transition/{name}`
+## 3. Transitions (7)
 | Key | Spoken text |
 |---|---|
 | transition.get-ready | Get ready |
@@ -163,7 +149,7 @@ Note: `instruction.switch-stance` and `technique.switch-stance` are two separate
 | transition.last-round | Last round |
 | transition.workout-complete | Workout complete |
 
-## 4. Feedback (6): `voices/{voiceId}/feedback/{name}`
+## 4. Feedback (6)
 | Key | Spoken text | Context |
 |---|---|---|
 | feedback.good | Good! | encouragement |
@@ -173,7 +159,7 @@ Note: `instruction.switch-stance` and `technique.switch-stance` are two separate
 | feedback.slowing-down | Okay, slowing down! | spoken right after the user pressed Slower |
 | feedback.speeding-up | Speeding up! | spoken right after the user pressed Faster |
 
-## 5. Durations (11): `voices/{voiceId}/duration/{name}`
+## 5. Durations (11)
 Whole phrases, used in drill announcements after the technique name(s).
 | Key | Spoken text |
 |---|---|
@@ -189,41 +175,5 @@ Whole phrases, used in drill announcements after the technique name(s).
 | duration.3-minutes | Three minutes! |
 | duration.5-minutes | Five minutes! |
 
-## 6. Coach line wordings (27): `voices/{voiceId}/transition/{name}`
-Extra wordings of repeated coach lines (`PureCoachLines`, BXT-26). The first wording of a line that already had a recording keeps its original key
-(for example `transition.ten-seconds-left`, `duration.30-seconds`); the numbered keys are alternatives the app rotates through.
-| Key | Spoken text |
-|---|---|
-| transition.two-minutes-left | Two minutes left |
-| transition.two-minutes-left-2 | Only two minutes remaining |
-| transition.two-minutes-left-3 | Last two minutes |
-| transition.one-minute-left | One minute left |
-| transition.one-minute-left-2 | Last minute |
-| transition.one-minute-left-3 | Sixty seconds to go |
-| transition.thirty-seconds-left-2 | Half a minute to go |
-| transition.thirty-seconds-left-3 | Thirty seconds left |
-| transition.thirty-seconds-start-2 | Half a minute |
-| transition.thirty-seconds-start-3 | Thirty seconds, go |
-| transition.twenty-seconds-left-2 | Only twenty seconds |
-| transition.twenty-seconds-left-3 | Twenty to go |
-| transition.ten-seconds-left-2 | Last ten seconds |
-| transition.ten-seconds-left-3 | Ten more seconds |
-| transition.finisher | Finisher! |
-| transition.finisher-2 | Time to finish strong |
-| transition.finisher-3 | Last push |
-| transition.rest-start-2 | Take a breather |
-| transition.rest-start-3 | Recover now |
-| transition.next-round | Hands up for the next one |
-| transition.next-round-2 | Get ready for the next round |
-| transition.next-round-3 | Next round coming up |
-| transition.last-round-coming | Last one coming up |
-| transition.last-round-coming-2 | One more round to go |
-| transition.last-round-coming-3 | Final round is next |
-| transition.last-round-2 | Final round |
-| transition.last-round-3 | This is the last one |
-
-## Checklist for the agent
-1. From the BoxingTrainer checkout root, follow the OpenRouter TTS skill's BoxingTrainer batch example to produce all 134 files with exactly the paths above; select a model and voice it supports, plus the desired delivery instructions.
-2. Retain the CLI generation manifest (model, voice, locale, format, generation id, exact phrase, output path and byte size) under the voice-pack output tree, separate from audio files. Separately trim phrase-edge silence and produce the application timing manifest (duration, leading silence and trailing silence after trimming, voice id and locale). App playback owns pause timing; the generator does not add pause assets or silence buffers.
-3. Verify there are no missing or extra keys: 77 technique, 6 instruction, 34 transition, 6 feedback, 11 duration.
-4. Listen-check or measure that no file clips the first or last word.
+## 6. Coach lines (11): `transition.{name}`
+Repeated coach lines (`PureCoachLines`, BXT-26), each recorded in several wordings: two-minutes-left, one-minute-left, thirty-seconds-left, thirty-seconds-start, twenty-seconds-left, ten-seconds-left, finisher, rest-start, next-round, last-round-coming, last-round.

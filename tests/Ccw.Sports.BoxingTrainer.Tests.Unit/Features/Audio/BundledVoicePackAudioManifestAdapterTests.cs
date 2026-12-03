@@ -17,9 +17,9 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
     ];
 
     [Test]
-    public async Task GetManifestAsync_ReturnsEveryPackKeyAndMeasuredTiming()
+    public async Task GetManifestAsync_ForTheClosedPack_ReturnsEveryPackKeyAndMeasuredTiming()
     {
-        var manifest = await new BundledVoicePackAudioManifestAdapter().GetManifestAsync(null, CancellationToken.None);
+        var manifest = await new BundledVoicePackAudioManifestAdapter().GetManifestAsync("drama3-peter-griff-en-us-v1", CancellationToken.None);
         var techniqueKeys = TechniqueCatalog.Default.All.Where(t => !PureSpokenTechniques.IsSided(t.Id) && !NotRecordedByTheClosedPack.Contains(t.Id)).Select(t => new AudioFragmentKey(AudioFragmentCategory.Technique, t.Id));
         var expectedKeys = PureAudioVocabulary.FixedKeys().Concat(techniqueKeys).Concat(PureAudioVocabulary.SpokenVariantKeys()).ToHashSet();
 
@@ -28,8 +28,9 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
             Assert.That(manifest.VoiceId, Is.EqualTo("drama3-peter-griff-en-us-v1"));
             Assert.That(manifest.Locale, Is.EqualTo("en-US"));
             Assert.That(manifest.AssetFolder, Is.EqualTo("en-us/peter-griff"));
-            Assert.That(manifest.Keys, Is.EquivalentTo(expectedKeys));
-            Assert.That(manifest.Count, Is.EqualTo(119));
+            Assert.That(manifest.Keys.Select(k => k.Line).Distinct(), Is.EquivalentTo(expectedKeys));
+            Assert.That(manifest.Keys.Select(k => k.Tone), Is.All.EqualTo(VoiceTone.Energetic));
+            Assert.That(manifest.Count, Is.EqualTo(122));
             Assert.That(manifest.TryGetTiming(new AudioFragmentKey(AudioFragmentCategory.Technique, "jab"), out var jab), Is.True);
             Assert.That(jab.Duration, Is.EqualTo(TimeSpan.FromMilliseconds(469)));
             Assert.That(jab.LeadingSilence, Is.EqualTo(TimeSpan.FromMilliseconds(30)));
@@ -48,18 +49,19 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
     }
 
     [Test]
-    public async Task EveryManifestKeyHasABundledMp3()
+    public async Task TheDefaultVoice_IsGrahamAndComesFirst()
     {
-        var manifest = await new BundledVoicePackAudioManifestAdapter().GetManifestAsync(null, CancellationToken.None);
-        var assetsRoot = FindRepositoryRoot().FullName;
-        var rawRoot = Path.Combine(assetsRoot, "src", "Ccw.Sports.BoxingTrainer.Maui", "Resources", "Raw");
-        var missing = manifest.Keys
-            .Select(key => PureVoicePackLayout.Candidates(manifest.AssetFolder, key)
-                .Select(path => Path.Combine(rawRoot, path.Replace('/', Path.DirectorySeparatorChar)))
-                .FirstOrDefault(File.Exists))
-            .Count(path => path is null);
+        var adapter = new BundledVoicePackAudioManifestAdapter();
+        var voices = await adapter.ListVoicesAsync(CancellationToken.None);
+        var manifest = await adapter.GetManifestAsync(null, CancellationToken.None);
 
-        Assert.That(missing, Is.Zero, "Every manifest fragment must resolve to a bundled audio file.");
+        Assert.Multiple(() =>
+        {
+            Assert.That(voices[0].Speaker, Is.EqualTo("Graham"));
+            Assert.That(manifest.VoiceId, Is.EqualTo("drama3-graham-en-us-v1"));
+            Assert.That(manifest.AssetFolder, Is.EqualTo("en-us/graham"));
+            Assert.That(manifest.Keys.Select(k => k.Tone).Distinct(), Is.EquivalentTo(Enum.GetValues<VoiceTone>().Cast<VoiceTone?>()));
+        });
     }
 
     [Test]

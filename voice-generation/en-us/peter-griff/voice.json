@@ -1,0 +1,17 @@
+{
+  "character": "Peter Griff",
+  "speaker": "Coach 1",
+  "provider": "Fish Audio",
+  "providerAccess": "OpenRouter speech API",
+  "source": "https://fish.audio/m/118ac7e294ec43aca931ec72892f7753/",
+  "model": "fish-audio/drama-3",
+  "voice": "118ac7e294ec43aca931ec72892f7753",
+  "voiceId": "drama3-peter-griff-en-us-v1",
+  "assetFolder": "en-us/peter-griff",
+  "locale": "en-US",
+  "responseFormat": "mp3",
+  "recordNewPhrases": false,
+  "note": "Single-tone pack recorded once; it is due to be removed, so nothing new is recorded with it.",
+  "isDefault": false,
+  "incomplete": true
+}
