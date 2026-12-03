@@ -196,6 +196,13 @@ public sealed class TechniqueCatalogTests
         new("test", category, limb, level, TechniqueRange.Long, weight, audioKey, SkillLevel.Beginner, cadence, effect, repeatable,
             sports ?? [CombatSport.Boxing], defends);
 
+    [TestCase(TechniqueCategory.WarmUp)]
+    [TestCase(TechniqueCategory.CoolDown)]
+    public void Constructor_RejectsADefenceAgainstAnExercise(TechniqueCategory category)
+    {
+        Assert.Throws<DomainValidationException>(() => Defense([category], [TargetLevel.High]));
+    }
+
     private static TechniqueDefinition Footwork(StanceLimb limb) =>
         new("test", TechniqueCategory.Footwork, limb, TargetLevel.None, TechniqueRange.Mid, 10, "technique.test", SkillLevel.Beginner,
             TechniqueCadence.Quick, StanceEffect.None, true, [CombatSport.Boxing]);

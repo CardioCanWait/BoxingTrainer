@@ -140,12 +140,12 @@ public sealed class OptionalBlocksTests
         Assert.That(_launcher.Pending, Is.EqualTo(Wrapped()));
     }
 
-    private async Task<StartWorkoutSheetViewModel> OpenSheetAsync(WorkoutPlan plan)
+    private async Task<StartWorkoutSheetViewModel> OpenSheetAsync(WorkoutPlan plan, string? subtitle = null)
     {
         StartWorkoutSheetViewModel? shown = null;
         _navigation.ShowStartWorkoutSheetAsync(Arg.Do<StartWorkoutSheetViewModel>(vm => shown = vm), Arg.Any<PopupCloser>()).Returns(Task.CompletedTask);
         var texts = new WorkoutTexts();
-        await new StartWorkoutSheetService(_navigation, _launcher, _preferences, texts, Substitute.For<IAppLogger>()).ShowAsync("Power", texts.Summary(plan), plan);
+        await new StartWorkoutSheetService(_navigation, _launcher, _preferences, texts, Substitute.For<IAppLogger>()).ShowAsync("Power", subtitle ?? texts.Summary(plan), plan);
         return shown!;
     }
 
@@ -209,6 +209,25 @@ public sealed class OptionalBlocksTests
             Assert.That(texts.Summary(stored), Is.EqualTo(texts.Summary(calm)), "the list shows the same length as the pop-up");
             Assert.That(opened, Is.EqualTo(texts.Summary(calm)));
             Assert.That(sheet.Subtitle, Is.EqualTo(texts.Summary(PureOptionalBlocks.Apply(calm, includeWarmUp: false, includeCoolDown: true))));
+        });
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Sheet_WhenExclusionsShortenTheReplacement_ShowsTheShorterLength(bool namingTheSport)
+    {
+        var stored = Workout(warmUp: Round("w", 600, 0, CalledDrill("w-d")));
+        string[] excluded = ["light-bounce", "arm-circles", "jumping-jacks", "torso-twists", "hip-circles", "bodyweight-squats"];
+        _store.Stored = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, excludedTechniqueIds: excluded);
+        var texts = new WorkoutTexts();
+        Func<WorkoutPlan, string> summary = namingTheSport ? texts.SportSummary : texts.Summary;
+
+        var sheet = await OpenSheetAsync(stored, summary(stored));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(summary(PureCalmBlocks.Apply(stored, excluded)), Is.Not.EqualTo(summary(stored)));
+            Assert.That(sheet.Subtitle, Is.EqualTo(summary(PureCalmBlocks.Apply(stored, excluded))));
         });
     }
 

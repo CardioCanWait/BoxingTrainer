@@ -264,15 +264,32 @@ public sealed class CoachLineRuntimeTests
         });
     }
 
-    [TestCase(WorkoutExecutionState.Active, 1)]
-    [TestCase(WorkoutExecutionState.Active, 2)]
-    public async Task ACheckpointOfAnOverrunWarmUp_CanBeContinued(WorkoutExecutionState state, int exercise)
+    [Test]
+    public async Task WarmUpAndCoolDownExercises_HearNoFightingInstructions()
+    {
+        RoundPlan Block(string id) => WorkoutPlanFixtures.Round(id, 231, 0, [.. Enumerable.Range(0, 7).Select(i => Exercise($"{id}-{i}"))]);
+
+        var rig = await RunAsync(WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 120, 0)], warmUp: Block("w"), coolDown: Block("c")));
+
+        var heard = rig.Player.Plays.Select(p => p.Key.Name).ToList();
+        var coolDown = heard.Skip(heard.IndexOf("round-end")).ToList();
+        Assert.Multiple(() =>
+        {
+            Assert.That(heard, Has.None.AnyOf("keep-guard-up", "reset-stance", "move-around", "stay-sharp"));
+            Assert.That(coolDown.Count(n => n == "breathe"), Is.EqualTo(7));
+            Assert.That(coolDown, Has.None.AnyOf("good", "keep-going"));
+        });
+    }
+
+    [TestCase(1)]
+    [TestCase(2)]
+    public async Task ACheckpointOfAnOverrunWarmUp_CanBeContinued(int exercise)
     {
         var slow = new Dictionary<string, int> { ["jumping-jacks"] = 8000 };
         var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: WorkoutPlanFixtures.Round("w", 66, 0, Exercise("w-1"), Exercise("w-2")));
         var first = new ExecutionTestRig(slow);
         await first.PumpUntilDone(first.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
-        var saved = first.Checkpoints.Saves.Last(c => c.BlockIndex == 0 && c.State == state && c.DrillIndex == exercise - 1);
+        var saved = first.Checkpoints.Saves.Last(c => c.BlockIndex == 0 && c.State == WorkoutExecutionState.Active && c.DrillIndex == exercise - 1);
         var overrun = saved.ElapsedInSegment > TimeSpan.FromSeconds(66);
         var rig = new ExecutionTestRig(slow);
 
