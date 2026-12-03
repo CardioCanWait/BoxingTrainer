@@ -1,4 +1,4 @@
-using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
+﻿using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
@@ -36,18 +36,19 @@ public sealed class CoachLineRuntimeTests
     [Test]
     public async Task Exercise_IsFittedWithTheWordingThatWillBeSpoken()
     {
-        // The second exercise gets the second wording, which is long enough that the movement no longer fits the block.
+        // Only a round leaves an exercise out. The second exercise gets the second wording, whose length the first one has to leave free: too much for the first,
+        // while the second still fits and is spoken with the very wording that was measured.
         var rig = new ExecutionTestRig(new Dictionary<string, int> { ["thirty-seconds-start-2"] = 5000 });
-        var movement = new TechniqueCall("jumping-jacks", TechniqueCategory.WarmUp, StanceLimb.None);
+        var movement = new TechniqueCall("jumping-jacks", TechniqueCategory.Conditioning, StanceLimb.None);
         DrillPlan Exercise(string id) => new(id, WorkoutObjective.Technique, DrillExecutionMode.Conditioning, [movement], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
-        var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: WorkoutPlanFixtures.Round("w", 65, 0, Exercise("w1"), Exercise("w2")));
+        var plan = WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 66, 0, Exercise("e1"), Exercise("e2"), Call("r1-c"))]);
 
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
 
         Assert.Multiple(() =>
         {
             Assert.That(rig.Plays("jumping-jacks").Count(), Is.EqualTo(1));
-            Assert.That(rig.Plays("thirty-seconds-start-2"), Is.Empty);
+            Assert.That(rig.Plays("thirty-seconds-start-2").Count(), Is.EqualTo(1));
         });
     }
 
