@@ -48,7 +48,16 @@ public sealed class StartWorkoutSheetService(
         }
 
         // Stored and published workouts may still carry a warm-up or cool-down with strikes; what the pop-up shows and starts never does.
-        plan = PureCalmBlocks.Apply(plan, choice.ExcludedTechniqueIds);
+        var stored = plan;
+        plan = PureCalmBlocks.Apply(stored, choice.ExcludedTechniqueIds);
+        if (!ReferenceEquals(plan, stored))
+        {
+            // The caller summarised the replacement without the user's exclusions, which can shorten it.
+            subtitle = subtitle == texts.Summary(stored) ? texts.Summary(plan)
+                : subtitle == texts.SportSummary(stored) ? texts.SportSummary(plan)
+                : subtitle;
+        }
+
         var closer = new PopupCloser();
         var sheet = new StartWorkoutSheetViewModel(title, subtitle, plan, choice, launcher, navigation, preferences, texts, closer, logger);
         await navigation.ShowStartWorkoutSheetAsync(sheet, closer).ConfigureAwait(true);

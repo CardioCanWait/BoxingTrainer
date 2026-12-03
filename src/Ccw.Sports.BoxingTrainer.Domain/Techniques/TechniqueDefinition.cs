@@ -170,7 +170,7 @@ public sealed class TechniqueDefinition
             throw new DomainValidationException($"Technique '{Id}' is not a defence and must not declare defence coverage.");
         }
 
-        if (isDefense && DefendsAgainst.Any(c => c is TechniqueCategory.Defense or TechniqueCategory.Footwork or TechniqueCategory.Conditioning))
+        if (isDefense && DefendsAgainst.Any(c => c is not (TechniqueCategory.Punch or TechniqueCategory.Kick or TechniqueCategory.Knee or TechniqueCategory.Elbow)))
         {
             throw new DomainValidationException($"Defence '{Id}' may only answer strike categories.");
         }

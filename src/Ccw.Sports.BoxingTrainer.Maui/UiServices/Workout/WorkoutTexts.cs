@@ -48,11 +48,14 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "Unknown reason."),
     };
 
-    /// <summary>The localized summary line of a plan, for example "4 rounds · 15 min".</summary>
+    /// <summary>
+    /// The localized summary line of a plan, for example "4 rounds · 15 min". The length is that of the plan as it would run, so a stored warm-up or cool-down with
+    /// strikes counts with its replacement (<see cref="PureCalmBlocks"/>).
+    /// </summary>
     public string Summary(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return Summary(plan.Rounds.Length, PureWorkoutSummary.Minutes(plan));
+        return Summary(plan.Rounds.Length, PureWorkoutSummary.Minutes(PureCalmBlocks.Apply(plan, [])));
     }
 
     /// <summary>The localized summary line for a given number of rounds and total minutes.</summary>

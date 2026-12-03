@@ -193,6 +193,26 @@ public sealed class OptionalBlocksTests
     }
 
     [Test]
+    public async Task Sheet_ForAStoredFightingWarmUp_ShowsTheLengthOfTheReplacement()
+    {
+        var stored = Workout(warmUp: Round("w", 600, 0, CalledDrill("w-d")), coolDown: Round("c", 90, 0, CalledDrill("c-d")));
+        var calm = PureCalmBlocks.Apply(stored, []);
+        var texts = new WorkoutTexts();
+
+        var sheet = await OpenSheetAsync(stored);
+        var opened = sheet.Subtitle;
+        sheet.IncludeWarmUp = false;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(PureWorkoutSummary.Minutes(calm), Is.Not.EqualTo(PureWorkoutSummary.Minutes(stored)));
+            Assert.That(texts.Summary(stored), Is.EqualTo(texts.Summary(calm)), "the list shows the same length as the pop-up");
+            Assert.That(opened, Is.EqualTo(texts.Summary(calm)));
+            Assert.That(sheet.Subtitle, Is.EqualTo(texts.Summary(PureOptionalBlocks.Apply(calm, includeWarmUp: false, includeCoolDown: true))));
+        });
+    }
+
+    [Test]
     public async Task Sheet_ForAWorkoutWithoutTheBlocks_OffersNoSwitches()
     {
         var sheet = await OpenSheetAsync(Workout());

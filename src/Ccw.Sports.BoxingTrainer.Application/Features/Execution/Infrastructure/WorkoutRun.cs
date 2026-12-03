@@ -21,7 +21,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// one cue at a time, and the exercise countdown of a drill with an opening announcement starts only when that announcement
 /// has finished. A called combination is spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
 /// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
-/// a whole call fits; while a call is being said the snapshot names the move. A warm-up movement of thirty seconds and a round exercise of twenty are announced, counted down and started only when they get all their time, and the calls of a round leave room for the exercises still to come. The called shadow boxing of a warm-up is introduced. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
+/// a whole call fits; while a call is being said the snapshot names the move. Exercises of thirty or twenty seconds are announced and counted down. A round exercise is started only when it gets all its time, and the calls of a round leave room for the exercises still to come. Every warm-up and cool-down exercise runs for all its time: the block ends later when announcements overrun, and a block of such exercises alone ends with its last one. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
 /// start just ahead of them) and encouragement between calls; every rest is announced, with rotating wordings. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
 /// and wakes on every state change so it can re-evaluate. Every state change goes through
 /// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
@@ -698,13 +698,34 @@ internal sealed class WorkoutRun
     /// <summary>Moves the end of the running segment back when a warm-up or cool-down exercise ends after it.</summary>
     private void ExtendSegmentTo(TimeSpan end)
     {
+        WorkoutExecutionSnapshot snapshot;
         lock (_gate)
         {
-            if (end > _segmentEnd)
+            if (end <= _segmentEnd)
             {
-                _segmentEnd = end;
+                return;
             }
+
+            _segmentEnd = end;
+            snapshot = BuildSnapshot();
         }
+
+        _publish(snapshot);
+    }
+
+    private static bool IsOptional(WorkoutBlock block) => block.Kind is WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown;
+
+    /// <summary>The end shown when a block starts: a recovered warm-up or cool-down that had overrun ends no earlier than its remaining exercises need.</summary>
+    private TimeSpan ShownEnd(WorkoutBlock block, TimeSpan end, WorkoutCheckpoint? resumePoint)
+    {
+        if (resumePoint is null || !IsOptional(block))
+        {
+            return end;
+        }
+
+        var remaining = block.Round.Drills.Skip(resumePoint.DrillIndex).Aggregate(TimeSpan.Zero, (sum, drill) => sum + drill.Duration) - resumePoint.ElapsedInDrill;
+        var needed = Elapsed + remaining;
+        return needed > end ? needed : end;
     }
 
     private void SetSegment(int blockIndex, WorkoutBlockKind kind, int drillCount, TimeSpan start, TimeSpan end)
@@ -793,7 +814,7 @@ internal sealed class WorkoutRun
         var resumeElapsed = resumePoint?.ElapsedInSegment ?? TimeSpan.Zero;
         var start = Elapsed - resumeElapsed;
         var end = start + round.Duration;
-        SetSegment(block.Index, block.Kind, round.Drills.Length, start, end);
+        SetSegment(block.Index, block.Kind, round.Drills.Length, start, ShownEnd(block, end, resumePoint));
         await SaveCheckpointAsync(force: true);
         if (block.Kind == WorkoutBlockKind.Round && resumePoint is null)
         {
@@ -816,7 +837,12 @@ internal sealed class WorkoutRun
             await CheerQuietTailAsync(end);
         }
 
-        await WaitUntilAsync(end);
+        // A warm-up or cool-down of exercises alone has nothing left to do after its last one.
+        if (!IsOptional(block) || !round.Drills.All(IsCountedDown))
+        {
+            await WaitUntilAsync(end);
+        }
+
         await marks;
         _audio.Handle(new CancelPendingAudioCommand(StopCurrent: false));
     }
@@ -843,7 +869,7 @@ internal sealed class WorkoutRun
         var round = block.Round;
         // Every exercise of the warm-up and cool-down runs for all its time, so the closing one is never lost: a block whose announcements take longer than planned
         // ends that much later.
-        var optionalBlock = block.Kind is WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown;
+        var optionalBlock = IsOptional(block);
         // A recovered block restarts the cues of the checkpointed drill, with only that drill's remaining countdown.
         var firstDrill = resumePoint?.DrillIndex ?? 0;
         var finisherStart = finisher is null ? end : end - finisher.Duration;

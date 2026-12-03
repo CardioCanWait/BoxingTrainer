@@ -264,6 +264,32 @@ public sealed class CoachLineRuntimeTests
         });
     }
 
+    [TestCase(WorkoutExecutionState.Active, 1)]
+    [TestCase(WorkoutExecutionState.Active, 2)]
+    public async Task ACheckpointOfAnOverrunWarmUp_CanBeContinued(WorkoutExecutionState state, int exercise)
+    {
+        var slow = new Dictionary<string, int> { ["jumping-jacks"] = 8000 };
+        var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: WorkoutPlanFixtures.Round("w", 66, 0, Exercise("w-1"), Exercise("w-2")));
+        var first = new ExecutionTestRig(slow);
+        await first.PumpUntilDone(first.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
+        var saved = first.Checkpoints.Saves.Last(c => c.BlockIndex == 0 && c.State == state && c.DrillIndex == exercise - 1);
+        var overrun = saved.ElapsedInSegment > TimeSpan.FromSeconds(66);
+        var rig = new ExecutionTestRig(slow);
+
+        var run = rig.Engine.Handle(new StartWorkoutCommand(plan, saved));
+        rig.Control.Handle(new ResumeWorkoutCommand());
+        await rig.Pump(TimeSpan.FromSeconds(1));
+        var resumed = rig.Engine.Snapshot!;
+        var summary = await rig.PumpUntilDone(run, Limit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(overrun, Is.EqualTo(exercise == 2), "only the second exercise is saved past the planned length");
+            Assert.That(resumed.SegmentDuration, Is.GreaterThan(resumed.SegmentElapsed), "the countdown never shows zero");
+            Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
+        });
+    }
+
     [Test]
     public async Task CalledWarmUp_GetsNoRoundTimeCalls()
     {
@@ -278,13 +304,16 @@ public sealed class CoachLineRuntimeTests
     {
         var coolDown = WorkoutPlanFixtures.Round("c", 66, 0, Exercise("c-1"), Exercise("c-2"));
 
-        var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], coolDown: coolDown), "jumping-jacks");
+        var rig = new ExecutionTestRig("jumping-jacks");
+
+        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], coolDown: coolDown))), Limit);
 
         var afterRound = rig.Player.Plays.SkipWhile(p => p.Key.Name != "round-end").Select(p => p.Key.Name).ToList();
         Assert.Multiple(() =>
         {
             Assert.That(rig.Plays("jumping-jacks"), Is.Empty);
             Assert.That(afterRound.Count(n => n.StartsWith("ten-seconds-left", StringComparison.Ordinal)), Is.EqualTo(2), "both exercises are counted down");
+            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(40 + 2 * 30).Within(Tolerance), "no silent wait after the closing exercise");
         });
     }
 
