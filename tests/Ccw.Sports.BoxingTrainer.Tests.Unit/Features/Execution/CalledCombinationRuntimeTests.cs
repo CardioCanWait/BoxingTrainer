@@ -371,8 +371,23 @@ public sealed class CalledCombinationRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(Starts(rig, "jab").Count(start => start < exercise), Is.EqualTo(1), "the second call would shorten the exercise");
-            Assert.That(Starts(rig, "ten-seconds-left").Count(start => start > exercise), Is.EqualTo(2), "the exercise's countdown and the round's time call");
+            Assert.That(Starts(rig, "ten-seconds-left"), Is.EqualTo(new[] { 22.0 }).Within(1),
+                "the round says it before the exercise is over, so the exercise does not say it too");
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(32).Within(Tolerance));
+        });
+    }
+
+    [Test]
+    public async Task AnExerciseOverBeforeTheRoundsTimeCall_KeepsItsOwnCountdown()
+    {
+        var rig = new ExecutionTestRig();
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(45, Exercise(), Call("a", 5)))), Limit);
+
+        var calls = Starts(rig, "ten-seconds-left");
+        Assert.Multiple(() =>
+        {
+            Assert.That(calls, Has.Count.EqualTo(2), "the exercise's countdown and, well after it, the round's time call");
+            Assert.That(calls.Last(), Is.EqualTo(35).Within(1), "ten seconds before the end, as soon as the voice is free");
         });
     }
 

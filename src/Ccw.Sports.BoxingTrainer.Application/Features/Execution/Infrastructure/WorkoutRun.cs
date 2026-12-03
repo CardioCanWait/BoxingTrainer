@@ -22,7 +22,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// has finished. A called combination is spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
 /// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
 /// a whole call fits; while a call is being said the snapshot names the move. Every line is spoken in the tone <see cref="PureCoachTone"/> gives it for the part of the training that is running. Exercises of thirty or twenty seconds are announced and counted down. A round exercise is started only when it gets all its time, and the calls of a round leave room for the exercises still to come. Every warm-up and cool-down exercise runs for all its time: the block ends later when announcements overrun, and a block of such exercises alone ends with its last one. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
-/// start just ahead of them) and encouragement between calls; every rest is announced, with rotating wordings. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
+/// start just ahead of them) and encouragement between calls; an exercise leaves out a countdown call that the round makes itself before the exercise is over. Every rest is announced, with rotating wordings. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
 /// and wakes on every state change so it can re-evaluate. Every state change goes through
 /// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
 /// all mutable state is guarded by one lock.
@@ -84,6 +84,7 @@ internal sealed class WorkoutRun
 
     private readonly GenerationRandom _encouragement;
     private PendingMark? _pendingMark;
+    private IReadOnlyList<PendingMark> _segmentMarks = [];
     private (TimeSpan At, AudioFragmentKey Phrase)? _nextCheer;
 
     private bool _checkpointsClosed;
@@ -1028,6 +1029,11 @@ internal sealed class WorkoutRun
     private Task RunMarksAsync(IReadOnlyList<CoachMark> marks, TimeSpan segmentStart, TimeSpan segmentEnd, TimeSpan recoveredAt)
     {
         var due = marks.Where(m => m.Offset >= recoveredAt).Select(m => new PendingMark(segmentStart + m.Offset, m.Lines)).ToList();
+        lock (_gate)
+        {
+            _segmentMarks = due;
+        }
+
         SetPendingMark(due.Count > 0 ? due[0] : null);
         return SpeakMarksAsync(due, segmentEnd);
     }
@@ -1413,8 +1419,20 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>
+    /// Whether the segment's time calls include <paramref name="line"/> between <paramref name="from"/> and <paramref name="until"/>. A movement that would
+    /// count down with it from <paramref name="from"/> stays quiet: hearing the same time left twice, the second before the first ran out, is confusing.
+    /// </summary>
+    private bool SegmentSays(CoachLine line, TimeSpan from, TimeSpan until)
+    {
+        lock (_gate)
+        {
+            return _segmentMarks.Any(m => m.At >= from && m.At < until && m.Lines.Contains(line));
+        }
+    }
+
+    /// <summary>
     /// The time calls of a movement: twenty seconds left, a word of encouragement, ten seconds left, each only when the movement is long enough for it to come
-    /// well after the announcement (a twenty second one gets the last call).
+    /// well after the announcement (a twenty second one gets the last call). A call the round is about to make itself is left to the round.
     /// </summary>
     private async Task CountDownAsync(TimeSpan drillEnd, TimeSpan duration)
     {
@@ -1422,7 +1440,7 @@ internal sealed class WorkoutRun
         foreach (var (left, line) in calls)
         {
             var at = drillEnd - TimeSpan.FromSeconds(left);
-            if (at < Elapsed || TimeSpan.FromSeconds(left + 5) >= duration)
+            if (at < Elapsed || TimeSpan.FromSeconds(left + 5) >= duration || (line is { } timeCall && SegmentSays(timeCall, at, drillEnd)))
             {
                 continue;
             }
