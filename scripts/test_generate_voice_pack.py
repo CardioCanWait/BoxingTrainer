@@ -1,4 +1,4 @@
-"""Tests of the voice pack planning in generate-voice-pack.py. Run: python3 -m unittest scripts/test_generate_voice_pack.py"""
+"""Tests of the voice pack planning in generate-voice-pack.py. Run: python3 -B -m unittest scripts/test_generate_voice_pack.py"""
 
 import importlib.util
 import json
@@ -11,45 +11,42 @@ SPEC = importlib.util.spec_from_file_location("generate_voice_pack", SCRIPTS / "
 voice_pack = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(voice_pack)
 
-VOICE = {"model": "m", "voice": "v", "locale": "en-US", "responseFormat": "mp3", "directions": {"calm": "soft", "motivating": "steady", "push": "urge", "command": "shout"}}
+VOICE = {"model": "m", "voice": "v", "locale": "en-US", "responseFormat": "mp3"}
+TONES = [{"tone": "normal", "instruction": "calm coach", "phrases": {"transition.rest-start": ["Rest.", "Recover now."]}},
+         {"tone": "energetic", "instruction": "firm coach", "phrases": {"technique.jab": ["Jab"]}}]
 
 
 class PlanTests(unittest.TestCase):
-    def test_one_recording_per_tone_with_its_direction(self):
-        rows = voice_pack.plan({"phrases": [{"key": "duration.20-seconds", "text": "Twenty seconds!", "tones": ["command", "calm"]}]}, VOICE)
+    def test_request_is_the_tone_instruction_and_the_wording(self):
+        rows = voice_pack.plan(TONES)
 
-        self.assertEqual(["[shout] Twenty seconds!", "[soft] Twenty seconds."], [row["request_input"] for row in rows])
-        self.assertEqual(["command/duration/20-seconds.mp3", "calm/duration/20-seconds.mp3"], [row["file"] for row in rows])
-
-    def test_phrase_can_use_another_direction_for_a_tone(self):
-        rows = voice_pack.plan({"phrases": [{"key": "transition.finisher", "text": "Finisher!", "tones": ["motivating"],
-                                             "directions": {"motivating": "push"}}]}, VOICE)
-
-        self.assertEqual("[urge] Finisher!", rows[0]["request_input"])
+        self.assertEqual(["[calm coach] Rest.", "[calm coach] Recover now.", "[firm coach] Jab"], [row["request_input"] for row in rows])
+        self.assertEqual(["normal/transition/rest-start/1.mp3", "normal/transition/rest-start/2.mp3", "energetic/technique/jab/1.mp3"],
+                         [row["file"] for row in rows])
 
     def test_only_missing_or_changed_recordings_are_generated(self):
-        rows = voice_pack.plan({"phrases": [{"key": "technique.jab", "text": "Jab", "tones": ["command", "calm"]}]}, VOICE)
+        rows = voice_pack.plan(TONES)[:2]
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder)
-            (source / "command/technique").mkdir(parents=True)
-            (source / "command/technique/jab.mp3").write_bytes(b"x")
-            recorded = {rows[0]["file"]: {"request_input": rows[0]["request_input"], "model": "m", "voice": "v", "locale": "en-US", "responseFormat": "mp3"}}
+            (source / rows[0]["file"]).parent.mkdir(parents=True)
+            (source / rows[0]["file"]).write_bytes(b"x")
+            recorded = {rows[0]["file"]: {"request_input": rows[0]["request_input"], **VOICE}}
 
             self.assertEqual([rows[1]], voice_pack.outdated(rows, recorded, VOICE, source))
             for field in ("voice", "model", "locale", "responseFormat"):
                 self.assertEqual(rows, voice_pack.outdated(rows, recorded, {**VOICE, field: "other"}, source), field)
 
-    def test_repository_voice_files_plan_every_recording(self):
-        root = SCRIPTS.parent / "voice-generation" / "en-us"
-        phrases = json.loads((root / "phrases.json").read_text())
-        for path in root.glob("*/voice.json"):
-            voice = json.loads(path.read_text())
-            for field in ("character", "provider", "model", "voice", "source", "directions", "recordNewPhrases"):
-                self.assertIn(field, voice, path)
-            if voice["recordNewPhrases"]:
-                self.assertEqual(set(phrases["toneRequirements"]), set(voice["directions"]), "a direction per required tone")
-                rows = voice_pack.plan(phrases, voice)
-                self.assertEqual(len(rows), len({row["file"] for row in rows}))
+    def test_recordings_no_longer_listed_are_removed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder)
+            for file in ("normal/transition/rest-start/1.mp3", "calm/technique/jab.mp3"):
+                (source / file).parent.mkdir(parents=True, exist_ok=True)
+                (source / file).write_bytes(b"x")
+
+            voice_pack.prune(source, {"normal/transition/rest-start/1.mp3"})
+
+            self.assertEqual(["normal/transition/rest-start/1.mp3"], [p.relative_to(source).as_posix() for p in source.rglob("*.mp3")])
+            self.assertFalse((source / "calm").exists())
 
 
 if __name__ == "__main__":

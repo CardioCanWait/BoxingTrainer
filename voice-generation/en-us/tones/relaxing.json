@@ -1,0 +1,27 @@
+{
+  "tone": "relaxing",
+  "description": "The cool-down.",
+  "instruction": "A yoga teacher during relaxation: very soft, quiet, deep and slow voice, soothing and calming. No energy, never announcing.",
+  "phrases": {
+    "duration.30-seconds": ["Thirty seconds."],
+    "feedback.slowing-down": ["Okay, slowing down."],
+    "feedback.speeding-up": ["Speeding up."],
+    "instruction.breathe": ["Breathe"],
+    "technique.butterfly-stretch": ["Butterfly stretch"],
+    "technique.cat-cow": ["Cat-cow stretch"],
+    "technique.chest-stretch": ["Chest stretch"],
+    "technique.childs-pose": ["Child's pose"],
+    "technique.cobra-stretch": ["Cobra stretch"],
+    "technique.deep-breathing": ["Deep breathing"],
+    "technique.knees-to-chest": ["Knees to chest"],
+    "technique.neck-rolls": ["Neck rolls"],
+    "technique.plank": ["Plank"],
+    "technique.shoulder-rolls": ["Shoulder rolls"],
+    "technique.standing-forward-fold": ["Forward fold"],
+    "technique.upper-back-stretch": ["Upper back stretch"],
+    "technique.wide-leg-fold": ["Wide-leg fold"],
+    "transition.ten-seconds-left": ["Ten seconds left", "Last ten seconds", "Ten more seconds"],
+    "transition.thirty-seconds-start": ["Thirty seconds.", "Half a minute", "Thirty seconds, go"],
+    "transition.twenty-seconds-left": ["Twenty seconds.", "Only twenty seconds", "Twenty to go"]
+  }
+}

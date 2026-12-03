@@ -2,13 +2,11 @@
 
 Source of truth: `PureAudioVocabulary` (Primitives), `AudioInstructionCue` / `AudioTransitionCue` / `AudioFeedbackCue` (Domain/Audio),
 `DefaultTechniqueVocabulary` (Domain/Techniques), `PureVoicePackLayout` (Primitives), as of master `efb1f4c`.
-Total: **134 recordings** = 77 technique + 6 instruction + 34 transition (7 cues and 27 coach line wordings) + 6 feedback + 11 duration.
+Total: **115 phrase keys** = 77 technique + 6 instruction + 15 transition (7 cues and 8 more coach lines) + 6 feedback + 11 duration. Which of them each tone records is in the tone files.
 Technique phrases and the spoken wording of durations are proposals; the instruction, transition and feedback phrases are fixed by the code comments.
 
 ## Recording (BXT-45)
-This file documents the wording and meaning of the phrases. To record, follow the "Coach voice recordings" note in `AGENTS.md`: `voice-generation/en-us/phrases.json` lists the phrases and tones, `voice-generation/en-us/<voice>/voice.json` describes each voice and its directions, and `scripts/generate-voice-pack.py` generates, trims and packages them as `voices/{assetFolder}/{tone}/{category}/{name}.mp3`. A new or changed phrase goes into both this file and `phrases.json`. Keys are lowercase kebab-case and are not renamed.
-
-The 2 warm-up movements and 13 cool-down exercises added in BXT-47 are recorded with Graham only; the Peter Griff pack is closed and does not hold them. Their calm takes and generation manifest are in `voice-generation/en-us/graham`, in the layout of BXT-45's recording tool, which trims and packages them once the phrases are listed in its `phrases.json` (tone `calm`).
+This file documents the meaning of the phrase keys. The wordings and how they are said are in `voice-generation/en-us/tones/{normal,energetic,relaxing}.json`; to record, follow the "Coach voice recordings" note in `AGENTS.md`. A recording is `voices/{assetFolder}/{tone}/{category}/{name}/{take}.mp3`, one take per wording. A new phrase goes into this file and into every tone file the app says it in. Keys are lowercase kebab-case and are not renamed. A coach line with several wordings has one key (for example `transition.rest-start`), not numbered keys.
 
 ## 1. Techniques (77): `voices/{voiceId}/technique/{name}`
 
@@ -177,35 +175,5 @@ Whole phrases, used in drill announcements after the technique name(s).
 | duration.3-minutes | Three minutes! |
 | duration.5-minutes | Five minutes! |
 
-## 6. Coach line wordings (27): `voices/{voiceId}/transition/{name}`
-Extra wordings of repeated coach lines (`PureCoachLines`, BXT-26). The first wording of a line that already had a recording keeps its original key
-(for example `transition.ten-seconds-left`, `duration.30-seconds`); the numbered keys are alternatives the app rotates through.
-| Key | Spoken text |
-|---|---|
-| transition.two-minutes-left | Two minutes left |
-| transition.two-minutes-left-2 | Only two minutes remaining |
-| transition.two-minutes-left-3 | Last two minutes |
-| transition.one-minute-left | One minute left |
-| transition.one-minute-left-2 | Last minute |
-| transition.one-minute-left-3 | Sixty seconds to go |
-| transition.thirty-seconds-left-2 | Half a minute to go |
-| transition.thirty-seconds-left-3 | Thirty seconds left |
-| transition.thirty-seconds-start-2 | Half a minute |
-| transition.thirty-seconds-start-3 | Thirty seconds, go |
-| transition.twenty-seconds-left-2 | Only twenty seconds |
-| transition.twenty-seconds-left-3 | Twenty to go |
-| transition.ten-seconds-left-2 | Last ten seconds |
-| transition.ten-seconds-left-3 | Ten more seconds |
-| transition.finisher | Finisher! |
-| transition.finisher-2 | Time to finish strong |
-| transition.finisher-3 | Last push |
-| transition.rest-start-2 | Take a breather |
-| transition.rest-start-3 | Recover now |
-| transition.next-round | Hands up for the next one |
-| transition.next-round-2 | Get ready for the next round |
-| transition.next-round-3 | Next round coming up |
-| transition.last-round-coming | Last one coming up |
-| transition.last-round-coming-2 | One more round to go |
-| transition.last-round-coming-3 | Final round is next |
-| transition.last-round-2 | Final round |
-| transition.last-round-3 | This is the last one |
+## 6. Coach lines (11): `transition.{name}`
+Repeated coach lines (`PureCoachLines`, BXT-26), each recorded in several wordings: two-minutes-left, one-minute-left, thirty-seconds-left, thirty-seconds-start, twenty-seconds-left, ten-seconds-left, finisher, rest-start, next-round, last-round-coming, last-round.

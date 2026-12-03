@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Record a coach voice pack: every phrase of voice-generation/<locale>/phrases.json in every tone it is needed in.
+"""Record a coach voice pack: every wording of every phrase in voice-generation/<locale>/tones/<tone>.json.
 
 Usage, from the repository root:  python3 scripts/generate-voice-pack.py voice-generation/en-us/graham [--dry-run]
 
-The voice folder's voice.json names the character, provider, model, voice id and the direction of each tone. Only
-recordings that are missing, or whose text, direction, model or voice changed, are generated (this costs OpenRouter
-credits). Raw speech is kept under <voice>/generation-source; trimmed app files go to the MAUI raw assets and, once
-every recording exists, the pack's audio-manifest.json is written. Loudness is deliberately left as recorded, so calm
-lines stay quieter than commands. Needs ffmpeg, ffprobe and the openrouter-tts skill (key from the macOS Keychain).
+Each tone file holds the instruction sent to the model and the wordings; the voice folder's voice.json only says who
+speaks (character, provider, model, voice id). The request is "[instruction] wording". Only recordings that are missing,
+or whose wording, instruction, model or voice changed, are generated (this costs OpenRouter credits); recordings no
+longer listed are removed. Raw speech is kept under <voice>/generation-source; trimmed app files go to the MAUI raw
+assets and, once every recording exists, the pack's index (audio-manifest.json) with each file's measured length and
+SHA-256 is written. Loudness is deliberately left as recorded, so quiet lines stay quieter than commands. Needs ffmpeg,
+ffprobe and the openrouter-tts skill (key from the macOS Keychain).
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -24,22 +27,35 @@ ROOT = Path(__file__).resolve().parent.parent
 TTS = Path.home() / ".agents" / "skills" / "openrouter-tts" / "scripts" / "openrouter_tts.py"
 SILENCE = "silencedetect=noise=-50dB:d=0.02"
 LEAD_SECONDS, TAIL_SECONDS = 0.03, 0.08
+TONES = ("normal", "energetic", "relaxing")
 # Everything that shapes the generated speech: a change in any of them records the line again.
 REQUEST_FIELDS = ("request_input", "model", "voice", "locale", "responseFormat")
 
 
-def plan(phrases: dict, voice: dict) -> list[dict]:
-    """One recording per phrase and tone, with the exact model input."""
+def load_tones(locale_folder: Path) -> list[dict]:
+    return [json.loads((locale_folder / "tones" / f"{tone}.json").read_text()) for tone in TONES]
+
+
+def plan(tones: list[dict]) -> list[dict]:
+    """One recording per tone, phrase and wording, with the exact model input."""
     rows = []
-    for phrase in phrases["phrases"]:
-        category, name = phrase["key"].split(".")
-        for tone in phrase["tones"]:
-            direction = voice["directions"][phrase.get("directions", {}).get(tone, tone)]
-            # An exclamation mark pushes the model to raise its voice, which a calm line must not.
-            text = phrase["text"].replace("!", ".") if tone == "calm" else phrase["text"]
-            rows.append({"key": phrase["key"], "tone": tone, "text": text,
-                         "request_input": f"[{direction}] {text}", "file": f"{tone}/{category}/{name}.mp3"})
+    for tone in tones:
+        for key, wordings in tone["phrases"].items():
+            category, name = key.split(".")
+            for take, text in enumerate(wordings, 1):
+                rows.append({"key": key, "tone": tone["tone"], "take": take, "text": text,
+                             "request_input": f"[{tone['instruction']}] {text}", "file": f"{tone['tone']}/{category}/{name}/{take}.mp3"})
     return rows
+
+
+def prune(folder: Path, wanted: set[str]) -> None:
+    """Removes the recordings under a folder that are no longer planned."""
+    for path in sorted(folder.rglob("*.mp3")):
+        if path.relative_to(folder).as_posix() not in wanted:
+            path.unlink()
+    for path in sorted((p for p in folder.rglob("*") if p.is_dir()), reverse=True):
+        if not any(path.iterdir()):
+            path.rmdir()
 
 
 def outdated(rows: list[dict], recorded: dict, voice: dict, source: Path) -> list[dict]:
@@ -57,13 +73,13 @@ def generate(row: dict, voice: dict, source: Path) -> dict:
         output = Path(staging) / "speech.mp3"
         subprocess.run([sys.executable, str(TTS), "single", "--model", voice["model"], "--voice", voice["voice"],
                         "--locale", voice["locale"], "--response-format", voice["responseFormat"],
-                        "--id", f"{row['tone']}/{row['key']}", "--text", row["text"], "--request-input", row["request_input"],
+                        "--id", f"{row['tone']}/{row['key']}/{row['take']}", "--text", row["text"], "--request-input", row["request_input"],
                         "--output", str(output)], check=True, capture_output=True, text=True)
         metadata = json.loads(Path(f"{output}.metadata.json").read_text())
         target = source / row["file"]
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(output.read_bytes())
-    return {"key": row["key"], "tone": row["tone"], "text": row["text"], "request_input": row["request_input"],
+    return {"key": row["key"], "tone": row["tone"], "take": row["take"], "text": row["text"], "request_input": row["request_input"],
             **{name: voice[name] for name in REQUEST_FIELDS[1:]}, "generation_id": metadata.get("generation_id"),
             "completed_at": metadata.get("completed_at")}
 
@@ -103,7 +119,7 @@ def main() -> None:
     voice = json.loads((folder / "voice.json").read_text())
     if not voice["recordNewPhrases"]:
         raise SystemExit(f"{voice['character']} is closed for new recordings: {voice.get('note', '')}")
-    rows = plan(json.loads((folder.parent / "phrases.json").read_text()), voice)
+    rows = plan(load_tones(folder.parent))
     source = folder / "generation-source"
     manifest_path = folder / "generation-manifest.json"
     recorded = json.loads(manifest_path.read_text())["recordings"] if manifest_path.exists() else {}
@@ -115,6 +131,10 @@ def main() -> None:
         return
 
     assets = ROOT / "src" / "Ccw.Sports.BoxingTrainer.Maui" / "Resources" / "Raw" / "voices" / voice["assetFolder"]
+    files = {row["file"] for row in rows}
+    recorded = {file: entry for file, entry in recorded.items() if file in files}
+    prune(source, files)
+    prune(assets, files)
     for number, row in enumerate(wanted, 1):
         print(f"[{number}/{len(wanted)}] {row['file']}", flush=True)
         # The packaged file goes first: once the take is on record, only a missing asset makes it be trimmed again.
@@ -128,13 +148,14 @@ def main() -> None:
         if not target.is_file():
             trim(source / row["file"], target)
         duration, leading, trailing = measure(target)
-        fragments.append({"key": row["key"], "tone": row["tone"], "durationMs": round(duration * 1000),
-                          "leadingSilenceMs": round(leading * 1000), "trailingSilenceMs": round(trailing * 1000)})
+        fragments.append({"key": row["key"], "tone": row["tone"], "take": row["take"], "durationMs": round(duration * 1000),
+                          "leadingSilenceMs": round(leading * 1000), "trailingSilenceMs": round(trailing * 1000),
+                          "sha256": hashlib.sha256(target.read_bytes()).hexdigest()})
 
     pack = ROOT / "src" / "VoicePacks" / voice["assetFolder"] / "audio-manifest.json"
     pack.parent.mkdir(parents=True, exist_ok=True)
-    header = {key: voice[key] for key in ("voiceId", "assetFolder", "locale", "speaker", "character", "provider", "model", "voice", "responseFormat")}
-    pack.write_text(json.dumps({**header, "fragments": sorted(fragments, key=lambda f: (f["key"], f["tone"]))}, indent=2) + "\n")
+    header = {key: voice[key] for key in ("voiceId", "assetFolder", "locale", "speaker", "character", "provider", "model", "voice", "responseFormat", "isDefault")}
+    pack.write_text(json.dumps({**header, "fragments": sorted(fragments, key=lambda f: (f["key"], f["tone"], f["take"]))}, indent=2) + "\n")
     print(f"Wrote {pack.relative_to(ROOT)} with {len(fragments)} recordings.")
 
 

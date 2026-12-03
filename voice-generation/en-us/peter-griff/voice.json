@@ -12,7 +12,6 @@
   "responseFormat": "mp3",
   "recordNewPhrases": false,
   "note": "Single-tone pack recorded once; it is due to be removed, so nothing new is recorded with it.",
-  "directions": {
-    "command": "A clear, firm, energetic boxing coach; short punchy call; crisp consonants; no extra words"
-  }
+  "isDefault": false,
+  "incomplete": true
 }
