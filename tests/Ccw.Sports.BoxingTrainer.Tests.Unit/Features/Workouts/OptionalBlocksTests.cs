@@ -38,7 +38,12 @@ public sealed class OptionalBlocksTests
     [TearDown]
     public void TearDown() => AppResources.Culture = null;
 
-    private static WorkoutPlan Wrapped() => Workout(warmUp: Round("w", 120, 30), coolDown: Round("c", 90, 0));
+    private static WorkoutPlan Wrapped() => Workout(
+        warmUp: Round("w", 120, 30, Exercise("w-d", "jumping-jacks", TechniqueCategory.WarmUp)),
+        coolDown: Round("c", 90, 0, Exercise("c-d", "plank", TechniqueCategory.CoolDown)));
+
+    private static DrillPlan Exercise(string drillId, string id, TechniqueCategory category) =>
+        new(drillId, WorkoutObjective.Technique, DrillExecutionMode.Conditioning, [new TechniqueCall(id, category)], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
 
     private static UserPreferences Choice(bool warmUp, bool coolDown) => UserPreferences.Default.WithOptionalBlocks(warmUp, coolDown);
 

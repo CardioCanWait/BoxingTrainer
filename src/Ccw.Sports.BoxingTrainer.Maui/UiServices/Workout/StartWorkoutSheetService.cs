@@ -5,12 +5,13 @@ using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 
 /// <summary>
 /// The single entry point every list and card calls when a workout is tapped: it opens the shared "Start Workout" pop-up (warm-up and cool-down switches, Start,
-/// Customize, See Summary) for that workout through <see cref="IAppNavigationService"/>, with the switches showing the saved choice. Keeping the call here means
+/// Customize, See Summary) for that workout, with any fighting warm-up or cool-down replaced (<see cref="PureCalmBlocks"/>), through <see cref="IAppNavigationService"/>, with the switches showing the saved choice. Keeping the call here means
 /// no list knows how the pop-up looks or what its buttons do, so all of them behave identically.
 /// </summary>
 public sealed class StartWorkoutSheetService(
@@ -46,6 +47,8 @@ public sealed class StartWorkoutSheetService(
             logger.Error(LogCategory, "The warm-up and cool-down choice could not be read.", exception);
         }
 
+        // Stored and published workouts may still carry a warm-up or cool-down with strikes; what the pop-up shows and starts never does.
+        plan = PureCalmBlocks.Apply(plan, choice.ExcludedTechniqueIds);
         var closer = new PopupCloser();
         var sheet = new StartWorkoutSheetViewModel(title, subtitle, plan, choice, launcher, navigation, preferences, texts, closer, logger);
         await navigation.ShowStartWorkoutSheetAsync(sheet, closer).ConfigureAwait(true);

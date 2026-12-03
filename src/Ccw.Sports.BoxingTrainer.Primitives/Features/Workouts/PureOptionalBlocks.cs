@@ -37,7 +37,7 @@ public static class PureOptionalBlocks
     public static string SourceId(string planId)
     {
         ArgumentNullException.ThrowIfNull(planId);
-        var source = Without(Without(planId, NoCoolDown), NoWarmUp);
+        var source = Without(Without(Without(planId, NoCoolDown), NoWarmUp), PureCalmBlocks.Mark);
         return source.Length > 0 ? source : planId;
     }
 }
