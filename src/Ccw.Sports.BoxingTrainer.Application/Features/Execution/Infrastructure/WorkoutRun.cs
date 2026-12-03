@@ -695,6 +695,18 @@ internal sealed class WorkoutRun
         _publish(snapshot);
     }
 
+    /// <summary>Moves the end of the running segment back when a warm-up or cool-down exercise ends after it.</summary>
+    private void ExtendSegmentTo(TimeSpan end)
+    {
+        lock (_gate)
+        {
+            if (end > _segmentEnd)
+            {
+                _segmentEnd = end;
+            }
+        }
+    }
+
     private void SetSegment(int blockIndex, WorkoutBlockKind kind, int drillCount, TimeSpan start, TimeSpan end)
     {
         WorkoutExecutionSnapshot snapshot;
@@ -829,7 +841,8 @@ internal sealed class WorkoutRun
     private async Task RunDrillsAsync(WorkoutBlock block, DrillPlan? finisher, TimeSpan end, WorkoutCheckpoint? resumePoint)
     {
         var round = block.Round;
-        // The warm-up and cool-down hold only counted down exercises; each gets all of its time or is left out.
+        // Every exercise of the warm-up and cool-down runs for all its time, so the closing one is never lost: a block whose announcements take longer than planned
+        // ends that much later.
         var optionalBlock = block.Kind is WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown;
         // A recovered block restarts the cues of the checkpointed drill, with only that drill's remaining countdown.
         var firstDrill = resumePoint?.DrillIndex ?? 0;
@@ -839,8 +852,14 @@ internal sealed class WorkoutRun
         // Measured once for the round: speech estimates move with the measured voice delay, and an exercise is checked against the length its room was reserved with.
         var exerciseLengths = guardsExercises ? await ExerciseLengthsAsync(round) : null;
         var laterExercises = exerciseLengths is null ? new TimeSpan[round.Drills.Length] : ExerciseTimeAfter(round, exerciseLengths);
-        for (var i = firstDrill; i < round.Drills.Length && Elapsed < end && !IsBlockSkipRequested(); i++)
+        for (var i = firstDrill; i < round.Drills.Length && !IsBlockSkipRequested(); i++)
         {
+            var wholeExercise = optionalBlock && IsCountedDown(round.Drills[i]);
+            if (!wholeExercise && Elapsed >= end)
+            {
+                break;
+            }
+
             if (round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination)
             {
                 await RunCalledBlockDrillAsync(i, round, finisher is not null && i == round.Drills.Length - 1, finisherStart - laterExercises[i], end);
@@ -853,10 +872,10 @@ internal sealed class WorkoutRun
                 continue;
             }
 
-            // A movement announced with its length gets all of it, or is left out: a warm-up movement before the block ends, a round exercise before the finisher
-            // (or the end) and the exercises after it.
+            // A round exercise announced with its length gets all of it, or is left out when it cannot end before the finisher (or the end) and the exercises
+            // after it.
             var offset = i == firstDrill ? resumePoint?.ElapsedInDrill ?? TimeSpan.Zero : TimeSpan.Zero;
-            if (IsCountedDown(round.Drills[i]) && (optionalBlock || guardsExercises))
+            if (IsCountedDown(round.Drills[i]) && guardsExercises)
             {
                 await HoldForImminentMarkAsync();
                 var length = exerciseLengths is null ? await FullLengthAsync(round.Drills[i], offset) : exerciseLengths[i] - offset;
@@ -868,7 +887,7 @@ internal sealed class WorkoutRun
 
             SetDrill(i);
             await SaveCheckpointAsync(force: true);
-            await RunDrillAsync(round.Drills[i], finisherStart, offset);
+            await RunDrillAsync(round.Drills[i], wholeExercise ? TimeSpan.MaxValue : finisherStart, offset);
             EndDrill();
         }
     }
@@ -1211,6 +1230,8 @@ internal sealed class WorkoutRun
         {
             drillEnd = blockEnd;
         }
+
+        ExtendSegmentTo(drillEnd);
 
         var unitIndex = 0;
         var exhausted = false;

@@ -247,15 +247,21 @@ public sealed class CoachLineRuntimeTests
     }
 
     [Test]
-    public async Task WarmUpMovement_ThatCannotRunItsFullLength_IsNotStarted()
+    public async Task WarmUpAndCoolDownExercises_AllRunWholeWhenTheAnnouncementsOverrun()
     {
-        var rig = new ExecutionTestRig(new Dictionary<string, int> { ["jumping-jacks"] = 20000 });
+        var rig = new ExecutionTestRig(new Dictionary<string, int> { ["jumping-jacks"] = 8000 });
         var warmUp = WorkoutPlanFixtures.Round("w", 66, 0, Exercise("w-1"), Exercise("w-2"));
+        var coolDown = WorkoutPlanFixtures.Round("c", 66, 0, Exercise("c-1"), Exercise("c-2"));
 
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(
-            WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 20, 0, Call("r1-a"))], warmUp: warmUp))), Limit);
+        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(
+            WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: warmUp, coolDown: coolDown))), Limit);
 
-        Assert.That(rig.Plays("jumping-jacks").Count(), Is.EqualTo(1));
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Plays("jumping-jacks").Count(), Is.EqualTo(4), "the closing exercise of each block still starts");
+            Assert.That(rig.Player.Plays.Count(p => p.Key.Name.StartsWith("ten-seconds-left", StringComparison.Ordinal)), Is.GreaterThanOrEqualTo(4));
+            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.GreaterThanOrEqualTo(4 * 38 + 40), "each exercise lasts its thirty seconds after its announcement");
+        });
     }
 
     [Test]
