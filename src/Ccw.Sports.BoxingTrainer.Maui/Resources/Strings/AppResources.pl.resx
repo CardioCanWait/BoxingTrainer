@@ -1238,7 +1238,7 @@
     <comment>Heading above the two ways the voice coach can call moves during a workout (by name or by punch number). ccw-localization-max-chars: 32</comment>
   </data>
   <data name="CoachModeNames" xml:space="preserve">
-    <value>Przedni prosty, tylny prosty itd.</value>
+    <value>Jab, cross itd.</value>
     <comment>Choice: the coach says move names. Shows the first two punch names as an example, then 'etc.'. Use the same words for jab and cross as the punch guide (PunchJabName, PunchCrossName). ccw-localization-max-chars: 40</comment>
   </data>
   <data name="CoachModeNumbers" xml:space="preserve">
@@ -1270,7 +1270,7 @@
     <comment>Text under the headline of the first page of the setup tour: it says that a few initial configuration steps follow. ccw-localization-max-chars: 72</comment>
   </data>
   <data name="OnboardingWelcomeQuickNote" xml:space="preserve">
-    <value>To potrwa krócej niż uderzenie w worek: przedni prosty, tylny prosty.</value>
+    <value>To potrwa krócej niż uderzenie w worek: jab, cross.</value>
     <comment>Short playful note under the text of the first page of the setup tour: the setup takes no longer than a quick punch combination on the bag, a jab followed by a cross. Use the established boxing terms for jab and cross in this language, the same as PunchJabName and PunchCrossName, and keep the light, friendly tone. ccw-localization-max-chars: 96</comment>
   </data>
   <data name="OnboardingSportsTitle" xml:space="preserve">

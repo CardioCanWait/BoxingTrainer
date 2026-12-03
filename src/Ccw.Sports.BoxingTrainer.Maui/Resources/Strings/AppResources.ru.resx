@@ -1022,7 +1022,7 @@
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Footwork: stepping forward. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniquePivot" xml:space="preserve">
-    <value>Разворот на передней ноге</value>
+    <value>Разворот</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Footwork: turning on the front foot to change the angle. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueSidestep" xml:space="preserve">
