@@ -370,6 +370,17 @@ public static class AppResources
     public static string TechniqueHighKnees => Get(nameof(TechniqueHighKnees));
     public static string TechniqueTorsoTwists => Get(nameof(TechniqueTorsoTwists));
     public static string TechniqueBodyweightSquats => Get(nameof(TechniqueBodyweightSquats));
+    public static string TechniqueMarchHighKnees => Get(nameof(TechniqueMarchHighKnees));
+    public static string TechniqueArmSwings => Get(nameof(TechniqueArmSwings));
+    public static string TechniqueWristCircles => Get(nameof(TechniqueWristCircles));
+    public static string TechniqueKneeCircles => Get(nameof(TechniqueKneeCircles));
+    public static string TechniqueSideBends => Get(nameof(TechniqueSideBends));
+    public static string TechniqueForwardLunges => Get(nameof(TechniqueForwardLunges));
+    public static string TechniqueSideLunges => Get(nameof(TechniqueSideLunges));
+    public static string TechniqueInchworms => Get(nameof(TechniqueInchworms));
+    public static string TechniqueButtKicks => Get(nameof(TechniqueButtKicks));
+    public static string TechniqueSideShuffles => Get(nameof(TechniqueSideShuffles));
+    public static string TechniqueImaginaryJumpRope => Get(nameof(TechniqueImaginaryJumpRope));
     public static string TechniqueNeckRolls => Get(nameof(TechniqueNeckRolls));
     public static string TechniqueShoulderRolls => Get(nameof(TechniqueShoulderRolls));
     public static string TechniqueChestStretch => Get(nameof(TechniqueChestStretch));

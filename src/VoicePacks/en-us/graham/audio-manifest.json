@@ -281,6 +281,15 @@
       "sha256": "7c81d95aced6e2fa8f9e1b53509743ed462bb9aa270d94144b95d3f7bcf4a5a1"
     },
     {
+      "key": "technique.arm-swings",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1142,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 81,
+      "sha256": "c4980b6f616ad2d8d2a8b28b9d77b79b9b870c5d27741d96198657e0367883d8"
+    },
+    {
       "key": "technique.block-body",
       "tone": "energetic",
       "take": 1,
@@ -342,6 +351,15 @@
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 81,
       "sha256": "d1dc9fe51b5d36ecb4164eddb07e39d8403a6dc11def4bcd0d5868153c6a3eff"
+    },
+    {
+      "key": "technique.butt-kicks",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1008,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "49c77f6b742e369e7ce2978c1f4ba78153459753a93d054c7d60586d091357f3"
     },
     {
       "key": "technique.butterfly-stretch",
@@ -443,6 +461,15 @@
       "sha256": "9ace3c38016e700cfb4189dc4ac760be13ba857fba2dc29c7d6041e58f1d2d15"
     },
     {
+      "key": "technique.forward-lunges",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1302,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "9602ca4472980697062d5e43090b4b01b601b8b20a3e0db90d761cbf647ec616"
+    },
+    {
       "key": "technique.high-kick",
       "tone": "energetic",
       "take": 1,
@@ -479,6 +506,24 @@
       "sha256": "b43dab02a010ce9ae56c0e4e24dc4bf2b8ae9060c4d5d9d04425cc5dc3e0d021"
     },
     {
+      "key": "technique.imaginary-jump-rope",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1738,
+      "leadingSilenceMs": 27,
+      "trailingSilenceMs": 81,
+      "sha256": "ecec4fb4d21956148e9ac85c801f389335d7fbd389ec9a696a0af69b98b2b86c"
+    },
+    {
+      "key": "technique.inchworms",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1056,
+      "leadingSilenceMs": 29,
+      "trailingSilenceMs": 80,
+      "sha256": "4d0d1b2e344370a8c744fb339bc9447b44fea92242c1e08e27eeb19b63f0d874"
+    },
+    {
       "key": "technique.jab",
       "tone": "energetic",
       "take": 1,
@@ -504,6 +549,15 @@
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80,
       "sha256": "13f71becf7d5beb66073bdac8b6e060db05fe2f9d23cae5315f03df2bc8fdfd0"
+    },
+    {
+      "key": "technique.knee-circles",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1142,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "04babb4cf873721238ab53b2a5a389d2555c149ec82bba434fe4860bf0ea8d8b"
     },
     {
       "key": "technique.knees-to-chest",
@@ -621,6 +675,15 @@
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80,
       "sha256": "42bbe9687251121ac1402035ce78d78f6157a837be65c88cc17dab34196fbf28"
+    },
+    {
+      "key": "technique.march-high-knees",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 2209,
+      "leadingSilenceMs": 31,
+      "trailingSilenceMs": 80,
+      "sha256": "6e01d53b91eecd1bae7d6f5808fbfd6130d952b7936e4f6ed6a2021278c13d8c"
     },
     {
       "key": "technique.middle-kick",
@@ -839,6 +902,33 @@
       "sha256": "56795a088caf6d4fd1dfd1bbe6a3b0de05e0f593c062d9e5ad5590e6d5ad3f8f"
     },
     {
+      "key": "technique.side-bends",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1118,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "5f97b59ae251e039ea1237790c769b6b943f0c1cbc1b70fa35288157a1ad8c8e"
+    },
+    {
+      "key": "technique.side-lunges",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1314,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 139,
+      "sha256": "378e837d18b814e6d257a83d4447487906686a8c7032b4b9f67afa61d3df7b76"
+    },
+    {
+      "key": "technique.side-shuffles",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1323,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "934e3525d46169cbcc9d3e224b858638dee6533c6c90e5b679f33ba9193f0e2e"
+    },
+    {
       "key": "technique.sidestep",
       "tone": "energetic",
       "take": 1,
@@ -963,6 +1053,15 @@
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80,
       "sha256": "340904297a1cefec943b7dbde562900774e37855aa957461259a694cb0a57e70"
+    },
+    {
+      "key": "technique.wrist-circles",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1245,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "d2e58f9547a34b1fdbc21657dd2b0ddc25152a60a2efea3b5db63b9222c0447e"
     },
     {
       "key": "transition.finisher",

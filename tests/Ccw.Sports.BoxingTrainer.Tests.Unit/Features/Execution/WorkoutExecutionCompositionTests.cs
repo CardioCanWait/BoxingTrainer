@@ -71,7 +71,7 @@ public sealed class WorkoutExecutionCompositionTests
         {
             Assert.That(manifest.VoiceId, Is.EqualTo("drama3-graham-en-us-v1"));
             Assert.That(manifest.Locale, Is.EqualTo("en-US"));
-            Assert.That(manifest.Count, Is.EqualTo(159));
+            Assert.That(manifest.Count, Is.EqualTo(170));
         });
     }
 }

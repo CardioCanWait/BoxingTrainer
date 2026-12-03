@@ -1,6 +1,7 @@
 using System.Globalization;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui;
@@ -137,7 +138,8 @@ public sealed class OptionalBlocksTests
 
         await _launcher.StartAsync(Wrapped());
 
-        Assert.That(_launcher.Pending, Is.EqualTo(Wrapped()));
+        Assert.That(_launcher.Pending, Is.EqualTo(PureCalmBlocks.Apply(Wrapped(), [])));
+        Assert.That(_launcher.Pending!.CoolDown, Is.EqualTo(Wrapped().CoolDown));
     }
 
     private async Task<StartWorkoutSheetViewModel> OpenSheetAsync(WorkoutPlan plan, string? subtitle = null)
@@ -177,7 +179,7 @@ public sealed class OptionalBlocksTests
     public async Task Sheet_SwitchingABlockSavesTheChoiceUpdatesTheLengthAndStartsAccordingly()
     {
         var sheet = await OpenSheetAsync(Wrapped());
-        Assert.That(sheet.Subtitle, Is.EqualTo("2 rounds · 12 min"));
+        Assert.That(sheet.Subtitle, Is.EqualTo("2 rounds · 14 min"));
 
         sheet.IncludeWarmUp = false;
         sheet.IncludeCoolDown = false;
@@ -217,7 +219,7 @@ public sealed class OptionalBlocksTests
     public async Task Sheet_WhenExclusionsShortenTheReplacement_ShowsTheShorterLength(bool namingTheSport)
     {
         var stored = Workout(warmUp: Round("w", 600, 0, CalledDrill("w-d")));
-        string[] excluded = ["light-bounce", "arm-circles", "jumping-jacks", "torso-twists", "hip-circles", "bodyweight-squats"];
+        string[] excluded = [.. TechniqueCatalog.Default.InCategory(TechniqueCategory.WarmUp).Select(t => t.Id).Except(["light-bounce", "march-high-knees"])];
         _store.Stored = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, excludedTechniqueIds: excluded);
         var texts = new WorkoutTexts();
         Func<WorkoutPlan, string> summary = namingTheSport ? texts.SportSummary : texts.Summary;

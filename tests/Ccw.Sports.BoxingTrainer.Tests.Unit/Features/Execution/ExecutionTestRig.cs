@@ -65,7 +65,7 @@ internal sealed class ExecutionTestRig
         Registry = new ActiveWorkoutRegistry();
         var registry = Registry;
         AudioSession = new RecordingAudioSession();
-        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance);
+        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws);
         Control = new WorkoutControlService(registry);
         CueStyles = new WorkoutCueStyleService(registry, voiceCueStyle);
         Recovery = new WorkoutRecoveryService(Checkpoints);
@@ -92,6 +92,8 @@ internal sealed class ExecutionTestRig
     public RecordingAudioSession AudioSession { get; }
 
     public WorkoutControlService Control { get; }
+
+    public WarmUpDrawService WarmUpDraws { get; } = new(new InMemorySettings());
 
     public WorkoutCueStyleService CueStyles { get; }
 

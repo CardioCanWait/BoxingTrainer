@@ -1223,6 +1223,19 @@
       "generation_id": "gen-tts-1796324870-vVNpaBTS6w8Pm9GLSNx2",
       "completed_at": "2026-12-03T19:07:50+00:00"
     },
+    "normal/technique/arm-swings/1.mp3": {
+      "key": "technique.arm-swings",
+      "tone": "normal",
+      "take": 1,
+      "text": "Arm swings",
+      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Arm swings",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796338176-y9dZYdk9XrDDJOsmgGZF",
+      "completed_at": "2026-12-03T22:49:36+00:00"
+    },
     "normal/technique/bodyweight-squats/1.mp3": {
       "key": "technique.bodyweight-squats",
       "tone": "normal",
@@ -1235,6 +1248,32 @@
       "responseFormat": "mp3",
       "generation_id": "gen-tts-1796324871-jTFyXJmSXejI6qpoDgdD",
       "completed_at": "2026-12-03T19:07:51+00:00"
+    },
+    "normal/technique/butt-kicks/1.mp3": {
+      "key": "technique.butt-kicks",
+      "tone": "normal",
+      "take": 1,
+      "text": "Butt kicks",
+      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Butt kicks",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796338176-q1aEme78OTboHRW79jxF",
+      "completed_at": "2026-12-03T22:49:37+00:00"
+    },
+    "normal/technique/forward-lunges/1.mp3": {
+      "key": "technique.forward-lunges",
+      "tone": "normal",
+      "take": 1,
+      "text": "Forward lunges",
+      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Forward lunges",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796338177-MQprHXJCcU1deXBHfOWi",
+      "completed_at": "2026-12-03T22:49:37+00:00"
     },
     "normal/technique/high-knees/1.mp3": {
       "key": "technique.high-knees",
@@ -1262,6 +1301,32 @@
       "generation_id": "gen-tts-1796324872-1xtpfol2GQTMQbegTMNd",
       "completed_at": "2026-12-03T19:07:52+00:00"
     },
+    "normal/technique/imaginary-jump-rope/1.mp3": {
+      "key": "technique.imaginary-jump-rope",
+      "tone": "normal",
+      "take": 1,
+      "text": "Imaginary jump rope",
+      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Imaginary jump rope",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796338178-HmjfyqAGWcT8fsCIEgcz",
+      "completed_at": "2026-12-03T22:49:38+00:00"
+    },
+    "normal/technique/inchworms/1.mp3": {
+      "key": "technique.inchworms",
+      "tone": "normal",
+      "take": 1,
+      "text": "Inchworms",
+      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Inchworms",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796338178-i8ZAmqKm7MapoEvFz8Or",
+      "completed_at": "2026-12-03T22:49:39+00:00"
+    },
     "normal/technique/jumping-jacks/1.mp3": {
       "key": "technique.jumping-jacks",
       "tone": "normal",
@@ -1274,6 +1339,19 @@
       "responseFormat": "mp3",
       "generation_id": "gen-tts-1796324873-B63l6YUBwvocjtBqybqr",
       "completed_at": "2026-12-03T19:07:53+00:00"
+    },
+    "normal/technique/knee-circles/1.mp3": {
+      "key": "technique.knee-circles",
+      "tone": "normal",
+      "take": 1,
+      "text": "Knee circles",
+      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Knee circles",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796338179-BfHd7o5du5U01p0O3HYB",
+      "completed_at": "2026-12-03T22:49:39+00:00"
     },
     "normal/technique/light-bounce/1.mp3": {
       "key": "technique.light-bounce",
@@ -1288,6 +1366,58 @@
       "generation_id": "gen-tts-1796324874-DSS2xQN68XuLNBUjSe0M",
       "completed_at": "2026-12-03T19:07:54+00:00"
     },
+    "normal/technique/march-high-knees/1.mp3": {
+      "key": "technique.march-high-knees",
+      "tone": "normal",
+      "take": 1,
+      "text": "March in place, knees high",
+      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] March in place, knees high",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796338180-YX0blIYiWNVH56eg3U9X",
+      "completed_at": "2026-12-03T22:49:40+00:00"
+    },
+    "normal/technique/side-bends/1.mp3": {
+      "key": "technique.side-bends",
+      "tone": "normal",
+      "take": 1,
+      "text": "Side bends",
+      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Side bends",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796338180-Cy6SEyHJkUcKMDIjjAGS",
+      "completed_at": "2026-12-03T22:49:41+00:00"
+    },
+    "normal/technique/side-lunges/1.mp3": {
+      "key": "technique.side-lunges",
+      "tone": "normal",
+      "take": 1,
+      "text": "Side lunges",
+      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Side lunges",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796338181-0jwa5giFTOapdzppIa3b",
+      "completed_at": "2026-12-03T22:49:41+00:00"
+    },
+    "normal/technique/side-shuffles/1.mp3": {
+      "key": "technique.side-shuffles",
+      "tone": "normal",
+      "take": 1,
+      "text": "Side shuffles",
+      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Side shuffles",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796338182-etjY8OUzdta2wiBY0YPR",
+      "completed_at": "2026-12-03T22:49:42+00:00"
+    },
     "normal/technique/torso-twists/1.mp3": {
       "key": "technique.torso-twists",
       "tone": "normal",
@@ -1300,6 +1430,19 @@
       "responseFormat": "mp3",
       "generation_id": "gen-tts-1796324874-JaRLrkzNdZJCmaioVOuN",
       "completed_at": "2026-12-03T19:07:54+00:00"
+    },
+    "normal/technique/wrist-circles/1.mp3": {
+      "key": "technique.wrist-circles",
+      "tone": "normal",
+      "take": 1,
+      "text": "Wrist circles",
+      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Wrist circles",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796338182-ps8f0XYFlGTHZMTgGssx",
+      "completed_at": "2026-12-03T22:49:42+00:00"
     },
     "normal/transition/get-ready/1.mp3": {
       "key": "transition.get-ready",

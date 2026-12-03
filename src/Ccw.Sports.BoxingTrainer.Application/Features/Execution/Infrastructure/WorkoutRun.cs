@@ -69,6 +69,7 @@ internal sealed class WorkoutRun
     private int _calledMoves;
     private TechniqueCueStyle _cueStyle;
     private readonly FighterStance _stance;
+    private readonly Action _workoutOver;
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
 
     private static readonly TimeSpan ExerciseWithCountdown = TimeSpan.FromSeconds(30);
@@ -101,8 +102,10 @@ internal sealed class WorkoutRun
         TechniqueCueStyle cueStyle,
         FighterStance stance,
         Action<WorkoutExecutionSnapshot> publish,
+        Action workoutOver,
         CancellationToken cancellationToken)
     {
+        _workoutOver = workoutOver;
         _plan = plan;
         _encouragement = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
         _cueStyle = cueStyle;
@@ -515,6 +518,7 @@ internal sealed class WorkoutRun
 
             if (clear)
             {
+                _workoutOver();
                 await _checkpoints.ClearAsync(CancellationToken.None);
             }
         }
