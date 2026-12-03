@@ -309,7 +309,8 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 cue.PlaybackToken.ThrowIfCancellationRequested();
                 playbackStarted = true;
                 cue.Command.FragmentStarted?.Invoke(position);
-                var fragment = cue.Command.Fragments[position];
+                // Every fragment was checked above, so the pack has a recording of it, in the tone asked for or the nearest one.
+                manifest.TryResolve(cue.Command.Fragments[position], out var fragment);
                 var started = timeProvider.GetTimestamp();
                 await player.PlayAsync(manifest, fragment, cue.PlaybackToken);
 

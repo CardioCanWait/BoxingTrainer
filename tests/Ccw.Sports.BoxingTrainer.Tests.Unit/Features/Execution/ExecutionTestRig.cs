@@ -47,10 +47,13 @@ internal sealed class ExecutionTestRig
     {
     }
 
-    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack)
+    /// <summary>Creates the rig with a voice pack that records every line in every tone, so a play shows the tone the engine asked for.</summary>
+    public static ExecutionTestRig WithEveryTone() => new(null, null, new Dictionary<string, int>(), [], everyTone: true);
+
+    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack, bool everyTone = false)
     {
         Clock = new VirtualAudioClock();
-        var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds);
+        var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds, everyTone);
         Player = new MockAudioPlayer(manifest, Clock);
         var manifests = Substitute.For<IAudioManifestPort>();
         manifests.GetManifestAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(_ => Interlocked.Exchange(ref _failingLookups, 0) == 0
@@ -69,12 +72,13 @@ internal sealed class ExecutionTestRig
         Engine.SnapshotChanged += (_, s) => Snapshots.Add(s);
     }
 
-    private static AudioManifest BuildManifest(string[] techniquesMissingFromVoicePack, IReadOnlyDictionary<string, int> milliseconds)
+    private static AudioManifest BuildManifest(string[] techniquesMissingFromVoicePack, IReadOnlyDictionary<string, int> milliseconds, bool everyTone)
     {
         var keys = PureAudioVocabulary.FixedKeys()
             .Concat(PureSpokenTechniques.NumberKeys())
             .Concat(new[] { "jab", "cross", "right-low-kick", "left-low-kick", "jumping-jacks" }.Select(n => new AudioFragmentKey(AudioFragmentCategory.Technique, n)))
-            .Where(k => !techniquesMissingFromVoicePack.Contains(k.Name));
+            .Where(k => !techniquesMissingFromVoicePack.Contains(k.Name))
+            .SelectMany(k => everyTone ? Enum.GetValues<VoiceTone>().Select(tone => k.WithTone(tone)) : [k]);
         return new AudioManifest("test-voice", "en-US", keys.Select(k => KeyValuePair.Create(k, new AudioFragmentTiming(TimeSpan.FromMilliseconds(milliseconds.GetValueOrDefault(k.Name, 400))))));
     }
 

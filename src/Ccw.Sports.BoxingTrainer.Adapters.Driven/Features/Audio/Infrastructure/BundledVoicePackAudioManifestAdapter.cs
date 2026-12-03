@@ -88,8 +88,18 @@ public sealed class BundledVoicePackAudioManifestAdapter : IAudioManifestPort
             TimeSpan.FromMilliseconds(RequiredInt32(item, "leadingSilenceMs")),
             TimeSpan.FromMilliseconds(RequiredInt32(item, "trailingSilenceMs")));
 
-        return KeyValuePair.Create(new AudioFragmentKey(category, value[(separator + 1)..]), timing);
+        return KeyValuePair.Create(new AudioFragmentKey(category, value[(separator + 1)..], ReadTone(item)), timing);
     }
+
+    private static VoiceTone? ReadTone(JsonElement item) => !item.TryGetProperty("tone", out var tone)
+        ? null
+        : tone.GetString() switch
+        {
+            "calm" => VoiceTone.Calm,
+            "motivating" => VoiceTone.Motivating,
+            "command" => VoiceTone.Command,
+            var other => throw new JsonException($"Voice manifest tone '{other}' is not supported."),
+        };
 
     private static string RequiredString(JsonElement element, string propertyName)
     {

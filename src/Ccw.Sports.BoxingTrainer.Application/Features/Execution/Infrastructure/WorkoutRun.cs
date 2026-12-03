@@ -21,7 +21,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// one cue at a time, and the exercise countdown of a drill with an opening announcement starts only when that announcement
 /// has finished. A called combination is spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
 /// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
-/// a whole call fits; while a call is being said the snapshot names the move. Exercises of thirty or twenty seconds are announced and counted down. A round exercise is started only when it gets all its time, and the calls of a round leave room for the exercises still to come. Every warm-up and cool-down exercise runs for all its time: the block ends later when announcements overrun, and a block of such exercises alone ends with its last one. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
+/// a whole call fits; while a call is being said the snapshot names the move. Every line is spoken in the tone <see cref="PureCoachTone"/> gives it for the part of the training that is running. Exercises of thirty or twenty seconds are announced and counted down. A round exercise is started only when it gets all its time, and the calls of a round leave room for the exercises still to come. Every warm-up and cool-down exercise runs for all its time: the block ends later when announcements overrun, and a block of such exercises alone ends with its last one. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
 /// start just ahead of them) and encouragement between calls; every rest is announced, with rotating wordings. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
 /// and wakes on every state change so it can re-evaluate. Every state change goes through
 /// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
@@ -237,7 +237,7 @@ internal sealed class WorkoutRun
         _publish(snapshot);
 
         // Confirms the button press out loud; High priority puts it ahead of the waiting commands, while the command being spoken still finishes.
-        _ = Enqueue([PureAudioVocabulary.ForFeedback(direction == PaceDirection.Slower ? AudioFeedbackCue.SlowingDown : AudioFeedbackCue.SpeedingUp)], AudioCuePriority.High, null);
+        _ = Enqueue(Toned([PureAudioVocabulary.ForFeedback(direction == PaceDirection.Slower ? AudioFeedbackCue.SlowingDown : AudioFeedbackCue.SpeedingUp)]), AudioCuePriority.High, null);
         return snapshot.PacePercent;
     }
 
@@ -407,7 +407,7 @@ internal sealed class WorkoutRun
         {
             await BeginSessionAsync();
             _publish(Snapshot());
-            await SpeakAndWaitAsync([PureAudioVocabulary.ForTransition(AudioTransitionCue.GetReady)], AudioCuePriority.High);
+            await SpeakAndWaitAsync(Toned([PureAudioVocabulary.ForTransition(AudioTransitionCue.GetReady)]), AudioCuePriority.High);
             Transition(ExecutionTrigger.Begin, startClock: true);
 
             var blocks = PureWorkoutTimeline.Blocks(_plan);
@@ -417,7 +417,7 @@ internal sealed class WorkoutRun
             }
 
             Transition(ExecutionTrigger.Finish, stopClock: true);
-            await SpeakAndWaitAsync([PureAudioVocabulary.ForTransition(AudioTransitionCue.WorkoutComplete)], AudioCuePriority.High);
+            await SpeakAndWaitAsync(Toned([PureAudioVocabulary.ForTransition(AudioTransitionCue.WorkoutComplete)]), AudioCuePriority.High);
         }
         catch (OperationCanceledException) when (_ct.IsCancellationRequested)
         {
@@ -799,7 +799,7 @@ internal sealed class WorkoutRun
                 return;
             }
 
-            _ = Enqueue([PureAudioVocabulary.ForTransition(AudioTransitionCue.RoundEnd)], AudioCuePriority.High, null);
+            _ = Enqueue(Toned([PureAudioVocabulary.ForTransition(AudioTransitionCue.RoundEnd)]), AudioCuePriority.High, null);
             resumeElapsed = TimeSpan.Zero;
         }
 
@@ -863,7 +863,7 @@ internal sealed class WorkoutRun
         }
 
         opening.Add(PureAudioVocabulary.ForTransition(AudioTransitionCue.RoundStart));
-        await SpeakAndWaitAsync(opening, AudioCuePriority.High);
+        await SpeakAndWaitAsync(Toned(opening), AudioCuePriority.High);
     }
 
     private async Task RunDrillsAsync(WorkoutBlock block, DrillPlan? finisher, TimeSpan end, WorkoutCheckpoint? resumePoint)
@@ -941,7 +941,7 @@ internal sealed class WorkoutRun
     {
         var drill = round.Drills[index];
         var cues = PureDrillCuePlan.Create(drill, CueStyle, _stance);
-        if (!isFinisher && (await EstimateAsync(cues.Units[0], cues.FragmentGap) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
+        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), cues.FragmentGap) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
         {
             return;
         }
@@ -975,7 +975,7 @@ internal sealed class WorkoutRun
             // Built for every call, so a switch between names and numbers applies to the next one.
             var style = CueStyle;
             var cues = PureDrillCuePlan.Create(drill, style, _stance);
-            IReadOnlyList<AudioFragmentKey> words = shortened ? [.. cues.Units[0].Take(2)] : cues.Units[0];
+            var words = Toned(shortened ? [.. cues.Units[0].Take(2)] : cues.Units[0]);
             var estimate = await EstimateAsync(words, cues.FragmentGap);
             if (estimate is not { } speech)
             {
@@ -1056,7 +1056,7 @@ internal sealed class WorkoutRun
 
                 if (fragments.Count > 0)
                 {
-                    await SpeakBoundedAsync(fragments, AudioCuePriority.High, segmentEnd, mark.At + MarkLateness);
+                    await SpeakBoundedAsync(Toned(fragments, timeCall: true), AudioCuePriority.High, segmentEnd, mark.At + MarkLateness);
                 }
 
                 // The next mark is in place before this one is released, so a call waiting on it sees the right one.
@@ -1153,7 +1153,7 @@ internal sealed class WorkoutRun
             return;
         }
 
-        await SpeakBoundedAsync([cheer.Phrase], AudioCuePriority.Normal, deadline);
+        await SpeakBoundedAsync(Toned([cheer.Phrase]), AudioCuePriority.Normal, deadline);
         ScheduleCheer();
     }
 
@@ -1165,7 +1165,7 @@ internal sealed class WorkoutRun
             return;
         }
 
-        await SpeakBoundedAsync([cheer.Phrase], AudioCuePriority.Normal, until);
+        await SpeakBoundedAsync(Toned([cheer.Phrase]), AudioCuePriority.Normal, until);
         ScheduleCheer();
     }
 
@@ -1187,6 +1187,24 @@ internal sealed class WorkoutRun
         return full > drill.PerformTime!.Value ? full : drill.PerformTime.Value;
     }
 
+    /// <summary>
+    /// The fragments in the tone of the part of the training that is running (a paused workout counts as the part it was paused in). Applied before estimating as well
+    /// as speaking, because recordings of one line differ in length between tones.
+    /// </summary>
+    private IReadOnlyList<AudioFragmentKey> Toned(IReadOnlyList<AudioFragmentKey> fragments, bool timeCall = false)
+    {
+        CoachMoment moment;
+        lock (_gate)
+        {
+            var state = _state == WorkoutExecutionState.Paused ? _pausedFrom : _state;
+            moment = state != WorkoutExecutionState.Active || _blockKind != WorkoutBlockKind.Round
+                ? CoachMoment.Easy
+                : timeCall ? CoachMoment.RoundTimeCall : CoachMoment.RoundCall;
+        }
+
+        return PureCoachTone.Apply(fragments, moment);
+    }
+
     private Task<TimeSpan?> EstimateAsync(IReadOnlyList<AudioFragmentKey> words, TimeSpan gap) => _audio.Handle(new EstimateCueQuery(words, gap), _ct);
 
     /// <summary>Whether speech of the given length, followed by the time to perform at the current pace, ends before <paramref name="deadline"/>.</summary>
@@ -1199,7 +1217,7 @@ internal sealed class WorkoutRun
     /// <summary>Whether a drill can still start before <paramref name="deadline"/>: there is time left and its opening announcement, if any, ends in it.</summary>
     private async Task<bool> IntroFitsAsync(DrillPlan drill, TimeSpan deadline)
     {
-        var intro = PureDrillCuePlan.Create(drill, CueStyle, _stance).Intro;
+        var intro = Toned(PureDrillCuePlan.Create(drill, CueStyle, _stance).Intro);
         var speech = intro.Count == 0 ? TimeSpan.Zero : await EstimateAsync(intro, TimeSpan.Zero) ?? TimeSpan.Zero;
         return Elapsed + speech < deadline;
     }
@@ -1239,7 +1257,7 @@ internal sealed class WorkoutRun
 
         if (intro.Count > 0)
         {
-            await SpeakAndWaitAsync(intro, AudioCuePriority.Normal);
+            await SpeakAndWaitAsync(Toned(intro), AudioCuePriority.Normal);
             countdownStart = Elapsed;
         }
 
@@ -1266,7 +1284,7 @@ internal sealed class WorkoutRun
         while (!exhausted && cues.Units.Count > 0 && Elapsed < drillEnd && !IsSkipRequested())
         {
             var style = CueStyle;
-            var unit = PureDrillCuePlan.Create(drill, style, _stance).UnitAt(unitIndex++)!;
+            var unit = Toned(PureDrillCuePlan.Create(drill, style, _stance).UnitAt(unitIndex++)!);
             await SaveCheckpointAsync(force: false);
             var (lastStart, pace) = Now();
             var maxDelay = PureCommandSchedule.ScaledInterval(cues.UnitInterval, pace);
@@ -1378,7 +1396,7 @@ internal sealed class WorkoutRun
     /// <summary>The announcement and the whole remaining countdown of a drill.</summary>
     private async Task<TimeSpan> FullLengthAsync(DrillPlan drill, TimeSpan offsetInDrill)
     {
-        var intro = PureDrillCuePlan.Create(drill, CueStyle, _stance).Intro;
+        var intro = Toned(PureDrillCuePlan.Create(drill, CueStyle, _stance).Intro);
         var speech = intro.Count == 0 ? TimeSpan.Zero : await EstimateAsync(intro, TimeSpan.Zero) ?? TimeSpan.Zero;
         return speech + (drill.Duration - offsetInDrill);
     }
@@ -1421,7 +1439,7 @@ internal sealed class WorkoutRun
             var phrase = line is { } coachLine ? await ResolveAsync(coachLine) : HalfwayEncouragement();
             if (phrase is not null)
             {
-                await SpeakBoundedAsync([phrase], AudioCuePriority.High, drillEnd, at + MarkLateness);
+                await SpeakBoundedAsync(Toned([phrase], timeCall: true), AudioCuePriority.High, drillEnd, at + MarkLateness);
             }
         }
     }

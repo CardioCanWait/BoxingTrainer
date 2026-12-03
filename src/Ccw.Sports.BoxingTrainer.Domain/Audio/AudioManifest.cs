@@ -8,6 +8,7 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Audio;
 /// no file names, URLs or formats; the platform audio adapter resolves a <see cref="AudioFragmentKey"/> to whatever
 /// storage the voice pack uses. The manifest is immutable and snapshots its entries, so the scheduler can rely on it
 /// while a newer pack is being downloaded. <see cref="FindMissing"/> tells tooling which required keys a pack lacks.
+/// A pack can speak a line when it has any recording of it: <see cref="TryResolve"/> picks the one closest to the tone asked for.
 /// </summary>
 public sealed class AudioManifest
 {
@@ -50,18 +51,39 @@ public sealed class AudioManifest
     /// <summary>Number of fragments in the pack.</summary>
     public int Count => _entries.Count;
 
-    /// <summary>All fragment keys in the pack.</summary>
+    /// <summary>All fragment keys in the pack, as recorded.</summary>
     public IEnumerable<AudioFragmentKey> Keys => _entries.Keys;
 
-    /// <summary>True when the pack can speak <paramref name="key"/>.</summary>
-    public bool Contains(AudioFragmentKey key) => _entries.ContainsKey(key);
+    /// <summary>True when the pack can speak <paramref name="key"/>, in its tone or another.</summary>
+    public bool Contains(AudioFragmentKey key) => TryResolve(key, out _);
 
-    /// <summary>Looks up the timing of a fragment.</summary>
+    /// <summary>
+    /// Finds the recording to play for <paramref name="key"/>: the one in its tone, otherwise the nearest other recording of the same line. A quiet line is never
+    /// replaced by a shout while anything else exists.
+    /// </summary>
+    public bool TryResolve(AudioFragmentKey key, out AudioFragmentKey recorded)
+    {
+        ArgumentNullException.ThrowIfNull(key);
+        foreach (var tone in Preference(key.Tone))
+        {
+            var candidate = key.WithTone(tone);
+            if (_entries.ContainsKey(candidate))
+            {
+                recorded = candidate;
+                return true;
+            }
+        }
+
+        recorded = null!;
+        return false;
+    }
+
+    /// <summary>Looks up the timing of the recording <see cref="TryResolve"/> picks for a fragment.</summary>
     public bool TryGetTiming(AudioFragmentKey key, out AudioFragmentTiming timing)
     {
-        if (_entries.TryGetValue(key, out var found))
+        if (TryResolve(key, out var recorded))
         {
-            timing = found;
+            timing = _entries[recorded];
             return true;
         }
 
@@ -69,12 +91,20 @@ public sealed class AudioManifest
         return false;
     }
 
-    /// <summary>Returns the distinct keys from <paramref name="required"/> that this pack does not contain, in first-seen order.</summary>
+    /// <summary>Returns the distinct keys from <paramref name="required"/> that this pack cannot speak, in first-seen order.</summary>
     public IReadOnlyList<AudioFragmentKey> FindMissing(IEnumerable<AudioFragmentKey> required)
     {
         ArgumentNullException.ThrowIfNull(required);
-        return required.Where(k => !_entries.ContainsKey(k)).Distinct().ToArray();
+        return required.Where(k => !Contains(k)).Distinct().ToArray();
     }
+
+    private static VoiceTone?[] Preference(VoiceTone? asked) => asked switch
+    {
+        VoiceTone.Calm => [VoiceTone.Calm, VoiceTone.Motivating, null, VoiceTone.Command],
+        VoiceTone.Motivating => [VoiceTone.Motivating, VoiceTone.Calm, null, VoiceTone.Command],
+        VoiceTone.Command => [VoiceTone.Command, null, VoiceTone.Motivating, VoiceTone.Calm],
+        _ => [null, VoiceTone.Command, VoiceTone.Motivating, VoiceTone.Calm],
+    };
 
     private static string ValidateLocale(string locale)
     {
