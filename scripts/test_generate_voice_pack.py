@@ -11,7 +11,7 @@ SPEC = importlib.util.spec_from_file_location("generate_voice_pack", SCRIPTS / "
 voice_pack = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(voice_pack)
 
-VOICE = {"model": "m", "voice": "v", "directions": {"calm": "soft", "motivating": "steady", "push": "urge", "command": "shout"}}
+VOICE = {"model": "m", "voice": "v", "locale": "en-US", "responseFormat": "mp3", "directions": {"calm": "soft", "motivating": "steady", "push": "urge", "command": "shout"}}
 
 
 class PlanTests(unittest.TestCase):
@@ -33,10 +33,11 @@ class PlanTests(unittest.TestCase):
             source = Path(folder)
             (source / "command/technique").mkdir(parents=True)
             (source / "command/technique/jab.mp3").write_bytes(b"x")
-            recorded = {rows[0]["file"]: {"request_input": rows[0]["request_input"], "model": "m", "voice": "v"}}
+            recorded = {rows[0]["file"]: {"request_input": rows[0]["request_input"], "model": "m", "voice": "v", "locale": "en-US", "responseFormat": "mp3"}}
 
             self.assertEqual([rows[1]], voice_pack.outdated(rows, recorded, VOICE, source))
-            self.assertEqual(rows, voice_pack.outdated(rows, recorded, {**VOICE, "voice": "other"}, source))
+            for field in ("voice", "model", "locale", "responseFormat"):
+                self.assertEqual(rows, voice_pack.outdated(rows, recorded, {**VOICE, field: "other"}, source), field)
 
     def test_repository_voice_files_plan_every_recording(self):
         root = SCRIPTS.parent / "voice-generation" / "en-us"

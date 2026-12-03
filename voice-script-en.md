@@ -5,23 +5,8 @@ Source of truth: `PureAudioVocabulary` (Primitives), `AudioInstructionCue` / `Au
 Total: **134 recordings** = 77 technique + 6 instruction + 34 transition (7 cues and 27 coach line wordings) + 6 feedback + 11 duration.
 Technique phrases and the spoken wording of durations are proposals; the instruction, transition and feedback phrases are fixed by the code comments.
 
-## Voices and tones (BXT-45)
-`voice-generation/en-us/phrases.json` is the list the recordings are generated from, with the tones of every phrase; `voice-generation/en-us/<voice>/voice.json` describes each voice and the direction of each tone; `scripts/generate-voice-pack.py` records and packages them. Toned recordings are stored as `voices/{assetFolder}/{tone}/{category}/{name}.mp3`. The rules below describe the first, single-tone pack and the wording of the phrases.
-
-## Output rules for the generating agent
-
-- Generic batch input: `voice-requests/boxingtrainer-en.jsonl`. Each JSONL row has an `id`, exact `text`, and relative `output` path; the CLI does not parse this Markdown table or contain BoxingTrainer-specific rules.
-- Language/locale: English, `en-US`. Suggested voice id: `en-us-coach` (1 to 64 chars of letters, digits, `-`, `_`, `.`; must not start with a dot).
-- One file per row below. The JSONL `output` path is relative to the selected output directory and follows `voices/{voiceId}/{category}/{name}.mp3`, with category lowercase (`technique`, `instruction`, `duration`, `transition`, `feedback`).
-  Example: `voices/en-us-coach/technique/left-hook.mp3`.
-- Key = `category.name` (for example `technique.left-hook`). Names are lowercase kebab-case and must not be changed.
-- Voice: a single consistent coach voice, clear, firm, energetic, loud enough to be heard over music and gym noise. Same voice, pace and loudness for every file.
-- Each file is ONE short phrase, spoken exactly as written in the "Spoken text" column, with no extra words and no sentence-final trailing breath or noise.
-- Trim phrase-edge silence after generation to about 50 ms or less at the start and about 100 ms or less at the end, with no sentence-final trailing breath or noise. Do not generate pause files or add silence buffers to phrase assets; the application controls pauses and fragment timing during playback. The scheduler concatenates fragments (for example `technique.jab` + `technique.cross` + `technique.left-hook`), so techniques must sound natural when chained, with neutral intonation and no falling "end of sentence" tone. Techniques are commands, spoken as short punchy calls.
-- Durations are whole phrases and are never built from digit fragments.
-- Techniques are also used in drill announcements, for example "Burpees" followed by "Thirty seconds!", so conditioning names are spoken in a form that works as both a command and an announcement.
-- Keep the CLI generation manifest alongside the audio. It records each phrase key, exact text, output path, model, voice, locale, response format, byte size and OpenRouter generation id, but not duration or edge silence. Also produce the application timing manifest with each trimmed file's duration, measured leading and trailing silence, voice id and locale. It has no file paths or URLs. The application schedules pauses between phrase files.
-- Do not add recordings that are not listed. Do not rename keys.
+## Recording (BXT-45)
+This file documents the wording and meaning of the phrases. To record, follow the "Coach voice recordings" note in `AGENTS.md`: `voice-generation/en-us/phrases.json` lists the phrases and tones, `voice-generation/en-us/<voice>/voice.json` describes each voice and its directions, and `scripts/generate-voice-pack.py` generates, trims and packages them as `voices/{assetFolder}/{tone}/{category}/{name}.mp3`. A new or changed phrase goes into both this file and `phrases.json`. Keys are lowercase kebab-case and are not renamed.
 
 The 2 warm-up movements and 13 cool-down exercises added in BXT-47 are recorded with Graham only; the Peter Griff pack is closed and does not hold them. Their calm takes and generation manifest are in `voice-generation/en-us/graham`, in the layout of BXT-45's recording tool, which trims and packages them once the phrases are listed in its `phrases.json` (tone `calm`).
 
@@ -224,9 +209,3 @@ Extra wordings of repeated coach lines (`PureCoachLines`, BXT-26). The first wor
 | transition.last-round-coming-3 | Final round is next |
 | transition.last-round-2 | Final round |
 | transition.last-round-3 | This is the last one |
-
-## Checklist for the agent
-1. From the BoxingTrainer checkout root, follow the OpenRouter TTS skill's BoxingTrainer batch example to produce all 134 files with exactly the paths above; select a model and voice it supports, plus the desired delivery instructions.
-2. Retain the CLI generation manifest (model, voice, locale, format, generation id, exact phrase, output path and byte size) under the voice-pack output tree, separate from audio files. Separately trim phrase-edge silence and produce the application timing manifest (duration, leading silence and trailing silence after trimming, voice id and locale). App playback owns pause timing; the generator does not add pause assets or silence buffers.
-3. Verify there are no missing or extra keys: 77 technique, 6 instruction, 34 transition, 6 feedback, 11 duration.
-4. Listen-check or measure that no file clips the first or last word.

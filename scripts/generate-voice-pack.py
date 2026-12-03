@@ -24,6 +24,8 @@ ROOT = Path(__file__).resolve().parent.parent
 TTS = Path.home() / ".agents" / "skills" / "openrouter-tts" / "scripts" / "openrouter_tts.py"
 SILENCE = "silencedetect=noise=-50dB:d=0.02"
 LEAD_SECONDS, TAIL_SECONDS = 0.03, 0.08
+# Everything that shapes the generated speech: a change in any of them records the line again.
+REQUEST_FIELDS = ("request_input", "model", "voice", "locale", "responseFormat")
 
 
 def plan(phrases: dict, voice: dict) -> list[dict]:
@@ -45,7 +47,7 @@ def outdated(rows: list[dict], recorded: dict, voice: dict, source: Path) -> lis
     def current(row: dict) -> bool:
         entry = recorded.get(row["file"])
         return (entry is not None and (source / row["file"]).is_file()
-                and (entry["request_input"], entry["model"], entry["voice"]) == (row["request_input"], voice["model"], voice["voice"]))
+                and [entry.get(name) for name in REQUEST_FIELDS] == [row["request_input"], *(voice[name] for name in REQUEST_FIELDS[1:])])
 
     return [row for row in rows if not current(row)]
 
@@ -62,7 +64,7 @@ def generate(row: dict, voice: dict, source: Path) -> dict:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(output.read_bytes())
     return {"key": row["key"], "tone": row["tone"], "text": row["text"], "request_input": row["request_input"],
-            "model": voice["model"], "voice": voice["voice"], "generation_id": metadata.get("generation_id"),
+            **{name: voice[name] for name in REQUEST_FIELDS[1:]}, "generation_id": metadata.get("generation_id"),
             "completed_at": metadata.get("completed_at")}
 
 
@@ -115,9 +117,10 @@ def main() -> None:
     assets = ROOT / "src" / "Ccw.Sports.BoxingTrainer.Maui" / "Resources" / "Raw" / "voices" / voice["assetFolder"]
     for number, row in enumerate(wanted, 1):
         print(f"[{number}/{len(wanted)}] {row['file']}", flush=True)
+        # The packaged file goes first: once the take is on record, only a missing asset makes it be trimmed again.
+        (assets / row["file"]).unlink(missing_ok=True)
         recorded[row["file"]] = generate(row, voice, source)
         manifest_path.write_text(json.dumps({"version": 2, "recordings": dict(sorted(recorded.items()))}, indent=2) + "\n")
-        (assets / row["file"]).unlink(missing_ok=True)
 
     fragments = []
     for row in rows:
