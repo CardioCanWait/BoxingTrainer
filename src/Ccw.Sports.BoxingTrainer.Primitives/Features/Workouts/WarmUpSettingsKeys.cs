@@ -5,4 +5,7 @@ public static class WarmUpSettingsKeys
 {
     /// <summary>How many workouts were finished or stopped, which decides the next warm-up.</summary>
     public const string Draw = "warmup_draw";
+
+    /// <summary>Whether the coach explains how the workout works during the warm-up.</summary>
+    public const string Explanation = "coach.warmup-explanation";
 }

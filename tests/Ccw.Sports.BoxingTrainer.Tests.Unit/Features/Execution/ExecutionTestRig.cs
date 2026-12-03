@@ -50,7 +50,11 @@ internal sealed class ExecutionTestRig
     /// <summary>Creates the rig with a voice pack that records every line in every tone, so a play shows the tone the engine asked for.</summary>
     public static ExecutionTestRig WithEveryTone() => new(null, null, new Dictionary<string, int>(), [], everyTone: true);
 
-    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack, bool everyTone = false)
+    /// <summary>Creates the rig with the warm-up explanation, switched on unless <paramref name="explanation"/> says otherwise.</summary>
+    public static ExecutionTestRig WithWarmUpExplanation(IReadOnlyDictionary<string, int>? milliseconds = null, WarmUpExplanationService? explanation = null, string? missing = null) =>
+        new(null, null, milliseconds ?? new Dictionary<string, int>(), missing is null ? [] : [missing], explanation: explanation ?? new(new InMemorySettings()));
+
+    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack, bool everyTone = false, WarmUpExplanationService? explanation = null)
     {
         Clock = new VirtualAudioClock();
         var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds, everyTone);
@@ -65,7 +69,7 @@ internal sealed class ExecutionTestRig
         Registry = new ActiveWorkoutRegistry();
         var registry = Registry;
         AudioSession = new RecordingAudioSession();
-        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws);
+        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws, explanation);
         Control = new WorkoutControlService(registry);
         CueStyles = new WorkoutCueStyleService(registry, voiceCueStyle);
         Recovery = new WorkoutRecoveryService(Checkpoints);
@@ -76,6 +80,7 @@ internal sealed class ExecutionTestRig
     {
         var keys = PureAudioVocabulary.FixedKeys()
             .Concat(PureSpokenTechniques.NumberKeys())
+            .Concat(PureWarmUpExplanation.AllKeys())
             .Concat(new[] { "jab", "cross", "right-low-kick", "left-low-kick", "jumping-jacks" }.Select(n => new AudioFragmentKey(AudioFragmentCategory.Technique, n)))
             .Where(k => !techniquesMissingFromVoicePack.Contains(k.Name))
             .SelectMany(k => everyTone ? Enum.GetValues<VoiceTone>().Select(tone => k.WithTone(tone)) : [k]);
