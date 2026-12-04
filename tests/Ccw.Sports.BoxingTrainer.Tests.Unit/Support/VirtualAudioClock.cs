@@ -59,7 +59,11 @@ public sealed class VirtualAudioClock : TimeProvider
             lock (_lock)
             {
                 next = _timers.Where(t => t.Due <= target).OrderBy(t => t.Due).FirstOrDefault();
-                if (next is not null)
+                if (next is null)
+                {
+                    _elapsed = target;
+                }
+                else
                 {
                     _elapsed = next.Due > _elapsed ? next.Due : _elapsed;
                 }
@@ -72,11 +76,6 @@ public sealed class VirtualAudioClock : TimeProvider
 
             next.Fire();
             firedCount++;
-        }
-
-        lock (_lock)
-        {
-            _elapsed = target;
         }
 
         return firedCount;
