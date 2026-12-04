@@ -31,6 +31,24 @@ public sealed class WarmUpExplanationViewModelTests
     }
 
     [Test]
+    public void LoadingAgain_ShowsTheStoredValueWithoutAnOldError()
+    {
+        var settings = Substitute.For<ISettings>();
+        settings.GetBool(Arg.Any<string>(), Arg.Any<bool>()).Returns(true);
+        settings.When(s => s.SetBool(Arg.Any<string>(), Arg.Any<bool>())).Do(_ => throw new InvalidOperationException("store down"));
+        var sut = Open(settings);
+        sut.IsOn = false;
+
+        sut.LoadCommand.Execute(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sut.IsOn, Is.True);
+            Assert.That(sut.HasSaveFailed, Is.False);
+        });
+    }
+
+    [Test]
     public void WhenSavingFails_TheStoredValueIsShownWithAnError()
     {
         var settings = Substitute.For<ISettings>();

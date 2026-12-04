@@ -8,11 +8,14 @@ public sealed class InMemorySettings : ISettings
     /// <summary>Everything stored so far, by key.</summary>
     public Dictionary<string, object> Values { get; } = [];
 
+    /// <summary>When set, storing a number throws, like a broken platform store.</summary>
+    public bool Failing { get; set; }
+
     /// <inheritdoc />
     public int GetInt(string key, int defaultValue) => Values.TryGetValue(key, out var v) ? (int)v : defaultValue;
 
     /// <inheritdoc />
-    public void SetInt(string key, int value) => Values[key] = value;
+    public void SetInt(string key, int value) => Values[key] = Failing ? throw new InvalidOperationException("settings store down") : value;
 
     /// <inheritdoc />
     public double GetDouble(string key, double defaultValue) => Values.TryGetValue(key, out var v) ? (double)v : defaultValue;

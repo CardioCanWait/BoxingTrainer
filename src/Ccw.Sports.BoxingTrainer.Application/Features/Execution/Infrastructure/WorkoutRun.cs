@@ -527,7 +527,7 @@ internal sealed class WorkoutRun
 
             if (clear)
             {
-                _workoutOver();
+                MoveToTheNextWarmUp();
                 await _checkpoints.ClearAsync(CancellationToken.None);
             }
         }
@@ -538,6 +538,18 @@ internal sealed class WorkoutRun
         finally
         {
             _checkpointGate.Release();
+        }
+    }
+
+    private void MoveToTheNextWarmUp()
+    {
+        try
+        {
+            _workoutOver();
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // The settings store could not be written: the next workout repeats this warm-up, which is harmless, while the finished one must still be closed.
         }
     }
 

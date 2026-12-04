@@ -94,6 +94,16 @@ public sealed class WarmUpExplanationRuntimeTests
     }
 
     [Test]
+    public async Task TheExplanationAndAlmostThere_AreSaidInTheNormalTone()
+    {
+        var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(everyTone: true), Plan(1));
+
+        var tones = rig.Player.Plays.Where(p => p.Key.Name == "almost-there" || p.Key.Name.StartsWith("explain-", StringComparison.Ordinal)).Select(p => p.Key.Tone);
+
+        Assert.That(tones, Is.Not.Empty.And.All.EqualTo(VoiceTone.Normal));
+    }
+
+    [Test]
     public void TheSetting_IsOnUntilSwitchedOff() =>
         Assert.That(new WarmUpExplanationService(new InMemorySettings()).Handle(new GetWarmUpExplanationQuery()), Is.True);
 

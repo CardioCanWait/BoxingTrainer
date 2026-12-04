@@ -1,5 +1,6 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
+using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
 
@@ -34,6 +35,22 @@ public sealed class WarmUpDrawTests
         await rig.PumpUntilDone(run, TimeSpan.FromMinutes(1));
 
         Assert.That(Draw(rig), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task AFailingSettingsStore_StillCompletesAndClearsTheCheckpoint()
+    {
+        var rig = new ExecutionTestRig();
+        rig.WarmUpDrawSettings.Failing = true;
+
+        var run = rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 60, 0)])));
+        await rig.PumpUntilDone(run, TimeSpan.FromMinutes(5));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(run.Result.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
+            Assert.That(rig.Checkpoints.Stored, Is.Null);
+        });
     }
 
     [Test]
