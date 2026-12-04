@@ -132,10 +132,7 @@ public sealed class WarmUpExplanationRuntimeTests
     {
         var rig = ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 4000 });
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(1)));
-        while (!rig.Plays(Parts[0]).Any())
-        {
-            await rig.Pump(TimeSpan.FromMilliseconds(100));
-        }
+        await rig.PumpUntilCue(Parts[0], run, TimeSpan.FromSeconds(10));
 
         rig.Control.Handle(new PauseWorkoutCommand());
         await rig.Pump(TimeSpan.FromSeconds(5));
@@ -150,10 +147,7 @@ public sealed class WarmUpExplanationRuntimeTests
     {
         var rig = ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 4000 });
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(2)));
-        while (!rig.Plays(Parts[0]).Any())
-        {
-            await rig.Pump(TimeSpan.FromMilliseconds(100));
-        }
+        await rig.PumpUntilCue(Parts[0], run, TimeSpan.FromSeconds(10));
 
         rig.Control.Handle(new SkipDrillCommand());
         await rig.PumpUntilDone(run, Limit);
@@ -221,10 +215,7 @@ public sealed class WarmUpExplanationRuntimeTests
     {
         var rig = ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 4000 });
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan()));
-        while (!rig.Plays(Parts[0]).Any())
-        {
-            await rig.Pump(TimeSpan.FromMilliseconds(100));
-        }
+        await rig.PumpUntilCue(Parts[0], run, TimeSpan.FromSeconds(10));
 
         rig.Control.Handle(new RequestStopCommand());
         rig.Control.Handle(new ConfirmStopCommand());
@@ -242,10 +233,7 @@ public sealed class WarmUpExplanationRuntimeTests
     {
         var rig = ExecutionTestRig.WithWarmUpExplanation();
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan()));
-        while (!rig.Plays(Parts[0]).Any())
-        {
-            await rig.Pump(TimeSpan.FromMilliseconds(100));
-        }
+        await rig.PumpUntilCue(Parts[0], run, TimeSpan.FromSeconds(10));
 
         rig.Control.Handle(new SkipBlockCommand());
         await rig.PumpUntilDone(run, Limit);

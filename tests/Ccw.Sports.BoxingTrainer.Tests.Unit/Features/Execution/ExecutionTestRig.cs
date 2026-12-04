@@ -143,6 +143,28 @@ internal sealed class ExecutionTestRig
         return await task.WaitAsync(TimeSpan.FromSeconds(5));
     }
 
+    /// <summary>Pumps until a cue starts, the workout completes, or the virtual-time limit is reached.</summary>
+    public async Task PumpUntilCue(string cueName, Task workout, TimeSpan limit)
+    {
+        for (var done = TimeSpan.Zero; !Plays(cueName).Any() && !workout.IsCompleted && done < limit; done += TimeSpan.FromMilliseconds(100))
+        {
+            await Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        if (Plays(cueName).Any())
+        {
+            return;
+        }
+
+        if (workout.IsCompleted)
+        {
+            await workout;
+            throw new InvalidOperationException($"Workout completed without starting the expected cue '{cueName}'.");
+        }
+
+        throw new TimeoutException($"Cue '{cueName}' did not start within {limit} of virtual workout time.");
+    }
+
     public static async Task Settle()
     {
         for (var i = 0; i < 3; i++)
