@@ -15,16 +15,25 @@ public sealed class VirtualAudioClock : TimeProvider
     private TimeSpan _elapsed;
 
     /// <summary>Virtual time since the clock was created.</summary>
-    public TimeSpan Elapsed => _elapsed;
+    public TimeSpan Elapsed
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _elapsed;
+            }
+        }
+    }
 
     /// <inheritdoc />
-    public override DateTimeOffset GetUtcNow() => _origin + _elapsed;
+    public override DateTimeOffset GetUtcNow() => _origin + Elapsed;
 
     /// <summary>Ticks per second of <see cref="GetTimestamp"/>; equal to <see cref="TimeSpan.TicksPerSecond"/> so one timestamp tick is one virtual tick.</summary>
     public override long TimestampFrequency => TimeSpan.TicksPerSecond;
 
     /// <summary>Virtual monotonic timestamp, so <see cref="TimeProvider.GetElapsedTime(long)"/> follows <see cref="Advance"/> instead of the wall clock.</summary>
-    public override long GetTimestamp() => _elapsed.Ticks;
+    public override long GetTimestamp() => Elapsed.Ticks;
 
     /// <inheritdoc />
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
@@ -37,7 +46,12 @@ public sealed class VirtualAudioClock : TimeProvider
     /// <summary>Moves time forward, fires due timers earliest first, and returns the number of callbacks invoked.</summary>
     public int Advance(TimeSpan span)
     {
-        var target = _elapsed + span;
+        TimeSpan target;
+        lock (_lock)
+        {
+            target = _elapsed + span;
+        }
+
         var firedCount = 0;
         while (true)
         {
@@ -60,7 +74,11 @@ public sealed class VirtualAudioClock : TimeProvider
             firedCount++;
         }
 
-        _elapsed = target;
+        lock (_lock)
+        {
+            _elapsed = target;
+        }
+
         return firedCount;
     }
 
