@@ -1,8 +1,6 @@
-using System.Text;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
-using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
@@ -21,7 +19,6 @@ using Ccw.Sports.BoxingTrainer.Maui.Features.Home.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
-using Ccw.Sports.BoxingTrainer.Primitives.Features.CuratedCatalog;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.CuratedCatalog;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData;
@@ -50,8 +47,7 @@ public sealed class StartWorkoutEntryPointTests
         _shown = null;
         _navigation = Substitute.For<IAppNavigationService>();
         _navigation.ShowStartWorkoutSheetAsync(Arg.Do<StartWorkoutSheetViewModel>(vm => _shown = vm), Arg.Any<PopupCloser>()).Returns(Task.CompletedTask);
-        _launcher = new WorkoutLaunchService(_navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>());
-        _sheet = new StartWorkoutSheetService(_navigation, _launcher, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), new WorkoutTexts(), Substitute.For<IAppLogger>());
+        (_launcher, _sheet) = TestStartWorkout.Create(_navigation);
     }
 
     private HomeViewModel CreateHomeViewModel()
@@ -67,19 +63,6 @@ public sealed class StartWorkoutEntryPointTests
     }
 
     private static FavoriteWorkoutsService NewFavorites() => TestFavoriteWorkouts.Service(new InMemoryFavoriteWorkoutsPort(), new MutableClock(DateTimeOffset.UnixEpoch));
-
-    /// <summary>A curated catalog service whose cache holds one downloaded workout, as after a successful sync.</summary>
-    private static async Task<CuratedCatalogService> SyncedCuratedCatalogAsync()
-    {
-        var source = new FakeCatalogSource();
-        var curated = new CuratedCatalogService(source, new InMemoryCuratedCache());
-        var bytes = CuratedCatalogFixtures.WorkoutBytes();
-        var entry = CuratedCatalogFixtures.EntryFor(bytes, "w1", 1, "workouts/w1-v1.json");
-        source.Files[entry.Path] = bytes;
-        source.Catalog = Encoding.UTF8.GetBytes(PureCuratedCatalogJson.Serialize(new CuratedCatalogManifest(1, [entry])));
-        await curated.Handle(new SyncCuratedCatalogCommand());
-        return curated;
-    }
 
     private static UserPreferencesService Preferences() => new(new InMemoryUserPreferencesPort());
 
@@ -184,7 +167,7 @@ public sealed class StartWorkoutEntryPointTests
     [Test]
     public async Task Curated_TappingACuratedWorkoutOpensThePopupForIt()
     {
-        var viewModel = new CuratedViewModel(new CuratedBrowseService(await SyncedCuratedCatalogAsync(), Preferences()), NewFavorites(), new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
+        var viewModel = new CuratedViewModel(new CuratedBrowseService(await TestSyncedCuratedCatalog.CreateAsync(), Preferences()), NewFavorites(), new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
         await viewModel.LoadCommand.ExecuteAsync(null);
         var row = viewModel.Rows.Single();
 

@@ -4,10 +4,12 @@ using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 
-/// <summary>Stored workouts whose warm-up or cool-down still calls strikes get calm ones.</summary>
+/// <summary>Every warm-up is drawn for the current draw, and stored workouts whose cool-down still calls strikes get a calm one.</summary>
 [TestFixture]
 public sealed class PureCalmBlocksTests
 {
+    private static readonly string[] Without = ["jumping-jacks", "high-knees", "butt-kicks", "side-shuffles"];
+
     private static RoundPlan Fighting(string id, int rest) => WorkoutPlanFixtures.Round(id, 120, rest, WorkoutPlanFixtures.CalledDrill($"{id}-d"));
 
     [Test]
@@ -38,8 +40,25 @@ public sealed class PureCalmBlocksTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(PureCalmBlocks.Apply(calm, []), Is.SameAs(calm));
+            Assert.That(PureCalmBlocks.Apply(calm, []), Is.SameAs(calm), "the same draw changes nothing");
             Assert.That(PureCalmBlocks.Apply(bare, []), Is.SameAs(bare));
+        });
+    }
+
+    [Test]
+    public void Apply_DrawsAnotherWarmUpForAnotherDraw_AndTheSameForTheSame()
+    {
+        var calm = PureCalmBlocks.Apply(WorkoutPlanFixtures.Workout(warmUp: Fighting("warmup", 20)), []);
+
+        var next = PureCalmBlocks.Apply(calm, [], 1);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(next.WarmUp, Is.Not.EqualTo(calm.WarmUp));
+            Assert.That(next.Id, Is.Not.EqualTo(calm.Id));
+            Assert.That(PureOptionalBlocks.SourceId(next.Id), Is.EqualTo(PureOptionalBlocks.SourceId(calm.Id)));
+            Assert.That(PureCalmBlocks.Apply(next, [], 1), Is.SameAs(next));
+            Assert.That(PureCalmBlocks.Apply(next, []), Is.EqualTo(calm), "the draw alone decides, not what the plan held before");
         });
     }
 
@@ -49,7 +68,7 @@ public sealed class PureCalmBlocksTests
         var old = WorkoutPlanFixtures.Workout(warmUp: Fighting("warmup", 20));
 
         var all = PureCalmBlocks.Apply(old, []);
-        var fewer = PureCalmBlocks.Apply(old, ["jumping-jacks"]);
+        var fewer = PureCalmBlocks.Apply(old, Without);
 
         Assert.Multiple(() =>
         {
@@ -71,8 +90,8 @@ public sealed class PureCalmBlocksTests
     [Test]
     public void Apply_HonoursExcludedExercises()
     {
-        var plan = PureCalmBlocks.Apply(WorkoutPlanFixtures.Workout(warmUp: Fighting("warmup", 20)), ["jumping-jacks"]);
+        var plan = PureCalmBlocks.Apply(WorkoutPlanFixtures.Workout(warmUp: Fighting("warmup", 20)), Without);
 
-        Assert.That(plan.WarmUp!.Drills.SelectMany(d => d.Techniques).Select(t => t.TechniqueId), Has.No.Member("jumping-jacks"));
+        Assert.That(plan.WarmUp!.Drills.SelectMany(d => d.Techniques).Select(t => t.TechniqueId), Has.No.Member("jumping-jacks").And.No.Member("high-knees"));
     }
 }

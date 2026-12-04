@@ -170,7 +170,8 @@ public sealed class VoicePackCoverageTests
             .Concat(lines.Where(k => k.Category == AudioFragmentCategory.Feedback))
             .Concat(Enum.GetValues<CoachLine>().Where(l => l != CoachLine.Finisher).Select(PureCoachLines.Key))
             .Concat(new[] { AudioTransitionCue.GetReady, AudioTransitionCue.WorkoutComplete, AudioTransitionCue.RoundEnd }.Select(PureAudioVocabulary.ForTransition))
-            .Concat([Duration("20-seconds"), Duration("30-seconds")]);
+            .Concat([Duration("20-seconds"), Duration("30-seconds")])
+            .Concat(PureWarmUpExplanation.AllKeys());
         var relaxing = coolDown
             .Concat(exerciseCalls)
             .Concat(new[] { AudioFeedbackCue.SlowingDown, AudioFeedbackCue.SpeedingUp }.Select(PureAudioVocabulary.ForFeedback))

@@ -22,7 +22,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// has finished. A called combination is spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
 /// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
 /// a whole call fits; while a call is being said the snapshot names the move. Every line is spoken in the tone <see cref="PureCoachTone"/> gives it for the part of the training that is running. Exercises of thirty or twenty seconds are announced and counted down. A round exercise is started only when it gets all its time, and the calls of a round leave room for the exercises still to come. Every warm-up and cool-down exercise runs for all its time: the block ends later when announcements overrun, and a block of such exercises alone ends with its last one. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
-/// start just ahead of them) and encouragement between calls; an exercise leaves out a countdown call that the round makes itself before the exercise is over. Every rest is announced, with rotating wordings. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
+/// start just ahead of them) and encouragement between calls; an exercise leaves out a countdown call that the round makes itself before the exercise is over. While the explanation switch is on, a warm-up exercise of a workout that calls combinations carries up to two parts of the talk about how the workout works (<see cref="WarmUpExplanation"/>) and ends with "almost there" instead of its time calls. Every rest is announced, with rotating wordings. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
 /// and wakes on every state change so it can re-evaluate. Every state change goes through
 /// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
 /// all mutable state is guarded by one lock.
@@ -69,6 +69,14 @@ internal sealed class WorkoutRun
     private int _calledMoves;
     private TechniqueCueStyle _cueStyle;
     private readonly FighterStance _stance;
+    private readonly Action _workoutOver;
+    private readonly WarmUpExplanation _explanation;
+    private const int PartsPerExercise = 2;
+    private static readonly TimeSpan BeforeFirstPart = TimeSpan.FromSeconds(1.5);
+    private static readonly TimeSpan BetweenParts = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan AlmostThereLeft = TimeSpan.FromSeconds(5);
+    // A part ends before "almost there" is due, with a breath in between.
+    private static readonly TimeSpan ExplanationTail = TimeSpan.FromSeconds(5.5);
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
 
     private static readonly TimeSpan ExerciseWithCountdown = TimeSpan.FromSeconds(30);
@@ -101,8 +109,12 @@ internal sealed class WorkoutRun
         TechniqueCueStyle cueStyle,
         FighterStance stance,
         Action<WorkoutExecutionSnapshot> publish,
+        Action workoutOver,
+        bool explainWarmUp,
         CancellationToken cancellationToken)
     {
+        _workoutOver = workoutOver;
+        _explanation = WarmUpExplanation.For(plan, explainWarmUp, stance);
         _plan = plan;
         _encouragement = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
         _cueStyle = cueStyle;
@@ -515,6 +527,7 @@ internal sealed class WorkoutRun
 
             if (clear)
             {
+                MoveToTheNextWarmUp();
                 await _checkpoints.ClearAsync(CancellationToken.None);
             }
         }
@@ -525,6 +538,18 @@ internal sealed class WorkoutRun
         finally
         {
             _checkpointGate.Release();
+        }
+    }
+
+    private void MoveToTheNextWarmUp()
+    {
+        try
+        {
+            _workoutOver();
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // The settings store could not be written: the next workout repeats this warm-up, which is harmless, while the finished one must still be closed.
         }
     }
 
@@ -1082,7 +1107,7 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Speaks a coach cue only if it can end by <paramref name="latestEnd"/> and starts no later than <paramref name="latestStart"/>.</summary>
-    private async Task SpeakBoundedAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan latestEnd, TimeSpan? latestStart = null)
+    private async Task SpeakBoundedAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan latestEnd, TimeSpan? latestStart = null, bool unlessSkipped = false)
     {
         // The wording is chosen first, so the length checked is the length of what is spoken.
         fragments = await _audio.Handle(new ChooseTakesQuery(fragments), _ct);
@@ -1094,7 +1119,7 @@ internal sealed class WorkoutRun
         await SpeakAndWaitAsync(fragments, priority, () =>
         {
             var elapsed = Elapsed;
-            return elapsed + length <= latestEnd && (latestStart is not { } latest || elapsed <= latest);
+            return elapsed + length <= latestEnd && (latestStart is not { } latest || elapsed <= latest) && !(unlessSkipped && IsSkipRequested());
         });
     }
 
@@ -1301,9 +1326,17 @@ internal sealed class WorkoutRun
             }
         }
 
+        // An exercise that carries a part of the explanation has no time calls; the talk would be crowded by them.
         if (exercise)
         {
-            await CountDownAsync(drillEnd, drill.Duration);
+            if (IsWarmUp() && await ExplainAsync(countdownStart, drillEnd))
+            {
+                await SayAlmostThereAsync(drillEnd);
+            }
+            else
+            {
+                await CountDownAsync(drillEnd, drill.Duration);
+            }
         }
 
         await WaitUntilAsync(drillEnd, endOnSkip: true);
@@ -1456,6 +1489,83 @@ internal sealed class WorkoutRun
             {
                 await SpeakBoundedAsync(Toned([phrase]), AudioCuePriority.High, drillEnd, at + MarkLateness);
             }
+        }
+    }
+
+    private bool IsWarmUp()
+    {
+        lock (_gate)
+        {
+            return _blockKind == WorkoutBlockKind.WarmUp;
+        }
+    }
+
+    /// <summary>
+    /// Tells up to two parts of the explanation in the quiet of an exercise, each only when it can be said whole before the exercise is nearly over. True when at
+    /// least one was told.
+    /// </summary>
+    private async Task<bool> ExplainAsync(TimeSpan announced, TimeSpan drillEnd)
+    {
+        var told = 0;
+        var at = announced + BeforeFirstPart;
+        while (told < PartsPerExercise && _explanation.Next is { } part)
+        {
+            // The wording is chosen first, so the length checked is the length of what is spoken.
+            var words = await _audio.Handle(new ChooseTakesQuery(Toned([part])), _ct);
+            if (await EstimateAsync(words, TimeSpan.Zero) is not { } length)
+            {
+                _explanation.GiveUp();
+                break;
+            }
+
+            // No waiting for a part that cannot be said any more: the exercise's own calls and the next announcement stay on time.
+            var latestStart = drillEnd - ExplanationTail - length;
+            if (at > latestStart)
+            {
+                break;
+            }
+
+            await WaitUntilAsync(at, endOnSkip: true);
+            if (!await SpeakWholeAsync(words, latestStart))
+            {
+                break;
+            }
+
+            _explanation.Told();
+            told++;
+            at = Elapsed + BetweenParts;
+        }
+
+        return told > 0;
+    }
+
+    /// <summary>Speaks a cue that has to start by <paramref name="latestStart"/>, again after a pause cut it off; true when it was said to its end.</summary>
+    private async Task<bool> SpeakWholeAsync(IReadOnlyList<AudioFragmentKey> words, TimeSpan latestStart)
+    {
+        while (Elapsed <= latestStart && !IsSkipRequested())
+        {
+            var (result, pausedMeanwhile) = await SpeakOnceAsync(words, AudioCuePriority.Normal, default, () => Elapsed <= latestStart && !IsSkipRequested());
+            if (result.Outcome == AudioCueOutcome.Played)
+            {
+                return true;
+            }
+
+            if (!(result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
+            {
+                break;
+            }
+        }
+
+        return false;
+    }
+
+    private async Task SayAlmostThereAsync(TimeSpan drillEnd)
+    {
+        var at = drillEnd - AlmostThereLeft;
+        await WaitUntilAsync(at, endOnSkip: true);
+        if (!IsSkipRequested())
+        {
+            await SpeakBoundedAsync(Toned([PureWarmUpExplanation.AlmostThere]), AudioCuePriority.High, drillEnd, at + MarkLateness, unlessSkipped: true);
         }
     }
 

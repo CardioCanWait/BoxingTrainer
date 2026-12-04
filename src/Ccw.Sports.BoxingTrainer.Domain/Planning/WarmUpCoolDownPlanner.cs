@@ -7,7 +7,9 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Planning;
 
 /// <summary>
 /// Builds the optional warm-up and cool-down blocks as ordinary <see cref="RoundPlan"/>s of thirty second exercises the engine announces and counts down; neither
-/// holds any strike. The warm-up runs every warm-up movement in its fixed order. The cool-down takes a few of the many cool-down exercises, picked at random from
+/// holds any strike. The warm-up takes a few exercises of every group of
+/// <see cref="DefaultTechniqueVocabulary.WarmUpGroups"/>, picked at random from the seed, and runs them in the group order; a group the athlete excluded entirely is
+/// not made up for by the others. The cool-down takes a few of the many cool-down exercises, picked at random from
 /// the seed so it varies between workouts, keeps them in the standing-to-floor order and closes with deep breathing. Excluded exercises are left out and shorten
 /// the block; a block with nothing left is not built. Lengths always stay within <see cref="WorkoutDurationCaps"/>. Deterministic per seed, exclusions and intensity.
 /// </summary>
@@ -61,7 +63,12 @@ public sealed class WarmUpCoolDownPlanner
     {
         Guard.NotBlank(roundId, nameof(roundId));
         var fitting = Fitting(WarmUpDuration(_matrix.Level, workoutIntensity, _caps));
-        return Block(roundId, [.. Allowed(TechniqueCategory.WarmUp).Take(fitting)], Math.Min(workoutIntensity, WarmUpCeiling), restAfter);
+        var allowed = Allowed(TechniqueCategory.WarmUp).ToDictionary(t => t.Id, StringComparer.Ordinal);
+        var random = new GenerationRandom(_seed).Fork("warmup");
+        var picked = DefaultTechniqueVocabulary.WarmUpGroups
+            .SelectMany(group => Pick([.. group.TechniqueIds.Where(allowed.ContainsKey)], group.Picks, random))
+            .Select(id => allowed[id]);
+        return Block(roundId, [.. picked.Take(fitting)], Math.Min(workoutIntensity, WarmUpCeiling), restAfter);
     }
 
     /// <summary>Builds the cooldown block, or null when the athlete excluded every cool-down exercise.</summary>
@@ -76,14 +83,19 @@ public sealed class WarmUpCoolDownPlanner
         var pool = exercises.Where(t => t.Id != ClosingExercise).ToList();
 
         var random = new GenerationRandom(_seed).Fork("cooldown");
-        var picked = new HashSet<string>(StringComparer.Ordinal);
-        var wanted = Math.Min(pool.Count, fitting - closing.Count);
-        while (picked.Count < wanted)
+        return Block(roundId, [.. Pick(pool, fitting - closing.Count, random), .. closing.Take(fitting)], Math.Min(workoutIntensity, CoolDownCeiling), TimeSpan.Zero);
+    }
+
+    /// <summary>Up to <paramref name="wanted"/> different items of the pool picked at random, in the pool's order.</summary>
+    private static IEnumerable<T> Pick<T>(IReadOnlyList<T> pool, int wanted, GenerationRandom random)
+    {
+        var picked = new HashSet<int>();
+        while (picked.Count < Math.Min(pool.Count, wanted))
         {
-            picked.Add(pool[random.NextInt(pool.Count)].Id);
+            picked.Add(random.NextInt(pool.Count));
         }
 
-        return Block(roundId, [.. pool.Where(t => picked.Contains(t.Id)), .. closing.Take(fitting)], Math.Min(workoutIntensity, CoolDownCeiling), TimeSpan.Zero);
+        return picked.Order().Select(index => pool[index]);
     }
 
     private static int CoolDownCount(int intensity) => intensity >= HardIntensity ? HardCoolDownExercises : CoolDownExercises;

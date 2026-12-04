@@ -47,6 +47,9 @@ public static class PureComboDisplay
     private const int LongestLarge = 32;
     private const int LongestMedium = 48;
 
+    // The warm-up and cool-down add a button below, leaving no room for two lines of the largest type.
+    private const int LongestLargeBesideBlockButton = 20;
+
     /// <summary>The moves the latest call said: the first <paramref name="calledMoves"/>, or all of them when that is zero or more than there are.</summary>
     public static IReadOnlyList<string> Called(IReadOnlyList<string> moves, int calledMoves)
     {
@@ -65,11 +68,15 @@ public static class PureComboDisplay
             : ComboPartState.Upcoming)).ToList();
     }
 
-    /// <summary>The text size for these moves written on one line with their separators.</summary>
-    public static ComboTextSize SizeOf(IReadOnlyList<string> moves)
+    /// <summary>
+    /// The text size for these moves written on one line with their separators; the largest type is kept for shorter text when
+    /// <paramref name="besideBlockButton"/> says the screen also shows the button that skips the warm-up or cool-down.
+    /// </summary>
+    public static ComboTextSize SizeOf(IReadOnlyList<string> moves, bool besideBlockButton = false)
     {
         ArgumentNullException.ThrowIfNull(moves);
         var length = moves.Sum(move => move.Length) + (Separator.Length * Math.Max(0, moves.Count - 1));
-        return length <= LongestLarge ? ComboTextSize.Large : length <= LongestMedium ? ComboTextSize.Medium : ComboTextSize.Small;
+        var longestLarge = besideBlockButton ? LongestLargeBesideBlockButton : LongestLarge;
+        return length <= longestLarge ? ComboTextSize.Large : length <= LongestMedium ? ComboTextSize.Medium : ComboTextSize.Small;
     }
 }

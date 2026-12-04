@@ -281,6 +281,15 @@
       "sha256": "7c81d95aced6e2fa8f9e1b53509743ed462bb9aa270d94144b95d3f7bcf4a5a1"
     },
     {
+      "key": "technique.arm-swings",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1142,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 81,
+      "sha256": "c4980b6f616ad2d8d2a8b28b9d77b79b9b870c5d27741d96198657e0367883d8"
+    },
+    {
       "key": "technique.block-body",
       "tone": "energetic",
       "take": 1,
@@ -342,6 +351,15 @@
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 81,
       "sha256": "d1dc9fe51b5d36ecb4164eddb07e39d8403a6dc11def4bcd0d5868153c6a3eff"
+    },
+    {
+      "key": "technique.butt-kicks",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1008,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "49c77f6b742e369e7ce2978c1f4ba78153459753a93d054c7d60586d091357f3"
     },
     {
       "key": "technique.butterfly-stretch",
@@ -443,6 +461,15 @@
       "sha256": "9ace3c38016e700cfb4189dc4ac760be13ba857fba2dc29c7d6041e58f1d2d15"
     },
     {
+      "key": "technique.forward-lunges",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1302,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "9602ca4472980697062d5e43090b4b01b601b8b20a3e0db90d761cbf647ec616"
+    },
+    {
       "key": "technique.high-kick",
       "tone": "energetic",
       "take": 1,
@@ -479,6 +506,24 @@
       "sha256": "b43dab02a010ce9ae56c0e4e24dc4bf2b8ae9060c4d5d9d04425cc5dc3e0d021"
     },
     {
+      "key": "technique.imaginary-jump-rope",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1738,
+      "leadingSilenceMs": 27,
+      "trailingSilenceMs": 81,
+      "sha256": "ecec4fb4d21956148e9ac85c801f389335d7fbd389ec9a696a0af69b98b2b86c"
+    },
+    {
+      "key": "technique.inchworms",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1056,
+      "leadingSilenceMs": 29,
+      "trailingSilenceMs": 80,
+      "sha256": "4d0d1b2e344370a8c744fb339bc9447b44fea92242c1e08e27eeb19b63f0d874"
+    },
+    {
       "key": "technique.jab",
       "tone": "energetic",
       "take": 1,
@@ -504,6 +549,15 @@
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80,
       "sha256": "13f71becf7d5beb66073bdac8b6e060db05fe2f9d23cae5315f03df2bc8fdfd0"
+    },
+    {
+      "key": "technique.knee-circles",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1142,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "04babb4cf873721238ab53b2a5a389d2555c149ec82bba434fe4860bf0ea8d8b"
     },
     {
       "key": "technique.knees-to-chest",
@@ -621,6 +675,15 @@
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80,
       "sha256": "42bbe9687251121ac1402035ce78d78f6157a837be65c88cc17dab34196fbf28"
+    },
+    {
+      "key": "technique.march-high-knees",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 2209,
+      "leadingSilenceMs": 31,
+      "trailingSilenceMs": 80,
+      "sha256": "6e01d53b91eecd1bae7d6f5808fbfd6130d952b7936e4f6ed6a2021278c13d8c"
     },
     {
       "key": "technique.middle-kick",
@@ -839,6 +902,33 @@
       "sha256": "56795a088caf6d4fd1dfd1bbe6a3b0de05e0f593c062d9e5ad5590e6d5ad3f8f"
     },
     {
+      "key": "technique.side-bends",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1118,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "5f97b59ae251e039ea1237790c769b6b943f0c1cbc1b70fa35288157a1ad8c8e"
+    },
+    {
+      "key": "technique.side-lunges",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1314,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 139,
+      "sha256": "378e837d18b814e6d257a83d4447487906686a8c7032b4b9f67afa61d3df7b76"
+    },
+    {
+      "key": "technique.side-shuffles",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1323,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "934e3525d46169cbcc9d3e224b858638dee6533c6c90e5b679f33ba9193f0e2e"
+    },
+    {
       "key": "technique.sidestep",
       "tone": "energetic",
       "take": 1,
@@ -963,6 +1053,393 @@
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80,
       "sha256": "340904297a1cefec943b7dbde562900774e37855aa957461259a694cb0a57e70"
+    },
+    {
+      "key": "technique.wrist-circles",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1245,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "d2e58f9547a34b1fdbc21657dd2b0ddc25152a60a2efea3b5db63b9222c0447e"
+    },
+    {
+      "key": "transition.almost-there",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1135,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "e9a5ab251f96f12fe583a85499bf503d4c56f8749e324a2a8bcd66fccb19c590"
+    },
+    {
+      "key": "transition.almost-there",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 1028,
+      "leadingSilenceMs": 28,
+      "trailingSilenceMs": 81,
+      "sha256": "92a23d0bf645d36d4b04b3ced2d4bba494e8f196fd2afd1be028cf27f623de4c"
+    },
+    {
+      "key": "transition.almost-there",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 1099,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "c2d03caf26e0b1f46fbfedbadbbd4abdd62528595c470d814cf4c47a11198254"
+    },
+    {
+      "key": "transition.explain-calls",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 5620,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "d9de79db0f7be73fd32693f673d2362140848f917f9917c9c656974cbab79a59"
+    },
+    {
+      "key": "transition.explain-calls",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 5699,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "f3ada5ed0f448023d0bca047af0daefbf98c0e74920236e8f428cb7e86f7a4f7"
+    },
+    {
+      "key": "transition.explain-calls",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 5820,
+      "leadingSilenceMs": 28,
+      "trailingSilenceMs": 80,
+      "sha256": "eb8b65b2f3cf150ff77d3b9ea442076ffd76accd32473d19b288ec7c03cb1705"
+    },
+    {
+      "key": "transition.explain-focus",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 5489,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "c09c56c0c819e6ad3f783a333a042dfd85f7a08f9da28f879770fda36b369d98"
+    },
+    {
+      "key": "transition.explain-focus",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 5577,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "b90ac0a28c9418a9d9e0e33424474458a467a2d433afb1ea5ab4521699f1b357"
+    },
+    {
+      "key": "transition.explain-focus",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 5938,
+      "leadingSilenceMs": 43,
+      "trailingSilenceMs": 80,
+      "sha256": "d32b8bc7621d59c0bbf4e5c809922b0c8f99f31e2a6215d9180e15b12c9a7c4d"
+    },
+    {
+      "key": "transition.explain-head",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 3684,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 92,
+      "sha256": "22234ee8eda2878ce6fb08439a9a55ae091cbb8ce6a45de818b622495d922fbe"
+    },
+    {
+      "key": "transition.explain-head",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 3587,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "1ef66ca2b7e49c8cac1892b5ae849360741b1b2907ed458caba50b1758a8b27a"
+    },
+    {
+      "key": "transition.explain-head",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 3798,
+      "leadingSilenceMs": 29,
+      "trailingSilenceMs": 80,
+      "sha256": "68feabbed2cabd3ae14f7c16b405f6622f6458467af09ca649ecad56e737f068"
+    },
+    {
+      "key": "transition.explain-moving",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 3946,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 81,
+      "sha256": "70ee68c5f506e6a12512a883d6fa41ff3fe7d28792344e678a6832a49e47e084"
+    },
+    {
+      "key": "transition.explain-moving",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 3887,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "e6ed383cf589137d77483a551cfb7542992ba570b91c5cce096c39a07e4f0f36"
+    },
+    {
+      "key": "transition.explain-moving",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 4058,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "aca93596c8afce6b54eca0e64250c674285bd7cd25744ef43868c772f42ec133"
+    },
+    {
+      "key": "transition.explain-numbers-hooks",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 5494,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 81,
+      "sha256": "3681654a2e9e06258c3e3948dae1139dadd4547b88755fb274f6aff4f9ed8725"
+    },
+    {
+      "key": "transition.explain-numbers-hooks",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 5423,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 103,
+      "sha256": "6c2954030f613cffd67cc9f7b7178b525bc63ba9ff7f0e35c17752069c0f6510"
+    },
+    {
+      "key": "transition.explain-numbers-hooks",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 5232,
+      "leadingSilenceMs": 28,
+      "trailingSilenceMs": 85,
+      "sha256": "2da4ea12227c4525d81704c1ce92ab319de78b98d26be79ad9774063aed3caf5"
+    },
+    {
+      "key": "transition.explain-numbers-straight",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 4922,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 79,
+      "sha256": "50d925d3a0c403ee0dde1729bdff32a94d61a72e73de00c6ae34e5a6de95fe6d"
+    },
+    {
+      "key": "transition.explain-numbers-straight",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 4779,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "b67d401a91cd962e66ccb04b68c8af664f878fd438a6a5ce0b8f4f898acef716"
+    },
+    {
+      "key": "transition.explain-numbers-straight",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 4751,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "6ac449d97871e1ba0308b7764c7d575d7035ab33813247f126adf9d8ceae6eca"
+    },
+    {
+      "key": "transition.explain-numbers-uppercuts",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 8506,
+      "leadingSilenceMs": 38,
+      "trailingSilenceMs": 90,
+      "sha256": "79bcee2d6d8049d4fb8ea0692f9d48db10c4bb2c91d791fe95acf9e8db2728a5"
+    },
+    {
+      "key": "transition.explain-numbers-uppercuts",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 8795,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "4786e4f1537637f3ca28a2abe8bf619cd82a87397fb0a0e6cef31a79698e9b56"
+    },
+    {
+      "key": "transition.explain-numbers-uppercuts",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 8762,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "f0e2a1215b068b1679ab106301b98acd3dd92ddf9cef261e78f8504b41ebef67"
+    },
+    {
+      "key": "transition.explain-pace",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 6357,
+      "leadingSilenceMs": 29,
+      "trailingSilenceMs": 80,
+      "sha256": "dff3d08b58c1c3827fe1f9bf4231864782e3880391356226eda69fd7a3d04759"
+    },
+    {
+      "key": "transition.explain-pace",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 6793,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "0745e1c8a9801bac05bde6c38314b3aba5dcc6b236e3f7f6a24a2064608e829a"
+    },
+    {
+      "key": "transition.explain-pace",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 6998,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "5eb66b96c198016e2143e6d69d14c08855d0747466f206fd997315791fea0781"
+    },
+    {
+      "key": "transition.explain-same-side-orthodox",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 7359,
+      "leadingSilenceMs": 31,
+      "trailingSilenceMs": 81,
+      "sha256": "9e34c3f2ecaadfed453d75946813c853af8dfa53603e484a350af66a90ea36f4"
+    },
+    {
+      "key": "transition.explain-same-side-orthodox",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 7563,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "f82a672605de167f762c8c81556d24fefc6d8064564b55a790f9be0afc5a2c75"
+    },
+    {
+      "key": "transition.explain-same-side-orthodox",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 7287,
+      "leadingSilenceMs": 31,
+      "trailingSilenceMs": 82,
+      "sha256": "a79231df50e3f55b2e852a5d30b57690cd3d0b20cb86ebaef3d002bf55b441a2"
+    },
+    {
+      "key": "transition.explain-same-side-southpaw",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 7338,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "26ea825a2be6c28f0aa5066e38dee460a0a42455fbd2e58f1d37a9549581e2df"
+    },
+    {
+      "key": "transition.explain-same-side-southpaw",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 7281,
+      "leadingSilenceMs": 43,
+      "trailingSilenceMs": 80,
+      "sha256": "1e8ffe3530a52571b1ae64fb74328c3ca4f1f497216fe0f675cd73f1f090e681"
+    },
+    {
+      "key": "transition.explain-same-side-southpaw",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 7578,
+      "leadingSilenceMs": 32,
+      "trailingSilenceMs": 81,
+      "sha256": "9bf2fc6e1774769469191a3dc123b70be6c793c3e54b204ca4d659bbee40de5f"
+    },
+    {
+      "key": "transition.explain-sides",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 4648,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "a7e950cea11962153ab9c40d55c4edd46aff05a2508970a838875e72287fc4b4"
+    },
+    {
+      "key": "transition.explain-sides",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 4634,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "a23b1f80b02abf3613797ce7c110c03f731ff4315c54b221acf1a86e09a7e884"
+    },
+    {
+      "key": "transition.explain-sides",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 4525,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 81,
+      "sha256": "6e567af7075eba4b66ced10c557bdd081fb88753ff916bba505e2af9fa74bade"
+    },
+    {
+      "key": "transition.explain-technique",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 6211,
+      "leadingSilenceMs": 27,
+      "trailingSilenceMs": 81,
+      "sha256": "5854c359fa3cc11ce5cae9c09538ad9364eb3119cc22adf5d5718e05f04e2bd8"
+    },
+    {
+      "key": "transition.explain-technique",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 6257,
+      "leadingSilenceMs": 26,
+      "trailingSilenceMs": 80,
+      "sha256": "63a17aa09d9813197b6cbf6305e7448bfce24810634b1d5d3f7d651ba3c27e85"
+    },
+    {
+      "key": "transition.explain-technique",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 6071,
+      "leadingSilenceMs": 28,
+      "trailingSilenceMs": 80,
+      "sha256": "267399e7f43af256dc660f32ca23fd239b125d42098062a14bbc62bbf3a6cbd2"
+    },
+    {
+      "key": "transition.explain-where",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 8181,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "68290b4af7591d6ad0a747f2765e1c7c62859b30190041b665f82f122106ef63"
+    },
+    {
+      "key": "transition.explain-where",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 8345,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 91,
+      "sha256": "99cb84c987530b401a4d01ee9f11369de1225a32ed495ed6a1b6c0d6c022641b"
+    },
+    {
+      "key": "transition.explain-where",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 8961,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 80,
+      "sha256": "3f19e1e1681fbdead9baf0d05759f8c1bd689abf27abbde3b4c2a436aefeb771"
     },
     {
       "key": "transition.finisher",

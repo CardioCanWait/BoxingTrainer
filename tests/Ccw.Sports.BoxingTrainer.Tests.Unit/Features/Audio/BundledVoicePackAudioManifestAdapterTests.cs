@@ -9,11 +9,13 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Audio;
 [TestFixture]
 public sealed class BundledVoicePackAudioManifestAdapterTests
 {
-    /// <summary>Exercises added after the Peter Griff pack was closed for new recordings (BXT-47); they are recorded with Graham only.</summary>
+    /// <summary>Exercises added after the Peter Griff pack was closed for new recordings (BXT-47, BXT-46); they are recorded with Graham only.</summary>
     private static readonly string[] NotRecordedByTheClosedPack =
     [
         "torso-twists", "bodyweight-squats", "neck-rolls", "shoulder-rolls", "chest-stretch", "upper-back-stretch", "standing-forward-fold", "wide-leg-fold",
         "plank", "cat-cow", "cobra-stretch", "childs-pose", "butterfly-stretch", "knees-to-chest", "deep-breathing",
+        "march-high-knees", "arm-swings", "wrist-circles", "knee-circles", "side-bends", "forward-lunges", "side-lunges", "inchworms", "butt-kicks", "side-shuffles",
+        "imaginary-jump-rope",
     ];
 
     [Test]

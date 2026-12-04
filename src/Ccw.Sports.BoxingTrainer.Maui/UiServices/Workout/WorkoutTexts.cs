@@ -55,7 +55,7 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     public string Summary(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return Summary(plan.Rounds.Length, PureWorkoutSummary.Minutes(PureCalmBlocks.Apply(plan, [])));
+        return Summary(plan.Rounds.Length, PureWorkoutSummary.Minutes(PureCalmBlocks.Preview(plan)));
     }
 
     /// <summary>The localized summary line for a given number of rounds and total minutes.</summary>
@@ -294,6 +294,17 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         "high-knees" => AppResources.TechniqueHighKnees,
         "torso-twists" => AppResources.TechniqueTorsoTwists,
         "bodyweight-squats" => AppResources.TechniqueBodyweightSquats,
+        "march-high-knees" => AppResources.TechniqueMarchHighKnees,
+        "arm-swings" => AppResources.TechniqueArmSwings,
+        "wrist-circles" => AppResources.TechniqueWristCircles,
+        "knee-circles" => AppResources.TechniqueKneeCircles,
+        "side-bends" => AppResources.TechniqueSideBends,
+        "forward-lunges" => AppResources.TechniqueForwardLunges,
+        "side-lunges" => AppResources.TechniqueSideLunges,
+        "inchworms" => AppResources.TechniqueInchworms,
+        "butt-kicks" => AppResources.TechniqueButtKicks,
+        "side-shuffles" => AppResources.TechniqueSideShuffles,
+        "imaginary-jump-rope" => AppResources.TechniqueImaginaryJumpRope,
         "neck-rolls" => AppResources.TechniqueNeckRolls,
         "shoulder-rolls" => AppResources.TechniqueShoulderRolls,
         "chest-stretch" => AppResources.TechniqueChestStretch,

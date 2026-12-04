@@ -17,8 +17,14 @@ internal static class DefaultTechniqueVocabulary
     private static readonly CombatSport[] KickSports = [CombatSport.Kickboxing, CombatSport.MuayThai];
     private static readonly CombatSport[] ThaiOnly = [CombatSport.MuayThai];
 
-    /// <summary>The warm-up movements in the order a warm-up runs them.</summary>
-    private static readonly string[] WarmUpIds = ["light-bounce", "arm-circles", "jumping-jacks", "torso-twists", "hip-circles", "bodyweight-squats", "high-knees"];
+    /// <summary>The warm-up exercises by group, in the order a warm-up runs them: a gentle start, mobility, strength, then cardio. None needs a side change to be called.</summary>
+    public static IReadOnlyList<WarmUpGroup> WarmUpGroups { get; } =
+    [
+        new(1, ["light-bounce", "march-high-knees"]),
+        new(3, ["arm-circles", "arm-swings", "wrist-circles", "torso-twists", "hip-circles", "knee-circles", "side-bends"]),
+        new(1, ["bodyweight-squats", "forward-lunges", "side-lunges", "inchworms"]),
+        new(2, ["jumping-jacks", "high-knees", "butt-kicks", "side-shuffles", "imaginary-jump-rope"]),
+    ];
 
     /// <summary>
     /// The cool-down exercises, standing ones first and floor ones after them, the order a cool-down keeps. All are symmetrical, so no side change has to be called.
@@ -89,7 +95,7 @@ internal static class DefaultTechniqueVocabulary
         Conditioning(list, "burpee", 15, Intermediate);
 
         // Warm-up movements and cool-down exercises.
-        foreach (var id in WarmUpIds)
+        foreach (var id in WarmUpGroups.SelectMany(group => group.TechniqueIds))
         {
             Calm(list, id, TechniqueCategory.WarmUp);
         }

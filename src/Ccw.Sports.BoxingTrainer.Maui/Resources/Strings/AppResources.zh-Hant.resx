@@ -1385,4 +1385,56 @@
     <value>在名稱和數字之間切換</value>
     <comment>Screen reader hint of the small button at the top left of the workout screen that switches whether the coach calls moves by name or by punch number. ccw-localization-max-chars: 60</comment>
   </data>
+  <data name="TechniqueMarchHighKnees" xml:space="preserve">
+    <value>高抬膝原地踏步</value>
+    <comment>Warm-up exercise: marching on the spot, bringing the knees up high. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueArmSwings" xml:space="preserve">
+    <value>擺臂</value>
+    <comment>Warm-up movement: swinging both arms open and across the chest. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueWristCircles" xml:space="preserve">
+    <value>手腕繞環</value>
+    <comment>Warm-up movement: rotating both wrists in circles. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueKneeCircles" xml:space="preserve">
+    <value>膝關節繞環</value>
+    <comment>Warm-up movement: circling the bent knees with hands resting on them. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueSideBends" xml:space="preserve">
+    <value>體側屈</value>
+    <comment>Warm-up movement: bending the upper body to one side and then the other. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueForwardLunges" xml:space="preserve">
+    <value>前弓箭步</value>
+    <comment>Warm-up exercise: alternating lunges stepping forward. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueSideLunges" xml:space="preserve">
+    <value>側弓箭步</value>
+    <comment>Warm-up exercise: alternating lunges stepping to the side. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueInchworms" xml:space="preserve">
+    <value>毛毛蟲爬</value>
+    <comment>Warm-up exercise: from standing, walking the hands out to a plank and back. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueButtKicks" xml:space="preserve">
+    <value>後踢跑</value>
+    <comment>Warm-up exercise: running on the spot kicking the heels up toward the buttocks. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueSideShuffles" xml:space="preserve">
+    <value>側併步</value>
+    <comment>Warm-up exercise: quick shuffling steps from side to side. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueImaginaryJumpRope" xml:space="preserve">
+    <value>無繩跳繩</value>
+    <comment>Warm-up exercise: hopping as when skipping rope, without a rope. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="WarmUpExplanationSwitch" xml:space="preserve">
+    <value>講解訓練方式</value>
+    <comment>Label of a settings switch: whether the coach explains how a workout works. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="WarmUpExplanationHint" xml:space="preserve">
+    <value>教練會在暖身時講解。</value>
+    <comment>Caption under that switch, saying when the explanation is spoken. "Coach" is the voice that calls the moves. ccw-localization-max-chars: 64</comment>
+  </data>
 </root>
