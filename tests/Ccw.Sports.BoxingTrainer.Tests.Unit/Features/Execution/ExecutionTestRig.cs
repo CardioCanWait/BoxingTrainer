@@ -122,11 +122,16 @@ internal sealed class ExecutionTestRig
     public List<WorkoutExecutionSnapshot> Snapshots { get; } = [];
 
     /// <summary>Advances virtual time by <paramref name="span"/> in steps (100 ms unless given), letting continuations run after each step.</summary>
-    public async Task Pump(TimeSpan span, TimeSpan? stepSize = null)
+    public async Task Pump(TimeSpan span, TimeSpan? stepSize = null, bool settleBeforeFirstStep = true)
     {
         var step = stepSize ?? TimeSpan.FromMilliseconds(100);
         for (var done = TimeSpan.Zero; done < span; done += step)
         {
+            if (done == TimeSpan.Zero && settleBeforeFirstStep)
+            {
+                await Settle();
+            }
+
             var firedTimers = Clock.Advance(step);
             if (firedTimers > 0)
             {
@@ -145,7 +150,7 @@ internal sealed class ExecutionTestRig
     {
         for (var done = TimeSpan.Zero; !task.IsCompleted && done < limit; done += TimeSpan.FromMilliseconds(100))
         {
-            await Pump(TimeSpan.FromMilliseconds(100));
+            await Pump(TimeSpan.FromMilliseconds(100), settleBeforeFirstStep: done == TimeSpan.Zero);
         }
 
         return await task.WaitAsync(TimeSpan.FromSeconds(5));
@@ -156,7 +161,7 @@ internal sealed class ExecutionTestRig
     {
         for (var done = TimeSpan.Zero; !Plays(cueName).Any() && !workout.IsCompleted && done < limit; done += TimeSpan.FromMilliseconds(100))
         {
-            await Pump(TimeSpan.FromMilliseconds(100));
+            await Pump(TimeSpan.FromMilliseconds(100), settleBeforeFirstStep: done == TimeSpan.Zero);
         }
 
         if (Plays(cueName).Any())
