@@ -6,6 +6,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Generation;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
 
@@ -158,13 +159,52 @@ public sealed class CalledCombinationRuntimeTests
 
         var jabs = Starts(rig, "jab");
         var crosses = Starts(rig, "cross");
-        var speech = 0.4 + (2.24 * 100 / pace) - 0.06 + 0.4;
+        var clip = 0.4 / PureSpeechSpeed.For(pace);
+        var speech = clip + (2.24 * 100 / pace) - 0.06 + clip;
         Assert.Multiple(() =>
         {
-            Assert.That(crosses[1] - jabs[1], Is.EqualTo(speech - 0.4).Within(Tolerance), "the clip and the pause after it");
+            Assert.That(crosses[1] - jabs[1], Is.EqualTo(speech - clip).Within(Tolerance), "the clip and the pause after it");
             Assert.That(jabs[1] - jabs[0], Is.EqualTo(speech + (3d * 100 / pace)).Within(Tolerance + 0.4), "speech, then the time to perform");
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(40).Within(Tolerance));
         });
+    }
+
+    [Test]
+    public async Task AfterFaster_TheCalledMovesAreSpokenFaster_ButTheCoachIsNot()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(30, Call("a"), Call("b"))));
+        while (Starts(rig, "jab").Count == 0)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Plays("jab").First().Speed, Is.EqualTo(1));
+            Assert.That(rig.Plays("jab").Last().Speed, Is.EqualTo(PureSpeechSpeed.For(130)));
+            Assert.That(rig.Plays("speeding-up").Single().Speed, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public async Task AfterFaster_TheCommandsOfATimedDrillAreSpokenFaster()
+    {
+        var rig = new ExecutionTestRig();
+        var drill = new DrillPlan("x", WorkoutObjective.Technique, DrillExecutionMode.IndividualCommands, [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(12), TimeSpan.FromSeconds(1));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, drill)));
+        while (Starts(rig, "jab").Count == 0)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(rig.Plays("jab").Last().Speed, Is.EqualTo(PureSpeechSpeed.For(130)));
     }
 
     [Test]

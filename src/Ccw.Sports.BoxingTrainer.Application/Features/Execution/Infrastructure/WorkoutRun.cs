@@ -995,7 +995,7 @@ internal sealed class WorkoutRun
     {
         var drill = round.Drills[index];
         var cues = PureDrillCuePlan.Create(drill, CueStyle, _stance);
-        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), PureMovePause.Heard(cues.FragmentGap, Now().Pace)) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
+        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), PureMovePause.Heard(cues.FragmentGap, Now().Pace), PureSpeechSpeed.For(Now().Pace)) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
         {
             return;
         }
@@ -1032,7 +1032,8 @@ internal sealed class WorkoutRun
             var words = Toned(shortened ? [.. cues.Units[0].Take(2)] : cues.Units[0]);
             var pace = Now().Pace;
             var moveGap = PureMovePause.Heard(cues.FragmentGap, pace);
-            var estimate = await EstimateAsync(words, moveGap);
+            var speed = PureSpeechSpeed.For(pace);
+            var estimate = await EstimateAsync(words, moveGap, speed);
             if (estimate is not { } speech)
             {
                 return;
@@ -1055,7 +1056,7 @@ internal sealed class WorkoutRun
             // While the call waited its turn other speech may have used up the time, and the user may have changed the pace or switched between names and numbers:
             // all of it is checked again as it starts, and a dropped call is re-decided.
             var allowed = perform;
-            var (result, pausedMeanwhile) = await SpeakCallAsync(words, moveGap, () => CueStyle == style && Now().Pace == pace && Fits(speech, allowed, deadline));
+            var (result, pausedMeanwhile) = await SpeakCallAsync(words, moveGap, speed, () => CueStyle == style && Now().Pace == pace && Fits(speech, allowed, deadline));
             if (result.Outcome == AudioCueOutcome.Dropped || (result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
             {
                 continue;
@@ -1258,7 +1259,7 @@ internal sealed class WorkoutRun
         return PureCoachTone.Apply(fragments, moment);
     }
 
-    private Task<TimeSpan?> EstimateAsync(IReadOnlyList<AudioFragmentKey> words, TimeSpan gap) => _audio.Handle(new EstimateCueQuery(words, gap), _ct);
+    private Task<TimeSpan?> EstimateAsync(IReadOnlyList<AudioFragmentKey> words, TimeSpan gap, double speed = 1) => _audio.Handle(new EstimateCueQuery(words, gap, speed), _ct);
 
     /// <summary>Whether speech of the given length, followed by the time to perform at the current pace, ends before <paramref name="deadline"/>.</summary>
     private bool Fits(TimeSpan speech, TimeSpan perform, TimeSpan deadline)
@@ -1345,7 +1346,7 @@ internal sealed class WorkoutRun
                 }
 
                 return current;
-            });
+            }, speed: PureSpeechSpeed.For(pace));
             switch (await WaitForNextCommandAsync(cue, () => Volatile.Read(ref rejected), lastStart, cues.UnitInterval, drillEnd))
             {
                 case CommandWait.Replaced:
@@ -1627,13 +1628,13 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Queues a cue unless the workout is paused, in which case it is reported as cancelled without reaching the audio scheduler.</summary>
-    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay, TimeSpan fragmentGap = default, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null)
+    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay, TimeSpan fragmentGap = default, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null, double speed = 1)
     {
         lock (_gate)
         {
             return _state == WorkoutExecutionState.Paused
                 ? Task.FromResult(AudioCueResult.Of(AudioCueOutcome.Cancelled))
-                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay, fragmentGap, startCondition, fragmentStarted), _ct);
+                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay, fragmentGap, startCondition, fragmentStarted, speed), _ct);
         }
     }
 
@@ -1655,7 +1656,7 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Speaks a called combination of the current drill once, naming in the snapshot the move being said.</summary>
-    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakCallAsync(IReadOnlyList<AudioFragmentKey> moves, TimeSpan moveGap, Func<bool> startCondition)
+    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakCallAsync(IReadOnlyList<AudioFragmentKey> moves, TimeSpan moveGap, double speed, Func<bool> startCondition)
     {
         int drill;
         lock (_gate)
@@ -1665,7 +1666,7 @@ internal sealed class WorkoutRun
 
         try
         {
-            return await SpeakOnceAsync(moves, AudioCuePriority.Normal, moveGap, startCondition, move => ShowSpokenMove(drill, move, moves.Count));
+            return await SpeakOnceAsync(moves, AudioCuePriority.Normal, moveGap, startCondition, move => ShowSpokenMove(drill, move, moves.Count), speed);
         }
         finally
         {
@@ -1698,7 +1699,7 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Speaks a cue once, waiting first for a pending resume, and reports whether a pause happened while it was queued or spoken.</summary>
-    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null, Func<int, WorkoutExecutionSnapshot?>? fragmentStarted = null)
+    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null, Func<int, WorkoutExecutionSnapshot?>? fragmentStarted = null, double speed = 1)
     {
         _ct.ThrowIfCancellationRequested();
         await GateAsync();
@@ -1740,7 +1741,7 @@ internal sealed class WorkoutRun
             try
             {
                 pausesBefore = _pauseCount;
-                cue = Enqueue(fragments, priority, null, fragmentGap, startCondition, callback);
+                cue = Enqueue(fragments, priority, null, fragmentGap, startCondition, callback, speed);
             }
             finally
             {

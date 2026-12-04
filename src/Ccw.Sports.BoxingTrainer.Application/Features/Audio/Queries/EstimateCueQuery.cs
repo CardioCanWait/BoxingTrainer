@@ -9,4 +9,5 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 /// </summary>
 /// <param name="Fragments">Fragments of the cue, in order.</param>
 /// <param name="FragmentGap">Silence to be heard between two fragments, the silent edges of the recordings included.</param>
-public sealed record EstimateCueQuery(IReadOnlyList<AudioFragmentKey> Fragments, TimeSpan FragmentGap = default);
+/// <param name="SpeechSpeed">How much faster than recorded the fragments are spoken; 1 is as recorded.</param>
+public sealed record EstimateCueQuery(IReadOnlyList<AudioFragmentKey> Fragments, TimeSpan FragmentGap = default, double SpeechSpeed = 1);

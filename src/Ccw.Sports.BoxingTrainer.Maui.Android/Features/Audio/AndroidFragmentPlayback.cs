@@ -11,7 +11,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 /// Plays one fragment with a <see cref="MediaPlayer"/> and reports how it ended through <see cref="Completion"/>: success when the recording
 /// finished, cancellation when the caller's token fired, <see cref="AudioInterruptedException"/> when the system took the audio away (focus
 /// loss, headphones unplugged) and <see cref="InvalidOperationException"/> when the recording cannot be played. Creating it only gets the player
-/// ready, so that can happen ahead of time; <see cref="Play"/> starts it, at once or as soon as it is ready. After any ending the player is
+/// ready, so that can happen ahead of time; <see cref="Play"/> starts it at the asked speed with unchanged pitch, at once or as soon as it is ready. After any ending the player is
 /// stopped and released and is never restarted. A partial wake lock keeps the CPU running through a locked screen for the length of the fragment.
 /// </summary>
 internal sealed class AndroidFragmentPlayback : IDisposable
@@ -25,6 +25,7 @@ internal sealed class AndroidFragmentPlayback : IDisposable
     private MediaPlayer? _player;
     private bool _prepared;
     private bool _playRequested;
+    private float _speed = 1;
     private bool _receiverRegistered;
     private int _finished;
 
@@ -72,8 +73,8 @@ internal sealed class AndroidFragmentPlayback : IDisposable
     /// <summary>False once it has ended, for instance because getting ready failed; it can then no longer be played.</summary>
     public bool CanPlay => Volatile.Read(ref _finished) == 0;
 
-    /// <summary>Starts the fragment, to be stopped by <paramref name="cancellationToken"/>; call at most once.</summary>
-    public void Play(CancellationToken cancellationToken)
+    /// <summary>Starts the fragment at <paramref name="speed"/> times its recorded speed, to be stopped by <paramref name="cancellationToken"/>; call at most once.</summary>
+    public void Play(double speed, CancellationToken cancellationToken)
     {
         if (cancellationToken.IsCancellationRequested)
         {
@@ -95,10 +96,11 @@ internal sealed class AndroidFragmentPlayback : IDisposable
                 _focus.Changed += OnFocusChanged;
                 _context.RegisterReceiver(_noisyReceiver, new IntentFilter(AudioManager.ActionAudioBecomingNoisy));
                 _receiverRegistered = true;
+                _speed = (float)speed;
                 _playRequested = true;
                 if (_prepared)
                 {
-                    _player?.Start();
+                    Start();
                 }
             }
 
@@ -138,7 +140,7 @@ internal sealed class AndroidFragmentPlayback : IDisposable
                 _prepared = true;
                 if (_playRequested && CanPlay)
                 {
-                    _player?.Start();
+                    Start();
                 }
             }
         }
@@ -146,6 +148,27 @@ internal sealed class AndroidFragmentPlayback : IDisposable
         {
             Finish(new InvalidOperationException("Media player could not start.", ex));
         }
+    }
+
+    /// <summary>
+    /// Starts the ready player; called under the gate. The speed is set only now, because setting a non-zero one on a ready player already starts it.
+    /// </summary>
+    private void Start()
+    {
+        if (_player is not { } player)
+        {
+            return;
+        }
+
+        if (_speed != 1)
+        {
+            using var parameters = new PlaybackParams();
+            parameters.SetSpeed(_speed);
+            parameters.SetPitch(1);
+            player.PlaybackParams = parameters;
+        }
+
+        player.Start();
     }
 
     private void OnFocusChanged(AudioFocusSignal signal)

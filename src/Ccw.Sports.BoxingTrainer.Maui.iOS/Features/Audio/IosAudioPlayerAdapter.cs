@@ -16,7 +16,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.iOS.Features.Audio;
 public sealed class IosAudioPlayerAdapter(IosAudioSessionController session) : IAudioPlayerPort
 {
     /// <inheritdoc />
-    public async Task PlayAsync(AudioManifest manifest, AudioFragmentKey key, CancellationToken cancellationToken)
+    public async Task PlayAsync(AudioManifest manifest, AudioFragmentKey key, double speed, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(key);
@@ -30,7 +30,7 @@ public sealed class IosAudioPlayerAdapter(IosAudioSessionController session) : I
 
         try
         {
-            using var playback = new Playback(session, path, cancellationToken);
+            using var playback = new Playback(session, path, (float)speed, cancellationToken);
             await playback.Completion.ConfigureAwait(false);
         }
         finally
@@ -72,7 +72,7 @@ public sealed class IosAudioPlayerAdapter(IosAudioSessionController session) : I
         private AVAudioPlayer? _player;
         private int _finished;
 
-        public Playback(IosAudioSessionController session, string path, CancellationToken cancellationToken)
+        public Playback(IosAudioSessionController session, string path, float speed, CancellationToken cancellationToken)
         {
             _session = session;
             _cancellation = cancellationToken.Register(() => Finish(new OperationCanceledException(cancellationToken)));
@@ -95,6 +95,9 @@ public sealed class IosAudioPlayerAdapter(IosAudioSessionController session) : I
                     _player = player;
                     player.FinishedPlaying += (_, args) => Finish(args.Status ? null : new InvalidOperationException("Playback ended unsuccessfully."));
                     player.DecoderError += (_, args) => Finish(new InvalidOperationException($"Recording could not be decoded: {args.Error?.LocalizedDescription}"));
+                    // Rate changes keep the pitch and only apply when enabled before the player is prepared.
+                    player.EnableRate = true;
+                    player.Rate = speed;
                     if (!player.PrepareToPlay() || !player.Play())
                     {
                         throw new InvalidOperationException("Playback could not start.");

@@ -19,8 +19,9 @@ public interface IAudioPlayerPort
     /// <summary>Plays <paramref name="key"/> from <paramref name="manifest"/> and completes when playback has finished.</summary>
     /// <param name="manifest">Selected pack descriptor, including its opaque id and asset folder.</param>
     /// <param name="key">Semantic fragment to speak.</param>
+    /// <param name="speed">How much faster than recorded to play it, the pitch kept; 1 is as recorded.</param>
     /// <param name="cancellationToken">Stops playback.</param>
-    Task PlayAsync(AudioManifest manifest, AudioFragmentKey key, CancellationToken cancellationToken);
+    Task PlayAsync(AudioManifest manifest, AudioFragmentKey key, double speed, CancellationToken cancellationToken);
 
     /// <summary>
     /// Announces the fragment that will probably be played next, so a player that is slow to start can get it ready while the current one is still playing. Only a

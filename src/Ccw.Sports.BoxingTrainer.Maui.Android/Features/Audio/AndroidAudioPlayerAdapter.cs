@@ -54,7 +54,7 @@ public sealed class AndroidAudioPlayerAdapter : IAudioPlayerPort
     }
 
     /// <inheritdoc />
-    public async Task PlayAsync(AudioManifest manifest, AudioFragmentKey key, CancellationToken cancellationToken)
+    public async Task PlayAsync(AudioManifest manifest, AudioFragmentKey key, double speed, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(key);
@@ -68,7 +68,7 @@ public sealed class AndroidAudioPlayerAdapter : IAudioPlayerPort
 
         try
         {
-            playback.Play(cancellationToken);
+            playback.Play(speed, cancellationToken);
             await playback.Completion.ConfigureAwait(false);
         }
         finally

@@ -54,7 +54,7 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
     public void DiscardPrepared() => Waiting = null;
 
     /// <inheritdoc />
-    public async Task PlayAsync(AudioManifest selectedManifest, AudioFragmentKey key, CancellationToken cancellationToken)
+    public async Task PlayAsync(AudioManifest selectedManifest, AudioFragmentKey key, double speed, CancellationToken cancellationToken)
     {
         if (selectedManifest.VoiceId != manifest.VoiceId)
         {
@@ -71,7 +71,7 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
             Waiting = null;
         }
 
-        var play = new PlayedFragment(selectedManifest.VoiceId, key, clock.Elapsed);
+        var play = new PlayedFragment(selectedManifest.VoiceId, key, clock.Elapsed, speed);
         lock (_playsLock)
         {
             _plays.Add(play);
@@ -84,7 +84,7 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
 
         try
         {
-            await Task.Delay(timing.Duration + ExtraTime, clock, cancellationToken);
+            await Task.Delay((timing.Duration / speed) + ExtraTime, clock, cancellationToken);
             play.End = clock.Elapsed;
         }
         catch (OperationCanceledException)
@@ -99,8 +99,11 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
     }
 
     /// <summary>Record of one play request.</summary>
-    public sealed class PlayedFragment(string voiceId, AudioFragmentKey key, TimeSpan start)
+    public sealed class PlayedFragment(string voiceId, AudioFragmentKey key, TimeSpan start, double speed)
     {
+        /// <summary>How much faster than recorded the fragment was asked to play.</summary>
+        public double Speed { get; } = speed;
+
         /// <summary>Voice pack the fragment was requested from.</summary>
         public string VoiceId { get; } = voiceId;
 

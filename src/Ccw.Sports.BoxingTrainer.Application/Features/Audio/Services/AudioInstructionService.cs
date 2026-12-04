@@ -62,6 +62,11 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
             throw new ArgumentException("FragmentGap must not be negative.", nameof(command));
         }
 
+        if (!(command.SpeechSpeed > 0) || double.IsInfinity(command.SpeechSpeed))
+        {
+            throw new ArgumentException("SpeechSpeed must be a positive number.", nameof(command));
+        }
+
         if (cancellationToken.IsCancellationRequested)
         {
             return Task.FromResult(AudioCueResult.Of(AudioCueOutcome.Cancelled));
@@ -107,8 +112,8 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 return null;
             }
 
-            total += timing.Duration + delay;
-            var edges = LeastSilence(manifest, fragment, timing);
+            total += AtSpeed(timing, query.SpeechSpeed).Duration + delay;
+            var edges = AtSpeed(LeastSilence(manifest, fragment, timing), query.SpeechSpeed);
             if (before is not null)
             {
                 total += PureMovePause.Wait(query.FragmentGap, before, edges);
@@ -119,6 +124,15 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
 
         return total;
     }
+
+    /// <summary>
+    /// The length and edge silences of a recording as they are heard when it is played that much faster, in the whole milliseconds a timing holds: the length is
+    /// rounded up and the silences down, so a wait counted with them is never too short.
+    /// </summary>
+    private static AudioFragmentTiming AtSpeed(AudioFragmentTiming timing, double speed) => new(
+        TimeSpan.FromMilliseconds(Math.Ceiling(timing.Duration.TotalMilliseconds / speed)),
+        TimeSpan.FromMilliseconds(Math.Floor(timing.LeadingSilence.TotalMilliseconds / speed)),
+        TimeSpan.FromMilliseconds(Math.Floor(timing.TrailingSilence.TotalMilliseconds / speed)));
 
     /// <summary>
     /// The timing to count waits with: the least silence any wording that may be chosen holds at each edge. A wording with less silence is waited for longer, so the
@@ -224,7 +238,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
         }
     }
 
-    private void MeasureClipDelay(AudioManifest manifest, AudioFragmentKey fragment, TimeSpan taken)
+    private void MeasureClipDelay(AudioManifest manifest, AudioFragmentKey fragment, double speed, TimeSpan taken)
     {
         if (!manifest.TryGetTiming(fragment, out var timing))
         {
@@ -238,7 +252,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 _clipDelays.Dequeue();
             }
 
-            _clipDelays.Enqueue(PureClipDelay.Sample(taken, timing.Duration));
+            _clipDelays.Enqueue(PureClipDelay.Sample(taken, timing.Duration / speed));
         }
     }
 
@@ -395,7 +409,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
             for (var position = 0; position < cue.Command.Fragments.Count; position++)
             {
                 var (manifest, fragment, timing) = next;
-                if (before is not null && PureMovePause.Wait(cue.Command.FragmentGap, before, timing) is var wait && wait > TimeSpan.Zero)
+                if (before is not null && PureMovePause.Wait(cue.Command.FragmentGap, AtSpeed(before, cue.Command.SpeechSpeed), AtSpeed(timing, cue.Command.SpeechSpeed)) is var wait && wait > TimeSpan.Zero)
                 {
                     await Task.Delay(wait, timeProvider, cue.PlaybackToken);
                 }
@@ -409,7 +423,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 }
 
                 var started = timeProvider.GetTimestamp();
-                var playing = player.PlayAsync(manifest, fragment, cue.PlaybackToken);
+                var playing = player.PlayAsync(manifest, fragment, cue.Command.SpeechSpeed, cue.PlaybackToken);
 
                 // Chosen after the current take is on record, so a repeated line is not given the same wording twice.
                 if (position + 1 < cue.Command.Fragments.Count && !playing.IsFaulted)
@@ -422,7 +436,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 await playing;
 
                 // Reached only when the recording played to its end: a cut-off, interrupted or failed one says nothing about the delay.
-                MeasureClipDelay(manifest, fragment, timeProvider.GetElapsedTime(started));
+                MeasureClipDelay(manifest, fragment, cue.Command.SpeechSpeed, timeProvider.GetElapsedTime(started));
                 before = timing;
             }
 
