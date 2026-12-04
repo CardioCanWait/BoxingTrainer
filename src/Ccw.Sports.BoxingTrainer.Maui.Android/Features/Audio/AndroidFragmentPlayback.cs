@@ -10,7 +10,8 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 /// <summary>
 /// Plays one fragment with a <see cref="MediaPlayer"/> and reports how it ended through <see cref="Completion"/>: success when the recording
 /// finished, cancellation when the caller's token fired, <see cref="AudioInterruptedException"/> when the system took the audio away (focus
-/// loss, headphones unplugged) and <see cref="InvalidOperationException"/> when the recording cannot be played. After any ending the player is
+/// loss, headphones unplugged) and <see cref="InvalidOperationException"/> when the recording cannot be played. Creating it only gets the player
+/// ready, so that can happen ahead of time; <see cref="Play"/> starts it, at once or as soon as it is ready. After any ending the player is
 /// stopped and released and is never restarted. A partial wake lock keeps the CPU running through a locked screen for the length of the fragment.
 /// </summary>
 internal sealed class AndroidFragmentPlayback : IDisposable
@@ -18,30 +19,24 @@ internal sealed class AndroidFragmentPlayback : IDisposable
     private readonly Context _context;
     private readonly AndroidAudioFocus _focus;
     private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private readonly CancellationTokenRegistration _cancellation;
     private readonly NoisyReceiver _noisyReceiver;
     private readonly object _gate = new();
+    private CancellationTokenRegistration _cancellation;
     private MediaPlayer? _player;
+    private bool _prepared;
+    private bool _playRequested;
     private int _finished;
 
-    public AndroidFragmentPlayback(Context context, AndroidAudioFocus focus, AudioAttributes attributes, AssetFileDescriptor source, CancellationToken cancellationToken)
+    public AndroidFragmentPlayback(Context context, AndroidAudioFocus focus, AudioAttributes attributes, AssetFileDescriptor source)
     {
         _context = context;
         _focus = focus;
         _noisyReceiver = new NoisyReceiver(this);
-        _cancellation = cancellationToken.Register(() => Finish(new OperationCanceledException(cancellationToken)));
-        _focus.Changed += OnFocusChanged;
 
         try
         {
             lock (_gate)
             {
-                // A cancellation or focus loss that already finished this playback must not leave a freshly created player behind.
-                if (Volatile.Read(ref _finished) != 0)
-                {
-                    return;
-                }
-
                 var player = new MediaPlayer();
                 _player = player;
                 player.SetAudioAttributes(attributes);
@@ -54,14 +49,13 @@ internal sealed class AndroidFragmentPlayback : IDisposable
                 {
                     player.SetDataSource(source.FileDescriptor, source.StartOffset, source.Length);
                 }
-                player.Prepared += (_, _) => Start();
+                player.Prepared += (_, _) => OnPrepared();
                 player.Completion += (_, _) => Finish(null);
                 player.Error += (_, args) =>
                 {
                     args.Handled = true;
                     Finish(new InvalidOperationException($"Media player failed (what={args.What}, extra={args.Extra})."));
                 };
-                _context.RegisterReceiver(_noisyReceiver, new IntentFilter(AudioManager.ActionAudioBecomingNoisy));
                 player.PrepareAsync();
             }
         }
@@ -74,24 +68,56 @@ internal sealed class AndroidFragmentPlayback : IDisposable
     /// <summary>Completes when the fragment ended, normally or not.</summary>
     public Task Completion => _completion.Task;
 
+    /// <summary>False once it has ended, for instance because getting ready failed; it can then no longer be played.</summary>
+    public bool CanPlay => Volatile.Read(ref _finished) == 0;
+
+    /// <summary>Starts the fragment, to be stopped by <paramref name="cancellationToken"/>; call at most once.</summary>
+    public void Play(CancellationToken cancellationToken)
+    {
+        _cancellation = cancellationToken.Register(() => Finish(new OperationCanceledException(cancellationToken)));
+        _focus.Changed += OnFocusChanged;
+
+        try
+        {
+            lock (_gate)
+            {
+                // A cancellation or focus loss that already finished this playback leaves nothing to start.
+                if (!CanPlay)
+                {
+                    return;
+                }
+
+                _context.RegisterReceiver(_noisyReceiver, new IntentFilter(AudioManager.ActionAudioBecomingNoisy));
+                _playRequested = true;
+                if (_prepared)
+                {
+                    _player?.Start();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Finish(new InvalidOperationException("Media player could not start.", ex));
+        }
+    }
+
     /// <inheritdoc />
     public void Dispose()
     {
         Finish(null);
     }
 
-    private void Start()
+    private void OnPrepared()
     {
-        if (Volatile.Read(ref _finished) != 0)
-        {
-            return;
-        }
-
         try
         {
             lock (_gate)
             {
-                _player?.Start();
+                _prepared = true;
+                if (_playRequested && CanPlay)
+                {
+                    _player?.Start();
+                }
             }
         }
         catch (Exception ex)

@@ -21,4 +21,14 @@ public interface IAudioPlayerPort
     /// <param name="key">Semantic fragment to speak.</param>
     /// <param name="cancellationToken">Stops playback.</param>
     Task PlayAsync(AudioManifest manifest, AudioFragmentKey key, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Announces the fragment that will probably be played next, so a player that is slow to start can get it ready while the current one is still playing. Only a
+    /// hint: it may be ignored, never fails, and the fragment may never be played.
+    /// </summary>
+    /// <param name="manifest">Selected pack descriptor of the fragment.</param>
+    /// <param name="key">Semantic fragment expected next.</param>
+    void Prepare(AudioManifest manifest, AudioFragmentKey key)
+    {
+    }
 }

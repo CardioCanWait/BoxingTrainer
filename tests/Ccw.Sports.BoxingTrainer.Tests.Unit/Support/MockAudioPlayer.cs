@@ -13,6 +13,7 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
 {
     private readonly object _playsLock = new();
     private readonly List<PlayedFragment> _plays = [];
+    private readonly List<(AudioFragmentKey Key, TimeSpan At)> _prepared = [];
     private int _active;
 
     /// <summary>Every fragment the player was asked to play, in call order.</summary>
@@ -35,6 +36,12 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
 
     /// <summary>Number of fragments playing right now.</summary>
     public int ActivePlays => _active;
+
+    /// <summary>Every fragment announced ahead of its play, with the virtual time of the announcement.</summary>
+    public IReadOnlyList<(AudioFragmentKey Key, TimeSpan At)> Prepared => _prepared;
+
+    /// <inheritdoc />
+    public void Prepare(AudioManifest selectedManifest, AudioFragmentKey key) => _prepared.Add((key, clock.Elapsed));
 
     /// <inheritdoc />
     public async Task PlayAsync(AudioManifest selectedManifest, AudioFragmentKey key, CancellationToken cancellationToken)

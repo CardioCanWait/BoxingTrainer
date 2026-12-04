@@ -982,7 +982,7 @@ internal sealed class WorkoutRun
     {
         var drill = round.Drills[index];
         var cues = PureDrillCuePlan.Create(drill, CueStyle, _stance);
-        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), cues.FragmentGap) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
+        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), PureMovePause.Heard(cues.FragmentGap, Now().Pace)) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
         {
             return;
         }
@@ -1017,7 +1017,8 @@ internal sealed class WorkoutRun
             var style = CueStyle;
             var cues = PureDrillCuePlan.Create(drill, style, _stance);
             var words = Toned(shortened ? [.. cues.Units[0].Take(2)] : cues.Units[0]);
-            var estimate = await EstimateAsync(words, cues.FragmentGap);
+            var moveGap = PureMovePause.Heard(cues.FragmentGap, Now().Pace);
+            var estimate = await EstimateAsync(words, moveGap);
             if (estimate is not { } speech)
             {
                 return;
@@ -1040,7 +1041,7 @@ internal sealed class WorkoutRun
             // Other speech or a pace change may have used up the time while the call waited its turn, and the user may have switched between names and numbers:
             // both are checked again as it starts, and a dropped call is re-decided.
             var allowed = perform;
-            var (result, pausedMeanwhile) = await SpeakCallAsync(words, cues.FragmentGap, () => CueStyle == style && Fits(speech, allowed, deadline));
+            var (result, pausedMeanwhile) = await SpeakCallAsync(words, moveGap, () => CueStyle == style && Fits(speech, allowed, deadline));
             if (result.Outcome == AudioCueOutcome.Dropped || (result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
             {
                 continue;

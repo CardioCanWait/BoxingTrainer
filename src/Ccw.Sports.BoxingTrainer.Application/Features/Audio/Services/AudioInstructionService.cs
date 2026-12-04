@@ -4,6 +4,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Generation;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 
@@ -15,7 +16,8 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 /// fetches from <see cref="IAudioManifestPort"/> the manifest of the voice chosen in <see cref="VoiceSelectionService"/> and that of the default voice (the first
 /// available one, also used when the head provides no selection). A fragment is spoken by the chosen voice when it has the line in the tone asked for, otherwise by the
 /// default voice; a cue with a line neither of them has is reported as unspeakable and nothing plays. When a line has several takes, one is picked at random for each
-/// use, never the take played last. Time
+/// use, never the take played last. The gap asked between the fragments of a cue is the silence to be heard: the silence at the edges of the two recordings counts
+/// towards it (<see cref="PureMovePause"/>), and the next recording is announced to the player while the one before it plays, so a short gap is not held up. Time
 /// comes from <see cref="TimeProvider"/> so tests drive it with a virtual clock. Every recording that plays to its end is timed, and the typical extra
 /// time the player takes (<see cref="PureClipDelay"/>) is part of every speech length estimate. State lives in the instance; register it
 /// as a singleton so every caller shares one queue. Each Handle(<see cref="EnqueueAudioCueCommand"/>) task completes
@@ -96,7 +98,8 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
         ArgumentNullException.ThrowIfNull(query.Fragments);
         var voice = await VoiceAsync(cancellationToken);
         var delay = TypicalClipDelay();
-        var total = query.FragmentGap * Math.Max(0, query.Fragments.Count - 1);
+        var total = TimeSpan.Zero;
+        AudioFragmentTiming? before = null;
         foreach (var fragment in query.Fragments)
         {
             if (voice.Speaking(fragment) is not { } manifest || !manifest.TryGetTiming(fragment, out var timing))
@@ -105,6 +108,12 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
             }
 
             total += timing.Duration + delay;
+            if (before is not null)
+            {
+                total += PureMovePause.Wait(query.FragmentGap, before, timing);
+            }
+
+            before = timing;
         }
 
         return total;
@@ -359,29 +368,39 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 return AudioCueResult.Of(AudioCueOutcome.Dropped);
             }
 
+            var next = Resolve(voice, cue.Command.Fragments[0]);
+            AudioFragmentTiming? before = null;
             for (var position = 0; position < cue.Command.Fragments.Count; position++)
             {
-                if (playbackStarted && cue.Command.FragmentGap > TimeSpan.Zero)
+                var (manifest, fragment, timing) = next;
+                if (before is not null && PureMovePause.Wait(cue.Command.FragmentGap, before, timing) is var wait && wait > TimeSpan.Zero)
                 {
-                    await Task.Delay(cue.Command.FragmentGap, timeProvider, cue.PlaybackToken);
+                    await Task.Delay(wait, timeProvider, cue.PlaybackToken);
                 }
 
                 cue.PlaybackToken.ThrowIfCancellationRequested();
                 playbackStarted = true;
                 cue.Command.FragmentStarted?.Invoke(position);
-                // Every fragment was checked above, so a voice has a recording of it, in the tone asked for or the nearest one.
-                var manifest = voice.Speaking(cue.Command.Fragments[position])!;
-                manifest.TryResolve(NotARepeat(manifest, ChooseTake(manifest, cue.Command.Fragments[position])), out var fragment);
                 lock (_gate)
                 {
                     _lastTakes[(manifest.VoiceId, fragment.Line, fragment.Tone)] = fragment.Take;
                 }
 
                 var started = timeProvider.GetTimestamp();
-                await player.PlayAsync(manifest, fragment, cue.PlaybackToken);
+                var playing = player.PlayAsync(manifest, fragment, cue.PlaybackToken);
+
+                // Chosen after the current take is on record, so a repeated line is not given the same wording twice.
+                if (position + 1 < cue.Command.Fragments.Count && !playing.IsFaulted)
+                {
+                    next = Resolve(voice, cue.Command.Fragments[position + 1]);
+                    player.Prepare(next.Manifest, next.Fragment);
+                }
+
+                await playing;
 
                 // Reached only when the recording played to its end: a cut-off, interrupted or failed one says nothing about the delay.
                 MeasureClipDelay(manifest, fragment, timeProvider.GetElapsedTime(started));
+                before = timing;
             }
 
             return AudioCueResult.Of(AudioCueOutcome.Played);
@@ -402,6 +421,15 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 _lastCueEndTimestamp = timeProvider.GetTimestamp();
             }
         }
+    }
+
+    /// <summary>The recording to play for a fragment of a cue; every fragment was checked, so a voice has it, in the tone asked for or the nearest one.</summary>
+    private (AudioManifest Manifest, AudioFragmentKey Fragment, AudioFragmentTiming Timing) Resolve(Voice voice, AudioFragmentKey asked)
+    {
+        var manifest = voice.Speaking(asked)!;
+        manifest.TryResolve(NotARepeat(manifest, ChooseTake(manifest, asked)), out var fragment);
+        manifest.TryGetTiming(fragment, out var timing);
+        return (manifest, fragment, timing);
     }
 
     /// <summary>The chosen voice and the default one that stands in for what it lacks.</summary>

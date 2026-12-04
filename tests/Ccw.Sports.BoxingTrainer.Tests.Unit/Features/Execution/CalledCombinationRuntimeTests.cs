@@ -12,14 +12,14 @@ using NUnit.Framework;
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 
 /// <summary>
-/// How the engine plays called combinations on a virtual clock: every fragment of the test voice lasts 400 ms, so "jab, cross" with a 400 ms pause takes
-/// 1.2 s to say. All lengths are multiples of the clock step so waits do not drift.
+/// How the engine plays called combinations on a virtual clock: every fragment of the test voice lasts 400 ms, so "jab, cross" with a 160 ms planned
+/// pause (heard as 400 ms at the nominal pace) takes 1.2 s to say. All lengths are multiples of the clock step so waits do not drift.
 /// </summary>
 [TestFixture]
 public sealed class CalledCombinationRuntimeTests
 {
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
-    private static readonly TimeSpan Pause = TimeSpan.FromMilliseconds(400);
+    private static readonly TimeSpan Pause = TimeSpan.FromMilliseconds(160);
     private const double Tolerance = 0.25;
 
     private static DrillPlan Call(string id, double performSeconds = 3, params TechniqueCall[] techniques) =>
@@ -138,27 +138,32 @@ public sealed class CalledCombinationRuntimeTests
         });
     }
 
-    [Test]
-    public async Task Faster_ShortensPerformTimeOnly()
+    // A long planned pause (heard as 2.24 s at the nominal pace) makes the change larger than the clock step.
+    [TestCase(PaceDirection.Faster, 156)]
+    [TestCase(PaceDirection.Slower, 64)]
+    public async Task APaceChange_ScalesThePauseBetweenMovesAndThePerformTime(PaceDirection direction, int pace)
     {
         var rig = new ExecutionTestRig();
-        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a"), Call("b"))));
+        DrillPlan Slow(string id) => new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2), performTime: TimeSpan.FromSeconds(3));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Slow("a"), Slow("b"))));
         while (rig.Engine.Snapshot?.State != WorkoutExecutionState.Active)
         {
             await rig.Pump(TimeSpan.FromMilliseconds(100));
         }
 
-        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
-        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        rig.Control.Handle(new AdjustPaceCommand(direction));
+        rig.Control.Handle(new AdjustPaceCommand(direction));
         var summary = await rig.PumpUntilDone(run, Limit);
 
         var jabs = Starts(rig, "jab");
         var crosses = Starts(rig, "cross");
+        var speech = 0.4 + (2.24 * 100 / pace) + 0.4;
         Assert.Multiple(() =>
         {
-            Assert.That(crosses[1] - jabs[1], Is.EqualTo(0.8).Within(Tolerance), "speech is unchanged");
-            Assert.That(jabs[1] - jabs[0], Is.EqualTo(1.2 + 2).Within(Tolerance + 0.4), "150 percent turns 3 s into 2 s");
-            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(20).Within(Tolerance));
+            Assert.That(crosses[1] - jabs[1], Is.EqualTo(speech - 0.4).Within(Tolerance), "the clip and the pause after it");
+            Assert.That(jabs[1] - jabs[0], Is.EqualTo(speech + (3d * 100 / pace)).Within(Tolerance + 0.4), "speech, then the time to perform");
+            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(40).Within(Tolerance));
         });
     }
 
