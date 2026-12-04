@@ -207,6 +207,30 @@ public sealed class CalledCombinationRuntimeTests
         Assert.That(rig.Plays("jab").Last().Speed, Is.EqualTo(PureSpeechSpeed.For(130)));
     }
 
+    [TestCase(PaceDirection.Faster, 130)]
+    [TestCase(PaceDirection.Slower, 77)]
+    public async Task ATimedCommandWaitingForTheVoice_IsSpokenAtTheNewPace(PaceDirection direction, int pace)
+    {
+        var rig = new ExecutionTestRig();
+        var drill = new DrillPlan("x", WorkoutObjective.Technique, DrillExecutionMode.IndividualCommands, [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(12), TimeSpan.FromSeconds(5));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, drill)));
+        while (Starts(rig, "jab").Count == 0)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        // Other speech holds the voice while the second command is queued; the pace changes before it can start.
+        await rig.Pump(TimeSpan.FromMilliseconds(4500));
+        var other = new AudioFragmentKey(AudioFragmentCategory.Technique, "right-low-kick");
+        _ = rig.Audio.Handle(new EnqueueAudioCueCommand([other, other, other, other], AudioCuePriority.High), CancellationToken.None);
+        await rig.Pump(TimeSpan.FromMilliseconds(1000));
+        Assert.That(Starts(rig, "jab"), Has.Count.EqualTo(1), "the second command is still waiting");
+        rig.Control.Handle(new AdjustPaceCommand(direction));
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(rig.Plays("jab").ElementAt(1).Speed, Is.EqualTo(PureSpeechSpeed.For(pace)));
+    }
+
     [Test]
     public async Task CallHeldBackByOtherSpeechUntilItCannotFinish_IsNotStarted()
     {

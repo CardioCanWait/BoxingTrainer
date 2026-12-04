@@ -1335,11 +1335,12 @@ internal sealed class WorkoutRun
             await SaveCheckpointAsync(force: false);
             var (lastStart, pace) = Now();
             var maxDelay = PureCommandSchedule.ScaledInterval(cues.UnitInterval, pace);
-            // A command still waiting for the voice when the user switches between names and numbers is dropped and queued again in the new style.
+            // A command still waiting for the voice when the user changes the pace or switches between names and numbers is dropped and queued again, at the new
+            // speed and in the new style.
             var rejected = false;
             var cue = Enqueue(unit, AudioCuePriority.Normal, maxDelay > TimeSpan.Zero ? maxDelay : null, startCondition: () =>
             {
-                var current = CueStyle == style;
+                var current = CueStyle == style && Now().Pace == pace;
                 if (!current)
                 {
                     Volatile.Write(ref rejected, true);
@@ -1376,9 +1377,9 @@ internal sealed class WorkoutRun
 
     /// <summary>
     /// Waits, after a command of a drill was queued, until the next one is due and this one has ended. Returns early when no further command fits the drill, a
-    /// skip ends it, or this command has to be queued again because the user switched between names and numbers before it started.
+    /// skip ends it, or this command has to be queued again because the user changed the pace or switched between names and numbers before it started.
     /// </summary>
-    private async Task<CommandWait> WaitForNextCommandAsync(Task<AudioCueResult> cue, Func<bool> rejectedForStyle, TimeSpan lastStart, TimeSpan interval, TimeSpan drillEnd)
+    private async Task<CommandWait> WaitForNextCommandAsync(Task<AudioCueResult> cue, Func<bool> rejectedForChange, TimeSpan lastStart, TimeSpan interval, TimeSpan drillEnd)
     {
         TimeSpan? cueEnd = null;
         while (true)
@@ -1399,8 +1400,8 @@ internal sealed class WorkoutRun
                 due = PureCommandSchedule.NextDue(lastStart, cueEnd ?? lastStart, interval, _pacePercent);
             }
 
-            // Asked of the command itself: the style may have been switched back since, and a command dropped as late was not rejected for its style.
-            if (!skipped && cue.IsCompletedSuccessfully && rejectedForStyle())
+            // Asked of the command itself: the change may have been undone since, and a command dropped as late was not rejected for it.
+            if (!skipped && cue.IsCompletedSuccessfully && rejectedForChange())
             {
                 return CommandWait.Replaced;
             }

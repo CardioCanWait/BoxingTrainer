@@ -43,7 +43,7 @@ public sealed class WorkoutExecutionRuntimeTests
         var calls = rig.Player.Plays.Where(p => p.Key.Category == AudioFragmentCategory.Technique).ToList();
         var gaps = calls.Zip(calls.Skip(1), (a, b) => (b.Start - a.Start).TotalSeconds).ToList();
         Assert.That(gaps.First(), Is.EqualTo(2).Within(0.25));
-        Assert.That(gaps.Last(), Is.EqualTo(2 / 1.56).Within(0.25));
+        Assert.That(gaps.Last(), Is.EqualTo(2 / 1.69).Within(0.25));
     }
 
     [Test]
