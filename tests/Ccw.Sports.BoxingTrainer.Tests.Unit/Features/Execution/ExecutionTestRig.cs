@@ -165,13 +165,13 @@ internal sealed class ExecutionTestRig
         throw new TimeoutException($"Cue '{cueName}' did not start within {limit} of virtual workout time.");
     }
 
+    /// <summary>Waits for asynchronous continuations released by virtual time to settle.</summary>
     public static async Task Settle()
     {
-        for (var i = 0; i < 3; i++)
-        {
-            await Task.Delay(1);
-            await Task.Yield();
-        }
+        await Task.Delay(1);
+        await Task.Yield();
+        await Task.Delay(1);
+        await Task.Yield();
     }
 
     public IEnumerable<MockAudioPlayer.PlayedFragment> Plays(string name) => Player.Plays.Where(p => p.Key.Name == name);
