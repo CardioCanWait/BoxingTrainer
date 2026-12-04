@@ -83,23 +83,40 @@ public sealed class ExecutionPrimitivesTests
         Assert.That(p, Is.EqualTo(125));
         Assert.That(PurePaceLadder.TryStep(100, PaceDirection.Slower, out p), Is.True);
         Assert.That(p, Is.EqualTo(80));
-        Assert.That(PurePaceLadder.TryStep(400, PaceDirection.Faster, out p), Is.False);
-        Assert.That(p, Is.EqualTo(400));
-        Assert.That(PurePaceLadder.TryStep(25, PaceDirection.Slower, out p), Is.False);
-        Assert.That(p, Is.EqualTo(25));
-        Assert.That(PurePaceLadder.AllSteps()[0], Is.EqualTo(PaceAdjustment.MinPacePercent));
-        Assert.That(PurePaceLadder.AllSteps()[^1], Is.EqualTo(PaceAdjustment.MaxPacePercent));
+        Assert.That(PurePaceLadder.TryStep(244, PaceDirection.Faster, out p), Is.False);
+        Assert.That(p, Is.EqualTo(244));
+        Assert.That(PurePaceLadder.TryStep(41, PaceDirection.Slower, out p), Is.False);
+        Assert.That(p, Is.EqualTo(41));
     }
 
     [Test]
-    public void PaceLadder_OffLadderPaceMovesToNearestStepInDirection()
+    public void PaceLadder_EveryStepHasTheSameRatio()
     {
-        PurePaceLadder.TryStep(90, PaceDirection.Faster, out var up);
-        PurePaceLadder.TryStep(90, PaceDirection.Slower, out var down);
-        Assert.That(up, Is.EqualTo(100));
-        Assert.That(down, Is.EqualTo(80));
-        PurePaceLadder.TryStep(350, PaceDirection.Slower, out var fromHigh);
-        Assert.That(fromHigh, Is.EqualTo(300));
+        var steps = PurePaceLadder.AllSteps();
+        Assert.That(steps, Is.EqualTo(Enumerable.Range(-4, 9).Select(n => (int)Math.Round(100 * Math.Pow(1.25, n), MidpointRounding.AwayFromZero))));
+    }
+
+    [Test]
+    public void PaceLadder_SlowerUndoesFasterExactly()
+    {
+        foreach (var start in PurePaceLadder.AllSteps().SkipLast(1))
+        {
+            PurePaceLadder.TryStep(start, PaceDirection.Faster, out var up);
+            PurePaceLadder.TryStep(up, PaceDirection.Slower, out var back);
+            Assert.That(back, Is.EqualTo(start));
+        }
+    }
+
+    [TestCase(90, 100, 80)]
+    [TestCase(150, 156, 125)]
+    [TestCase(300, 300, 244)]
+    [TestCase(400, 400, 244)]
+    [TestCase(25, 41, 25)]
+    public void PaceLadder_OffLadderPaceMovesToNearestStepInDirection(int stored, int faster, int slower)
+    {
+        PurePaceLadder.TryStep(stored, PaceDirection.Faster, out var up);
+        PurePaceLadder.TryStep(stored, PaceDirection.Slower, out var down);
+        Assert.That((up, down), Is.EqualTo((faster, slower)));
     }
 
     [Test]

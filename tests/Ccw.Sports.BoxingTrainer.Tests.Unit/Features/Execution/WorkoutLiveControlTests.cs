@@ -35,6 +35,40 @@ public sealed class WorkoutLiveControlTests
         Assert.That(rig.Plays("speeding-up").Count(), Is.EqualTo(1));
     }
 
+    [TestCase(PaceDirection.Faster, "speeding-up")]
+    [TestCase(PaceDirection.Slower, "slowing-down")]
+    public async Task PaceButtons_ASeriesOfTapsIsAnnouncedOnce(PaceDirection direction, string line)
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
+        await rig.Pump(TimeSpan.FromSeconds(3));
+
+        for (var i = 0; i < 4; i++)
+        {
+            rig.Control.Handle(new AdjustPaceCommand(direction));
+            await rig.Pump(TimeSpan.FromSeconds(1));
+        }
+
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(rig.Plays(line).Count(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task PaceButtons_ATapAfterAQuietSpellIsAnnouncedAgain()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
+        await rig.Pump(TimeSpan.FromSeconds(3));
+
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        await rig.Pump(TimeSpan.FromSeconds(5));
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(rig.Plays("speeding-up").Count(), Is.EqualTo(2));
+    }
+
     [Test]
     public async Task SkipDrill_MovesStraightToTheNextDrill()
     {

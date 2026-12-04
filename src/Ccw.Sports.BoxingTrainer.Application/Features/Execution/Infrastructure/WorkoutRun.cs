@@ -22,7 +22,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// has finished. A called combination is spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
 /// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
 /// a whole call fits; while a call is being said the snapshot names the move. Every line is spoken in the tone <see cref="PureCoachTone"/> gives it for the part of the training that is running. Exercises of thirty or twenty seconds are announced and counted down. A round exercise is started only when it gets all its time, and the calls of a round leave room for the exercises still to come. Every warm-up and cool-down exercise runs for all its time: the block ends later when announcements overrun, and a block of such exercises alone ends with its last one. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
-/// start just ahead of them) and encouragement between calls; an exercise leaves out a countdown call that the round makes itself before the exercise is over. While the explanation switch is on, a warm-up exercise of a workout that calls combinations carries up to two parts of the talk about how the workout works (<see cref="WarmUpExplanation"/>) and ends with "almost there" instead of its time calls. Every rest is announced, with rotating wordings. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
+/// start just ahead of them) and encouragement between calls; an exercise leaves out a countdown call that the round makes itself before the exercise is over. While the explanation switch is on, a warm-up exercise of a workout that calls combinations carries up to two parts of the talk about how the workout works (<see cref="WarmUpExplanation"/>) and ends with "almost there" instead of its time calls. Every rest is announced, with rotating wordings. A series of Slower or Faster taps is confirmed out loud once. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
 /// and wakes on every state change so it can re-evaluate. Every state change goes through
 /// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
 /// all mutable state is guarded by one lock.
@@ -58,6 +58,8 @@ internal sealed class WorkoutRun
     private TimeSpan _segmentStart;
     private TimeSpan _segmentEnd;
     private int _pacePercent = PurePaceLadder.NominalPercent;
+    private (PaceDirection Direction, TimeSpan At)? _lastPaceTap;
+    private Task _paceAnnouncement = Task.CompletedTask;
     private bool _stopRequested;
     private bool _pausedByStopRequest;
     private bool _stopConfirmed;
@@ -78,6 +80,7 @@ internal sealed class WorkoutRun
     // A part ends before "almost there" is due, with a breath in between.
     private static readonly TimeSpan ExplanationTail = TimeSpan.FromSeconds(5.5);
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan PaceSeriesPause = TimeSpan.FromSeconds(3);
 
     private static readonly TimeSpan ExerciseWithCountdown = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan ShortExerciseWithCountdown = TimeSpan.FromSeconds(20);
@@ -232,6 +235,7 @@ internal sealed class WorkoutRun
     public int? AdjustPace(PaceDirection direction)
     {
         WorkoutExecutionSnapshot snapshot;
+        bool announce;
         lock (_gate)
         {
             if (_state is not (WorkoutExecutionState.Active or WorkoutExecutionState.Resting)
@@ -241,15 +245,27 @@ internal sealed class WorkoutRun
             }
 
             _pacePercent = pace;
-            _adjustments.Add(new PaceAdjustment(_clock.Elapsed, pace));
+            var now = _clock.Elapsed;
+            _adjustments.Add(new PaceAdjustment(now, pace));
+            // Taps in one direction that follow closely are one series, confirmed once; so is a series whose confirmation is still waiting for the voice.
+            announce = _lastPaceTap is not { } last || last.Direction != direction || (_paceAnnouncement.IsCompleted && now - last.At > PaceSeriesPause);
+            _lastPaceTap = (direction, now);
             SignalWake();
             snapshot = BuildSnapshot();
         }
 
         _publish(snapshot);
 
-        // Confirms the button press out loud; High priority puts it ahead of the waiting commands, while the command being spoken still finishes.
-        _ = Enqueue(Toned([PureAudioVocabulary.ForFeedback(direction == PaceDirection.Slower ? AudioFeedbackCue.SlowingDown : AudioFeedbackCue.SpeedingUp)]), AudioCuePriority.High, null);
+        if (announce)
+        {
+            // Confirms the button press out loud; High priority puts it ahead of the waiting commands, while the command being spoken still finishes.
+            var announcement = Enqueue(Toned([PureAudioVocabulary.ForFeedback(direction == PaceDirection.Slower ? AudioFeedbackCue.SlowingDown : AudioFeedbackCue.SpeedingUp)]), AudioCuePriority.High, null);
+            lock (_gate)
+            {
+                _paceAnnouncement = announcement;
+            }
+        }
+
         return snapshot.PacePercent;
     }
 
