@@ -15,16 +15,25 @@ public sealed class VirtualAudioClock : TimeProvider
     private TimeSpan _elapsed;
 
     /// <summary>Virtual time since the clock was created.</summary>
-    public TimeSpan Elapsed => _elapsed;
+    public TimeSpan Elapsed
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _elapsed;
+            }
+        }
+    }
 
     /// <inheritdoc />
-    public override DateTimeOffset GetUtcNow() => _origin + _elapsed;
+    public override DateTimeOffset GetUtcNow() => _origin + Elapsed;
 
     /// <summary>Ticks per second of <see cref="GetTimestamp"/>; equal to <see cref="TimeSpan.TicksPerSecond"/> so one timestamp tick is one virtual tick.</summary>
     public override long TimestampFrequency => TimeSpan.TicksPerSecond;
 
     /// <summary>Virtual monotonic timestamp, so <see cref="TimeProvider.GetElapsedTime(long)"/> follows <see cref="Advance"/> instead of the wall clock.</summary>
-    public override long GetTimestamp() => _elapsed.Ticks;
+    public override long GetTimestamp() => Elapsed.Ticks;
 
     /// <inheritdoc />
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
@@ -34,19 +43,32 @@ public sealed class VirtualAudioClock : TimeProvider
         return timer;
     }
 
-    /// <summary>Moves virtual time forward by <paramref name="span"/>, firing every timer that comes due, earliest first.</summary>
-    public void Advance(TimeSpan span)
+    /// <summary>Moves time forward, fires due timers earliest first, and returns the number of callbacks invoked.</summary>
+    public int Advance(TimeSpan span)
     {
-        var target = _elapsed + span;
+        TimeSpan target;
+        lock (_lock)
+        {
+            target = _elapsed + span;
+        }
+
+        var firedCount = 0;
         while (true)
         {
             VirtualTimer? next;
+            Action? invokeCallback;
             lock (_lock)
             {
                 next = _timers.Where(t => t.Due <= target).OrderBy(t => t.Due).FirstOrDefault();
-                if (next is not null)
+                if (next is null)
+                {
+                    _elapsed = target;
+                    invokeCallback = null;
+                }
+                else
                 {
                     _elapsed = next.Due > _elapsed ? next.Due : _elapsed;
+                    invokeCallback = next.RemoveFromScheduleAndGetCallback();
                 }
             }
 
@@ -55,10 +77,14 @@ public sealed class VirtualAudioClock : TimeProvider
                 break;
             }
 
-            next.Fire();
+            if (invokeCallback is not null)
+            {
+                invokeCallback();
+                firedCount++;
+            }
         }
 
-        _elapsed = target;
+        return firedCount;
     }
 
     private sealed class VirtualTimer(VirtualAudioClock clock, TimerCallback callback, object? state) : ITimer
@@ -85,19 +111,20 @@ public sealed class VirtualAudioClock : TimeProvider
             }
         }
 
-        public void Fire()
+        public Action? RemoveFromScheduleAndGetCallback()
         {
-            lock (clock._lock)
+            if (!clock._timers.Remove(this))
             {
-                clock._timers.Remove(this);
-                if (_period != Timeout.InfiniteTimeSpan && _period > TimeSpan.Zero)
-                {
-                    Due += _period;
-                    clock._timers.Add(this);
-                }
+                return null;
             }
 
-            callback(state);
+            if (_period != Timeout.InfiniteTimeSpan && _period > TimeSpan.Zero)
+            {
+                Due += _period;
+                clock._timers.Add(this);
+            }
+
+            return () => callback(state);
         }
 
         public void Dispose()

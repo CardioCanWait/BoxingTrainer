@@ -121,14 +121,31 @@ internal sealed class ExecutionTestRig
 
     public List<WorkoutExecutionSnapshot> Snapshots { get; } = [];
 
-    /// <summary>Advances virtual time by <paramref name="span"/> in steps (100 ms unless given), letting continuations run after each step.</summary>
-    public async Task Pump(TimeSpan span, TimeSpan? stepSize = null)
+    /// <summary>Advances virtual time, fully settling after timer callbacks and briefly yielding after idle steps.</summary>
+    /// <param name="span">The virtual duration to advance.</param>
+    /// <param name="stepSize">The virtual step size; defaults to 100 ms.</param>
+    /// <param name="settleBeforeFirstStep">Whether to settle asynchronous work before advancing the first step.</param>
+    public async Task Pump(TimeSpan span, TimeSpan? stepSize = null, bool settleBeforeFirstStep = true)
     {
         var step = stepSize ?? TimeSpan.FromMilliseconds(100);
         for (var done = TimeSpan.Zero; done < span; done += step)
         {
-            Clock.Advance(step);
-            await Settle();
+            if (done == TimeSpan.Zero && settleBeforeFirstStep)
+            {
+                await Settle();
+            }
+
+            var firedTimers = Clock.Advance(step);
+            if (firedTimers > 0)
+            {
+                await Settle();
+            }
+            else
+            {
+                // Yield-only idle ticks missed queued workout continuations in neighboring tests.
+                await Task.Delay(1);
+                await Task.Yield();
+            }
         }
     }
 
@@ -137,12 +154,35 @@ internal sealed class ExecutionTestRig
     {
         for (var done = TimeSpan.Zero; !task.IsCompleted && done < limit; done += TimeSpan.FromMilliseconds(100))
         {
-            await Pump(TimeSpan.FromMilliseconds(100));
+            await Pump(TimeSpan.FromMilliseconds(100), settleBeforeFirstStep: done == TimeSpan.Zero);
         }
 
         return await task.WaitAsync(TimeSpan.FromSeconds(5));
     }
 
+    /// <summary>Pumps until a cue starts, the workout completes, or the virtual-time limit is reached.</summary>
+    public async Task PumpUntilCue(string cueName, Task workout, TimeSpan limit)
+    {
+        for (var done = TimeSpan.Zero; !Plays(cueName).Any() && !workout.IsCompleted && done < limit; done += TimeSpan.FromMilliseconds(100))
+        {
+            await Pump(TimeSpan.FromMilliseconds(100), settleBeforeFirstStep: done == TimeSpan.Zero);
+        }
+
+        if (Plays(cueName).Any())
+        {
+            return;
+        }
+
+        if (workout.IsCompleted)
+        {
+            await workout;
+            throw new InvalidOperationException($"Workout completed without starting the expected cue '{cueName}'.");
+        }
+
+        throw new TimeoutException($"Cue '{cueName}' did not start within {limit} of virtual workout time.");
+    }
+
+    /// <summary>Allows asynchronous control and playback continuations to complete between test actions.</summary>
     public static async Task Settle()
     {
         for (var i = 0; i < 3; i++)
