@@ -94,6 +94,43 @@ public sealed class AudioInstructionServiceTests
         Assert.That(_player.Plays[1].Key, Is.EqualTo(_player.Prepared[0].Key), "the take that was prepared is the take played");
     }
 
+    [TestCase(100, TestName = "CueCancelledWhileAFragmentPlays_LeavesNothingPrepared")]
+    [TestCase(500, TestName = "CueCancelledInThePauseBetweenFragments_LeavesNothingPrepared")]
+    public async Task CancelledCue_LeavesNothingPrepared(int afterMs)
+    {
+        using var cancel = new CancellationTokenSource();
+        var task = _service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")], FragmentGap: Ms(2000)), cancel.Token);
+        await Task.Delay(1);
+        _clock.Advance(Ms(afterMs));
+        await Task.Delay(1);
+
+        await cancel.CancelAsync();
+
+        Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Cancelled));
+        Assert.That(_player.Waiting, Is.Null);
+    }
+
+    [Test]
+    public async Task Estimate_CoversTheTakeWithTheLeastSilence()
+    {
+        var long_ = new AudioFragmentKey(AudioFragmentCategory.Technique, "cross", take: 1);
+        var quiet = new AudioFragmentKey(AudioFragmentCategory.Technique, "cross", take: 2);
+        var manifest = new AudioManifest("test-voice", "en-US",
+        [
+            KeyValuePair.Create(Technique("jab"), new AudioFragmentTiming(Ms(400), Ms(0), Ms(0))),
+            KeyValuePair.Create(long_, new AudioFragmentTiming(Ms(600), Ms(200), Ms(0))),
+            KeyValuePair.Create(quiet, new AudioFragmentTiming(Ms(550))),
+        ]);
+        var manifests = Substitute.For<IAudioManifestPort>();
+        manifests.GetManifestAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult(manifest));
+        var service = new AudioInstructionService(_player, manifests, _clock);
+
+        var estimate = await service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross")], Ms(1000)), CancellationToken.None);
+
+        // 400 + 600 (the longest take) + the full wait of the take without silence (1000 - 60) + 350 assumed delay each.
+        Assert.That(estimate, Is.EqualTo(Ms(400 + 600 + 940 + 700)));
+    }
+
     [Test]
     public async Task StartCondition_ThatNoLongerHoldsWhenTheCueGetsItsTurn_DropsTheCue()
     {

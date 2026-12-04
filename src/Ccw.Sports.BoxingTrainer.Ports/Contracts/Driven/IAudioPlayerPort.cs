@@ -31,4 +31,9 @@ public interface IAudioPlayerPort
     void Prepare(AudioManifest manifest, AudioFragmentKey key)
     {
     }
+
+    /// <summary>Releases what <see cref="Prepare"/> got ready and was not played; the scheduler asks this when a cue ends. Never fails.</summary>
+    void DiscardPrepared()
+    {
+    }
 }

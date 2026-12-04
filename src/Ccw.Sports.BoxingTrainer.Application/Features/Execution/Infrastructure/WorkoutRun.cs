@@ -60,6 +60,7 @@ internal sealed class WorkoutRun
     private int _pacePercent = PurePaceLadder.NominalPercent;
     private (PaceDirection Direction, TimeSpan At)? _lastPaceTap;
     private Task _paceAnnouncement = Task.CompletedTask;
+    private volatile bool _paceAnnouncementStarted;
     private bool _stopRequested;
     private bool _pausedByStopRequest;
     private bool _stopConfirmed;
@@ -247,8 +248,9 @@ internal sealed class WorkoutRun
             _pacePercent = pace;
             var now = _clock.Elapsed;
             _adjustments.Add(new PaceAdjustment(now, pace));
-            // Taps in one direction that follow closely are one series, confirmed once; so is a series whose confirmation is still waiting for the voice.
-            announce = _lastPaceTap is not { } last || last.Direction != direction || (_paceAnnouncement.IsCompleted && now - last.At > PaceSeriesPause);
+            // Taps in one direction that follow closely are one series, confirmed once. A confirmation still waiting for the voice also covers later taps.
+            var confirmationWaiting = !_paceAnnouncementStarted && !_paceAnnouncement.IsCompleted;
+            announce = _lastPaceTap is not { } last || last.Direction != direction || (!confirmationWaiting && now - last.At > PaceSeriesPause);
             _lastPaceTap = (direction, now);
             SignalWake();
             snapshot = BuildSnapshot();
@@ -259,7 +261,9 @@ internal sealed class WorkoutRun
         if (announce)
         {
             // Confirms the button press out loud; High priority puts it ahead of the waiting commands, while the command being spoken still finishes.
-            var announcement = Enqueue(Toned([PureAudioVocabulary.ForFeedback(direction == PaceDirection.Slower ? AudioFeedbackCue.SlowingDown : AudioFeedbackCue.SpeedingUp)]), AudioCuePriority.High, null);
+            _paceAnnouncementStarted = false;
+            var announcement = Enqueue(Toned([PureAudioVocabulary.ForFeedback(direction == PaceDirection.Slower ? AudioFeedbackCue.SlowingDown : AudioFeedbackCue.SpeedingUp)]), AudioCuePriority.High, null,
+                fragmentStarted: _ => _paceAnnouncementStarted = true);
             lock (_gate)
             {
                 _paceAnnouncement = announcement;

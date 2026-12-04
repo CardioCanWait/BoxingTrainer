@@ -1,4 +1,6 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
+using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
@@ -67,6 +69,38 @@ public sealed class WorkoutLiveControlTests
         await rig.PumpUntilDone(run, Limit);
 
         Assert.That(rig.Plays("speeding-up").Count(), Is.EqualTo(2));
+    }
+
+    [Test]
+    public async Task PaceButtons_ASecondSeriesIsAnnouncedWhileTheFirstConfirmationIsStillBeingSaid()
+    {
+        var rig = new ExecutionTestRig(new Dictionary<string, int> { ["speeding-up"] = 6000 });
+        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
+        await rig.Pump(TimeSpan.FromSeconds(3));
+
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        await rig.Pump(TimeSpan.FromSeconds(4));
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(rig.Plays("speeding-up").Count(), Is.EqualTo(2));
+    }
+
+    [Test]
+    public async Task PaceButtons_AConfirmationStillWaitingForTheVoiceCoversLaterTaps()
+    {
+        var rig = new ExecutionTestRig(new Dictionary<string, int> { ["cross"] = 8000 });
+        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
+        await rig.Pump(TimeSpan.FromSeconds(3));
+        _ = rig.Audio.Handle(new EnqueueAudioCueCommand([new AudioFragmentKey(AudioFragmentCategory.Technique, "cross")], AudioCuePriority.High), CancellationToken.None);
+        await rig.Pump(TimeSpan.FromSeconds(1));
+
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        await rig.Pump(TimeSpan.FromSeconds(4));
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(rig.Plays("speeding-up").Count(), Is.EqualTo(1));
     }
 
     [Test]

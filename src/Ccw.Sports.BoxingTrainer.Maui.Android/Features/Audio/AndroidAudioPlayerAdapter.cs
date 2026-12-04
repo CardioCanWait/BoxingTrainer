@@ -10,7 +10,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 /// played with a MediaPlayer tagged as navigation-guidance speech so it is routed to speaker, wired or Bluetooth output like a coach's voice, and
 /// preceded by a transient may-duck audio focus request (<see cref="AndroidAudioFocus"/>) so external music is lowered while the coach speaks.
 /// Calls are sequential, as the scheduler guarantees; each fragment gets a fresh player, which for an announced fragment (<see cref="Prepare"/>) is already
-/// got ready while the one before it plays. At most one such player waits; it is released when another fragment is asked for or playing is cancelled. Interruptions surface as <see cref="AudioInterruptedException"/>.
+/// got ready while the one before it plays. At most one such player waits; it is released when another fragment is asked for or the scheduler discards it. Interruptions surface as <see cref="AudioInterruptedException"/>.
 /// Works without an <see cref="IAudioSessionPort"/> session, but the process may then be frozen when the app is in the background.
 /// </summary>
 public sealed class AndroidAudioPlayerAdapter : IAudioPlayerPort
@@ -37,7 +37,7 @@ public sealed class AndroidAudioPlayerAdapter : IAudioPlayerPort
     {
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(key);
-        DiscardNext();
+        DiscardPrepared();
         try
         {
             var playback = Create(manifest, key);
@@ -58,11 +58,7 @@ public sealed class AndroidAudioPlayerAdapter : IAudioPlayerPort
     {
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(key);
-        if (cancellationToken.IsCancellationRequested)
-        {
-            DiscardNext();
-            cancellationToken.ThrowIfCancellationRequested();
-        }
+        cancellationToken.ThrowIfCancellationRequested();
 
         using var playback = TakeNext(manifest, key) ?? Create(manifest, key);
         if (!_focus.Acquire())
@@ -74,12 +70,6 @@ public sealed class AndroidAudioPlayerAdapter : IAudioPlayerPort
         {
             playback.Play(cancellationToken);
             await playback.Completion.ConfigureAwait(false);
-        }
-        catch (Exception ex) when (ex is OperationCanceledException or AudioInterruptedException)
-        {
-            // The rest of the cue is not going to be spoken.
-            DiscardNext();
-            throw;
         }
         finally
         {
@@ -105,11 +95,12 @@ public sealed class AndroidAudioPlayerAdapter : IAudioPlayerPort
             }
         }
 
-        DiscardNext();
+        DiscardPrepared();
         return null;
     }
 
-    private void DiscardNext()
+    /// <inheritdoc />
+    public void DiscardPrepared()
     {
         AndroidFragmentPlayback? discarded;
         lock (_gate)

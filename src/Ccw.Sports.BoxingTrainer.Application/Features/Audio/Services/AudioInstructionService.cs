@@ -108,15 +108,36 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
             }
 
             total += timing.Duration + delay;
+            var edges = LeastSilence(manifest, fragment, timing);
             if (before is not null)
             {
-                total += PureMovePause.Wait(query.FragmentGap, before, timing);
+                total += PureMovePause.Wait(query.FragmentGap, before, edges);
             }
 
-            before = timing;
+            before = edges;
         }
 
         return total;
+    }
+
+    /// <summary>
+    /// The timing to count waits with: the least silence any wording that may be chosen holds at each edge. A wording with less silence is waited for longer, so the
+    /// estimate stays long enough whichever is played; <paramref name="longest"/> already gives the longest duration.
+    /// </summary>
+    private static AudioFragmentTiming LeastSilence(AudioManifest manifest, AudioFragmentKey fragment, AudioFragmentTiming longest)
+    {
+        var leading = longest.LeadingSilence;
+        var trailing = longest.TrailingSilence;
+        foreach (var take in manifest.Takes(fragment))
+        {
+            if (manifest.TryGetTiming(take, out var timing))
+            {
+                leading = timing.LeadingSilence < leading ? timing.LeadingSilence : leading;
+                trailing = timing.TrailingSilence < trailing ? timing.TrailingSilence : trailing;
+            }
+        }
+
+        return new AudioFragmentTiming(longest.Duration, leading, trailing);
     }
 
     /// <summary>The fragments, each with the wording to speak next; a fragment no voice can speak is left as it is.</summary>
@@ -331,6 +352,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
     private async Task<AudioCueResult> PlayCueAsync(PendingCue cue)
     {
         var playbackStarted = false;
+        var prepared = false;
         try
         {
             // A stop request wins over staleness whenever it arrived first, so each check below looks at cancellation before the deadline.
@@ -393,6 +415,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 if (position + 1 < cue.Command.Fragments.Count && !playing.IsFaulted)
                 {
                     next = Resolve(voice, cue.Command.Fragments[position + 1]);
+                    prepared = true;
                     player.Prepare(next.Manifest, next.Fragment);
                 }
 
@@ -415,6 +438,12 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
         }
         finally
         {
+            // A cue that was cancelled or failed between two fragments leaves the announced one unplayed.
+            if (prepared)
+            {
+                player.DiscardPrepared();
+            }
+
             // Only speech starts a cue gap; a cue that was dropped, unspeakable or cancelled before any fragment played leaves no silence to protect.
             if (playbackStarted)
             {

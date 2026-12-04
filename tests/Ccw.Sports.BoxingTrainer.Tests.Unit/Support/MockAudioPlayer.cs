@@ -41,7 +41,17 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
     public IReadOnlyList<(AudioFragmentKey Key, TimeSpan At)> Prepared => _prepared;
 
     /// <inheritdoc />
-    public void Prepare(AudioManifest selectedManifest, AudioFragmentKey key) => _prepared.Add((key, clock.Elapsed));
+    public void Prepare(AudioManifest selectedManifest, AudioFragmentKey key)
+    {
+        _prepared.Add((key, clock.Elapsed));
+        Waiting = key;
+    }
+
+    /// <summary>The announced fragment the player still holds ready: neither played nor discarded.</summary>
+    public AudioFragmentKey? Waiting { get; private set; }
+
+    /// <inheritdoc />
+    public void DiscardPrepared() => Waiting = null;
 
     /// <inheritdoc />
     public async Task PlayAsync(AudioManifest selectedManifest, AudioFragmentKey key, CancellationToken cancellationToken)
@@ -54,6 +64,11 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
         if (!manifest.TryGetTiming(key, out var timing))
         {
             throw new InvalidOperationException($"Mock voice pack has no fragment '{key}'.");
+        }
+
+        if (Waiting == key)
+        {
+            Waiting = null;
         }
 
         var play = new PlayedFragment(selectedManifest.VoiceId, key, clock.Elapsed);

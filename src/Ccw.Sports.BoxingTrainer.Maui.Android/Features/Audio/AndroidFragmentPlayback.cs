@@ -25,6 +25,7 @@ internal sealed class AndroidFragmentPlayback : IDisposable
     private MediaPlayer? _player;
     private bool _prepared;
     private bool _playRequested;
+    private bool _receiverRegistered;
     private int _finished;
 
     public AndroidFragmentPlayback(Context context, AndroidAudioFocus focus, AudioAttributes attributes, AssetFileDescriptor source)
@@ -74,26 +75,35 @@ internal sealed class AndroidFragmentPlayback : IDisposable
     /// <summary>Starts the fragment, to be stopped by <paramref name="cancellationToken"/>; call at most once.</summary>
     public void Play(CancellationToken cancellationToken)
     {
-        _cancellation = cancellationToken.Register(() => Finish(new OperationCanceledException(cancellationToken)));
-        _focus.Changed += OnFocusChanged;
+        if (cancellationToken.IsCancellationRequested)
+        {
+            Finish(new OperationCanceledException(cancellationToken));
+            return;
+        }
 
         try
         {
+            // Subscribing and starting share the gate with the release in Finish, so an ending on another thread either comes first (and nothing is subscribed)
+            // or afterwards removes everything subscribed here.
             lock (_gate)
             {
-                // A cancellation or focus loss that already finished this playback leaves nothing to start.
                 if (!CanPlay)
                 {
                     return;
                 }
 
+                _focus.Changed += OnFocusChanged;
                 _context.RegisterReceiver(_noisyReceiver, new IntentFilter(AudioManager.ActionAudioBecomingNoisy));
+                _receiverRegistered = true;
                 _playRequested = true;
                 if (_prepared)
                 {
                     _player?.Start();
                 }
             }
+
+            // Outside the gate: a token cancelled meanwhile runs Finish right here.
+            _cancellation = cancellationToken.Register(() => Finish(new OperationCanceledException(cancellationToken)));
         }
         catch (Exception ex)
         {
@@ -141,19 +151,16 @@ internal sealed class AndroidFragmentPlayback : IDisposable
             return;
         }
 
-        _focus.Changed -= OnFocusChanged;
-        _cancellation.Dispose();
-        try
-        {
-            _context.UnregisterReceiver(_noisyReceiver);
-        }
-        catch (Java.Lang.IllegalArgumentException)
-        {
-            // Never registered because construction failed before registration.
-        }
-
+        _cancellation.Unregister();
         lock (_gate)
         {
+            _focus.Changed -= OnFocusChanged;
+            if (_receiverRegistered)
+            {
+                _context.UnregisterReceiver(_noisyReceiver);
+                _receiverRegistered = false;
+            }
+
             if (_player is not null)
             {
                 try
