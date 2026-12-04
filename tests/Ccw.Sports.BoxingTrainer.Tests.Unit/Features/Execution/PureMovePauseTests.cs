@@ -19,10 +19,10 @@ public sealed class PureMovePauseTests
     public void Heard_FollowsThePace(int plannedMs, int pace, int expectedMs) =>
         Assert.That(PureMovePause.Heard(Ms(plannedMs), pace), Is.EqualTo(Ms(expectedMs)));
 
-    [TestCase(690, 580)]
-    [TestCase(90, 0)]
+    [TestCase(690, 520)]
+    [TestCase(170, 0)]
     [TestCase(0, 0)]
-    public void Wait_LeavesOutTheSilenceTheRecordingsAlreadyHold(int heardMs, int expectedMs)
+    public void Wait_LeavesOutTheSilenceTheRecordingsAndThePlayerAlreadyAdd(int heardMs, int expectedMs)
     {
         var before = new AudioFragmentTiming(Ms(400), Ms(30), Ms(80));
         var after = new AudioFragmentTiming(Ms(500), Ms(30), Ms(80));

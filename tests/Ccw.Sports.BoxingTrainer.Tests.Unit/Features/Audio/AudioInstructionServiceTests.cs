@@ -78,7 +78,7 @@ public sealed class AudioInstructionServiceTests
         }
 
         Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
-        Assert.That(_player.Plays.Select(p => p.Start), Is.EqualTo(new[] { Ms(0), Ms(700) }).Within(Ms(100)), "450 ms heard, of which the recordings hold 150");
+        Assert.That(_player.Plays.Select(p => p.Start), Is.EqualTo(new[] { Ms(0), Ms(640) }).Within(Ms(100)), "450 ms heard, of which the recordings hold 150 and the player takes 60");
     }
 
     [Test]
@@ -170,7 +170,7 @@ public sealed class AudioInstructionServiceTests
 
     [Test]
     public async Task EstimateCue_BeforeAnythingWasMeasured_AddsRecordingLengthsGapsAndTheAssumedDelayOfEachRecording() =>
-        Assert.That(await _service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross"), Technique("jab")], Ms(450)), CancellationToken.None), Is.EqualTo(Ms(2950)));
+        Assert.That(await _service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross"), Technique("jab")], Ms(450)), CancellationToken.None), Is.EqualTo(Ms(2830)));
 
     [Test]
     public async Task EstimateCue_AfterThreeRecordings_AllowsTheirMeasuredDelay()

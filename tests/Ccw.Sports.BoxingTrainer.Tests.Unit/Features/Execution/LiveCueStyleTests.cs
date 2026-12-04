@@ -18,7 +18,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 public sealed class LiveCueStyleTests
 {
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
-    private static readonly TimeSpan Pause = TimeSpan.FromMilliseconds(160);
+    private static readonly TimeSpan Pause = TimeSpan.FromMilliseconds(220);
 
     private static DrillPlan Call(string id, bool isFinisher = false, int seconds = 2) =>
         new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()],

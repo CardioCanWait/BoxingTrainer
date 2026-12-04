@@ -5,7 +5,7 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 /// <summary>
 /// The silence between the moves of a called combination. What the athlete hears is the planned pause of the drill plus what the player and the recordings add at
 /// the nominal pace, all scaled by the pace, so every Slower or Faster step changes the whole pause by the same ratio. The audio scheduler waits only for the part
-/// the recordings do not already hold: their trailing and leading silence. Used by the workout engine and the audio scheduler. Pure and deterministic.
+/// that is not there anyway: the recordings hold trailing and leading silence, and even a prepared player takes a moment to start. Used by the workout engine and the audio scheduler. Pure and deterministic.
 /// </summary>
 public static class PureMovePause
 {
@@ -14,6 +14,9 @@ public static class PureMovePause
     /// edges of two recordings). Keeping it in the scaled amount leaves 100 percent sounding as it did.
     /// </summary>
     public static readonly TimeSpan AddedAtNominalPace = TimeSpan.FromMilliseconds(240);
+
+    /// <summary>From the end of one recording to the start of a prepared next one with nothing waited (measured on an Android phone).</summary>
+    public static readonly TimeSpan PlayerHandOver = TimeSpan.FromMilliseconds(60);
 
     /// <summary>The silence to be heard between two moves; none for a drill that plans none.</summary>
     public static TimeSpan Heard(TimeSpan plannedPause, int pacePercent) => plannedPause == TimeSpan.Zero
@@ -25,7 +28,7 @@ public static class PureMovePause
     {
         ArgumentNullException.ThrowIfNull(before);
         ArgumentNullException.ThrowIfNull(after);
-        var wait = heard - before.TrailingSilence - after.LeadingSilence;
+        var wait = heard - before.TrailingSilence - after.LeadingSilence - PlayerHandOver;
         return wait > TimeSpan.Zero ? wait : TimeSpan.Zero;
     }
 }
