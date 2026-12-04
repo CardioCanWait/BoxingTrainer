@@ -102,8 +102,20 @@ internal sealed class AndroidFragmentPlayback : IDisposable
                 }
             }
 
-            // Outside the gate: a token cancelled meanwhile runs Finish right here.
-            _cancellation = cancellationToken.Register(() => Finish(new OperationCanceledException(cancellationToken)));
+            // Registered outside the gate: a token cancelled meanwhile runs Finish right here. Kept under the gate, so a fragment that has already ended leaves
+            // nothing registered on the token.
+            var cancellation = cancellationToken.Register(() => Finish(new OperationCanceledException(cancellationToken)));
+            lock (_gate)
+            {
+                if (CanPlay)
+                {
+                    _cancellation = cancellation;
+                }
+                else
+                {
+                    cancellation.Unregister();
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -151,9 +163,9 @@ internal sealed class AndroidFragmentPlayback : IDisposable
             return;
         }
 
-        _cancellation.Unregister();
         lock (_gate)
         {
+            _cancellation.Unregister();
             _focus.Changed -= OnFocusChanged;
             if (_receiverRegistered)
             {

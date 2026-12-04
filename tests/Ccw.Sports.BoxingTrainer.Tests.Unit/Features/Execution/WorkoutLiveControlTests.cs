@@ -104,6 +104,31 @@ public sealed class WorkoutLiveControlTests
     }
 
     [Test]
+    public async Task PaceButtons_AnEarlierConfirmationStartingDoesNotCountForTheOneStillWaiting()
+    {
+        var rig = new ExecutionTestRig(new Dictionary<string, int> { ["cross"] = 5000, ["speeding-up"] = 4000 });
+        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
+        await rig.Pump(TimeSpan.FromSeconds(3));
+        _ = rig.Audio.Handle(new EnqueueAudioCueCommand([new AudioFragmentKey(AudioFragmentCategory.Technique, "cross")], AudioCuePriority.High), CancellationToken.None);
+        await rig.Pump(TimeSpan.FromSeconds(1));
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Slower));
+        // The voice is free again four seconds later, so by now the taps are further apart than one series.
+        for (var i = 0; i < 100 && !rig.Plays("speeding-up").Any(); i++)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        Assert.That(rig.Plays("speeding-up").Count(), Is.EqualTo(1), "the first confirmation is being said");
+        Assert.That(rig.Plays("slowing-down"), Is.Empty, "the second one still waits");
+
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Slower));
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(rig.Plays("slowing-down").Count(), Is.EqualTo(1));
+    }
+
+    [Test]
     public async Task SkipDrill_MovesStraightToTheNextDrill()
     {
         var rig = new ExecutionTestRig();

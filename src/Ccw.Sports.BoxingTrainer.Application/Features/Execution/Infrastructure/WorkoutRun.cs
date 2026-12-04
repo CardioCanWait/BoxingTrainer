@@ -59,8 +59,7 @@ internal sealed class WorkoutRun
     private TimeSpan _segmentEnd;
     private int _pacePercent = PurePaceLadder.NominalPercent;
     private (PaceDirection Direction, TimeSpan At)? _lastPaceTap;
-    private Task _paceAnnouncement = Task.CompletedTask;
-    private volatile bool _paceAnnouncementStarted;
+    private PaceConfirmation? _paceConfirmation;
     private bool _stopRequested;
     private bool _pausedByStopRequest;
     private bool _stopConfirmed;
@@ -249,7 +248,7 @@ internal sealed class WorkoutRun
             var now = _clock.Elapsed;
             _adjustments.Add(new PaceAdjustment(now, pace));
             // Taps in one direction that follow closely are one series, confirmed once. A confirmation still waiting for the voice also covers later taps.
-            var confirmationWaiting = !_paceAnnouncementStarted && !_paceAnnouncement.IsCompleted;
+            var confirmationWaiting = _paceConfirmation is { IsWaiting: true };
             announce = _lastPaceTap is not { } last || last.Direction != direction || (!confirmationWaiting && now - last.At > PaceSeriesPause);
             _lastPaceTap = (direction, now);
             SignalWake();
@@ -261,12 +260,12 @@ internal sealed class WorkoutRun
         if (announce)
         {
             // Confirms the button press out loud; High priority puts it ahead of the waiting commands, while the command being spoken still finishes.
-            _paceAnnouncementStarted = false;
-            var announcement = Enqueue(Toned([PureAudioVocabulary.ForFeedback(direction == PaceDirection.Slower ? AudioFeedbackCue.SlowingDown : AudioFeedbackCue.SpeedingUp)]), AudioCuePriority.High, null,
-                fragmentStarted: _ => _paceAnnouncementStarted = true);
+            var confirmation = new PaceConfirmation();
+            confirmation.Speech = Enqueue(Toned([PureAudioVocabulary.ForFeedback(direction == PaceDirection.Slower ? AudioFeedbackCue.SlowingDown : AudioFeedbackCue.SpeedingUp)]), AudioCuePriority.High, null,
+                fragmentStarted: _ => confirmation.Started = true);
             lock (_gate)
             {
-                _paceAnnouncement = announcement;
+                _paceConfirmation = confirmation;
             }
         }
 
@@ -678,6 +677,16 @@ internal sealed class WorkoutRun
         return new WorkoutCheckpoint(_plan.Id, _time.GetUtcNow(), _blockIndex, running, paused, elapsed - _segmentStart, drillIndex, inDrill < TimeSpan.Zero ? TimeSpan.Zero : inDrill, elapsed, _pacePercent, _adjustments);
     }
 
+    /// <summary>One spoken confirmation of a pace change: waiting until the voice starts it or its cue ends without being said.</summary>
+    private sealed class PaceConfirmation
+    {
+        public volatile bool Started;
+
+        public Task? Speech;
+
+        public bool IsWaiting => !Started && Speech is not { IsCompleted: true };
+    }
+
     /// <summary>A mark that is waiting to be spoken; <see cref="Spoken"/> completes when it has been.</summary>
     private sealed class PendingMark(TimeSpan at, IReadOnlyList<CoachLine> lines)
     {
@@ -1021,7 +1030,8 @@ internal sealed class WorkoutRun
             var style = CueStyle;
             var cues = PureDrillCuePlan.Create(drill, style, _stance);
             var words = Toned(shortened ? [.. cues.Units[0].Take(2)] : cues.Units[0]);
-            var moveGap = PureMovePause.Heard(cues.FragmentGap, Now().Pace);
+            var pace = Now().Pace;
+            var moveGap = PureMovePause.Heard(cues.FragmentGap, pace);
             var estimate = await EstimateAsync(words, moveGap);
             if (estimate is not { } speech)
             {
@@ -1042,10 +1052,10 @@ internal sealed class WorkoutRun
 
             // No countdown origin is recorded: the planned slot of a call is only an estimate of the real speech, and a recovered call restarts anyway.
             await SaveCheckpointAsync(force: false);
-            // Other speech or a pace change may have used up the time while the call waited its turn, and the user may have switched between names and numbers:
-            // both are checked again as it starts, and a dropped call is re-decided.
+            // While the call waited its turn other speech may have used up the time, and the user may have changed the pace or switched between names and numbers:
+            // all of it is checked again as it starts, and a dropped call is re-decided.
             var allowed = perform;
-            var (result, pausedMeanwhile) = await SpeakCallAsync(words, moveGap, () => CueStyle == style && Fits(speech, allowed, deadline));
+            var (result, pausedMeanwhile) = await SpeakCallAsync(words, moveGap, () => CueStyle == style && Now().Pace == pace && Fits(speech, allowed, deadline));
             if (result.Outcome == AudioCueOutcome.Dropped || (result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
             {
                 continue;

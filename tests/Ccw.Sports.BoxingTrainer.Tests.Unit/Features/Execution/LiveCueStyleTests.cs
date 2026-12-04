@@ -110,6 +110,29 @@ public sealed class LiveCueStyleTests
     }
 
     [Test]
+    public async Task ACallWaitingForTheVoice_IsSpokenAtTheNewPace()
+    {
+        var (rig, _) = Rig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a"), Call("b"))));
+        await PumpUntil(rig, () => rig.Plays("cross").Any());
+        await rig.Pump(TimeSpan.FromMilliseconds(3000));
+        var blocker = Block(rig);
+        await rig.Pump(TimeSpan.FromMilliseconds(600));
+
+        for (var step = 0; step < 4; step++)
+        {
+            rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        }
+
+        await rig.PumpUntilDone(blocker, Limit);
+        await rig.PumpUntilDone(run, Limit);
+
+        var first = rig.Plays("jab").ElementAt(1);
+        var second = rig.Plays("cross").ElementAt(1);
+        Assert.That(second.Start - first.End!.Value, Is.LessThanOrEqualTo(TimeSpan.FromMilliseconds(250)), "400 ms at the pace the call was waiting in");
+    }
+
+    [Test]
     public async Task TheShortenedLastFinisherCall_UsesNumbersToo()
     {
         var (rig, _) = Rig();
