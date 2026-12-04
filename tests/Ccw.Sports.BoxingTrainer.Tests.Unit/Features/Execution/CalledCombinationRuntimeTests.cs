@@ -139,8 +139,8 @@ public sealed class CalledCombinationRuntimeTests
     }
 
     // A long planned pause (heard as 2.24 s at the nominal pace) makes the change larger than the clock step.
-    [TestCase(PaceDirection.Faster, 156)]
-    [TestCase(PaceDirection.Slower, 64)]
+    [TestCase(PaceDirection.Faster, 169)]
+    [TestCase(PaceDirection.Slower, 59)]
     public async Task APaceChange_ScalesThePauseBetweenMovesAndThePerformTime(PaceDirection direction, int pace)
     {
         var rig = new ExecutionTestRig();

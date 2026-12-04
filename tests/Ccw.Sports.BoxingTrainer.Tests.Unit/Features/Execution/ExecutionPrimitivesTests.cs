@@ -80,20 +80,20 @@ public sealed class ExecutionPrimitivesTests
     public void PaceLadder_StepsInBothDirectionsAndStopsAtTheEnds()
     {
         Assert.That(PurePaceLadder.TryStep(100, PaceDirection.Faster, out var p), Is.True);
-        Assert.That(p, Is.EqualTo(125));
+        Assert.That(p, Is.EqualTo(130));
         Assert.That(PurePaceLadder.TryStep(100, PaceDirection.Slower, out p), Is.True);
-        Assert.That(p, Is.EqualTo(80));
-        Assert.That(PurePaceLadder.TryStep(244, PaceDirection.Faster, out p), Is.False);
-        Assert.That(p, Is.EqualTo(244));
-        Assert.That(PurePaceLadder.TryStep(41, PaceDirection.Slower, out p), Is.False);
-        Assert.That(p, Is.EqualTo(41));
+        Assert.That(p, Is.EqualTo(77));
+        Assert.That(PurePaceLadder.TryStep(286, PaceDirection.Faster, out p), Is.False);
+        Assert.That(p, Is.EqualTo(286));
+        Assert.That(PurePaceLadder.TryStep(35, PaceDirection.Slower, out p), Is.False);
+        Assert.That(p, Is.EqualTo(35));
     }
 
     [Test]
     public void PaceLadder_EveryStepHasTheSameRatio()
     {
         var steps = PurePaceLadder.AllSteps();
-        Assert.That(steps, Is.EqualTo(Enumerable.Range(-4, 9).Select(n => (int)Math.Round(100 * Math.Pow(1.25, n), MidpointRounding.AwayFromZero))));
+        Assert.That(steps, Is.EqualTo(Enumerable.Range(-4, 9).Select(n => (int)Math.Round(100 * Math.Pow(1.3, n), MidpointRounding.AwayFromZero))));
     }
 
     [Test]
@@ -107,11 +107,11 @@ public sealed class ExecutionPrimitivesTests
         }
     }
 
-    [TestCase(90, 100, 80)]
-    [TestCase(150, 156, 125)]
-    [TestCase(300, 300, 244)]
-    [TestCase(400, 400, 244)]
-    [TestCase(25, 41, 25)]
+    [TestCase(90, 100, 77)]
+    [TestCase(150, 169, 130)]
+    [TestCase(300, 300, 286)]
+    [TestCase(400, 400, 286)]
+    [TestCase(25, 35, 25)]
     public void PaceLadder_OffLadderPaceMovesToNearestStepInDirection(int stored, int faster, int slower)
     {
         PurePaceLadder.TryStep(stored, PaceDirection.Faster, out var up);

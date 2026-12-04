@@ -10,12 +10,12 @@ public sealed class PureMovePauseTests
     private static TimeSpan Ms(int ms) => TimeSpan.FromMilliseconds(ms);
 
     [TestCase(450, 100, 690)]
-    [TestCase(450, 125, 552)]
-    [TestCase(450, 244, 283)]
-    [TestCase(450, 41, 1683)]
+    [TestCase(450, 130, 531)]
+    [TestCase(450, 286, 241)]
+    [TestCase(450, 35, 1971)]
     [TestCase(250, 100, 490)]
-    [TestCase(120, 244, 148)]
-    [TestCase(0, 41, 0)]
+    [TestCase(120, 286, 126)]
+    [TestCase(0, 35, 0)]
     public void Heard_FollowsThePace(int plannedMs, int pace, int expectedMs) =>
         Assert.That(PureMovePause.Heard(Ms(plannedMs), pace), Is.EqualTo(Ms(expectedMs)));
 

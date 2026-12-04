@@ -207,11 +207,11 @@ public sealed class ActiveWorkoutViewModelTests
         var load = await StartAsync();
 
         _sut.FasterCommand.Execute(null);
-        Assert.That(_sut.PaceText, Is.EqualTo("Pace 125%"));
+        Assert.That(_sut.PaceText, Is.EqualTo("Pace 130%"));
         Assert.That(_sut.PaceTone, Is.EqualTo(PaceTone.Faster));
         _sut.SlowerCommand.Execute(null);
         _sut.SlowerCommand.Execute(null);
-        Assert.That(_sut.PaceText, Is.EqualTo("Pace 80%"));
+        Assert.That(_sut.PaceText, Is.EqualTo("Pace 77%"));
         Assert.That(_sut.PaceTone, Is.EqualTo(PaceTone.Slower));
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
