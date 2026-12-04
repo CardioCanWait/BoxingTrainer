@@ -121,7 +121,10 @@ internal sealed class ExecutionTestRig
 
     public List<WorkoutExecutionSnapshot> Snapshots { get; } = [];
 
-    /// <summary>Advances virtual time by <paramref name="span"/> in steps (100 ms unless given), letting continuations run after each step.</summary>
+    /// <summary>Advances virtual time, fully settling after timer callbacks and briefly yielding after idle steps.</summary>
+    /// <param name="span">The virtual duration to advance.</param>
+    /// <param name="stepSize">The virtual step size; defaults to 100 ms.</param>
+    /// <param name="settleBeforeFirstStep">Whether to settle asynchronous work before advancing the first step.</param>
     public async Task Pump(TimeSpan span, TimeSpan? stepSize = null, bool settleBeforeFirstStep = true)
     {
         var step = stepSize ?? TimeSpan.FromMilliseconds(100);
@@ -139,6 +142,7 @@ internal sealed class ExecutionTestRig
             }
             else
             {
+                // Yield-only idle ticks missed queued workout continuations in neighboring tests.
                 await Task.Delay(1);
                 await Task.Yield();
             }

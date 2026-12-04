@@ -118,4 +118,39 @@ public sealed class MockAudioPlayerTests
             Assert.That(firedTimers, Is.EqualTo(2));
         });
     }
+
+    [Test]
+    public void Clock_AdvanceCountsOnlyTimersThatAreDue()
+    {
+        var clock = new VirtualAudioClock();
+        var callbackCount = 0;
+        using var timer = clock.CreateTimer(_ => callbackCount++, null, TimeSpan.FromMilliseconds(200), Timeout.InfiniteTimeSpan);
+
+        var beforeDue = clock.Advance(TimeSpan.FromMilliseconds(100));
+        var atDue = clock.Advance(TimeSpan.FromMilliseconds(100));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(beforeDue, Is.Zero);
+            Assert.That(atDue, Is.EqualTo(1));
+            Assert.That(callbackCount, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public void Clock_DisposedTimerDoesNotFireOrCount()
+    {
+        var clock = new VirtualAudioClock();
+        var callbackCount = 0;
+        var timer = clock.CreateTimer(_ => callbackCount++, null, TimeSpan.FromMilliseconds(100), Timeout.InfiniteTimeSpan);
+        timer.Dispose();
+
+        var firedTimers = clock.Advance(TimeSpan.FromMilliseconds(100));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(firedTimers, Is.Zero);
+            Assert.That(callbackCount, Is.Zero);
+        });
+    }
 }

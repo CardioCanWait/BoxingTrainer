@@ -56,16 +56,19 @@ public sealed class VirtualAudioClock : TimeProvider
         while (true)
         {
             VirtualTimer? next;
+            Action? invokeCallback;
             lock (_lock)
             {
                 next = _timers.Where(t => t.Due <= target).OrderBy(t => t.Due).FirstOrDefault();
                 if (next is null)
                 {
                     _elapsed = target;
+                    invokeCallback = null;
                 }
                 else
                 {
                     _elapsed = next.Due > _elapsed ? next.Due : _elapsed;
+                    invokeCallback = next.RemoveFromScheduleAndGetCallback();
                 }
             }
 
@@ -74,8 +77,11 @@ public sealed class VirtualAudioClock : TimeProvider
                 break;
             }
 
-            next.Fire();
-            firedCount++;
+            if (invokeCallback is not null)
+            {
+                invokeCallback();
+                firedCount++;
+            }
         }
 
         return firedCount;
@@ -105,19 +111,20 @@ public sealed class VirtualAudioClock : TimeProvider
             }
         }
 
-        public void Fire()
+        public Action? RemoveFromScheduleAndGetCallback()
         {
-            lock (clock._lock)
+            if (!clock._timers.Remove(this))
             {
-                clock._timers.Remove(this);
-                if (_period != Timeout.InfiniteTimeSpan && _period > TimeSpan.Zero)
-                {
-                    Due += _period;
-                    clock._timers.Add(this);
-                }
+                return null;
             }
 
-            callback(state);
+            if (_period != Timeout.InfiniteTimeSpan && _period > TimeSpan.Zero)
+            {
+                Due += _period;
+                clock._timers.Add(this);
+            }
+
+            return () => callback(state);
         }
 
         public void Dispose()

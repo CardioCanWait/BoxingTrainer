@@ -11,11 +11,21 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
 /// </summary>
 public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock clock) : IAudioPlayerPort
 {
+    private readonly object _playsLock = new();
     private readonly List<PlayedFragment> _plays = [];
     private int _active;
 
     /// <summary>Every fragment the player was asked to play, in call order.</summary>
-    public IReadOnlyList<PlayedFragment> Plays => _plays;
+    public IReadOnlyList<PlayedFragment> Plays
+    {
+        get
+        {
+            lock (_playsLock)
+            {
+                return _plays.ToArray();
+            }
+        }
+    }
 
     /// <summary>True once two fragments were playing at the same time.</summary>
     public bool OverlapDetected { get; private set; }
@@ -40,7 +50,11 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
         }
 
         var play = new PlayedFragment(selectedManifest.VoiceId, key, clock.Elapsed);
-        _plays.Add(play);
+        lock (_playsLock)
+        {
+            _plays.Add(play);
+        }
+
         if (++_active > 1)
         {
             OverlapDetected = true;
