@@ -34,10 +34,11 @@ public sealed class VirtualAudioClock : TimeProvider
         return timer;
     }
 
-    /// <summary>Moves virtual time forward by <paramref name="span"/>, firing every timer that comes due, earliest first.</summary>
-    public void Advance(TimeSpan span)
+    /// <summary>Moves time forward, fires due timers earliest first, and returns the number of callbacks invoked.</summary>
+    public int Advance(TimeSpan span)
     {
         var target = _elapsed + span;
+        var firedCount = 0;
         while (true)
         {
             VirtualTimer? next;
@@ -56,9 +57,11 @@ public sealed class VirtualAudioClock : TimeProvider
             }
 
             next.Fire();
+            firedCount++;
         }
 
         _elapsed = target;
+        return firedCount;
     }
 
     private sealed class VirtualTimer(VirtualAudioClock clock, TimerCallback callback, object? state) : ITimer

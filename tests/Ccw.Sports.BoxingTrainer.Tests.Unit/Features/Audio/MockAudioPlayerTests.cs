@@ -92,10 +92,11 @@ public sealed class MockAudioPlayerTests
         var clock = new VirtualAudioClock();
         var start = clock.GetTimestamp();
 
-        clock.Advance(TimeSpan.FromMinutes(5));
+        var firedTimers = clock.Advance(TimeSpan.FromMinutes(5));
 
         Assert.Multiple(() =>
         {
+            Assert.That(firedTimers, Is.Zero);
             Assert.That(clock.GetElapsedTime(start), Is.EqualTo(TimeSpan.FromMinutes(5)));
             Assert.That(clock.GetUtcNow() - new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero), Is.EqualTo(TimeSpan.FromMinutes(5)));
         });
@@ -109,8 +110,12 @@ public sealed class MockAudioPlayerTests
         _ = Task.Delay(TimeSpan.FromMilliseconds(200), clock).ContinueWith(_ => order.Add(2), TaskContinuationOptions.ExecuteSynchronously);
         _ = Task.Delay(TimeSpan.FromMilliseconds(100), clock).ContinueWith(_ => order.Add(1), TaskContinuationOptions.ExecuteSynchronously);
 
-        clock.Advance(TimeSpan.FromMilliseconds(250));
+        var firedTimers = clock.Advance(TimeSpan.FromMilliseconds(250));
 
-        Assert.That(order, Is.EqualTo(new[] { 1, 2 }));
+        Assert.Multiple(() =>
+        {
+            Assert.That(order, Is.EqualTo(new[] { 1, 2 }));
+            Assert.That(firedTimers, Is.EqualTo(2));
+        });
     }
 }
