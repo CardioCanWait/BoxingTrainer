@@ -276,13 +276,17 @@ internal sealed class WorkoutRun
         return snapshot.PacePercent;
     }
 
-    /// <summary>Ends the warm-up, round, rest or cool-down being run, including its remaining time; false when none is running or it is being skipped already.</summary>
+    /// <summary>
+    /// Ends the warm-up, round, rest or cool-down being run, including its remaining time; false when none is running, it is being skipped already, or the run
+    /// is just turning into or out of a rest, when the skip would hit the part that already ended.
+    /// </summary>
     public bool SkipSegment()
     {
         WorkoutExecutionSnapshot snapshot;
         lock (_gate)
         {
-            if (_state is not (WorkoutExecutionState.Active or WorkoutExecutionState.Resting) || _blockKind is null || _skipRequested)
+            if (_state is not (WorkoutExecutionState.Active or WorkoutExecutionState.Resting) || _blockKind is null || _skipRequested
+                || _segmentIsRest != (_state == WorkoutExecutionState.Resting))
             {
                 return false;
             }

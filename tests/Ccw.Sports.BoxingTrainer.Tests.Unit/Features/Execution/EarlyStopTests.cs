@@ -101,6 +101,27 @@ public sealed class EarlyStopTests
     }
 
     [Test]
+    public async Task ASkipAsARestStarts_IsRefusedRatherThanAppliedToTheRoundBeforeIt()
+    {
+        var rig = new ExecutionTestRig();
+        bool? accepted = null;
+        rig.Engine.SnapshotChanged += (_, snapshot) =>
+        {
+            if (accepted is null && snapshot.State == WorkoutExecutionState.Resting)
+            {
+                accepted = false;
+                accepted = rig.Control.Handle(new SkipSegmentCommand());
+                Stop(rig);
+            }
+        };
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan()));
+
+        var summary = await rig.PumpUntilDone(run, Limit);
+
+        Assert.That((accepted, summary.EndedBeforeHalf), Is.EqualTo(((bool?)false, true)));
+    }
+
+    [Test]
     public async Task TimeSpentPausedDoesNotCount()
     {
         var rig = new ExecutionTestRig();
