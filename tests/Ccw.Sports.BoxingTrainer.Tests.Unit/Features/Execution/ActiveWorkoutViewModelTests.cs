@@ -329,6 +329,25 @@ public sealed class ActiveWorkoutViewModelTests
         await _navigation.Received(1).NavigateToSurveyAsync(_sut.Summary!.HistoryEntryId!);
     }
 
+    // The plan lasts 30 seconds, so half of it is reached at the 15th second of the first round.
+    [TestCase(5, false)]
+    [TestCase(18, true)]
+    public async Task AfterTheWorkoutWasEndedEarly_DoneAsksForFeedbackOnlyFromHalfOfThePlan(int seconds, bool asks)
+    {
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+        _launcher.Prepare(Plan);
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(seconds));
+        await _sut.EndCommand.ExecuteAsync(null);
+        await Finish(load);
+
+        await _sut.CloseCommand.ExecuteAsync(null);
+
+        Assert.That(_sut.Summary!.HistoryEntryId, Is.Not.Null, "the session is recorded either way");
+        await _navigation.Received(asks ? 1 : 0).NavigateToSurveyAsync(_sut.Summary.HistoryEntryId!);
+        await _navigation.Received(asks ? 0 : 1).NavigateBackAsync();
+    }
+
     [Test]
     public async Task AfterTheWorkoutEnded_EndJustLeavesWithoutAsking()
     {

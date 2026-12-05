@@ -57,12 +57,15 @@ internal sealed class WorkoutRun
     private TimeSpan? _countdownOrigin;
     private TimeSpan _segmentStart;
     private TimeSpan _segmentEnd;
+    // Whether the segment above is a rest. Changes together with it, unlike the state, which turns a moment before or after.
+    private bool _segmentIsRest;
     private int _pacePercent = PurePaceLadder.NominalPercent;
     private (PaceDirection Direction, TimeSpan At)? _lastPaceTap;
     private PaceConfirmation? _paceConfirmation;
     private bool _stopRequested;
     private bool _pausedByStopRequest;
     private bool _stopConfirmed;
+    private bool _endedBeforeHalf;
     private bool _skipRequested;
     // While a round repeats its calls: the drill it will carry on with, which a checkpoint records so that a recovered round does not repeat exercises.
     private int? _repeatingBefore;
@@ -273,13 +276,17 @@ internal sealed class WorkoutRun
         return snapshot.PacePercent;
     }
 
-    /// <summary>Ends the warm-up, round, rest or cool-down being run, including its remaining time; false when none is running or it is being skipped already.</summary>
+    /// <summary>
+    /// Ends the warm-up, round, rest or cool-down being run, including its remaining time; false when none is running, it is being skipped already, or the run
+    /// is just turning into or out of a rest, when the skip would hit the part that already ended.
+    /// </summary>
     public bool SkipSegment()
     {
         WorkoutExecutionSnapshot snapshot;
         lock (_gate)
         {
-            if (_state is not (WorkoutExecutionState.Active or WorkoutExecutionState.Resting) || _blockKind is null || _skipRequested)
+            if (_state is not (WorkoutExecutionState.Active or WorkoutExecutionState.Resting) || _blockKind is null || _skipRequested
+                || _segmentIsRest != (_state == WorkoutExecutionState.Resting))
             {
                 return false;
             }
@@ -354,6 +361,7 @@ internal sealed class WorkoutRun
             }
 
             _stopConfirmed = true;
+            _endedBeforeHalf = PureWorkoutTimeline.IsBeforeHalf(_plan, PlanPosition());
             _state = next;
             _pausedFrom = null;
             _stopRequested = false;
@@ -372,6 +380,20 @@ internal sealed class WorkoutRun
         }
 
         return true;
+    }
+
+    /// <summary>How far into the planned time the run is, a skip that was just accepted included; call while holding the lock.</summary>
+    private TimeSpan PlanPosition()
+    {
+        var blocks = PureWorkoutTimeline.Blocks(_plan);
+        if (_blockIndex < 0)
+        {
+            // Before the first block: nothing has passed, unless a recovered run is ended before it went on from where it was left.
+            return _resume is null ? TimeSpan.Zero : PureWorkoutTimeline.Position(blocks, _resume.BlockIndex, _resume.State == WorkoutExecutionState.Resting, _resume.ElapsedInSegment);
+        }
+
+        // A skipped segment is passed whole, though the engine may not have moved on from it yet.
+        return PureWorkoutTimeline.Position(blocks, _blockIndex, _segmentIsRest, _skipRequested ? TimeSpan.MaxValue : _clock.Elapsed - _segmentStart);
     }
 
     private bool PauseLocked()
@@ -466,7 +488,7 @@ internal sealed class WorkoutRun
         _cts.Dispose();
         lock (_gate)
         {
-            return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded, outcome == HistoryOutcome.Recorded ? _recordedEntryId : null);
+            return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded, outcome == HistoryOutcome.Recorded ? _recordedEntryId : null, _endedBeforeHalf);
         }
     }
 
@@ -768,7 +790,7 @@ internal sealed class WorkoutRun
         return needed > end ? needed : end;
     }
 
-    private void SetSegment(int blockIndex, WorkoutBlockKind kind, int drillCount, TimeSpan start, TimeSpan end)
+    private void SetSegment(int blockIndex, WorkoutBlockKind kind, int drillCount, TimeSpan start, TimeSpan end, bool rest = false)
     {
         WorkoutExecutionSnapshot snapshot;
         lock (_gate)
@@ -786,6 +808,7 @@ internal sealed class WorkoutRun
             _countdownOrigin = null;
             _segmentStart = start;
             _segmentEnd = end;
+            _segmentIsRest = rest;
             snapshot = BuildSnapshot();
         }
 
@@ -1016,7 +1039,7 @@ internal sealed class WorkoutRun
         Transition(ExecutionTrigger.StartRest);
         var restStart = Elapsed - resumeElapsed;
         var restEnd = restStart + block.RestAfter;
-        SetSegment(block.Index, block.Kind, 0, restStart, restEnd);
+        SetSegment(block.Index, block.Kind, 0, restStart, restEnd, rest: true);
         await SaveCheckpointAsync(force: true);
         var announcements = RunMarksAsync(PureCoachSchedule.RestMarks(block.RestAfter, upcoming), restStart, restEnd, resumeElapsed);
         await WaitUntilAsync(restEnd);
