@@ -13,7 +13,7 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 /// </summary>
 public static class PureCommandSchedule
 {
-    /// <summary>The planned interval scaled by pace, rounded to whole milliseconds.</summary>
+    /// <summary>The planned interval scaled by pace, rounded to whole milliseconds; a planned interval never scales to nothing, however fast the pace.</summary>
     public static TimeSpan ScaledInterval(TimeSpan plannedInterval, int pacePercent)
     {
         if (plannedInterval < TimeSpan.Zero)
@@ -27,7 +27,8 @@ public static class PureCommandSchedule
         }
 
         var milliseconds = plannedInterval.TotalMilliseconds * PurePaceLadder.NominalPercent / (CallTiming.NominalSpeedUp * pacePercent);
-        return TimeSpan.FromMilliseconds(Math.Round(milliseconds, MidpointRounding.AwayFromZero));
+        var rounded = Math.Round(milliseconds, MidpointRounding.AwayFromZero);
+        return TimeSpan.FromMilliseconds(plannedInterval > TimeSpan.Zero ? Math.Max(rounded, 1) : rounded);
     }
 
     /// <summary>When the command after the last one is due: the last start plus the scaled interval, but not before the last command ended.</summary>

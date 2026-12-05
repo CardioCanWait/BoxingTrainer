@@ -18,24 +18,31 @@ public sealed class RoundFillRuntimeTests
 {
     private const int RecordingMilliseconds = 900;
 
-    [TestCase(SkillLevel.Beginner)]
-    [TestCase(SkillLevel.Intermediate)]
-    [TestCase(SkillLevel.Advanced)]
-    public async Task AtTheNormalPace_CallsGoOnUntilTheFinisher(SkillLevel skill)
+    // The time to perform plus one spoken line; a round that ran out of calls is silent for a minute or more.
+    private static readonly TimeSpan LongestExpectedWait = TimeSpan.FromSeconds(8);
+
+    [TestCase(SkillLevel.Beginner, 1)]
+    [TestCase(SkillLevel.Beginner, 2)]
+    [TestCase(SkillLevel.Intermediate, 1)]
+    [TestCase(SkillLevel.Intermediate, 2)]
+    [TestCase(SkillLevel.Advanced, 1)]
+    [TestCase(SkillLevel.Advanced, 2)]
+    public async Task AtTheNormalPace_CallsGoOnUntilTheFinisher(SkillLevel skill, int seed)
     {
-        var round = Generate(skill);
+        var round = Generate(skill, seed);
         var plays = await Play(round);
 
         var finisherAnnounced = plays.First(p => p.Name == "finisher").Start;
-        var lastMove = plays.Last(p => p.Category == AudioFragmentCategory.Technique && p.Start < finisherAnnounced).Start;
-        TestContext.Out.WriteLine($"{skill}: {(finisherAnnounced - lastMove).TotalSeconds:0.0} s from the last move to the finisher");
-        Assert.That(finisherAnnounced - lastMove, Is.LessThan(TimeSpan.FromSeconds(15)));
+        var moves = plays.Where(p => p.Category == AudioFragmentCategory.Technique && p.Start < finisherAnnounced).Select(p => p.Start).ToList();
+        var longest = moves.Skip(1).Append(finisherAnnounced).Zip(moves, (next, previous) => next - previous).Max();
+        TestContext.Out.WriteLine($"{skill} {seed}: longest wait {longest.TotalSeconds:0.0} s, {(finisherAnnounced - moves[^1]).TotalSeconds:0.0} s from the last move to the finisher");
+        Assert.That(longest, Is.LessThan(LongestExpectedWait));
     }
 
-    private static RoundPlan Generate(SkillLevel skill)
+    private static RoundPlan Generate(SkillLevel skill, int seed)
     {
         var matrix = TransitionMatrix.Create(TechniqueCatalog.Default, SportRuleset.Boxing, skill);
-        var options = new GenerationOptions(matrix, WorkoutObjective.Technique, 5, 1, null, allowConditioning: false);
+        var options = new GenerationOptions(matrix, WorkoutObjective.Technique, 5, seed, null, allowConditioning: false);
         return new CalledRoundGenerator(options).Generate("r1", TimeSpan.FromSeconds(180), TimeSpan.Zero, firstOfSeveral: false);
     }
 

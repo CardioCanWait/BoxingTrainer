@@ -115,6 +115,7 @@ public sealed class ExecutionPrimitivesTests
     }
 
     [TestCase(2000, 100, 699)]
+    [TestCase(2000, int.MaxValue, 1)]
     [TestCase(2000, 200, 350)]
     [TestCase(2000, 50, 1399)]
     [TestCase(1000, 125, 280)]
