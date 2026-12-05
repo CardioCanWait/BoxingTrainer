@@ -1,6 +1,9 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
+using Ccw.Sports.BoxingTrainer.Domain.Planning;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
 
@@ -264,6 +267,19 @@ public sealed class CoachLineRuntimeTests
             Assert.That(rig.Plays("round-start").First().Start.TotalSeconds - names[0], Is.EqualTo(60).Within(Tolerance));
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(60 + 40 + 60).Within(Tolerance));
         });
+    }
+
+    [TestCase(3)]
+    [TestCase(5)]
+    public async Task APlannedWarmUp_RunsExactlyItsSetLength(int minutes)
+    {
+        var matrix = TransitionMatrix.Create(TechniqueCatalog.Default, SportRuleset.Boxing, SkillLevel.Beginner);
+        var warmUp = new WarmUpCoolDownPlanner(matrix, 7).WarmUp("w", 5, TimeSpan.Zero, TimeSpan.FromMinutes(minutes))!;
+
+        var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: warmUp));
+
+        var clockStart = rig.Player.Plays[0].End!.Value.TotalSeconds;
+        Assert.That(rig.Plays("round-start").First().Start.TotalSeconds - clockStart, Is.EqualTo(minutes * 60).Within(Tolerance));
     }
 
     [Test]
