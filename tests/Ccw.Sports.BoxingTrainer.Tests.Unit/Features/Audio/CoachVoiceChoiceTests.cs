@@ -29,7 +29,7 @@ public sealed class CoachVoiceChoiceTests
             [new(fallback.VoiceId, "Default", "en-US"), new(chosen.VoiceId, "Chosen", "en-US")]));
         var played = new List<(string, AudioFragmentKey)>();
         var player = Substitute.For<IAudioPlayerPort>();
-        player.PlayAsync(Arg.Any<AudioManifest>(), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>()).Returns(call =>
+        player.PlayAsync(Arg.Any<AudioManifest>(), Arg.Any<AudioFragmentKey>(), Arg.Any<double>(), Arg.Any<CancellationToken>()).Returns(call =>
         {
             played.Add((call.Arg<AudioManifest>().VoiceId, call.Arg<AudioFragmentKey>()));
             return Task.CompletedTask;

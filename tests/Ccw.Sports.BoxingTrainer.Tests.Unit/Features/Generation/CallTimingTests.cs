@@ -53,6 +53,6 @@ public sealed class CallTimingTests
         Assert.That(CallTiming.MovePause(skill), Is.EqualTo(TimeSpan.FromMilliseconds(milliseconds)));
 
     [Test]
-    public void PlannedSpeech_IsHalfASecondPerMovePlusPauses() =>
-        Assert.That(CallTiming.PlannedSpeech(3, SkillLevel.Beginner), Is.EqualTo(TimeSpan.FromMilliseconds(2400)));
+    public void PlannedSpeech_IsShortOfTheRecordingsAtTheNormalPace() =>
+        Assert.That(CallTiming.PlannedSpeech(3, SkillLevel.Beginner), Is.EqualTo(TimeSpan.FromMilliseconds(1500)));
 }

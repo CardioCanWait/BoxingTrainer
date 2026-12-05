@@ -10,7 +10,8 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 /// <param name="Fragments">Fragments to speak in order; at least one.</param>
 /// <param name="Priority">Importance when several cues are waiting.</param>
 /// <param name="MaxStartDelay">Longest acceptable wait before playback starts, or null for no limit.</param>
-/// <param name="FragmentGap">Silence between two fragments of the cue; none by default.</param>
+/// <param name="FragmentGap">Silence to be heard between two fragments of the cue, the silent edges of the recordings included; none by default.</param>
 /// <param name="StartCondition">Asked when the cue gets its turn, right before the first fragment; when it answers false the cue is dropped. It may run inline on the caller's <c>Handle</c> stack when playback starts synchronously. It must be quick and must not call the scheduler.</param>
+/// <param name="SpeechSpeed">How much faster than recorded the fragments are spoken, the pitch kept; 1 is as recorded.</param>
 /// <param name="FragmentStarted">Told the zero-based position of each fragment right before it is played. It may run inline on the caller's <c>Handle</c> stack when playback starts synchronously. It must be quick and must not call the scheduler.</param>
-public sealed record EnqueueAudioCueCommand(IReadOnlyList<AudioFragmentKey> Fragments, AudioCuePriority Priority = AudioCuePriority.Normal, TimeSpan? MaxStartDelay = null, TimeSpan FragmentGap = default, Func<bool>? StartCondition = null, Action<int>? FragmentStarted = null);
+public sealed record EnqueueAudioCueCommand(IReadOnlyList<AudioFragmentKey> Fragments, AudioCuePriority Priority = AudioCuePriority.Normal, TimeSpan? MaxStartDelay = null, TimeSpan FragmentGap = default, Func<bool>? StartCondition = null, Action<int>? FragmentStarted = null, double SpeechSpeed = 1);

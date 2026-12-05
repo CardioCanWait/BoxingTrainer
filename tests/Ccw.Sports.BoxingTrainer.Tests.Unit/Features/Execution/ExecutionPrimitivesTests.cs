@@ -76,30 +76,35 @@ public sealed class ExecutionPrimitivesTests
         Assert.That(PureExecutionStateMachine.TryApply(WorkoutExecutionState.Paused, ExecutionTrigger.Finish, null, out _), Is.False);
     }
 
-    [Test]
-    public void PaceLadder_StepsInBothDirectionsAndStopsAtTheEnds()
+    [TestCase(100, 120, 80)]
+    [TestCase(20, 40, 20)]
+    [TestCase(286, 300, 280)]
+    [TestCase(1000, 1020, 980)]
+    [TestCase(90, 100, 80)]
+    [TestCase(25, 40, 20)]
+    public void PaceLadder_MovesToTheNextStepInEachDirection(int from, int faster, int slower)
     {
-        Assert.That(PurePaceLadder.TryStep(100, PaceDirection.Faster, out var p), Is.True);
-        Assert.That(p, Is.EqualTo(125));
-        Assert.That(PurePaceLadder.TryStep(100, PaceDirection.Slower, out p), Is.True);
-        Assert.That(p, Is.EqualTo(80));
-        Assert.That(PurePaceLadder.TryStep(400, PaceDirection.Faster, out p), Is.False);
-        Assert.That(p, Is.EqualTo(400));
-        Assert.That(PurePaceLadder.TryStep(25, PaceDirection.Slower, out p), Is.False);
-        Assert.That(p, Is.EqualTo(25));
-        Assert.That(PurePaceLadder.AllSteps()[0], Is.EqualTo(PaceAdjustment.MinPacePercent));
-        Assert.That(PurePaceLadder.AllSteps()[^1], Is.EqualTo(PaceAdjustment.MaxPacePercent));
+        PurePaceLadder.TryStep(from, PaceDirection.Faster, out var up);
+        PurePaceLadder.TryStep(from, PaceDirection.Slower, out var down);
+        Assert.That((up, down), Is.EqualTo((faster, slower)));
     }
 
     [Test]
-    public void PaceLadder_OffLadderPaceMovesToNearestStepInDirection()
+    public void PaceLadder_StopsOnlyAtTheSlowestStep()
     {
-        PurePaceLadder.TryStep(90, PaceDirection.Faster, out var up);
-        PurePaceLadder.TryStep(90, PaceDirection.Slower, out var down);
-        Assert.That(up, Is.EqualTo(100));
-        Assert.That(down, Is.EqualTo(80));
-        PurePaceLadder.TryStep(350, PaceDirection.Slower, out var fromHigh);
-        Assert.That(fromHigh, Is.EqualTo(300));
+        Assert.That(PurePaceLadder.TryStep(20, PaceDirection.Slower, out var pace), Is.False);
+        Assert.That(pace, Is.EqualTo(20));
+    }
+
+    [Test]
+    public void PaceLadder_SlowerUndoesFasterExactly()
+    {
+        for (var start = PurePaceLadder.StepPercent; start <= 2000; start += PurePaceLadder.StepPercent)
+        {
+            PurePaceLadder.TryStep(start, PaceDirection.Faster, out var up);
+            PurePaceLadder.TryStep(up, PaceDirection.Slower, out var back);
+            Assert.That(back, Is.EqualTo(start));
+        }
     }
 
     [Test]
@@ -107,14 +112,13 @@ public sealed class ExecutionPrimitivesTests
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => PurePaceLadder.TryStep(10, PaceDirection.Faster, out _));
         Assert.Throws<ArgumentOutOfRangeException>(() => PurePaceLadder.TryStep(100, (PaceDirection)9, out _));
-        Assert.That(PurePaceLadder.AllSteps(), Is.Ordered.And.All.InRange(PaceAdjustment.MinPacePercent, PaceAdjustment.MaxPacePercent));
-        Assert.That(PurePaceLadder.AllSteps(), Does.Contain(PurePaceLadder.NominalPercent));
     }
 
-    [TestCase(2000, 100, 2000)]
-    [TestCase(2000, 200, 1000)]
-    [TestCase(2000, 50, 4000)]
-    [TestCase(1000, 125, 800)]
+    [TestCase(2000, 100, 699)]
+    [TestCase(2000, int.MaxValue, 1)]
+    [TestCase(2000, 200, 350)]
+    [TestCase(2000, 50, 1399)]
+    [TestCase(1000, 125, 280)]
     [TestCase(0, 150, 0)]
     public void Schedule_ScalesInterval(int plannedMs, int pace, int expectedMs) =>
         Assert.That(PureCommandSchedule.ScaledInterval(TimeSpan.FromMilliseconds(plannedMs), pace), Is.EqualTo(TimeSpan.FromMilliseconds(expectedMs)));
@@ -123,11 +127,11 @@ public sealed class ExecutionPrimitivesTests
     public void Schedule_NextDueIsStartPlusIntervalButNeverBeforeCommandEnd()
     {
         var start = TimeSpan.FromSeconds(10);
-        Assert.That(PureCommandSchedule.NextDue(start, start + TimeSpan.FromMilliseconds(500), TimeSpan.FromSeconds(2), 100), Is.EqualTo(TimeSpan.FromSeconds(12)));
+        Assert.That(PureCommandSchedule.NextDue(start, start + TimeSpan.FromMilliseconds(500), ReferenceTimings.Lasting(2), 100), Is.EqualTo(TimeSpan.FromSeconds(12)));
         // Faster pace halves the gap, but a long command is not cut short.
-        Assert.That(PureCommandSchedule.NextDue(start, start + TimeSpan.FromMilliseconds(1500), TimeSpan.FromSeconds(2), 200), Is.EqualTo(TimeSpan.FromMilliseconds(11_500)));
-        Assert.That(PureCommandSchedule.NextDue(start, start + TimeSpan.FromMilliseconds(600), TimeSpan.FromSeconds(2), 200), Is.EqualTo(TimeSpan.FromSeconds(11)));
-        Assert.Throws<ArgumentException>(() => PureCommandSchedule.NextDue(start, start - TimeSpan.FromMilliseconds(1), TimeSpan.FromSeconds(2), 100));
+        Assert.That(PureCommandSchedule.NextDue(start, start + TimeSpan.FromMilliseconds(1500), ReferenceTimings.Lasting(2), 200), Is.EqualTo(TimeSpan.FromMilliseconds(11_500)));
+        Assert.That(PureCommandSchedule.NextDue(start, start + TimeSpan.FromMilliseconds(600), ReferenceTimings.Lasting(2), 200), Is.EqualTo(TimeSpan.FromSeconds(11)));
+        Assert.Throws<ArgumentException>(() => PureCommandSchedule.NextDue(start, start - TimeSpan.FromMilliseconds(1), ReferenceTimings.Lasting(2), 100));
     }
 
     [Test]

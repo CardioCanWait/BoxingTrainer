@@ -16,7 +16,7 @@ public sealed class CoachToneRuntimeTests
     private static RoundPlan CalledRound(string id, int seconds, int rest = 0)
     {
         var calls = Enumerable.Range(0, seconds / 2).Select(i => new DrillPlan($"{id}-c{i}", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
-            [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(2), TimeSpan.FromMilliseconds(400), performTime: TimeSpan.FromSeconds(3)));
+            [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(2), TimeSpan.FromMilliseconds(400), performTime: ReferenceTimings.Lasting(3)));
         return WorkoutPlanFixtures.Round(id, seconds, rest, [.. calls]);
     }
 

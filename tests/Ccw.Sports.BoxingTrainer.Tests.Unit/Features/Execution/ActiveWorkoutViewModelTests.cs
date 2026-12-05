@@ -127,14 +127,14 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.ClockText, Is.EqualTo("0:17").Or.EqualTo("0:18"), "round time left, counted down");
         Assert.That(_sut.ComboParts.Select(p => p.Text), Is.EqualTo(new[] { "Jab", "Cross" }));
         Assert.That(_sut.ComboSize, Is.EqualTo(ComboTextSize.Large));
-        Assert.That(_sut.PaceText, Is.EqualTo("Pace 100%"));
+        Assert.That(_sut.PaceText, Is.EqualTo("Pace 1.0×"));
         Assert.That(_sut.PaceTone, Is.EqualTo(PaceTone.Nominal));
         Assert.That(_sut.CanAdjustPace && _sut.CanSkip, Is.True);
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
 
     [Test]
-    public async Task TheRingIsCompactDuringTheWarmUp()
+    public async Task DuringTheWarmUp_TheSkipButtonNamesItAndTheRingKeepsItsSize()
     {
         _launcher.Prepare(WorkoutPlanFixtures.Workout(
             [WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10))],
@@ -143,9 +143,8 @@ public sealed class ActiveWorkoutViewModelTests
         var load = _sut.LoadCommand.ExecuteAsync(null);
         await _rig.Pump(TimeSpan.FromSeconds(3));
 
-        Assert.That((_sut.CanSkipBlock, _sut.HasLongCombos, _sut.UsesCompactRing), Is.EqualTo((true, false, true)));
+        Assert.That((_sut.SkipText, _sut.HasLongCombos, _sut.UsesCompactRing), Is.EqualTo((AppResources.ActiveWorkoutSkipWarmUpButton, false, false)));
         await Finish(load);
-        Assert.That(_sut.UsesCompactRing, Is.False);
     }
 
     [TestCase(2, false)]
@@ -162,7 +161,7 @@ public sealed class ActiveWorkoutViewModelTests
         await _rig.Pump(TimeSpan.FromSeconds(1));
 
         Assert.That(_sut.HasLongCombos, Is.EqualTo(expected));
-        Assert.That(_sut.UsesCompactRing, Is.EqualTo(expected), "no warm-up or cool-down is running");
+        Assert.That(_sut.UsesCompactRing, Is.EqualTo(expected), "only very long combinations make it compact");
         await Finish(load);
     }
 
@@ -207,25 +206,34 @@ public sealed class ActiveWorkoutViewModelTests
         var load = await StartAsync();
 
         _sut.FasterCommand.Execute(null);
-        Assert.That(_sut.PaceText, Is.EqualTo("Pace 125%"));
+        Assert.That(_sut.PaceText, Is.EqualTo("Pace 1.2×"));
         Assert.That(_sut.PaceTone, Is.EqualTo(PaceTone.Faster));
         _sut.SlowerCommand.Execute(null);
         _sut.SlowerCommand.Execute(null);
-        Assert.That(_sut.PaceText, Is.EqualTo("Pace 80%"));
+        Assert.That(_sut.PaceText, Is.EqualTo("Pace 0.8×"));
         Assert.That(_sut.PaceTone, Is.EqualTo(PaceTone.Slower));
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
 
     [Test]
-    public async Task SkipDrill_MovesToTheNextDrill()
+    public async Task Skip_EndsTheRoundThenTheRest()
     {
-        var load = await StartAsync();
+        _launcher.Prepare(WorkoutPlanFixtures.Workout([
+            WorkoutPlanFixtures.Round("r1", 20, 30, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10)),
+            WorkoutPlanFixtures.Round("r2", 20, 0, WorkoutPlanFixtures.Drill("d2", DrillExecutionMode.Conditioning, 10)),
+        ]));
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(5));
+        Assert.That((_sut.SkipText, _sut.CanSkip), Is.EqualTo((AppResources.ActiveWorkoutSkipRoundButton, true)));
 
-        _sut.SkipDrillCommand.Execute(null);
+        _sut.SkipCommand.Execute(null);
         await _rig.Pump(TimeSpan.FromMilliseconds(500));
+        Assert.That((_sut.SkipText, _sut.CanSkip), Is.EqualTo((AppResources.ActiveWorkoutSkipRestButton, true)));
 
-        Assert.That(_sut.Detail, Is.EqualTo("Drill 2 of 2"));
-        await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+        _sut.SkipCommand.Execute(null);
+        await _rig.Pump(TimeSpan.FromMilliseconds(500));
+        Assert.That(_sut.SkipText, Is.EqualTo(AppResources.ActiveWorkoutSkipRoundButton));
+        await Finish(load);
     }
 
     [Test]

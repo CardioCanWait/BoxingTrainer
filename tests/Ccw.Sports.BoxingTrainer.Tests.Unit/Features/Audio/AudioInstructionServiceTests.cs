@@ -78,7 +78,87 @@ public sealed class AudioInstructionServiceTests
         }
 
         Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
-        Assert.That(_player.Plays.Select(p => p.Start), Is.EqualTo(new[] { Ms(0), Ms(850) }).Within(Ms(100)));
+        Assert.That(_player.Plays.Select(p => p.Start), Is.EqualTo(new[] { Ms(0), Ms(640) }).Within(Ms(100)), "450 ms heard, of which the recordings hold 150 and the player takes 60");
+    }
+
+    [Test]
+    public async Task NextFragment_IsPreparedWhileTheOneBeforeItPlays()
+    {
+        var task = Enqueue(["jab", "cross"]);
+        await Task.Delay(1);
+
+        Assert.That(_player.Prepared.Select(p => (p.Key.Name, p.At)), Is.EqualTo(new[] { ("cross", Ms(0)) }));
+
+        _clock.Advance(Ms(900));
+        await Done(task);
+        Assert.That(_player.Plays[1].Key, Is.EqualTo(_player.Prepared[0].Key), "the take that was prepared is the take played");
+    }
+
+    [Test]
+    public async Task ASpedUpCue_IsPlayedFaster_AndTheSilenceInItsRecordingsShrinksWithIt()
+    {
+        var task = _service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")], FragmentGap: Ms(450), SpeechSpeed: 2), CancellationToken.None);
+        for (var i = 0; i < 20 && !task.IsCompleted; i++)
+        {
+            _clock.Advance(Ms(5 * 20));
+            await Task.Delay(1);
+        }
+
+        Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
+        Assert.That(_player.Plays.Select(p => p.Speed), Is.EqualTo(new[] { 2d, 2d }));
+        // The jab takes 200 ms; of the 450 ms to be heard the recordings now hold 75 and the player takes 60.
+        Assert.That(_player.Plays[1].Start, Is.EqualTo(Ms(515)).Within(Ms(100)));
+    }
+
+    [Test]
+    public async Task Estimate_OfASpedUpCue_CountsTheShorterRecordings()
+    {
+        var estimate = await _service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross")], Ms(450), SpeechSpeed: 2), CancellationToken.None);
+
+        // Half of 400 and 500, the wait (450 - 75 - 60) and 350 assumed delay each.
+        Assert.That(estimate, Is.EqualTo(Ms(200 + 250 + 315 + 700)));
+    }
+
+    [TestCase(0)]
+    [TestCase(-1)]
+    public void ASpeechSpeedThatIsNotPositive_IsRefused(double speed) =>
+        Assert.Throws<ArgumentException>(() => _ = _service.Handle(new EnqueueAudioCueCommand([Technique("jab")], SpeechSpeed: speed), CancellationToken.None));
+
+    [TestCase(100, TestName = "CueCancelledWhileAFragmentPlays_LeavesNothingPrepared")]
+    [TestCase(500, TestName = "CueCancelledInThePauseBetweenFragments_LeavesNothingPrepared")]
+    public async Task CancelledCue_LeavesNothingPrepared(int afterMs)
+    {
+        using var cancel = new CancellationTokenSource();
+        var task = _service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")], FragmentGap: Ms(2000)), cancel.Token);
+        await Task.Delay(1);
+        _clock.Advance(Ms(afterMs));
+        await Task.Delay(1);
+
+        await cancel.CancelAsync();
+
+        Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Cancelled));
+        Assert.That(_player.Waiting, Is.Null);
+    }
+
+    [Test]
+    public async Task Estimate_CoversTheTakeWithTheLeastSilence()
+    {
+        var long_ = new AudioFragmentKey(AudioFragmentCategory.Technique, "cross", take: 1);
+        var quiet = new AudioFragmentKey(AudioFragmentCategory.Technique, "cross", take: 2);
+        var manifest = new AudioManifest("test-voice", "en-US",
+        [
+            KeyValuePair.Create(Technique("jab"), new AudioFragmentTiming(Ms(400), Ms(0), Ms(0))),
+            KeyValuePair.Create(long_, new AudioFragmentTiming(Ms(600), Ms(200), Ms(0))),
+            KeyValuePair.Create(quiet, new AudioFragmentTiming(Ms(550))),
+        ]);
+        var manifests = Substitute.For<IAudioManifestPort>();
+        manifests.GetManifestAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult(manifest));
+        var service = new AudioInstructionService(_player, manifests, _clock);
+
+        var estimate = await service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross")], Ms(1000)), CancellationToken.None);
+
+        // 400 + 600 (the longest take) + the full wait of the take without silence (1000 - 60) + 350 assumed delay each.
+        Assert.That(estimate, Is.EqualTo(Ms(400 + 600 + 940 + 700)));
     }
 
     [Test]
@@ -157,7 +237,7 @@ public sealed class AudioInstructionServiceTests
 
     [Test]
     public async Task EstimateCue_BeforeAnythingWasMeasured_AddsRecordingLengthsGapsAndTheAssumedDelayOfEachRecording() =>
-        Assert.That(await _service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross"), Technique("jab")], Ms(450)), CancellationToken.None), Is.EqualTo(Ms(3250)));
+        Assert.That(await _service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross"), Technique("jab")], Ms(450)), CancellationToken.None), Is.EqualTo(Ms(2830)));
 
     [Test]
     public async Task EstimateCue_AfterThreeRecordings_AllowsTheirMeasuredDelay()
@@ -432,7 +512,7 @@ public sealed class AudioInstructionServiceTests
     {
         var player = Substitute.For<IAudioPlayerPort>();
         var calls = 0;
-        player.PlayAsync(Arg.Any<AudioManifest>(), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>())
+        player.PlayAsync(Arg.Any<AudioManifest>(), Arg.Any<AudioFragmentKey>(), Arg.Any<double>(), Arg.Any<CancellationToken>())
             .Returns(_ => ++calls == 1 ? Task.FromException(new InvalidOperationException("device lost")) : Task.CompletedTask);
         var manifests = Substitute.For<IAudioManifestPort>();
         manifests.GetManifestAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult(Basic()));
@@ -461,7 +541,7 @@ public sealed class AudioInstructionServiceTests
         manifests.GetManifestAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult(current));
         var voices = new List<string>();
         var player = Substitute.For<IAudioPlayerPort>();
-        player.PlayAsync(Arg.Do<AudioManifest>(manifest => voices.Add(manifest.VoiceId)), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
+        player.PlayAsync(Arg.Do<AudioManifest>(manifest => voices.Add(manifest.VoiceId)), Arg.Any<AudioFragmentKey>(), Arg.Any<double>(), Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
         var service = new AudioInstructionService(player, manifests, _clock);
 
         await Done(service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")]), CancellationToken.None));
@@ -521,7 +601,7 @@ public sealed class AudioInstructionServiceTests
     {
         var gate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var player = Substitute.For<IAudioPlayerPort>();
-        player.PlayAsync(Arg.Any<AudioManifest>(), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>()).Returns(_ => gate.Task);
+        player.PlayAsync(Arg.Any<AudioManifest>(), Arg.Any<AudioFragmentKey>(), Arg.Any<double>(), Arg.Any<CancellationToken>()).Returns(_ => gate.Task);
         var manifests = Substitute.For<IAudioManifestPort>();
         manifests.GetManifestAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult(Basic()));
         var service = new AudioInstructionService(player, manifests, _clock);
@@ -534,7 +614,7 @@ public sealed class AudioInstructionServiceTests
         Assert.Multiple(() =>
         {
             Assert.That(result.Outcome, Is.EqualTo(AudioCueOutcome.Cancelled));
-            _ = player.Received(1).PlayAsync(Arg.Any<AudioManifest>(), Arg.Any<AudioFragmentKey>(), Arg.Any<CancellationToken>());
+            _ = player.Received(1).PlayAsync(Arg.Any<AudioManifest>(), Arg.Any<AudioFragmentKey>(), Arg.Any<double>(), Arg.Any<CancellationToken>());
         });
     }
 

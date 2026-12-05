@@ -13,6 +13,7 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
 {
     private readonly object _playsLock = new();
     private readonly List<PlayedFragment> _plays = [];
+    private readonly List<(AudioFragmentKey Key, TimeSpan At)> _prepared = [];
     private int _active;
 
     /// <summary>Every fragment the player was asked to play, in call order.</summary>
@@ -36,8 +37,24 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
     /// <summary>Number of fragments playing right now.</summary>
     public int ActivePlays => _active;
 
+    /// <summary>Every fragment announced ahead of its play, with the virtual time of the announcement.</summary>
+    public IReadOnlyList<(AudioFragmentKey Key, TimeSpan At)> Prepared => _prepared;
+
     /// <inheritdoc />
-    public async Task PlayAsync(AudioManifest selectedManifest, AudioFragmentKey key, CancellationToken cancellationToken)
+    public void Prepare(AudioManifest selectedManifest, AudioFragmentKey key)
+    {
+        _prepared.Add((key, clock.Elapsed));
+        Waiting = key;
+    }
+
+    /// <summary>The announced fragment the player still holds ready: neither played nor discarded.</summary>
+    public AudioFragmentKey? Waiting { get; private set; }
+
+    /// <inheritdoc />
+    public void DiscardPrepared() => Waiting = null;
+
+    /// <inheritdoc />
+    public async Task PlayAsync(AudioManifest selectedManifest, AudioFragmentKey key, double speed, CancellationToken cancellationToken)
     {
         if (selectedManifest.VoiceId != manifest.VoiceId)
         {
@@ -49,7 +66,12 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
             throw new InvalidOperationException($"Mock voice pack has no fragment '{key}'.");
         }
 
-        var play = new PlayedFragment(selectedManifest.VoiceId, key, clock.Elapsed);
+        if (Waiting == key)
+        {
+            Waiting = null;
+        }
+
+        var play = new PlayedFragment(selectedManifest.VoiceId, key, clock.Elapsed, speed);
         lock (_playsLock)
         {
             _plays.Add(play);
@@ -62,7 +84,7 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
 
         try
         {
-            await Task.Delay(timing.Duration + ExtraTime, clock, cancellationToken);
+            await Task.Delay((timing.Duration / speed) + ExtraTime, clock, cancellationToken);
             play.End = clock.Elapsed;
         }
         catch (OperationCanceledException)
@@ -77,8 +99,11 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
     }
 
     /// <summary>Record of one play request.</summary>
-    public sealed class PlayedFragment(string voiceId, AudioFragmentKey key, TimeSpan start)
+    public sealed class PlayedFragment(string voiceId, AudioFragmentKey key, TimeSpan start, double speed)
     {
+        /// <summary>How much faster than recorded the fragment was asked to play.</summary>
+        public double Speed { get; } = speed;
+
         /// <summary>Voice pack the fragment was requested from.</summary>
         public string VoiceId { get; } = voiceId;
 

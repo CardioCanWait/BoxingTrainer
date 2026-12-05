@@ -8,12 +8,21 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Generation;
 /// move), throwing every move out and back to guard (slower for lower skill levels) and a reset that gets shorter with intensity; a repeat of a combination
 /// the athlete already knows needs only a short recall. The pause between spoken moves is longest for beginners so a call can be followed. The called round
 /// generator uses these values to build drills, and the execution engine honours them. All results are whole multiples of 100 ms. Pure and deterministic.
-/// The values are coaching estimates, not measurements.
+/// The values are coaching estimates, not measurements. The pause between moves and the time to perform are reference timings: the normal pace of a workout
+/// runs <see cref="NominalSpeedUp"/> times faster than them (<see cref="AtNominalPace"/>), which the engine applies while running and the generator while
+/// planning how many calls a round holds.
 /// </summary>
 public static class CallTiming
 {
     private const double MemorisedRecallMs = 200;
-    private const double PlannedSpeechPerMoveMs = 500;
+    private const double PlannedSpeechPerMoveMs = 400;
+
+    /// <summary>How many times faster than the reference timings the normal pace is (the owner's choice after listening on a phone).</summary>
+    public const double NominalSpeedUp = 2.86;
+
+    /// <summary>What a reference pause or time to perform lasts at the normal pace, in whole milliseconds.</summary>
+    public static TimeSpan AtNominalPace(TimeSpan reference) =>
+        TimeSpan.FromMilliseconds(Math.Round(reference.TotalMilliseconds / NominalSpeedUp, MidpointRounding.AwayFromZero));
 
     /// <summary>Pause between two spoken moves of one combination.</summary>
     public static TimeSpan MovePause(SkillLevel skill) => TimeSpan.FromMilliseconds(skill switch
@@ -24,13 +33,14 @@ public static class CallTiming
     });
 
     /// <summary>
-    /// Speech length assumed while planning: half a second per move plus the pauses. It is deliberately shorter than real voice clips so that a planned round
-    /// holds spare calls; the engine starts only those that can still be finished.
+    /// Speech length assumed while planning: 0.4 s per move plus the pauses at the normal pace, rounded to 100 ms. It is deliberately shorter than real voice
+    /// clips so that a planned round holds spare calls; the engine starts only those that can still be finished.
     /// </summary>
     public static TimeSpan PlannedSpeech(int moves, SkillLevel skill)
     {
         Guard.InRange(moves, 1, int.MaxValue, nameof(moves));
-        return TimeSpan.FromMilliseconds(PlannedSpeechPerMoveMs * moves) + (MovePause(skill) * (moves - 1));
+        var milliseconds = (PlannedSpeechPerMoveMs * moves) + (AtNominalPace(MovePause(skill)).TotalMilliseconds * (moves - 1));
+        return TimeSpan.FromMilliseconds(Math.Round(milliseconds / 100d, MidpointRounding.AwayFromZero) * 100d);
     }
 
     /// <summary>Time the athlete gets, after the last spoken move, to perform the combination.</summary>

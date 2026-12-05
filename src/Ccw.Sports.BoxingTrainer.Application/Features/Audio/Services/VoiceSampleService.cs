@@ -11,7 +11,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 /// </summary>
 public sealed class VoiceSampleService(AudioInstructionService audio, VoiceCueStyleService style, ActiveWorkoutRegistry workouts)
 {
-    private static readonly TimeSpan MovePause = TimeSpan.FromMilliseconds(300);
+    private static readonly TimeSpan MovePause = TimeSpan.FromMilliseconds(540);
 
     /// <summary>Plays the sample; the task completes when it has been spoken or was not played.</summary>
     public async Task Handle(PlayVoiceSampleCommand command, CancellationToken ct = default)

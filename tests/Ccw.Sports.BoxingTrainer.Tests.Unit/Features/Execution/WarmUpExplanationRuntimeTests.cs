@@ -143,19 +143,6 @@ public sealed class WarmUpExplanationRuntimeTests
     }
 
     [Test]
-    public async Task APartCutOffByASkippedExercise_IsToldInTheNextOne()
-    {
-        var rig = ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 4000 });
-        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(2)));
-        await rig.PumpUntilCue(Parts[0], run, TimeSpan.FromSeconds(10));
-
-        rig.Control.Handle(new SkipDrillCommand());
-        await rig.PumpUntilDone(run, Limit);
-
-        Assert.That(Told(rig), Is.EqualTo(new[] { Parts[0], Parts[0], Parts[1] }));
-    }
-
-    [Test]
     public async Task APartThatEndsLate_DelaysNeitherAlmostThereNorTheNextExercise()
     {
         var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 22500 }), Plan(2));
@@ -235,7 +222,7 @@ public sealed class WarmUpExplanationRuntimeTests
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan()));
         await rig.PumpUntilCue(Parts[0], run, TimeSpan.FromSeconds(10));
 
-        rig.Control.Handle(new SkipBlockCommand());
+        rig.Control.Handle(new SkipSegmentCommand());
         await rig.PumpUntilDone(run, Limit);
 
         Assert.Multiple(() =>

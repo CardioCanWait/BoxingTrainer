@@ -56,8 +56,8 @@ public sealed class ActiveWorkoutTexts
         return string.Empty;
     }
 
-    /// <summary>The pace label, for example "Pace 125%".</summary>
-    public string Pace(int pacePercent) => Format(AppResources.ActiveWorkoutPaceFormat, PureActiveWorkoutDisplay.PaceText(pacePercent));
+    /// <summary>The pace label, for example "Pace 1.2×".</summary>
+    public string Pace(int pacePercent) => Format(AppResources.ActiveWorkoutPaceFormat, PureActiveWorkoutDisplay.PaceText(pacePercent, AppResources.Culture ?? CultureInfo.CurrentUICulture));
 
     /// <summary>The localized "no workout" message.</summary>
     public string NoWorkout => AppResources.ActiveWorkoutNoWorkout;
@@ -65,12 +65,13 @@ public sealed class ActiveWorkoutTexts
     /// <summary>The label of the pause/resume button for the given state.</summary>
     public string PauseResume(bool isPaused) => isPaused ? AppResources.ActiveWorkoutResumeButton : AppResources.ActiveWorkoutPauseButton;
 
-    /// <summary>The label of the button that skips the running warm-up or cool-down; empty for other blocks.</summary>
-    public string SkipBlock(WorkoutBlockKind? kind) => kind switch
+    /// <summary>The label of the skip button, naming what it skips: the rest, the warm-up, the cool-down or otherwise the round.</summary>
+    public string Skip(WorkoutExecutionState state, WorkoutBlockKind? kind) => (state, kind) switch
     {
-        WorkoutBlockKind.WarmUp => AppResources.ActiveWorkoutSkipWarmUpButton,
-        WorkoutBlockKind.CoolDown => AppResources.ActiveWorkoutSkipCoolDownButton,
-        _ => string.Empty,
+        (WorkoutExecutionState.Resting, _) => AppResources.ActiveWorkoutSkipRestButton,
+        (_, WorkoutBlockKind.WarmUp) => AppResources.ActiveWorkoutSkipWarmUpButton,
+        (_, WorkoutBlockKind.CoolDown) => AppResources.ActiveWorkoutSkipCoolDownButton,
+        _ => AppResources.ActiveWorkoutSkipRoundButton,
     };
 
     /// <summary>The "end the workout?" question: title, message, confirm and cancel buttons.</summary>

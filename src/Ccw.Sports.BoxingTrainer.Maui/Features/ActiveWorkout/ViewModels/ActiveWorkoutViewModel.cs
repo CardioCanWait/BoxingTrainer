@@ -66,8 +66,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(UsesCompactRing))]
     private bool hasLongCombos;
 
-    /// <summary>Whether the timer ring is drawn smaller to make room: while the warm-up or cool-down shows its extra button, or in a workout with very long combinations.</summary>
-    public bool UsesCompactRing => CanSkipBlock || HasLongCombos;
+    /// <summary>Whether the timer ring is drawn smaller to make room: in a workout with very long combinations.</summary>
+    public bool UsesCompactRing => HasLongCombos;
 
     [ObservableProperty]
     private string paceText = string.Empty;
@@ -111,12 +111,9 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     [ObservableProperty]
     private bool canSkip;
 
+    /// <summary>The label of the skip button.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(UsesCompactRing))]
-    private bool canSkipBlock;
-
-    [ObservableProperty]
-    private string skipBlockText = string.Empty;
+    private string skipText = string.Empty;
 
     /// <summary>Creates the view model.</summary>
     public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, IAppNavigationService navigation, IAlertDisplay alerts, IAppLogger logger, TimeProvider time)
@@ -245,7 +242,6 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             WorkoutExecutionState.Completed or WorkoutExecutionState.Interrupted => 1,
             _ => PureActiveWorkoutDisplay.Progress(snapshot.SegmentElapsed, snapshot.SegmentDuration),
         };
-        CanSkipBlock = snapshot.State == WorkoutExecutionState.Active && snapshot.BlockKind is WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown;
         ShowCombo(snapshot);
         PaceText = _texts.Pace(snapshot.PacePercent);
         PaceTone = PureActiveWorkoutDisplay.ToneOf(snapshot.PacePercent);
@@ -253,8 +249,12 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         IsRunUnderWay = snapshot.State is not (WorkoutExecutionState.Completed or WorkoutExecutionState.Interrupted);
         CueStyleText = _texts.CueStyle(snapshot.CueStyle);
         CanAdjustPace = live;
-        CanSkip = snapshot.State == WorkoutExecutionState.Active && snapshot.DrillIndex >= 0;
-        SkipBlockText = _texts.SkipBlock(snapshot.BlockKind);
+        CanSkip = snapshot.State is WorkoutExecutionState.Active or WorkoutExecutionState.Resting && snapshot.BlockIndex >= 0;
+        // A paused workout keeps the label of what was running: the pause itself does not say whether that was a rest.
+        if (snapshot.State != WorkoutExecutionState.Paused || SkipText.Length == 0)
+        {
+            SkipText = _texts.Skip(snapshot.State, snapshot.BlockKind);
+        }
         PauseResumeText = _texts.PauseResume(IsPaused);
     }
 
@@ -293,7 +293,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         IReadOnlyList<string> moves = snapshot.State == WorkoutExecutionState.Active && snapshot.DrillIndex >= 0 && snapshot.BlockIndex >= 0
             ? PureComboDisplay.Called(_workoutTexts.MoveNames(_blocks[snapshot.BlockIndex].Round.Drills[snapshot.DrillIndex], snapshot.CueStyle, snapshot.Stance), snapshot.CalledMoves)
             : [];
-        ComboSize = PureComboDisplay.SizeOf(moves, CanSkipBlock);
+        ComboSize = PureComboDisplay.SizeOf(moves);
 
         // The screen is refreshed several times a second; the label is rebuilt only when something it shows changed.
         var parts = PureComboDisplay.Parts(moves, snapshot.SpokenMove);
@@ -336,18 +336,10 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void SkipDrill()
+    private void Skip()
     {
-        _logger.Info(LogCategory, "UserAction: SkipDrill");
-        _ = _workout.SkipDrill();
-        Refresh();
-    }
-
-    [RelayCommand]
-    private void SkipBlock()
-    {
-        _logger.Info(LogCategory, "UserAction: SkipBlock");
-        _ = _workout.SkipBlock();
+        _logger.Info(LogCategory, "UserAction: Skip");
+        _ = _workout.Skip();
         Refresh();
     }
 

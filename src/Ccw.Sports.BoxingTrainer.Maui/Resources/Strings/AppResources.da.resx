@@ -697,9 +697,13 @@
     <value>Hurtigere</value>
     <comment>Large button on the workout screen: the trainer should give the commands more quickly. ccw-localization-max-chars: 14</comment>
   </data>
-  <data name="ActiveWorkoutSkipButton" xml:space="preserve">
-    <value>Spring øvelse over</value>
-    <comment>Button on the workout screen that skips the current drill (one exercise combination) and moves on to the next one. ccw-localization-max-chars: 22</comment>
+  <data name="ActiveWorkoutSkipRoundButton" xml:space="preserve">
+    <value>Spring runde over</value>
+    <comment>Button on the workout screen, shown during a training round, that ends the whole round and moves on to what follows it. ccw-localization-max-chars: 22</comment>
+  </data>
+  <data name="ActiveWorkoutSkipRestButton" xml:space="preserve">
+    <value>Spring pausen over</value>
+    <comment>Button on the workout screen, shown during the rest between two rounds, that ends the rest so the next round starts at once. ccw-localization-max-chars: 22</comment>
   </data>
   <data name="ActiveWorkoutEndButton" xml:space="preserve">
     <value>Afslut</value>

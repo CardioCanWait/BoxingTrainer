@@ -22,7 +22,7 @@ public sealed class WorkoutExecutionRuntimeTests
     private static WorkoutPlan Plan(params RoundPlan[] rounds) => WorkoutPlanFixtures.Workout(rounds);
 
     private static RoundPlan SimpleRound(string id, int seconds, int rest = 0) =>
-        WorkoutPlanFixtures.Round(id, seconds, rest, WorkoutPlanFixtures.Drill(id + "-d", DrillExecutionMode.IndividualCommands, seconds));
+        WorkoutPlanFixtures.Round(id, seconds, rest, ReferenceTimings.TimedDrill(id + "-d", DrillExecutionMode.IndividualCommands, seconds));
 
     private static IEnumerable<TimeSpan> Starts(ExecutionTestRig rig, string name) => rig.Plays(name).Select(p => p.Start);
 
@@ -31,8 +31,8 @@ public sealed class WorkoutExecutionRuntimeTests
         var rig = new ExecutionTestRig();
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 20))));
         await rig.Pump(TimeSpan.FromSeconds(3));
-        Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster)), Is.EqualTo(125));
-        Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster)), Is.EqualTo(150));
+        Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster)), Is.EqualTo(120));
+        Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster)), Is.EqualTo(140));
         return (rig, await rig.PumpUntilDone(run, Limit));
     }
 
@@ -43,7 +43,7 @@ public sealed class WorkoutExecutionRuntimeTests
         var calls = rig.Player.Plays.Where(p => p.Key.Category == AudioFragmentCategory.Technique).ToList();
         var gaps = calls.Zip(calls.Skip(1), (a, b) => (b.Start - a.Start).TotalSeconds).ToList();
         Assert.That(gaps.First(), Is.EqualTo(2).Within(0.25));
-        Assert.That(gaps.Last(), Is.EqualTo(2 / 1.5).Within(0.25));
+        Assert.That(gaps.Last(), Is.EqualTo(2 / 1.4).Within(0.08));
     }
 
     [Test]
@@ -52,7 +52,7 @@ public sealed class WorkoutExecutionRuntimeTests
         var (rig, summary) = await RunWithTwoFasterPressesAsync();
         Assert.That(summary.TrainingElapsed, Is.EqualTo(TimeSpan.FromSeconds(20)).Within(150).Milliseconds);
         Assert.That(rig.Player.Plays.Any(p => p.Cancelled), Is.False);
-        Assert.That(summary.PaceAdjustments.Select(a => a.PacePercent), Is.EqualTo(new[] { 125, 150 }));
+        Assert.That(summary.PaceAdjustments.Select(a => a.PacePercent), Is.EqualTo(new[] { 120, 140 }));
         Assert.That(summary.PaceAdjustments[0].Offset.TotalSeconds, Is.InRange(2, 4));
     }
 
@@ -63,31 +63,31 @@ public sealed class WorkoutExecutionRuntimeTests
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 20))));
         await rig.Pump(TimeSpan.FromSeconds(3));
         Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Slower)), Is.EqualTo(80));
-        Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Slower)), Is.EqualTo(65));
+        Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Slower)), Is.EqualTo(60));
         await rig.PumpUntilDone(run, Limit);
 
         var calls = rig.Player.Plays.Where(p => p.Key.Category == AudioFragmentCategory.Technique).ToList();
         var last = (calls[^1].Start - calls[^2].Start).TotalSeconds;
-        Assert.That(last, Is.EqualTo(2 / 0.65).Within(0.3));
+        Assert.That(last, Is.EqualTo(2 / 0.6).Within(0.3));
     }
 
     [Test]
-    public async Task PaceChangeIsRefusedOutsideTrainingAndAtTheEndsOfTheLadder()
+    public async Task PaceChangeIsRefusedOutsideTrainingAndBelowTheSlowestStep()
     {
         var rig = new ExecutionTestRig();
         Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster)), Is.Null);
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 10))));
         Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster)), Is.Null, "still preparing");
         await rig.Pump(TimeSpan.FromSeconds(1));
-        for (var i = 0; i < 10; i++)
+        for (var i = 0; i < 6; i++)
         {
-            rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+            rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Slower));
         }
 
-        Assert.That(rig.Engine.Snapshot!.PacePercent, Is.EqualTo(400));
-        Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster)), Is.Null);
+        Assert.That(rig.Engine.Snapshot!.PacePercent, Is.EqualTo(20));
+        Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Slower)), Is.Null);
         var summary = await rig.PumpUntilDone(run, Limit);
-        Assert.That(summary.PaceAdjustments.Select(a => a.PacePercent), Is.EqualTo(new[] { 125, 150, 200, 300, 400 }));
+        Assert.That(summary.PaceAdjustments.Select(a => a.PacePercent), Is.EqualTo(new[] { 80, 60, 40, 20 }));
         Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Slower)), Is.Null, "workout is over");
         Assert.Throws<ArgumentNullException>(() => rig.Control.Handle((AdjustPaceCommand)null!));
     }
@@ -157,7 +157,7 @@ public sealed class WorkoutExecutionRuntimeTests
             Assert.That(entry.Duration, Is.EqualTo(summary.TrainingElapsed));
             Assert.That(entry.Duration.TotalSeconds, Is.InRange(5, 9));
             Assert.That(entry.WorkoutPlanId, Is.EqualTo("w1"));
-            Assert.That(entry.PaceAdjustments.Select(a => a.PacePercent), Is.EqualTo(new[] { 125 }));
+            Assert.That(entry.PaceAdjustments.Select(a => a.PacePercent), Is.EqualTo(new[] { 120 }));
         });
     }
 
@@ -297,7 +297,7 @@ public sealed class WorkoutExecutionRuntimeTests
     public async Task ResumeFromCheckpoint_RestartsTheDrillThatContainedTheInterruption()
     {
         var rig = new ExecutionTestRig();
-        var round = WorkoutPlanFixtures.Round("r1", 40, 0, WorkoutPlanFixtures.Drill("a", seconds: 20), WorkoutPlanFixtures.Drill("b", DrillExecutionMode.ContinuousSequence, 20));
+        var round = WorkoutPlanFixtures.Round("r1", 40, 0, ReferenceTimings.TimedDrill("a", seconds: 20), ReferenceTimings.TimedDrill("b", DrillExecutionMode.ContinuousSequence, 20));
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(round), CheckpointAt(0, WorkoutExecutionState.Active, 25, 25, 100, drill: 1, inDrill: 5)));
         rig.Control.Handle(new ResumeWorkoutCommand());
         var summary = await rig.PumpUntilDone(run, Limit);
@@ -348,7 +348,7 @@ public sealed class WorkoutExecutionRuntimeTests
     public async Task ResumeNearTheEndOfASpokenIntroDrill_RestartsThatDrillInsteadOfSkippingToTheNext()
     {
         var rig = new ExecutionTestRig();
-        var round = WorkoutPlanFixtures.Round("r1", 40, 0, WorkoutPlanFixtures.Drill("a", DrillExecutionMode.Conditioning, 20), WorkoutPlanFixtures.Drill("b", seconds: 20));
+        var round = WorkoutPlanFixtures.Round("r1", 40, 0, ReferenceTimings.TimedDrill("a", DrillExecutionMode.Conditioning, 20), ReferenceTimings.TimedDrill("b", seconds: 20));
         // Round time 21 s is still inside drill "a" (announcement 1.2 s + 20 s countdown): 19 s of its countdown are used.
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(round), CheckpointAt(0, WorkoutExecutionState.Active, 21, 21, 100, drill: 0, inDrill: 19)));
         rig.Control.Handle(new ResumeWorkoutCommand());
@@ -362,7 +362,7 @@ public sealed class WorkoutExecutionRuntimeTests
     public async Task Checkpoints_RecordTheDrillAndItsCountdown_AndStayFreshThroughALongSilentDrill()
     {
         var rig = new ExecutionTestRig();
-        var plan = Plan(WorkoutPlanFixtures.Round("r1", 40, 0, WorkoutPlanFixtures.Drill("a", DrillExecutionMode.TimedSelfPacedRepetition, 30), WorkoutPlanFixtures.Drill("b", seconds: 10)));
+        var plan = Plan(WorkoutPlanFixtures.Round("r1", 40, 0, ReferenceTimings.TimedDrill("a", DrillExecutionMode.TimedSelfPacedRepetition, 30), ReferenceTimings.TimedDrill("b", seconds: 10)));
         var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
         await rig.PumpUntilDone(run, Limit);
 

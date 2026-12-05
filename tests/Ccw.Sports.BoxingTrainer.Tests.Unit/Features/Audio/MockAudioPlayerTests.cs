@@ -16,7 +16,7 @@ public sealed class MockAudioPlayerTests
         var manifest = Basic();
         var player = new MockAudioPlayer(manifest, clock);
 
-        var task = player.PlayAsync(manifest, Technique("jab"), CancellationToken.None);
+        var task = player.PlayAsync(manifest, Technique("jab"), 1, CancellationToken.None);
         clock.Advance(TimeSpan.FromMilliseconds(399));
         var before = task.IsCompleted;
         clock.Advance(TimeSpan.FromMilliseconds(1));
@@ -38,8 +38,8 @@ public sealed class MockAudioPlayerTests
         var manifest = Basic();
         var player = new MockAudioPlayer(manifest, clock);
 
-        _ = player.PlayAsync(manifest, Technique("jab"), CancellationToken.None);
-        _ = player.PlayAsync(manifest, Technique("cross"), CancellationToken.None);
+        _ = player.PlayAsync(manifest, Technique("jab"), 1, CancellationToken.None);
+        _ = player.PlayAsync(manifest, Technique("cross"), 1, CancellationToken.None);
 
         Assert.Multiple(() =>
         {
@@ -56,7 +56,7 @@ public sealed class MockAudioPlayerTests
         var player = new MockAudioPlayer(manifest, clock);
         using var cts = new CancellationTokenSource();
 
-        var task = player.PlayAsync(manifest, Technique("jab"), cts.Token);
+        var task = player.PlayAsync(manifest, Technique("jab"), 1, cts.Token);
         cts.Cancel();
 
         Assert.Multiple(() =>
@@ -74,7 +74,7 @@ public sealed class MockAudioPlayerTests
         var manifest = Basic();
         var player = new MockAudioPlayer(manifest, new VirtualAudioClock());
 
-        Assert.ThrowsAsync<InvalidOperationException>(() => player.PlayAsync(manifest, Technique("nope"), CancellationToken.None));
+        Assert.ThrowsAsync<InvalidOperationException>(() => player.PlayAsync(manifest, Technique("nope"), 1, CancellationToken.None));
     }
 
     [Test]
@@ -83,7 +83,7 @@ public sealed class MockAudioPlayerTests
         var player = new MockAudioPlayer(Basic(), new VirtualAudioClock());
 
         var other = new AudioManifest("other-voice", "en-US", Basic().Keys.Select(k => KeyValuePair.Create(k, new AudioFragmentTiming(TimeSpan.FromMilliseconds(1)))));
-        Assert.ThrowsAsync<InvalidOperationException>(() => player.PlayAsync(other, Technique("jab"), CancellationToken.None));
+        Assert.ThrowsAsync<InvalidOperationException>(() => player.PlayAsync(other, Technique("jab"), 1, CancellationToken.None));
     }
 
     [Test]

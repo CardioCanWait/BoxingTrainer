@@ -1,0 +1,72 @@
+using Android.Content;
+using Android.Media;
+using Ccw.Sports.BoxingTrainer.Domain.Audio;
+
+namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio.Output;
+
+/// <summary>
+/// The app's own <see cref="IAndroidClipOutput"/>: loading a clip finds its recording (<see cref="AndroidVoicePackSource"/>) and unpacks it
+/// (<see cref="DecodedSound"/>) in the background; playing hands the samples to the one <see cref="ContinuousAudioStream"/> that all clips share.
+/// </summary>
+internal sealed class AudioTrackClipOutput(Context context, AudioAttributes attributes) : IAndroidClipOutput
+{
+    private readonly ContinuousAudioStream _stream = new(context, attributes);
+
+    /// <inheritdoc />
+    public IAndroidClip Load(string assetFolder, AudioFragmentKey key)
+    {
+        var source = AndroidVoicePackSource.Open(context, assetFolder, key);
+        var sound = Task.Run(() =>
+        {
+            using (source)
+            {
+                return DecodedSound.Decode(source);
+            }
+        });
+        return new Clip(_stream, sound);
+    }
+
+    private sealed class Clip : IAndroidClip
+    {
+        private readonly ContinuousAudioStream _stream;
+        private readonly Task<DecodedSound> _sound;
+        private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Clip(ContinuousAudioStream stream, Task<DecodedSound> sound)
+        {
+            _stream = stream;
+            _sound = sound;
+            _ = sound.ContinueWith(
+                failed => _completion.TrySetException(new InvalidOperationException("The recording could not be unpacked.", failed.Exception)),
+                CancellationToken.None,
+                TaskContinuationOptions.OnlyOnFaulted,
+                TaskScheduler.Default);
+        }
+
+        public Task Completion => _completion.Task;
+
+        public void Play(double speed) => _ = _sound.ContinueWith(
+            loaded =>
+            {
+                // A clip disposed while it was still loading stays silent.
+                lock (_completion)
+                {
+                    if (!_completion.Task.IsCompleted)
+                    {
+                        _stream.Start(loaded.Result, speed, _completion);
+                    }
+                }
+            },
+            CancellationToken.None,
+            TaskContinuationOptions.OnlyOnRanToCompletion,
+            TaskScheduler.Default);
+
+        public void Dispose()
+        {
+            lock (_completion)
+            {
+                _stream.Stop(_completion);
+            }
+        }
+    }
+}

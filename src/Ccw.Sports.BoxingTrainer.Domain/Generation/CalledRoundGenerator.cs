@@ -89,7 +89,7 @@ public sealed class CalledRoundGenerator
             }
 
             var perform = CallTiming.Perform(combination, _options.Skill, _options.Intensity, memorised: false);
-            var slot = CallTiming.PlannedSpeech(combination.Length, _options.Skill) + perform;
+            var slot = CallTiming.PlannedSpeech(combination.Length, _options.Skill) + CallTiming.AtNominalPace(perform);
 
             // The end of the flow is kept free for the exercises still waiting: a call that would eat into it gives way to the next one.
             if (exercises.Count > 0 && planned + slot > flowTime - (ExerciseLength * exercises.Count))

@@ -724,7 +724,7 @@
   </data>
   <data name="ActiveWorkoutPaceFormat" xml:space="preserve">
     <value>Pace {0}</value>
-    <comment>Label on the workout screen showing how fast the commands are given compared to the plan: {0} is a percentage such as 125%. Keep the placeholder. ccw-localization-max-chars: 16</comment>
+    <comment>Label on the workout screen showing how fast the commands are given compared to normal: {0} is a multiplier such as 1.2×. Keep the placeholder. ccw-localization-max-chars: 16</comment>
   </data>
   <data name="ActiveWorkoutNoWorkout" xml:space="preserve">
     <value>No workout selected</value>
@@ -746,9 +746,13 @@
     <value>Faster</value>
     <comment>Large button on the workout screen: the trainer should give the commands more quickly. ccw-localization-max-chars: 14</comment>
   </data>
-  <data name="ActiveWorkoutSkipButton" xml:space="preserve">
-    <value>Skip drill</value>
-    <comment>Button on the workout screen that skips the current drill (one exercise combination) and moves on to the next one. ccw-localization-max-chars: 22</comment>
+  <data name="ActiveWorkoutSkipRoundButton" xml:space="preserve">
+    <value>Skip round</value>
+    <comment>Button on the workout screen, shown during a training round, that ends the whole round and moves on to what follows it. ccw-localization-max-chars: 22</comment>
+  </data>
+  <data name="ActiveWorkoutSkipRestButton" xml:space="preserve">
+    <value>Skip rest</value>
+    <comment>Button on the workout screen, shown during the rest between two rounds, that ends the rest so the next round starts at once. ccw-localization-max-chars: 22</comment>
   </data>
   <data name="ActiveWorkoutEndButton" xml:space="preserve">
     <value>End</value>
@@ -1204,11 +1208,11 @@
   </data>
   <data name="ActiveWorkoutSkipWarmUpButton" xml:space="preserve">
     <value>Skip warm-up</value>
-    <comment>Button on the workout screen, shown only during the warm-up, that ends the whole warm-up and moves on to the training rounds. ccw-localization-max-chars: 32</comment>
+    <comment>Button on the workout screen, shown during the warm-up, that ends the whole warm-up and moves on to the training rounds. ccw-localization-max-chars: 22</comment>
   </data>
   <data name="ActiveWorkoutSkipCoolDownButton" xml:space="preserve">
     <value>Skip cool-down</value>
-    <comment>Button on the workout screen, shown only during the cooldown, that ends the whole cooldown and finishes the workout. ccw-localization-max-chars: 32</comment>
+    <comment>Button on the workout screen, shown during the cooldown, that ends the whole cooldown and finishes the workout. ccw-localization-max-chars: 22</comment>
   </data>
   <data name="SummaryCalledCombinations" xml:space="preserve">
     <value>Called combinations: {0}</value>

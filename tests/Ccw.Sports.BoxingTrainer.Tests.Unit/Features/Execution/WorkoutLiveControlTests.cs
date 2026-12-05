@@ -1,4 +1,6 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
+using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
@@ -35,55 +37,137 @@ public sealed class WorkoutLiveControlTests
         Assert.That(rig.Plays("speeding-up").Count(), Is.EqualTo(1));
     }
 
-    [Test]
-    public async Task SkipDrill_MovesStraightToTheNextDrill()
+    [TestCase(PaceDirection.Faster, "speeding-up")]
+    [TestCase(PaceDirection.Slower, "slowing-down")]
+    public async Task PaceButtons_ASeriesOfTapsIsAnnouncedOnce(PaceDirection direction, string line)
     {
         var rig = new ExecutionTestRig();
         var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
         await rig.Pump(TimeSpan.FromSeconds(3));
-        Assert.That(rig.Engine.Snapshot!.DrillIndex, Is.EqualTo(0));
 
-        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.True);
-        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.False, "a drill skip cannot be requested twice before the workout advances");
+        for (var i = 0; i < 4; i++)
+        {
+            rig.Control.Handle(new AdjustPaceCommand(direction));
+            await rig.Pump(TimeSpan.FromSeconds(1));
+        }
+
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(rig.Plays(line).Count(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task PaceButtons_ATapAfterAQuietSpellIsAnnouncedAgain()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
+        await rig.Pump(TimeSpan.FromSeconds(3));
+
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        await rig.Pump(TimeSpan.FromSeconds(5));
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(rig.Plays("speeding-up").Count(), Is.EqualTo(2));
+    }
+
+    [Test]
+    public async Task PaceButtons_ASecondSeriesIsAnnouncedWhileTheFirstConfirmationIsStillBeingSaid()
+    {
+        var rig = new ExecutionTestRig(new Dictionary<string, int> { ["speeding-up"] = 6000 });
+        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
+        await rig.Pump(TimeSpan.FromSeconds(3));
+
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        await rig.Pump(TimeSpan.FromSeconds(4));
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(rig.Plays("speeding-up").Count(), Is.EqualTo(2));
+    }
+
+    [Test]
+    public async Task PaceButtons_AConfirmationStillWaitingForTheVoiceCoversLaterTaps()
+    {
+        var rig = new ExecutionTestRig(new Dictionary<string, int> { ["cross"] = 8000 });
+        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
+        await rig.Pump(TimeSpan.FromSeconds(3));
+        _ = rig.Audio.Handle(new EnqueueAudioCueCommand([new AudioFragmentKey(AudioFragmentCategory.Technique, "cross")], AudioCuePriority.High), CancellationToken.None);
+        await rig.Pump(TimeSpan.FromSeconds(1));
+
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        await rig.Pump(TimeSpan.FromSeconds(4));
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(rig.Plays("speeding-up").Count(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task PaceButtons_AnEarlierConfirmationStartingDoesNotCountForTheOneStillWaiting()
+    {
+        var rig = new ExecutionTestRig(new Dictionary<string, int> { ["cross"] = 5000, ["speeding-up"] = 4000 });
+        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
+        await rig.Pump(TimeSpan.FromSeconds(3));
+        _ = rig.Audio.Handle(new EnqueueAudioCueCommand([new AudioFragmentKey(AudioFragmentCategory.Technique, "cross")], AudioCuePriority.High), CancellationToken.None);
+        await rig.Pump(TimeSpan.FromSeconds(1));
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Slower));
+        // The voice is free again four seconds later, so by now the taps are further apart than one series.
+        for (var i = 0; i < 100 && !rig.Plays("speeding-up").Any(); i++)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        Assert.That(rig.Plays("speeding-up").Count(), Is.EqualTo(1), "the first confirmation is being said");
+        Assert.That(rig.Plays("slowing-down"), Is.Empty, "the second one still waits");
+
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Slower));
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(rig.Plays("slowing-down").Count(), Is.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Skip_EndsTheRoundAtOnceAndTheRestBeforeTheNextOne()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoRoundPlan()));
+        await rig.Pump(TimeSpan.FromSeconds(5));
+
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.True);
         await rig.Pump(TimeSpan.FromMilliseconds(500));
+        Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Resting), "the rest of the skipped round still runs");
 
-        Assert.That(rig.Engine.Snapshot!.DrillIndex, Is.EqualTo(1));
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.True);
+        await rig.Pump(TimeSpan.FromMilliseconds(500));
+        Assert.That((rig.Engine.Snapshot!.State, rig.Engine.Snapshot.BlockIndex), Is.EqualTo((WorkoutExecutionState.Active, 1)));
+
         var summary = await rig.PumpUntilDone(run, Limit);
         Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
-        Assert.That(summary.TrainingElapsed, Is.EqualTo(TimeSpan.FromSeconds(20)).Within(250).Milliseconds, "the round keeps its length");
+        Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(5 + 20).Within(1.5), "only the last round runs in full");
     }
 
     [Test]
-    public async Task SkipDrill_OnTheLastDrillEndsTheDrillsOfTheRoundAndWaitsForItsEnd()
+    public async Task Skip_IsIgnoredWithNothingRunning()
     {
         var rig = new ExecutionTestRig();
-        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
-        await rig.Pump(TimeSpan.FromSeconds(14));
-        Assert.That(rig.Engine.Snapshot!.DrillIndex, Is.EqualTo(1));
-
-        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.True);
-        await rig.Pump(TimeSpan.FromMilliseconds(500));
-
-        Assert.That(rig.Engine.Snapshot!.DrillIndex, Is.EqualTo(-1));
-        var summary = await rig.PumpUntilDone(run, Limit);
-        Assert.That(summary.TrainingElapsed, Is.EqualTo(TimeSpan.FromSeconds(20)).Within(250).Milliseconds);
-    }
-
-    [Test]
-    public async Task SkipDrill_IsIgnoredWithoutARunningDrill()
-    {
-        var rig = new ExecutionTestRig();
-        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.False, "nothing running");
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.False, "nothing running");
         var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
         await rig.Pump(TimeSpan.FromMilliseconds(200));
-        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.False, "still preparing");
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.False, "still preparing");
 
         await rig.Pump(TimeSpan.FromSeconds(3));
         rig.Control.Handle(new PauseWorkoutCommand());
-        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.False, "paused");
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.False, "paused");
         rig.Control.Handle(new ResumeWorkoutCommand());
         await rig.PumpUntilDone(run, Limit);
     }
+
+    private static WorkoutPlan TwoRoundPlan() => WorkoutPlanFixtures.Workout([
+        WorkoutPlanFixtures.Round("r1", 20, 30, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10)),
+        WorkoutPlanFixtures.Round("r2", 20, 0, WorkoutPlanFixtures.Drill("d2", DrillExecutionMode.Conditioning, 10)),
+    ]);
 
     [Test]
     public async Task AudioSession_IsHeldForTheWholeRunAndReleased()

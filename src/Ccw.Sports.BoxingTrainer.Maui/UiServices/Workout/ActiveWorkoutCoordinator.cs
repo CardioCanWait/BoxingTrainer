@@ -11,7 +11,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 /// <summary>
 /// The workout screen's single doorway to the execution engine. It gathers the engine's start, live-control and recovery services behind one
 /// small surface so the view model depends on one collaborator, keeps no state of its own, and turns the engine's commands into plain method calls
-/// (<c>Pause()</c>, <c>Slower()</c>, <c>SkipDrill()</c>). Every method returns whether the engine accepted it; the engine ignores a request that makes no
+/// (<c>Pause()</c>, <c>Slower()</c>, <c>Skip()</c>). Every method returns whether the engine accepted it; the engine ignores a request that makes no
 /// sense in its current state, for example a pace change during the get-ready lead-in.
 /// </summary>
 public sealed class ActiveWorkoutCoordinator(
@@ -46,11 +46,8 @@ public sealed class ActiveWorkoutCoordinator(
     /// <summary>Speeds the commands up one step; true when the pace changed.</summary>
     public bool Faster() => controls.Handle(new AdjustPaceCommand(PaceDirection.Faster)) is not null;
 
-    /// <summary>Skips the drill being run.</summary>
-    public bool SkipDrill() => controls.Handle(new SkipDrillCommand());
-
-    /// <summary>Skips the warm-up or cool-down being run.</summary>
-    public bool SkipBlock() => controls.Handle(new SkipBlockCommand());
+    /// <summary>Skips the warm-up, round, rest or cool-down being run.</summary>
+    public bool Skip() => controls.Handle(new SkipSegmentCommand());
 
     /// <summary>Switches between calling punches by name and by number, from the next command, and returns the new style.</summary>
     public TechniqueCueStyle ToggleCueStyle() => cueStyles.Handle(new ToggleCueStyleCommand());

@@ -136,7 +136,7 @@ public sealed class CalledGenerationTests
             {
                 Assert.That(drill.CommandInterval, Is.EqualTo(TimeSpan.FromMilliseconds(450)));
                 Assert.That(drill.PerformTime, Is.EqualTo(CallTiming.Perform(techniques, SkillLevel.Beginner, 5, memorised: false)));
-                Assert.That(drill.Duration, Is.EqualTo(CallTiming.PlannedSpeech(techniques.Count, SkillLevel.Beginner) + drill.PerformTime!.Value));
+                Assert.That(drill.Duration, Is.EqualTo(CallTiming.PlannedSpeech(techniques.Count, SkillLevel.Beginner) + CallTiming.AtNominalPace(drill.PerformTime!.Value)));
             });
         }
     }
