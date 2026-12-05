@@ -60,6 +60,62 @@ public sealed class EarlyStopTests
     }
 
     [Test]
+    public async Task ASkipJustAccepted_CountsBeforeTheEngineHasMovedOn()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout([
+            WorkoutPlanFixtures.Round("r1", 60, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10)),
+            WorkoutPlanFixtures.Round("r2", 40, 0, WorkoutPlanFixtures.Drill("d2", DrillExecutionMode.Conditioning, 10)),
+        ])));
+        await rig.Pump(TimeSpan.FromSeconds(5));
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.True);
+        Stop(rig);
+
+        var summary = await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(summary.EndedBeforeHalf, Is.False);
+    }
+
+    // The state changes into and out of a rest are published before the engine has moved to the next part of the plan.
+    [TestCase(WorkoutExecutionState.Resting, true, Description = "as the rest starts, 20 s of 70 s are passed")]
+    [TestCase(WorkoutExecutionState.Active, false, Description = "as the rest ends, 50 s of 70 s are passed")]
+    public async Task AStopAtTheEdgeOfARest_CountsOnlyWhatHasPassed(WorkoutExecutionState entered, bool beforeHalf)
+    {
+        var rig = new ExecutionTestRig();
+        var rested = false;
+        var stopped = false;
+        rig.Engine.SnapshotChanged += (_, snapshot) =>
+        {
+            rested |= snapshot.State == WorkoutExecutionState.Resting;
+            if (!stopped && rested && snapshot.State == entered)
+            {
+                stopped = true;
+                Stop(rig);
+            }
+        };
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan()));
+
+        var summary = await rig.PumpUntilDone(run, Limit);
+
+        Assert.That((summary.FinalState, summary.EndedBeforeHalf), Is.EqualTo((WorkoutExecutionState.Interrupted, beforeHalf)));
+    }
+
+    [Test]
+    public async Task TimeSpentPausedDoesNotCount()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan()));
+        await rig.Pump(TimeSpan.FromSeconds(10));
+        Assert.That(rig.Control.Handle(new PauseWorkoutCommand()), Is.True);
+        await rig.Pump(TimeSpan.FromSeconds(60));
+        Stop(rig);
+
+        var summary = await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(summary.EndedBeforeHalf, Is.True);
+    }
+
+    [Test]
     public async Task ACompletedRun_IsNeverEndedBeforeHalf()
     {
         var rig = new ExecutionTestRig();
