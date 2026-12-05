@@ -41,7 +41,7 @@ public sealed class OptionalBlocksTests
 
     private static WorkoutPlan Wrapped() => Workout(
         warmUp: Round("w", 120, 30, Exercise("w-d", "jumping-jacks", TechniqueCategory.WarmUp)),
-        coolDown: Round("c", 90, 0, Exercise("c-d", "plank", TechniqueCategory.CoolDown)));
+        coolDown: Round("c", 90, 0, [.. Enumerable.Range(1, 3).Select(i => Exercise($"c-d{i}", "plank", TechniqueCategory.CoolDown))]));
 
     private static DrillPlan Exercise(string drillId, string id, TechniqueCategory category) =>
         new(drillId, WorkoutObjective.Technique, DrillExecutionMode.Conditioning, [new TechniqueCall(id, category)], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
@@ -179,7 +179,7 @@ public sealed class OptionalBlocksTests
     public async Task Sheet_SwitchingABlockSavesTheChoiceUpdatesTheLengthAndStartsAccordingly()
     {
         var sheet = await OpenSheetAsync(Wrapped());
-        Assert.That(sheet.Subtitle, Is.EqualTo("2 rounds · 14 min"));
+        Assert.That(sheet.Subtitle, Is.EqualTo("2 rounds · 13 min"));
 
         sheet.IncludeWarmUp = false;
         sheet.IncludeCoolDown = false;
@@ -219,7 +219,8 @@ public sealed class OptionalBlocksTests
     public async Task Sheet_WhenExclusionsShortenTheReplacement_ShowsTheShorterLength(bool namingTheSport)
     {
         var stored = Workout(warmUp: Round("w", 600, 0, CalledDrill("w-d")));
-        string[] excluded = [.. TechniqueCatalog.Default.InCategory(TechniqueCategory.WarmUp).Select(t => t.Id).Except(["light-bounce", "march-high-knees"])];
+        // Exclusions only shorten a warm-up with nothing left in it: otherwise it keeps its set length.
+        string[] excluded = [.. TechniqueCatalog.Default.InCategory(TechniqueCategory.WarmUp).Select(t => t.Id)];
         _store.Stored = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, excludedTechniqueIds: excluded);
         var texts = new WorkoutTexts();
         Func<WorkoutPlan, string> summary = namingTheSport ? texts.SportSummary : texts.Summary;

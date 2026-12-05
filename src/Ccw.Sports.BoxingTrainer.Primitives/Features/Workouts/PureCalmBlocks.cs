@@ -9,7 +9,7 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 /// Gives a workout the warm-up of the current draw and brings a stored or published one up to the rule that the warm-up and cool-down hold no fighting. An existing
 /// warm-up is always planned again by <see cref="WarmUpCoolDownPlanner"/>, seeded from the workout and the draw, so it changes from one draw to the next and stays
 /// the same while the draw does (a workout that can still be continued is rebuilt exactly). A cool-down is planned again only when it is not made of its own
-/// exercises; the training rounds are untouched. A changed plan gets a marked id naming its new exercises, so a checkpoint is only resumed on exactly the blocks
+/// exercises or does not last exactly as long as they do (stored with time for announcements); the training rounds are untouched. A changed plan gets a marked id naming its new exercises, so a checkpoint is only resumed on exactly the blocks
 /// it was saved for; <see cref="PureOptionalBlocks.SourceId"/> gives the original id back. Applied when the Start Workout pop-up opens and when a workout is started
 /// without it, before the optional blocks are left out. Pure and deterministic.
 /// </summary>
@@ -26,7 +26,7 @@ public static class PureCalmBlocks
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(excludedTechniqueIds);
-        var oldCoolDown = plan.CoolDown is { } c && !HoldsOnly(c, TechniqueCategory.CoolDown) ? c : null;
+        var oldCoolDown = plan.CoolDown is { } c && !(HoldsOnly(c, TechniqueCategory.CoolDown) && LastsItsExercises(c)) ? c : null;
         if (plan.WarmUp is null && oldCoolDown is null)
         {
             return plan;
@@ -70,6 +70,9 @@ public static class PureCalmBlocks
         var mark = planId.IndexOf(Mark, StringComparison.Ordinal);
         return mark < 0 ? planId : planId[..mark];
     }
+
+    private static bool LastsItsExercises(RoundPlan block) =>
+        block.Duration.Ticks == block.Drills.Sum(drill => drill.Duration.Ticks);
 
     private static bool HoldsOnly(RoundPlan block, TechniqueCategory category) =>
         block.Drills.All(drill => drill.Techniques.All(call => call.Category == category));

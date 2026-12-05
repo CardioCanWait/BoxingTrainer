@@ -33,6 +33,17 @@ public sealed class PureCalmBlocksTests
     }
 
     [Test]
+    public void Apply_PlansAgainACoolDownStoredWithTimeForAnnouncements()
+    {
+        var current = PureCalmBlocks.Apply(WorkoutPlanFixtures.Workout(coolDown: Fighting("cooldown", 0)), []).CoolDown!;
+        var stored = new RoundPlan(current.Id, current.Focus, TimeSpan.FromSeconds(33 * current.Drills.Length), current.Drills, current.RelativeDifficulty, current.RestAfter);
+
+        var plan = PureCalmBlocks.Apply(WorkoutPlanFixtures.Workout(coolDown: stored), []);
+
+        Assert.That(plan.CoolDown!.Duration, Is.EqualTo(TimeSpan.FromSeconds(30 * plan.CoolDown.Drills.Length)));
+    }
+
+    [Test]
     public void Apply_LeavesACalmWorkoutAsItIs()
     {
         var calm = PureCalmBlocks.Apply(WorkoutPlanFixtures.Workout(warmUp: Fighting("warmup", 20), coolDown: Fighting("cooldown", 0)), []);
