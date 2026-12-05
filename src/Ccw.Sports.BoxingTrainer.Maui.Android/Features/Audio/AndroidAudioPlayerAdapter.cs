@@ -1,21 +1,23 @@
 using Android.Content;
 using Android.Media;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio.Output;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 
 /// <summary>
-/// Android implementation of <see cref="IAudioPlayerPort"/>. Each fragment is resolved from the named voice pack (<see cref="AndroidVoicePackSource"/>),
-/// played with a MediaPlayer tagged as navigation-guidance speech so it is routed to speaker, wired or Bluetooth output like a coach's voice, and
-/// preceded by a transient may-duck audio focus request (<see cref="AndroidAudioFocus"/>) so external music is lowered while the coach speaks.
-/// Calls are sequential, as the scheduler guarantees; each fragment gets a fresh player, which for an announced fragment (<see cref="Prepare"/>) is already
-/// got ready while the one before it plays. At most one such player waits; it is released when another fragment is asked for or the scheduler discards it. Interruptions surface as <see cref="AudioInterruptedException"/>.
-/// Works without an <see cref="IAudioSessionPort"/> session, but the process may then be frozen when the app is in the background.
+/// Android implementation of <see cref="IAudioPlayerPort"/>. Each fragment of the named voice pack is loaded into the clip output
+/// (<see cref="IAndroidClipOutput"/>, which alone knows how sound is made), tagged as navigation-guidance speech so it is routed to speaker, wired or
+/// Bluetooth output like a coach's voice, and preceded by a transient may-duck audio focus request (<see cref="AndroidAudioFocus"/>) so external music is
+/// lowered while the coach speaks. Calls are sequential, as the scheduler guarantees; an announced fragment (<see cref="Prepare"/>) is loaded while the one
+/// before it plays. At most one such fragment waits; it is released when another one is asked for or the scheduler discards it. Interruptions surface as
+/// <see cref="AudioInterruptedException"/>. Works without an <see cref="IAudioSessionPort"/> session, but the process may then be frozen when the app is in
+/// the background.
 /// </summary>
 public sealed class AndroidAudioPlayerAdapter : IAudioPlayerPort
 {
-    private readonly AudioAttributes _attributes;
+    private readonly IAndroidClipOutput _output;
     private readonly AndroidAudioFocus _focus;
     private readonly object _gate = new();
     private (string AssetFolder, AudioFragmentKey Key, AndroidFragmentPlayback Playback)? _next;
@@ -23,11 +25,13 @@ public sealed class AndroidAudioPlayerAdapter : IAudioPlayerPort
     /// <summary>Creates the adapter for the application context.</summary>
     public AndroidAudioPlayerAdapter()
     {
-        _attributes = new AudioAttributes.Builder()!
+        var attributes = new AudioAttributes.Builder()!
             .SetUsage(AudioUsageKind.AssistanceNavigationGuidance)!
             .SetContentType(AudioContentType.Speech)!
             .Build()!;
-        _focus = new AndroidAudioFocus(Context, _attributes);
+        _focus = new AndroidAudioFocus(Context, attributes);
+        // The one place that chooses the audio technology.
+        _output = new AudioTrackClipOutput(Context, attributes);
     }
 
     private static Context Context => global::Android.App.Application.Context;
@@ -77,13 +81,10 @@ public sealed class AndroidAudioPlayerAdapter : IAudioPlayerPort
         }
     }
 
-    private AndroidFragmentPlayback Create(AudioManifest manifest, AudioFragmentKey key)
-    {
-        using var source = AndroidVoicePackSource.Open(Context, manifest.AssetFolder, key);
-        return new AndroidFragmentPlayback(Context, _focus, _attributes, source);
-    }
+    private AndroidFragmentPlayback Create(AudioManifest manifest, AudioFragmentKey key) =>
+        new(Context, _focus, _output.Load(manifest.AssetFolder, key));
 
-    /// <summary>The waiting player when it is for this fragment and still usable; any other one is released.</summary>
+    /// <summary>The waiting fragment when it is for this one and still usable; any other one is released.</summary>
     private AndroidFragmentPlayback? TakeNext(AudioManifest manifest, AudioFragmentKey key)
     {
         lock (_gate)

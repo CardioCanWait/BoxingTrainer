@@ -9,7 +9,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 /// Finds the recording of one fragment of a named voice pack. Downloaded packs live in the app's private files folder and shipped packs in the
 /// APK assets, both using the relative layout of <see cref="PureVoicePackLayout"/>; the files folder wins so a downloaded pack can replace a bundled
 /// one with the same id. Only the named pack is ever consulted, never "the active one". Bundled recordings must be stored uncompressed in the APK
-/// (m4a, mp3 and ogg are by default) because MediaPlayer reads them through a file descriptor.
+/// (m4a, mp3 and ogg are by default) because they are read through a file descriptor.
 /// </summary>
 internal static class AndroidVoicePackSource
 {
