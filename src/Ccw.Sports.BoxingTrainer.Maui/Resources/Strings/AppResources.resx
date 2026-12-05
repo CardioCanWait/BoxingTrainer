@@ -412,11 +412,11 @@
   </data>
   <data name="HomeGoalsHeading" xml:space="preserve">
     <value>Train by goal</value>
-    <comment>Heading above the row of goal cards on the home screen; the cards are workouts grouped by what the user wants to train (technique, coordination, high intensity, aerobic conditioning). ccw-localization-max-chars: 32</comment>
+    <comment>Heading above the row of goal cards on the home screen; the cards are workouts grouped by what the user wants to train (technique, coordination, HIIT, aerobic conditioning). ccw-localization-max-chars: 32</comment>
   </data>
   <data name="HomeGoalHighIntensityTitle" xml:space="preserve">
-    <value>High intensity</value>
-    <comment>Title of the home goal card for high-intensity training: short, hard rounds. ccw-localization-max-chars: 26</comment>
+    <value>HIIT</value>
+    <comment>Title of the home goal card for high-intensity interval training (HIIT): short, hard rounds. ccw-localization-max-chars: 26 ccw-localization-invariant: HIIT is the international acronym and is not translated.</comment>
   </data>
   <data name="HomeGoalOxygenTitle" xml:space="preserve">
     <value>Oxygen conditioning</value>
@@ -432,14 +432,14 @@
   </data>
   <data name="HomeGoalHighIntensityDescription" xml:space="preserve">
     <value>Short, hard rounds</value>
-    <comment>One-line description under the High intensity home goal card: short rounds worked at maximum effort. ccw-localization-max-chars: 40</comment>
+    <comment>One-line description under the HIIT home goal card: short rounds worked at maximum effort. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="HomeGoalOxygenDescription" xml:space="preserve">
     <value>Steady aerobic work</value>
     <comment>One-line description under the Oxygen conditioning home goal card: a steady aerobic workout. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="HomeRecommendedHeading" xml:space="preserve">
-    <value>Recommended for You</value>
+    <value>Today, try this</value>
     <comment>Small heading of the prominent card on the home screen that offers one workout picked for the user; tapping the card starts it. ccw-localization-max-chars: 32</comment>
   </data>
   <data name="HomeStartButton" xml:space="preserve">
@@ -479,8 +479,8 @@
     <comment>Name of a training objective: steady cardio endurance work. Used as a workout title. ccw-localization-max-chars: 30</comment>
   </data>
   <data name="ObjectiveHighIntensity" xml:space="preserve">
-    <value>High-Intensity Intervals</value>
-    <comment>Name of a training objective: short hard intervals with rests. Used as a workout title. ccw-localization-max-chars: 36</comment>
+    <value>HIIT</value>
+    <comment>Name of a training objective, high-intensity interval training (HIIT): short hard intervals with rests. Used as a workout title. ccw-localization-max-chars: 36 ccw-localization-invariant: HIIT is the international acronym and is not translated.</comment>
   </data>
   <data name="ObjectiveFight" xml:space="preserve">
     <value>Fight Simulation</value>
@@ -1128,7 +1128,7 @@
   </data>
   <data name="GoalExplainHighIntensity" xml:space="preserve">
     <value>Short, hard intervals with controlled recovery.</value>
-    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'high-intensity intervals' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
+    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'HIIT' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
   </data>
   <data name="GoalExplainFight" xml:space="preserve">
     <value>Rounds that imitate a real fight, mixing attack and defence.</value>

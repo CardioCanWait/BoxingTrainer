@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:wk="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout"
+             xmlns:views="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Home.Views"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Home.ViewModels"
              x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Home.Views.HomePage"
              x:DataType="vm:HomeViewModel"
@@ -27,12 +28,13 @@
                                      Spacing="2"
                                      VerticalOptions="End">
                     <Label Text="{x:Static res:AppResources.HomeRecommendedHeading}" Style="{StaticResource HeroCaption}" />
-                    <Label Text="{Binding CardTitle}" Style="{StaticResource HeroTitle}" LineBreakMode="TailTruncation" MaxLines="1" />
+                    <views:FittedTitle Text="{Binding CardTitle}" TitleStyle="{StaticResource HeroTitle}"
+                                       LargestFontSize="{StaticResource FontSizeDisplay}" SmallestFontSize="{StaticResource FontSizeTitle}" />
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingMd}">
                         <VerticalStackLayout VerticalOptions="Center" Spacing="2">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingSm}">
                                 <Label Text="{StaticResource IconTimer}" Style="{StaticResource HeroMetadataIcon}" />
-                                <Label Grid.Column="1" Text="{Binding CardSummary}" Style="{StaticResource HeroMetadataText}" LineBreakMode="WordWrap" MaxLines="2" />
+                                <Label Grid.Column="1" Text="{Binding CardSummary}" Style="{StaticResource HeroMetadataText}" LineBreakMode="WordWrap" />
                             </Grid>
                             <Label Text="{Binding CardReason}" Style="{StaticResource CaptionText}" LineBreakMode="TailTruncation" MaxLines="2" />
                         </VerticalStackLayout>
