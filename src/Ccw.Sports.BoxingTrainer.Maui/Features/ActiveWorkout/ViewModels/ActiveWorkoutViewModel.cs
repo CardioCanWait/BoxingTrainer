@@ -15,7 +15,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels;
 /// <summary>
 /// View model of the active workout screen. It starts the plan handed over through <see cref="WorkoutLaunchService"/> on the execution engine (through
 /// <see cref="ActiveWorkoutCoordinator"/>), shows what the engine reports (status headline, countdown, current combination, pace) and forwards the large
-/// Pause/Resume, Slower, Faster, Skip and names-or-numbers buttons. The countdown is read live from the engine several times a second, and also whenever the engine reports a
+/// Pause/Resume, Slower, Faster, Skip and names-or-numbers buttons, and on leaving opens the feedback survey for a workout that was really taken. The countdown is read live from the engine several times a second, and also whenever the engine reports a
 /// change, so state changes appear at once. Values are always assigned on the thread that created the view model (the UI thread in the app).
 /// </summary>
 public partial class ActiveWorkoutViewModel : ObservableObject
@@ -384,8 +384,11 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         }
     }
 
-    /// <summary>The Done button after the workout ended: opens the survey about the recorded session, or just leaves when nothing was recorded.</summary>
+    /// <summary>
+    /// The Done button after the workout ended: opens the survey about the recorded session, or just leaves when nothing was recorded or the workout was
+    /// ended before half of it, which is too little to ask how it was.
+    /// </summary>
     [RelayCommand]
     private Task CloseAsync() =>
-        Summary is { HistoryEntryId: { } entryId } ? _navigation.NavigateToSurveyAsync(entryId) : _navigation.NavigateBackAsync();
+        Summary is { HistoryEntryId: { } entryId, EndedBeforeHalf: false } ? _navigation.NavigateToSurveyAsync(entryId) : _navigation.NavigateBackAsync();
 }

@@ -282,4 +282,25 @@ public sealed class ExecutionPrimitivesTests
         Assert.That(paused.IsPaused && paused.State == WorkoutExecutionState.Resting, Is.True);
         Assert.That(paused, Is.Not.EqualTo(new WorkoutCheckpoint("w1", saved, 2, WorkoutExecutionState.Resting, false, TimeSpan.FromSeconds(12), 1, TimeSpan.FromSeconds(3), TimeSpan.FromMinutes(7), 80, [new PaceAdjustment(TimeSpan.FromMinutes(1), 80)])));
     }
+
+    // Warm-up 60 s + 10 s rest, two rounds of 100 s with 30 s between them, no rest after the last: 300 s.
+    private static WorkoutPlan PositionPlan() => WorkoutPlanFixtures.Workout(
+        [WorkoutPlanFixtures.Round("r1", 100, 30, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10)), WorkoutPlanFixtures.Round("r2", 100, 0, WorkoutPlanFixtures.Drill("d2", DrillExecutionMode.Conditioning, 10))],
+        warmUp: WorkoutPlanFixtures.Round("w", 60, 10, WorkoutPlanFixtures.Drill("w-d", DrillExecutionMode.Conditioning, 10)));
+
+    [TestCase(0, false, 0, 0)]
+    [TestCase(0, false, 75, 60, Description = "a warm-up that overran counts as its planned length")]
+    [TestCase(0, true, 4, 64)]
+    [TestCase(1, false, 25, 95)]
+    [TestCase(1, true, 90, 200)]
+    [TestCase(2, false, 40, 240)]
+    public void Timeline_PositionIsThePlannedTimePassed(int block, bool resting, int inSegment, int expected) =>
+        Assert.That(PureWorkoutTimeline.Position(PureWorkoutTimeline.Blocks(PositionPlan()), block, resting, TimeSpan.FromSeconds(inSegment)), Is.EqualTo(TimeSpan.FromSeconds(expected)));
+
+    [TestCase(0, true)]
+    [TestCase(149, true)]
+    [TestCase(150, false)]
+    [TestCase(151, false)]
+    public void Timeline_BeforeHalfMeansLessThanHalfOfThePlannedTime(int position, bool expected) =>
+        Assert.That(PureWorkoutTimeline.IsBeforeHalf(PositionPlan(), TimeSpan.FromSeconds(position)), Is.EqualTo(expected));
 }

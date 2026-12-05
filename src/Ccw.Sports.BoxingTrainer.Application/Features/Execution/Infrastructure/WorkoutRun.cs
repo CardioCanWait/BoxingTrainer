@@ -63,6 +63,7 @@ internal sealed class WorkoutRun
     private bool _stopRequested;
     private bool _pausedByStopRequest;
     private bool _stopConfirmed;
+    private bool _endedBeforeHalf;
     private bool _skipRequested;
     // While a round repeats its calls: the drill it will carry on with, which a checkpoint records so that a recovered round does not repeat exercises.
     private int? _repeatingBefore;
@@ -354,6 +355,7 @@ internal sealed class WorkoutRun
             }
 
             _stopConfirmed = true;
+            _endedBeforeHalf = PureWorkoutTimeline.IsBeforeHalf(_plan, PlanPosition());
             _state = next;
             _pausedFrom = null;
             _stopRequested = false;
@@ -372,6 +374,20 @@ internal sealed class WorkoutRun
         }
 
         return true;
+    }
+
+    /// <summary>How far into the planned time the run is; call while holding the lock and before the clock leaves the running segment.</summary>
+    private TimeSpan PlanPosition()
+    {
+        var blocks = PureWorkoutTimeline.Blocks(_plan);
+        if (_blockIndex < 0)
+        {
+            // Before the first block: nothing has passed, unless a recovered run is ended before it went on from where it was left.
+            return _resume is null ? TimeSpan.Zero : PureWorkoutTimeline.Position(blocks, _resume.BlockIndex, _resume.State == WorkoutExecutionState.Resting, _resume.ElapsedInSegment);
+        }
+
+        var running = _state == WorkoutExecutionState.Paused ? _pausedFrom : _state;
+        return PureWorkoutTimeline.Position(blocks, _blockIndex, running == WorkoutExecutionState.Resting, _clock.Elapsed - _segmentStart);
     }
 
     private bool PauseLocked()
@@ -466,7 +482,7 @@ internal sealed class WorkoutRun
         _cts.Dispose();
         lock (_gate)
         {
-            return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded, outcome == HistoryOutcome.Recorded ? _recordedEntryId : null);
+            return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded, outcome == HistoryOutcome.Recorded ? _recordedEntryId : null, _endedBeforeHalf);
         }
     }
 

@@ -24,7 +24,8 @@ public sealed record WorkoutBlock(int Index, WorkoutBlockKind Kind, RoundPlan Ro
 
 /// <summary>
 /// Flattens a <see cref="WorkoutPlan"/> into the order the engine runs it (warm-up, rounds, cooldown) with the rest after
-/// each block, matching how <see cref="WorkoutPlan.TotalDuration"/> counts time. Pure and deterministic.
+/// each block, matching how <see cref="WorkoutPlan.TotalDuration"/> counts time. It also says how far into that planned time a
+/// position of a run lies, which the engine uses to tell a workout abandoned early from one that was really taken. Pure and deterministic.
 /// </summary>
 public static class PureWorkoutTimeline
 {
@@ -33,6 +34,31 @@ public static class PureWorkoutTimeline
     {
         ArgumentNullException.ThrowIfNull(plan);
         return Blocks(plan).SelectMany(block => block.Round.Drills);
+    }
+
+    /// <summary>
+    /// The planned time that lies behind a position: everything before the block (or before the rest after it), skipped parts included, plus the time inside
+    /// the current block or rest, which counts no further than its planned length however long it really ran.
+    /// </summary>
+    /// <param name="blocks">The running order, from <see cref="Blocks"/>.</param>
+    /// <param name="blockIndex">Zero-based block of the position.</param>
+    /// <param name="resting">True when the position is in the rest after that block.</param>
+    /// <param name="segmentElapsed">Time inside that block or rest.</param>
+    public static TimeSpan Position(IReadOnlyList<WorkoutBlock> blocks, int blockIndex, bool resting, TimeSpan segmentElapsed)
+    {
+        ArgumentNullException.ThrowIfNull(blocks);
+        var block = blocks[blockIndex];
+        var before = blocks.Take(blockIndex).Aggregate(TimeSpan.Zero, (sum, b) => sum + b.Round.Duration + b.RestAfter)
+            + (resting ? block.Round.Duration : TimeSpan.Zero);
+        var length = resting ? block.RestAfter : block.Round.Duration;
+        return before + (segmentElapsed < length ? segmentElapsed : length);
+    }
+
+    /// <summary>True when <paramref name="position"/> has not reached half of the planned time of <paramref name="plan"/>.</summary>
+    public static bool IsBeforeHalf(WorkoutPlan plan, TimeSpan position)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return position * 2 < plan.TotalDuration;
     }
 
     /// <summary>The blocks in running order.</summary>
