@@ -34,7 +34,7 @@
                         <VerticalStackLayout VerticalOptions="Center" Spacing="2">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource SpacingSm}">
                                 <Label Text="{StaticResource IconTimer}" Style="{StaticResource HeroMetadataIcon}" />
-                                <Label Grid.Column="1" Text="{Binding CardSummary}" Style="{StaticResource HeroMetadataText}" LineBreakMode="WordWrap" MaxLines="2" />
+                                <Label Grid.Column="1" Text="{Binding CardSummary}" Style="{StaticResource HeroMetadataText}" LineBreakMode="WordWrap" />
                             </Grid>
                             <Label Text="{Binding CardReason}" Style="{StaticResource CaptionText}" LineBreakMode="TailTruncation" MaxLines="2" />
                         </VerticalStackLayout>
