@@ -105,7 +105,7 @@ public sealed class StartWorkoutEntryPointTests
         Assert.That(_shown, Is.Not.Null);
         Assert.That(_shown!.Title, Is.EqualTo(card.Title));
         Assert.That(_shown.Subtitle, Is.EqualTo(card.Summary));
-        Assert.That(card.Title, Is.EqualTo("High intensity"));
+        Assert.That(card.Title, Is.EqualTo("HIIT"));
     }
 
     [Test]

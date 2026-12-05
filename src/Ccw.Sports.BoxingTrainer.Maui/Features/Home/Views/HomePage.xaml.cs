@@ -4,7 +4,7 @@ using CommunityToolkit.Maui.Extensions;
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Home.Views;
 
 /// <summary>
-/// The app's home screen: the prominent "Recommended for You" card that starts a workout with one tap. It loads the recommendation each time it appears,
+/// The app's home screen: the prominent "Today, try this" card that starts a workout with one tap. It loads the recommendation each time it appears,
 /// because finishing a workout changes what is recommended next.
 /// </summary>
 public partial class HomePage : ContentPage
