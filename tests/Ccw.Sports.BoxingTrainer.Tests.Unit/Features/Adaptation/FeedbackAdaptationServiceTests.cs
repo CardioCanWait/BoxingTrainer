@@ -86,15 +86,16 @@ public sealed class FeedbackAdaptationServiceTests
     }
 
     [Test]
-    public async Task Submit_SuccessiveSessions_AccumulateGradually()
+    public async Task Submit_SuccessiveSessions_EachStartFromTheirOwnFinishingPace()
     {
         await _history.AppendAsync(UserDataFixtures.History("h1", UserDataFixtures.Noon.AddDays(-1)));
-        await _history.AppendAsync(UserDataFixtures.History("h2", UserDataFixtures.Noon));
+        await _history.AppendAsync(new WorkoutHistoryEntry("h2", UserDataFixtures.Noon, CombatSport.Boxing, WorkoutObjective.Technique, TimeSpan.FromMinutes(20),
+            WorkoutCompletionStatus.Completed, [], finalPacePercent: 120));
 
         await _service.Handle(Submit("h1"));
         await _service.Handle(Submit("h2"));
 
-        Assert.That(_store.Stored!.PacePercent, Is.EqualTo(120), "each answer starts from what that session finished with");
+        Assert.That(_store.Stored!.PacePercent, Is.EqualTo(130), "each answer starts from what that session finished with");
         Assert.That(_store.Stored.AppliedFeedbackEntryIds, Has.Length.EqualTo(2));
     }
 
@@ -185,6 +186,13 @@ public sealed class FeedbackAdaptationServiceTests
         _store.Failure = new UserDataStoreException(UserDataStoreError.Unavailable, "disk full");
 
         Assert.ThrowsAsync<UserDataStoreException>(() => _service.Handle(Submit("h1")));
-        Assert.ThrowsAsync<UserDataStoreException>(() => _service.Handle(new GetAdaptationProfileQuery()));
+    }
+
+    [Test]
+    public async Task GetProfile_UnreadableProfile_FallsBackToStarterSoWorkoutsCanStillBeBuilt()
+    {
+        _store.Failure = new UserDataStoreException(UserDataStoreError.Malformed, "broken");
+
+        Assert.That(await _service.Handle(new GetAdaptationProfileQuery()), Is.EqualTo(AdaptationProfile.Starter));
     }
 }

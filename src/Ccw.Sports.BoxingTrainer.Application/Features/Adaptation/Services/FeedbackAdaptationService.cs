@@ -14,19 +14,29 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
 /// The read-modify-write is serialised, so two quick submissions never lose an update, and feedback for a session that was already applied changes nothing.
 /// Feedback is only accepted for the newest <see cref="AdaptationProfile.MaxRememberedFeedbackEntries"/> sessions, which guarantees that every applied session
 /// is still remembered by the profile while it can be submitted again (replaying an old session can never be applied twice). Reads fall back to
-/// <see cref="AdaptationProfile.Starter"/> for a new user. Storage problems (<see cref="UserDataStoreException"/>) propagate to the caller.
+/// <see cref="AdaptationProfile.Starter"/> for a new user. Storage problems (<see cref="UserDataStoreException"/>) propagate to the caller of the feedback operations,
+/// while reading the settings for a workout falls back to the starter profile.
 /// Persistence is the <see cref="ITrainingProfilePort"/> and the <see cref="IWorkoutHistoryPort"/>. Register as a singleton: it owns the lock.
 /// </summary>
 public sealed class FeedbackAdaptationService(ITrainingProfilePort profileStore, IWorkoutHistoryPort history)
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
 
-    /// <summary>Returns the stored profile, or the starter profile when none was stored.</summary>
-    /// <exception cref="UserDataStoreException">The stored profile cannot be read.</exception>
+    /// <summary>
+    /// Returns the settings to build and start workouts with: the stored profile, or the starter profile when none was stored or the stored one cannot be read,
+    /// so unreadable settings never keep the athlete from training.
+    /// </summary>
     public async Task<AdaptationProfile> Handle(GetAdaptationProfileQuery query, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(query);
-        return await profileStore.LoadAsync(ct).ConfigureAwait(false) ?? AdaptationProfile.Starter;
+        try
+        {
+            return await profileStore.LoadAsync(ct).ConfigureAwait(false) ?? AdaptationProfile.Starter;
+        }
+        catch (UserDataStoreException)
+        {
+            return AdaptationProfile.Starter;
+        }
     }
 
     /// <summary>Returns what answers about the given session would be applied to.</summary>

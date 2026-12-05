@@ -97,5 +97,5 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
 
     /// <inheritdoc />
     public override int GetHashCode() =>
-        HashCode.Combine(Id, CompletedAt, Sport, Objective, Duration, Status, WorkoutPlanId, ImmutableLists.Hash(PaceAdjustments));
+        HashCode.Combine(Id, CompletedAt, Sport, Objective, Duration, Status, WorkoutPlanId, HashCode.Combine(FinalPacePercent, ImmutableLists.Hash(PaceAdjustments)));
 }

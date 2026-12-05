@@ -496,7 +496,7 @@ internal sealed class WorkoutRun
         }
     }
 
-    /// <summary>A new workout starts at the pace the post-workout answers settled on; a continued one keeps the pace of its checkpoint. If the settings cannot be read the workout runs at the normal pace.</summary>
+    /// <summary>A new workout starts at the pace the post-workout answers settled on; a continued one keeps the pace of its checkpoint.</summary>
     private async Task TakeStartingPaceAsync()
     {
         if (_resume is not null || _startingPace is null)
@@ -504,17 +504,10 @@ internal sealed class WorkoutRun
             return;
         }
 
-        try
+        var pace = await _startingPace(_ct);
+        lock (_gate)
         {
-            var pace = await _startingPace(_ct);
-            lock (_gate)
-            {
-                _pacePercent = pace;
-            }
-        }
-        catch (UserDataStoreException)
-        {
-            // The normal pace is a safe start; the athlete can still change it.
+            _pacePercent = pace;
         }
     }
 
