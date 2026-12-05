@@ -11,6 +11,20 @@ public class PureTitleFitTests
     public void Words_SplitAtSpacesAndAfterHyphens() =>
         Assert.That(PureTitleFit.Words("High-Intensity  Intervals"), Is.EqualTo(new[] { "High-", "Intensity", "Intervals" }));
 
+    [TestCase("有酸素コンディショニング")]
+    [TestCase("综合体能")]
+    [TestCase("ความฟิตแบบแอโรบิก")]
+    public void Words_AreNone_ForScriptsThatWrapWithoutSpaces(string title) =>
+        Assert.That(PureTitleFit.Words(title), Is.Empty);
+
+    [Test]
+    public void Words_KeepTheSpacedWordsOfAMixedTitle() =>
+        Assert.That(PureTitleFit.Words("HIITトレーニング"), Is.EqualTo(new[] { "HIIT" }));
+
+    [Test]
+    public void Words_KeepKoreanWords_WhichAreSeparatedBySpaces() =>
+        Assert.That(PureTitleFit.Words("복합 컨디셔닝"), Is.EqualTo(new[] { "복합", "컨디셔닝" }));
+
     [Test]
     public void FontSize_KeepsTheLargestSize_WhenTheWidestWordFits() =>
         Assert.That(PureTitleFit.FontSize(52, 28, 250, 288), Is.EqualTo(52));
