@@ -1,4 +1,6 @@
 using System.Collections.Immutable;
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Queries;
@@ -16,7 +18,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 /// Backs the template catalog screen: lists the built-in templates by group, switches between the sports the user trains and plans a template on the picked
 /// sport with the equipment mode in the user's preferences. The catalog itself is static data; planning and the sport pick touch preferences.
 /// </summary>
-public sealed class WorkoutCatalogService(UserPreferencesService preferences, WorkoutPlanningService planning, TimeProvider time)
+public sealed class WorkoutCatalogService(UserPreferencesService preferences, WorkoutPlanningService planning, TimeProvider time, FeedbackAdaptationService adaptation)
 {
     /// <summary>Returns the templates grouped by <see cref="TemplateGroup"/> in display order.</summary>
     public ImmutableArray<IGrouping<TemplateGroup, WorkoutTemplate>> Handle(GetTemplateCatalogQuery query)
@@ -53,6 +55,7 @@ public sealed class WorkoutCatalogService(UserPreferencesService preferences, Wo
         var prefs = await preferences.Handle(new GetUserPreferencesQuery(), ct).ConfigureAwait(false);
         var seed = PureRecommendationRequest.SeedForDay(time.GetUtcNow());
         var request = PureWorkoutTemplateCatalog.ToRequest(template, prefs, seed);
-        return planning.Handle(new PlanWorkoutQuery(request, PureWorkoutTemplateCatalog.PlanId(template, prefs, seed))).Plan;
+        var settings = await adaptation.Handle(new GetAdaptationProfileQuery(), ct).ConfigureAwait(false);
+        return planning.Handle(new PlanWorkoutQuery(request.WithComboLengthStep(settings.ComboLengthStep), PureWorkoutTemplateCatalog.PlanId(template, prefs, seed))).Plan;
     }
 }

@@ -1,0 +1,54 @@
+using Ccw.Sports.BoxingTrainer.Domain.Planning;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
+using NUnit.Framework;
+
+namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
+
+/// <summary>The combination length setting in the generator: called combinations get at most one punch longer or shorter, and every template still builds.</summary>
+[TestFixture]
+public sealed class ComboLengthGenerationTests
+{
+    private static int Longest(WorkoutPlan plan) =>
+        plan.Rounds.SelectMany(r => r.Drills).Where(d => d.ExecutionMode == DrillExecutionMode.CalledCombination).Max(d => d.Techniques.Length);
+
+    [Test]
+    public void EveryTemplateBuildsWithEveryStep_AndTheLongestCombinationFollowsIt()
+    {
+        var planner = new WorkoutPlanner();
+        foreach (var sport in Enum.GetValues<CombatSport>())
+        {
+            foreach (var template in PureWorkoutTemplateCatalog.All)
+            {
+                var preferences = new UserPreferences([sport], TrainingMode.HeavyBag);
+                var request = PureWorkoutTemplateCatalog.ToRequest(template, preferences, 7);
+                var limit = template.Skill switch { SkillLevel.Beginner => 4, SkillLevel.Intermediate => 5, _ => 6 };
+                foreach (var step in new[] { -1, 0, 1 })
+                {
+                    var plan = planner.Plan(request.WithComboLengthStep(step));
+
+                    Assert.That(Longest(plan), Is.LessThanOrEqualTo(limit + step), $"{sport} {template.Id} {step}");
+                }
+            }
+        }
+    }
+
+    [Test]
+    public void LongerCombinationsActuallyAppear()
+    {
+        var planner = new WorkoutPlanner();
+        var preferences = UserPreferences.Default;
+        int Total(int step) => Enumerable.Range(0, 20)
+            .Sum(seed => Longest(planner.Plan(PureWorkoutTemplateCatalog.ToRequest(PureWorkoutTemplateCatalog.All[0], preferences, seed).WithComboLengthStep(step))));
+
+        Assert.That(Total(-1), Is.LessThan(Total(0)));
+        Assert.That(Total(1), Is.GreaterThan(Total(0)));
+    }
+
+    [TestCase(-2)]
+    [TestCase(2)]
+    public void AStepOfMoreThanOnePunchIsRejected(int step) =>
+        Assert.Throws<DomainValidationException>(() =>
+            PureWorkoutTemplateCatalog.ToRequest(PureWorkoutTemplateCatalog.All[0], UserPreferences.Default, 1).WithComboLengthStep(step));
+}

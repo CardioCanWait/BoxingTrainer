@@ -156,7 +156,7 @@ public sealed class WorkoutPlanner
         var rest = roundIndex == request.RoundCount - 1
             ? (request.IncludeCoolDown ? RestSchedulePolicy.TransitionRest : TimeSpan.Zero)
             : Min(RestSchedulePolicy.RestAfterRound(objective, intensity, request.Skill), request.Caps.MaxRest);
-        var options = new GenerationOptions(matrix, objective, intensity, request.Seed, request.Emphasis, request.TrainingMode, request.AllowConditioning);
+        var options = new GenerationOptions(matrix, objective, intensity, request.Seed, request.Emphasis, request.TrainingMode, request.AllowConditioning, request.ComboLengthStep);
         var preferred = missing.Count == 0 ? null : Preferred(request, matrix, roundIndex, missing);
         var round = new CalledRoundGenerator(options).Generate(
             $"r{roundIndex + 1}", request.RoundDuration, rest, firstOfSeveral: roundIndex == 0 && request.RoundCount > 1, preferred);

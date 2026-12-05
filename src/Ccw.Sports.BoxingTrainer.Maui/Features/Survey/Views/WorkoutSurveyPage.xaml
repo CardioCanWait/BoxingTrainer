@@ -61,6 +61,7 @@
             <Label Text="{x:Static res:AppResources.SurveyFailed}" IsVisible="{Binding HasFailed}" Style="{StaticResource ErrorText}" />
 
             <Button Text="{x:Static res:AppResources.SurveySubmitButton}" Command="{Binding SubmitCommand}" Style="{StaticResource LargeButton}" />
+            <Label Text="{Binding NextWorkoutText}" Style="{StaticResource CaptionText}" HorizontalTextAlignment="Center" Margin="0,-8,0,0" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

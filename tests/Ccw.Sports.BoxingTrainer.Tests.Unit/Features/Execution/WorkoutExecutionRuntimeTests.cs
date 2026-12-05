@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Queries;
@@ -34,6 +35,34 @@ public sealed class WorkoutExecutionRuntimeTests
         Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster)), Is.EqualTo(120));
         Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster)), Is.EqualTo(140));
         return (rig, await rig.PumpUntilDone(run, Limit));
+    }
+
+    [Test]
+    public async Task ANewWorkoutStartsAtThePaceTheAnswersSettledOn_AndRecordsThePaceItFinishedWith()
+    {
+        var rig = new ExecutionTestRig();
+        var engine = rig.EngineStartingFrom(AdaptationFixtures.Service(startingPace: 90));
+        var run = engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 20))));
+        await rig.Pump(TimeSpan.FromSeconds(3));
+
+        Assert.That(engine.Snapshot!.PacePercent, Is.EqualTo(90));
+        Assert.That(rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster)), Is.EqualTo(110));
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That((await rig.History.ListAsync()).Single().FinalPacePercent, Is.EqualTo(110));
+    }
+
+    [Test]
+    public async Task AContinuedWorkoutKeepsThePaceOfItsCheckpoint()
+    {
+        var rig = new ExecutionTestRig();
+        var engine = rig.EngineStartingFrom(AdaptationFixtures.Service(startingPace: 130));
+        var run = engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 10), SimpleRound("r2", 10)), CheckpointAt(1, WorkoutExecutionState.Active, 4, 14)));
+        await rig.Pump(TimeSpan.FromSeconds(2));
+
+        Assert.That(engine.Snapshot!.PacePercent, Is.EqualTo(80));
+        rig.Control.Handle(new ResumeWorkoutCommand());
+        await rig.PumpUntilDone(run, Limit);
     }
 
     [Test]

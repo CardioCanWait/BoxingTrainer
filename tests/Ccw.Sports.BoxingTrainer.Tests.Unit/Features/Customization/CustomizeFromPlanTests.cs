@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Customization.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Customization.Services;
@@ -206,7 +207,7 @@ public sealed class CustomizeFromPlanTests
     }
 
     private static CustomWorkoutService CreateService() =>
-        new(new UserPreferencesService(new InMemoryUserPreferencesPort()), new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()), new MutableClock(DateTimeOffset.UnixEpoch));
+        new(new UserPreferencesService(new InMemoryUserPreferencesPort()), new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()), new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
 
     private static CustomizeViewModel CreateViewModel() => new(
         CreateService(),

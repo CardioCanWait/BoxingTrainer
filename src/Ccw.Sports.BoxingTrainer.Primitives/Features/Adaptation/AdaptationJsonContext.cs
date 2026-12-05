@@ -8,6 +8,7 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Adaptation;
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     WriteIndented = true)]
 [JsonSerializable(typeof(TrainingProfileDocumentV1))]
+[JsonSerializable(typeof(TrainingProfileDocumentV2))]
 internal sealed partial class AdaptationJsonContext : JsonSerializerContext
 {
 }

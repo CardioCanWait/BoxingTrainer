@@ -2,7 +2,7 @@ using Ccw.Sports.BoxingTrainer.Maui.Features.Survey.ViewModels;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Survey.Views;
 
-/// <summary>The short feedback page shown after a workout: three questions answered on three-position sliders and one button that saves them. The system Back gesture saves the answers too.</summary>
+/// <summary>The short feedback page shown after a workout: two questions answered on three-position sliders, one button that saves them and a line saying what that does to the next workout. The system Back gesture saves the answers too.</summary>
 public partial class WorkoutSurveyPage : ContentPage
 {
     private readonly WorkoutSurveyViewModel _viewModel;

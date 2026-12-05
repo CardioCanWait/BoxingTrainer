@@ -46,6 +46,7 @@ public static class PureWorkoutHistoryJson
         DurationMs = PureUserDataJsonReader.ToMs(entry.Duration),
         Status = PureUserDataWireNames.ToWire(entry.Status),
         WorkoutPlanId = entry.WorkoutPlanId,
+        FinalPacePercent = entry.FinalPacePercent,
         PaceAdjustments = [.. entry.PaceAdjustments.Select(a => new PaceAdjustmentDtoV1 { OffsetMs = PureUserDataJsonReader.ToMs(a.Offset), PacePercent = a.PacePercent })],
     };
 
@@ -60,7 +61,8 @@ public static class PureWorkoutHistoryJson
         duration: PureUserDataJsonReader.ToDuration(e.DurationMs, "entry.durationMs"),
         status: PureUserDataWireNames.ParseStatus(e.Status),
         paceAdjustments: PureUserDataJsonReader.Items(e.PaceAdjustments, "entry.paceAdjustments").Select(FromDto).ToList(),
-        workoutPlanId: e.WorkoutPlanId);
+        workoutPlanId: e.WorkoutPlanId,
+        finalPacePercent: e.FinalPacePercent);
 
     private static PaceAdjustment FromDto(PaceAdjustmentDtoV1 a) => new(
         PureUserDataJsonReader.ToDuration(a.OffsetMs, "paceAdjustment.offsetMs"),

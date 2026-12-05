@@ -91,6 +91,19 @@ public sealed class UserDataJsonTests
     }
 
     [Test]
+    public void History_FinishingPace_RoundTripsAndDistinguishesEntries()
+    {
+        var plain = UserDataFixtures.History("h1");
+        var paced = new WorkoutHistoryEntry(plain.Id, plain.CompletedAt, plain.Sport, plain.Objective, plain.Duration, plain.Status, plain.PaceAdjustments,
+            plain.WorkoutPlanId, finalPacePercent: 130);
+
+        var roundTripped = PureWorkoutHistoryJson.Deserialize(PureWorkoutHistoryJson.Serialize([paced])).Single();
+
+        Assert.That(roundTripped.FinalPacePercent, Is.EqualTo(130));
+        Assert.That(roundTripped, Is.EqualTo(paced).And.Not.EqualTo(plain));
+    }
+
+    [Test]
     public void History_Empty_RoundTrips()
     {
         Assert.That(PureWorkoutHistoryJson.Deserialize(PureWorkoutHistoryJson.Serialize([])), Is.Empty);

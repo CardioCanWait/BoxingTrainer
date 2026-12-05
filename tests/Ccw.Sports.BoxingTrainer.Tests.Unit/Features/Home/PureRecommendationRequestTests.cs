@@ -15,7 +15,7 @@ public sealed class PureRecommendationRequestTests
     {
         var ruleset = SportRuleset.All.First(r => r.Sport == CombatSport.Kickboxing && r != SportRuleset.DefaultFor(CombatSport.Kickboxing));
         var spec = new WorkoutRecommendationSpec(
-            CombatSport.Kickboxing, ruleset.Id, WorkoutObjective.Power, SkillLevel.Intermediate, TrainingMode.Shadowboxing, 6, 5, 100, 5,
+            CombatSport.Kickboxing, ruleset.Id, WorkoutObjective.Power, SkillLevel.Intermediate, TrainingMode.Shadowboxing, 6, 5,
             TimeSpan.FromMinutes(3), TimeSpan.FromSeconds(45), ["jab"]);
 
         var request = PureRecommendationRequest.ToRequest(spec, 9);

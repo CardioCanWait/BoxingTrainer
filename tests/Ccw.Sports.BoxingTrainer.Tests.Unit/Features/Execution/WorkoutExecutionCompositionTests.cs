@@ -1,4 +1,5 @@
 using Ccw.Foundation.Abstractions;
+using Ccw.Sports.BoxingTrainer.Adapters.Driven.Features.UserData.Infrastructure;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
@@ -21,6 +22,8 @@ public sealed class WorkoutExecutionCompositionTests
         services.AddSingleton(Substitute.For<IWorkoutHistoryPort>());
         services.AddSingleton(Substitute.For<IWorkoutCheckpointPort>());
         services.AddSingleton<ISettings>(new InMemorySettings());
+        // The engine reads the starting pace, whose file store would otherwise ask the platform for its data folder.
+        services.AddSingleton(new UserDataStorageLocation(Path.Combine(Path.GetTempPath(), "bxt55-composition")));
         if (withAudioPorts)
         {
             services.AddSingleton(Substitute.For<IAudioPlayerPort>());

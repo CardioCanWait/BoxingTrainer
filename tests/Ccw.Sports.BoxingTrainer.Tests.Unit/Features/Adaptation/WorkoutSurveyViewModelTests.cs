@@ -12,7 +12,7 @@ using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
 
-/// <summary>The post-workout survey: the three slider questions, that all start in the middle, that the single button stores the defaults and that the answers reach the adaptation profile.</summary>
+/// <summary>The post-workout survey: the two slider questions, that both start in the middle, that the single button stores the defaults and that the answers reach the adaptation profile.</summary>
 [TestFixture]
 public sealed class WorkoutSurveyViewModelTests
 {
@@ -46,16 +46,14 @@ public sealed class WorkoutSurveyViewModelTests
     [Test]
     public void Questions_OfferThreeAnswersEach()
     {
-        Assert.That(_sut.Effort.Choices.Select(c => c.Label), Is.EqualTo(new[] { "Easy", "Just right", "Too hard" }));
         Assert.That(_sut.Pacing.Choices.Select(c => c.Label), Is.EqualTo(new[] { "Too slow", "Just right", "Too fast" }));
         Assert.That(_sut.Difficulty.Choices.Select(c => c.Label), Is.EqualTo(new[] { "Too simple", "Just right", "Too complex" }));
-        Assert.That(_sut.Questions, Is.EqualTo(new[] { _sut.Effort, _sut.Pacing, _sut.Difficulty }));
+        Assert.That(_sut.Questions, Is.EqualTo(new[] { _sut.Pacing, _sut.Difficulty }));
     }
 
     [Test]
-    public void AllThreeSlidersStartInTheMiddle()
+    public void BothSlidersStartInTheMiddle()
     {
-        Assert.That(_sut.Effort.SelectedValue, Is.EqualTo((int)EffortFeedback.Right));
         Assert.That(_sut.Pacing.SelectedValue, Is.EqualTo((int)PacingFeedback.Right));
         Assert.That(_sut.Difficulty.SelectedValue, Is.EqualTo((int)DifficultyFeedback.Right));
         Assert.That(_sut.Questions.Select(q => q.SliderPosition), Is.All.EqualTo(1));
@@ -114,7 +112,7 @@ public sealed class WorkoutSurveyViewModelTests
         await _sut.SubmitCommand.ExecuteAsync(null);
 
         var profile = await _adaptation.Handle(new GetAdaptationProfileQuery());
-        Assert.That(profile.FeedbackCount, Is.EqualTo(1));
+        Assert.That(profile.AppliedFeedbackEntryIds, Is.EqualTo(new[] { "h1" }));
         await _navigation.Received(1).NavigateBackAsync();
     }
 
@@ -122,21 +120,47 @@ public sealed class WorkoutSurveyViewModelTests
     public async Task Submit_AppliesTheAnswersToTheAdaptationProfile()
     {
         await OpenForAsync("h1");
-        _sut.Effort.Choices[0].SelectCommand.Execute(null);
         _sut.Pacing.Choices[0].SelectCommand.Execute(null);
 
         await _sut.SubmitCommand.ExecuteAsync(null);
 
         Assert.That(_sut.HasFailed, Is.False);
         var profile = await _adaptation.Handle(new GetAdaptationProfileQuery());
-        Assert.That(profile.PacePercent, Is.EqualTo(105), "'too slow' raises the pace one step");
+        Assert.That(profile.PacePercent, Is.EqualTo(120), "'too slow' makes the next workout a tenth faster than the 1.1× the session finished with");
+    }
+
+    [Test]
+    public async Task TheTextUnderTheButton_FollowsTheSelectedAnswers()
+    {
+        await OpenForAsync("h1");
+        Assert.That(_sut.NextWorkoutText, Is.EqualTo(AppResources.SurveyNextSame));
+
+        _sut.Pacing.Choices[0].SelectCommand.Execute(null);
+        Assert.That(_sut.NextWorkoutText, Is.EqualTo(AppResources.SurveyNextHarder));
+
+        _sut.Difficulty.Choices[2].SelectCommand.Execute(null);
+        Assert.That(_sut.NextWorkoutText, Is.EqualTo(AppResources.SurveyNextFasterSimpler));
+
+        _sut.Pacing.SliderPosition = 2;
+        Assert.That(_sut.NextWorkoutText, Is.EqualTo(AppResources.SurveyNextEasier));
+    }
+
+    [Test]
+    public async Task TheTextUnderTheButton_DoesNotPromiseAChangeASettingCannotMake()
+    {
+        _store.Stored = new AdaptationProfile(100, 1);
+        await OpenForAsync("h1");
+
+        _sut.Difficulty.Choices[0].SelectCommand.Execute(null);
+
+        Assert.That(_sut.NextWorkoutText, Is.EqualTo(AppResources.SurveyNextSame));
     }
 
     [Test]
     public async Task Submit_ForAnUnknownSession_ShowsTheFailureAndAllowsARetry()
     {
         await OpenForAsync("unknown");
-        _sut.Effort.Choices[2].SelectCommand.Execute(null);
+        _sut.Pacing.Choices[2].SelectCommand.Execute(null);
 
         await _sut.SubmitCommand.ExecuteAsync(null);
 
@@ -160,7 +184,7 @@ public sealed class WorkoutSurveyViewModelTests
         await _history.AppendAsync(UserDataFixtures.History(odd));
         ((IQueryAttributable)_sut).ApplyQueryAttributes(new Dictionary<string, object> { [WorkoutSurveyViewModel.EntryIdQueryKey] = Uri.EscapeDataString(odd) });
         await _sut.LoadCommand.ExecuteAsync(null);
-        _sut.Effort.Choices[2].SelectCommand.Execute(null);
+        _sut.Pacing.Choices[2].SelectCommand.Execute(null);
 
         await _sut.SubmitCommand.ExecuteAsync(null);
 

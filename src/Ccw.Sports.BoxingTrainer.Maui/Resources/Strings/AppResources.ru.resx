@@ -753,10 +753,6 @@
     <value>Как прошла тренировка?</value>
     <comment>Title of the short feedback page shown after a workout. ccw-localization-max-chars: 30</comment>
   </data>
-  <data name="SurveyExertionQuestion" xml:space="preserve">
-    <value>Насколько тяжело было?</value>
-    <comment>First question of the feedback page: how physically hard the workout was, answered on a three-position slider whose positions are labelled easy, just right and too hard. ccw-localization-max-chars: 40</comment>
-  </data>
   <data name="SurveyPacingQuestion" xml:space="preserve">
     <value>Какой был темп команд?</value>
     <comment>Second question of the feedback page: whether the trainer called the techniques too slowly, at the right speed, or too fast. ccw-localization-max-chars: 50</comment>
@@ -764,14 +760,6 @@
   <data name="SurveyDifficultyQuestion" xml:space="preserve">
     <value>Насколько сложными были комбинации?</value>
     <comment>Third question of the feedback page: whether the technique combinations were too simple, about right or too complex. ccw-localization-max-chars: 50</comment>
-  </data>
-  <data name="SurveyEasy" xml:space="preserve">
-    <value>Легко</value>
-    <comment>Answer to the effort question: the workout was easy, so the next ones may get harder. ccw-localization-max-chars: 16</comment>
-  </data>
-  <data name="SurveyTooHard" xml:space="preserve">
-    <value>Слишком тяжело</value>
-    <comment>Answer to the effort question: the workout was too hard, so the next ones should get easier. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="SurveyTooSlow" xml:space="preserve">
     <value>Слишком медленно</value>
@@ -796,6 +784,26 @@
   <data name="SurveySubmitButton" xml:space="preserve">
     <value>Сохранить на следующий раз</value>
     <comment>Single large button on the feedback page: saves the three answers, which are used to adapt the next workouts. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="SurveyNextHarder" xml:space="preserve">
+    <value>В следующий раз будет чуть сложнее, чтобы вы росли.</value>
+    <comment>Small text under the save button of the feedback page when the answers make the next workout harder (faster commands and/or longer combinations). ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="SurveyNextEasier" xml:space="preserve">
+    <value>В следующий раз будет чуть легче, чтобы вы росли.</value>
+    <comment>Small text under the save button of the feedback page when the answers make the next workout easier (slower commands and/or shorter combinations). ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="SurveyNextSame" xml:space="preserve">
+    <value>В следующий раз всё останется так же, чтобы вы росли.</value>
+    <comment>Small text under the save button of the feedback page when the answers leave the next workout as this one was. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="SurveyNextFasterSimpler" xml:space="preserve">
+    <value>В следующий раз: быстрее, комбинации проще.</value>
+    <comment>Small text under the save button of the feedback page when the next workout gets faster commands but simpler (shorter) punch combinations. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="SurveyNextSlowerComplex" xml:space="preserve">
+    <value>В следующий раз: медленнее, комбинации сложнее.</value>
+    <comment>Small text under the save button of the feedback page when the next workout gets slower commands but more complex (longer) punch combinations. ccw-localization-max-chars: 80</comment>
   </data>
   <data name="SurveyFailed" xml:space="preserve">
     <value>Не удалось сохранить ответы. Повторите попытку.</value>

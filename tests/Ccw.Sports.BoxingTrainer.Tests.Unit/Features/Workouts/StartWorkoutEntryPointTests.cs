@@ -1,5 +1,4 @@
 using Ccw.Foundation.Logging.Abstractions;
-using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
@@ -54,11 +53,10 @@ public sealed class StartWorkoutEntryPointTests
     {
         var recommendations = new RecommendationService(
             Preferences(),
-            new FeedbackAdaptationService(new InMemoryTrainingProfilePort(), new InMemoryWorkoutHistoryPort()),
             new WorkoutHistoryService(new InMemoryWorkoutHistoryPort()),
             new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()));
         var clock = new MutableClock(DateTimeOffset.UnixEpoch);
-        var home = new HomeService(recommendations, Planning(), clock, new CustomWorkoutService(Preferences(), Planning(), clock));
+        var home = new HomeService(recommendations, Planning(), clock, new CustomWorkoutService(Preferences(), Planning(), clock, AdaptationFixtures.Service()), AdaptationFixtures.Service());
         return new HomeViewModel(home, new WorkoutTexts(), _launcher, _sheet, _navigation, Substitute.For<IAppLogger>());
     }
 
@@ -132,7 +130,7 @@ public sealed class StartWorkoutEntryPointTests
     [Test]
     public async Task Templates_TappingATemplatePlansItAndOpensThePopupWithoutStartingIt()
     {
-        var catalog = new WorkoutCatalogService(Preferences(), Planning(), new MutableClock(DateTimeOffset.UnixEpoch));
+        var catalog = new WorkoutCatalogService(Preferences(), Planning(), new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
         var viewModel = new CatalogViewModel(catalog, new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
         await viewModel.LoadCommand.ExecuteAsync(null);
         var entry = viewModel.Sections.First().First();

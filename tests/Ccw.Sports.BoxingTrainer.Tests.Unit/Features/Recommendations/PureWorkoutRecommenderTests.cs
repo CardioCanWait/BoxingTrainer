@@ -1,4 +1,3 @@
-using Ccw.Sports.BoxingTrainer.Domain.Adaptation;
 using Ccw.Sports.BoxingTrainer.Domain.Recommendations;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
@@ -65,7 +64,7 @@ public sealed class PureWorkoutRecommenderTests
     {
         foreach (var objective in PureWorkoutRecommender.ObjectivesFor(SkillLevel.Advanced))
         {
-            var result = PureWorkoutRecommender.Recommend(Input(Advanced, [Entry("a", 1, objective)]));
+            var result = PureWorkoutRecommender.Recommend(Input( [Entry("a", 1, objective)]));
 
             Assert.That(result.Spec.Objective, Is.Not.EqualTo(objective));
         }
@@ -74,7 +73,7 @@ public sealed class PureWorkoutRecommenderTests
     [Test]
     public void Recommend_UnfinishedLatestSession_ObjectiveIsAlsoSkipped()
     {
-        var result = PureWorkoutRecommender.Recommend(Input(Beginner,
+        var result = PureWorkoutRecommender.Recommend(Input(
             [Entry("a", 1, WorkoutObjective.Technique), Entry("b", 2, WorkoutObjective.AerobicConditioning, WorkoutCompletionStatus.EndedEarly)]));
 
         Assert.That(result.Spec.Objective, Is.Not.EqualTo(WorkoutObjective.AerobicConditioning));
@@ -88,10 +87,13 @@ public sealed class PureWorkoutRecommenderTests
             Entry("a", 1, WorkoutObjective.Technique),
             Entry("b", 2, WorkoutObjective.AerobicConditioning),
             Entry("c", 3, WorkoutObjective.Coordination),
-            Entry("d", 4, WorkoutObjective.Technique),
+            Entry("s", 20, WorkoutObjective.SpeedAndExplosiveness),
+            Entry("p", 21, WorkoutObjective.Power),
+            Entry("i", 22, WorkoutObjective.HighIntensityConditioning),
+            Entry("d", 40, WorkoutObjective.Technique),
         };
 
-        var result = PureWorkoutRecommender.Recommend(Input(Beginner, history));
+        var result = PureWorkoutRecommender.Recommend(Input( history));
 
         Assert.That(result.Spec.Objective, Is.EqualTo(WorkoutObjective.MixedConditioning));
         Assert.That(result.Reason, Is.EqualTo(RecommendationReason.NotTrainedYet));
@@ -105,10 +107,13 @@ public sealed class PureWorkoutRecommenderTests
             Entry("a", 1, WorkoutObjective.AerobicConditioning),
             Entry("b", 5, WorkoutObjective.Coordination),
             Entry("c", 9, WorkoutObjective.MixedConditioning),
-            Entry("d", 12, WorkoutObjective.Technique),
+            Entry("s", 20, WorkoutObjective.SpeedAndExplosiveness),
+            Entry("p", 21, WorkoutObjective.Power),
+            Entry("i", 22, WorkoutObjective.HighIntensityConditioning),
+            Entry("d", 40, WorkoutObjective.Technique),
         };
 
-        var result = PureWorkoutRecommender.Recommend(Input(Beginner, history));
+        var result = PureWorkoutRecommender.Recommend(Input( history));
 
         Assert.That(result.Spec.Objective, Is.EqualTo(WorkoutObjective.AerobicConditioning));
         Assert.That(result.Reason, Is.EqualTo(RecommendationReason.LongestSinceTrained));
@@ -123,39 +128,31 @@ public sealed class PureWorkoutRecommenderTests
             Entry("b", 2, WorkoutObjective.Technique),
         };
 
-        var result = PureWorkoutRecommender.Recommend(Input(Beginner, history));
+        var result = PureWorkoutRecommender.Recommend(Input( history));
 
         Assert.That(result.Spec.Objective, Is.EqualTo(WorkoutObjective.AerobicConditioning));
         Assert.That(result.Reason, Is.EqualTo(RecommendationReason.NotTrainedYet));
     }
 
-    [TestCase(SkillLevel.Beginner, 4)]
-    [TestCase(SkillLevel.Intermediate, 7)]
-    [TestCase(SkillLevel.Advanced, 8)]
-    public void Recommend_FollowingTheRecommendationRepeatedly_CoversEverySuitableObjectiveWithoutImmediateRepeats(SkillLevel skill, int expectedObjectives)
+    [Test]
+    public void Recommend_FollowingTheRecommendationRepeatedly_CoversEveryNormalLevelObjectiveWithoutImmediateRepeats()
     {
-        var profile = skill switch { SkillLevel.Beginner => Beginner, SkillLevel.Intermediate => Intermediate, _ => Advanced };
+        var suitable = PureWorkoutRecommender.ObjectivesFor(PureWorkoutRecommender.RecommendedLevel);
         var history = new List<WorkoutHistoryEntry> { Entry("start", 0, WorkoutObjective.Technique) };
         var chosen = new List<WorkoutObjective>();
 
-        for (var i = 1; i <= expectedObjectives * 2; i++)
+        for (var i = 1; i <= suitable.Count * 2; i++)
         {
-            var objective = PureWorkoutRecommender.Recommend(Input(profile, history)).Spec.Objective;
+            var objective = PureWorkoutRecommender.Recommend(Input(history: history)).Spec.Objective;
             chosen.Add(objective);
             history.Add(Entry($"h{i}", i, objective));
         }
 
-        Assert.That(PureWorkoutRecommender.ObjectivesFor(skill), Has.Count.EqualTo(expectedObjectives));
-        Assert.That(chosen.Take(expectedObjectives).Distinct().Count(), Is.GreaterThanOrEqualTo(expectedObjectives - 1), "a full rotation covers all but the starting objective");
-        Assert.That(chosen.Distinct().Count(), Is.EqualTo(expectedObjectives));
+        Assert.That(suitable, Has.Count.EqualTo(7));
+        Assert.That(chosen.Distinct(), Is.EquivalentTo(suitable));
         for (var i = 1; i < chosen.Count; i++)
         {
             Assert.That(chosen[i], Is.Not.EqualTo(chosen[i - 1]));
-        }
-
-        foreach (var objective in chosen)
-        {
-            Assert.That(PureWorkoutRecommender.ObjectivesFor(skill), Does.Contain(objective));
         }
     }
 
@@ -180,60 +177,36 @@ public sealed class PureWorkoutRecommenderTests
             Entry("d", 4, WorkoutObjective.AerobicConditioning),
         };
 
-        var forward = PureWorkoutRecommender.Recommend(Input(Advanced, history));
-        var backward = PureWorkoutRecommender.Recommend(Input(Advanced, history.Reverse()));
+        var forward = PureWorkoutRecommender.Recommend(Input( history));
+        var backward = PureWorkoutRecommender.Recommend(Input( history.Reverse()));
 
         Assert.That(backward, Is.EqualTo(forward));
-        Assert.That(PureWorkoutRecommender.Recommend(Input(Advanced, history)), Is.EqualTo(forward));
+        Assert.That(PureWorkoutRecommender.Recommend(Input( history)), Is.EqualTo(forward));
     }
 
     // ---- specification ----
 
-    [TestCase(2.9, SkillLevel.Beginner)]
-    [TestCase(3.99, SkillLevel.Beginner)]
-    [TestCase(4.0, SkillLevel.Intermediate)]
-    [TestCase(6.99, SkillLevel.Intermediate)]
-    [TestCase(7.0, SkillLevel.Advanced)]
-    public void EstimateSkill_FollowsComplexity(double complexity, SkillLevel expected) =>
-        Assert.That(PureWorkoutRecommender.EstimateSkill(new AdaptationProfile(5, 100, complexity)), Is.EqualTo(expected));
-
     [Test]
-    public void Recommend_SpecTakesDialsFromTheProfileAndModeFromPreferences()
+    public void Recommend_AfterTheFirstWorkout_IsAlwaysTheNormalLevelWithModeAndSportFromThePreferences()
     {
-        var profile = new AdaptationProfile(6.4, 112.4, 7.6);
         var preferences = new UserPreferences([CombatSport.MuayThai], TrainingMode.Shadowboxing, excludedTechniqueIds: ["lead-elbow"]);
 
-        var spec = PureWorkoutRecommender.Recommend(Input(profile, [Entry("a", 1, WorkoutObjective.Technique)], preferences: preferences)).Spec;
+        var spec = PureWorkoutRecommender.Recommend(Input(history: [Entry("a", 1, WorkoutObjective.Technique)], preferences: preferences)).Spec;
 
         Assert.That(spec.Sport, Is.EqualTo(CombatSport.MuayThai));
         Assert.That(spec.RulesetId, Is.EqualTo("standard"));
         Assert.That(spec.TrainingMode, Is.EqualTo(TrainingMode.Shadowboxing));
-        Assert.That(spec.SkillLevel, Is.EqualTo(SkillLevel.Advanced));
-        Assert.That(spec.Complexity, Is.EqualTo(8));
-        Assert.That(spec.PacePercent, Is.EqualTo(112));
+        Assert.That(spec.SkillLevel, Is.EqualTo(SkillLevel.Intermediate));
+        Assert.That((spec.RoundCount, spec.RoundDuration), Is.EqualTo((5, TimeSpan.FromMinutes(3))));
         Assert.That(spec.ExcludedTechniqueIds, Is.EqualTo(new[] { "lead-elbow" }));
     }
 
     [Test]
-    public void Recommend_IntensityIsNudgedByObjectiveAndStaysOnTheScale()
+    public void Recommend_IntensityIsNudgedByTheObjective()
     {
-        var profile = new AdaptationProfile(10, 100, 8);
+        var aerobic = PureWorkoutRecommender.Recommend(Input(history: [Entry("a", 1, WorkoutObjective.Technique)])).Spec;
 
-        var spec = PureWorkoutRecommender.Recommend(Input(profile, [Entry("a", 1, WorkoutObjective.Technique), Entry("b", 2, WorkoutObjective.AerobicConditioning), Entry("c", 3, WorkoutObjective.Coordination), Entry("d", 4, WorkoutObjective.MixedConditioning), Entry("e", 5, WorkoutObjective.FightOriented), Entry("f", 6, WorkoutObjective.SpeedAndExplosiveness), Entry("g", 7, WorkoutObjective.HighIntensityConditioning)])).Spec;
-
-        Assert.That(spec.Objective, Is.EqualTo(WorkoutObjective.Power));
-        Assert.That(spec.Intensity, Is.EqualTo(10));
-    }
-
-    [Test]
-    public void Recommend_SessionLengthGrowsWithSkill()
-    {
-        var entry = new[] { Entry("a", 1, WorkoutObjective.Technique) };
-
-        var beginner = PureWorkoutRecommender.Recommend(Input(Beginner, entry)).Spec;
-        var advanced = PureWorkoutRecommender.Recommend(Input(Advanced, entry)).Spec;
-
-        Assert.That(advanced.RoundCount * advanced.RoundDuration, Is.GreaterThan(beginner.RoundCount * beginner.RoundDuration));
+        Assert.That((aerobic.Objective, aerobic.Intensity), Is.EqualTo((WorkoutObjective.AerobicConditioning, 3)));
     }
 
     // ---- curated selection ----
@@ -243,7 +216,7 @@ public sealed class PureWorkoutRecommenderTests
     {
         var curated = new[] { Curated("kick", WorkoutObjective.Power, CombatSport.Kickboxing), Curated("other", WorkoutObjective.Technique, mode: TrainingMode.Shadowboxing) };
 
-        var result = PureWorkoutRecommender.Recommend(Input(Beginner, [Entry("a", 1, WorkoutObjective.Technique)], curated));
+        var result = PureWorkoutRecommender.Recommend(Input( [Entry("a", 1, WorkoutObjective.Technique)], curated));
 
         Assert.That(result.Source, Is.EqualTo(RecommendationSource.NeedsGeneration));
         Assert.That(result.Plan, Is.Null);
@@ -254,7 +227,7 @@ public sealed class PureWorkoutRecommenderTests
     {
         var match = Curated("aerobic-bag", WorkoutObjective.AerobicConditioning);
 
-        var result = PureWorkoutRecommender.Recommend(Input(Beginner, [Entry("a", 1, WorkoutObjective.Technique)], [match, Curated("wrong-objective", WorkoutObjective.Coordination)]));
+        var result = PureWorkoutRecommender.Recommend(Input( [Entry("a", 1, WorkoutObjective.Technique)], [match, Curated("wrong-objective", WorkoutObjective.Coordination)]));
 
         Assert.That(result.Source, Is.EqualTo(RecommendationSource.Curated));
         Assert.That(result.Plan, Is.EqualTo(match.Plan));
@@ -265,7 +238,7 @@ public sealed class PureWorkoutRecommenderTests
     {
         var tooHard = Curated("aerobic-adv", WorkoutObjective.AerobicConditioning, skill: SkillLevel.Advanced);
 
-        var result = PureWorkoutRecommender.Recommend(Input(Beginner, [Entry("a", 1, WorkoutObjective.Technique)], [tooHard]));
+        var result = PureWorkoutRecommender.Recommend(Input( [Entry("a", 1, WorkoutObjective.Technique)], [tooHard]));
 
         Assert.That(result.Source, Is.EqualTo(RecommendationSource.NeedsGeneration));
     }
@@ -275,7 +248,7 @@ public sealed class PureWorkoutRecommenderTests
     {
         var preferences = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, excludedTechniqueIds: ["cross"]);
 
-        var result = PureWorkoutRecommender.Recommend(Input(Beginner, [Entry("a", 1, WorkoutObjective.Technique)], [Curated("aerobic", WorkoutObjective.AerobicConditioning)], preferences));
+        var result = PureWorkoutRecommender.Recommend(Input( [Entry("a", 1, WorkoutObjective.Technique)], [Curated("aerobic", WorkoutObjective.AerobicConditioning)], preferences));
 
         Assert.That(result.Source, Is.EqualTo(RecommendationSource.NeedsGeneration));
     }
@@ -296,7 +269,6 @@ public sealed class PureWorkoutRecommenderTests
             [jabOnlyRound], warmUp), matching.Version);
 
         var result = PureWorkoutRecommender.Recommend(Input(
-            Beginner,
             [Entry("a", 1, WorkoutObjective.Technique)],
             [curatedWithWarmUp],
             preferences));
@@ -320,7 +292,6 @@ public sealed class PureWorkoutRecommenderTests
             [jabOnlyRound], coolDown: coolDown), matching.Version);
 
         var result = PureWorkoutRecommender.Recommend(Input(
-            Beginner,
             [Entry("a", 1, WorkoutObjective.Technique)],
             [curatedWithCoolDown],
             preferences));
@@ -338,13 +309,16 @@ public sealed class PureWorkoutRecommenderTests
             Entry("x", 1, WorkoutObjective.AerobicConditioning, planId: "aerobic-a"),
             Entry("c", 2, WorkoutObjective.Coordination),
             Entry("m", 3, WorkoutObjective.MixedConditioning),
-            Entry("y", 4, WorkoutObjective.Technique),
+            Entry("s", 20, WorkoutObjective.SpeedAndExplosiveness),
+            Entry("p", 21, WorkoutObjective.Power),
+            Entry("i", 22, WorkoutObjective.HighIntensityConditioning),
+            Entry("y", 40, WorkoutObjective.Technique),
         };
 
-        var result = PureWorkoutRecommender.Recommend(Input(Beginner, history, [first, second]));
+        var result = PureWorkoutRecommender.Recommend(Input( history, [first, second]));
 
         Assert.That(result.Plan!.Id, Is.EqualTo("aerobic-b"));
-        Assert.That(PureWorkoutRecommender.Recommend(Input(Beginner, [Entry("y", 2, WorkoutObjective.Technique)], [second, first])).Plan!.Id, Is.EqualTo("aerobic-a"));
+        Assert.That(PureWorkoutRecommender.Recommend(Input( [Entry("y", 2, WorkoutObjective.Technique)], [second, first])).Plan!.Id, Is.EqualTo("aerobic-a"));
     }
 
     [Test]
@@ -356,7 +330,7 @@ public sealed class PureWorkoutRecommenderTests
         var plan = new WorkoutPlan("k1-elbows", CombatSport.Kickboxing, "full-contact", WorkoutObjective.AerobicConditioning, SkillLevel.Beginner, TrainingMode.HeavyBag, 4, [round]);
         var preferences = new UserPreferences([CombatSport.Kickboxing], TrainingMode.HeavyBag);
 
-        var result = PureWorkoutRecommender.Recommend(Input(Beginner, [Entry("a", 1, WorkoutObjective.Technique)], [new CuratedWorkout(plan, 1)], preferences));
+        var result = PureWorkoutRecommender.Recommend(Input( [Entry("a", 1, WorkoutObjective.Technique)], [new CuratedWorkout(plan, 1)], preferences));
 
         Assert.That(result.Source, Is.EqualTo(RecommendationSource.NeedsGeneration));
     }
@@ -367,7 +341,7 @@ public sealed class PureWorkoutRecommenderTests
         var easy = Curated("aerobic-01-beginner", WorkoutObjective.AerobicConditioning);
         var fitting = Curated("aerobic-02-intermediate", WorkoutObjective.AerobicConditioning, skill: SkillLevel.Intermediate);
 
-        var result = PureWorkoutRecommender.Recommend(Input(Intermediate, [Entry("a", 1, WorkoutObjective.Technique)], [easy, fitting]));
+        var result = PureWorkoutRecommender.Recommend(Input( [Entry("a", 1, WorkoutObjective.Technique)], [easy, fitting]));
 
         Assert.That(result.Plan!.Id, Is.EqualTo("aerobic-02-intermediate"));
     }

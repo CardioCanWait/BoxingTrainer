@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
 using System.Globalization;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
@@ -52,7 +53,7 @@ public sealed class SportChoiceScreensTests
 
     private CatalogViewModel Templates()
     {
-        var catalog = new WorkoutCatalogService(_preferences, new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()), new MutableClock(DateTimeOffset.UnixEpoch));
+        var catalog = new WorkoutCatalogService(_preferences, new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()), new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
         return new CatalogViewModel(catalog, new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
     }
 

@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Domain.Adaptation;
 using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Queries;
@@ -48,15 +49,15 @@ public sealed class HomeServiceTests
         _profile = new InMemoryTrainingProfilePort();
         _time = new MutableClock(new DateTimeOffset(2026, 11, 13, 9, 0, 0, TimeSpan.Zero));
         var prefs = new UserPreferencesService(_preferences);
+        var adaptation = new FeedbackAdaptationService(_profile, _history);
         var planning = new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator());
         var recommendations = new RecommendationService(
             prefs,
-            new FeedbackAdaptationService(_profile, _history),
             new WorkoutHistoryService(_history),
             new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()));
-        _custom = new CustomWorkoutService(prefs, planning, _time);
-        _home = new HomeService(recommendations, planning, _time, _custom);
-        _catalog = new WorkoutCatalogService(prefs, planning, _time);
+        _custom = new CustomWorkoutService(prefs, planning, _time, adaptation);
+        _home = new HomeService(recommendations, planning, _time, _custom, adaptation);
+        _catalog = new WorkoutCatalogService(prefs, planning, _time, adaptation);
     }
 
     [Test]
@@ -71,7 +72,6 @@ public sealed class HomeServiceTests
     [Test]
     public async Task RecommendedStart_ExperiencedUser_IsPlannedFromTheSpecWithItsRestAndIsStableWithinADay()
     {
-        _profile.Stored = RecommendationFixtures.Advanced;
         await _history.AppendAsync(RecommendationFixtures.Entry("a", 1, WorkoutObjective.Technique));
 
         var first = await _home.Handle(new GetRecommendedStartQuery());
@@ -86,6 +86,20 @@ public sealed class HomeServiceTests
         Assert.That(first.Plan.Rounds[0].RestAfter, Is.EqualTo(first.Recommendation.Spec.RestDuration));
         Assert.That(sameDay.Plan, Is.EqualTo(first.Plan));
         Assert.That(nextDay.Plan.Id, Is.Not.EqualTo(first.Plan.Id));
+    }
+
+    [TestCase(1, "-longer")]
+    [TestCase(-1, "-shorter")]
+    public async Task TheCombinationLengthSetting_ShapesRecommendedTemplateAndCustomWorkouts(int step, string suffix)
+    {
+        await _history.AppendAsync(RecommendationFixtures.Entry("a", 1, WorkoutObjective.Technique));
+        _profile.Stored = new AdaptationProfile(100, step);
+
+        var recommended = await _home.Handle(new GetRecommendedStartQuery());
+        var template = await _catalog.Handle(new PlanTemplateWorkoutQuery("power-rounds"));
+        var custom = await _custom.Handle(new PlanCustomWorkoutQuery(await _custom.Handle(new GetCustomWorkoutDefaultsQuery())));
+
+        Assert.That(new[] { recommended.Plan.Id, template.Id, custom.Id }, Has.All.Contain(suffix));
     }
 
     [Test]

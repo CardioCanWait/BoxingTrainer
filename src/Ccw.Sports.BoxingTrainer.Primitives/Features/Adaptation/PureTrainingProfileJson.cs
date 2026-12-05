@@ -13,29 +13,24 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Adaptation;
 public static class PureTrainingProfileJson
 {
     /// <summary>The schema version written by <see cref="Serialize"/>.</summary>
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
 
-    /// <summary>Serializes <paramref name="profile"/> as a schema-version-1 JSON document.</summary>
+    /// <summary>Serializes <paramref name="profile"/> as a JSON document of the current schema version.</summary>
     public static string Serialize(AdaptationProfile profile)
     {
         ArgumentNullException.ThrowIfNull(profile);
-        var document = new TrainingProfileDocumentV1
+        var document = new TrainingProfileDocumentV2
         {
             SchemaVersion = CurrentSchemaVersion,
-            Profile = new TrainingProfileDtoV1
+            Profile = new TrainingProfileDtoV2
             {
-                Intensity = profile.Intensity,
                 PacePercent = profile.PacePercent,
-                Complexity = profile.Complexity,
-                LastIntensityDirection = PureAdaptationWireNames.ToWire(profile.LastIntensityDirection),
-                LastPaceDirection = PureAdaptationWireNames.ToWire(profile.LastPaceDirection),
-                LastComplexityDirection = PureAdaptationWireNames.ToWire(profile.LastComplexityDirection),
-                FeedbackCount = profile.FeedbackCount,
+                ComboLengthStep = profile.ComboLengthStep,
                 AppliedFeedbackEntryIds = [.. profile.AppliedFeedbackEntryIds],
             },
         };
 
-        return JsonSerializer.Serialize(document, AdaptationJsonContext.Default.TrainingProfileDocumentV1);
+        return JsonSerializer.Serialize(document, AdaptationJsonContext.Default.TrainingProfileDocumentV2);
     }
 
     /// <summary>Reads a profile from JSON of any supported schema version.</summary>
@@ -45,20 +40,27 @@ public static class PureTrainingProfileJson
         {
             1 => FromV1(JsonSerializer.Deserialize(json, AdaptationJsonContext.Default.TrainingProfileDocumentV1)
                 ?? throw new UserDataStoreException(UserDataStoreError.Malformed, "The document is empty.")),
+            2 => FromV2(JsonSerializer.Deserialize(json, AdaptationJsonContext.Default.TrainingProfileDocumentV2)
+                ?? throw new UserDataStoreException(UserDataStoreError.Malformed, "The document is empty.")),
             _ => throw PureUserDataJsonReader.UnsupportedVersion(version, CurrentSchemaVersion),
         });
 
+    // The version-1 dials were on another scale and never reached a workout, so such a user starts from the normal settings; only what was already answered is kept.
     private static AdaptationProfile FromV1(TrainingProfileDocumentV1 document)
     {
         var p = document.Profile ?? throw PureUserDataJsonReader.Missing("profile");
         return new AdaptationProfile(
-            p.Intensity ?? throw PureUserDataJsonReader.Missing("profile.intensity"),
+            AdaptationProfile.Starter.PacePercent,
+            AdaptationProfile.Starter.ComboLengthStep,
+            PureUserDataJsonReader.Items(p.AppliedFeedbackEntryIds, "profile.appliedFeedbackEntryIds"));
+    }
+
+    private static AdaptationProfile FromV2(TrainingProfileDocumentV2 document)
+    {
+        var p = document.Profile ?? throw PureUserDataJsonReader.Missing("profile");
+        return new AdaptationProfile(
             p.PacePercent ?? throw PureUserDataJsonReader.Missing("profile.pacePercent"),
-            p.Complexity ?? throw PureUserDataJsonReader.Missing("profile.complexity"),
-            PureAdaptationWireNames.ParseDirection(p.LastIntensityDirection),
-            PureAdaptationWireNames.ParseDirection(p.LastPaceDirection),
-            PureAdaptationWireNames.ParseDirection(p.LastComplexityDirection),
-            p.FeedbackCount ?? throw PureUserDataJsonReader.Missing("profile.feedbackCount"),
+            p.ComboLengthStep ?? throw PureUserDataJsonReader.Missing("profile.comboLengthStep"),
             PureUserDataJsonReader.Items(p.AppliedFeedbackEntryIds, "profile.appliedFeedbackEntryIds"));
     }
 }

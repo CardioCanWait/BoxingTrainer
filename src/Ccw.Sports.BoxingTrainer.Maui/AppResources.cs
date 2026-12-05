@@ -306,17 +306,19 @@ public static class AppResources
 
     // ═══ Post-workout survey ═══
     public static string SurveyTitle => Get(nameof(SurveyTitle));
-    public static string SurveyExertionQuestion => Get(nameof(SurveyExertionQuestion));
     public static string SurveyPacingQuestion => Get(nameof(SurveyPacingQuestion));
     public static string SurveyDifficultyQuestion => Get(nameof(SurveyDifficultyQuestion));
-    public static string SurveyEasy => Get(nameof(SurveyEasy));
-    public static string SurveyTooHard => Get(nameof(SurveyTooHard));
     public static string SurveyTooSlow => Get(nameof(SurveyTooSlow));
     public static string SurveyJustRight => Get(nameof(SurveyJustRight));
     public static string SurveyTooFast => Get(nameof(SurveyTooFast));
     public static string SurveyTooSimple => Get(nameof(SurveyTooSimple));
     public static string SurveyTooComplex => Get(nameof(SurveyTooComplex));
     public static string SurveySubmitButton => Get(nameof(SurveySubmitButton));
+    public static string SurveyNextHarder => Get(nameof(SurveyNextHarder));
+    public static string SurveyNextEasier => Get(nameof(SurveyNextEasier));
+    public static string SurveyNextSame => Get(nameof(SurveyNextSame));
+    public static string SurveyNextFasterSimpler => Get(nameof(SurveyNextFasterSimpler));
+    public static string SurveyNextSlowerComplex => Get(nameof(SurveyNextSlowerComplex));
     public static string SurveyFailed => Get(nameof(SurveyFailed));
 
     // ═══ Workout summary and Start Workout pop-up (BXT-28) ═══

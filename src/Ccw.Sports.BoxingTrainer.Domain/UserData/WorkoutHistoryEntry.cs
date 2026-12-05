@@ -20,7 +20,8 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
         TimeSpan duration,
         WorkoutCompletionStatus status,
         IEnumerable<PaceAdjustment>? paceAdjustments = null,
-        string? workoutPlanId = null)
+        string? workoutPlanId = null,
+        int? finalPacePercent = null)
     {
         Id = Guard.NotBlank(id, nameof(id));
         CompletedAt = Guard.UtcMilliseconds(completedAt);
@@ -30,6 +31,7 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
         Status = Guard.Defined(status, nameof(status));
         PaceAdjustments = ValidateTimeline(ImmutableLists.Snapshot(paceAdjustments ?? [], nameof(paceAdjustments), requireNonEmpty: false), Duration);
         WorkoutPlanId = workoutPlanId is null ? null : Guard.NotBlank(workoutPlanId, nameof(workoutPlanId)).Trim();
+        FinalPacePercent = finalPacePercent is { } pace ? Guard.InRange(pace, PaceAdjustment.MinPacePercent, int.MaxValue, nameof(finalPacePercent)) : null;
     }
 
     private static ImmutableArray<PaceAdjustment> ValidateTimeline(ImmutableArray<PaceAdjustment> adjustments, TimeSpan duration)
@@ -77,6 +79,9 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
     /// <summary>Id of the <see cref="WorkoutPlan"/> that was trained, when known.</summary>
     public string? WorkoutPlanId { get; }
 
+    /// <summary>Pace the session was running at when it ended, in hundredths of the normal pace; null for sessions recorded before this was kept.</summary>
+    public int? FinalPacePercent { get; }
+
     /// <inheritdoc />
     public bool Equals(WorkoutHistoryEntry? other) =>
         other is not null
@@ -87,9 +92,10 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
         && Duration == other.Duration
         && Status == other.Status
         && WorkoutPlanId == other.WorkoutPlanId
+        && FinalPacePercent == other.FinalPacePercent
         && ImmutableLists.SequenceEqual(PaceAdjustments, other.PaceAdjustments);
 
     /// <inheritdoc />
     public override int GetHashCode() =>
-        HashCode.Combine(Id, CompletedAt, Sport, Objective, Duration, Status, WorkoutPlanId, ImmutableLists.Hash(PaceAdjustments));
+        HashCode.Combine(Id, CompletedAt, Sport, Objective, Duration, Status, WorkoutPlanId, HashCode.Combine(FinalPacePercent, ImmutableLists.Hash(PaceAdjustments)));
 }

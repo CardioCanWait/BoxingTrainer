@@ -48,7 +48,7 @@ public sealed class TrainingProfileAdapterTests
     [Test]
     public async Task Save_NewerSchemaFile_IsReportedAndNeverOverwritten()
     {
-        const string newer = """{ "schemaVersion": 2, "profile": { "somethingNew": true } }""";
+        const string newer = """{ "schemaVersion": 3, "profile": { "somethingNew": true } }""";
         var path = Path.Combine(_dir, TrainingProfileAdapter.FileName);
         Directory.CreateDirectory(_dir);
         await File.WriteAllTextAsync(path, newer);

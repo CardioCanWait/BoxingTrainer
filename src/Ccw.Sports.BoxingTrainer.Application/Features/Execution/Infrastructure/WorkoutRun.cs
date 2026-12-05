@@ -60,6 +60,7 @@ internal sealed class WorkoutRun
     // Whether the segment above is a rest. Changes together with it, unlike the state, which turns a moment before or after.
     private bool _segmentIsRest;
     private int _pacePercent = PurePaceLadder.NominalPercent;
+    private readonly Func<CancellationToken, Task<int>>? _startingPace;
     private (PaceDirection Direction, TimeSpan At)? _lastPaceTap;
     private PaceConfirmation? _paceConfirmation;
     private bool _stopRequested;
@@ -118,8 +119,10 @@ internal sealed class WorkoutRun
         Action<WorkoutExecutionSnapshot> publish,
         Action workoutOver,
         bool explainWarmUp,
+        Func<CancellationToken, Task<int>>? startingPace,
         CancellationToken cancellationToken)
     {
+        _startingPace = startingPace;
         _workoutOver = workoutOver;
         _explanation = WarmUpExplanation.For(plan, explainWarmUp, stance);
         _plan = plan;
@@ -443,6 +446,7 @@ internal sealed class WorkoutRun
         try
         {
             await BeginSessionAsync();
+            await TakeStartingPaceAsync();
             _publish(Snapshot());
             await SpeakAndWaitAsync(Toned([PureAudioVocabulary.ForTransition(AudioTransitionCue.GetReady)]), AudioCuePriority.High);
             Transition(ExecutionTrigger.Begin, startClock: true);
@@ -489,6 +493,21 @@ internal sealed class WorkoutRun
         lock (_gate)
         {
             return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded, outcome == HistoryOutcome.Recorded ? _recordedEntryId : null, _endedBeforeHalf);
+        }
+    }
+
+    /// <summary>A new workout starts at the pace the post-workout answers settled on; a continued one keeps the pace of its checkpoint.</summary>
+    private async Task TakeStartingPaceAsync()
+    {
+        if (_resume is not null || _startingPace is null)
+        {
+            return;
+        }
+
+        var pace = await _startingPace(_ct);
+        lock (_gate)
+        {
+            _pacePercent = pace;
         }
     }
 
@@ -606,7 +625,8 @@ internal sealed class WorkoutRun
                     _clock.Elapsed,
                     _state == WorkoutExecutionState.Completed ? WorkoutCompletionStatus.Completed : WorkoutCompletionStatus.EndedEarly,
                     _adjustments,
-                    PureOptionalBlocks.SourceId(_plan.Id));
+                    PureOptionalBlocks.SourceId(_plan.Id),
+                    _pacePercent);
             }
             catch (DomainValidationException)
             {

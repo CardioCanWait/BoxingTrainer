@@ -1,7 +1,7 @@
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Adaptation;
 
-// Wire DTOs for the training-profile JSON schema version 1. Property names are the contract: renaming one is a breaking schema change and requires a
-// new schema version. Directions are the stable strings of PureAdaptationWireNames. Unknown properties are ignored so additive changes stay readable.
+// Wire DTOs for the training-profile JSON schema. Property names are the contract: renaming one is a breaking schema change and requires a new schema
+// version. Version 1 held dials that never reached a workout; only its applied session ids are still read. Unknown properties are ignored.
 
 internal sealed class TrainingProfileDocumentV1
 {
@@ -12,19 +12,21 @@ internal sealed class TrainingProfileDocumentV1
 
 internal sealed class TrainingProfileDtoV1
 {
-    public double? Intensity { get; set; }
+    public List<string?>? AppliedFeedbackEntryIds { get; set; }
+}
 
-    public double? PacePercent { get; set; }
+internal sealed class TrainingProfileDocumentV2
+{
+    public int SchemaVersion { get; set; }
 
-    public double? Complexity { get; set; }
+    public TrainingProfileDtoV2? Profile { get; set; }
+}
 
-    public string? LastIntensityDirection { get; set; }
+internal sealed class TrainingProfileDtoV2
+{
+    public int? PacePercent { get; set; }
 
-    public string? LastPaceDirection { get; set; }
-
-    public string? LastComplexityDirection { get; set; }
-
-    public int? FeedbackCount { get; set; }
+    public int? ComboLengthStep { get; set; }
 
     public List<string?>? AppliedFeedbackEntryIds { get; set; }
 }
