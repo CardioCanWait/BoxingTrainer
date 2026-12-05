@@ -1,4 +1,6 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Queries;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Adaptation;
 using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Adaptation;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
@@ -11,10 +13,10 @@ using CommunityToolkit.Mvvm.Input;
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Survey.ViewModels;
 
 /// <summary>
-/// View model of the three-question post-workout survey: how hard it was, how the command pace felt and how difficult the combinations were, each a
+/// View model of the two-question post-workout survey: how the command pace felt and how complex the combinations were, each a
 /// three-position slider that starts in the middle ("just right", no change). There is a single way to finish: saving the answers for the session named by
 /// the <see cref="EntryIdQueryKey"/> navigation query (Shell hands it over through <see cref="IQueryAttributable"/>) through <see cref="FeedbackAdaptationService"/>,
-/// which applies them to the next workouts. The page's Back handling runs the same <see cref="SubmitCommand"/>, so the answers are always stored; a storage
+/// which applies them to the next workouts. <see cref="NextWorkoutText"/> says, under the button, how the selected answers change the next workout. The page's Back handling runs the same <see cref="SubmitCommand"/>, so the answers are always stored; a storage
 /// problem is shown and can be retried.
 /// </summary>
 public partial class WorkoutSurveyViewModel : ObservableObject, IQueryAttributable
@@ -29,8 +31,13 @@ public partial class WorkoutSurveyViewModel : ObservableObject, IQueryAttributab
     private readonly IAppLogger _logger;
     private string? _entryId;
 
+    private FeedbackBaseline? _baseline;
+
     [ObservableProperty]
     private bool hasFailed;
+
+    [ObservableProperty]
+    private string? nextWorkoutText;
 
     /// <summary>Creates the view model with its two questions.</summary>
     public WorkoutSurveyViewModel(FeedbackAdaptationService feedback, IAppNavigationService navigation, IAppLogger logger)
@@ -48,6 +55,16 @@ public partial class WorkoutSurveyViewModel : ObservableObject, IQueryAttributab
             Enum.GetValues<DifficultyFeedback>().Select(a => (DifficultyAnswer(a), (int)a)),
             (int)DifficultyFeedback.Right);
         Questions = [Pacing, Difficulty];
+        foreach (var question in Questions)
+        {
+            question.PropertyChanged += (_, change) =>
+            {
+                if (change.PropertyName == nameof(SurveyQuestion.SelectedValue))
+                {
+                    DescribeNextWorkout();
+                }
+            };
+        }
     }
 
     /// <summary>Title of the page.</summary>
@@ -77,7 +94,31 @@ public partial class WorkoutSurveyViewModel : ObservableObject, IQueryAttributab
         }
 
         SubmitCommand.NotifyCanExecuteChanged();
+        try
+        {
+            _baseline = await _feedback.Handle(new GetFeedbackBaselineQuery(_entryId), CancellationToken.None);
+        }
+        catch (Exception exception) when (exception is UserDataStoreException or DomainValidationException)
+        {
+            // Only the explanation is lost; saving reports its own failure.
+            _logger.Error(LogCategory, "The next workout could not be described.", exception);
+            _baseline = null;
+        }
+
+        DescribeNextWorkout();
     }
+
+    private void DescribeNextWorkout() => NextWorkoutText = _baseline is null
+        ? null
+        : PureAdaptationEngine.Describe(_baseline, (PacingFeedback)Pacing.SelectedValue, (DifficultyFeedback)Difficulty.SelectedValue) switch
+        {
+            NextWorkoutChange.Same => AppResources.SurveyNextSame,
+            NextWorkoutChange.Harder => AppResources.SurveyNextHarder,
+            NextWorkoutChange.Easier => AppResources.SurveyNextEasier,
+            NextWorkoutChange.FasterWithSimplerCombinations => AppResources.SurveyNextFasterSimpler,
+            NextWorkoutChange.SlowerWithMoreComplexCombinations => AppResources.SurveyNextSlowerComplex,
+            var change => throw new InvalidOperationException($"No text for {change}."),
+        };
 
     private static string PacingAnswer(PacingFeedback answer) => answer switch
     {

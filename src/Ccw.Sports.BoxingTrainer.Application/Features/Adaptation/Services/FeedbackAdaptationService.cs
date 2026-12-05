@@ -29,6 +29,27 @@ public sealed class FeedbackAdaptationService(ITrainingProfilePort profileStore,
         return await profileStore.LoadAsync(ct).ConfigureAwait(false) ?? AdaptationProfile.Starter;
     }
 
+    /// <summary>Returns what answers about the given session would be applied to.</summary>
+    /// <exception cref="DomainValidationException">The session is not in the history or is older than the newest <see cref="AdaptationProfile.MaxRememberedFeedbackEntries"/> sessions.</exception>
+    /// <exception cref="UserDataStoreException">The history or the profile cannot be read.</exception>
+    public async Task<FeedbackBaseline> Handle(GetFeedbackBaselineQuery query, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        var entry = await FindRecentAsync(query.HistoryEntryId, ct).ConfigureAwait(false);
+        var profile = await profileStore.LoadAsync(ct).ConfigureAwait(false) ?? AdaptationProfile.Starter;
+        return new FeedbackBaseline(FinishedPace(entry) ?? profile.PacePercent, profile.ComboLengthStep);
+    }
+
+    private async Task<WorkoutHistoryEntry> FindRecentAsync(string historyEntryId, CancellationToken ct)
+    {
+        var entries = await history.ListAsync(ct).ConfigureAwait(false);
+        return entries.Take(AdaptationProfile.MaxRememberedFeedbackEntries).FirstOrDefault(e => string.Equals(e.Id, historyEntryId, StringComparison.Ordinal))
+            ?? throw new DomainValidationException(
+                $"No recent recorded workout with id '{historyEntryId}' to attach feedback to (unknown, or older than the newest {AdaptationProfile.MaxRememberedFeedbackEntries}).");
+    }
+
+    private static int? FinishedPace(WorkoutHistoryEntry entry) => entry.FinalPacePercent ?? entry.PaceAdjustments.LastOrDefault()?.PacePercent;
+
     /// <summary>Applies the feedback and returns what changed; nothing changes when this session's feedback was already applied.</summary>
     /// <exception cref="DomainValidationException">The feedback refers to a session that is not in the history or is older than the newest <see cref="AdaptationProfile.MaxRememberedFeedbackEntries"/> sessions.</exception>
     /// <exception cref="UserDataStoreException">The history or the profile cannot be read or stored.</exception>
@@ -39,14 +60,9 @@ public sealed class FeedbackAdaptationService(ITrainingProfilePort profileStore,
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var entries = await history.ListAsync(ct).ConfigureAwait(false);
-            var recent = entries.Take(AdaptationProfile.MaxRememberedFeedbackEntries);
-            var entry = recent.FirstOrDefault(e => string.Equals(e.Id, feedback.HistoryEntryId, StringComparison.Ordinal))
-                ?? throw new DomainValidationException(
-                    $"No recent recorded workout with id '{feedback.HistoryEntryId}' to attach feedback to (unknown, or older than the newest {AdaptationProfile.MaxRememberedFeedbackEntries}).");
-
+            var entry = await FindRecentAsync(feedback.HistoryEntryId, ct).ConfigureAwait(false);
             var profile = await profileStore.LoadAsync(ct).ConfigureAwait(false) ?? AdaptationProfile.Starter;
-            var outcome = PureAdaptationEngine.Apply(profile, feedback, entry.FinalPacePercent ?? entry.PaceAdjustments.LastOrDefault()?.PacePercent);
+            var outcome = PureAdaptationEngine.Apply(profile, feedback, FinishedPace(entry));
             if (!ReferenceEquals(outcome.Profile, profile))
             {
                 await profileStore.SaveAsync(outcome.Profile, ct).ConfigureAwait(false);

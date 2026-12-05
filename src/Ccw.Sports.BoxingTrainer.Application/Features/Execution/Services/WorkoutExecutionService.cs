@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
@@ -56,8 +57,11 @@ public sealed class WorkoutExecutionService(
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Plan);
         ValidateResume(command);
-        return registry.Begin(publish => new WorkoutRun(command.Plan, command.ResumeFrom, audio, history, checkpoints, audioSession, timeProvider, voiceCueStyle?.Handle(new GetVoiceCueStyleQuery()) ?? TechniqueCueStyle.Names, fighterStance?.Handle(new GetFighterStanceQuery()) ?? FighterStance.Orthodox, publish, () => warmUpDraw?.Handle(new AdvanceWarmUpDrawCommand()), warmUpExplanation?.Handle(new GetWarmUpExplanationQuery()) ?? false, adaptation, cancellationToken));
+        return registry.Begin(publish => new WorkoutRun(command.Plan, command.ResumeFrom, audio, history, checkpoints, audioSession, timeProvider, voiceCueStyle?.Handle(new GetVoiceCueStyleQuery()) ?? TechniqueCueStyle.Names, fighterStance?.Handle(new GetFighterStanceQuery()) ?? FighterStance.Orthodox, publish, () => warmUpDraw?.Handle(new AdvanceWarmUpDrawCommand()), warmUpExplanation?.Handle(new GetWarmUpExplanationQuery()) ?? false, adaptation is null ? null : StartingPaceAsync, cancellationToken));
     }
+
+    private async Task<int> StartingPaceAsync(CancellationToken cancellationToken) =>
+        (await adaptation!.Handle(new GetAdaptationProfileQuery(), cancellationToken).ConfigureAwait(false)).PacePercent;
 
     private static void ValidateResume(StartWorkoutCommand command)
     {

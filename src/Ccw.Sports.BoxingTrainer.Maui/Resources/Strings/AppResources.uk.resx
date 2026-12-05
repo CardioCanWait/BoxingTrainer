@@ -785,6 +785,26 @@
     <value>Зберегти на наступний раз</value>
     <comment>Single large button on the feedback page: saves the three answers, which are used to adapt the next workouts. ccw-localization-max-chars: 28</comment>
   </data>
+  <data name="SurveyNextHarder" xml:space="preserve">
+    <value>Наступного разу буде трохи складніше, щоб ви прогресували.</value>
+    <comment>Small text under the save button of the feedback page when the answers make the next workout harder (faster commands and/or longer combinations). ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="SurveyNextEasier" xml:space="preserve">
+    <value>Наступного разу буде трохи легше, щоб ви прогресували.</value>
+    <comment>Small text under the save button of the feedback page when the answers make the next workout easier (slower commands and/or shorter combinations). ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="SurveyNextSame" xml:space="preserve">
+    <value>Наступного разу все так само, щоб ви прогресували.</value>
+    <comment>Small text under the save button of the feedback page when the answers leave the next workout as this one was. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="SurveyNextFasterSimpler" xml:space="preserve">
+    <value>Наступного разу: швидше, комбінації простіші.</value>
+    <comment>Small text under the save button of the feedback page when the next workout gets faster commands but simpler (shorter) punch combinations. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="SurveyNextSlowerComplex" xml:space="preserve">
+    <value>Наступного разу: повільніше, комбінації складніші.</value>
+    <comment>Small text under the save button of the feedback page when the next workout gets slower commands but more complex (longer) punch combinations. ccw-localization-max-chars: 80</comment>
+  </data>
   <data name="SurveyFailed" xml:space="preserve">
     <value>Не вдалося зберегти відповіді. Спробуйте ще раз.</value>
     <comment>Error shown on the feedback page when saving the answers failed; the user can press Submit again. ccw-localization-max-chars: 60</comment>

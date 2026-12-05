@@ -56,6 +56,8 @@ public sealed partial class SurveyQuestion : ObservableObject
             other.IsSelected = ReferenceEquals(other, choice);
         }
 
+        OnPropertyChanged(nameof(SelectedValue));
+
         if (moveSlider)
         {
             var position = Choices.ToList().IndexOf(choice);

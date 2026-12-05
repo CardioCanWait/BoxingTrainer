@@ -758,7 +758,7 @@
     <comment>Second question of the feedback page: whether the trainer called the techniques too slowly, at the right speed, or too fast. ccw-localization-max-chars: 50</comment>
   </data>
   <data name="SurveyDifficultyQuestion" xml:space="preserve">
-    <value>Hoe moeilijk waren de combinaties?</value>
+    <value>Hoe complex waren de combinaties?</value>
     <comment>Third question of the feedback page: whether the technique combinations were too simple, about right or too complex. ccw-localization-max-chars: 50</comment>
   </data>
   <data name="SurveyTooSlow" xml:space="preserve">
@@ -784,6 +784,26 @@
   <data name="SurveySubmitButton" xml:space="preserve">
     <value>Opslaan voor volgende keer</value>
     <comment>Single large button on the feedback page: saves the three answers, which are used to adapt the next workouts. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="SurveyNextHarder" xml:space="preserve">
+    <value>De volgende keer iets zwaarder, zodat je vooruit blijft gaan.</value>
+    <comment>Small text under the save button of the feedback page when the answers make the next workout harder (faster commands and/or longer combinations). ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="SurveyNextEasier" xml:space="preserve">
+    <value>De volgende keer iets lichter, zodat je vooruit blijft gaan.</value>
+    <comment>Small text under the save button of the feedback page when the answers make the next workout easier (slower commands and/or shorter combinations). ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="SurveyNextSame" xml:space="preserve">
+    <value>De volgende keer hetzelfde, zodat je vooruit blijft gaan.</value>
+    <comment>Small text under the save button of the feedback page when the answers leave the next workout as this one was. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="SurveyNextFasterSimpler" xml:space="preserve">
+    <value>Volgende keer: sneller, met eenvoudigere combinaties.</value>
+    <comment>Small text under the save button of the feedback page when the next workout gets faster commands but simpler (shorter) punch combinations. ccw-localization-max-chars: 80</comment>
+  </data>
+  <data name="SurveyNextSlowerComplex" xml:space="preserve">
+    <value>Volgende keer: langzamer, met complexere combinaties.</value>
+    <comment>Small text under the save button of the feedback page when the next workout gets slower commands but more complex (longer) punch combinations. ccw-localization-max-chars: 80</comment>
   </data>
   <data name="SurveyFailed" xml:space="preserve">
     <value>Antwoorden niet opgeslagen. Probeer opnieuw.</value>

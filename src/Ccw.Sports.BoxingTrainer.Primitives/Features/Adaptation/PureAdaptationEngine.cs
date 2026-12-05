@@ -35,6 +35,22 @@ public static class PureAdaptationEngine
         return new AdaptationOutcome(updated, pace - startingPace, combo - profile.ComboLengthStep);
     }
 
+    /// <summary>What giving these answers on top of <paramref name="baseline"/> changes, a setting already at its limit counting as unchanged.</summary>
+    public static NextWorkoutChange Describe(FeedbackBaseline baseline, PacingFeedback pacing, DifficultyFeedback difficulty)
+    {
+        ArgumentNullException.ThrowIfNull(baseline);
+        var pace = Math.Sign(NextPace(baseline.PacePercent, pacing) - baseline.PacePercent);
+        var combo = NextComboLengthStep(baseline.ComboLengthStep, difficulty) - baseline.ComboLengthStep;
+        return (pace, Math.Sign(combo)) switch
+        {
+            (0, 0) => NextWorkoutChange.Same,
+            ( >= 0, >= 0) => NextWorkoutChange.Harder,
+            ( <= 0, <= 0) => NextWorkoutChange.Easier,
+            ( > 0, _) => NextWorkoutChange.FasterWithSimplerCombinations,
+            _ => NextWorkoutChange.SlowerWithMoreComplexCombinations,
+        };
+    }
+
     /// <summary>The starting pace after the pace answer.</summary>
     public static int NextPace(int pacePercent, PacingFeedback pacing)
     {

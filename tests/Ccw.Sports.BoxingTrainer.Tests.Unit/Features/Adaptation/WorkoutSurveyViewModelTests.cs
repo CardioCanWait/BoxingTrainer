@@ -130,6 +130,33 @@ public sealed class WorkoutSurveyViewModelTests
     }
 
     [Test]
+    public async Task TheTextUnderTheButton_FollowsTheSelectedAnswers()
+    {
+        await OpenForAsync("h1");
+        Assert.That(_sut.NextWorkoutText, Is.EqualTo(AppResources.SurveyNextSame));
+
+        _sut.Pacing.Choices[0].SelectCommand.Execute(null);
+        Assert.That(_sut.NextWorkoutText, Is.EqualTo(AppResources.SurveyNextHarder));
+
+        _sut.Difficulty.Choices[2].SelectCommand.Execute(null);
+        Assert.That(_sut.NextWorkoutText, Is.EqualTo(AppResources.SurveyNextFasterSimpler));
+
+        _sut.Pacing.SliderPosition = 2;
+        Assert.That(_sut.NextWorkoutText, Is.EqualTo(AppResources.SurveyNextEasier));
+    }
+
+    [Test]
+    public async Task TheTextUnderTheButton_DoesNotPromiseAChangeASettingCannotMake()
+    {
+        _store.Stored = new AdaptationProfile(100, 1);
+        await OpenForAsync("h1");
+
+        _sut.Difficulty.Choices[0].SelectCommand.Execute(null);
+
+        Assert.That(_sut.NextWorkoutText, Is.EqualTo(AppResources.SurveyNextSame));
+    }
+
+    [Test]
     public async Task Submit_ForAnUnknownSession_ShowsTheFailureAndAllowsARetry()
     {
         await OpenForAsync("unknown");

@@ -67,6 +67,15 @@ public sealed class PureAdaptationEngineTests
         Assert.That(once.HasApplied("h1"), Is.True);
     }
 
+    [TestCase(100, 0, PacingFeedback.Right, DifficultyFeedback.Right, NextWorkoutChange.Same)]
+    [TestCase(100, 0, PacingFeedback.TooSlow, DifficultyFeedback.TooSimple, NextWorkoutChange.Harder)]
+    [TestCase(100, 0, PacingFeedback.Right, DifficultyFeedback.TooComplex, NextWorkoutChange.Easier)]
+    [TestCase(100, 0, PacingFeedback.TooSlow, DifficultyFeedback.TooComplex, NextWorkoutChange.FasterWithSimplerCombinations)]
+    [TestCase(100, 0, PacingFeedback.TooFast, DifficultyFeedback.TooSimple, NextWorkoutChange.SlowerWithMoreComplexCombinations)]
+    [TestCase(20, -1, PacingFeedback.TooFast, DifficultyFeedback.TooComplex, NextWorkoutChange.Same)]
+    public void The_change_is_described_by_what_actually_moves(int pace, int combo, PacingFeedback pacing, DifficultyFeedback difficulty, NextWorkoutChange expected) =>
+        Assert.That(PureAdaptationEngine.Describe(new FeedbackBaseline(pace, combo), pacing, difficulty), Is.EqualTo(expected));
+
     [Test]
     public void Null_arguments_are_rejected()
     {

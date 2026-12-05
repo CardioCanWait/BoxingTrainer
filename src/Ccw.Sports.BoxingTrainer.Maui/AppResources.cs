@@ -314,6 +314,11 @@ public static class AppResources
     public static string SurveyTooSimple => Get(nameof(SurveyTooSimple));
     public static string SurveyTooComplex => Get(nameof(SurveyTooComplex));
     public static string SurveySubmitButton => Get(nameof(SurveySubmitButton));
+    public static string SurveyNextHarder => Get(nameof(SurveyNextHarder));
+    public static string SurveyNextEasier => Get(nameof(SurveyNextEasier));
+    public static string SurveyNextSame => Get(nameof(SurveyNextSame));
+    public static string SurveyNextFasterSimpler => Get(nameof(SurveyNextFasterSimpler));
+    public static string SurveyNextSlowerComplex => Get(nameof(SurveyNextSlowerComplex));
     public static string SurveyFailed => Get(nameof(SurveyFailed));
 
     // ═══ Workout summary and Start Workout pop-up (BXT-28) ═══

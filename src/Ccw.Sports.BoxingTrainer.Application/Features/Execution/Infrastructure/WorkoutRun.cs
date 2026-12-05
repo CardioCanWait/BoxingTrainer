@@ -1,5 +1,3 @@
-using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Queries;
-using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
@@ -62,7 +60,7 @@ internal sealed class WorkoutRun
     // Whether the segment above is a rest. Changes together with it, unlike the state, which turns a moment before or after.
     private bool _segmentIsRest;
     private int _pacePercent = PurePaceLadder.NominalPercent;
-    private readonly FeedbackAdaptationService? _adaptation;
+    private readonly Func<CancellationToken, Task<int>>? _startingPace;
     private (PaceDirection Direction, TimeSpan At)? _lastPaceTap;
     private PaceConfirmation? _paceConfirmation;
     private bool _stopRequested;
@@ -121,10 +119,10 @@ internal sealed class WorkoutRun
         Action<WorkoutExecutionSnapshot> publish,
         Action workoutOver,
         bool explainWarmUp,
-        FeedbackAdaptationService? adaptation,
+        Func<CancellationToken, Task<int>>? startingPace,
         CancellationToken cancellationToken)
     {
-        _adaptation = adaptation;
+        _startingPace = startingPace;
         _workoutOver = workoutOver;
         _explanation = WarmUpExplanation.For(plan, explainWarmUp, stance);
         _plan = plan;
@@ -501,17 +499,17 @@ internal sealed class WorkoutRun
     /// <summary>A new workout starts at the pace the post-workout answers settled on; a continued one keeps the pace of its checkpoint. If the settings cannot be read the workout runs at the normal pace.</summary>
     private async Task TakeStartingPaceAsync()
     {
-        if (_resume is not null || _adaptation is null)
+        if (_resume is not null || _startingPace is null)
         {
             return;
         }
 
         try
         {
-            var profile = await _adaptation.Handle(new GetAdaptationProfileQuery(), _ct);
+            var pace = await _startingPace(_ct);
             lock (_gate)
             {
-                _pacePercent = profile.PacePercent;
+                _pacePercent = pace;
             }
         }
         catch (UserDataStoreException)
