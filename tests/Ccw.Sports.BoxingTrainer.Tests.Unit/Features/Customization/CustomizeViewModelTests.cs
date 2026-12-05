@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Customization.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
@@ -24,7 +25,7 @@ public sealed class CustomizeViewModelTests
     {
         var preferences = new UserPreferencesService(new InMemoryUserPreferencesPort());
         var planning = new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator());
-        var custom = new CustomWorkoutService(preferences, planning, new MutableClock(DateTimeOffset.UnixEpoch));
+        var custom = new CustomWorkoutService(preferences, planning, new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
         var viewModel = new CustomizeViewModel(
             custom,
             new WorkoutTexts(),
@@ -52,7 +53,7 @@ public sealed class CustomizeViewModelTests
             Stored = Ccw.Sports.BoxingTrainer.Domain.UserData.UserPreferences.Default.WithOptionalBlocks(includeWarmUp: false, includeCoolDown: true),
         };
         var custom = new CustomWorkoutService(new UserPreferencesService(store), new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()),
-            new MutableClock(DateTimeOffset.UnixEpoch));
+            new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
 
         var options = await custom.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Customization.Queries.GetCustomWorkoutDefaultsQuery());
 
@@ -64,7 +65,7 @@ public sealed class CustomizeViewModelTests
     {
         var preferences = new UserPreferencesService(new InMemoryUserPreferencesPort());
         var planning = new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator());
-        var custom = new CustomWorkoutService(preferences, planning, new MutableClock(DateTimeOffset.UnixEpoch));
+        var custom = new CustomWorkoutService(preferences, planning, new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
         var viewModel = new CustomizeViewModel(
             custom,
             new WorkoutTexts(),
@@ -81,7 +82,7 @@ public sealed class CustomizeViewModelTests
     {
         var preferences = new UserPreferencesService(new InMemoryUserPreferencesPort());
         var planning = new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator());
-        var custom = new CustomWorkoutService(preferences, planning, new MutableClock(DateTimeOffset.UnixEpoch));
+        var custom = new CustomWorkoutService(preferences, planning, new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
         return new CustomizeViewModel(
             custom,
             new WorkoutTexts(),

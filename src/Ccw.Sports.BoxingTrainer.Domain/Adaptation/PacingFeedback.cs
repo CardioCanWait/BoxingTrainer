@@ -1,6 +1,6 @@
 namespace Ccw.Sports.BoxingTrainer.Domain.Adaptation;
 
-/// <summary>Answer to the post-workout question "how was the pace of the commands?". Drives only the command-pace dimension of the <see cref="AdaptationProfile"/>.</summary>
+/// <summary>Answer to the post-workout question "how was the pace of the commands?". Drives only the starting pace of the <see cref="AdaptationProfile"/>.</summary>
 public enum PacingFeedback
 {
     /// <summary>Commands came too slowly; the pace should rise.</summary>

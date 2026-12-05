@@ -32,17 +32,13 @@ public partial class WorkoutSurveyViewModel : ObservableObject, IQueryAttributab
     [ObservableProperty]
     private bool hasFailed;
 
-    /// <summary>Creates the view model with its three questions.</summary>
+    /// <summary>Creates the view model with its two questions.</summary>
     public WorkoutSurveyViewModel(FeedbackAdaptationService feedback, IAppNavigationService navigation, IAppLogger logger)
     {
         _feedback = feedback;
         _navigation = navigation;
         _logger = logger;
         Title = AppResources.SurveyTitle;
-        Effort = new SurveyQuestion(
-            AppResources.SurveyExertionQuestion,
-            Enum.GetValues<EffortFeedback>().Select(a => (EffortAnswer(a), (int)a)),
-            (int)EffortFeedback.Right);
         Pacing = new SurveyQuestion(
             AppResources.SurveyPacingQuestion,
             Enum.GetValues<PacingFeedback>().Select(a => (PacingAnswer(a), (int)a)),
@@ -51,17 +47,14 @@ public partial class WorkoutSurveyViewModel : ObservableObject, IQueryAttributab
             AppResources.SurveyDifficultyQuestion,
             Enum.GetValues<DifficultyFeedback>().Select(a => (DifficultyAnswer(a), (int)a)),
             (int)DifficultyFeedback.Right);
-        Questions = [Effort, Pacing, Difficulty];
+        Questions = [Pacing, Difficulty];
     }
 
     /// <summary>Title of the page.</summary>
     public string Title { get; }
 
-    /// <summary>The three questions in display order: effort, pace, difficulty.</summary>
+    /// <summary>The two questions in display order: pace, combinations.</summary>
     public IReadOnlyList<SurveyQuestion> Questions { get; }
-
-    /// <summary>The effort question (easy, just right, too hard).</summary>
-    public SurveyQuestion Effort { get; }
 
     /// <summary>The pace question.</summary>
     public SurveyQuestion Pacing { get; }
@@ -85,14 +78,6 @@ public partial class WorkoutSurveyViewModel : ObservableObject, IQueryAttributab
 
         SubmitCommand.NotifyCanExecuteChanged();
     }
-
-    private static string EffortAnswer(EffortFeedback answer) => answer switch
-    {
-        EffortFeedback.Easy => AppResources.SurveyEasy,
-        EffortFeedback.Right => AppResources.SurveyJustRight,
-        EffortFeedback.TooHard => AppResources.SurveyTooHard,
-        _ => throw new ArgumentOutOfRangeException(nameof(answer), answer, "Unknown effort answer."),
-    };
 
     private static string PacingAnswer(PacingFeedback answer) => answer switch
     {
@@ -118,7 +103,7 @@ public partial class WorkoutSurveyViewModel : ObservableObject, IQueryAttributab
         HasFailed = false;
         try
         {
-            var feedback = WorkoutFeedback.FromEffort(_entryId!, (EffortFeedback)Effort.SelectedValue, (PacingFeedback)Pacing.SelectedValue, (DifficultyFeedback)Difficulty.SelectedValue);
+            var feedback = new WorkoutFeedback(_entryId!, (PacingFeedback)Pacing.SelectedValue, (DifficultyFeedback)Difficulty.SelectedValue);
             _ = await _feedback.Handle(new SubmitWorkoutFeedbackCommand(feedback), CancellationToken.None);
             _logger.Info(LogCategory, "UserAction: SurveySubmitted");
         }

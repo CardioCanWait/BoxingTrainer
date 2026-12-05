@@ -1,4 +1,3 @@
-using Ccw.Sports.BoxingTrainer.Domain.Adaptation;
 using Ccw.Sports.BoxingTrainer.Domain.Recommendations;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
@@ -9,20 +8,25 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Sports;
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Recommendations;
 
 /// <summary>
-/// Chooses the "Recommended for You" workout from the user's history, preferences and adaptation profile. Deterministic and clock-free:
+/// Chooses the "Recommended for You" workout from the user's history and preferences. Deterministic and clock-free; the post-workout answers do not steer it:
 /// <list type="number">
 /// <item>No completed session yet: the built-in starter workout (<see cref="PureStarterWorkout"/>).</item>
-/// <item>Otherwise the skill level is estimated from the adapted complexity and the objectives suitable for that level are ranked for balanced development:
+/// <item>Otherwise the workout is at the normal (<see cref="RecommendedLevel"/>) level and that level's objectives are ranked for balanced development:
 /// never completed first, then the one completed longest ago (an ended-early session does not count as training the objective), then the one trained least often,
 /// then a fixed rotation order. The objective of the most recent session (even an unfinished one) is skipped unless it is the only suitable one, so two
 /// recommendations in a row differ.</item>
-/// <item>The specification takes the first chosen sport and the mode from the preferences and intensity, complexity and pace from the profile (intensity nudged by the objective).</item>
-/// <item>A curated workout that matches the specification (sport, mode, objective, level not above the estimate, none of the excluded techniques) is preferred,
-/// the one closest to the user's level first, then the one done least recently; otherwise the specification is returned for a generator to realise.</item>
+/// <item>The specification takes the first chosen sport and the mode from the preferences and a moderate intensity nudged by the objective.</item>
+/// <item>A curated workout that matches the specification (sport, mode, objective, level not above the recommended one, none of the excluded techniques) is
+/// preferred, the one closest to that level first, then the one done least recently; otherwise the specification is returned for a generator to realise.</item>
 /// </list>
 /// </summary>
 public static class PureWorkoutRecommender
 {
+    /// <summary>The level of every recommendation after the first workout.</summary>
+    public const SkillLevel RecommendedLevel = SkillLevel.Intermediate;
+
+    private const int BaseIntensity = 4;
+
     private static readonly WorkoutObjective[] RotationOrder =
     [
         WorkoutObjective.Technique,
@@ -47,20 +51,12 @@ public static class PureWorkoutRecommender
             return Starter(input);
         }
 
-        var skill = EstimateSkill(input.Profile);
-        var objective = ChooseObjective(input.History, completed, skill, out var reason);
-        var spec = CreateSpec(preferences, input.Profile, skill, objective);
+        var objective = ChooseObjective(input.History, completed, RecommendedLevel, out var reason);
+        var spec = CreateSpec(preferences, RecommendedLevel, objective);
         var curated = PickCurated(input, spec);
         return curated is null
             ? new WorkoutRecommendation(RecommendationSource.NeedsGeneration, reason, spec, null)
             : new WorkoutRecommendation(RecommendationSource.Curated, reason, spec, curated.Plan);
-    }
-
-    /// <summary>Skill level implied by the adapted complexity: below 4 beginner, below 7 intermediate, otherwise advanced.</summary>
-    public static SkillLevel EstimateSkill(AdaptationProfile profile)
-    {
-        ArgumentNullException.ThrowIfNull(profile);
-        return profile.Complexity < 4 ? SkillLevel.Beginner : profile.Complexity < 7 ? SkillLevel.Intermediate : SkillLevel.Advanced;
     }
 
     /// <summary>The objectives suitable for a level, in rotation order: beginners get technique, aerobic, coordination and mixed work; intermediates add speed, power and interval conditioning; advanced adds fight-oriented rounds.</summary>
@@ -82,7 +78,7 @@ public static class PureWorkoutRecommender
     {
         var preferences = input.Preferences;
         var plan = PureStarterWorkout.Create(RecommendedSport(preferences), preferences.TrainingMode, preferences.ExcludedTechniqueIds);
-        var spec = CreateSpec(preferences, AdaptationProfile.Starter, SkillLevel.Beginner, WorkoutObjective.Technique);
+        var spec = CreateSpec(preferences, SkillLevel.Beginner, WorkoutObjective.Technique);
         return plan is null
             ? new WorkoutRecommendation(RecommendationSource.NeedsGeneration, RecommendationReason.FirstSession, spec, null)
             : new WorkoutRecommendation(RecommendationSource.Starter, RecommendationReason.FirstSession, spec, plan);
@@ -109,7 +105,7 @@ public static class PureWorkoutRecommender
         return chosen;
     }
 
-    private static WorkoutRecommendationSpec CreateSpec(UserPreferences preferences, AdaptationProfile profile, SkillLevel skill, WorkoutObjective objective)
+    private static WorkoutRecommendationSpec CreateSpec(UserPreferences preferences, SkillLevel skill, WorkoutObjective objective)
     {
         var (rounds, roundLength, rest) = skill switch
         {
@@ -124,24 +120,19 @@ public static class PureWorkoutRecommender
             objective,
             skill,
             preferences.TrainingMode,
-            intensity: ClampLevel(profile.Intensity + IntensityOffset(objective)),
-            complexity: ClampLevel(profile.Complexity),
-            pacePercent: (int)Math.Round(profile.PacePercent, MidpointRounding.AwayFromZero),
+            intensity: Math.Clamp(BaseIntensity + IntensityOffset(objective), RoundPlan.MinDifficulty, RoundPlan.MaxDifficulty),
             rounds,
             roundLength,
             rest,
             preferences.ExcludedTechniqueIds);
     }
 
-    private static double IntensityOffset(WorkoutObjective objective) => objective switch
+    private static int IntensityOffset(WorkoutObjective objective) => objective switch
     {
         WorkoutObjective.Technique or WorkoutObjective.Coordination or WorkoutObjective.AerobicConditioning => -1,
         WorkoutObjective.Power or WorkoutObjective.HighIntensityConditioning or WorkoutObjective.SpeedAndExplosiveness => 1,
         _ => 0,
     };
-
-    private static int ClampLevel(double value) =>
-        (int)Math.Clamp(Math.Round(value, MidpointRounding.AwayFromZero), RoundPlan.MinDifficulty, RoundPlan.MaxDifficulty);
 
     private static CuratedWorkout? PickCurated(RecommendationInput input, WorkoutRecommendationSpec spec)
     {

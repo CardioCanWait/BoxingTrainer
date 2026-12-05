@@ -53,7 +53,8 @@ public sealed class WorkoutPlanningService(WorkoutPlanner planner, WorkoutValida
 
     private PlannedWorkout Plan(WorkoutPlanRequest request, string? id)
     {
-        var plan = planner.Plan(request, id);
+        // A plan built with longer or shorter combinations is another workout than the one of the same day without, so it gets its own id (checkpoints and history refer to plans by id).
+        var plan = planner.Plan(request, id is null || request.ComboLengthStep == 0 ? id : $"{id}-{(request.ComboLengthStep > 0 ? "longer" : "shorter")}");
         var report = validator.Validate(plan);
         return new PlannedWorkout(plan, report, WorkoutQualityScorer.Score(plan, report));
     }

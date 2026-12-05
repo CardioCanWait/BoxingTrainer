@@ -7,15 +7,13 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Recommendations;
 [TestFixture]
 public sealed class WorkoutRecommendationTests
 {
-    private static WorkoutRecommendationSpec Spec(int intensity = 5, int pace = 100, IEnumerable<string>? excluded = null) =>
-        new(CombatSport.Boxing, "standard", WorkoutObjective.Technique, SkillLevel.Beginner, TrainingMode.HeavyBag, intensity, 3, pace, 3, TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(1), excluded);
+    private static WorkoutRecommendationSpec Spec(int intensity = 5, IEnumerable<string>? excluded = null) =>
+        new(CombatSport.Boxing, "standard", WorkoutObjective.Technique, SkillLevel.Beginner, TrainingMode.HeavyBag, intensity, 3, TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(1), excluded);
 
-    [TestCase(0, 100)]
-    [TestCase(11, 100)]
-    [TestCase(5, 69)]
-    [TestCase(5, 131)]
-    public void Spec_OutOfRangeDial_Throws(int intensity, int pace) =>
-        Assert.Throws<DomainValidationException>(() => Spec(intensity, pace));
+    [TestCase(0)]
+    [TestCase(11)]
+    public void Spec_OutOfRangeIntensity_Throws(int intensity) =>
+        Assert.Throws<DomainValidationException>(() => Spec(intensity));
 
     [Test]
     public void Spec_NormalizesExcludedIds() =>

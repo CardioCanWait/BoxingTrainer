@@ -77,29 +77,29 @@ public sealed class ExecutionPrimitivesTests
     }
 
     [TestCase(100, 120, 80)]
-    [TestCase(20, 40, 20)]
-    [TestCase(286, 300, 280)]
+    [TestCase(90, 110, 70)]
+    [TestCase(286, 306, 266)]
     [TestCase(1000, 1020, 980)]
-    [TestCase(90, 100, 80)]
-    [TestCase(25, 40, 20)]
-    public void PaceLadder_MovesToTheNextStepInEachDirection(int from, int faster, int slower)
+    [TestCase(40, 60, 20)]
+    public void PaceLadder_AddsOrTakesAwayTwoTenthsFromAnyPace(int from, int faster, int slower)
     {
         PurePaceLadder.TryStep(from, PaceDirection.Faster, out var up);
         PurePaceLadder.TryStep(from, PaceDirection.Slower, out var down);
         Assert.That((up, down), Is.EqualTo((faster, slower)));
     }
 
-    [Test]
-    public void PaceLadder_StopsOnlyAtTheSlowestStep()
+    [TestCase(20)]
+    [TestCase(30)]
+    public void PaceLadder_CannotGoBelowTheSlowestPace(int from)
     {
-        Assert.That(PurePaceLadder.TryStep(20, PaceDirection.Slower, out var pace), Is.False);
-        Assert.That(pace, Is.EqualTo(20));
+        Assert.That(PurePaceLadder.TryStep(from, PaceDirection.Slower, out var pace), Is.False);
+        Assert.That(pace, Is.EqualTo(from));
     }
 
     [Test]
     public void PaceLadder_SlowerUndoesFasterExactly()
     {
-        for (var start = PurePaceLadder.StepPercent; start <= 2000; start += PurePaceLadder.StepPercent)
+        for (var start = PaceAdjustment.MinPacePercent; start <= 2000; start += 5)
         {
             PurePaceLadder.TryStep(start, PaceDirection.Faster, out var up);
             PurePaceLadder.TryStep(up, PaceDirection.Slower, out var back);

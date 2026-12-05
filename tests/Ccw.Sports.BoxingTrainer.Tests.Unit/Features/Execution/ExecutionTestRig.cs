@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
@@ -63,10 +64,7 @@ internal sealed class ExecutionTestRig
         Clock = new VirtualAudioClock();
         var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds, everyTone, recorded ?? []);
         Player = new MockAudioPlayer(manifest, Clock);
-        var manifests = Substitute.For<IAudioManifestPort>();
-        manifests.GetManifestAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(_ => Interlocked.Exchange(ref _failingLookups, 0) == 0
-            ? ValueTask.FromResult(manifest)
-            : throw new InvalidOperationException("voice pack unreadable"));
+        var manifests = Manifests(manifest);
         Audio = new AudioInstructionService(Player, manifests, Clock);
         History = new FailableHistoryPort();
         Checkpoints = new InMemoryCheckpointPort();
@@ -79,6 +77,19 @@ internal sealed class ExecutionTestRig
         Recovery = new WorkoutRecoveryService(Checkpoints);
         Engine.SnapshotChanged += (_, s) => Snapshots.Add(s);
     }
+
+    private IAudioManifestPort Manifests(AudioManifest manifest)
+    {
+        var manifests = Substitute.For<IAudioManifestPort>();
+        manifests.GetManifestAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(_ => Interlocked.Exchange(ref _failingLookups, 0) == 0
+            ? ValueTask.FromResult(manifest)
+            : throw new InvalidOperationException("voice pack unreadable"));
+        return manifests;
+    }
+
+    /// <summary>Another engine over the same fakes that starts new workouts at the pace the post-workout answers settled on.</summary>
+    public WorkoutExecutionService EngineStartingFrom(FeedbackAdaptationService adaptation) =>
+        new(Audio, History, Checkpoints, Registry, Clock, AudioSession, adaptation: adaptation);
 
     private static AudioManifest BuildManifest(string[] techniquesMissingFromVoicePack, IReadOnlyDictionary<string, int> milliseconds, bool everyTone, AudioFragmentKey[] recorded)
     {

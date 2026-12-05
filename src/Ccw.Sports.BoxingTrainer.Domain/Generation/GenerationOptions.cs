@@ -12,6 +12,12 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Generation;
 /// </summary>
 public sealed record GenerationOptions
 {
+    /// <summary>The most punches the longest called combination can be shortened by.</summary>
+    public const int MinComboLengthStep = -1;
+
+    /// <summary>The most punches the longest called combination can be lengthened by.</summary>
+    public const int MaxComboLengthStep = 1;
+
     /// <summary>Creates validated options.</summary>
     public GenerationOptions(
         TransitionMatrix matrix,
@@ -20,7 +26,8 @@ public sealed record GenerationOptions
         int seed,
         EmphasisProfile? emphasis = null,
         TrainingMode trainingMode = TrainingMode.HeavyBag,
-        bool allowConditioning = true)
+        bool allowConditioning = true,
+        int comboLengthStep = 0)
     {
         Matrix = matrix ?? throw new DomainValidationException("matrix must not be null.");
         Objective = Guard.Defined(objective, nameof(objective));
@@ -29,6 +36,7 @@ public sealed record GenerationOptions
         Emphasis = emphasis ?? EmphasisProfile.Default;
         TrainingMode = Guard.Defined(trainingMode, nameof(trainingMode));
         AllowConditioning = allowConditioning;
+        ComboLengthStep = Guard.InRange(comboLengthStep, MinComboLengthStep, MaxComboLengthStep, nameof(comboLengthStep));
 
         foreach (var id in Emphasis.MandatoryIds)
         {
@@ -60,6 +68,9 @@ public sealed record GenerationOptions
     /// <summary>Whether conditioning exercises may be prescribed.</summary>
     public bool AllowConditioning { get; }
 
+    /// <summary>Punches added to (or taken from) the longest combination the skill level allows; the user's own preference.</summary>
+    public int ComboLengthStep { get; }
+
     /// <summary>Skill level of the matrix.</summary>
     public SkillLevel Skill => Matrix.Level;
 
@@ -67,5 +78,5 @@ public sealed record GenerationOptions
     public GenerationRandom CreateRandom(string label) => new GenerationRandom(Seed).Fork(label);
 
     /// <summary>Same options with a different seed (used to derive per-round seeds).</summary>
-    public GenerationOptions WithSeed(int seed) => new(Matrix, Objective, Intensity, seed, Emphasis, TrainingMode, AllowConditioning);
+    public GenerationOptions WithSeed(int seed) => new(Matrix, Objective, Intensity, seed, Emphasis, TrainingMode, AllowConditioning, ComboLengthStep);
 }

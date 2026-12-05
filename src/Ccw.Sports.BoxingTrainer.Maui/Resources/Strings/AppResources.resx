@@ -802,10 +802,6 @@
     <value>How was your workout?</value>
     <comment>Title of the short feedback page shown after a workout. ccw-localization-max-chars: 30</comment>
   </data>
-  <data name="SurveyExertionQuestion" xml:space="preserve">
-    <value>How hard was it?</value>
-    <comment>First question of the feedback page: how physically hard the workout was, answered on a three-position slider whose positions are labelled easy, just right and too hard. ccw-localization-max-chars: 40</comment>
-  </data>
   <data name="SurveyPacingQuestion" xml:space="preserve">
     <value>How was the pace of the commands?</value>
     <comment>Second question of the feedback page: whether the trainer called the techniques too slowly, at the right speed, or too fast. ccw-localization-max-chars: 50</comment>
@@ -814,21 +810,13 @@
     <value>How difficult were the combinations?</value>
     <comment>Third question of the feedback page: whether the technique combinations were too simple, about right or too complex. ccw-localization-max-chars: 50</comment>
   </data>
-  <data name="SurveyEasy" xml:space="preserve">
-    <value>Easy</value>
-    <comment>Answer to the effort question: the workout was easy, so the next ones may get harder. ccw-localization-max-chars: 16</comment>
-  </data>
-  <data name="SurveyTooHard" xml:space="preserve">
-    <value>Too hard</value>
-    <comment>Answer to the effort question: the workout was too hard, so the next ones should get easier. ccw-localization-max-chars: 20</comment>
-  </data>
   <data name="SurveyTooSlow" xml:space="preserve">
     <value>Too slow</value>
     <comment>Answer to the pace question: the commands came too slowly. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="SurveyJustRight" xml:space="preserve">
     <value>Just right</value>
-    <comment>Middle answer of all three questions (effort, pace and difficulty): it was about right, no change wanted. ccw-localization-max-chars: 20</comment>
+    <comment>Middle answer of both questions (pace and combinations): it was about right, no change wanted. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="SurveyTooFast" xml:space="preserve">
     <value>Too fast</value>
@@ -844,7 +832,7 @@
   </data>
   <data name="SurveySubmitButton" xml:space="preserve">
     <value>Save and use next time</value>
-    <comment>Single large button on the feedback page: saves the three answers, which are used to adapt the next workouts. ccw-localization-max-chars: 28</comment>
+    <comment>Single large button on the feedback page: saves the two answers, which are used to adapt the next workouts. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="SurveyFailed" xml:space="preserve">
     <value>Your answers could not be saved. Try again.</value>

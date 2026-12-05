@@ -306,11 +306,8 @@ public static class AppResources
 
     // ═══ Post-workout survey ═══
     public static string SurveyTitle => Get(nameof(SurveyTitle));
-    public static string SurveyExertionQuestion => Get(nameof(SurveyExertionQuestion));
     public static string SurveyPacingQuestion => Get(nameof(SurveyPacingQuestion));
     public static string SurveyDifficultyQuestion => Get(nameof(SurveyDifficultyQuestion));
-    public static string SurveyEasy => Get(nameof(SurveyEasy));
-    public static string SurveyTooHard => Get(nameof(SurveyTooHard));
     public static string SurveyTooSlow => Get(nameof(SurveyTooSlow));
     public static string SurveyJustRight => Get(nameof(SurveyJustRight));
     public static string SurveyTooFast => Get(nameof(SurveyTooFast));

@@ -9,11 +9,11 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Adaptation;
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
 
 /// <summary>
-/// The app's way of learning from post-workout feedback: looks up the finished session the feedback is about (to know whether it was completed or ended
-/// early), applies it to the stored <see cref="AdaptationProfile"/> through <see cref="PureAdaptationEngine"/> and stores the result. The read-modify-write
-/// is serialised, so two quick submissions never lose an update, and feedback for a session that was already applied changes nothing. Feedback is only
-/// accepted for the newest <see cref="AdaptationProfile.MaxRememberedFeedbackEntries"/> sessions, which guarantees that every applied session is still
-/// remembered by the profile while it can be submitted again (replaying an old session can never be applied twice). Reads fall back to
+/// The app's way of learning from post-workout feedback: looks up the finished session the feedback is about (for the pace it finished with), applies it to the
+/// stored <see cref="AdaptationProfile"/> through <see cref="PureAdaptationEngine"/> and stores the result, which workouts started or built afterwards read.
+/// The read-modify-write is serialised, so two quick submissions never lose an update, and feedback for a session that was already applied changes nothing.
+/// Feedback is only accepted for the newest <see cref="AdaptationProfile.MaxRememberedFeedbackEntries"/> sessions, which guarantees that every applied session
+/// is still remembered by the profile while it can be submitted again (replaying an old session can never be applied twice). Reads fall back to
 /// <see cref="AdaptationProfile.Starter"/> for a new user. Storage problems (<see cref="UserDataStoreException"/>) propagate to the caller.
 /// Persistence is the <see cref="ITrainingProfilePort"/> and the <see cref="IWorkoutHistoryPort"/>. Register as a singleton: it owns the lock.
 /// </summary>
@@ -46,7 +46,7 @@ public sealed class FeedbackAdaptationService(ITrainingProfilePort profileStore,
                     $"No recent recorded workout with id '{feedback.HistoryEntryId}' to attach feedback to (unknown, or older than the newest {AdaptationProfile.MaxRememberedFeedbackEntries}).");
 
             var profile = await profileStore.LoadAsync(ct).ConfigureAwait(false) ?? AdaptationProfile.Starter;
-            var outcome = PureAdaptationEngine.Apply(profile, feedback, entry.Status);
+            var outcome = PureAdaptationEngine.Apply(profile, feedback, entry.FinalPacePercent ?? entry.PaceAdjustments.LastOrDefault()?.PacePercent);
             if (!ReferenceEquals(outcome.Profile, profile))
             {
                 await profileStore.SaveAsync(outcome.Profile, ct).ConfigureAwait(false);

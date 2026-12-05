@@ -1,12 +1,11 @@
 using System.Collections.Immutable;
-using Ccw.Sports.BoxingTrainer.Domain.Adaptation;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Domain.Recommendations;
 
 /// <summary>
 /// A description of the workout that should be recommended, independent of how it is produced: sport and ruleset, objective, level, training mode, the
-/// adapted intensity, complexity and command pace (whole numbers derived from the <see cref="AdaptationProfile"/>), the round structure and the techniques
+/// intensity, the round structure and the techniques
 /// that must never be used. A workout generator realises it; a curated workout can be matched against it. Validated on construction; an instance is always valid.
 /// </summary>
 public sealed record WorkoutRecommendationSpec : IEquatable<WorkoutRecommendationSpec>
@@ -19,8 +18,6 @@ public sealed record WorkoutRecommendationSpec : IEquatable<WorkoutRecommendatio
         SkillLevel skillLevel,
         TrainingMode trainingMode,
         int intensity,
-        int complexity,
-        int pacePercent,
         int roundCount,
         TimeSpan roundDuration,
         TimeSpan restDuration,
@@ -32,8 +29,6 @@ public sealed record WorkoutRecommendationSpec : IEquatable<WorkoutRecommendatio
         SkillLevel = Guard.Defined(skillLevel, nameof(skillLevel));
         TrainingMode = Guard.Defined(trainingMode, nameof(trainingMode));
         Intensity = Guard.InRange(intensity, RoundPlan.MinDifficulty, RoundPlan.MaxDifficulty, nameof(intensity));
-        Complexity = Guard.InRange(complexity, RoundPlan.MinDifficulty, RoundPlan.MaxDifficulty, nameof(complexity));
-        PacePercent = Guard.InRange(pacePercent, (int)AdaptationProfile.MinPacePercent, (int)AdaptationProfile.MaxPacePercent, nameof(pacePercent));
         RoundCount = Guard.InRange(roundCount, 1, 20, nameof(roundCount));
         RoundDuration = Guard.Positive(roundDuration, nameof(roundDuration));
         RestDuration = Guard.NotNegative(restDuration, nameof(restDuration));
@@ -62,12 +57,6 @@ public sealed record WorkoutRecommendationSpec : IEquatable<WorkoutRecommendatio
     /// <summary>Overall intensity, 1 to 10.</summary>
     public int Intensity { get; }
 
-    /// <summary>Demand of the combinations, 1 to 10.</summary>
-    public int Complexity { get; }
-
-    /// <summary>Command pace, percent of nominal.</summary>
-    public int PacePercent { get; }
-
     /// <summary>Number of main rounds.</summary>
     public int RoundCount { get; }
 
@@ -84,7 +73,7 @@ public sealed record WorkoutRecommendationSpec : IEquatable<WorkoutRecommendatio
     public bool Equals(WorkoutRecommendationSpec? other) =>
         other is not null
         && Sport == other.Sport && RulesetId == other.RulesetId && Objective == other.Objective && SkillLevel == other.SkillLevel
-        && TrainingMode == other.TrainingMode && Intensity == other.Intensity && Complexity == other.Complexity && PacePercent == other.PacePercent
+        && TrainingMode == other.TrainingMode && Intensity == other.Intensity
         && RoundCount == other.RoundCount && RoundDuration == other.RoundDuration && RestDuration == other.RestDuration
         && ImmutableLists.SequenceEqual(ExcludedTechniqueIds, other.ExcludedTechniqueIds);
 
@@ -98,8 +87,6 @@ public sealed record WorkoutRecommendationSpec : IEquatable<WorkoutRecommendatio
         hash.Add(SkillLevel);
         hash.Add(TrainingMode);
         hash.Add(Intensity);
-        hash.Add(Complexity);
-        hash.Add(PacePercent);
         hash.Add(RoundCount);
         hash.Add(RoundDuration);
         hash.Add(RestDuration);

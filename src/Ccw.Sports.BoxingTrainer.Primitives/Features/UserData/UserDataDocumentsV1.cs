@@ -57,6 +57,8 @@ internal sealed class WorkoutHistoryEntryDtoV1
 
     public string? WorkoutPlanId { get; set; }
 
+    public int? FinalPacePercent { get; set; }
+
     public List<PaceAdjustmentDtoV1?>? PaceAdjustments { get; set; }
 }
 

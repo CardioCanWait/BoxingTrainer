@@ -1,6 +1,6 @@
 namespace Ccw.Sports.BoxingTrainer.Domain.Adaptation;
 
-/// <summary>Answer to the post-workout question "how difficult were the combinations?". Drives only the complexity dimension of the <see cref="AdaptationProfile"/>.</summary>
+/// <summary>Answer to the post-workout question "how complex were the combinations?". Drives only the combination length step of the <see cref="AdaptationProfile"/>.</summary>
 public enum DifficultyFeedback
 {
     /// <summary>The combinations were too simple; complexity should rise.</summary>

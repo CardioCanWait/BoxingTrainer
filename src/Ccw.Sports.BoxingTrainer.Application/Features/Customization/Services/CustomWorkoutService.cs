@@ -1,3 +1,5 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Customization.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
@@ -13,7 +15,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Customization.Services;
 /// Backs the optional customization screen: offers defaults from the user's preferences and plans the chosen workout, applying the chosen rest after planning.
 /// Throws <see cref="DomainValidationException"/> when the choices cannot be planned (for example too many restrictions), which the screen reports.
 /// </summary>
-public sealed class CustomWorkoutService(UserPreferencesService preferences, WorkoutPlanningService planning, TimeProvider time)
+public sealed class CustomWorkoutService(UserPreferencesService preferences, WorkoutPlanningService planning, TimeProvider time, FeedbackAdaptationService adaptation)
 {
     /// <summary>Returns the starting values: the user's sports and their weapons, equipment mode, excluded techniques and warm-up and cool-down choice with a balanced workout.</summary>
     public async Task<CustomWorkoutOptions> Handle(GetCustomWorkoutDefaultsQuery query, CancellationToken ct = default)
@@ -36,13 +38,14 @@ public sealed class CustomWorkoutService(UserPreferencesService preferences, Wor
     }
 
     /// <summary>Plans the customized workout.</summary>
-    public Task<WorkoutPlan> Handle(PlanCustomWorkoutQuery query, CancellationToken ct = default)
+    public async Task<WorkoutPlan> Handle(PlanCustomWorkoutQuery query, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(query);
         var options = PureCustomWorkoutRequest.Clamp(query.Options);
         var seed = PureRecommendationRequest.SeedForDay(time.GetUtcNow());
-        var request = PureCustomWorkoutRequest.ToRequest(options, seed);
+        var settings = await adaptation.Handle(new GetAdaptationProfileQuery(), ct).ConfigureAwait(false);
+        var request = PureCustomWorkoutRequest.ToRequest(options, seed).WithComboLengthStep(settings.ComboLengthStep);
         var planned = planning.Handle(new PlanWorkoutQuery(request, $"custom-{options.Sport.ToString().ToLowerInvariant()}-{options.Objective.ToString().ToLowerInvariant()}-{seed}"));
-        return Task.FromResult(PureWorkoutRestOverride.Apply(planned.Plan, options.Rest));
+        return PureWorkoutRestOverride.Apply(planned.Plan, options.Rest);
     }
 }

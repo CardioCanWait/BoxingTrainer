@@ -1,3 +1,5 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Adaptation;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
@@ -32,6 +34,12 @@ internal sealed class InMemoryTrainingProfilePort : ITrainingProfilePort
 /// <summary>Builders for adaptation test data.</summary>
 internal static class AdaptationFixtures
 {
-    public static AdaptationProfile Profile() =>
-        new(5.5, 105, 3.25, AdaptationDirection.Raise, AdaptationDirection.Lower, AdaptationDirection.Hold, 3, ["h1", "h2", "h3"]);
+    /// <summary>The feedback service over empty in-memory stores, for screens and services that only read the settings.</summary>
+    public static FeedbackAdaptationService Service() => new(new InMemoryTrainingProfilePort(), new InMemoryWorkoutHistoryPort());
+
+    /// <summary>The feedback service whose stored settings start workouts at <paramref name="startingPace"/>.</summary>
+    public static FeedbackAdaptationService Service(int startingPace) =>
+        new(new InMemoryTrainingProfilePort { Stored = new AdaptationProfile(startingPace, 0) }, new InMemoryWorkoutHistoryPort());
+
+    public static AdaptationProfile Profile() => new(90, -1, ["h1", "h2", "h3"]);
 }

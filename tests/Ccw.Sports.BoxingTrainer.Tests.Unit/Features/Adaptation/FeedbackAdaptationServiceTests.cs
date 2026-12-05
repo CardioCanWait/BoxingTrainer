@@ -24,8 +24,8 @@ public sealed class FeedbackAdaptationServiceTests
         _service = new FeedbackAdaptationService(_store, _history);
     }
 
-    private static SubmitWorkoutFeedbackCommand Submit(string id, int exertion = 2, PacingFeedback pacing = PacingFeedback.TooSlow, DifficultyFeedback difficulty = DifficultyFeedback.TooSimple) =>
-        new(new WorkoutFeedback(id, exertion, pacing, difficulty));
+    private static SubmitWorkoutFeedbackCommand Submit(string id, PacingFeedback pacing = PacingFeedback.TooSlow, DifficultyFeedback difficulty = DifficultyFeedback.TooSimple) =>
+        new(new WorkoutFeedback(id, pacing, difficulty));
 
     [Test]
     public async Task GetProfile_NothingStored_ReturnsStarter() =>
@@ -46,20 +46,30 @@ public sealed class FeedbackAdaptationServiceTests
 
         var outcome = await _service.Handle(Submit("h1"));
 
-        Assert.That(outcome.Profile.Intensity, Is.EqualTo(AdaptationProfile.Starter.Intensity + 0.5));
-        Assert.That(outcome.Profile.PacePercent, Is.EqualTo(105));
+        Assert.That((outcome.Profile.PacePercent, outcome.Profile.ComboLengthStep), Is.EqualTo((120, 1)), "the recorded session finished at 1.1×");
         Assert.That(_store.Stored, Is.EqualTo(outcome.Profile));
     }
 
     [Test]
-    public async Task Submit_EndedEarlySession_DoesNotRaiseDials()
+    public async Task Submit_StartsFromThePaceTheSessionFinishedWith()
     {
-        await _history.AppendAsync(UserDataFixtures.History("h1", status: WorkoutCompletionStatus.EndedEarly));
+        await _history.AppendAsync(new WorkoutHistoryEntry("h1", UserDataFixtures.Noon, CombatSport.Boxing, WorkoutObjective.Technique, TimeSpan.FromMinutes(20),
+            WorkoutCompletionStatus.Completed, [new PaceAdjustment(TimeSpan.FromMinutes(1), 140)], finalPacePercent: 140));
 
-        var outcome = await _service.Handle(Submit("h1"));
+        var outcome = await _service.Handle(Submit("h1", PacingFeedback.TooFast));
 
-        Assert.That(outcome.Profile.Intensity, Is.EqualTo(AdaptationProfile.Starter.Intensity));
-        Assert.That(outcome.Profile.PacePercent, Is.EqualTo(100));
+        Assert.That(outcome.Profile.PacePercent, Is.EqualTo(130));
+    }
+
+    [Test]
+    public async Task Submit_ForASessionRecordedWithoutAFinishingPace_UsesItsLastPaceChange()
+    {
+        await _history.AppendAsync(new WorkoutHistoryEntry("h1", UserDataFixtures.Noon, CombatSport.Boxing, WorkoutObjective.Technique, TimeSpan.FromMinutes(20),
+            WorkoutCompletionStatus.Completed, [new PaceAdjustment(TimeSpan.FromMinutes(1), 120), new PaceAdjustment(TimeSpan.FromMinutes(2), 60)]));
+
+        var outcome = await _service.Handle(Submit("h1", PacingFeedback.Right));
+
+        Assert.That(outcome.Profile.PacePercent, Is.EqualTo(60));
     }
 
     [Test]
@@ -70,8 +80,8 @@ public sealed class FeedbackAdaptationServiceTests
 
         var second = await _service.Handle(Submit("h1"));
 
-        Assert.That(second.IntensityChange, Is.EqualTo(0));
-        Assert.That(_store.Stored!.FeedbackCount, Is.EqualTo(1));
+        Assert.That(second.PaceChange, Is.EqualTo(0));
+        Assert.That(_store.Stored!.AppliedFeedbackEntryIds, Has.Length.EqualTo(1));
         Assert.That(_store.SaveCalls, Is.EqualTo(1));
     }
 
@@ -84,8 +94,8 @@ public sealed class FeedbackAdaptationServiceTests
         await _service.Handle(Submit("h1"));
         await _service.Handle(Submit("h2"));
 
-        Assert.That(_store.Stored!.Intensity, Is.EqualTo(AdaptationProfile.Starter.Intensity + 1.0));
-        Assert.That(_store.Stored.FeedbackCount, Is.EqualTo(2));
+        Assert.That(_store.Stored!.PacePercent, Is.EqualTo(120), "each answer starts from what that session finished with");
+        Assert.That(_store.Stored.AppliedFeedbackEntryIds, Has.Length.EqualTo(2));
     }
 
     [Test]
@@ -112,9 +122,9 @@ public sealed class FeedbackAdaptationServiceTests
             await _history.AppendAsync(UserDataFixtures.History($"h{i}", UserDataFixtures.Noon.AddMinutes(i)));
         }
 
-        await Task.WhenAll(Enumerable.Range(0, 20).Select(i => _service.Handle(Submit($"h{i}", 7, PacingFeedback.Right, DifficultyFeedback.Right))));
+        await Task.WhenAll(Enumerable.Range(0, 20).Select(i => _service.Handle(Submit($"h{i}", PacingFeedback.Right, DifficultyFeedback.Right))));
 
-        Assert.That(_store.Stored!.FeedbackCount, Is.EqualTo(20));
+        Assert.That(_store.Stored!.AppliedFeedbackEntryIds, Has.Length.EqualTo(20));
     }
 
     [Test]
@@ -138,7 +148,8 @@ public sealed class FeedbackAdaptationServiceTests
             }
         }
 
-        var countAfterFirstPass = _store.Stored!.FeedbackCount;
+        var afterFirstPass = _store.Stored!;
+        var savesAfterFirstPass = _store.SaveCalls;
         for (var i = 0; i < total; i++)
         {
             try
@@ -150,8 +161,9 @@ public sealed class FeedbackAdaptationServiceTests
             }
         }
 
-        Assert.That(_store.Stored.FeedbackCount, Is.EqualTo(countAfterFirstPass));
-        Assert.That(countAfterFirstPass, Is.EqualTo(AdaptationProfile.MaxRememberedFeedbackEntries));
+        Assert.That(_store.Stored, Is.EqualTo(afterFirstPass));
+        Assert.That(_store.SaveCalls, Is.EqualTo(savesAfterFirstPass));
+        Assert.That(savesAfterFirstPass, Is.EqualTo(AdaptationProfile.MaxRememberedFeedbackEntries));
     }
 
     [Test]

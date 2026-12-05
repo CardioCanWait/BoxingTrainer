@@ -1,4 +1,3 @@
-using Ccw.Sports.BoxingTrainer.Domain.Adaptation;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Recommendations;
@@ -6,16 +5,10 @@ using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Recommendations;
 
-/// <summary>Builders for recommendation test data: history entries at fixed day offsets, profiles per skill level, curated workouts and inputs.</summary>
+/// <summary>Builders for recommendation test data: history entries at fixed day offsets, curated workouts and inputs.</summary>
 internal static class RecommendationFixtures
 {
     private static readonly DateTimeOffset Origin = new(2026, 10, 1, 18, 0, 0, TimeSpan.Zero);
-
-    public static readonly AdaptationProfile Beginner = new(4, 100, 2);
-
-    public static readonly AdaptationProfile Intermediate = new(5, 100, 5);
-
-    public static readonly AdaptationProfile Advanced = new(7, 100, 8);
 
     public static WorkoutHistoryEntry Entry(
         string id,
@@ -34,9 +27,8 @@ internal static class RecommendationFixtures
         new(new WorkoutPlan(id, sport, "standard", objective, skill, mode, 4, [WorkoutPlanFixtures.Round("r1")]), 1);
 
     public static RecommendationInput Input(
-        AdaptationProfile? profile = null,
         IEnumerable<WorkoutHistoryEntry>? history = null,
         IEnumerable<CuratedWorkout>? curated = null,
         UserPreferences? preferences = null) =>
-        new(preferences ?? UserPreferences.Default, profile ?? Beginner, [.. history ?? []], [.. curated ?? []]);
+        new(preferences ?? UserPreferences.Default, [.. history ?? []], [.. curated ?? []]);
 }

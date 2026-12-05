@@ -30,7 +30,8 @@ public sealed record WorkoutPlanRequest
         bool allowConditioning = true,
         IEnumerable<WorkoutObjective>? roundObjectives = null,
         WorkoutDurationCaps? caps = null,
-        IEnumerable<TechniqueCategory>? coveredCategories = null)
+        IEnumerable<TechniqueCategory>? coveredCategories = null,
+        int comboLengthStep = 0)
     {
         Sport = Guard.Defined(sport, nameof(sport));
         Skill = Guard.Defined(skill, nameof(skill));
@@ -52,6 +53,7 @@ public sealed record WorkoutPlanRequest
         IncludeCoolDown = includeCoolDown;
         Emphasis = emphasis ?? EmphasisProfile.Default;
         AllowConditioning = allowConditioning;
+        ComboLengthStep = Guard.InRange(comboLengthStep, GenerationOptions.MinComboLengthStep, GenerationOptions.MaxComboLengthStep, nameof(comboLengthStep));
 
         var perRound = (roundObjectives ?? []).ToImmutableArray();
         foreach (var each in perRound)
@@ -128,4 +130,11 @@ public sealed record WorkoutPlanRequest
     /// Technique families the workout should call at least once each, as far as the ruleset, the level, the excluded techniques and the length of the rounds allow.
     /// </summary>
     public ImmutableArray<TechniqueCategory> CoveredCategories { get; }
+
+    /// <summary>Punches added to (or taken from) the longest called combination the skill level allows.</summary>
+    public int ComboLengthStep { get; private init; }
+
+    /// <summary>The same request with another combination length step.</summary>
+    public WorkoutPlanRequest WithComboLengthStep(int step) =>
+        this with { ComboLengthStep = Guard.InRange(step, GenerationOptions.MinComboLengthStep, GenerationOptions.MaxComboLengthStep, nameof(step)) };
 }

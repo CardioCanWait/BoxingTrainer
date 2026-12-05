@@ -1,3 +1,5 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
@@ -60,6 +62,7 @@ internal sealed class WorkoutRun
     // Whether the segment above is a rest. Changes together with it, unlike the state, which turns a moment before or after.
     private bool _segmentIsRest;
     private int _pacePercent = PurePaceLadder.NominalPercent;
+    private readonly FeedbackAdaptationService? _adaptation;
     private (PaceDirection Direction, TimeSpan At)? _lastPaceTap;
     private PaceConfirmation? _paceConfirmation;
     private bool _stopRequested;
@@ -118,8 +121,10 @@ internal sealed class WorkoutRun
         Action<WorkoutExecutionSnapshot> publish,
         Action workoutOver,
         bool explainWarmUp,
+        FeedbackAdaptationService? adaptation,
         CancellationToken cancellationToken)
     {
+        _adaptation = adaptation;
         _workoutOver = workoutOver;
         _explanation = WarmUpExplanation.For(plan, explainWarmUp, stance);
         _plan = plan;
@@ -443,6 +448,7 @@ internal sealed class WorkoutRun
         try
         {
             await BeginSessionAsync();
+            await TakeStartingPaceAsync();
             _publish(Snapshot());
             await SpeakAndWaitAsync(Toned([PureAudioVocabulary.ForTransition(AudioTransitionCue.GetReady)]), AudioCuePriority.High);
             Transition(ExecutionTrigger.Begin, startClock: true);
@@ -489,6 +495,28 @@ internal sealed class WorkoutRun
         lock (_gate)
         {
             return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded, outcome == HistoryOutcome.Recorded ? _recordedEntryId : null, _endedBeforeHalf);
+        }
+    }
+
+    /// <summary>A new workout starts at the pace the post-workout answers settled on; a continued one keeps the pace of its checkpoint. If the settings cannot be read the workout runs at the normal pace.</summary>
+    private async Task TakeStartingPaceAsync()
+    {
+        if (_resume is not null || _adaptation is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var profile = await _adaptation.Handle(new GetAdaptationProfileQuery(), _ct);
+            lock (_gate)
+            {
+                _pacePercent = profile.PacePercent;
+            }
+        }
+        catch (UserDataStoreException)
+        {
+            // The normal pace is a safe start; the athlete can still change it.
         }
     }
 
@@ -606,7 +634,8 @@ internal sealed class WorkoutRun
                     _clock.Elapsed,
                     _state == WorkoutExecutionState.Completed ? WorkoutCompletionStatus.Completed : WorkoutCompletionStatus.EndedEarly,
                     _adjustments,
-                    PureOptionalBlocks.SourceId(_plan.Id));
+                    PureOptionalBlocks.SourceId(_plan.Id),
+                    _pacePercent);
             }
             catch (DomainValidationException)
             {

@@ -753,10 +753,6 @@
     <value>训练感觉如何？</value>
     <comment>Title of the short feedback page shown after a workout. ccw-localization-max-chars: 30</comment>
   </data>
-  <data name="SurveyExertionQuestion" xml:space="preserve">
-    <value>强度如何？</value>
-    <comment>First question of the feedback page: how physically hard the workout was, answered on a three-position slider whose positions are labelled easy, just right and too hard. ccw-localization-max-chars: 40</comment>
-  </data>
   <data name="SurveyPacingQuestion" xml:space="preserve">
     <value>口令的节奏如何？</value>
     <comment>Second question of the feedback page: whether the trainer called the techniques too slowly, at the right speed, or too fast. ccw-localization-max-chars: 50</comment>
@@ -764,14 +760,6 @@
   <data name="SurveyDifficultyQuestion" xml:space="preserve">
     <value>组合的难度如何？</value>
     <comment>Third question of the feedback page: whether the technique combinations were too simple, about right or too complex. ccw-localization-max-chars: 50</comment>
-  </data>
-  <data name="SurveyEasy" xml:space="preserve">
-    <value>轻松</value>
-    <comment>Answer to the effort question: the workout was easy, so the next ones may get harder. ccw-localization-max-chars: 16</comment>
-  </data>
-  <data name="SurveyTooHard" xml:space="preserve">
-    <value>太累了</value>
-    <comment>Answer to the effort question: the workout was too hard, so the next ones should get easier. ccw-localization-max-chars: 20</comment>
   </data>
   <data name="SurveyTooSlow" xml:space="preserve">
     <value>太慢</value>
