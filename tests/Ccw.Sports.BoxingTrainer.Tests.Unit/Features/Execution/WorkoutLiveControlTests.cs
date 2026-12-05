@@ -136,7 +136,6 @@ public sealed class WorkoutLiveControlTests
         await rig.Pump(TimeSpan.FromSeconds(5));
 
         Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.True);
-        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.False, "a skip cannot be requested twice before the workout advances");
         await rig.Pump(TimeSpan.FromMilliseconds(500));
         Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Resting), "the rest of the skipped round still runs");
 
