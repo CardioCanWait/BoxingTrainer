@@ -92,14 +92,12 @@
         </VerticalStackLayout>
         </ScrollView>
 
-        <Grid Grid.Row="4" RowSpacing="{StaticResource SpacingSm}" ColumnSpacing="{StaticResource SpacingSm}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" IsVisible="{Binding ShowControls}">
+        <Grid Grid.Row="4" RowSpacing="{StaticResource SpacingSm}" ColumnSpacing="{StaticResource SpacingSm}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" IsVisible="{Binding ShowControls}">
             <Button Grid.Row="0" Grid.ColumnSpan="2" Text="{Binding PauseResumeText}" Command="{Binding PauseOrResumeCommand}" Style="{StaticResource LargeButton}" />
             <Button Grid.Row="1" Grid.Column="0" Text="{x:Static res:AppResources.ActiveWorkoutSlowerButton}" Command="{Binding SlowerCommand}" IsEnabled="{Binding CanAdjustPace}" Style="{StaticResource PaceSlowerButton}" />
             <Button Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutFasterButton}" Command="{Binding FasterCommand}" IsEnabled="{Binding CanAdjustPace}" Style="{StaticResource PaceFasterButton}" />
-            <Button Grid.Row="2" Grid.Column="0" Text="{x:Static res:AppResources.ActiveWorkoutSkipButton}" Command="{Binding SkipDrillCommand}" IsEnabled="{Binding CanSkip}" Style="{StaticResource SecondaryButton}" />
+            <Button Grid.Row="2" Grid.Column="0" Text="{Binding SkipText}" Command="{Binding SkipCommand}" IsEnabled="{Binding CanSkip}" Style="{StaticResource SecondaryButton}" />
             <Button Grid.Row="2" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutEndButton}" Command="{Binding EndCommand}" Style="{StaticResource DangerButton}" />
-            <!-- Only during the warm-up and the cooldown: leaves the whole block out and carries on -->
-            <Button Grid.Row="3" Grid.ColumnSpan="2" Text="{Binding SkipBlockText}" Command="{Binding SkipBlockCommand}" IsVisible="{Binding CanSkipBlock}" Style="{StaticResource SecondaryButton}" />
         </Grid>
 
         <Button Grid.Row="4" Text="{x:Static res:AppResources.ActiveWorkoutDoneButton}" Command="{Binding CloseCommand}" IsVisible="{Binding IsFinished}" Style="{StaticResource LargeButton}" />

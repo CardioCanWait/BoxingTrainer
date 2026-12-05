@@ -34,18 +34,11 @@ public sealed class WorkoutControlService(ActiveWorkoutRegistry registry)
         return registry.Current?.AdjustPace(command.Direction);
     }
 
-    /// <summary>Skips the drill being run and moves on to the next one; false when there is no running drill to skip.</summary>
-    public bool Handle(SkipDrillCommand command)
+    /// <summary>Skips the warm-up, round, rest or cool-down being run; false when none is running (preparing, paused or over) or it is being skipped already.</summary>
+    public bool Handle(SkipSegmentCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
-        return registry.Current?.SkipDrill() ?? false;
-    }
-
-    /// <summary>Ends the warm-up or cool-down being run; false during rounds, rests and whenever no such block is running.</summary>
-    public bool Handle(SkipBlockCommand command)
-    {
-        ArgumentNullException.ThrowIfNull(command);
-        return registry.Current?.SkipBlock() ?? false;
+        return registry.Current?.SkipSegment() ?? false;
     }
 
     /// <summary>Pauses the workout and asks for confirmation; false when nothing can be stopped or a request is already pending.</summary>

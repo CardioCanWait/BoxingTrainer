@@ -45,13 +45,6 @@ public sealed class PureComboDisplayTests
     public void ComboFontSize_StepsDownWithLength(int characters, ComboTextSize expected) =>
         Assert.That(PureComboDisplay.SizeOf([new string('a', characters)]), Is.EqualTo(expected));
 
-    [TestCase(20, ComboTextSize.Large)]
-    [TestCase(21, ComboTextSize.Medium)]
-    [TestCase(48, ComboTextSize.Medium)]
-    [TestCase(49, ComboTextSize.Small)]
-    public void ComboFontSize_BesideTheBlockButton_StepsDownSooner(int characters, ComboTextSize expected) =>
-        Assert.That(PureComboDisplay.SizeOf([new string('a', characters)], besideBlockButton: true), Is.EqualTo(expected));
-
     [Test]
     public void ComboFontSize_CountsTheSeparatorsBetweenMoves() =>
         // 12 + 12 + 12 letters and two separators of three characters.

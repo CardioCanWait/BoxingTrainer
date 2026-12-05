@@ -42,7 +42,7 @@ public sealed class CalledCombinationRuntimeTests
     public async Task NextCall_StartsAfterSpeechPlusPerformTime()
     {
         var rig = new ExecutionTestRig();
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a"), Call("b")))), Limit);
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(9, Call("a"), Call("b")))), Limit);
 
         var jabs = Starts(rig, "jab");
         var crosses = Starts(rig, "cross");
@@ -72,12 +72,12 @@ public sealed class CalledCombinationRuntimeTests
     {
         var rig = new ExecutionTestRig();
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(
-            Plan(9, Call("a", 3), Call("b", 6), Call("c", 1, WorkoutPlanFixtures.RearLowKick())))), Limit);
+            Plan(8, Call("a", 3), Call("b", 6), Call("c", 1, WorkoutPlanFixtures.RearLowKick())))), Limit);
 
         Assert.Multiple(() =>
         {
             Assert.That(Starts(rig, "jab"), Has.Count.EqualTo(1));
-            Assert.That(Starts(rig, "right-low-kick"), Has.Count.EqualTo(1));
+            Assert.That(Starts(rig, "right-low-kick"), Has.Count.EqualTo(2), "in its turn, and again in the time left over");
         });
     }
 
@@ -106,7 +106,8 @@ public sealed class CalledCombinationRuntimeTests
         var rig = new ExecutionTestRig();
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Call("a"), Finisher(3)))), Limit);
 
-        var jabsInFinisher = Starts(rig, "jab").Count - 1;
+        // The finisher is the last thirty seconds; before it the other combination is repeated.
+        var jabsInFinisher = Starts(rig, "jab").Count(start => start >= 10);
         Assert.That(jabsInFinisher, Is.EqualTo(Starts(rig, "right-low-kick").Count + 1));
         var finisherCalls = rig.Snapshots.Where(s => s.DrillIndex == 1 && s.SpokenMove >= 0).ToList();
         Assert.Multiple(() =>
@@ -120,7 +121,7 @@ public sealed class CalledCombinationRuntimeTests
     public async Task Pause_RepeatsInterruptedCall()
     {
         var rig = new ExecutionTestRig();
-        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a"), Call("b"))));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(9, Call("a"), Call("b"))));
         while (Starts(rig, "jab").Count == 0)
         {
             await rig.Pump(TimeSpan.FromMilliseconds(100));
@@ -159,7 +160,7 @@ public sealed class CalledCombinationRuntimeTests
 
         var jabs = Starts(rig, "jab");
         var crosses = Starts(rig, "cross");
-        var clip = 0.4 / PureSpeechSpeed.Commands;
+        var clip = 0.4 / PureSpeechSpeed.Commands(pace);
         var speech = clip + (2.24 * 100 / pace) - 0.06 + clip;
         Assert.Multiple(() =>
         {
@@ -184,8 +185,8 @@ public sealed class CalledCombinationRuntimeTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(rig.Plays("jab").First().Speed, Is.EqualTo(PureSpeechSpeed.Commands));
-            Assert.That(rig.Plays("jab").Last().Speed, Is.EqualTo(PureSpeechSpeed.Commands));
+            Assert.That(rig.Plays("jab").First().Speed, Is.EqualTo(1.3));
+            Assert.That(rig.Plays("jab").Last().Speed, Is.EqualTo(1.35));
             Assert.That(rig.Plays("speeding-up").Single().Speed, Is.EqualTo(1));
         });
     }
@@ -204,7 +205,7 @@ public sealed class CalledCombinationRuntimeTests
         rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
         await rig.PumpUntilDone(run, Limit);
 
-        Assert.That(rig.Plays("jab").Last().Speed, Is.EqualTo(PureSpeechSpeed.Commands));
+        Assert.That(rig.Plays("jab").Last().Speed, Is.EqualTo(1.35));
     }
 
     [Test]
@@ -273,7 +274,7 @@ public sealed class CalledCombinationRuntimeTests
     {
         var rig = new ExecutionTestRig();
 
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a"), Call("b", 3, WorkoutPlanFixtures.RearLowKick())))), Limit);
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(9, Call("a"), Call("b", 3, WorkoutPlanFixtures.RearLowKick())))), Limit);
 
         Assert.That(SpokenMoves(rig), Is.EqualTo(new[] { -1, 0, 1, -1, 0, -1 }));
     }
@@ -346,7 +347,7 @@ public sealed class CalledCombinationRuntimeTests
     public async Task Snapshot_HasNoSpokenMoveWhilePausedAndStartsOverAfterwards()
     {
         var rig = new ExecutionTestRig();
-        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a"))));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(7, Call("a"))));
         while (Starts(rig, "cross").Count == 0)
         {
             await rig.Pump(TimeSpan.FromMilliseconds(100));
@@ -382,7 +383,7 @@ public sealed class CalledCombinationRuntimeTests
             Assert.That(rig.Plays("right-low-kick").Count(), Is.EqualTo(16), "the higher-priority cue is played while the call waits");
             Assert.That(Starts(rig, "jab")[1], Is.GreaterThanOrEqualTo(rig.Plays("right-low-kick").Last().End!.Value.TotalSeconds),
                 "the second called combination starts after the queued cue finishes");
-            Assert.That(SpokenMoves(rig), Is.EqualTo(new[] { -1, 0, 1, -1, 0, 1, -1 }));
+            Assert.That(SpokenMoves(rig).Take(7), Is.EqualTo(new[] { -1, 0, 1, -1, 0, 1, -1 }));
         });
     }
 
@@ -394,7 +395,7 @@ public sealed class CalledCombinationRuntimeTests
     public async Task ACallThatWouldEatIntoALaterExercise_GivesWayToIt()
     {
         var rig = new ExecutionTestRig();
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(62, Call("a", 5), Call("b", 5), Exercise(), Finisher()))), Limit);
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(59, Call("a", 5), Call("b", 5), Exercise(), Finisher()))), Limit);
 
         var exercise = Starts(rig, "jumping-jacks").Single();
         var finisher = Starts(rig, "finisher").Single();
@@ -410,15 +411,15 @@ public sealed class CalledCombinationRuntimeTests
     public async Task ARoundWithoutAFinisher_AlsoLeavesItsExerciseAllItsTime()
     {
         var rig = new ExecutionTestRig();
-        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(32, Call("a", 5), Call("b", 5), Exercise()))), Limit);
+        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(29, Call("a", 5), Call("b", 5), Exercise()))), Limit);
 
         var exercise = Starts(rig, "jumping-jacks").Single();
         Assert.Multiple(() =>
         {
             Assert.That(Starts(rig, "jab").Count(start => start < exercise), Is.EqualTo(1), "the second call would shorten the exercise");
-            Assert.That(Starts(rig, "ten-seconds-left"), Is.EqualTo(new[] { 22.0 }).Within(1),
+            Assert.That(Starts(rig, "ten-seconds-left"), Is.EqualTo(new[] { 19.0 }).Within(1),
                 "the round says it before the exercise is over, so the exercise does not say it too");
-            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(32).Within(Tolerance));
+            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(29).Within(Tolerance));
         });
     }
 
@@ -489,14 +490,14 @@ public sealed class CalledCombinationRuntimeTests
             await rig.Pump(TimeSpan.FromMilliseconds(100));
         }
 
-        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.True);
 
         Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.EqualTo(-1), "the voice was cut off");
         await rig.PumpUntilDone(run, Limit);
     }
 
     [Test]
-    public async Task SkipBlock_ClearsTheSpokenMoveAtOnce()
+    public async Task SkippingTheWarmUp_ClearsTheSpokenMoveAtOnce()
     {
         var rig = new ExecutionTestRig();
         var warmUp = WorkoutPlanFixtures.Round("warm-up", 10, 0, Call("warm-up-call"));
@@ -509,25 +510,49 @@ public sealed class CalledCombinationRuntimeTests
         }
 
         Assert.That(rig.Engine.Snapshot!.BlockKind, Is.EqualTo(Ccw.Sports.BoxingTrainer.Primitives.Features.Execution.WorkoutBlockKind.WarmUp));
-        Assert.That(rig.Control.Handle(new SkipBlockCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.True);
         Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.EqualTo(-1), "skipping the warm-up cuts off the spoken move");
         await rig.PumpUntilDone(run, Limit);
     }
 
     [Test]
-    public async Task Skip_MovesToTheNextCallAtOnce()
+    public async Task ARoundThatRunsOutOfCombinations_CallsThemAgainUntilItsEnd()
     {
         var rig = new ExecutionTestRig();
-        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(30, Call("a", 10), Call("b", 3, WorkoutPlanFixtures.RearLowKick()))));
-        while (Starts(rig, "cross").Count == 0)
+
+        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Call("a"), Call("b", 3, WorkoutPlanFixtures.RearLowKick())))), Limit);
+
+        var jabs = Starts(rig, "jab");
+        var kicks = Starts(rig, "right-low-kick");
+        Assert.Multiple(() =>
+        {
+            Assert.That(kicks, Has.Count.GreaterThan(2), "both combinations come round again");
+            Assert.That(jabs.Zip(kicks).All(pair => pair.First < pair.Second), Is.True, "in their order");
+            Assert.That(kicks[^1], Is.GreaterThan(40 - 10), "no unplanned silence at the end");
+            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(40).Within(Tolerance), "the round keeps its length");
+        });
+    }
+
+    [Test]
+    public async Task HoweverSlowThePace_TheWaitAfterACallIsAtMostThreeSeconds()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(60, Call("a", 10), Call("b", 10))));
+        while (rig.Engine.Snapshot?.State != WorkoutExecutionState.Active)
         {
             await rig.Pump(TimeSpan.FromMilliseconds(100));
         }
 
-        await rig.Pump(TimeSpan.FromSeconds(1));
-        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.True);
+        for (var step = 0; step < 4; step++)
+        {
+            rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Slower));
+        }
+
         await rig.PumpUntilDone(run, Limit);
 
-        Assert.That(Starts(rig, "right-low-kick")[0] - Starts(rig, "cross")[0], Is.LessThan(3));
+        var jabs = Starts(rig, "jab");
+        var crosses = Starts(rig, "cross");
+        // The first call was said before the pace was slowed, and its confirmation follows it.
+        Assert.That(crosses.Skip(1).Zip(jabs.Skip(2), (said, next) => next - said), Has.All.LessThan(5), "the last move, at most three seconds and whatever the coach says in between, instead of fifty");
     }
 }

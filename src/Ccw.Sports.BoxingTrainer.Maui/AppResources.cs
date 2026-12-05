@@ -284,7 +284,8 @@ public static class AppResources
     public static string ActiveWorkoutResumeButton => Get(nameof(ActiveWorkoutResumeButton));
     public static string ActiveWorkoutSlowerButton => Get(nameof(ActiveWorkoutSlowerButton));
     public static string ActiveWorkoutFasterButton => Get(nameof(ActiveWorkoutFasterButton));
-    public static string ActiveWorkoutSkipButton => Get(nameof(ActiveWorkoutSkipButton));
+    public static string ActiveWorkoutSkipRoundButton => Get(nameof(ActiveWorkoutSkipRoundButton));
+    public static string ActiveWorkoutSkipRestButton => Get(nameof(ActiveWorkoutSkipRestButton));
     public static string SheetWarmUpSwitch => Get(nameof(SheetWarmUpSwitch));
     public static string SheetCoolDownSwitch => Get(nameof(SheetCoolDownSwitch));
     public static string ActiveWorkoutSkipWarmUpButton => Get(nameof(ActiveWorkoutSkipWarmUpButton));

@@ -176,9 +176,10 @@ public sealed class WorkoutExecutionServiceTests
         var plan = Plan(WorkoutPlanFixtures.Round("r1", 20, 0, ReferenceTimings.TimedDrill("d1", DrillExecutionMode.CoachPacedRepetition, 20)));
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
         var jabs = rig.Plays("jab").ToList();
-        Assert.That(jabs.Count, Is.EqualTo(4));
-        Assert.That((jabs[1].Start - jabs[0].Start).TotalSeconds, Is.EqualTo(6).Within(0.2));
-        Assert.That(rig.Plays("cross").Count(), Is.EqualTo(4));
+        var crosses = rig.Plays("cross").ToList();
+        Assert.That(jabs.Count, Is.EqualTo(6));
+        Assert.That((jabs[1].Start - crosses[0].End!.Value).TotalSeconds, Is.EqualTo(3).Within(0.2), "the planned six seconds are cut to three of silence");
+        Assert.That(crosses, Has.Count.EqualTo(6));
     }
 
     [Test]

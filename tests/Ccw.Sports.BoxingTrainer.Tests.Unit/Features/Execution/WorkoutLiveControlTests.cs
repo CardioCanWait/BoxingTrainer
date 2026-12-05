@@ -129,54 +129,46 @@ public sealed class WorkoutLiveControlTests
     }
 
     [Test]
-    public async Task SkipDrill_MovesStraightToTheNextDrill()
+    public async Task Skip_EndsTheRoundAtOnceAndTheRestBeforeTheNextOne()
     {
         var rig = new ExecutionTestRig();
-        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
-        await rig.Pump(TimeSpan.FromSeconds(3));
-        Assert.That(rig.Engine.Snapshot!.DrillIndex, Is.EqualTo(0));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoRoundPlan()));
+        await rig.Pump(TimeSpan.FromSeconds(5));
 
-        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.True);
-        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.False, "a drill skip cannot be requested twice before the workout advances");
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.False, "a skip cannot be requested twice before the workout advances");
         await rig.Pump(TimeSpan.FromMilliseconds(500));
+        Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Resting), "the rest of the skipped round still runs");
 
-        Assert.That(rig.Engine.Snapshot!.DrillIndex, Is.EqualTo(1));
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.True);
+        await rig.Pump(TimeSpan.FromMilliseconds(500));
+        Assert.That((rig.Engine.Snapshot!.State, rig.Engine.Snapshot.BlockIndex), Is.EqualTo((WorkoutExecutionState.Active, 1)));
+
         var summary = await rig.PumpUntilDone(run, Limit);
         Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
-        Assert.That(summary.TrainingElapsed, Is.EqualTo(TimeSpan.FromSeconds(20)).Within(250).Milliseconds, "the round keeps its length");
+        Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(5 + 20).Within(1.5), "only the last round runs in full");
     }
 
     [Test]
-    public async Task SkipDrill_OnTheLastDrillEndsTheDrillsOfTheRoundAndWaitsForItsEnd()
+    public async Task Skip_IsIgnoredWithNothingRunning()
     {
         var rig = new ExecutionTestRig();
-        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
-        await rig.Pump(TimeSpan.FromSeconds(14));
-        Assert.That(rig.Engine.Snapshot!.DrillIndex, Is.EqualTo(1));
-
-        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.True);
-        await rig.Pump(TimeSpan.FromMilliseconds(500));
-
-        Assert.That(rig.Engine.Snapshot!.DrillIndex, Is.EqualTo(-1));
-        var summary = await rig.PumpUntilDone(run, Limit);
-        Assert.That(summary.TrainingElapsed, Is.EqualTo(TimeSpan.FromSeconds(20)).Within(250).Milliseconds);
-    }
-
-    [Test]
-    public async Task SkipDrill_IsIgnoredWithoutARunningDrill()
-    {
-        var rig = new ExecutionTestRig();
-        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.False, "nothing running");
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.False, "nothing running");
         var run = rig.Engine.Handle(new StartWorkoutCommand(TwoDrillPlan()));
         await rig.Pump(TimeSpan.FromMilliseconds(200));
-        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.False, "still preparing");
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.False, "still preparing");
 
         await rig.Pump(TimeSpan.FromSeconds(3));
         rig.Control.Handle(new PauseWorkoutCommand());
-        Assert.That(rig.Control.Handle(new SkipDrillCommand()), Is.False, "paused");
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.False, "paused");
         rig.Control.Handle(new ResumeWorkoutCommand());
         await rig.PumpUntilDone(run, Limit);
     }
+
+    private static WorkoutPlan TwoRoundPlan() => WorkoutPlanFixtures.Workout([
+        WorkoutPlanFixtures.Round("r1", 20, 30, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10)),
+        WorkoutPlanFixtures.Round("r2", 20, 0, WorkoutPlanFixtures.Drill("d2", DrillExecutionMode.Conditioning, 10)),
+    ]);
 
     [Test]
     public async Task AudioSession_IsHeldForTheWholeRunAndReleased()

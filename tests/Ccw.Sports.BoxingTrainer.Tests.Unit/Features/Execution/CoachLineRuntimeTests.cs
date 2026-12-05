@@ -89,15 +89,15 @@ public sealed class CoachLineRuntimeTests
     }
 
     [Test]
-    public async Task SkipBlock_MovesPastWarmUp()
+    public async Task Skip_MovesPastWarmUp()
     {
         var rig = new ExecutionTestRig();
         var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: WorkoutPlanFixtures.Round("w", 120, 20, ReferenceTimings.TimedDrill("w-d", DrillExecutionMode.TimedSelfPacedRepetition, 120)));
         var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
         await rig.Pump(TimeSpan.FromSeconds(5));
 
-        Assert.That(rig.Control.Handle(new SkipBlockCommand()), Is.True);
-        Assert.That(rig.Control.Handle(new SkipBlockCommand()), Is.False, "a block skip cannot be requested twice before the workout advances");
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.False, "a skip cannot be requested twice before the workout advances");
         await rig.Pump(TimeSpan.FromSeconds(1));
         Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Resting), "the rest after the warm-up still runs");
         var summary = await rig.PumpUntilDone(run, Limit);
@@ -106,7 +106,7 @@ public sealed class CoachLineRuntimeTests
     }
 
     [Test]
-    public async Task SkipBlock_EndsACalledCoolDownAndItsTimeCalls()
+    public async Task Skip_EndsACalledCoolDownAndItsTimeCalls()
     {
         var rig = new ExecutionTestRig();
         var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], coolDown: CalledRound("c", 120));
@@ -116,7 +116,7 @@ public sealed class CoachLineRuntimeTests
             await rig.Pump(TimeSpan.FromSeconds(1));
         }
 
-        Assert.That(rig.Control.Handle(new SkipBlockCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.True);
         await rig.Pump(TimeSpan.FromSeconds(1));
 
         Assert.That(run.IsCompleted, Is.True);
@@ -124,7 +124,7 @@ public sealed class CoachLineRuntimeTests
     }
 
     [Test]
-    public async Task SkipBlock_LeavesACommandDrillAtOnce()
+    public async Task Skip_LeavesACommandDrillAtOnce()
     {
         var rig = new ExecutionTestRig();
         var slowCommands = new DrillPlan("w-d", WorkoutObjective.Technique, DrillExecutionMode.IndividualCommands,
@@ -133,22 +133,11 @@ public sealed class CoachLineRuntimeTests
         var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
         await rig.Pump(TimeSpan.FromSeconds(5));
 
-        Assert.That(rig.Control.Handle(new SkipBlockCommand()), Is.True);
+        Assert.That(rig.Control.Handle(new SkipSegmentCommand()), Is.True);
         await rig.Pump(TimeSpan.FromSeconds(1));
 
         Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Resting));
         await rig.PumpUntilDone(run, Limit);
-    }
-
-    [Test]
-    public async Task SkipBlock_IgnoredDuringRound()
-    {
-        var rig = new ExecutionTestRig();
-        var run = rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)])));
-        await rig.Pump(TimeSpan.FromSeconds(3));
-
-        Assert.That(rig.Control.Handle(new SkipBlockCommand()), Is.False);
-        Assert.That((await rig.PumpUntilDone(run, Limit)).TrainingElapsed.TotalSeconds, Is.EqualTo(40).Within(1));
     }
 
     [Test]

@@ -64,7 +64,8 @@ internal sealed class WorkoutRun
     private bool _pausedByStopRequest;
     private bool _stopConfirmed;
     private bool _skipRequested;
-    private bool _blockSkipRequested;
+    // While a round repeats its calls: the drill it will carry on with, which a checkpoint records so that a recovered round does not repeat exercises.
+    private int? _repeatingBefore;
     private string? _recordedEntryId;
     private bool _drillRunning;
     private int _spokenMove = -1;
@@ -272,35 +273,18 @@ internal sealed class WorkoutRun
         return snapshot.PacePercent;
     }
 
-    /// <summary>Ends the drill being run so the next one starts at once; false when no drill is running (preparing, resting, paused, between drills or over).</summary>
-    public bool SkipDrill()
-        => SkipActiveUnit(block: false);
-
-    /// <summary>Ends the warm-up or cool-down being run, including its remaining time; false for anything else.</summary>
-    public bool SkipBlock()
-        => SkipActiveUnit(block: true);
-
-    private bool SkipActiveUnit(bool block)
+    /// <summary>Ends the warm-up, round, rest or cool-down being run, including its remaining time; false when none is running or it is being skipped already.</summary>
+    public bool SkipSegment()
     {
         WorkoutExecutionSnapshot snapshot;
         lock (_gate)
         {
-            if (_state != WorkoutExecutionState.Active
-                || (block ? _blockKind is not (WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown) : !_drillRunning)
-                || (block ? _blockSkipRequested : _skipRequested))
+            if (_state is not (WorkoutExecutionState.Active or WorkoutExecutionState.Resting) || _blockKind is null || _skipRequested)
             {
                 return false;
             }
 
-            if (block)
-            {
-                _blockSkipRequested = true;
-            }
-            else
-            {
-                _skipRequested = true;
-            }
-
+            _skipRequested = true;
             _spokenMove = -1;
             SignalWake();
             _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
@@ -672,8 +656,8 @@ internal sealed class WorkoutRun
 
         var elapsed = _clock.Elapsed;
         var resting = running == WorkoutExecutionState.Resting;
-        var drillIndex = resting ? 0 : _drillIndex >= 0 ? _drillIndex : _pastDrills ? _drillCount : 0;
-        var inDrill = resting || _drillIndex < 0 || _countdownOrigin is null ? TimeSpan.Zero : elapsed - _countdownOrigin.Value;
+        var drillIndex = resting ? 0 : _repeatingBefore ?? (_drillIndex >= 0 ? _drillIndex : _pastDrills ? _drillCount : 0);
+        var inDrill = resting || _repeatingBefore is not null || _drillIndex < 0 || _countdownOrigin is null ? TimeSpan.Zero : elapsed - _countdownOrigin.Value;
         return new WorkoutCheckpoint(_plan.Id, _time.GetUtcNow(), _blockIndex, running, paused, elapsed - _segmentStart, drillIndex, inDrill < TimeSpan.Zero ? TimeSpan.Zero : inDrill, elapsed, _pacePercent, _adjustments);
     }
 
@@ -798,7 +782,7 @@ internal sealed class WorkoutRun
             _pastDrills = false;
             _drillRunning = false;
             _skipRequested = false;
-            _blockSkipRequested = false;
+            _repeatingBefore = null;
             _countdownOrigin = null;
             _segmentStart = start;
             _segmentEnd = end;
@@ -819,7 +803,6 @@ internal sealed class WorkoutRun
             _calledMoves = 0;
             _pastDrills = drillIndex < 0;
             _drillRunning = drillIndex >= 0;
-            _skipRequested = false;
             _countdownOrigin = null;
             snapshot = BuildSnapshot();
         }
@@ -934,7 +917,7 @@ internal sealed class WorkoutRun
         // Measured once for the round: speech estimates move with the measured voice delay, and an exercise is checked against the length its room was reserved with.
         var exerciseLengths = guardsExercises ? await ExerciseLengthsAsync(round) : null;
         var laterExercises = exerciseLengths is null ? new TimeSpan[round.Drills.Length] : ExerciseTimeAfter(round, exerciseLengths);
-        for (var i = firstDrill; i < round.Drills.Length && !IsBlockSkipRequested(); i++)
+        for (var i = firstDrill; i < round.Drills.Length && !IsSkipRequested(); i++)
         {
             var wholeExercise = optionalBlock && IsCountedDown(round.Drills[i]);
             if (!wholeExercise && Elapsed >= end)
@@ -944,7 +927,7 @@ internal sealed class WorkoutRun
 
             if (round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination)
             {
-                await RunCalledBlockDrillAsync(i, round, finisher is not null && i == round.Drills.Length - 1, finisherStart - laterExercises[i], end);
+                await RunCallsInOrderAsync(block, i, finisher, finisherStart - laterExercises[i], end);
                 continue;
             }
 
@@ -972,6 +955,60 @@ internal sealed class WorkoutRun
             await RunDrillAsync(round.Drills[i], wholeExercise ? TimeSpan.MaxValue : finisherStart, offset);
             EndDrill();
         }
+
+        if (finisher is null)
+        {
+            await RepeatCallsAsync(block, round.Drills.Length, end, end);
+        }
+    }
+
+    /// <summary>Runs a called combination in its turn; before the finisher, which is the last drill, what is left of the round is filled first.</summary>
+    private async Task RunCallsInOrderAsync(WorkoutBlock block, int index, DrillPlan? finisher, TimeSpan callsEnd, TimeSpan blockEnd)
+    {
+        var isFinisher = finisher is not null && index == block.Round.Drills.Length - 1;
+        if (isFinisher)
+        {
+            // The finisher reserves nothing after itself, so this is where it starts.
+            await RepeatCallsAsync(block, index, callsEnd, blockEnd);
+        }
+
+        await RunCalledBlockDrillAsync(index, block.Round, isFinisher, callsEnd, blockEnd);
+    }
+
+    /// <summary>
+    /// Fills what is left of a round after its drills before <paramref name="before"/> are used up, as happens at a fast pace: their combinations are called
+    /// again, in order, as long as one can still be finished by <paramref name="callsEnd"/>.
+    /// </summary>
+    private async Task RepeatCallsAsync(WorkoutBlock block, int before, TimeSpan callsEnd, TimeSpan blockEnd)
+    {
+        if (block.Kind != WorkoutBlockKind.Round)
+        {
+            return;
+        }
+
+        var calls = Enumerable.Range(0, before).Where(i => block.Round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination).ToArray();
+        var called = calls.Length > 0;
+        while (called && !IsSkipRequested() && Elapsed < callsEnd)
+        {
+            called = false;
+            foreach (var index in calls)
+            {
+                lock (_gate)
+                {
+                    _repeatingBefore = before;
+                }
+
+                if (!IsSkipRequested())
+                {
+                    called |= await RunCalledBlockDrillAsync(index, block.Round, isFinisher: false, callsEnd, blockEnd);
+                }
+            }
+        }
+
+        lock (_gate)
+        {
+            _repeatingBefore = null;
+        }
     }
 
     private async Task RunRestSegmentAsync(WorkoutBlock block, UpcomingBlock upcoming, TimeSpan resumeElapsed)
@@ -991,13 +1028,13 @@ internal sealed class WorkoutRun
     /// Runs one called combination of a block. A call of the flow that can no longer be finished before <paramref name="callsEnd"/> (the finisher or the block
     /// end, less the time of the exercises still to come) is left out; the finisher waits for that moment, its start, and repeats until the block ends.
     /// </summary>
-    private async Task RunCalledBlockDrillAsync(int index, RoundPlan round, bool isFinisher, TimeSpan callsEnd, TimeSpan blockEnd)
+    private async Task<bool> RunCalledBlockDrillAsync(int index, RoundPlan round, bool isFinisher, TimeSpan callsEnd, TimeSpan blockEnd)
     {
         var drill = round.Drills[index];
         var cues = PureDrillCuePlan.Create(drill, CueStyle, _stance);
-        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), PureMovePause.Heard(cues.FragmentGap, Now().Pace), PureSpeechSpeed.Commands) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
+        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), PureMovePause.Heard(cues.FragmentGap, Now().Pace), PureSpeechSpeed.Commands(Now().Pace)) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
         {
-            return;
+            return false;
         }
 
         SetDrill(index);
@@ -1009,19 +1046,22 @@ internal sealed class WorkoutRun
             await WaitUntilAsync(callsEnd);
         }
 
-        await RunCallsAsync(drill, isFinisher ? blockEnd : callsEnd, isFinisher ? FirstPerformTime(drill, round.RelativeDifficulty) : null);
+        var called = await RunCallsAsync(drill, isFinisher ? blockEnd : callsEnd, isFinisher ? FirstPerformTime(drill, round.RelativeDifficulty) : null);
         EndDrill();
+        return called;
     }
 
     /// <summary>
     /// Speaks the combination and leaves the time to perform it; a finisher repeats this while a whole call fits before <paramref name="deadline"/> and then
     /// calls its first two moves once if those still fit. A call cut off by a pause is spoken again after the resume.
+    /// True when anything was called.
     /// </summary>
-    private async Task RunCallsAsync(DrillPlan drill, TimeSpan deadline, TimeSpan? firstFinisherPerform)
+    private async Task<bool> RunCallsAsync(DrillPlan drill, TimeSpan deadline, TimeSpan? firstFinisherPerform)
     {
         var repeats = firstFinisherPerform is not null;
         var perform = firstFinisherPerform ?? drill.PerformTime!.Value;
         var shortened = false;
+        var called = false;
         while (!IsSkipRequested())
         {
             await GateAsync();
@@ -1032,17 +1072,17 @@ internal sealed class WorkoutRun
             var words = Toned(shortened ? [.. cues.Units[0].Take(2)] : cues.Units[0]);
             var pace = Now().Pace;
             var moveGap = PureMovePause.Heard(cues.FragmentGap, pace);
-            var estimate = await EstimateAsync(words, moveGap, PureSpeechSpeed.Commands);
+            var estimate = await EstimateAsync(words, moveGap, PureSpeechSpeed.Commands(pace));
             if (estimate is not { } speech)
             {
-                return;
+                return called;
             }
 
             if (!Fits(speech, perform, deadline))
             {
                 if (!repeats || shortened || words.Count < 3)
                 {
-                    return;
+                    return called;
                 }
 
                 perform = drill.PerformTime!.Value;
@@ -1055,26 +1095,29 @@ internal sealed class WorkoutRun
             // While the call waited its turn other speech may have used up the time, and the user may have changed the pace or switched between names and numbers:
             // all of it is checked again as it starts, and a dropped call is re-decided.
             var allowed = perform;
-            var (result, pausedMeanwhile) = await SpeakCallAsync(words, moveGap, PureSpeechSpeed.Commands, () => CueStyle == style && Now().Pace == pace && Fits(speech, allowed, deadline));
+            var (result, pausedMeanwhile) = await SpeakCallAsync(words, moveGap, PureSpeechSpeed.Commands(pace), () => CueStyle == style && Now().Pace == pace && Fits(speech, allowed, deadline));
             if (result.Outcome == AudioCueOutcome.Dropped || (result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
             {
                 continue;
             }
 
+            called = true;
             await WaitPerformAsync(perform, deadline);
             if (!repeats)
             {
                 await CheerIfDueAsync(deadline);
-                return;
+                return called;
             }
 
             if (shortened)
             {
-                return;
+                return called;
             }
 
             perform = drill.PerformTime!.Value;
         }
+
+        return called;
     }
 
     /// <summary>
@@ -1102,7 +1145,7 @@ internal sealed class WorkoutRun
             {
                 var mark = marks[i];
                 await WaitUntilAsync(mark.At);
-                if (IsBlockSkipRequested())
+                if (IsSkipRequested())
                 {
                     return;
                 }
@@ -1209,7 +1252,7 @@ internal sealed class WorkoutRun
     /// <summary>When no further call fits before <paramref name="until"/> and the wait is noticeable, fills it with encouragement.</summary>
     private async Task CheerQuietTailAsync(TimeSpan until)
     {
-        if (IsBlockSkipRequested() || until - Elapsed <= QuietTail || _nextCheer is not { } cheer)
+        if (IsSkipRequested() || until - Elapsed <= QuietTail || _nextCheer is not { } cheer)
         {
             return;
         }
@@ -1264,7 +1307,7 @@ internal sealed class WorkoutRun
     private bool Fits(TimeSpan speech, TimeSpan perform, TimeSpan deadline)
     {
         var (elapsed, pace) = Now();
-        return elapsed + speech + PureCommandSchedule.ScaledInterval(perform, pace) <= deadline;
+        return elapsed + speech + PureCommandSchedule.PerformWait(perform, pace) <= deadline;
     }
 
     /// <summary>Whether a drill can still start before <paramref name="deadline"/>: there is time left and its opening announcement, if any, ends in it.</summary>
@@ -1282,7 +1325,7 @@ internal sealed class WorkoutRun
         while (!IsSkipRequested())
         {
             var (elapsed, pace) = Now();
-            var due = spoken + PureCommandSchedule.ScaledInterval(perform, pace);
+            var due = spoken + PureCommandSchedule.PerformWait(perform, pace);
             due = due > deadline ? deadline : due;
             if (elapsed >= due)
             {
@@ -1345,7 +1388,7 @@ internal sealed class WorkoutRun
                 }
 
                 return current;
-            }, speed: PureSpeechSpeed.Commands);
+            }, speed: PureSpeechSpeed.Commands(pace));
             switch (await WaitForNextCommandAsync(cue, () => Volatile.Read(ref rejected), lastStart, cues.UnitInterval, drillEnd))
             {
                 case CommandWait.Replaced:
@@ -1370,7 +1413,7 @@ internal sealed class WorkoutRun
             }
         }
 
-        await WaitUntilAsync(drillEnd, endOnSkip: true);
+        await WaitUntilAsync(drillEnd);
     }
 
     /// <summary>
@@ -1388,7 +1431,7 @@ internal sealed class WorkoutRun
             bool skipped;
             lock (_gate)
             {
-                skipped = _skipRequested || _blockSkipRequested;
+                skipped = _skipRequested;
                 now = _clock.Elapsed;
                 if (cueEnd is null && cue.IsCompleted)
                 {
@@ -1509,7 +1552,7 @@ internal sealed class WorkoutRun
                 continue;
             }
 
-            await WaitUntilAsync(at, endOnSkip: true);
+            await WaitUntilAsync(at);
             if (IsSkipRequested())
             {
                 return;
@@ -1556,7 +1599,7 @@ internal sealed class WorkoutRun
                 break;
             }
 
-            await WaitUntilAsync(at, endOnSkip: true);
+            await WaitUntilAsync(at);
             if (!await SpeakWholeAsync(words, latestStart))
             {
                 break;
@@ -1593,7 +1636,7 @@ internal sealed class WorkoutRun
     private async Task SayAlmostThereAsync(TimeSpan drillEnd)
     {
         var at = drillEnd - AlmostThereLeft;
-        await WaitUntilAsync(at, endOnSkip: true);
+        await WaitUntilAsync(at);
         if (!IsSkipRequested())
         {
             await SpeakBoundedAsync(Toned([PureWarmUpExplanation.AlmostThere]), AudioCuePriority.High, drillEnd, at + MarkLateness, unlessSkipped: true);
@@ -1606,7 +1649,6 @@ internal sealed class WorkoutRun
         lock (_gate)
         {
             _drillRunning = false;
-            _skipRequested = false;
         }
     }
 
@@ -1614,15 +1656,7 @@ internal sealed class WorkoutRun
     {
         lock (_gate)
         {
-            return _skipRequested || _blockSkipRequested;
-        }
-    }
-
-    private bool IsBlockSkipRequested()
-    {
-        lock (_gate)
-        {
-            return _blockSkipRequested;
+            return _skipRequested;
         }
     }
 
@@ -1681,7 +1715,7 @@ internal sealed class WorkoutRun
         lock (_gate)
         {
             // A move reported just as a skip cuts the voice off is not shown.
-            var cutOff = move >= 0 && (_skipRequested || _blockSkipRequested);
+            var cutOff = move >= 0 && _skipRequested;
             if (_drillIndex != drill || _state == WorkoutExecutionState.Paused || _spokenMove == move || cutOff)
             {
                 return null;
@@ -1780,9 +1814,9 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Waits until the training clock reaches <paramref name="target"/>, keeping the checkpoint fresh on long silent stretches (rests, self-paced drills).</summary>
-    private async Task WaitUntilAsync(TimeSpan target, bool endOnSkip = false)
+    private async Task WaitUntilAsync(TimeSpan target)
     {
-        while (Elapsed < target && !IsBlockSkipRequested() && !(endOnSkip && IsSkipRequested()))
+        while (Elapsed < target && !IsSkipRequested())
         {
             var step = Elapsed + CheckpointInterval;
             await WaitStepAsync(step < target ? step : target, null);
