@@ -35,13 +35,26 @@
     <Grid Padding="{StaticResource PagePadding}" RowSpacing="{StaticResource SpacingMd}" RowDefinitions="Auto,Auto,Auto,*,Auto">
         <!-- Below the title bar: the instruction mode switch (caption plus button) on the left, the workout's title on its own full-width row so large fonts never cut it off. -->
         <VerticalStackLayout Grid.Row="0" Spacing="{StaticResource SpacingSm}">
-            <!-- A caption names what the switch is; the button below shows the mode the coach uses now and one tap changes it. -->
-            <VerticalStackLayout IsVisible="{Binding CanSwitchCueStyle}" Spacing="{StaticResource SpacingXs}" HorizontalOptions="Start">
-                <Label Text="{x:Static res:AppResources.WorkoutCueStyleCaption}" Style="{StaticResource CaptionText}" AutomationProperties.IsInAccessibleTree="False" />
-                <Button Text="{Binding CueStyleText}" Command="{Binding ToggleCueStyleCommand}"
-                        Style="{StaticResource CueStyleButton}"
-                        SemanticProperties.Hint="{x:Static res:AppResources.WorkoutCueStyleDescription}" />
-            </VerticalStackLayout>
+            <!-- The pace shares the switch's row, at the top, so it is always in view: below the timer and the combination it fell off the screen. -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingMd}">
+                <!-- A caption names what the switch is; the button below shows the mode the coach uses now and one tap changes it. -->
+                <VerticalStackLayout IsVisible="{Binding CanSwitchCueStyle}" Spacing="{StaticResource SpacingXs}" HorizontalOptions="Start">
+                    <Label Text="{x:Static res:AppResources.WorkoutCueStyleCaption}" Style="{StaticResource CaptionText}" AutomationProperties.IsInAccessibleTree="False" />
+                    <Button Text="{Binding CueStyleText}" Command="{Binding ToggleCueStyleCommand}"
+                            Style="{StaticResource CueStyleButton}"
+                            SemanticProperties.Hint="{x:Static res:AppResources.WorkoutCueStyleDescription}" />
+                </VerticalStackLayout>
+            <Label Text="{Binding PaceText}" Style="{StaticResource PaceText}" Grid.Column="1" HorizontalOptions="End" VerticalOptions="Center">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Faster}">
+                        <Setter Property="TextColor" Value="{StaticResource PaceFaster}" />
+                    </DataTrigger>
+                    <DataTrigger TargetType="Label" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Slower}">
+                        <Setter Property="TextColor" Value="{StaticResource PaceSlower}" />
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+            </Grid>
             <Label Text="{Binding WorkoutTitle}" Style="{StaticResource WorkoutTitleText}" />
         </VerticalStackLayout>
 
@@ -78,16 +91,6 @@
                     </DataTrigger>
                 </views:ComboLabel.Triggers>
             </views:ComboLabel>
-            <Label Text="{Binding PaceText}" Style="{StaticResource PaceText}">
-                <Label.Triggers>
-                    <DataTrigger TargetType="Label" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Faster}">
-                        <Setter Property="TextColor" Value="{StaticResource PaceFaster}" />
-                    </DataTrigger>
-                    <DataTrigger TargetType="Label" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Slower}">
-                        <Setter Property="TextColor" Value="{StaticResource PaceSlower}" />
-                    </DataTrigger>
-                </Label.Triggers>
-            </Label>
             <Label Text="{x:Static res:AppResources.ActiveWorkoutFailed}" IsVisible="{Binding HasFailed}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
         </ScrollView>
