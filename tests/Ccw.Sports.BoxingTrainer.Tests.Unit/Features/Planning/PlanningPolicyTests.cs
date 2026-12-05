@@ -87,7 +87,7 @@ public sealed class PlanningPolicyTests
     private static IEnumerable<string> CoolDownPool => Catalog.InCategory(TechniqueCategory.CoolDown).Select(t => t.Id);
 
     [Test]
-    public void WarmUp_IsSevenExercisesFromTheGroupsInTheirOrder()
+    public void WarmUp_IsThreeMinutesOfExercisesFromTheGroupsInTheirOrder()
     {
         var matrix = Matrix(SportRuleset.MuayThai, SkillLevel.Advanced);
         for (var seed = 0; seed < 30; seed++)
@@ -95,12 +95,12 @@ public sealed class PlanningPolicyTests
             var warmUp = new WarmUpCoolDownPlanner(matrix, seed).WarmUp("w", 8, TimeSpan.FromSeconds(20))!;
             var ids = Ids(warmUp);
 
-            Assert.That(warmUp.Duration, Is.EqualTo(TimeSpan.FromSeconds(231)));
-            Assert.That(ids, Has.Length.EqualTo(7).And.Unique);
+            Assert.That(warmUp.Duration, Is.EqualTo(TimeSpan.FromMinutes(3)));
+            Assert.That(ids, Has.Length.EqualTo(6).And.Unique);
             Assert.That(Starters, Does.Contain(ids[0]));
-            Assert.That(ids[1..4], Is.SubsetOf(Mobility));
-            Assert.That(Strength, Does.Contain(ids[4]));
-            Assert.That(ids[5..], Is.SubsetOf(Cardio));
+            Assert.That(ids[1..3], Is.SubsetOf(Mobility));
+            Assert.That(Strength, Does.Contain(ids[3]));
+            Assert.That(ids[4..], Is.SubsetOf(Cardio));
             Assert.That(ids.Select(id => Array.IndexOf(Exercises, id)), Is.Ordered);
             Assert.That(warmUp.Drills.Select(d => (d.ExecutionMode, d.Duration)), Has.All.EqualTo((DrillExecutionMode.Conditioning, TimeSpan.FromSeconds(30))));
         }
@@ -132,7 +132,7 @@ public sealed class PlanningPolicyTests
             var coolDown = new WarmUpCoolDownPlanner(Matrix(SportRuleset.KickboxingK1, SkillLevel.Advanced), seed).CoolDown("c", intensity)!;
             var ids = Ids(coolDown);
 
-            Assert.That(coolDown.Duration, Is.EqualTo(TimeSpan.FromSeconds(33 * exercises)));
+            Assert.That(coolDown.Duration, Is.EqualTo(TimeSpan.FromSeconds(30 * exercises)));
             Assert.That(ids, Has.Length.EqualTo(exercises).And.Unique);
             Assert.That(ids[^1], Is.EqualTo("deep-breathing"));
             Assert.That(ids.Select(id => order.IndexOf(id)), Is.Ordered, "standing exercises come before floor ones");
@@ -165,24 +165,65 @@ public sealed class PlanningPolicyTests
         {
             Assert.That(Ids(withoutBreathing), Has.Length.EqualTo(4).And.No.Member("plank").And.No.Member("deep-breathing"));
             Assert.That(Ids(twoLeft), Is.EqualTo(new[] { "plank", "cat-cow" }));
-            Assert.That(twoLeft.Duration, Is.EqualTo(TimeSpan.FromSeconds(66)));
+            Assert.That(twoLeft.Duration, Is.EqualTo(TimeSpan.FromSeconds(60)));
             Assert.That(new WarmUpCoolDownPlanner(matrix, 1, emphasis: Without(CoolDownPool)).CoolDown("c", 5), Is.Null);
         });
     }
 
+    [TestCase(30)]
+    [TestCase(180)]
+    [TestCase(300)]
+    [TestCase(540)]
+    [TestCase(900)]
+    public void WarmUp_LastsExactlyTheSetLength_FilledWithExercises(int seconds)
+    {
+        var length = TimeSpan.FromSeconds(seconds);
+        var warmUp = new WarmUpCoolDownPlanner(Matrix(SportRuleset.Boxing, SkillLevel.Beginner), 4).WarmUp("w", 5, TimeSpan.Zero, length)!;
+        var ids = Ids(warmUp);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(warmUp.Duration, Is.EqualTo(length));
+            Assert.That(warmUp.Drills.Select(d => d.Duration), Has.All.EqualTo(TimeSpan.FromSeconds(30)));
+            Assert.That(ids, Has.Length.EqualTo(seconds / 30));
+            Assert.That(ids.Distinct().Count(), Is.EqualTo(Math.Min(seconds / 30, Exercises.Length)), "repeats only when there are too few exercises");
+            Assert.That(WarmUpCoolDownPlanner.WarmUpDuration(SkillLevel.Beginner, 5, length: length), Is.EqualTo(length));
+        });
+    }
+
+    [TestCase(0)]
+    [TestCase(-30)]
+    [TestCase(200)]
+    public void WarmUp_RefusesALengthThatIsNotWholeExercises(int seconds) =>
+        Assert.Throws<DomainValidationException>(() => WarmUpCoolDownPlanner.WarmUpDuration(SkillLevel.Beginner, 5, length: TimeSpan.FromSeconds(seconds)));
+
     [Test]
-    public void WarmUp_ShrinksWhenAGroupIsExcluded_WithoutFillingFromOthers()
+    public void WarmUp_KeepsItsLength_WhenAGroupIsExcluded()
     {
         var warmUp = new WarmUpCoolDownPlanner(Matrix(SportRuleset.Boxing, SkillLevel.Beginner), 1, emphasis: Without(Mobility.Skip(1).Concat(Strength)))
             .WarmUp("w", 5, TimeSpan.Zero)!;
 
         Assert.Multiple(() =>
         {
-            Assert.That(warmUp.Duration, Is.EqualTo(TimeSpan.FromSeconds(33 * 4)));
-            Assert.That(Ids(warmUp)[1], Is.EqualTo("arm-circles"));
-            Assert.That(Ids(warmUp).Intersect(Strength), Is.Empty);
+            Assert.That(warmUp.Duration, Is.EqualTo(TimeSpan.FromMinutes(3)));
+            Assert.That(Ids(warmUp), Is.Unique);
+            Assert.That(Ids(warmUp), Does.Contain("arm-circles"));
+            Assert.That(Ids(warmUp).Intersect(Strength.Concat(Mobility.Skip(1))), Is.Empty);
             Assert.That(new WorkoutValidator().Validate(new WorkoutPlan("w", CombatSport.Boxing, "standard", WorkoutObjective.Technique, SkillLevel.Beginner,
                 TrainingMode.HeavyBag, 5, [warmUp])).Issues.Where(i => i.Code == WorkoutIssueCode.IdleRoundTime), Is.Empty);
+        });
+    }
+
+    [Test]
+    public void WarmUp_RepeatsWhatIsLeft_WhenTooFewExercisesRemain()
+    {
+        var warmUp = new WarmUpCoolDownPlanner(Matrix(SportRuleset.Boxing, SkillLevel.Beginner), 1, emphasis: Without(Exercises.Except(["arm-circles", "high-knees"])))
+            .WarmUp("w", 5, TimeSpan.Zero)!;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(warmUp.Duration, Is.EqualTo(TimeSpan.FromMinutes(3)));
+            Assert.That(Ids(warmUp), Is.EqualTo(Enumerable.Repeat(new[] { "arm-circles", "high-knees" }, 3).SelectMany(pass => pass)));
         });
     }
 

@@ -27,7 +27,7 @@ public sealed class WarmUpExplanationRuntimeTests
     private static WorkoutPlan Plan(int exercises = 3, DrillPlan? roundDrill = null) =>
         WorkoutPlanFixtures.Workout(
             [WorkoutPlanFixtures.Round("r1", 30, 0, roundDrill ?? WorkoutPlanFixtures.CalledDrill("r1-d"))],
-            warmUp: WorkoutPlanFixtures.Round("w", exercises * 33, 0, [.. Enumerable.Range(1, exercises).Select(i => Exercise($"w-d{i}"))]));
+            warmUp: WorkoutPlanFixtures.Round("w", exercises * 30, 0, [.. Enumerable.Range(1, exercises).Select(i => Exercise($"w-d{i}"))]));
 
     private static async Task<ExecutionTestRig> RunAsync(ExecutionTestRig rig, WorkoutPlan plan)
     {
@@ -56,7 +56,7 @@ public sealed class WarmUpExplanationRuntimeTests
             Assert.That(Seconds(rig, Parts[0]) - Seconds(rig, "thirty-seconds-start"), Is.EqualTo(0.4 + 1.5).Within(0.3));
             Assert.That(Seconds(rig, Parts[1]) - Seconds(rig, Parts[0]), Is.EqualTo(0.4 + 3).Within(0.3));
             Assert.That(rig.Plays("almost-there").Count(), Is.EqualTo(3));
-            Assert.That(Seconds(rig, "almost-there") - Seconds(rig, "thirty-seconds-start"), Is.EqualTo(0.4 + 25).Within(0.5));
+            Assert.That(Seconds(rig, "almost-there") - Seconds(rig, "jumping-jacks"), Is.EqualTo(25).Within(0.5), "five seconds before the exercise time ends");
             Assert.That(TimeCallsInTheWarmUp(rig), Is.Empty);
             Assert.That(rig.Player.OverlapDetected, Is.False);
         });
@@ -127,6 +127,20 @@ public sealed class WarmUpExplanationRuntimeTests
         });
     }
 
+    /// <summary>With the longest recorded take of every part and a long exercise name, the six exercises of a three minute warm-up still carry the whole talk.</summary>
+    [Test]
+    public async Task AThreeMinuteWarmUp_TellsTheWholeExplanation()
+    {
+        int[] longestTakes = [5820, 8961, 4058, 3798, 4922, 5494, 8795, 4648, 7563, 5938, 6257, 6998];
+        var lengths = Parts.Zip(longestTakes).ToDictionary(p => p.First, p => p.Second);
+        lengths["jumping-jacks"] = 2200;
+        lengths["thirty-seconds-start"] = 2000;
+
+        var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(lengths), Plan(6));
+
+        Assert.That(Told(rig), Is.EqualTo(Parts));
+    }
+
     [Test]
     public async Task APartCutOffByAPause_IsSaidAgain()
     {
@@ -145,12 +159,12 @@ public sealed class WarmUpExplanationRuntimeTests
     [Test]
     public async Task APartThatEndsLate_DelaysNeitherAlmostThereNorTheNextExercise()
     {
-        var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 22500 }), Plan(2));
+        var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 22000 }), Plan(2));
 
         Assert.Multiple(() =>
         {
-            Assert.That(Seconds(rig, "almost-there") - Seconds(rig, "thirty-seconds-start"), Is.EqualTo(0.4 + 25).Within(0.5));
-            Assert.That(Seconds(rig, "thirty-seconds-start", 1) - Seconds(rig, "thirty-seconds-start"), Is.EqualTo(0.4 + 30 + 0.8).Within(0.6));
+            Assert.That(Seconds(rig, "almost-there") - Seconds(rig, "jumping-jacks"), Is.EqualTo(25).Within(0.5));
+            Assert.That(Seconds(rig, "thirty-seconds-start", 1) - Seconds(rig, "thirty-seconds-start"), Is.EqualTo(30).Within(0.6));
         });
     }
 
@@ -174,14 +188,17 @@ public sealed class WarmUpExplanationRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(Told(rig).FirstOrDefault(), Is.EqualTo(Parts[0]));
-            Assert.That(Seconds(rig, "thirty-seconds-start", 1) - Seconds(rig, "thirty-seconds-start"), Is.LessThan(30 - secondsDone + 1.5));
+            // The second exercise starts when the first one's slot ends, counted from the "get ready" that ends before the clock starts.
+            var clockStart = rig.Player.Plays[0].End!.Value.TotalSeconds;
+            var lastAnnouncement = rig.Plays("thirty-seconds-start").Last().Start.TotalSeconds;
+            Assert.That(lastAnnouncement - clockStart, Is.EqualTo(30 - secondsDone + 0.4).Within(0.5));
         });
     }
 
     [Test]
     public async Task ARecoveredExerciseWithNoRoomForAPart_StillMakesItsTimeCall()
     {
-        var rig = await ResumeAsync(ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 20000 }), 19.5);
+        var rig = await ResumeAsync(ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 20000 }), 15);
 
         Assert.That(TimeCallsInTheWarmUp(rig), Does.Contain("ten-seconds-left"));
     }
