@@ -15,7 +15,7 @@ public sealed class CoachLineRuntimeTests
 
     private static DrillPlan Call(string id, bool finisher = false) =>
         new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()],
-            TimeSpan.FromSeconds(finisher ? 30 : 2), TimeSpan.FromMilliseconds(400), isFinisher: finisher, performTime: TimeSpan.FromSeconds(3));
+            TimeSpan.FromSeconds(finisher ? 30 : 2), TimeSpan.FromMilliseconds(400), isFinisher: finisher, performTime: ReferenceTimings.Lasting(3));
 
     private static RoundPlan CalledRound(string id, int seconds, int rest = 0)
     {
@@ -92,7 +92,7 @@ public sealed class CoachLineRuntimeTests
     public async Task SkipBlock_MovesPastWarmUp()
     {
         var rig = new ExecutionTestRig();
-        var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: WorkoutPlanFixtures.Round("w", 120, 20, WorkoutPlanFixtures.Drill("w-d", DrillExecutionMode.TimedSelfPacedRepetition, 120)));
+        var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: WorkoutPlanFixtures.Round("w", 120, 20, ReferenceTimings.TimedDrill("w-d", DrillExecutionMode.TimedSelfPacedRepetition, 120)));
         var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
         await rig.Pump(TimeSpan.FromSeconds(5));
 

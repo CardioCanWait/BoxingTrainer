@@ -1,11 +1,12 @@
+using Ccw.Sports.BoxingTrainer.Domain.Generation;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 
 /// <summary>
 /// Timing arithmetic for spoken commands inside a drill, all on one elapsed-time axis. A planned interval is the gap
-/// from the start of one command to the start of the next; the pace scales it (200 percent halves it, 50 percent doubles
-/// it). A command that is still being spoken is never cut short, so the next command can never be due before the previous
+/// from the start of one command to the start of the next; the normal pace shortens it (<see cref="CallTiming.AtNominalPace"/>) and the user's pace scales that
+/// (200 percent halves it, 50 percent doubles it). A command that is still being spoken is never cut short, so the next command can never be due before the previous
 /// one has ended. Because the next due time is always derived from the last command's start, applying a new pace while
 /// the current command is still speaking, or while the engine waits for the next one, re-times every later command
 /// without touching the drill or round end, which stay fixed by the plan.
@@ -20,12 +21,13 @@ public static class PureCommandSchedule
             throw new ArgumentOutOfRangeException(nameof(plannedInterval), plannedInterval, "Interval must not be negative.");
         }
 
-        if (pacePercent is < PaceAdjustment.MinPacePercent or > PaceAdjustment.MaxPacePercent)
+        if (pacePercent < PaceAdjustment.MinPacePercent)
         {
             throw new ArgumentOutOfRangeException(nameof(pacePercent), pacePercent, "Pace is outside the accepted range.");
         }
 
-        return TimeSpan.FromMilliseconds(Math.Round(plannedInterval.TotalMilliseconds * PurePaceLadder.NominalPercent / pacePercent, MidpointRounding.AwayFromZero));
+        var milliseconds = plannedInterval.TotalMilliseconds * PurePaceLadder.NominalPercent / (CallTiming.NominalSpeedUp * pacePercent);
+        return TimeSpan.FromMilliseconds(Math.Round(milliseconds, MidpointRounding.AwayFromZero));
     }
 
     /// <summary>When the command after the last one is due: the last start plus the scaled interval, but not before the last command ended.</summary>

@@ -22,7 +22,7 @@ public sealed class LiveCueStyleTests
 
     private static DrillPlan Call(string id, bool isFinisher = false, int seconds = 2) =>
         new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()],
-            TimeSpan.FromSeconds(seconds), Pause, isFinisher: isFinisher, performTime: TimeSpan.FromSeconds(3));
+            TimeSpan.FromSeconds(seconds), Pause, isFinisher: isFinisher, performTime: ReferenceTimings.Lasting(3));
 
     private static WorkoutPlan Plan(int seconds, params DrillPlan[] drills) =>
         WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", seconds, 0, drills)]);
@@ -62,9 +62,9 @@ public sealed class LiveCueStyleTests
     public async Task ACommandWaitingForTheVoice_IsSpokenInTheNewStyle()
     {
         var (rig, _) = Rig();
-        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, WorkoutPlanFixtures.Drill("d", DrillExecutionMode.IndividualCommands, 20))));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, ReferenceTimings.TimedDrill("d", DrillExecutionMode.IndividualCommands, 20))));
         await PumpUntil(rig, () => Spoken(rig).Count >= 1);
-        var interval = WorkoutPlanFixtures.Drill("d", DrillExecutionMode.IndividualCommands, 20).CommandInterval;
+        var interval = ReferenceTimings.TimedDrill("d", DrillExecutionMode.IndividualCommands, 20).CommandInterval;
 
         await SwitchWhileTheNextCommandWaits(rig, interval - TimeSpan.FromMilliseconds(300));
         await rig.PumpUntilDone(run, Limit);
@@ -76,7 +76,7 @@ public sealed class LiveCueStyleTests
     [Test]
     public async Task ACommandDroppedAsLate_IsNotSpokenAgainWhenTheStyleIsSwitched()
     {
-        var drill = WorkoutPlanFixtures.Drill("d", DrillExecutionMode.IndividualCommands, 30);
+        var drill = ReferenceTimings.TimedDrill("d", DrillExecutionMode.IndividualCommands, 30);
         var interval = drill.CommandInterval;
         var rig = new ExecutionTestRig(new VoiceCueStyleService(new InMemorySettings()),
             new Dictionary<string, int> { ["jumping-jacks"] = (int)(interval.TotalMilliseconds * 1.2) });
@@ -138,7 +138,7 @@ public sealed class LiveCueStyleTests
         var (rig, _) = Rig();
         var finisher = new DrillPlan("finisher", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
             [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(), WorkoutPlanFixtures.RearLowKick()],
-            TimeSpan.FromSeconds(30), Pause, isFinisher: true, performTime: TimeSpan.FromSeconds(3));
+            TimeSpan.FromSeconds(30), Pause, isFinisher: true, performTime: ReferenceTimings.Lasting(3.6));
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(30, finisher)));
         await PumpUntil(rig, () => rig.Plays("right-low-kick").Any());
 
@@ -177,7 +177,7 @@ public sealed class LiveCueStyleTests
     public async Task IndividualCommands_UseNumbersFromTheNextCommand()
     {
         var (rig, style) = Rig();
-        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, WorkoutPlanFixtures.Drill("d", DrillExecutionMode.IndividualCommands, 20))));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, ReferenceTimings.TimedDrill("d", DrillExecutionMode.IndividualCommands, 20))));
         await PumpUntil(rig, () => Spoken(rig).Count >= 1);
         var before = Spoken(rig).Count;
 

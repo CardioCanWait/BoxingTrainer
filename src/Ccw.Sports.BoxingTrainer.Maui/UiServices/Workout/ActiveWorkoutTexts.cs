@@ -56,8 +56,8 @@ public sealed class ActiveWorkoutTexts
         return string.Empty;
     }
 
-    /// <summary>The pace label, for example "Pace 125%".</summary>
-    public string Pace(int pacePercent) => Format(AppResources.ActiveWorkoutPaceFormat, PureActiveWorkoutDisplay.PaceText(pacePercent));
+    /// <summary>The pace label, for example "Pace 1.2×".</summary>
+    public string Pace(int pacePercent) => Format(AppResources.ActiveWorkoutPaceFormat, PureActiveWorkoutDisplay.PaceText(pacePercent, AppResources.Culture ?? CultureInfo.CurrentUICulture));
 
     /// <summary>The localized "no workout" message.</summary>
     public string NoWorkout => AppResources.ActiveWorkoutNoWorkout;

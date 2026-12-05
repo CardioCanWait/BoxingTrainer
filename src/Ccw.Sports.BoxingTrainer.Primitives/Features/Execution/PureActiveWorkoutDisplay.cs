@@ -62,8 +62,9 @@ public static class PureActiveWorkoutDisplay
         return number >= 1 && number <= total;
     }
 
-    /// <summary>The pace as a percentage of the planned pace, for example "125%".</summary>
-    public static string PaceText(int pacePercent) => string.Create(CultureInfo.InvariantCulture, $"{pacePercent}%");
+    /// <summary>The pace as a multiple of the normal pace with the decimal separator of <paramref name="culture"/>, for example "1.2×".</summary>
+    public static string PaceText(int pacePercent, CultureInfo culture) =>
+        (pacePercent / (double)PurePaceLadder.NominalPercent).ToString("0.0", culture) + "×";
 
     /// <summary>Classifies a pace against <see cref="PurePaceLadder.NominalPercent"/>.</summary>
     public static PaceTone ToneOf(int pacePercent) =>

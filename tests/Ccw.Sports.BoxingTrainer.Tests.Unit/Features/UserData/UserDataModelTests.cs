@@ -75,10 +75,9 @@ public sealed class UserDataModelTests
     public void PaceAdjustment_Bounds()
     {
         Assert.DoesNotThrow(() => new PaceAdjustment(TimeSpan.Zero, PaceAdjustment.MinPacePercent));
-        Assert.DoesNotThrow(() => new PaceAdjustment(TimeSpan.FromSeconds(1), PaceAdjustment.MaxPacePercent));
+        Assert.DoesNotThrow(() => new PaceAdjustment(TimeSpan.FromSeconds(1), int.MaxValue));
         Assert.Throws<DomainValidationException>(() => new PaceAdjustment(TimeSpan.FromSeconds(-1), 100));
-        Assert.Throws<DomainValidationException>(() => new PaceAdjustment(TimeSpan.Zero, 24));
-        Assert.Throws<DomainValidationException>(() => new PaceAdjustment(TimeSpan.Zero, 401));
+        Assert.Throws<DomainValidationException>(() => new PaceAdjustment(TimeSpan.Zero, 19));
     }
 
     [Test]

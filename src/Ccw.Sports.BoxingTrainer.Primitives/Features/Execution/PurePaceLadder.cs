@@ -4,22 +4,20 @@ using Ccw.Sports.BoxingTrainer.Domain.UserData;
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 
 /// <summary>
-/// The discrete pace steps behind the Slower / Faster buttons. Pace is a percentage of the planned command speed
-/// (100 = as planned, 50 = half speed so gaps are twice as long). The ladder is 100 x 1.3^n for n from -4 to 4, rounded, so every press changes the tempo by
-/// the same ratio and Slower undoes Faster exactly. Each press moves one step, never beyond the ends, and a pace that is not on the ladder (for example
-/// restored from older data, which may hold anything <see cref="PaceAdjustment"/> accepts) moves to the nearest step in the requested direction.
+/// The pace steps behind the Slower / Faster buttons. A pace is held in hundredths of the normal pace (100 = 1.0×; how fast that is, see
+/// <see cref="Domain.Generation.CallTiming.NominalSpeedUp"/>). The steps are 0.2× apart (0.2×, 0.4× … 1.0×, 1.2× …) with no upper end, so Slower undoes
+/// Faster exactly. A pace that is not on a step (for example restored from older data) moves to the nearest step in the requested direction. Used by the
+/// workout engine.
 /// </summary>
 public static class PurePaceLadder
 {
-    /// <summary>The nominal pace, i.e. the plan as written.</summary>
+    /// <summary>The normal pace.</summary>
     public const int NominalPercent = 100;
 
-    private static readonly int[] Steps = [35, 46, 59, 77, 100, 130, 169, 220, 286];
+    /// <summary>The distance between two steps.</summary>
+    public const int StepPercent = 20;
 
-    /// <summary>All ladder steps, ascending.</summary>
-    public static IReadOnlyList<int> AllSteps() => Steps;
-
-    /// <summary>Moves one step in <paramref name="direction"/>; returns false and the same pace when already at that end of the ladder.</summary>
+    /// <summary>Moves one step in <paramref name="direction"/>; returns false and the same pace when it cannot go further (slower than the lowest step).</summary>
     public static bool TryStep(int currentPercent, PaceDirection direction, out int newPercent)
     {
         if (!Enum.IsDefined(direction))
@@ -27,15 +25,16 @@ public static class PurePaceLadder
             throw new ArgumentOutOfRangeException(nameof(direction), direction, "Undefined pace direction.");
         }
 
-        if (currentPercent is < PaceAdjustment.MinPacePercent or > PaceAdjustment.MaxPacePercent)
+        if (currentPercent < PaceAdjustment.MinPacePercent)
         {
             throw new ArgumentOutOfRangeException(nameof(currentPercent), currentPercent, "Pace is outside the accepted range.");
         }
 
-        int? target = direction == PaceDirection.Faster
-            ? Steps.Where(s => s > currentPercent).Select(s => (int?)s).FirstOrDefault()
-            : Steps.Where(s => s < currentPercent).Select(s => (int?)s).LastOrDefault();
-        newPercent = target ?? currentPercent;
-        return target is not null;
+        var target = direction == PaceDirection.Faster
+            ? ((currentPercent / StepPercent) + 1L) * StepPercent
+            : (currentPercent - 1L) / StepPercent * StepPercent;
+        var possible = target is >= StepPercent and <= int.MaxValue;
+        newPercent = possible ? (int)target : currentPercent;
+        return possible;
     }
 }

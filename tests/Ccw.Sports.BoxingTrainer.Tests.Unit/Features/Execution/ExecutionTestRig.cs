@@ -47,6 +47,10 @@ internal sealed class ExecutionTestRig
     {
     }
 
+    /// <summary>Creates the rig whose voice pack also records <paramref name="techniques"/>, each taking <paramref name="milliseconds"/>.</summary>
+    public static ExecutionTestRig WithRecordings(AudioFragmentKey[] techniques, int milliseconds) =>
+        new(null, null, techniques.ToDictionary(k => k.Name, _ => milliseconds), [], recorded: techniques);
+
     /// <summary>Creates the rig with a voice pack that records every line in every tone, so a play shows the tone the engine asked for.</summary>
     public static ExecutionTestRig WithEveryTone() => new(null, null, new Dictionary<string, int>(), [], everyTone: true);
 
@@ -54,10 +58,10 @@ internal sealed class ExecutionTestRig
     public static ExecutionTestRig WithWarmUpExplanation(IReadOnlyDictionary<string, int>? milliseconds = null, WarmUpExplanationService? explanation = null, string? missing = null, FighterStanceService? stance = null, bool everyTone = false) =>
         new(null, stance, milliseconds ?? new Dictionary<string, int>(), missing is null ? [] : [missing], everyTone, explanation ?? new(new InMemorySettings()));
 
-    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack, bool everyTone = false, WarmUpExplanationService? explanation = null)
+    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack, bool everyTone = false, WarmUpExplanationService? explanation = null, AudioFragmentKey[]? recorded = null)
     {
         Clock = new VirtualAudioClock();
-        var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds, everyTone);
+        var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds, everyTone, recorded ?? []);
         Player = new MockAudioPlayer(manifest, Clock);
         var manifests = Substitute.For<IAudioManifestPort>();
         manifests.GetManifestAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(_ => Interlocked.Exchange(ref _failingLookups, 0) == 0
@@ -76,12 +80,13 @@ internal sealed class ExecutionTestRig
         Engine.SnapshotChanged += (_, s) => Snapshots.Add(s);
     }
 
-    private static AudioManifest BuildManifest(string[] techniquesMissingFromVoicePack, IReadOnlyDictionary<string, int> milliseconds, bool everyTone)
+    private static AudioManifest BuildManifest(string[] techniquesMissingFromVoicePack, IReadOnlyDictionary<string, int> milliseconds, bool everyTone, AudioFragmentKey[] recorded)
     {
         var keys = PureAudioVocabulary.FixedKeys()
             .Concat(PureSpokenTechniques.NumberKeys())
             .Concat(PureWarmUpExplanation.AllKeys())
             .Concat(new[] { "jab", "cross", "right-low-kick", "left-low-kick", "jumping-jacks" }.Select(n => new AudioFragmentKey(AudioFragmentCategory.Technique, n)))
+            .Union(recorded)
             .Where(k => !techniquesMissingFromVoicePack.Contains(k.Name))
             .SelectMany(k => everyTone ? Enum.GetValues<VoiceTone>().Select(tone => k.WithTone(tone)) : [k]);
         return new AudioManifest("test-voice", "en-US", keys.Select(k => KeyValuePair.Create(k, new AudioFragmentTiming(TimeSpan.FromMilliseconds(milliseconds.GetValueOrDefault(k.Name, 400))))));

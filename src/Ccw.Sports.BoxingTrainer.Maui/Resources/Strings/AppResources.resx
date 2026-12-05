@@ -724,7 +724,7 @@
   </data>
   <data name="ActiveWorkoutPaceFormat" xml:space="preserve">
     <value>Pace {0}</value>
-    <comment>Label on the workout screen showing how fast the commands are given compared to the plan: {0} is a percentage such as 125%. Keep the placeholder. ccw-localization-max-chars: 16</comment>
+    <comment>Label on the workout screen showing how fast the commands are given compared to normal: {0} is a multiplier such as 1.2×. Keep the placeholder. ccw-localization-max-chars: 16</comment>
   </data>
   <data name="ActiveWorkoutNoWorkout" xml:space="preserve">
     <value>No workout selected</value>

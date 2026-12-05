@@ -38,7 +38,7 @@ public sealed record WorkoutCheckpoint : IEquatable<WorkoutCheckpoint>
         DrillIndex = Guard.InRange(drillIndex, 0, 10_000, nameof(drillIndex));
         ElapsedInDrill = Guard.NotNegative(elapsedInDrill, nameof(elapsedInDrill));
         TrainingElapsed = Guard.NotNegative(trainingElapsed, nameof(trainingElapsed));
-        PacePercent = Guard.InRange(pacePercent, PaceAdjustment.MinPacePercent, PaceAdjustment.MaxPacePercent, nameof(pacePercent));
+        PacePercent = Guard.InRange(pacePercent, PaceAdjustment.MinPacePercent, int.MaxValue, nameof(pacePercent));
         PaceAdjustments = ImmutableLists.Snapshot(paceAdjustments ?? [], nameof(paceAdjustments), requireNonEmpty: false);
     }
 

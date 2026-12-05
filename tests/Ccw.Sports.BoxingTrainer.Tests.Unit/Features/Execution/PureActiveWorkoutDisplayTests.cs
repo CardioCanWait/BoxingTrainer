@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
@@ -56,12 +57,17 @@ public sealed class PureActiveWorkoutDisplayTests
         Assert.That((number, total), Is.EqualTo((1, 2)));
     }
 
-    [TestCase(65, PaceTone.Slower)]
-    [TestCase(100, PaceTone.Nominal)]
-    [TestCase(150, PaceTone.Faster)]
-    public void ToneOf_ComparesWithNominal(int percent, PaceTone expected)
+    [TestCase(60, PaceTone.Slower, "0.6×")]
+    [TestCase(100, PaceTone.Nominal, "1.0×")]
+    [TestCase(140, PaceTone.Faster, "1.4×")]
+    [TestCase(1000, PaceTone.Faster, "10.0×")]
+    public void ToneOf_ComparesWithNominal(int percent, PaceTone expected, string text)
     {
         Assert.That(PureActiveWorkoutDisplay.ToneOf(percent), Is.EqualTo(expected));
-        Assert.That(PureActiveWorkoutDisplay.PaceText(percent), Is.EqualTo(percent + "%"));
+        Assert.That(PureActiveWorkoutDisplay.PaceText(percent, CultureInfo.InvariantCulture), Is.EqualTo(text));
     }
+
+    [Test]
+    public void PaceText_UsesTheDecimalSeparatorOfTheCulture() =>
+        Assert.That(PureActiveWorkoutDisplay.PaceText(120, CultureInfo.GetCultureInfo("pl-PL")), Is.EqualTo("1,2×"));
 }

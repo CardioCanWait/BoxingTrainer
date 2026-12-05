@@ -15,7 +15,7 @@ public sealed class WorkoutExecutionServiceTests
     private static WorkoutPlan Plan(params RoundPlan[] rounds) => WorkoutPlanFixtures.Workout(rounds);
 
     private static RoundPlan SimpleRound(string id, int seconds, int rest = 0, DrillExecutionMode mode = DrillExecutionMode.IndividualCommands) =>
-        WorkoutPlanFixtures.Round(id, seconds, rest, WorkoutPlanFixtures.Drill(id + "-d", mode, seconds));
+        WorkoutPlanFixtures.Round(id, seconds, rest, ReferenceTimings.TimedDrill(id + "-d", mode, seconds));
 
     [Test]
     public async Task SingleRound_RunsToCompletionAndCallsTechniquesAtTheCommandInterval()
@@ -134,8 +134,8 @@ public sealed class WorkoutExecutionServiceTests
     public async Task ExerciseCountdownStartsOnlyAfterTheInstructionAudioHasFinished()
     {
         var rig = new ExecutionTestRig();
-        var conditioning = WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 30);
-        var follow = WorkoutPlanFixtures.Drill("d2", DrillExecutionMode.IndividualCommands, 30);
+        var conditioning = ReferenceTimings.TimedDrill("d1", DrillExecutionMode.Conditioning, 30);
+        var follow = ReferenceTimings.TimedDrill("d2", DrillExecutionMode.IndividualCommands, 30);
         var plan = Plan(WorkoutPlanFixtures.Round("r1", 90, 0, conditioning, follow));
         var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
         await rig.PumpUntilDone(run, Limit);
@@ -154,7 +154,7 @@ public sealed class WorkoutExecutionServiceTests
     public async Task RoundEndStaysFixedEvenWhenTheAnnouncementEatsIntoTheLastDrill()
     {
         var rig = new ExecutionTestRig();
-        var plan = Plan(WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 20)));
+        var plan = Plan(WorkoutPlanFixtures.Round("r1", 20, 0, ReferenceTimings.TimedDrill("d1", DrillExecutionMode.Conditioning, 20)));
         var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
         Assert.That(summary.TrainingElapsed, Is.EqualTo(TimeSpan.FromSeconds(20)).Within(100).Milliseconds);
     }
@@ -163,7 +163,7 @@ public sealed class WorkoutExecutionServiceTests
     public async Task SelfPacedDrill_AnnouncesOnceThenStaysSilent()
     {
         var rig = new ExecutionTestRig();
-        var plan = Plan(WorkoutPlanFixtures.Round("r1", 30, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.TimedSelfPacedRepetition, 30)));
+        var plan = Plan(WorkoutPlanFixtures.Round("r1", 30, 0, ReferenceTimings.TimedDrill("d1", DrillExecutionMode.TimedSelfPacedRepetition, 30)));
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
         Assert.That(rig.Plays("jab").Count(), Is.EqualTo(1));
         Assert.That(rig.Plays("cross").Count(), Is.EqualTo(1));
@@ -173,7 +173,7 @@ public sealed class WorkoutExecutionServiceTests
     public async Task CoachPacedRepetition_SpeaksTheWholeCombinationAtTheRepeatInterval()
     {
         var rig = new ExecutionTestRig();
-        var plan = Plan(WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.CoachPacedRepetition, 20)));
+        var plan = Plan(WorkoutPlanFixtures.Round("r1", 20, 0, ReferenceTimings.TimedDrill("d1", DrillExecutionMode.CoachPacedRepetition, 20)));
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
         var jabs = rig.Plays("jab").ToList();
         Assert.That(jabs.Count, Is.EqualTo(4));
@@ -262,7 +262,7 @@ public sealed class WorkoutExecutionServiceTests
     public async Task UnspeakableAnnouncement_DoesNotStopTheWorkoutAndTheCountdownStartsWithoutIt()
     {
         var rig = new ExecutionTestRig("cross");
-        var plan = Plan(WorkoutPlanFixtures.Round("r1", 30, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 30)));
+        var plan = Plan(WorkoutPlanFixtures.Round("r1", 30, 0, ReferenceTimings.TimedDrill("d1", DrillExecutionMode.Conditioning, 30)));
         var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
 
         Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));

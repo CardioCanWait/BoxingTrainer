@@ -4,14 +4,14 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 
 /// <summary>
 /// The silence between the moves of a called combination. What the athlete hears is the planned pause of the drill plus what the player and the recordings add at
-/// the nominal pace, all scaled by the pace, so every Slower or Faster step changes the whole pause by the same ratio. The audio scheduler waits only for the part
+/// the nominal pace, all shortened and scaled like every other pause, so every Slower or Faster step changes the whole pause by the same ratio. The audio scheduler waits only for the part
 /// that is not there anyway: the recordings hold trailing and leading silence, and even a prepared player takes a moment to start. Used by the workout engine and the audio scheduler. Pure and deterministic.
 /// </summary>
 public static class PureMovePause
 {
     /// <summary>
     /// Silence heard on top of the planned pause at the nominal pace before pauses followed the pace (measured on an Android phone: starting a player and the
-    /// edges of two recordings). Keeping it in the scaled amount leaves 100 percent sounding as it did.
+    /// edges of two recordings). It stays part of the scaled amount, so every pace changes the whole heard pause by the same ratio.
     /// </summary>
     public static readonly TimeSpan AddedAtNominalPace = TimeSpan.FromMilliseconds(240);
 
