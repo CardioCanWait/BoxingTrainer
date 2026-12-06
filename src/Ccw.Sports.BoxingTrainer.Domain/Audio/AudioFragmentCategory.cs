@@ -15,7 +15,7 @@ public enum AudioFragmentCategory
     /// <summary>A complete spoken duration phrase such as "Thirty seconds!", never composed from digits.</summary>
     Duration = 3,
 
-    /// <summary>A structural cue such as "Round one, fight!" or "Rest".</summary>
+    /// <summary>A structural cue such as "Starting the round" or "Rest".</summary>
     Transition = 4,
 
     /// <summary>Encouragement or correction feedback such as "Good!".</summary>

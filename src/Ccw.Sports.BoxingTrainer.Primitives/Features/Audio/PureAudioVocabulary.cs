@@ -1,4 +1,6 @@
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Domain.Generation;
+using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
@@ -12,6 +14,9 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 /// </summary>
 public static class PureAudioVocabulary
 {
+    private static readonly AudioFragmentKey MiddleRoundGo = new(AudioFragmentCategory.Transition, "round-middle-go");
+    private static readonly AudioFragmentKey MiddleRoundNext = new(AudioFragmentCategory.Transition, "round-middle-next");
+
     private static readonly (TimeSpan Duration, string Name)[] AnnouncedDurations =
     [
         (TimeSpan.FromSeconds(5), "5-seconds"),
@@ -91,6 +96,49 @@ public static class PureAudioVocabulary
         _ => throw Unmapped(cue),
     });
 
+    /// <summary>The whole spoken name of a non-final round from 2 through the product's maximum of 20.</summary>
+    public static AudioFragmentKey ForRoundNumber(int number)
+    {
+        if (number < 2 || number >= WorkoutDurationCaps.Default.MaxRounds)
+        {
+            throw new ArgumentOutOfRangeException(nameof(number), number, $"A numbered middle round must be between 2 and {WorkoutDurationCaps.Default.MaxRounds - 1}.");
+        }
+
+        return new AudioFragmentKey(AudioFragmentCategory.Transition, $"round-number-{number}");
+    }
+
+    /// <summary>Every numbered middle-round phrase needed by the product's default workout limits.</summary>
+    public static IReadOnlyList<AudioFragmentKey> RoundNumberKeys() =>
+        [.. Enumerable.Range(2, WorkoutDurationCaps.Default.MaxRounds - 2).Select(ForRoundNumber)];
+
+    /// <summary>Selects a start, random middle, or always-final phrase family for a round.</summary>
+    public static AudioFragmentKey ForRoundAnnouncement(int number, int total, GenerationRandom random)
+    {
+        ArgumentNullException.ThrowIfNull(random);
+        if (total < 1 || total > WorkoutDurationCaps.Default.MaxRounds)
+        {
+            throw new ArgumentOutOfRangeException(nameof(total), total, $"The round count must be between 1 and {WorkoutDurationCaps.Default.MaxRounds}.");
+        }
+
+        if (number < 1 || number > total)
+        {
+            throw new ArgumentOutOfRangeException(nameof(number), number, "The round number must be within the workout.");
+        }
+
+        if (number == total)
+        {
+            return PureCoachLines.Key(CoachLine.LastRound);
+        }
+
+        if (number == 1)
+        {
+            return ForTransition(AudioTransitionCue.RoundStart);
+        }
+
+        AudioFragmentKey[] choices = [MiddleRoundGo, MiddleRoundNext, ForRoundNumber(number)];
+        return choices[random.NextInt(choices.Length)];
+    }
+
     /// <summary>
     /// Every non-technique key a complete voice pack must contain: all instructions, transitions, feedback phrases,
     /// announced durations and the wordings of the coach lines. Technique keys depend on the technique catalogue; get them from <see cref="ForTechnique"/>.
@@ -102,6 +150,9 @@ public static class PureAudioVocabulary
         keys.AddRange(Enum.GetValues<AudioTransitionCue>().Select(ForTransition));
         keys.AddRange(Enum.GetValues<AudioFeedbackCue>().Select(ForFeedback));
         keys.AddRange(AnnouncedDurations.Select(d => new AudioFragmentKey(AudioFragmentCategory.Duration, d.Name)));
+        keys.Add(MiddleRoundGo);
+        keys.Add(MiddleRoundNext);
+        keys.AddRange(RoundNumberKeys());
         keys.AddRange(PureCoachLines.NewKeys());
         return keys;
     }
