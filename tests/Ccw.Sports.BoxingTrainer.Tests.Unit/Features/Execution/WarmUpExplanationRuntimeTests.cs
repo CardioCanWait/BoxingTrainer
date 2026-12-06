@@ -18,7 +18,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 public sealed class WarmUpExplanationRuntimeTests
 {
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(10);
-    private static readonly string[] Parts = [.. PureWarmUpExplanation.Parts(FighterStance.Orthodox).Select(k => k.Name)];
+    private static readonly string[] Parts = [.. PureWarmUpExplanation.Parts().Select(k => k.Name)];
 
     private static DrillPlan Exercise(string id) =>
         new(id, WorkoutObjective.Technique, DrillExecutionMode.Conditioning, [new TechniqueCall("jumping-jacks", TechniqueCategory.WarmUp)],
@@ -214,7 +214,7 @@ public sealed class WarmUpExplanationRuntimeTests
 
         var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(stance: stances), Plan(6));
 
-        Assert.That(Told(rig), Is.EqualTo(PureWarmUpExplanation.Parts(FighterStance.Orthodox).Select(k => k.Name)));
+        Assert.That(Told(rig), Is.EqualTo(PureWarmUpExplanation.Parts().Select(k => k.Name)));
     }
 
     [Test]

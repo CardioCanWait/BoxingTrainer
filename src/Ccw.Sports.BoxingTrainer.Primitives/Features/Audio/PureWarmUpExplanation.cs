@@ -1,5 +1,4 @@
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
-using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
@@ -21,9 +20,6 @@ public static class PureWarmUpExplanation
 
     /// <summary>The complete explanation in speaking order; all fighters hear the same stance-setting guidance.</summary>
     public static IReadOnlyList<AudioFragmentKey> Parts() => [.. PartsInOrder.Select(Transition)];
-
-    /// <summary>Compatibility overload; stance no longer changes the explanation.</summary>
-    public static IReadOnlyList<AudioFragmentKey> Parts(FighterStance stance) => Parts();
 
     /// <summary>Every key a voice pack needs for the explanation.</summary>
     public static IReadOnlyList<AudioFragmentKey> AllKeys() => [.. Parts(), AlmostThere];

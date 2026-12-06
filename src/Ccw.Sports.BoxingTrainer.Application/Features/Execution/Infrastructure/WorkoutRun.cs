@@ -124,7 +124,7 @@ internal sealed class WorkoutRun
     {
         _startingPace = startingPace;
         _workoutOver = workoutOver;
-        _explanation = WarmUpExplanation.For(plan, explainWarmUp, stance);
+        _explanation = WarmUpExplanation.For(plan, explainWarmUp);
         _plan = plan;
         _encouragement = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
         _roundCueRandom = new GenerationRandom(unchecked((int)time.GetUtcNow().Ticks)).Fork("round-cues");
