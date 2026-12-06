@@ -47,7 +47,7 @@
 {"id": "instruction.breathe", "text": "Breathe", "output": "voices/en-us-coach/instruction/breathe.mp3"}
 {"id": "instruction.move-around", "text": "Keep moving", "output": "voices/en-us-coach/instruction/move-around.mp3"}
 {"id": "transition.get-ready", "text": "Get ready", "output": "voices/en-us-coach/transition/get-ready.mp3"}
-{"id": "transition.round-start", "text": "Fight!", "output": "voices/en-us-coach/transition/round-start.mp3"}
+{"id": "transition.round-start", "text": "Starting the round", "output": "voices/en-us-coach/transition/round-start.mp3"}
 {"id": "transition.round-end", "text": "Time! Stop", "output": "voices/en-us-coach/transition/round-end.mp3"}
 {"id": "transition.rest-start", "text": "Rest", "output": "voices/en-us-coach/transition/rest-start.mp3"}
 {"id": "transition.ten-seconds-left", "text": "Ten seconds left", "output": "voices/en-us-coach/transition/ten-seconds-left.mp3"}

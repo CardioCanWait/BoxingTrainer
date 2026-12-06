@@ -142,7 +142,7 @@ Note: `instruction.switch-stance` and `technique.switch-stance` are two separate
 | Key | Spoken text |
 |---|---|
 | transition.get-ready | Get ready |
-| transition.round-start | Fight! |
+| transition.round-start | Start, Let's go, Starting the round, Round one |
 | transition.round-end | Time! Stop |
 | transition.rest-start | Rest |
 | transition.ten-seconds-left | Ten seconds left |

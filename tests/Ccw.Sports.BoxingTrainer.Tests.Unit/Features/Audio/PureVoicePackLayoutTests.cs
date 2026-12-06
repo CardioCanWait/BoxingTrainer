@@ -11,13 +11,13 @@ public sealed class PureVoicePackLayoutTests
 
     [Test]
     public void RelativePath_UsesManifestAssetFolder()
-        => Assert.That(PureVoicePackLayout.RelativePathWithoutExtension("en-us/peter-griff", Jab), Is.EqualTo("voices/en-us/peter-griff/technique/jab"));
+        => Assert.That(PureVoicePackLayout.RelativePathWithoutExtension("en-us/graham", Jab), Is.EqualTo("voices/en-us/graham/technique/jab"));
 
     [Test]
     public void Candidates_ListEveryExtensionInPreferenceOrder()
-        => Assert.That(PureVoicePackLayout.Candidates("en-us/peter-griff", Jab), Is.EqualTo(new[]
+        => Assert.That(PureVoicePackLayout.Candidates("en-us/graham", Jab), Is.EqualTo(new[]
         {
-            "voices/en-us/peter-griff/technique/jab.m4a", "voices/en-us/peter-griff/technique/jab.mp3", "voices/en-us/peter-griff/technique/jab.ogg", "voices/en-us/peter-griff/technique/jab.wav",
+            "voices/en-us/graham/technique/jab.m4a", "voices/en-us/graham/technique/jab.mp3", "voices/en-us/graham/technique/jab.ogg", "voices/en-us/graham/technique/jab.wav",
         }));
 
     [TestCase("")]
