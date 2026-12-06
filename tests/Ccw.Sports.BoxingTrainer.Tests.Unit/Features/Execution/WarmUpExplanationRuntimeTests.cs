@@ -37,9 +37,12 @@ public sealed class WarmUpExplanationRuntimeTests
 
     private static string[] Told(ExecutionTestRig rig) => [.. rig.Player.Plays.Select(p => p.Key.Name).Where(n => n.StartsWith("explain-", StringComparison.Ordinal))];
 
+    private static bool IsRoundOpening(string name) =>
+        name is "round-start" or "round-middle-go" or "round-middle-next" or "last-round" || name.StartsWith("round-number-", StringComparison.Ordinal);
+
     private static string[] TimeCallsInTheWarmUp(ExecutionTestRig rig) =>
     [
-        .. rig.Player.Plays.Where(p => p.Start < rig.Plays("round-start").First().Start && p.Key.Name is "twenty-seconds-left" or "ten-seconds-left")
+        .. rig.Player.Plays.Where(p => p.Start < rig.Player.Plays.First(opening => IsRoundOpening(opening.Key.Name)).Start && p.Key.Name is "twenty-seconds-left" or "ten-seconds-left")
             .Select(p => p.Key.Name),
     ];
 
@@ -131,7 +134,7 @@ public sealed class WarmUpExplanationRuntimeTests
     [Test]
     public async Task AThreeMinuteWarmUp_TellsTheWholeExplanation()
     {
-        int[] longestTakes = [5820, 8961, 4058, 3798, 4922, 5494, 8795, 4648, 7563, 5938, 6257, 6998];
+        int[] longestTakes = [4508, 9156, 7563, 4679, 15044, 4648, 4861, 8012, 7433, 6998];
         var lengths = Parts.Zip(longestTakes).ToDictionary(p => p.First, p => p.Second);
         lengths["jumping-jacks"] = 2200;
         lengths["thirty-seconds-start"] = 2000;
@@ -204,14 +207,14 @@ public sealed class WarmUpExplanationRuntimeTests
     }
 
     [Test]
-    public async Task ASouthpaw_HearsTheirOwnSameSideExample()
+    public async Task ASouthpaw_HearsTheSameStanceGuidanceAsAnOrthodoxFighter()
     {
         var stances = new FighterStanceService(new InMemorySettings());
         stances.Handle(new SaveFighterStanceCommand(FighterStance.Southpaw));
 
         var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(stance: stances), Plan(6));
 
-        Assert.That(Told(rig), Is.EqualTo(PureWarmUpExplanation.Parts(FighterStance.Southpaw).Select(k => k.Name)));
+        Assert.That(Told(rig), Is.EqualTo(PureWarmUpExplanation.Parts(FighterStance.Orthodox).Select(k => k.Name)));
     }
 
     [Test]

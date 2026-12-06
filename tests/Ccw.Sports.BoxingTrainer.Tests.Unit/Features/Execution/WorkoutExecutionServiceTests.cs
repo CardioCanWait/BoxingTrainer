@@ -58,7 +58,8 @@ public sealed class WorkoutExecutionServiceTests
             Assert.That(rig.Snapshots.Where(s => s.State == WorkoutExecutionState.Resting).All(s => s.BlockIndex == 0), Is.True);
             Assert.That(rig.Snapshots.Any(s => s.BlockIndex == 1 && s.BlockKind == Ccw.Sports.BoxingTrainer.Primitives.Features.Execution.WorkoutBlockKind.Round), Is.True);
             Assert.That(rig.Plays("rest-start").Count(), Is.EqualTo(1));
-            Assert.That(rig.Plays("round-start").Count(), Is.EqualTo(2));
+            Assert.That(rig.Plays("round-start").Count(), Is.EqualTo(1));
+            Assert.That(rig.Plays("last-round").Count(), Is.EqualTo(1));
             Assert.That(rig.Plays("round-end").Count(), Is.EqualTo(1));
             Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Completed));
         });

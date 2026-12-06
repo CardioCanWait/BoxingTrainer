@@ -317,7 +317,8 @@ public sealed class WorkoutExecutionRuntimeTests
         {
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(13 + 3 + 6).Within(0.3));
             Assert.That(rig.Plays("rest-start").Count(), Is.EqualTo(0));
-            Assert.That(rig.Plays("round-start").Count(), Is.EqualTo(1));
+            Assert.That(rig.Plays("round-start").Count(), Is.EqualTo(0));
+            Assert.That(rig.Plays("last-round").Count(), Is.EqualTo(1));
             Assert.That(rig.Snapshots.Select(s => s.State), Does.Contain(WorkoutExecutionState.Resting));
         });
     }

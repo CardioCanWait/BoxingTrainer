@@ -23,7 +23,7 @@ public sealed class BundledVoicePackAudioManifestAdapterTests
     {
         var manifest = await new BundledVoicePackAudioManifestAdapter().GetManifestAsync("drama3-peter-griff-en-us-v1", CancellationToken.None);
         var techniqueKeys = TechniqueCatalog.Default.All.Where(t => !PureSpokenTechniques.IsSided(t.Id) && !NotRecordedByTheClosedPack.Contains(t.Id)).Select(t => new AudioFragmentKey(AudioFragmentCategory.Technique, t.Id));
-        var expectedKeys = PureAudioVocabulary.FixedKeys().Concat(techniqueKeys).Concat(PureAudioVocabulary.SpokenVariantKeys()).ToHashSet();
+        var expectedKeys = PureAudioVocabulary.FixedKeys().Except(PureAudioVocabulary.MiddleRoundKeys()).Concat(techniqueKeys).Concat(PureAudioVocabulary.SpokenVariantKeys()).ToHashSet();
 
         Assert.Multiple(() =>
         {

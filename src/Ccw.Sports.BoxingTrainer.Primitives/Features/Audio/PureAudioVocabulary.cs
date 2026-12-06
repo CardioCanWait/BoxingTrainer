@@ -96,7 +96,7 @@ public static class PureAudioVocabulary
         _ => throw Unmapped(cue),
     });
 
-    /// <summary>The whole spoken name of a non-final round from 2 through the product's maximum of 20.</summary>
+    /// <summary>The whole spoken name of a middle round from 2 through one less than the product's maximum round count.</summary>
     public static AudioFragmentKey ForRoundNumber(int number)
     {
         if (number < 2 || number >= WorkoutDurationCaps.Default.MaxRounds)
@@ -110,6 +110,9 @@ public static class PureAudioVocabulary
     /// <summary>Every numbered middle-round phrase needed by the product's default workout limits.</summary>
     public static IReadOnlyList<AudioFragmentKey> RoundNumberKeys() =>
         [.. Enumerable.Range(2, WorkoutDurationCaps.Default.MaxRounds - 2).Select(ForRoundNumber)];
+
+    /// <summary>The two generic and all numbered phrases available for a middle round.</summary>
+    public static IReadOnlyList<AudioFragmentKey> MiddleRoundKeys() => [MiddleRoundGo, MiddleRoundNext, .. RoundNumberKeys()];
 
     /// <summary>Selects a start, random middle, or always-final phrase family for a round.</summary>
     public static AudioFragmentKey ForRoundAnnouncement(int number, int total, GenerationRandom random)
@@ -150,9 +153,7 @@ public static class PureAudioVocabulary
         keys.AddRange(Enum.GetValues<AudioTransitionCue>().Select(ForTransition));
         keys.AddRange(Enum.GetValues<AudioFeedbackCue>().Select(ForFeedback));
         keys.AddRange(AnnouncedDurations.Select(d => new AudioFragmentKey(AudioFragmentCategory.Duration, d.Name)));
-        keys.Add(MiddleRoundGo);
-        keys.Add(MiddleRoundNext);
-        keys.AddRange(RoundNumberKeys());
+        keys.AddRange(MiddleRoundKeys());
         keys.AddRange(PureCoachLines.NewKeys());
         return keys;
     }

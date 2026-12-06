@@ -127,7 +127,7 @@ internal sealed class WorkoutRun
         _explanation = WarmUpExplanation.For(plan, explainWarmUp, stance);
         _plan = plan;
         _encouragement = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
-        _roundCueRandom = new GenerationRandom(plan.RandomSeed ?? Random.Shared.Next()).Fork("round-cues");
+        _roundCueRandom = new GenerationRandom(unchecked((int)time.GetUtcNow().Ticks)).Fork("round-cues");
         _cueStyle = cueStyle;
         _stance = stance;
         _resume = resumeFrom;
@@ -902,8 +902,8 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>
-    /// Announces the start of a round (naming the last of several). Spoken inside the round time; the first drill starts when it has finished so command
-    /// spacing is measured from real speech.
+    /// Announces the first, middle, or final round (the final cue also applies to a one-round workout). Spoken inside the round time; the first drill starts
+    /// when it has finished so command spacing is measured from real speech.
     /// </summary>
     private async Task OpenRoundAsync(int blockIndex)
     {
