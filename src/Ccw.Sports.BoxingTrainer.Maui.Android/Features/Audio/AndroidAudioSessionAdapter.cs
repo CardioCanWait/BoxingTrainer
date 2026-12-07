@@ -15,9 +15,10 @@ public sealed class AndroidAudioSessionAdapter : IAudioSessionPort
     public Task BeginAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        AudioPlaybackService.PrepareForSession();
+        var generation = AudioPlaybackService.PrepareForSession();
         var context = global::Android.App.Application.Context;
         var intent = new Intent(context, typeof(AudioPlaybackService));
+        intent.PutExtra(AudioPlaybackService.SessionGenerationExtra, generation);
         try
         {
             if (OperatingSystem.IsAndroidVersionAtLeast(26))

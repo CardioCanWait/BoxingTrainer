@@ -15,5 +15,11 @@ internal sealed class RecordingAppTaskRemovalPort : IAppTaskRemovalPort
 
     public int SubscriberCount => _taskRemoved?.GetInvocationList().Length ?? 0;
 
-    public Task RemoveTaskAsync() => _taskRemoved?.Invoke() ?? Task.CompletedTask;
+    public Task RemoveTaskAsync()
+    {
+        var handlers = _taskRemoved?.GetInvocationList().Cast<Func<Task>>().ToArray() ?? [];
+        return Task.WhenAll(handlers.Select(InvokeAsync));
+
+        static async Task InvokeAsync(Func<Task> handler) => await handler();
+    }
 }

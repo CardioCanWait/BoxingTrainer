@@ -261,6 +261,41 @@ public sealed class WorkoutExecutionServiceTests
     }
 
     [Test]
+    public async Task RemovingAppTaskWaitsForCheckpointWriteBeforeCompletingTheLifecycleSignal()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 20), SimpleRound("r2", 20))));
+        await rig.PumpUntilCue("round-start", run, TimeSpan.FromSeconds(5));
+        var saveStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseSave = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        rig.Checkpoints.SaveDelay = async () =>
+        {
+            saveStarted.TrySetResult();
+            await releaseSave.Task;
+        };
+
+        var removal = rig.TaskLifecycle.RemoveTaskAsync();
+        await saveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var elapsedWhileSaving = rig.Engine.Snapshot!.TrainingElapsed;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(removal.IsCompleted, Is.False);
+            Assert.That(rig.Player.Plays.Last().Cancelled, Is.True);
+        });
+
+        await rig.Pump(TimeSpan.FromSeconds(2));
+        Assert.That(rig.Engine.Snapshot!.TrainingElapsed, Is.EqualTo(elapsedWhileSaving));
+        Assert.That(removal.IsCompleted, Is.False);
+
+        releaseSave.TrySetResult();
+        await rig.PumpUntilDone(run, Limit);
+        await removal;
+
+        Assert.That(rig.TaskLifecycle.SubscriberCount, Is.Zero);
+    }
+
+    [Test]
     public async Task RemovingAppTaskKeepsTheCheckpointTimeFrozenAndRecoveryPaused()
     {
         var rig = new ExecutionTestRig();

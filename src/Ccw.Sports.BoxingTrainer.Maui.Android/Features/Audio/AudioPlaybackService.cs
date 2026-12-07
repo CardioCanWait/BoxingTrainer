@@ -20,13 +20,27 @@ public sealed class AudioPlaybackService : Service
 {
     private const string ChannelId = "ccw_workout_audio";
     private const int NotificationId = 7101;
-    private static int _taskRemovalState;
+    internal const string SessionGenerationExtra = "ccw.workout.session-generation";
+    private static readonly object SessionGate = new();
+    private static long _sessionGeneration;
+    private static long _removedGeneration = -1;
+    private static long _completedRemovalGeneration = -1;
+    private bool _destroyed;
 
     /// <summary>Raised when the user explicitly removes the app task from Recents.</summary>
     internal static event Func<Task>? TaskRemoved;
 
     /// <summary>Allows a new workout session to start its foreground service after a previous task dismissal.</summary>
-    internal static void PrepareForSession() => Volatile.Write(ref _taskRemovalState, 0);
+    internal static long PrepareForSession()
+    {
+        lock (SessionGate)
+        {
+            _sessionGeneration++;
+            _removedGeneration = -1;
+            _completedRemovalGeneration = -1;
+            return _sessionGeneration;
+        }
+    }
 
     /// <inheritdoc />
     public override IBinder? OnBind(Intent? intent) => null;
@@ -44,10 +58,14 @@ public sealed class AudioPlaybackService : Service
             StartForeground(NotificationId, notification);
         }
 
-        if (Volatile.Read(ref _taskRemovalState) == 2)
+        var generation = intent?.GetLongExtra(SessionGenerationExtra, -1) ?? -1;
+        lock (SessionGate)
         {
-            StopForeground(StopForegroundFlags.Remove);
-            StopSelf(startId);
+            if (generation == _sessionGeneration && generation == _completedRemovalGeneration && !_destroyed)
+            {
+                StopForeground(StopForegroundFlags.Remove);
+                StopSelf(startId);
+            }
         }
 
         // The workout engine restarts the session when needed; a system-killed service must not come back on its own with no workout running.
@@ -57,12 +75,29 @@ public sealed class AudioPlaybackService : Service
     /// <inheritdoc />
     public override async void OnTaskRemoved(Intent? rootIntent)
     {
-        Volatile.Write(ref _taskRemovalState, 1);
+        long generation;
+        lock (SessionGate)
+        {
+            generation = _sessionGeneration;
+            _removedGeneration = generation;
+        }
+
         try
         {
+            base.OnTaskRemoved(rootIntent);
             if (TaskRemoved is { } taskRemoved)
             {
-                await taskRemoved();
+                foreach (Func<Task> handler in taskRemoved.GetInvocationList())
+                {
+                    try
+                    {
+                        await handler();
+                    }
+                    catch (Exception exception)
+                    {
+                        global::Android.Util.Log.Error(nameof(AudioPlaybackService), exception.ToString());
+                    }
+                }
             }
         }
         catch (Exception exception)
@@ -71,10 +106,26 @@ public sealed class AudioPlaybackService : Service
         }
         finally
         {
-            Volatile.Write(ref _taskRemovalState, 2);
-            StopSelf();
-            base.OnTaskRemoved(rootIntent);
+            lock (SessionGate)
+            {
+                if (_sessionGeneration == generation && _removedGeneration == generation && !_destroyed)
+                {
+                    _completedRemovalGeneration = generation;
+                    StopSelf();
+                }
+            }
         }
+    }
+
+    /// <inheritdoc />
+    public override void OnDestroy()
+    {
+        lock (SessionGate)
+        {
+            _destroyed = true;
+        }
+
+        base.OnDestroy();
     }
 
     /// <summary>Looks the string up by name in the running package (store and environment flavours generate different resource ids); the name itself when missing so a gap is visible.</summary>
