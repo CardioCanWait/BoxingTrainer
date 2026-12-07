@@ -1,0 +1,17 @@
+{
+  "id": "BXT-60-numbers-one-through-six-single-take",
+  "text": "One! Two! Three! Four! Five! Six!",
+  "request_input": "One! Two! Three! Four! Five! Six!",
+  "model": "fish-audio/drama-3",
+  "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+  "locale": "en-US",
+  "response_format": "mp3",
+  "instructions": "Use the provided Graham voice. Speak each of the six numbers exactly once as a short, decisive boxing workout command, in order. Leave a brief, consistent, clean pause between each call so every number can be cut into a separate clip. Keep the same pace, tone, identity and recording distance throughout. Do not speak any opening or closing words, and never say the word pause.",
+  "speed": null,
+  "provider_options": null,
+  "content_type": "audio/mpeg",
+  "generation_id": "gen-tts-1796676684-VYpq6kbh7fHMW3b76gJG",
+  "output": "voice-generation/en-us/graham/experiments/BXT-60/numbers-1-to-6.mp3",
+  "bytes": 86516,
+  "completed_at": "2026-12-07T20:51:25+00:00"
+}

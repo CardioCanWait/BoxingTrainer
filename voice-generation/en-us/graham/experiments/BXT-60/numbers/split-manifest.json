@@ -1,0 +1,167 @@
+{
+  "story": "BXT-60",
+  "experiment": "One continuous take of numbered punch calls",
+  "sourceFile": "../numbers-1-to-6.mp3",
+  "sourceGenerationId": "gen-tts-1796676684-VYpq6kbh7fHMW3b76gJG",
+  "model": "fish-audio/drama-3",
+  "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+  "spokenText": "One! Two! Three! Four! Five! Six!",
+  "sourceSilenceThreshold": "-42 dB for at least 100 ms",
+  "retainedAtStartMs": 63,
+  "retainedAtEndMs": 4987,
+  "cutBoundariesMs": [
+    775,
+    1564,
+    2398,
+    3288,
+    4142
+  ],
+  "normalization": "none",
+  "clips": [
+    {
+      "cueKey": "technique.number-1",
+      "spokenText": "One!",
+      "file": "number-1.mp3",
+      "sourceStartMs": 63,
+      "sourceEndMs": 775,
+      "durationMs": 608,
+      "rawSplitStartMs": 63,
+      "rawSplitEndMs": 775,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 51,
+        "trailing": 168,
+        "internal": []
+      },
+      "trimStartWithinSplitMs": 20,
+      "trimEndWithinSplitMs": 628,
+      "sha256": "19ae0e400c709644a9abb74fdb36d2b729b65f9837a21352d319224dbb245a5f"
+    },
+    {
+      "cueKey": "technique.number-2",
+      "spokenText": "Two!",
+      "file": "number-2.mp3",
+      "sourceStartMs": 775,
+      "sourceEndMs": 1564,
+      "durationMs": 669,
+      "rawSplitStartMs": 775,
+      "rawSplitEndMs": 1564,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 168,
+        "trailing": 150,
+        "internal": []
+      },
+      "trimStartWithinSplitMs": 79,
+      "trimEndWithinSplitMs": 748,
+      "sha256": "03cb74a17f3a9938dd79d146e3ea65c4af82a5e9ae0f5aa60c6e5e2be6ba54f6"
+    },
+    {
+      "cueKey": "technique.number-3",
+      "spokenText": "Three!",
+      "file": "number-3.mp3",
+      "sourceStartMs": 1564,
+      "sourceEndMs": 2398,
+      "durationMs": 675,
+      "rawSplitStartMs": 1564,
+      "rawSplitEndMs": 2398,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 150,
+        "trailing": 177,
+        "internal": []
+      },
+      "trimStartWithinSplitMs": 96,
+      "trimEndWithinSplitMs": 771,
+      "sha256": "fbf9bd7d357061ff151d66ca723fccc171fe02b8432c13519e177f9088a3ea13"
+    },
+    {
+      "cueKey": "technique.number-4",
+      "spokenText": "Four!",
+      "file": "number-4.mp3",
+      "sourceStartMs": 2398,
+      "sourceEndMs": 3288,
+      "durationMs": 736,
+      "rawSplitStartMs": 2398,
+      "rawSplitEndMs": 3288,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 181,
+        "trailing": 129,
+        "internal": []
+      },
+      "trimStartWithinSplitMs": 123,
+      "trimEndWithinSplitMs": 859,
+      "sha256": "fafedbe6206028211f5a52aed67eb510872c43eac04f94b35758e9ba42ff1271"
+    },
+    {
+      "cueKey": "technique.number-5",
+      "spokenText": "Five!",
+      "file": "number-5.mp3",
+      "sourceStartMs": 3288,
+      "sourceEndMs": 4142,
+      "durationMs": 779,
+      "rawSplitStartMs": 3288,
+      "rawSplitEndMs": 4142,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 125,
+        "trailing": 82,
+        "internal": []
+      },
+      "trimStartWithinSplitMs": 75,
+      "trimEndWithinSplitMs": 854,
+      "sha256": "2607498f5215206429a71d96e16fbf49f91d5e760ae0de7b66eebe5bbd55e71a"
+    },
+    {
+      "cueKey": "technique.number-6",
+      "spokenText": "Six!",
+      "file": "number-6.mp3",
+      "sourceStartMs": 4142,
+      "sourceEndMs": 4987,
+      "durationMs": 799,
+      "rawSplitStartMs": 4142,
+      "rawSplitEndMs": 4987,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 82,
+        "trailing": 80,
+        "internal": [
+          {
+            "startMs": 464,
+            "endMs": 546,
+            "durationMs": 82
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 46,
+      "trimEndWithinSplitMs": 845,
+      "sha256": "af3339936cfee72c9e7973ad2c2c1402cd9df51470ecb5a9e6a0997e54f4debb"
+    }
+  ],
+  "measurement": {
+    "silenceThresholdDb": -50,
+    "minimumSilenceMs": 20,
+    "splitPlacement": "midpoint of each inter-cue silence detected at -42 dB for at least 100 ms",
+    "edgePolicy": "remove detected leading/trailing silence while preserving 30 ms before speech and 80 ms after speech; no loudness normalization"
+  },
+  "sourceSha256": "22b1e3c6481f6eb0478ca8a310da4338b766fc3f4ef3ac9b9842bf4997772134"
+}
