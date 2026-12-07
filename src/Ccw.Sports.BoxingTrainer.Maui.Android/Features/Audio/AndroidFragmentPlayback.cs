@@ -9,7 +9,7 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 
 /// <summary>
-/// One fragment on its way to being heard: it wraps a loaded <see cref="IAndroidClip"/> with everything about the phone around the sound, and reports how
+/// One fragment on its way to being heard: it wraps a loaded <see cref="AudioTrackClipOutput.Clip"/> with everything about the phone around the sound, and reports how
 /// the fragment ended through <see cref="Completion"/>: success when the recording finished, cancellation when the caller's token fired,
 /// <see cref="AudioInterruptedException"/> when the system took the audio away (focus loss, headphones unplugged) and
 /// <see cref="InvalidOperationException"/> when the recording cannot be played. Creating it makes no sound, so that can happen ahead of time;
@@ -19,7 +19,7 @@ internal sealed class AndroidFragmentPlayback : IDisposable
 {
     private readonly Context _context;
     private readonly AndroidAudioFocus _focus;
-    private readonly IAndroidClip _clip;
+    private readonly AudioTrackClipOutput.Clip _clip;
     private readonly TaskCompletionSource _completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly NoisyReceiver _noisyReceiver;
     private readonly object _gate = new();
@@ -27,7 +27,7 @@ internal sealed class AndroidFragmentPlayback : IDisposable
     private bool _receiverRegistered;
     private int _finished;
 
-    public AndroidFragmentPlayback(Context context, AndroidAudioFocus focus, IAndroidClip clip)
+    public AndroidFragmentPlayback(Context context, AndroidAudioFocus focus, AudioTrackClipOutput.Clip clip)
     {
         _context = context;
         _focus = focus;

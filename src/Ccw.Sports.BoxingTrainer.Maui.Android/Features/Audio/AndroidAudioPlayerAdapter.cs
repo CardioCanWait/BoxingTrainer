@@ -8,7 +8,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 
 /// <summary>
 /// Android implementation of <see cref="IAudioPlayerPort"/>. Each fragment of the named voice pack is loaded into the clip output
-/// (<see cref="IAndroidClipOutput"/>, which alone knows how sound is made), tagged as navigation-guidance speech so it is routed to speaker, wired or
+/// (<see cref="AudioTrackClipOutput"/>, which alone knows how sound is made), tagged as navigation-guidance speech so it is routed to speaker, wired or
 /// Bluetooth output like a coach's voice, and preceded by a transient may-duck audio focus request (<see cref="AndroidAudioFocus"/>) so external music is
 /// lowered while the coach speaks. Calls are sequential, as the scheduler guarantees; an announced fragment (<see cref="Prepare"/>) is loaded while the one
 /// before it plays. At most one such fragment waits; it is released when another one is asked for or the scheduler discards it. Interruptions surface as
@@ -17,7 +17,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 /// </summary>
 public sealed class AndroidAudioPlayerAdapter : IAudioPlayerPort
 {
-    private readonly IAndroidClipOutput _output;
+    private readonly AudioTrackClipOutput _output;
     private readonly AndroidAudioFocus _focus;
     private readonly object _gate = new();
     private (string AssetFolder, AudioFragmentKey Key, AndroidFragmentPlayback Playback)? _next;
