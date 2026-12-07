@@ -716,55 +716,55 @@
       "key": "technique.number-1",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 702,
+      "durationMs": 608,
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80,
-      "sha256": "f55528ab0611955560e903948f91d28c0e1dc62a3b4ed7fe0c55dc8501b377ce"
+      "sha256": "19ae0e400c709644a9abb74fdb36d2b729b65f9837a21352d319224dbb245a5f"
     },
     {
       "key": "technique.number-2",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 614,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "62a1490968f823e83824ff553f9953a80141b70868bbb7cec00d0040a1b3966d"
+      "durationMs": 669,
+      "leadingSilenceMs": 31,
+      "trailingSilenceMs": 81,
+      "sha256": "03cb74a17f3a9938dd79d146e3ea65c4af82a5e9ae0f5aa60c6e5e2be6ba54f6"
     },
     {
       "key": "technique.number-3",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 663,
-      "leadingSilenceMs": 30,
+      "durationMs": 675,
+      "leadingSilenceMs": 31,
       "trailingSilenceMs": 80,
-      "sha256": "f923aa8fee078d7766cd03d4162bdc403efd8d597527f105b6a4782b34ce1040"
+      "sha256": "fbf9bd7d357061ff151d66ca723fccc171fe02b8432c13519e177f9088a3ea13"
     },
     {
       "key": "technique.number-4",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 719,
-      "leadingSilenceMs": 30,
+      "durationMs": 736,
+      "leadingSilenceMs": 31,
       "trailingSilenceMs": 80,
-      "sha256": "df4fbac7980564ce2bf616271cf4cec647a39ec26faed8110ebbad3bee1ec6bd"
+      "sha256": "fafedbe6206028211f5a52aed67eb510872c43eac04f94b35758e9ba42ff1271"
     },
     {
       "key": "technique.number-5",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 808,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "3e83db4dc3a4fa1a7e787653aa18c6b3b84805594be8714254e5be4be0d25d7e"
+      "durationMs": 779,
+      "leadingSilenceMs": 34,
+      "trailingSilenceMs": 55,
+      "sha256": "2607498f5215206429a71d96e16fbf49f91d5e760ae0de7b66eebe5bbd55e71a"
     },
     {
       "key": "technique.number-6",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 807,
+      "durationMs": 799,
       "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "a2ec8b790444f06b8dd77a77f8e83c51c302da67bb682b7bf5bcb66705f591bb"
+      "trailingSilenceMs": 70,
+      "sha256": "af3339936cfee72c9e7973ad2c2c1402cd9df51470ecb5a9e6a0997e54f4debb"
     },
     {
       "key": "technique.parry",
