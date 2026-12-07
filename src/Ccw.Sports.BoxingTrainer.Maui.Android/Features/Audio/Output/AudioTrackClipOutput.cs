@@ -12,7 +12,7 @@ internal sealed class AudioTrackClipOutput(Context context, AudioAttributes attr
 {
     private readonly ContinuousAudioStream _stream = new(context, attributes);
 
-    /// <inheritdoc />
+    /// <summary>Gets the recording of <paramref name="key"/> in asset folder <paramref name="assetFolder"/> ready, without making a sound.</summary>
     public Clip Load(string assetFolder, AudioFragmentKey key)
     {
         var source = AndroidVoicePackSource.Open(context, assetFolder, key);
