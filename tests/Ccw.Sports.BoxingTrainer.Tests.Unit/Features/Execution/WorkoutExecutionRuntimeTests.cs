@@ -298,6 +298,7 @@ public sealed class WorkoutExecutionRuntimeTests
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(20).Within(0.3));
             Assert.That(rig.Plays("get-ready").Count(), Is.EqualTo(1));
             Assert.That(rig.Plays("round-start").Count(), Is.EqualTo(0), "the interrupted round is not announced again");
+            Assert.That(rig.Plays("last-round").Count(), Is.EqualTo(0), "a resumed final round is not announced again");
             Assert.That((calls[1].Start - calls[0].Start).TotalSeconds, Is.EqualTo(2 / 0.8).Within(0.25));
             Assert.That(summary.PaceAdjustments.Select(a => a.PacePercent), Is.EqualTo(new[] { 80 }));
             Assert.That(rig.Engine.Snapshot!.PacePercent, Is.EqualTo(80));
@@ -317,7 +318,8 @@ public sealed class WorkoutExecutionRuntimeTests
         {
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(13 + 3 + 6).Within(0.3));
             Assert.That(rig.Plays("rest-start").Count(), Is.EqualTo(0));
-            Assert.That(rig.Plays("round-start").Count(), Is.EqualTo(1));
+            Assert.That(rig.Plays("round-start").Count(), Is.EqualTo(0));
+            Assert.That(rig.Plays("last-round").Count(), Is.EqualTo(1));
             Assert.That(rig.Snapshots.Select(s => s.State), Does.Contain(WorkoutExecutionState.Resting));
         });
     }

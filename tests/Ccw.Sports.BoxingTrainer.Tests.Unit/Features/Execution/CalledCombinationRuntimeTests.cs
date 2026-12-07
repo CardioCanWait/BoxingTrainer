@@ -38,6 +38,10 @@ public sealed class CalledCombinationRuntimeTests
 
     private static List<double> Starts(ExecutionTestRig rig, string name) => [.. rig.Plays(name).Select(p => p.Start.TotalSeconds)];
 
+    private static double RoundOpening(ExecutionTestRig rig) => rig.Player.Plays.First(p =>
+        p.Key.Name is "round-start" or "round-middle-go" or "round-middle-next" or "last-round" || p.Key.Name.StartsWith("round-number-", StringComparison.Ordinal))
+        .Start.TotalSeconds;
+
     [Test]
     public async Task NextCall_StartsAfterSpeechPlusPerformTime()
     {
@@ -87,7 +91,7 @@ public sealed class CalledCombinationRuntimeTests
         var rig = new ExecutionTestRig();
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Call("a"), Finisher()))), Limit);
 
-        var roundStart = Starts(rig, "round-start")[0];
+        var roundStart = RoundOpening(rig);
         var kicks = Starts(rig, "right-low-kick");
         var last = rig.Player.Plays.Where(p => p.Key.Category == AudioFragmentCategory.Technique).Last();
         Assert.Multiple(() =>
@@ -234,7 +238,7 @@ public sealed class CalledCombinationRuntimeTests
         var exercise = new DrillPlan("x", WorkoutObjective.Technique, DrillExecutionMode.Conditioning, [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(8), TimeSpan.FromSeconds(1));
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Call("a"), exercise, Finisher()))), Limit);
 
-        Assert.That(Starts(rig, "finisher")[0] - Starts(rig, "round-start")[0], Is.EqualTo(10).Within(Tolerance));
+        Assert.That(Starts(rig, "finisher")[0] - RoundOpening(rig), Is.EqualTo(10).Within(Tolerance));
     }
 
     [Test]

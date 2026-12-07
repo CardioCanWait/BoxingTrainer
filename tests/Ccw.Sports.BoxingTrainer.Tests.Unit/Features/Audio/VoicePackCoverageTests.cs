@@ -162,6 +162,7 @@ public sealed class VoicePackCoverageTests
         var exerciseCalls = new[] { CoachLine.ThirtySecondsStart, CoachLine.TwentySecondsLeft, CoachLine.TenSecondsLeft, CoachLine.Breathe }.Select(PureCoachLines.Key).ToList();
 
         var energetic = inRounds
+            .Concat(PureAudioVocabulary.MiddleRoundKeys())
             .Concat(lines.Where(k => k.Category is AudioFragmentCategory.Duration or AudioFragmentCategory.Instruction
                 && PureCoachTone.For(k, CoachMoment.Round) == VoiceTone.Energetic))
             .Concat(new[] { AudioTransitionCue.RoundStart, AudioTransitionCue.RoundEnd }.Select(PureAudioVocabulary.ForTransition))

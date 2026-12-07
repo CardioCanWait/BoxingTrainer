@@ -6,7 +6,7 @@ public enum AudioTransitionCue
     /// <summary>Spoken as "Get ready".</summary>
     GetReady = 1,
 
-    /// <summary>Spoken as "Fight!".</summary>
+    /// <summary>Spoken as a round-start phrase such as "Starting the round".</summary>
     RoundStart = 2,
 
     /// <summary>Spoken as "Time! Stop".</summary>

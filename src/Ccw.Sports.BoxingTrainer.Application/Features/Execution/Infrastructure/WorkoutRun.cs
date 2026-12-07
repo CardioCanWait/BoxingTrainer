@@ -98,6 +98,7 @@ internal sealed class WorkoutRun
     private static readonly TimeSpan QuietTail = TimeSpan.FromMilliseconds(2500);
 
     private readonly GenerationRandom _encouragement;
+    private readonly GenerationRandom _roundCueRandom;
     private PendingMark? _pendingMark;
     private IReadOnlyList<PendingMark> _segmentMarks = [];
     private (TimeSpan At, AudioFragmentKey Phrase)? _nextCheer;
@@ -123,9 +124,10 @@ internal sealed class WorkoutRun
     {
         _startingPace = startingPace;
         _workoutOver = workoutOver;
-        _explanation = WarmUpExplanation.For(plan, explainWarmUp, stance);
+        _explanation = WarmUpExplanation.For(plan, explainWarmUp);
         _plan = plan;
         _encouragement = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
+        _roundCueRandom = new GenerationRandom(unchecked((int)time.GetUtcNow().Ticks)).Fork("round-cues");
         _cueStyle = cueStyle;
         _stance = stance;
         _resume = resumeFrom;
@@ -900,19 +902,14 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>
-    /// Announces the start of a round (naming the last of several). Spoken inside the round time; the first drill starts when it has finished so command
-    /// spacing is measured from real speech.
+    /// Announces the first, middle, or final round (the final cue also applies to a one-round workout). Spoken inside the round time; the first drill starts
+    /// when it has finished so command spacing is measured from real speech.
     /// </summary>
     private async Task OpenRoundAsync(int blockIndex)
     {
-        var opening = new List<AudioFragmentKey>();
-        if (PureActiveWorkoutDisplay.TryGetRound(_plan, blockIndex, out var number, out var total) && number == total && total > 1
-            && await ResolveAsync(CoachLine.LastRound) is { } lastRound)
-        {
-            opening.Add(lastRound);
-        }
-
-        opening.Add(PureAudioVocabulary.ForTransition(AudioTransitionCue.RoundStart));
+        IReadOnlyList<AudioFragmentKey> opening = PureActiveWorkoutDisplay.TryGetRound(_plan, blockIndex, out var number, out var total)
+            ? [PureAudioVocabulary.ForRoundAnnouncement(number, total, _roundCueRandom)]
+            : [PureAudioVocabulary.ForTransition(AudioTransitionCue.RoundStart)];
         await SpeakAndWaitAsync(Toned(opening), AudioCuePriority.High);
     }
 

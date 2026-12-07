@@ -33,8 +33,13 @@ public sealed class CoachLineRuntimeTests
         return rig;
     }
 
+    private static bool IsRoundOpening(string name) =>
+        name is "round-start" or "round-middle-go" or "round-middle-next" or "last-round" || name.StartsWith("round-number-", StringComparison.Ordinal);
+
+    private static TimeSpan OpeningStart(ExecutionTestRig rig) => rig.Player.Plays.First(p => IsRoundOpening(p.Key.Name)).Start;
+
     private static double Offset(ExecutionTestRig rig, string name) =>
-        rig.Plays(name).First().Start.TotalSeconds - rig.Plays("round-start").First().Start.TotalSeconds;
+        rig.Plays(name).First().Start.TotalSeconds - OpeningStart(rig).TotalSeconds;
 
     [Test]
     public async Task RoundExercise_IsFittedWithTheLengthOfItsAnnouncement()
@@ -87,7 +92,7 @@ public sealed class CoachLineRuntimeTests
         {
             Assert.That(rig.Plays("rest-start").Count(), Is.EqualTo(1));
             Assert.That(rig.Plays("last-round-coming").Count(), Is.EqualTo(1));
-            Assert.That(rig.Plays("last-round").Single().Start, Is.LessThan(rig.Plays("round-start").Last().Start));
+            Assert.That(rig.Plays("last-round").Single().Start, Is.GreaterThan(rig.Plays("round-start").Single().Start));
         });
     }
 
@@ -264,7 +269,7 @@ public sealed class CoachLineRuntimeTests
             Assert.That(names, Has.Count.EqualTo(4), "every exercise is announced");
             Assert.That(names[1] - names[0], Is.EqualTo(30).Within(Tolerance), "the announcement is inside the exercise time");
             Assert.That(names[3] - names[2], Is.EqualTo(30).Within(Tolerance));
-            Assert.That(rig.Plays("round-start").First().Start.TotalSeconds - names[0], Is.EqualTo(60).Within(Tolerance));
+            Assert.That(OpeningStart(rig).TotalSeconds - names[0], Is.EqualTo(60).Within(Tolerance));
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(60 + 40 + 60).Within(Tolerance));
         });
     }
@@ -279,7 +284,7 @@ public sealed class CoachLineRuntimeTests
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: warmUp));
 
         var clockStart = rig.Player.Plays[0].End!.Value.TotalSeconds;
-        Assert.That(rig.Plays("round-start").First().Start.TotalSeconds - clockStart, Is.EqualTo(minutes * 60).Within(Tolerance));
+        Assert.That(OpeningStart(rig).TotalSeconds - clockStart, Is.EqualTo(minutes * 60).Within(Tolerance));
     }
 
     [Test]
@@ -330,7 +335,7 @@ public sealed class CoachLineRuntimeTests
         var warmUp = WorkoutPlanFixtures.Round("w", 100, 0, Call("w-a"), Call("w-b"));
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 20, 0, Call("r1-a"))], warmUp: warmUp));
 
-        Assert.That(rig.Player.Plays.Select(p => p.Key.Name).TakeWhile(n => n != "round-start"), Has.None.AnyOf("one-minute-left", "ten-seconds-left"), "during the warm-up");
+        Assert.That(rig.Player.Plays.Select(p => p.Key.Name).TakeWhile(n => !IsRoundOpening(n)), Has.None.AnyOf("one-minute-left", "ten-seconds-left"), "during the warm-up");
     }
 
     [Test]
