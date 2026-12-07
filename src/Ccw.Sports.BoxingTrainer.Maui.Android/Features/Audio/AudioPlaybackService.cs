@@ -23,7 +23,6 @@ public sealed class AudioPlaybackService : Service
     internal const string SessionGenerationExtra = "ccw.workout.session-generation";
     private static readonly object SessionGate = new();
     private static long _sessionGeneration;
-    private static long _removedGeneration = -1;
     private static long _completedRemovalGeneration = -1;
     private bool _destroyed;
 
@@ -36,7 +35,6 @@ public sealed class AudioPlaybackService : Service
         lock (SessionGate)
         {
             _sessionGeneration++;
-            _removedGeneration = -1;
             _completedRemovalGeneration = -1;
             return _sessionGeneration;
         }
@@ -79,7 +77,6 @@ public sealed class AudioPlaybackService : Service
         lock (SessionGate)
         {
             generation = _sessionGeneration;
-            _removedGeneration = generation;
         }
 
         try
@@ -108,10 +105,14 @@ public sealed class AudioPlaybackService : Service
         {
             lock (SessionGate)
             {
-                if (_sessionGeneration == generation && _removedGeneration == generation && !_destroyed)
+                if (_sessionGeneration == generation)
                 {
                     _completedRemovalGeneration = generation;
-                    StopSelf();
+                    if (!_destroyed)
+                    {
+                        StopForeground(StopForegroundFlags.Remove);
+                        StopSelf();
+                    }
                 }
             }
         }

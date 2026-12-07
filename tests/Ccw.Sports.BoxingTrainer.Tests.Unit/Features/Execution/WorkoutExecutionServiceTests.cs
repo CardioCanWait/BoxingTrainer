@@ -282,6 +282,7 @@ public sealed class WorkoutExecutionServiceTests
         {
             Assert.That(removal.IsCompleted, Is.False);
             Assert.That(rig.Player.Plays.Last().Cancelled, Is.True);
+            Assert.That(rig.AudioSession.Ends, Is.Zero);
         });
 
         await rig.Pump(TimeSpan.FromSeconds(2));
@@ -292,7 +293,11 @@ public sealed class WorkoutExecutionServiceTests
         await rig.PumpUntilDone(run, Limit);
         await removal;
 
-        Assert.That(rig.TaskLifecycle.SubscriberCount, Is.Zero);
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.TaskLifecycle.SubscriberCount, Is.Zero);
+            Assert.That(rig.AudioSession.Ends, Is.EqualTo(1));
+        });
     }
 
     [Test]
@@ -326,12 +331,15 @@ public sealed class WorkoutExecutionServiceTests
         var recoveryRemoval = rig.TaskLifecycle.RemoveTaskAsync();
         var recoveredInterruption = await rig.PumpUntilDone(recovered, Limit);
         await recoveryRemoval;
+        var savedAfterRecoveryRemoval = rig.Checkpoints.Stored;
 
         Assert.Multiple(() =>
         {
             Assert.That(recoveredInterruption.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
             Assert.That(rig.TaskLifecycle.SubscriberCount, Is.Zero);
             Assert.That(rig.AudioSession.Ends, Is.EqualTo(2));
+            Assert.That(savedAfterRecoveryRemoval, Is.Not.Null);
+            Assert.That(savedAfterRecoveryRemoval!.TrainingElapsed, Is.EqualTo(recoveredInterruption.TrainingElapsed));
         });
     }
 

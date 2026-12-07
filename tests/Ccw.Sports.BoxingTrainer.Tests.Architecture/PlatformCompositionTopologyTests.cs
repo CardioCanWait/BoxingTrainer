@@ -43,6 +43,7 @@ public sealed class PlatformCompositionTopologyTests
         var neutral = ReadSource("CompositionRoot/CompositionExtensions.cs");
         Assert.That(neutral, Does.Not.Contain("<IAudioPlayerPort"));
         Assert.That(neutral, Does.Not.Contain("<IAudioSessionPort"));
+        Assert.That(neutral, Does.Not.Contain("<IAppTaskRemovalPort"));
     }
 
     [Test]
