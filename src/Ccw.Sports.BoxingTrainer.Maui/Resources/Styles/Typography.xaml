@@ -25,10 +25,11 @@
     <x:Double x:Key="FontSizeHeadline">34</x:Double>
     <x:Double x:Key="FontSizeDisplay">52</x:Double>
     <x:Double x:Key="FontSizeClock">84</x:Double>
-    <x:Double x:Key="FontSizeCombo">34</x:Double>
+    <x:Double x:Key="FontSizeCombo">24</x:Double>
     <!-- Longer combinations step down so the pace line below stays on screen -->
-    <x:Double x:Key="FontSizeComboMedium">28</x:Double>
-    <x:Double x:Key="FontSizeComboSmall">22</x:Double>
+    <x:Double x:Key="FontSizeComboMedium">21</x:Double>
+    <x:Double x:Key="FontSizeComboSmall">18</x:Double>
+    <x:Double x:Key="FontSizeActiveWorkoutButton">14</x:Double>
     <x:Double x:Key="FontSizeIcon">24</x:Double>
     <x:Double x:Key="FontSizeButton">21</x:Double>
 </ResourceDictionary>
