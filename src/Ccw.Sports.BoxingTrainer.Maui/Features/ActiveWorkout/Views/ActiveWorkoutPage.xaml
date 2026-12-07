@@ -21,7 +21,6 @@
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
     <Style x:Key="ComboLabelStyle" TargetType="views:ComboLabel" BasedOn="{StaticResource ComboText}">
-        <Setter Property="FontSize" Value="{StaticResource FontSizeComboMedium}" />
         <Setter Property="IdleColor" Value="{StaticResource ComboHighlight}" />
         <Setter Property="CurrentColor" Value="{StaticResource ComboHighlight}" />
         <Setter Property="SpokenColor" Value="{StaticResource TextPrimary}" />
@@ -29,33 +28,33 @@
     </Style>
     <Style x:Key="ActiveWorkoutControlButton" TargetType="Button" BasedOn="{StaticResource LargeButton}">
         <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
-        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Padding" Value="4,2" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeActiveWorkoutButton}" />
-        <Setter Property="FontAutoScalingEnabled" Value="False" />
+        <Setter Property="CharacterSpacing" Value="0" />
     </Style>
     <Style x:Key="ActiveWorkoutSlowerButton" TargetType="Button" BasedOn="{StaticResource PaceSlowerButton}">
         <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
-        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Padding" Value="4,2" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeActiveWorkoutButton}" />
-        <Setter Property="FontAutoScalingEnabled" Value="False" />
+        <Setter Property="CharacterSpacing" Value="0" />
     </Style>
     <Style x:Key="ActiveWorkoutFasterButton" TargetType="Button" BasedOn="{StaticResource PaceFasterButton}">
         <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
-        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Padding" Value="4,2" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeActiveWorkoutButton}" />
-        <Setter Property="FontAutoScalingEnabled" Value="False" />
+        <Setter Property="CharacterSpacing" Value="0" />
     </Style>
     <Style x:Key="ActiveWorkoutSkipButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
         <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
-        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Padding" Value="4,2" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeActiveWorkoutButton}" />
-        <Setter Property="FontAutoScalingEnabled" Value="False" />
+        <Setter Property="CharacterSpacing" Value="0" />
     </Style>
     <Style x:Key="ActiveWorkoutEndButton" TargetType="Button" BasedOn="{StaticResource DangerButton}">
         <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
-        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Padding" Value="4,2" />
         <Setter Property="FontSize" Value="{StaticResource FontSizeActiveWorkoutButton}" />
-        <Setter Property="FontAutoScalingEnabled" Value="False" />
+        <Setter Property="CharacterSpacing" Value="0" />
     </Style>
     </ContentPage.Resources>
 
