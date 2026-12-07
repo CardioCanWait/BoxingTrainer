@@ -12,13 +12,33 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 /// <summary>
 /// Foreground service of type <c>mediaPlayback</c> that exists only to keep the app process running, and visibly so, while a workout speaks with the
 /// screen locked or the app in the background. It plays nothing itself: <see cref="AndroidAudioPlayerAdapter"/> does, in the same process.
-/// Started and stopped by <see cref="AndroidAudioSessionAdapter"/>. The notification is low priority, ongoing, localized and opens the app when tapped.
+/// Started and stopped by <see cref="AndroidAudioSessionAdapter"/>; when Android reports explicit task removal, the
+/// <see cref="AndroidAppTaskRemovalAdapter"/> awaits the execution engine saving its checkpoint before this session ends. The notification is low priority, ongoing, localized and opens the app when tapped.
 /// </summary>
 [Service(Exported = false, ForegroundServiceType = ForegroundService.TypeMediaPlayback)]
 public sealed class AudioPlaybackService : Service
 {
     private const string ChannelId = "ccw_workout_audio";
     private const int NotificationId = 7101;
+    internal const string SessionGenerationExtra = "ccw.workout.session-generation";
+    private static readonly object SessionGate = new();
+    private static long _sessionGeneration;
+    private static long _completedRemovalGeneration = -1;
+    private bool _destroyed;
+
+    /// <summary>Raised when the user explicitly removes the app task from Recents.</summary>
+    internal static event Func<Task>? TaskRemoved;
+
+    /// <summary>Allows a new workout session to start its foreground service after a previous task dismissal.</summary>
+    internal static long PrepareForSession()
+    {
+        lock (SessionGate)
+        {
+            _sessionGeneration++;
+            _completedRemovalGeneration = -1;
+            return _sessionGeneration;
+        }
+    }
 
     /// <inheritdoc />
     public override IBinder? OnBind(Intent? intent) => null;
@@ -36,8 +56,77 @@ public sealed class AudioPlaybackService : Service
             StartForeground(NotificationId, notification);
         }
 
+        var generation = intent?.GetLongExtra(SessionGenerationExtra, -1) ?? -1;
+        lock (SessionGate)
+        {
+            if (generation == _sessionGeneration && generation == _completedRemovalGeneration && !_destroyed)
+            {
+                StopForeground(StopForegroundFlags.Remove);
+                StopSelf(startId);
+            }
+        }
+
         // The workout engine restarts the session when needed; a system-killed service must not come back on its own with no workout running.
         return StartCommandResult.NotSticky;
+    }
+
+    /// <inheritdoc />
+    public override async void OnTaskRemoved(Intent? rootIntent)
+    {
+        long generation;
+        lock (SessionGate)
+        {
+            generation = _sessionGeneration;
+        }
+
+        try
+        {
+            base.OnTaskRemoved(rootIntent);
+            if (TaskRemoved is { } taskRemoved)
+            {
+                foreach (Func<Task> handler in taskRemoved.GetInvocationList())
+                {
+                    try
+                    {
+                        await handler();
+                    }
+                    catch (Exception exception)
+                    {
+                        global::Android.Util.Log.Error(nameof(AudioPlaybackService), exception.ToString());
+                    }
+                }
+            }
+        }
+        catch (Exception exception)
+        {
+            global::Android.Util.Log.Error(nameof(AudioPlaybackService), exception.ToString());
+        }
+        finally
+        {
+            lock (SessionGate)
+            {
+                if (_sessionGeneration == generation)
+                {
+                    _completedRemovalGeneration = generation;
+                    if (!_destroyed)
+                    {
+                        StopForeground(StopForegroundFlags.Remove);
+                        StopSelf();
+                    }
+                }
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public override void OnDestroy()
+    {
+        lock (SessionGate)
+        {
+            _destroyed = true;
+        }
+
+        base.OnDestroy();
     }
 
     /// <summary>Looks the string up by name in the running package (store and environment flavours generate different resource ids); the name itself when missing so a gap is visible.</summary>

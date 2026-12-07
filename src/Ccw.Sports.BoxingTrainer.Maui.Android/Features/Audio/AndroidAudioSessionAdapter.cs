@@ -4,9 +4,10 @@ using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 
 /// <summary>
-/// Android implementation of <see cref="IAudioSessionPort"/>: a session is the <see cref="AudioPlaybackService"/> foreground service. Starting a
-/// foreground service is only allowed while the app is visible, so the workout engine must begin the session when the user starts a workout and
-/// not later from the background; the system refusal is reported as <see cref="InvalidOperationException"/>.
+/// Android implementation of <see cref="IAudioSessionPort"/>: a session is the <see cref="AudioPlaybackService"/> foreground service.
+/// Starting a foreground service is only allowed
+/// while the app is visible, so the workout engine must begin the session when the user starts a workout and not later from the background; the system
+/// refusal is reported as <see cref="InvalidOperationException"/>.
 /// </summary>
 public sealed class AndroidAudioSessionAdapter : IAudioSessionPort
 {
@@ -14,8 +15,10 @@ public sealed class AndroidAudioSessionAdapter : IAudioSessionPort
     public Task BeginAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        var generation = AudioPlaybackService.PrepareForSession();
         var context = global::Android.App.Application.Context;
         var intent = new Intent(context, typeof(AudioPlaybackService));
+        intent.PutExtra(AudioPlaybackService.SessionGenerationExtra, generation);
         try
         {
             if (OperatingSystem.IsAndroidVersionAtLeast(26))

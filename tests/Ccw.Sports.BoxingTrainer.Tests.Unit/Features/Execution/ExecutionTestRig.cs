@@ -68,9 +68,10 @@ internal sealed class ExecutionTestRig
         Audio = new AudioInstructionService(Player, manifests, Clock);
         History = new FailableHistoryPort();
         Checkpoints = new InMemoryCheckpointPort();
-        Registry = new ActiveWorkoutRegistry();
-        var registry = Registry;
         AudioSession = new RecordingAudioSession();
+        TaskLifecycle = new RecordingAppTaskRemovalPort();
+        Registry = new ActiveWorkoutRegistry(TaskLifecycle);
+        var registry = Registry;
         Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws, explanation);
         Control = new WorkoutControlService(registry);
         CueStyles = new WorkoutCueStyleService(registry, voiceCueStyle);
@@ -111,6 +112,8 @@ internal sealed class ExecutionTestRig
     public void FailNextVoicePackLookup() => Interlocked.Exchange(ref _failingLookups, 1);
 
     public RecordingAudioSession AudioSession { get; }
+
+    public RecordingAppTaskRemovalPort TaskLifecycle { get; }
 
     public WorkoutControlService Control { get; }
 

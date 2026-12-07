@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
+using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
 
@@ -10,9 +11,13 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// </summary>
 public sealed class ActiveWorkoutRegistry
 {
+    private readonly IAppTaskRemovalPort? _appTaskRemoval;
     private readonly object _gate = new();
     private WorkoutRun? _run;
     private Task<WorkoutRunSummary>? _task;
+
+    /// <summary>Tracks the active run and handles explicit operating-system task dismissal when the platform exposes that event.</summary>
+    public ActiveWorkoutRegistry(IAppTaskRemovalPort? appTaskRemoval = null) => _appTaskRemoval = appTaskRemoval;
 
     /// <summary>Raised after every state or position change of the run, from whichever thread caused it.</summary>
     public event EventHandler<WorkoutExecutionSnapshot>? SnapshotChanged;
@@ -63,8 +68,45 @@ public sealed class ActiveWorkoutRegistry
             }
 
             _run = create(snapshot => SnapshotChanged?.Invoke(this, snapshot));
-            _task = _run.ExecuteAsync();
+            if (_appTaskRemoval is not null)
+            {
+                _appTaskRemoval.TaskRemoved += OnTaskRemovedAsync;
+            }
+
+            _task = CompleteAndUnsubscribeAsync(_run.ExecuteAsync());
             return _task;
+        }
+    }
+
+    private async Task<WorkoutRunSummary> CompleteAndUnsubscribeAsync(Task<WorkoutRunSummary> execution)
+    {
+        try
+        {
+            return await execution.ConfigureAwait(false);
+        }
+        finally
+        {
+            if (_appTaskRemoval is not null)
+            {
+                _appTaskRemoval.TaskRemoved -= OnTaskRemovedAsync;
+            }
+        }
+    }
+
+    private async Task OnTaskRemovedAsync()
+    {
+        WorkoutRun? run;
+        Task<WorkoutRunSummary>? task;
+        lock (_gate)
+        {
+            task = _task is { IsCompleted: false } ? _task : null;
+            run = task is null ? null : _run;
+        }
+
+        if (run is not null && task is not null)
+        {
+            run.Interrupt();
+            await task.ConfigureAwait(false);
         }
     }
 }

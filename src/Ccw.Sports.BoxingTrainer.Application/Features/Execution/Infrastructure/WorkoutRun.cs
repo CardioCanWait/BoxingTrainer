@@ -199,6 +199,27 @@ internal sealed class WorkoutRun
         }
     }
 
+    /// <summary>Requests interruption while preserving the latest checkpoint for an explicit later resume.</summary>
+    public void Interrupt()
+    {
+        lock (_gate)
+        {
+            if (!_stopConfirmed && !PureExecutionStateMachine.IsTerminal(_state))
+            {
+                _clock.Stop();
+            }
+        }
+
+        try
+        {
+            _cts.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // Task removal can race with the run's completion and token disposal.
+        }
+    }
+
     /// <summary>Pauses; false when the state does not allow it.</summary>
     public bool Pause()
     {
@@ -550,6 +571,10 @@ internal sealed class WorkoutRun
         lock (_gate)
         {
             confirmed = _stopConfirmed;
+            if (!confirmed && !PureExecutionStateMachine.IsTerminal(_state))
+            {
+                _clock.Stop();
+            }
         }
 
         if (!confirmed)
@@ -1813,6 +1838,7 @@ internal sealed class WorkoutRun
         }
 
         var result = await cue;
+        _ct.ThrowIfCancellationRequested();
         lock (_gate)
         {
             return (result, _pauseCount != pausesBefore || _state == WorkoutExecutionState.Paused);
@@ -1830,6 +1856,7 @@ internal sealed class WorkoutRun
     /// <summary>Waits until the training clock reaches <paramref name="target"/>, keeping the checkpoint fresh on long silent stretches (rests, self-paced drills).</summary>
     private async Task WaitUntilAsync(TimeSpan target)
     {
+        _ct.ThrowIfCancellationRequested();
         while (Elapsed < target && !IsSkipRequested())
         {
             var step = Elapsed + CheckpointInterval;
@@ -1892,4 +1919,5 @@ internal sealed class WorkoutRun
 
         _ct.ThrowIfCancellationRequested();
     }
+
 }

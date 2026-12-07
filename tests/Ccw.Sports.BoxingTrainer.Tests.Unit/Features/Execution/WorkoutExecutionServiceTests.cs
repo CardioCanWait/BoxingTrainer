@@ -211,6 +211,139 @@ public sealed class WorkoutExecutionServiceTests
     }
 
     [Test]
+    public async Task RemovingAppTaskInterruptsTheWorkoutAndKeepsItsCheckpoint()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 20))));
+        await rig.Pump(TimeSpan.FromSeconds(3));
+        var playsAtRemoval = rig.Player.Plays.Count;
+
+        var removal = rig.TaskLifecycle.RemoveTaskAsync();
+        var summary = await rig.PumpUntilDone(run, Limit);
+        await removal;
+        await rig.Pump(TimeSpan.FromSeconds(5));
+        var history = await rig.History.ListAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
+            Assert.That(rig.Checkpoints.Stored, Is.Not.Null);
+            Assert.That(history, Is.Empty);
+            Assert.That(rig.Player.Plays.Count, Is.EqualTo(playsAtRemoval));
+            Assert.That(rig.AudioSession.Ends, Is.EqualTo(1));
+            Assert.That(rig.TaskLifecycle.SubscriberCount, Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task RemovingAppTaskDuringAnAudioCueDoesNotAdvanceTheWorkout()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 20))));
+        await rig.PumpUntilCue("get-ready", run, TimeSpan.FromSeconds(5));
+        Assert.That(rig.Player.ActivePlays, Is.GreaterThan(0));
+        var playsAtRemoval = rig.Player.Plays.Count;
+
+        var removal = rig.TaskLifecycle.RemoveTaskAsync();
+        var summary = await rig.PumpUntilDone(run, Limit);
+        await removal;
+        await rig.Pump(TimeSpan.FromSeconds(5));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
+            Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Interrupted));
+            Assert.That(rig.Player.Plays.Count, Is.EqualTo(playsAtRemoval));
+            Assert.That(rig.Player.Plays.Last().Cancelled, Is.True);
+            Assert.That(rig.AudioSession.Ends, Is.EqualTo(1));
+            Assert.That(rig.TaskLifecycle.SubscriberCount, Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task RemovingAppTaskWaitsForCheckpointWriteBeforeCompletingTheLifecycleSignal()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 20), SimpleRound("r2", 20))));
+        await rig.PumpUntilCue("round-start", run, TimeSpan.FromSeconds(5));
+        var saveStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseSave = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        rig.Checkpoints.SaveDelay = async () =>
+        {
+            saveStarted.TrySetResult();
+            await releaseSave.Task;
+        };
+
+        var removal = rig.TaskLifecycle.RemoveTaskAsync();
+        await saveStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        var elapsedWhileSaving = rig.Engine.Snapshot!.TrainingElapsed;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(removal.IsCompleted, Is.False);
+            Assert.That(rig.Player.Plays.Last().Cancelled, Is.True);
+            Assert.That(rig.AudioSession.Ends, Is.Zero);
+        });
+
+        await rig.Pump(TimeSpan.FromSeconds(2));
+        Assert.That(rig.Engine.Snapshot!.TrainingElapsed, Is.EqualTo(elapsedWhileSaving));
+        Assert.That(removal.IsCompleted, Is.False);
+
+        releaseSave.TrySetResult();
+        await rig.PumpUntilDone(run, Limit);
+        await removal;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.TaskLifecycle.SubscriberCount, Is.Zero);
+            Assert.That(rig.AudioSession.Ends, Is.EqualTo(1));
+        });
+    }
+
+    [Test]
+    public async Task RemovingAppTaskKeepsTheCheckpointTimeFrozenAndRecoveryPaused()
+    {
+        var rig = new ExecutionTestRig();
+        var plan = Plan(SimpleRound("r1", 20));
+        await rig.TaskLifecycle.RemoveTaskAsync();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
+        await rig.Pump(TimeSpan.FromSeconds(3));
+
+        var removal = rig.TaskLifecycle.RemoveTaskAsync();
+        var interrupted = await rig.PumpUntilDone(run, Limit);
+        await removal;
+        var checkpoint = rig.Checkpoints.Stored;
+        Assert.That(checkpoint, Is.Not.Null);
+
+        await rig.Pump(TimeSpan.FromSeconds(20));
+        var playsBeforeRecovery = rig.Player.Plays.Count;
+        var recovered = rig.Engine.Handle(new StartWorkoutCommand(plan, checkpoint));
+        await rig.Pump(TimeSpan.FromSeconds(2));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Paused));
+            Assert.That(rig.Engine.Snapshot.TrainingElapsed, Is.EqualTo(interrupted.TrainingElapsed));
+            Assert.That(rig.Player.Plays.Count, Is.EqualTo(playsBeforeRecovery), "Recovery does not play audio before an explicit resume.");
+            Assert.That(rig.TaskLifecycle.SubscriberCount, Is.EqualTo(1));
+        });
+
+        var recoveryRemoval = rig.TaskLifecycle.RemoveTaskAsync();
+        var recoveredInterruption = await rig.PumpUntilDone(recovered, Limit);
+        await recoveryRemoval;
+        var savedAfterRecoveryRemoval = rig.Checkpoints.Stored;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(recoveredInterruption.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
+            Assert.That(rig.TaskLifecycle.SubscriberCount, Is.Zero);
+            Assert.That(rig.AudioSession.Ends, Is.EqualTo(2));
+            Assert.That(savedAfterRecoveryRemoval, Is.Not.Null);
+            Assert.That(savedAfterRecoveryRemoval!.TrainingElapsed, Is.EqualTo(recoveredInterruption.TrainingElapsed));
+        });
+    }
+
+    [Test]
     public void CommandsWithoutARunAreIgnoredAndNullsAreRejected()
     {
         var rig = new ExecutionTestRig();
