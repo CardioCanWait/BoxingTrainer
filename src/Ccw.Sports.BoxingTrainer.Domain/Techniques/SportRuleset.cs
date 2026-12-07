@@ -8,8 +8,9 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Techniques;
 /// <see cref="WorkoutPlan.RulesetId"/> and is unique within the sport (e.g. kickboxing "k-1"); kickboxing rulesets
 /// deliberately differ so nothing assumes all variants share the same permitted techniques. A technique is legal when
 /// the sport's vocabulary contains it (<see cref="TechniqueDefinition.Sports"/>), its category is allowed by the ruleset
-/// and, for kicks, low kicks are not prohibited. Defences, footwork and conditioning are legal wherever their sport
-/// vocabulary lists them. Immutable; the built-in rulesets are exposed as static members and <see cref="All"/>.
+/// and, for kicks, low kicks are not prohibited. Defences must answer at least one legal strike category and target
+/// combination; footwork and conditioning are legal wherever their sport vocabulary lists them. Immutable; the built-in
+/// rulesets are exposed as static members and <see cref="All"/>.
 /// </summary>
 public sealed class SportRuleset
 {
