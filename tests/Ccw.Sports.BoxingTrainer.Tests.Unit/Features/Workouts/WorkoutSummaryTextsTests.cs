@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
@@ -147,6 +148,44 @@ public sealed class WorkoutSummaryTextsTests
         AppResources.Culture = CultureInfo.GetCultureInfo("pl");
 
         Assert.That(workoutTexts.MoveNames(drill), Is.EqualTo(new[] { "Lewy prosty", "Prawy prosty", "Lewy sierp" }));
+    }
+
+    [Test]
+    public void ComboText_NumericModeNumbersOnlyTheSixStandardPunches()
+    {
+        AppResources.Culture = CultureInfo.GetCultureInfo("pl");
+        var workoutTexts = new WorkoutTexts();
+        var calls = TechniqueCatalog.Default.All
+            .Select(technique => new TechniqueCall(technique.Id, technique.Category, technique.Limb, technique.TargetLevel))
+            .ToArray();
+        var drill = new DrillPlan("d", WorkoutObjective.Technique, DrillExecutionMode.IndividualCommands, calls, TimeSpan.FromMinutes(2), TimeSpan.FromSeconds(1));
+        var namedMoves = workoutTexts.MoveNames(drill, TechniqueCueStyle.Names);
+        var numberedMoves = workoutTexts.MoveNames(drill, TechniqueCueStyle.Numbers);
+        var expectedNumbers = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["jab"] = "1",
+            ["cross"] = "2",
+            ["lead-hook"] = "3",
+            ["rear-hook"] = "4",
+            ["lead-uppercut"] = "5",
+            ["rear-uppercut"] = "6",
+        };
+
+        Assert.That(calls, Has.Length.EqualTo(TechniqueCatalog.Default.All.Length));
+        Assert.That(numberedMoves, Has.Count.EqualTo(calls.Length));
+        for (var index = 0; index < calls.Length; index++)
+        {
+            var id = calls[index].TechniqueId;
+            if (expectedNumbers.TryGetValue(id, out var number))
+            {
+                Assert.That(numberedMoves[index], Is.EqualTo(number), $"Unexpected numeric cue for '{id}'.");
+            }
+            else
+            {
+                Assert.That(numberedMoves[index], Is.EqualTo(namedMoves[index]), $"Unnumbered technique '{id}' must retain its localized name.");
+                Assert.That(numberedMoves[index], Is.Not.EqualTo(id), $"Unnumbered technique '{id}' must not fall back to its raw id.");
+            }
+        }
     }
 
     [TestCase(4.0, 4.0)]
