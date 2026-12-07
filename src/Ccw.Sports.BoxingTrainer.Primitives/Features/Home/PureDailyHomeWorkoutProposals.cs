@@ -29,38 +29,56 @@ public static class PureDailyHomeWorkoutProposals
             .ToDictionary(group => group.Key, group => group.OrderBy(candidate => candidate.Id, StringComparer.Ordinal).ToArray());
         var start = (int)((uint)localDate.DayNumber % (uint)sports.Length);
         var sportOrder = Enumerable.Range(0, sports.Length).Select(index => sports[(index + start) % sports.Length]).ToArray();
-        HomeWorkoutProposalSource[] sourceOrder = localDate.DayNumber % 2 == 0
+        HomeWorkoutProposalSource[] sourceOrder = (localDate.DayNumber / sports.Length) % 2 == 0
             ? [HomeWorkoutProposalSource.Template, HomeWorkoutProposalSource.Curated]
             : [HomeWorkoutProposalSource.Curated, HomeWorkoutProposalSource.Template];
         var used = new HashSet<string>(StringComparer.Ordinal);
         var usedObjectives = new HashSet<(CombatSport Sport, WorkoutObjective Objective)>();
         var result = new List<HomeWorkoutProposalCandidate>(ProposalCount);
 
-        while (result.Count < ProposalCount)
+        AddProposals(preferUniqueObjectives: true);
+        if (result.Count < ProposalCount)
         {
-            var added = false;
-            foreach (var sport in sportOrder)
-            {
-                foreach (var source in sourceOrder)
-                {
-                    if (!byGroup.TryGetValue((sport, source), out var group) || group.Length == 0)
-                    {
-                        continue;
-                    }
+            AddProposals(preferUniqueObjectives: false);
+        }
 
-                    var offset = (int)((uint)localDate.DayNumber % (uint)group.Length);
-                    for (var index = 0; index < group.Length; index++)
+        return result;
+
+        void AddProposals(bool preferUniqueObjectives)
+        {
+            while (result.Count < ProposalCount)
+            {
+                var added = false;
+                foreach (var sport in sportOrder)
+                {
+                    foreach (var source in sourceOrder)
                     {
-                        var candidate = group[(index + offset) % group.Length];
-                        if (used.Contains(candidate.Id) || !usedObjectives.Add((candidate.Sport, candidate.Objective)))
+                        if (!byGroup.TryGetValue((sport, source), out var group) || group.Length == 0)
                         {
                             continue;
                         }
 
-                        used.Add(candidate.Id);
-                        result.Add(candidate);
-                        added = true;
-                        break;
+                        var offset = (int)((uint)localDate.DayNumber % (uint)group.Length);
+                        for (var index = 0; index < group.Length; index++)
+                        {
+                            var candidate = group[(index + offset) % group.Length];
+                            var objective = (candidate.Sport, candidate.Objective);
+                            if (used.Contains(candidate.Id) || preferUniqueObjectives && usedObjectives.Contains(objective))
+                            {
+                                continue;
+                            }
+
+                            used.Add(candidate.Id);
+                            usedObjectives.Add(objective);
+                            result.Add(candidate);
+                            added = true;
+                            break;
+                        }
+
+                        if (result.Count == ProposalCount)
+                        {
+                            break;
+                        }
                     }
 
                     if (result.Count == ProposalCount)
@@ -69,18 +87,11 @@ public static class PureDailyHomeWorkoutProposals
                     }
                 }
 
-                if (result.Count == ProposalCount)
+                if (!added)
                 {
                     break;
                 }
             }
-
-            if (!added)
-            {
-                break;
-            }
         }
-
-        return result;
     }
 }

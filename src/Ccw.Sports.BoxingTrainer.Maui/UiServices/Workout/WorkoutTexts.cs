@@ -177,7 +177,7 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         var template = PureWorkoutTemplateCatalog.Find(plan.TemplateId);
         var title = template is null ? GoalTitle(plan.Objective) : TemplateName(template.Id);
         var description = template is null ? GoalDescription(plan.Objective) : TemplateDescription(template.Id);
-        return new GoalCard(title, SportTitle(plan.Sport, description), Summary(plan), GoalImage(plan.Objective), plan, position);
+        return new GoalCard(title, description, SportSummary(plan), GoalImage(plan.Objective), plan, position);
     }
 
     /// <summary>A card entry titled by the plan's objective, naming its sport.</summary>
@@ -189,7 +189,7 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         ArgumentNullException.ThrowIfNull(plan);
         var template = PureWorkoutTemplateCatalog.Find(plan.TemplateId);
         var title = template is null ? ObjectiveName(plan.Objective) : TemplateName(template.Id);
-        return new WorkoutCard(title, Summary(plan), plan);
+        return new WorkoutCard(title, SportSummary(plan), plan);
     }
 
     /// <summary>The localized heading of a template group.</summary>
@@ -262,9 +262,6 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         "fight-simulation" => AppResources.TemplateFightSimulationDescription,
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown template."),
     };
-
-    private string SportTitle(CombatSport sport, string title) =>
-        string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSportSummaryFormat, SportName(sport), title);
 
     private static string Name(string techniqueId, bool leadIsLeft) => techniqueId switch
     {

@@ -1,7 +1,6 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Home.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Home.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
-using Ccw.Sports.BoxingTrainer.Primitives.Features.Home;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Foundation.Logging.Abstractions;
@@ -64,8 +63,13 @@ public partial class HomeViewModel(DailyHomeWorkoutProposalService proposals, Wo
         }
         catch (Exception exception)
         {
-            logger.Error(LogCategory, "Preparing the recommended workout failed.", exception);
+            logger.Error(LogCategory, "Preparing today's Home workout proposals failed.", exception);
+            _plan = null;
+            CardTitle = string.Empty;
+            CardSummary = string.Empty;
             HasRecommendation = false;
+            GoalCards.Clear();
+            HasGoalCards = false;
             HasFailed = true;
         }
         finally

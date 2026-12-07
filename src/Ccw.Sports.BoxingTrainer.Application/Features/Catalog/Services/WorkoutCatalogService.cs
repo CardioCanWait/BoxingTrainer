@@ -63,6 +63,6 @@ public sealed class WorkoutCatalogService(UserPreferencesService preferences, Wo
         var seed = query.Seed ?? PureRecommendationRequest.SeedForDay(time.GetUtcNow());
         var request = PureWorkoutTemplateCatalog.ToRequest(template, planningPreferences, seed);
         var settings = await adaptation.Handle(new GetAdaptationProfileQuery(), ct).ConfigureAwait(false);
-        return planning.Handle(new PlanWorkoutQuery(request.WithComboLengthStep(settings.ComboLengthStep), PureWorkoutTemplateCatalog.PlanId(template, planningPreferences, seed))).Plan;
+        return planning.Handle(new PlanWorkoutQuery(request.WithComboLengthStep(settings.ComboLengthStep), PureWorkoutTemplateCatalog.PlanId(template, planningPreferences, seed), template.Id)).Plan;
     }
 }

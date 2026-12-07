@@ -6,7 +6,6 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Home.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
-using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Home;
 
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Home.Services;
