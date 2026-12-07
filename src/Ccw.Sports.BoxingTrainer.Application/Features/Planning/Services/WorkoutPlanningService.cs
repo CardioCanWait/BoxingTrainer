@@ -20,7 +20,7 @@ public sealed class WorkoutPlanningService(WorkoutPlanner planner, WorkoutValida
     public PlannedWorkout Handle(PlanWorkoutQuery query)
     {
         ArgumentNullException.ThrowIfNull(query);
-        return Plan(query.Request, query.WorkoutId);
+        return Plan(query.Request, query.WorkoutId, query.TemplateId);
     }
 
     /// <summary>Plans, validates, scores and serializes every workout of the batch spec.</summary>
@@ -51,10 +51,10 @@ public sealed class WorkoutPlanningService(WorkoutPlanner planner, WorkoutValida
         return new WorkoutBatchExport(items.ToImmutable(), failures.ToImmutable(), index);
     }
 
-    private PlannedWorkout Plan(WorkoutPlanRequest request, string? id)
+    private PlannedWorkout Plan(WorkoutPlanRequest request, string? id, string? templateId = null)
     {
         // A plan built with longer or shorter combinations is another workout than the one of the same day without, so it gets its own id (checkpoints and history refer to plans by id).
-        var plan = planner.Plan(request, id is null || request.ComboLengthStep == 0 ? id : $"{id}-{(request.ComboLengthStep > 0 ? "longer" : "shorter")}");
+        var plan = planner.Plan(request, id is null || request.ComboLengthStep == 0 ? id : $"{id}-{(request.ComboLengthStep > 0 ? "longer" : "shorter")}", templateId);
         var report = validator.Validate(plan);
         return new PlannedWorkout(plan, report, WorkoutQualityScorer.Score(plan, report));
     }

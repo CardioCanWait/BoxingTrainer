@@ -39,8 +39,9 @@ public sealed class WorkoutPlanner
     /// <summary>Plans a workout.</summary>
     /// <param name="request">What to plan.</param>
     /// <param name="workoutId">Identifier of the workout; derived from the request when omitted.</param>
+    /// <param name="templateId">Optional template provenance recorded on the resulting plan.</param>
     /// <exception cref="DomainValidationException">The ruleset is unknown, a mandatory technique is unavailable, the techniques allow no combination or the total exceeds the caps.</exception>
-    public WorkoutPlan Plan(WorkoutPlanRequest request, string? workoutId = null)
+    public WorkoutPlan Plan(WorkoutPlanRequest request, string? workoutId = null, string? templateId = null)
     {
         ArgumentNullException.ThrowIfNull(request);
         var ruleset = request.RulesetId is null
@@ -72,6 +73,7 @@ public sealed class WorkoutPlanner
             rounds,
             warmUp,
             coolDown,
+            templateId: templateId,
             generatorVersion: GeneratorVersionTag,
             randomSeed: request.Seed);
 

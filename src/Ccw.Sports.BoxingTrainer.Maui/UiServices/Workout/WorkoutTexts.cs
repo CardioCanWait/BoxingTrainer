@@ -152,7 +152,7 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         WorkoutObjective.Coordination => AppResources.HomeGoalCoordinationDescription,
         WorkoutObjective.HighIntensityConditioning => AppResources.HomeGoalHighIntensityDescription,
         WorkoutObjective.AerobicConditioning => AppResources.HomeGoalOxygenDescription,
-        _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "There is no home goal card for this objective."),
+        _ => ObjectiveName(objective),
     };
 
     /// <summary>The picture file of a home goal card.</summary>
@@ -160,17 +160,37 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     {
         WorkoutObjective.Technique => "goal_technique.jpg",
         WorkoutObjective.Coordination => "goal_coordination.jpg",
-        WorkoutObjective.HighIntensityConditioning => "goal_high_intensity.jpg",
-        WorkoutObjective.AerobicConditioning => "goal_oxygen.jpg",
-        _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "There is no home goal card for this objective."),
+        WorkoutObjective.HighIntensityConditioning or WorkoutObjective.Power or WorkoutObjective.SpeedAndExplosiveness => "goal_high_intensity.jpg",
+        WorkoutObjective.AerobicConditioning or WorkoutObjective.MixedConditioning => "goal_oxygen.jpg",
+        WorkoutObjective.FightOriented => "boxing_hero.jpg",
+        _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "Unknown workout objective."),
     };
 
     /// <summary>Builds the home goal card for a goal workout.</summary>
     public GoalCard CreateGoalCard(WorkoutObjective objective, WorkoutPlan plan, int position) =>
         new(GoalTitle(objective), GoalDescription(objective), SportSummary(plan), GoalImage(objective), plan, position);
 
+    /// <summary>Builds a localized compact card for a curated workout or template proposal.</summary>
+    public GoalCard CreateProposalCard(WorkoutPlan plan, int position)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        var template = PureWorkoutTemplateCatalog.Find(plan.TemplateId);
+        var title = template is null ? ObjectiveName(plan.Objective) : TemplateName(template.Id);
+        var description = template is null ? ProposalDescription(plan.Objective) : TemplateDescription(template.Id);
+        return new GoalCard(title, description, SportSummary(plan), GoalImage(plan.Objective), plan, position);
+    }
+
     /// <summary>A card entry titled by the plan's objective, naming its sport.</summary>
     public WorkoutCard CreateCard(WorkoutPlan plan) => new(ObjectiveName(plan.Objective), SportSummary(plan), plan);
+
+    /// <summary>Builds the localized hero card for a curated workout or template proposal.</summary>
+    public WorkoutCard CreateProposalHeroCard(WorkoutPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        var template = PureWorkoutTemplateCatalog.Find(plan.TemplateId);
+        var title = template is null ? ObjectiveName(plan.Objective) : TemplateName(template.Id);
+        return new WorkoutCard(title, SportSummary(plan), plan);
+    }
 
     /// <summary>The localized heading of a template group.</summary>
     public string GroupName(TemplateGroup group) => group switch
@@ -241,6 +261,14 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         "interval-burner" => AppResources.TemplateIntervalBurnerDescription,
         "fight-simulation" => AppResources.TemplateFightSimulationDescription,
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown template."),
+    };
+
+    private string ProposalDescription(WorkoutObjective objective) => objective switch
+    {
+        WorkoutObjective.Power => AppResources.TemplatePowerRoundsDescription,
+        WorkoutObjective.FightOriented => AppResources.TemplateFightSimulationDescription,
+        WorkoutObjective.SpeedAndExplosiveness or WorkoutObjective.MixedConditioning => string.Empty,
+        _ => GoalDescription(objective),
     };
 
     private static string Name(string techniqueId, bool leadIsLeft) => techniqueId switch

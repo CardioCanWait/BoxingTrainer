@@ -1,7 +1,6 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Home.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Home.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
-using Ccw.Sports.BoxingTrainer.Primitives.Features.Home;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Foundation.Logging.Abstractions;
@@ -12,10 +11,10 @@ using CommunityToolkit.Mvvm.Input;
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Home.ViewModels;
 
 /// <summary>
-/// View model of the home screen. It asks <see cref="HomeService"/> for the recommended workout and the goal workouts, shows it as the prominent "Recommended for You" card and
-/// starts it with the Start button through <see cref="WorkoutLaunchService"/>; tapping the card or a goal card opens the shared Start Workout pop-up through <see cref="StartWorkoutSheetService"/>. A failure to prepare a workout shows a retry prompt instead of an empty card.
+/// View model of the home screen. It asks <see cref="DailyHomeWorkoutProposalService"/> for today's catalog plans, shows the first as the prominent hero and the rest as compact cards,
+/// starts the hero through <see cref="WorkoutLaunchService"/>, and opens any card in the shared Start Workout pop-up through <see cref="StartWorkoutSheetService"/>. A failure to prepare proposals shows a retry prompt instead of empty cards.
 /// </summary>
-public partial class HomeViewModel(HomeService home, WorkoutTexts texts, WorkoutLaunchService launcher, StartWorkoutSheetService sheet, IAppNavigationService navigation, IAppLogger logger) : ObservableObject
+public partial class HomeViewModel(DailyHomeWorkoutProposalService proposals, WorkoutTexts texts, WorkoutLaunchService launcher, StartWorkoutSheetService sheet, IAppNavigationService navigation, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Home";
 
@@ -33,7 +32,7 @@ public partial class HomeViewModel(HomeService home, WorkoutTexts texts, Workout
     [ObservableProperty]
     private bool hasGoalCards;
 
-    /// <summary>The compact goal cards (technique, coordination, high intensity, aerobic) shown under the recommendation.</summary>
+    /// <summary>The four compact daily workout proposals shown below the featured workout.</summary>
     public ObservableCollection<GoalCard> GoalCards { get; } = [];
 
     [ObservableProperty]
@@ -42,9 +41,6 @@ public partial class HomeViewModel(HomeService home, WorkoutTexts texts, Workout
     [ObservableProperty]
     private string cardSummary = string.Empty;
 
-    [ObservableProperty]
-    private string cardReason = string.Empty;
-
     [RelayCommand]
     private async Task LoadAsync()
     {
@@ -52,19 +48,28 @@ public partial class HomeViewModel(HomeService home, WorkoutTexts texts, Workout
         HasFailed = false;
         try
         {
-            var start = await home.Handle(new GetRecommendedStartQuery(), CancellationToken.None);
-            _plan = start.Plan;
-            var card = texts.CreateCard(start.Plan);
+            var daily = await proposals.Handle(new GetDailyHomeWorkoutProposalsQuery(), CancellationToken.None);
+            if (daily.Plans.Count == 0)
+            {
+                throw new InvalidOperationException("The daily Home proposal set is empty.");
+            }
+
+            _plan = daily.Plans[0];
+            var card = texts.CreateProposalHeroCard(_plan);
             CardTitle = card.Title;
             CardSummary = card.Subtitle;
-            CardReason = texts.ReasonText(start.Recommendation.Reason);
             HasRecommendation = true;
-            await LoadGoalCardsAsync();
+            LoadProposalCards(daily.Plans.Skip(1));
         }
         catch (Exception exception)
         {
-            logger.Error(LogCategory, "Preparing the recommended workout failed.", exception);
+            logger.Error(LogCategory, "Preparing today's Home workout proposals failed.", exception);
+            _plan = null;
+            CardTitle = string.Empty;
+            CardSummary = string.Empty;
             HasRecommendation = false;
+            GoalCards.Clear();
+            HasGoalCards = false;
             HasFailed = true;
         }
         finally
@@ -73,22 +78,13 @@ public partial class HomeViewModel(HomeService home, WorkoutTexts texts, Workout
         }
     }
 
-    /// <summary>Loads the goal cards; a failure only hides the row, it never hides the recommendation.</summary>
-    private async Task LoadGoalCardsAsync()
+    /// <summary>Shows the remaining daily proposals in the compact Home card grid.</summary>
+    private void LoadProposalCards(IEnumerable<WorkoutPlan> plans)
     {
-        try
+        GoalCards.Clear();
+        foreach (var plan in plans.Take(4))
         {
-            var goals = await home.Handle(new GetGoalWorkoutsQuery(), CancellationToken.None);
-            GoalCards.Clear();
-            foreach (var goal in goals)
-            {
-                GoalCards.Add(texts.CreateGoalCard(goal.Objective, goal.Plan, GoalCards.Count));
-            }
-        }
-        catch (Exception exception)
-        {
-            logger.Error(LogCategory, "Preparing the goal workouts failed.", exception);
-            GoalCards.Clear();
+            GoalCards.Add(texts.CreateProposalCard(plan, GoalCards.Count));
         }
 
         HasGoalCards = GoalCards.Count > 0;
@@ -102,7 +98,7 @@ public partial class HomeViewModel(HomeService home, WorkoutTexts texts, Workout
             return;
         }
 
-        logger.Info(LogCategory, "UserAction: OpenGoalCard");
+        logger.Info(LogCategory, "UserAction: OpenDailyProposalCard");
         await sheet.ShowAsync(card.Title, card.Summary, card.Plan);
     }
 
@@ -114,7 +110,7 @@ public partial class HomeViewModel(HomeService home, WorkoutTexts texts, Workout
             return;
         }
 
-        logger.Info(LogCategory, "UserAction: StartRecommended");
+        logger.Info(LogCategory, "UserAction: StartDailyFeaturedWorkout");
         await launcher.StartAsync(_plan);
     }
 
@@ -126,7 +122,7 @@ public partial class HomeViewModel(HomeService home, WorkoutTexts texts, Workout
             return;
         }
 
-        logger.Info(LogCategory, "UserAction: OpenRecommendedSheet");
+        logger.Info(LogCategory, "UserAction: OpenDailyFeaturedSheet");
         await sheet.ShowAsync(CardTitle, CardSummary, _plan);
     }
 
