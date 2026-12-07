@@ -173,7 +173,7 @@ public static class PlatformCompositionExtensions
         services.AddSingleton<IAudioPlayerPort, AndroidAudioPlayerAdapter>();
         services.AddSingleton<AndroidAudioSessionAdapter>();
         services.AddSingleton<IAudioSessionPort>(sp => sp.GetRequiredService<AndroidAudioSessionAdapter>());
-        services.AddSingleton<IAppTaskRemovalPort>(sp => sp.GetRequiredService<AndroidAudioSessionAdapter>());
+        services.AddSingleton<IAppTaskRemovalPort, AndroidAppTaskRemovalAdapter>();
     }
 
     /// <summary>

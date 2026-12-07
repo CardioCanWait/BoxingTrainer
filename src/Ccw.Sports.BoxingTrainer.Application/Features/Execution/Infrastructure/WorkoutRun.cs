@@ -553,6 +553,7 @@ internal sealed class WorkoutRun
         lock (_gate)
         {
             confirmed = _stopConfirmed;
+            _clock.Stop();
         }
 
         if (!confirmed)
@@ -1816,6 +1817,7 @@ internal sealed class WorkoutRun
         }
 
         var result = await cue;
+        _ct.ThrowIfCancellationRequested();
         lock (_gate)
         {
             return (result, _pauseCount != pausesBefore || _state == WorkoutExecutionState.Paused);

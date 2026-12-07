@@ -230,6 +230,29 @@ public sealed class WorkoutExecutionServiceTests
             Assert.That(history, Is.Empty);
             Assert.That(rig.Player.Plays.Count, Is.EqualTo(playsAtRemoval));
             Assert.That(rig.AudioSession.Ends, Is.EqualTo(1));
+            Assert.That(rig.TaskLifecycle.SubscriberCount, Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task RemovingAppTaskDuringAnAudioCueDoesNotAdvanceTheWorkout()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 20))));
+        await rig.PumpUntilCue("get-ready", run, TimeSpan.FromSeconds(5));
+        var playsAtRemoval = rig.Player.Plays.Count;
+
+        rig.TaskLifecycle.RemoveTask();
+        var summary = await rig.PumpUntilDone(run, Limit);
+        await rig.Pump(TimeSpan.FromSeconds(5));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
+            Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Interrupted));
+            Assert.That(rig.Player.Plays.Count, Is.EqualTo(playsAtRemoval));
+            Assert.That(rig.AudioSession.Ends, Is.EqualTo(1));
+            Assert.That(rig.TaskLifecycle.SubscriberCount, Is.Zero);
         });
     }
 

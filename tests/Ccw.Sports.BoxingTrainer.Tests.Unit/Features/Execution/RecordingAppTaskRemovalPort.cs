@@ -5,7 +5,15 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 /// <summary>Raises the app task removal signal on demand so execution shutdown can be tested without an Android runtime.</summary>
 internal sealed class RecordingAppTaskRemovalPort : IAppTaskRemovalPort
 {
-    public event EventHandler? TaskRemoved;
+    private EventHandler? _taskRemoved;
 
-    public void RemoveTask() => TaskRemoved?.Invoke(this, EventArgs.Empty);
+    public event EventHandler? TaskRemoved
+    {
+        add => _taskRemoved += value;
+        remove => _taskRemoved -= value;
+    }
+
+    public int SubscriberCount => _taskRemoved?.GetInvocationList().Length ?? 0;
+
+    public void RemoveTask() => _taskRemoved?.Invoke(this, EventArgs.Empty);
 }

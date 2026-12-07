@@ -47,8 +47,19 @@ public sealed class AudioPlaybackService : Service
     /// <inheritdoc />
     public override void OnTaskRemoved(Intent? rootIntent)
     {
-        TaskRemoved?.Invoke(this, EventArgs.Empty);
-        base.OnTaskRemoved(rootIntent);
+        try
+        {
+            TaskRemoved?.Invoke(this, EventArgs.Empty);
+        }
+        catch (Exception exception)
+        {
+            global::Android.Util.Log.Error(nameof(AudioPlaybackService), exception.ToString());
+        }
+        finally
+        {
+            StopSelf();
+            base.OnTaskRemoved(rootIntent);
+        }
     }
 
     /// <summary>Looks the string up by name in the running package (store and environment flavours generate different resource ids); the name itself when missing so a gap is visible.</summary>

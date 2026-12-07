@@ -21,8 +21,9 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 /// <see cref="AudioInstructionService"/>, state machine, history recording, checkpointing) is an internal object registered in the
 /// <see cref="ActiveWorkoutRegistry"/>; the live controls (pause, resume, pace, skip, the two-step stop) live in
 /// <see cref="WorkoutControlService"/> and checkpoint lookup in <see cref="WorkoutRecoveryService"/>. The optional
-/// <see cref="IAppTaskRemovalPort"/> interrupts an Android run when the user explicitly removes its task, preserving the checkpoint while leaving
-/// ordinary background coaching alone. All time comes from <see cref="TimeProvider"/>, so tests drive a whole workout with a virtual clock. Register as a singleton.
+/// <see cref="IAppTaskRemovalPort"/> interrupts an Android run while its task is active, preserving the checkpoint while leaving ordinary background
+/// coaching alone. The task-removal subscription exists only while a workout is running. All time comes from <see cref="TimeProvider"/>, so tests drive
+/// a whole workout with a virtual clock. Register as a singleton.
 /// </summary>
 public sealed class WorkoutExecutionService(
     AudioInstructionService audio,
@@ -39,7 +40,7 @@ public sealed class WorkoutExecutionService(
     IAppTaskRemovalPort? appTaskRemoval = null)
 {
     private readonly object _taskRemovalGate = new();
-    private bool _taskRemovalSubscribed;
+    private int _taskRemovalSubscribers;
 
     /// <summary>Raised after every state or position change of the run (see <see cref="ActiveWorkoutRegistry.SnapshotChanged"/>).</summary>
     public event EventHandler<WorkoutExecutionSnapshot>? SnapshotChanged
@@ -61,9 +62,20 @@ public sealed class WorkoutExecutionService(
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Plan);
-        SubscribeToTaskRemoval();
         ValidateResume(command);
-        return registry.Begin(publish => new WorkoutRun(command.Plan, command.ResumeFrom, audio, history, checkpoints, audioSession, timeProvider, voiceCueStyle?.Handle(new GetVoiceCueStyleQuery()) ?? TechniqueCueStyle.Names, fighterStance?.Handle(new GetFighterStanceQuery()) ?? FighterStance.Orthodox, publish, () => warmUpDraw?.Handle(new AdvanceWarmUpDrawCommand()), warmUpExplanation?.Handle(new GetWarmUpExplanationQuery()) ?? false, adaptation is null ? null : StartingPaceAsync, cancellationToken));
+        SubscribeToTaskRemoval();
+        Task<WorkoutRunSummary> run;
+        try
+        {
+            run = registry.Begin(publish => new WorkoutRun(command.Plan, command.ResumeFrom, audio, history, checkpoints, audioSession, timeProvider, voiceCueStyle?.Handle(new GetVoiceCueStyleQuery()) ?? TechniqueCueStyle.Names, fighterStance?.Handle(new GetFighterStanceQuery()) ?? FighterStance.Orthodox, publish, () => warmUpDraw?.Handle(new AdvanceWarmUpDrawCommand()), warmUpExplanation?.Handle(new GetWarmUpExplanationQuery()) ?? false, adaptation is null ? null : StartingPaceAsync, cancellationToken));
+        }
+        catch
+        {
+            UnsubscribeFromTaskRemoval();
+            throw;
+        }
+
+        return ReleaseTaskRemovalSubscriptionWhenDoneAsync(run);
     }
 
     private void SubscribeToTaskRemoval()
@@ -75,13 +87,38 @@ public sealed class WorkoutExecutionService(
 
         lock (_taskRemovalGate)
         {
-            if (_taskRemovalSubscribed)
+            if (_taskRemovalSubscribers++ == 0)
             {
-                return;
+                appTaskRemoval.TaskRemoved += OnTaskRemoved;
             }
+        }
+    }
 
-            appTaskRemoval.TaskRemoved += OnTaskRemoved;
-            _taskRemovalSubscribed = true;
+    private async Task<WorkoutRunSummary> ReleaseTaskRemovalSubscriptionWhenDoneAsync(Task<WorkoutRunSummary> run)
+    {
+        try
+        {
+            return await run.ConfigureAwait(false);
+        }
+        finally
+        {
+            UnsubscribeFromTaskRemoval();
+        }
+    }
+
+    private void UnsubscribeFromTaskRemoval()
+    {
+        if (appTaskRemoval is null)
+        {
+            return;
+        }
+
+        lock (_taskRemovalGate)
+        {
+            if (--_taskRemovalSubscribers == 0)
+            {
+                appTaskRemoval.TaskRemoved -= OnTaskRemoved;
+            }
         }
     }
 
