@@ -1,9 +1,9 @@
 using System.Globalization;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
-using Ccw.Sports.BoxingTrainer.Domain.Techniques;
-using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
 using static Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts.WorkoutPlanFixtures;
 
@@ -61,6 +61,25 @@ public sealed class WorkoutTextsProposalTests
         Assert.That(hero.Subtitle, Is.EqualTo(_texts.SportSummary(plan)));
         Assert.That(hero.Subtitle, Does.StartWith(AppResources.SportMuayThai));
         Assert.That(hero.Plan, Is.SameAs(plan));
+    }
+
+    [Test]
+    public void EveryBuiltInTemplateHasLocalizedCompactAndHeroProposalCopy()
+    {
+        foreach (var template in PureWorkoutTemplateCatalog.All)
+        {
+            var plan = Plan(template.Objective, CombatSport.MuayThai, template.Id);
+            var compact = _texts.CreateProposalCard(plan, 0);
+            var hero = _texts.CreateProposalHeroCard(plan);
+
+            Assert.That(compact.Title, Is.Not.Empty, template.Id);
+            Assert.That(compact.Description, Is.Not.Empty, template.Id);
+            Assert.That(compact.Summary, Does.StartWith(AppResources.SportMuayThai), template.Id);
+            Assert.That(hero.Title, Is.EqualTo(compact.Title), template.Id);
+            Assert.That(hero.Subtitle, Does.StartWith(AppResources.SportMuayThai), template.Id);
+            Assert.That(compact.Plan, Is.SameAs(plan), template.Id);
+            Assert.That(hero.Plan, Is.SameAs(plan), template.Id);
+        }
     }
 
     private static WorkoutPlan Plan(WorkoutObjective objective, CombatSport sport, string? templateId = null)
