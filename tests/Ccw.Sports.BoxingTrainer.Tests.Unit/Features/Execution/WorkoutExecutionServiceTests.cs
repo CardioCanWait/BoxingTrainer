@@ -240,6 +240,7 @@ public sealed class WorkoutExecutionServiceTests
         var rig = new ExecutionTestRig();
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 20))));
         await rig.PumpUntilCue("get-ready", run, TimeSpan.FromSeconds(5));
+        Assert.That(rig.Player.ActivePlays, Is.GreaterThan(0));
         var playsAtRemoval = rig.Player.Plays.Count;
 
         rig.TaskLifecycle.RemoveTask();
@@ -251,8 +252,47 @@ public sealed class WorkoutExecutionServiceTests
             Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
             Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Interrupted));
             Assert.That(rig.Player.Plays.Count, Is.EqualTo(playsAtRemoval));
+            Assert.That(rig.Player.Plays.Last().Cancelled, Is.True);
             Assert.That(rig.AudioSession.Ends, Is.EqualTo(1));
             Assert.That(rig.TaskLifecycle.SubscriberCount, Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task RemovingAppTaskKeepsTheCheckpointTimeFrozenAndRecoveryPaused()
+    {
+        var rig = new ExecutionTestRig();
+        var plan = Plan(SimpleRound("r1", 20));
+        rig.TaskLifecycle.RemoveTask();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
+        await rig.Pump(TimeSpan.FromSeconds(3));
+
+        rig.TaskLifecycle.RemoveTask();
+        var interrupted = await rig.PumpUntilDone(run, Limit);
+        var checkpoint = rig.Checkpoints.Stored;
+        Assert.That(checkpoint, Is.Not.Null);
+
+        await rig.Pump(TimeSpan.FromSeconds(20));
+        var playsBeforeRecovery = rig.Player.Plays.Count;
+        var recovered = rig.Engine.Handle(new StartWorkoutCommand(plan, checkpoint));
+        await rig.Pump(TimeSpan.FromSeconds(2));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Paused));
+            Assert.That(rig.Engine.Snapshot.TrainingElapsed, Is.EqualTo(interrupted.TrainingElapsed));
+            Assert.That(rig.Player.Plays.Count, Is.EqualTo(playsBeforeRecovery), "Recovery does not play audio before an explicit resume.");
+            Assert.That(rig.TaskLifecycle.SubscriberCount, Is.EqualTo(1));
+        });
+
+        rig.TaskLifecycle.RemoveTask();
+        var recoveredInterruption = await rig.PumpUntilDone(recovered, Limit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(recoveredInterruption.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
+            Assert.That(rig.TaskLifecycle.SubscriberCount, Is.Zero);
+            Assert.That(rig.AudioSession.Ends, Is.EqualTo(2));
         });
     }
 

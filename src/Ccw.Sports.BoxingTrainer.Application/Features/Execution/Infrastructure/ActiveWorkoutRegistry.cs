@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
+using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
 
@@ -10,9 +11,13 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// </summary>
 public sealed class ActiveWorkoutRegistry
 {
+    private readonly IAppTaskRemovalPort? _appTaskRemoval;
     private readonly object _gate = new();
     private WorkoutRun? _run;
     private Task<WorkoutRunSummary>? _task;
+
+    /// <summary>Tracks the active run and handles explicit operating-system task dismissal when the platform exposes that event.</summary>
+    public ActiveWorkoutRegistry(IAppTaskRemovalPort? appTaskRemoval = null) => _appTaskRemoval = appTaskRemoval;
 
     /// <summary>Raised after every state or position change of the run, from whichever thread caused it.</summary>
     public event EventHandler<WorkoutExecutionSnapshot>? SnapshotChanged;
@@ -52,32 +57,6 @@ public sealed class ActiveWorkoutRegistry
         }
     }
 
-    /// <summary>Interrupts the active run when the platform reports that the user removed the app task.</summary>
-    internal bool InterruptCurrent()
-    {
-        WorkoutRun? run;
-        lock (_gate)
-        {
-            run = _task is { IsCompleted: false } ? _run : null;
-        }
-
-        if (run is null)
-        {
-            return false;
-        }
-
-        try
-        {
-            run.Interrupt();
-            return true;
-        }
-        catch (ObjectDisposedException)
-        {
-            // The run finished while the task-removal callback was being delivered.
-            return false;
-        }
-    }
-
     /// <summary>Creates and starts a run via <paramref name="create"/> (given the snapshot publisher); throws when the previous run is still going.</summary>
     internal Task<WorkoutRunSummary> Begin(Func<Action<WorkoutExecutionSnapshot>, WorkoutRun> create)
     {
@@ -89,8 +68,39 @@ public sealed class ActiveWorkoutRegistry
             }
 
             _run = create(snapshot => SnapshotChanged?.Invoke(this, snapshot));
-            _task = _run.ExecuteAsync();
+            if (_appTaskRemoval is not null)
+            {
+                _appTaskRemoval.TaskRemoved += OnTaskRemoved;
+            }
+
+            _task = CompleteAndUnsubscribeAsync(_run.ExecuteAsync());
             return _task;
         }
+    }
+
+    private async Task<WorkoutRunSummary> CompleteAndUnsubscribeAsync(Task<WorkoutRunSummary> execution)
+    {
+        try
+        {
+            return await execution.ConfigureAwait(false);
+        }
+        finally
+        {
+            if (_appTaskRemoval is not null)
+            {
+                _appTaskRemoval.TaskRemoved -= OnTaskRemoved;
+            }
+        }
+    }
+
+    private void OnTaskRemoved(object? sender, EventArgs args)
+    {
+        WorkoutRun? run;
+        lock (_gate)
+        {
+            run = _task is { IsCompleted: false } ? _run : null;
+        }
+
+        run?.Interrupt();
     }
 }

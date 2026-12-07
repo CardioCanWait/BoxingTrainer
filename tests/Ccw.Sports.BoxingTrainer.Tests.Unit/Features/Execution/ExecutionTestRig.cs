@@ -68,11 +68,11 @@ internal sealed class ExecutionTestRig
         Audio = new AudioInstructionService(Player, manifests, Clock);
         History = new FailableHistoryPort();
         Checkpoints = new InMemoryCheckpointPort();
-        Registry = new ActiveWorkoutRegistry();
-        var registry = Registry;
         AudioSession = new RecordingAudioSession();
         TaskLifecycle = new RecordingAppTaskRemovalPort();
-        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws, explanation, appTaskRemoval: TaskLifecycle);
+        Registry = new ActiveWorkoutRegistry(TaskLifecycle);
+        var registry = Registry;
+        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws, explanation);
         Control = new WorkoutControlService(registry);
         CueStyles = new WorkoutCueStyleService(registry, voiceCueStyle);
         Recovery = new WorkoutRecoveryService(Checkpoints);

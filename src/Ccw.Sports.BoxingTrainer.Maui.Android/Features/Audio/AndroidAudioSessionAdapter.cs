@@ -15,6 +15,7 @@ public sealed class AndroidAudioSessionAdapter : IAudioSessionPort
     public Task BeginAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        AudioPlaybackService.PrepareForSession();
         var context = global::Android.App.Application.Context;
         var intent = new Intent(context, typeof(AudioPlaybackService));
         try

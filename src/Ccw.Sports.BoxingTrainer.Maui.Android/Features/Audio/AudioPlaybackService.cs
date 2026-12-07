@@ -20,9 +20,13 @@ public sealed class AudioPlaybackService : Service
 {
     private const string ChannelId = "ccw_workout_audio";
     private const int NotificationId = 7101;
+    private static int _taskRemoved;
 
     /// <summary>Raised when the user explicitly removes the app task from Recents.</summary>
-    public static event EventHandler? TaskRemoved;
+    internal static event EventHandler? TaskRemoved;
+
+    /// <summary>Allows a new workout session to start its foreground service after a previous task dismissal.</summary>
+    internal static void PrepareForSession() => Volatile.Write(ref _taskRemoved, 0);
 
     /// <inheritdoc />
     public override IBinder? OnBind(Intent? intent) => null;
@@ -30,6 +34,12 @@ public sealed class AudioPlaybackService : Service
     /// <inheritdoc />
     public override StartCommandResult OnStartCommand(Intent? intent, StartCommandFlags flags, int startId)
     {
+        if (Volatile.Read(ref _taskRemoved) != 0)
+        {
+            StopSelf(startId);
+            return StartCommandResult.NotSticky;
+        }
+
         var notification = BuildNotification();
         if (OperatingSystem.IsAndroidVersionAtLeast(29))
         {
@@ -47,6 +57,7 @@ public sealed class AudioPlaybackService : Service
     /// <inheritdoc />
     public override void OnTaskRemoved(Intent? rootIntent)
     {
+        Volatile.Write(ref _taskRemoved, 1);
         try
         {
             TaskRemoved?.Invoke(this, EventArgs.Empty);

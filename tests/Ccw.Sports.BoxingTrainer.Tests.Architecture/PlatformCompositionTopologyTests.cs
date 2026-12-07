@@ -31,6 +31,14 @@ public sealed class PlatformCompositionTopologyTests
         var source = ReadSource($"CompositionRoot.{platform}/PlatformCompositionExtensions.cs");
         Assert.That(source, Does.Contain("IAudioPlayerPort"));
         Assert.That(source, Does.Contain("IAudioSessionPort"));
+        if (platform == "Android")
+        {
+            Assert.That(source, Does.Contain("IAppTaskRemovalPort"));
+        }
+        if (platform == "Android")
+        {
+            Assert.That(source, Does.Contain("IAppTaskRemovalPort"));
+        }
     }
 
     [Test]
