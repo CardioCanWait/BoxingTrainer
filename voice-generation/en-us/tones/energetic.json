@@ -3,7 +3,7 @@
   "description": "Commands during a training round.",
   "instruction": "A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.",
   "instruction_sets": {"coach-cues": "workout-command-instructions.txt"},
-  "phrase_instruction_sets": {"technique.body-cross": "coach-cues", "technique.body-hook": "coach-cues", "technique.number-1": "coach-cues", "technique.number-2": "coach-cues", "technique.number-3": "coach-cues", "technique.number-4": "coach-cues", "technique.number-5": "coach-cues", "technique.number-6": "coach-cues"},
+  "phrase_instruction_sets": {"technique.body-cross": "coach-cues", "technique.body-hook": "coach-cues", "technique.evade-low-kick": "coach-cues", "technique.number-1": "coach-cues", "technique.number-2": "coach-cues", "technique.number-3": "coach-cues", "technique.number-4": "coach-cues", "technique.number-5": "coach-cues", "technique.number-6": "coach-cues"},
   "phrases": {
     "duration.1-minute": ["One minute!"],
     "duration.10-seconds": ["Ten seconds!"],

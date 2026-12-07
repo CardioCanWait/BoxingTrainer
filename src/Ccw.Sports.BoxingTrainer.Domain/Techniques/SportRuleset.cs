@@ -94,6 +94,12 @@ public sealed class SportRuleset
             return false;
         }
 
+        if (technique.Category == TechniqueCategory.Defense)
+        {
+            return technique.DefendsAgainst.Any(category => AllowedCategories.Contains(category)
+                && technique.DefendsLevels.Any(level => AllowsLowKicks || category != TechniqueCategory.Kick || level != TargetLevel.Low));
+        }
+
         return AllowsLowKicks || technique.Category != TechniqueCategory.Kick || technique.TargetLevel != TargetLevel.Low;
     }
 

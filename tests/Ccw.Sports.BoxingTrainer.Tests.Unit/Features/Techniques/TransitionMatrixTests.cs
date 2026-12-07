@@ -136,7 +136,7 @@ public sealed class TransitionMatrixTests
         {
             Assert.That(boxing, Does.Contain("slip").And.Contain("parry").And.Contain("block-high"));
             Assert.That(boxing, Does.Not.Contain("check-kick").And.Not.Contain("block-body"));
-            Assert.That(muayThaiLowKick, Is.EqualTo(new[] { "check-kick" }));
+            Assert.That(muayThaiLowKick, Is.EqualTo(new[] { "check-kick", "evade-low-kick" }));
         });
     }
 
