@@ -358,6 +358,7 @@ public static class AppResources
     public static string TechniqueBlockHigh => Get(nameof(TechniqueBlockHigh));
     public static string TechniqueBlockBody => Get(nameof(TechniqueBlockBody));
     public static string TechniqueCheckKick => Get(nameof(TechniqueCheckKick));
+    public static string TechniqueLowKickEvade => Get(nameof(TechniqueLowKickEvade));
     public static string TechniqueStepBack => Get(nameof(TechniqueStepBack));
     public static string TechniqueStepForward => Get(nameof(TechniqueStepForward));
     public static string TechniquePivot => Get(nameof(TechniquePivot));

@@ -19,7 +19,7 @@ public sealed class CalledFlowGenerator
     private const int RecentCalls = 6;
     private const int CallsPerCombination = 2;
 
-    private static readonly string[] Defences = ["slip", "duck", "roll", "parry", "check-kick"];
+    private static readonly string[] Defences = ["slip", "duck", "roll", "parry", "check-kick", "evade-low-kick"];
     private const string Retreat = "step-back";
 
     private readonly GenerationOptions _options;

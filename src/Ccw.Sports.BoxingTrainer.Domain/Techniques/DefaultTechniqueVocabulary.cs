@@ -79,6 +79,7 @@ internal static class DefaultTechniqueVocabulary
         Defense(list, "block-high", [TechniqueCategory.Punch, TechniqueCategory.Kick, TechniqueCategory.Elbow], [TargetLevel.High], 60, Beginner, AllSports);
         Defense(list, "block-body", [TechniqueCategory.Punch, TechniqueCategory.Kick, TechniqueCategory.Knee], [TargetLevel.Middle], 50, Beginner, AllSports);
         Defense(list, "check-kick", [TechniqueCategory.Kick], [TargetLevel.Low, TargetLevel.Middle], 40, Intermediate, KickSports);
+        Defense(list, "evade-low-kick", [TechniqueCategory.Kick], [TargetLevel.Low], 30, Intermediate, KickSports);
 
         // Footwork.
         Move(list, "step-back", 40, Beginner, true, StanceEffect.None);
