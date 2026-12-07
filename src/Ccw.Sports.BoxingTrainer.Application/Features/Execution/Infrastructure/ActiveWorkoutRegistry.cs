@@ -52,6 +52,32 @@ public sealed class ActiveWorkoutRegistry
         }
     }
 
+    /// <summary>Interrupts the active run when the platform reports that the user removed the app task.</summary>
+    internal bool InterruptCurrent()
+    {
+        WorkoutRun? run;
+        lock (_gate)
+        {
+            run = _task is { IsCompleted: false } ? _run : null;
+        }
+
+        if (run is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            run.Interrupt();
+            return true;
+        }
+        catch (ObjectDisposedException)
+        {
+            // The run finished while the task-removal callback was being delivered.
+            return false;
+        }
+    }
+
     /// <summary>Creates and starts a run via <paramref name="create"/> (given the snapshot publisher); throws when the previous run is still going.</summary>
     internal Task<WorkoutRunSummary> Begin(Func<Action<WorkoutExecutionSnapshot>, WorkoutRun> create)
     {

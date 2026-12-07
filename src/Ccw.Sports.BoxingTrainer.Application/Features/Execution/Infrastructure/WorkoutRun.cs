@@ -199,6 +199,9 @@ internal sealed class WorkoutRun
         }
     }
 
+    /// <summary>Requests interruption while preserving the latest checkpoint for an explicit later resume.</summary>
+    public void Interrupt() => _cts.Cancel();
+
     /// <summary>Pauses; false when the state does not allow it.</summary>
     public bool Pause()
     {

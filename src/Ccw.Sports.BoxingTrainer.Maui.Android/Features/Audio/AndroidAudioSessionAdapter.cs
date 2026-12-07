@@ -4,12 +4,20 @@ using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 
 /// <summary>
-/// Android implementation of <see cref="IAudioSessionPort"/>: a session is the <see cref="AudioPlaybackService"/> foreground service. Starting a
-/// foreground service is only allowed while the app is visible, so the workout engine must begin the session when the user starts a workout and
-/// not later from the background; the system refusal is reported as <see cref="InvalidOperationException"/>.
+/// Android implementation of <see cref="IAudioSessionPort"/> and <see cref="IAppTaskRemovalPort"/>: a session is the
+/// <see cref="AudioPlaybackService"/> foreground service, which also reports explicit task removal. Starting a foreground service is only allowed
+/// while the app is visible, so the workout engine must begin the session when the user starts a workout and not later from the background; the system
+/// refusal is reported as <see cref="InvalidOperationException"/>.
 /// </summary>
-public sealed class AndroidAudioSessionAdapter : IAudioSessionPort
+public sealed class AndroidAudioSessionAdapter : IAudioSessionPort, IAppTaskRemovalPort
 {
+    /// <inheritdoc />
+    public event EventHandler? TaskRemoved
+    {
+        add => AudioPlaybackService.TaskRemoved += value;
+        remove => AudioPlaybackService.TaskRemoved -= value;
+    }
+
     /// <inheritdoc />
     public Task BeginAsync(CancellationToken cancellationToken)
     {

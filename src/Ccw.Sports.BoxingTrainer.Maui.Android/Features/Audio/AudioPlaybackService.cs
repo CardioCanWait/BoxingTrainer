@@ -12,13 +12,17 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 /// <summary>
 /// Foreground service of type <c>mediaPlayback</c> that exists only to keep the app process running, and visibly so, while a workout speaks with the
 /// screen locked or the app in the background. It plays nothing itself: <see cref="AndroidAudioPlayerAdapter"/> does, in the same process.
-/// Started and stopped by <see cref="AndroidAudioSessionAdapter"/>. The notification is low priority, ongoing, localized and opens the app when tapped.
+/// Started and stopped by <see cref="AndroidAudioSessionAdapter"/>; when Android reports explicit task removal, it signals that adapter so the
+/// execution engine saves its checkpoint and ends this session. The notification is low priority, ongoing, localized and opens the app when tapped.
 /// </summary>
 [Service(Exported = false, ForegroundServiceType = ForegroundService.TypeMediaPlayback)]
 public sealed class AudioPlaybackService : Service
 {
     private const string ChannelId = "ccw_workout_audio";
     private const int NotificationId = 7101;
+
+    /// <summary>Raised when the user explicitly removes the app task from Recents.</summary>
+    public static event EventHandler? TaskRemoved;
 
     /// <inheritdoc />
     public override IBinder? OnBind(Intent? intent) => null;
@@ -38,6 +42,13 @@ public sealed class AudioPlaybackService : Service
 
         // The workout engine restarts the session when needed; a system-killed service must not come back on its own with no workout running.
         return StartCommandResult.NotSticky;
+    }
+
+    /// <inheritdoc />
+    public override void OnTaskRemoved(Intent? rootIntent)
+    {
+        TaskRemoved?.Invoke(this, EventArgs.Empty);
+        base.OnTaskRemoved(rootIntent);
     }
 
     /// <summary>Looks the string up by name in the running package (store and environment flavours generate different resource ids); the name itself when missing so a gap is visible.</summary>
