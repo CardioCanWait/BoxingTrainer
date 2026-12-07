@@ -29,6 +29,9 @@ public static class PureDailyHomeWorkoutProposals
             .ToDictionary(group => group.Key, group => group.OrderBy(candidate => candidate.Id, StringComparer.Ordinal).ToArray());
         var start = (int)((uint)localDate.DayNumber % (uint)sports.Length);
         var sportOrder = Enumerable.Range(0, sports.Length).Select(index => sports[(index + start) % sports.Length]).ToArray();
+        var activeSources = byGroup.Keys.Select(key => key.Source).Distinct().Count();
+        var heroCycleLength = sports.Length * Math.Max(activeSources, 1);
+        var rotationCycle = (uint)(localDate.DayNumber / heroCycleLength);
         HomeWorkoutProposalSource[] sourceOrder = (localDate.DayNumber / sports.Length) % 2 == 0
             ? [HomeWorkoutProposalSource.Template, HomeWorkoutProposalSource.Curated]
             : [HomeWorkoutProposalSource.Curated, HomeWorkoutProposalSource.Template];
@@ -58,7 +61,7 @@ public static class PureDailyHomeWorkoutProposals
                             continue;
                         }
 
-                        var offset = (int)((uint)localDate.DayNumber % (uint)group.Length);
+                        var offset = (int)(rotationCycle % (uint)group.Length);
                         for (var index = 0; index < group.Length; index++)
                         {
                             var candidate = group[(index + offset) % group.Length];

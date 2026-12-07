@@ -175,8 +175,8 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         var template = PureWorkoutTemplateCatalog.Find(plan.TemplateId);
-        var title = template is null ? GoalTitle(plan.Objective) : TemplateName(template.Id);
-        var description = template is null ? GoalDescription(plan.Objective) : TemplateDescription(template.Id);
+        var title = template is null ? ObjectiveName(plan.Objective) : TemplateName(template.Id);
+        var description = template is null ? ProposalDescription(plan.Objective) : TemplateDescription(template.Id);
         return new GoalCard(title, description, SportSummary(plan), GoalImage(plan.Objective), plan, position);
     }
 
@@ -261,6 +261,14 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         "interval-burner" => AppResources.TemplateIntervalBurnerDescription,
         "fight-simulation" => AppResources.TemplateFightSimulationDescription,
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown template."),
+    };
+
+    private string ProposalDescription(WorkoutObjective objective) => objective switch
+    {
+        WorkoutObjective.Power => AppResources.TemplatePowerRoundsDescription,
+        WorkoutObjective.FightOriented => AppResources.TemplateFightSimulationDescription,
+        WorkoutObjective.SpeedAndExplosiveness or WorkoutObjective.MixedConditioning => string.Empty,
+        _ => GoalDescription(objective),
     };
 
     private static string Name(string techniqueId, bool leadIsLeft) => techniqueId switch
