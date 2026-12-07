@@ -6,7 +6,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 public sealed class AndroidAppTaskRemovalAdapter : IAppTaskRemovalPort
 {
     /// <inheritdoc />
-    public event EventHandler? TaskRemoved
+    public event Func<Task>? TaskRemoved
     {
         add => AudioPlaybackService.TaskRemoved += value;
         remove => AudioPlaybackService.TaskRemoved -= value;

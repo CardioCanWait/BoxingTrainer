@@ -70,7 +70,7 @@ public sealed class ActiveWorkoutRegistry
             _run = create(snapshot => SnapshotChanged?.Invoke(this, snapshot));
             if (_appTaskRemoval is not null)
             {
-                _appTaskRemoval.TaskRemoved += OnTaskRemoved;
+                _appTaskRemoval.TaskRemoved += OnTaskRemovedAsync;
             }
 
             _task = CompleteAndUnsubscribeAsync(_run.ExecuteAsync());
@@ -88,19 +88,25 @@ public sealed class ActiveWorkoutRegistry
         {
             if (_appTaskRemoval is not null)
             {
-                _appTaskRemoval.TaskRemoved -= OnTaskRemoved;
+                _appTaskRemoval.TaskRemoved -= OnTaskRemovedAsync;
             }
         }
     }
 
-    private void OnTaskRemoved(object? sender, EventArgs args)
+    private async Task OnTaskRemovedAsync()
     {
         WorkoutRun? run;
+        Task<WorkoutRunSummary>? task;
         lock (_gate)
         {
-            run = _task is { IsCompleted: false } ? _run : null;
+            task = _task is { IsCompleted: false } ? _task : null;
+            run = task is null ? null : _run;
         }
 
-        run?.Interrupt();
+        if (run is not null && task is not null)
+        {
+            run.Interrupt();
+            await task.ConfigureAwait(false);
+        }
     }
 }

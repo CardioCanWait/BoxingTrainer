@@ -12,21 +12,21 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 /// <summary>
 /// Foreground service of type <c>mediaPlayback</c> that exists only to keep the app process running, and visibly so, while a workout speaks with the
 /// screen locked or the app in the background. It plays nothing itself: <see cref="AndroidAudioPlayerAdapter"/> does, in the same process.
-/// Started and stopped by <see cref="AndroidAudioSessionAdapter"/>; when Android reports explicit task removal, it signals that adapter so the
-/// execution engine saves its checkpoint and ends this session. The notification is low priority, ongoing, localized and opens the app when tapped.
+/// Started and stopped by <see cref="AndroidAudioSessionAdapter"/>; when Android reports explicit task removal, the
+/// <see cref="AndroidAppTaskRemovalAdapter"/> awaits the execution engine saving its checkpoint before this session ends. The notification is low priority, ongoing, localized and opens the app when tapped.
 /// </summary>
 [Service(Exported = false, ForegroundServiceType = ForegroundService.TypeMediaPlayback)]
 public sealed class AudioPlaybackService : Service
 {
     private const string ChannelId = "ccw_workout_audio";
     private const int NotificationId = 7101;
-    private static int _taskRemoved;
+    private static int _taskRemovalState;
 
     /// <summary>Raised when the user explicitly removes the app task from Recents.</summary>
-    internal static event EventHandler? TaskRemoved;
+    internal static event Func<Task>? TaskRemoved;
 
     /// <summary>Allows a new workout session to start its foreground service after a previous task dismissal.</summary>
-    internal static void PrepareForSession() => Volatile.Write(ref _taskRemoved, 0);
+    internal static void PrepareForSession() => Volatile.Write(ref _taskRemovalState, 0);
 
     /// <inheritdoc />
     public override IBinder? OnBind(Intent? intent) => null;
@@ -34,12 +34,6 @@ public sealed class AudioPlaybackService : Service
     /// <inheritdoc />
     public override StartCommandResult OnStartCommand(Intent? intent, StartCommandFlags flags, int startId)
     {
-        if (Volatile.Read(ref _taskRemoved) != 0)
-        {
-            StopSelf(startId);
-            return StartCommandResult.NotSticky;
-        }
-
         var notification = BuildNotification();
         if (OperatingSystem.IsAndroidVersionAtLeast(29))
         {
@@ -50,17 +44,26 @@ public sealed class AudioPlaybackService : Service
             StartForeground(NotificationId, notification);
         }
 
+        if (Volatile.Read(ref _taskRemovalState) == 2)
+        {
+            StopForeground(StopForegroundFlags.Remove);
+            StopSelf(startId);
+        }
+
         // The workout engine restarts the session when needed; a system-killed service must not come back on its own with no workout running.
         return StartCommandResult.NotSticky;
     }
 
     /// <inheritdoc />
-    public override void OnTaskRemoved(Intent? rootIntent)
+    public override async void OnTaskRemoved(Intent? rootIntent)
     {
-        Volatile.Write(ref _taskRemoved, 1);
+        Volatile.Write(ref _taskRemovalState, 1);
         try
         {
-            TaskRemoved?.Invoke(this, EventArgs.Empty);
+            if (TaskRemoved is { } taskRemoved)
+            {
+                await taskRemoved();
+            }
         }
         catch (Exception exception)
         {
@@ -68,6 +71,7 @@ public sealed class AudioPlaybackService : Service
         }
         finally
         {
+            Volatile.Write(ref _taskRemovalState, 2);
             StopSelf();
             base.OnTaskRemoved(rootIntent);
         }

@@ -35,10 +35,6 @@ public sealed class PlatformCompositionTopologyTests
         {
             Assert.That(source, Does.Contain("IAppTaskRemovalPort"));
         }
-        if (platform == "Android")
-        {
-            Assert.That(source, Does.Contain("IAppTaskRemovalPort"));
-        }
     }
 
     [Test]

@@ -20,8 +20,8 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 /// so nothing is spoken before the user is ready). The technique cue style (names or numbers, from <see cref="VoiceCueStyleService"/>; names when the head provides none) is read when the run starts and can be switched while it runs through <see cref="WorkoutCueStyleService"/>. The user's stance (from <see cref="FighterStanceService"/>; orthodox when the head provides none) is read when the run starts and kept for the whole run. Whether the warm-up explains the workout (<see cref="WarmUpExplanationService"/>; never when the head provides none) is read at the start too. A run that is completed or stopped for good moves <see cref="WarmUpDrawService"/> on, so the next workout gets another warm-up. While a run lasts it holds the platform's <see cref="IAudioSessionPort"/> session, when the head provides one, so speech continues with the screen locked. The run itself (training clock, spoken commands through
 /// <see cref="AudioInstructionService"/>, state machine, history recording, checkpointing) is an internal object registered in the
 /// <see cref="ActiveWorkoutRegistry"/>; the live controls (pause, resume, pace, skip, the two-step stop) live in
-/// <see cref="WorkoutControlService"/> and checkpoint lookup in <see cref="WorkoutRecoveryService"/>. The optional
-/// <see cref="ActiveWorkoutRegistry"/> listens for explicit task removal and interrupts only its active run, preserving the checkpoint while leaving
+/// <see cref="WorkoutControlService"/> and checkpoint lookup in <see cref="WorkoutRecoveryService"/>. The registry listens for explicit task removal when its optional
+/// <see cref="IAppTaskRemovalPort"/> is present and interrupts only its active run, preserving the checkpoint while leaving
 /// ordinary background coaching alone. All time comes from <see cref="TimeProvider"/>, so tests drive
 /// a whole workout with a virtual clock. Register as a singleton.
 /// </summary>

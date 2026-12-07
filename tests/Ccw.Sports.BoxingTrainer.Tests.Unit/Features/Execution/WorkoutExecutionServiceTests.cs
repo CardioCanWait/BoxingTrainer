@@ -218,8 +218,9 @@ public sealed class WorkoutExecutionServiceTests
         await rig.Pump(TimeSpan.FromSeconds(3));
         var playsAtRemoval = rig.Player.Plays.Count;
 
-        rig.TaskLifecycle.RemoveTask();
+        var removal = rig.TaskLifecycle.RemoveTaskAsync();
         var summary = await rig.PumpUntilDone(run, Limit);
+        await removal;
         await rig.Pump(TimeSpan.FromSeconds(5));
         var history = await rig.History.ListAsync();
 
@@ -243,8 +244,9 @@ public sealed class WorkoutExecutionServiceTests
         Assert.That(rig.Player.ActivePlays, Is.GreaterThan(0));
         var playsAtRemoval = rig.Player.Plays.Count;
 
-        rig.TaskLifecycle.RemoveTask();
+        var removal = rig.TaskLifecycle.RemoveTaskAsync();
         var summary = await rig.PumpUntilDone(run, Limit);
+        await removal;
         await rig.Pump(TimeSpan.FromSeconds(5));
 
         Assert.Multiple(() =>
@@ -263,12 +265,13 @@ public sealed class WorkoutExecutionServiceTests
     {
         var rig = new ExecutionTestRig();
         var plan = Plan(SimpleRound("r1", 20));
-        rig.TaskLifecycle.RemoveTask();
+        await rig.TaskLifecycle.RemoveTaskAsync();
         var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
         await rig.Pump(TimeSpan.FromSeconds(3));
 
-        rig.TaskLifecycle.RemoveTask();
+        var removal = rig.TaskLifecycle.RemoveTaskAsync();
         var interrupted = await rig.PumpUntilDone(run, Limit);
+        await removal;
         var checkpoint = rig.Checkpoints.Stored;
         Assert.That(checkpoint, Is.Not.Null);
 
@@ -285,8 +288,9 @@ public sealed class WorkoutExecutionServiceTests
             Assert.That(rig.TaskLifecycle.SubscriberCount, Is.EqualTo(1));
         });
 
-        rig.TaskLifecycle.RemoveTask();
+        var recoveryRemoval = rig.TaskLifecycle.RemoveTaskAsync();
         var recoveredInterruption = await rig.PumpUntilDone(recovered, Limit);
+        await recoveryRemoval;
 
         Assert.Multiple(() =>
         {

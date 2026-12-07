@@ -202,6 +202,14 @@ internal sealed class WorkoutRun
     /// <summary>Requests interruption while preserving the latest checkpoint for an explicit later resume.</summary>
     public void Interrupt()
     {
+        lock (_gate)
+        {
+            if (!_stopConfirmed && !PureExecutionStateMachine.IsTerminal(_state))
+            {
+                _clock.Stop();
+            }
+        }
+
         try
         {
             _cts.Cancel();
