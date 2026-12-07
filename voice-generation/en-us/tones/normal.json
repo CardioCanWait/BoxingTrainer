@@ -2,10 +2,12 @@
   "tone": "normal",
   "description": "Lead-in, warm-up, rests, the closing, and the lines of a round that inform rather than command.",
   "instruction": "A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.",
+  "instruction_sets": {"coach-cues": "workout-command-instructions.txt"},
+  "phrase_instruction_sets": {"feedback.good": "coach-cues"},
   "phrases": {
     "duration.20-seconds": ["Twenty seconds."],
     "duration.30-seconds": ["Thirty seconds."],
-    "feedback.good": ["Good."],
+    "feedback.good": ["Yeah, you’re doing very good!", "Yeah, keep it up!", "Yeah, very good, keep it up!", "That’s right, keep on going!"],
     "feedback.keep-going": ["Keep going."],
     "feedback.slowing-down": ["Okay, slowing down."],
     "feedback.speeding-up": ["Speeding up."],

@@ -33,7 +33,22 @@ REQUEST_FIELDS = ("request_input", "model", "voice", "locale", "responseFormat")
 
 
 def load_tones(locale_folder: Path) -> list[dict]:
-    return [json.loads((locale_folder / "tones" / f"{tone}.json").read_text()) for tone in TONES]
+    tones_folder = locale_folder / "tones"
+    tones = [json.loads((tones_folder / f"{tone}.json").read_text()) for tone in TONES]
+    for tone in tones:
+        instruction_sets = tone.get("instruction_sets", {})
+        phrase_instruction_sets = tone.get("phrase_instruction_sets", {})
+        instructions = {}
+        for name, filename in instruction_sets.items():
+            path = (tones_folder / filename).resolve()
+            if path.parent != tones_folder.resolve():
+                raise ValueError(f"Instruction set must be a file in {tones_folder}: {filename}")
+            instructions[name] = path.read_text().strip()
+        tone["_phrase_instructions"] = {
+            phrase: instructions[instruction_set]
+            for phrase, instruction_set in phrase_instruction_sets.items()
+        }
+    return tones
 
 
 def plan(tones: list[dict]) -> list[dict]:
@@ -42,9 +57,10 @@ def plan(tones: list[dict]) -> list[dict]:
     for tone in tones:
         for key, wordings in tone["phrases"].items():
             category, name = key.split(".")
+            instruction = tone["_phrase_instructions"].get(key, tone["instruction"])
             for take, text in enumerate(wordings, 1):
                 rows.append({"key": key, "tone": tone["tone"], "take": take, "text": text,
-                             "request_input": f"[{tone['instruction']}] {text}", "file": f"{tone['tone']}/{category}/{name}/{take}.mp3"})
+                             "request_input": f"[{instruction}] {text}", "file": f"{tone['tone']}/{category}/{name}/{take}.mp3"})
     return rows
 
 
