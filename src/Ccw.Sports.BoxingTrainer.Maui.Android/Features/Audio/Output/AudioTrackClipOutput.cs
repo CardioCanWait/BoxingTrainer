@@ -5,15 +5,15 @@ using Ccw.Sports.BoxingTrainer.Domain.Audio;
 namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio.Output;
 
 /// <summary>
-/// The app's own <see cref="IAndroidClipOutput"/>: loading a clip finds its recording (<see cref="AndroidVoicePackSource"/>) and unpacks it
-/// (<see cref="DecodedSound"/>) in the background; playing hands the samples to the one <see cref="ContinuousAudioStream"/> that all clips share.
+/// Loads recordings from <see cref="AndroidVoicePackSource"/> and unpacks them as <see cref="DecodedSound"/> in the background; playing hands the samples
+/// to the one <see cref="ContinuousAudioStream"/> that all clips share.
 /// </summary>
-internal sealed class AudioTrackClipOutput(Context context, AudioAttributes attributes) : IAndroidClipOutput
+internal sealed class AudioTrackClipOutput(Context context, AudioAttributes attributes)
 {
     private readonly ContinuousAudioStream _stream = new(context, attributes);
 
-    /// <inheritdoc />
-    public IAndroidClip Load(string assetFolder, AudioFragmentKey key)
+    /// <summary>Gets the recording of <paramref name="key"/> in asset folder <paramref name="assetFolder"/> ready, without making a sound.</summary>
+    public Clip Load(string assetFolder, AudioFragmentKey key)
     {
         var source = AndroidVoicePackSource.Open(context, assetFolder, key);
         var sound = Task.Run(() =>
@@ -26,7 +26,8 @@ internal sealed class AudioTrackClipOutput(Context context, AudioAttributes attr
         return new Clip(_stream, sound);
     }
 
-    private sealed class Clip : IAndroidClip
+    /// <summary>A loaded recording that plays at most once through its owning output's shared stream.</summary>
+    internal sealed class Clip : IDisposable
     {
         private readonly ContinuousAudioStream _stream;
         private readonly Task<DecodedSound> _sound;
