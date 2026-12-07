@@ -149,6 +149,23 @@ public sealed class HomeServiceTests
     }
 
     [Test]
+    public async Task PlanTemplate_DailyOverrideSetsSportAndSeedWithoutChangingSavedTemplateSport()
+    {
+        _preferences.Stored = new UserPreferences([CombatSport.Boxing, CombatSport.MuayThai], TrainingMode.HeavyBag, templateSport: CombatSport.Boxing);
+
+        var plan = await _catalog.Handle(new PlanTemplateWorkoutQuery("power-rounds", CombatSport.MuayThai, 12345));
+
+        Assert.That(plan.Sport, Is.EqualTo(CombatSport.MuayThai));
+        Assert.That(plan.TemplateId, Is.EqualTo("power-rounds"));
+        Assert.That(plan.RandomSeed, Is.EqualTo(12345));
+        Assert.That(_preferences.Stored!.TemplateSport, Is.EqualTo(CombatSport.Boxing));
+    }
+
+    [Test]
+    public void PlanTemplate_RejectsDailySportOutsideUserPreferences() =>
+        Assert.ThrowsAsync<ArgumentException>(() => _catalog.Handle(new PlanTemplateWorkoutQuery("power-rounds", CombatSport.Kickboxing, 12345)));
+
+    [Test]
     public void SelectTemplateSport_NotChosen_Throws() =>
         Assert.ThrowsAsync<ArgumentException>(() => _catalog.Handle(new SelectTemplateSportCommand(CombatSport.Kickboxing)));
 

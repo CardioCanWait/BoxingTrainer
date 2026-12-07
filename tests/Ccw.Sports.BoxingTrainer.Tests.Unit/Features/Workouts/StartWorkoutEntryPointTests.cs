@@ -46,9 +46,9 @@ public sealed class StartWorkoutEntryPointTests
         (_launcher, _sheet) = TestStartWorkout.Create(_navigation);
     }
 
-    private HomeViewModel CreateHomeViewModel()
+    private HomeViewModel CreateHomeViewModel(TimeProvider? time = null)
     {
-        var clock = new MutableClock(DateTimeOffset.UnixEpoch);
+        var clock = time ?? new MutableClock(DateTimeOffset.UnixEpoch);
         var catalog = new WorkoutCatalogService(Preferences(), Planning(), clock, AdaptationFixtures.Service());
         var proposals = new DailyHomeWorkoutProposalService(
             new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()), catalog, Preferences(), clock);
@@ -123,6 +123,28 @@ public sealed class StartWorkoutEntryPointTests
     }
 
     [Test]
+    public async Task Home_FailedReloadClearsThePreviouslyLoadedHeroAndCards()
+    {
+        var clock = new SwitchableClock(DateTimeOffset.UnixEpoch);
+        var viewModel = CreateHomeViewModel(clock);
+        await viewModel.LoadCommand.ExecuteAsync(null);
+        Assert.That(viewModel.HasRecommendation, Is.True);
+        Assert.That(viewModel.HasGoalCards, Is.True);
+
+        clock.Fail = true;
+        await viewModel.LoadCommand.ExecuteAsync(null);
+
+        Assert.That(viewModel.HasFailed, Is.True);
+        Assert.That(viewModel.HasRecommendation, Is.False);
+        Assert.That(viewModel.CardTitle, Is.Empty);
+        Assert.That(viewModel.CardSummary, Is.Empty);
+        Assert.That(viewModel.GoalCards, Is.Empty);
+        Assert.That(viewModel.HasGoalCards, Is.False);
+        await viewModel.StartRecommendedCommand.ExecuteAsync(null);
+        Assert.That(_launcher.Pending, Is.Null);
+    }
+
+    [Test]
     public async Task Templates_TappingATemplatePlansItAndOpensThePopupWithoutStartingIt()
     {
         var catalog = new WorkoutCatalogService(Preferences(), Planning(), new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
@@ -170,5 +192,16 @@ public sealed class StartWorkoutEntryPointTests
         Assert.That(_shown!.Title, Is.EqualTo(row.Title));
         Assert.That(_shown.Subtitle, Is.EqualTo(row.Subtitle));
         await _navigation.DidNotReceive().NavigateToActiveWorkoutAsync();
+    }
+
+    /// <summary>A test clock that can make subsequent proposal loads fail through the same TimeProvider boundary used by Home.</summary>
+    private sealed class SwitchableClock(DateTimeOffset now) : TimeProvider
+    {
+        /// <summary>When true, time reads fail so Home exercises its proposal-load error path.</summary>
+        public bool Fail { get; set; }
+
+        /// <inheritdoc />
+        public override DateTimeOffset GetUtcNow() =>
+            Fail ? throw new InvalidOperationException("The test clock is unavailable.") : now;
     }
 }
