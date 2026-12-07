@@ -53,9 +53,16 @@ public sealed class WorkoutCatalogService(UserPreferencesService preferences, Wo
         var template = PureWorkoutTemplateCatalog.Find(query.TemplateId)
             ?? throw new ArgumentException($"Unknown workout template '{query.TemplateId}'.", nameof(query));
         var prefs = await preferences.Handle(new GetUserPreferencesQuery(), ct).ConfigureAwait(false);
-        var seed = PureRecommendationRequest.SeedForDay(time.GetUtcNow());
-        var request = PureWorkoutTemplateCatalog.ToRequest(template, prefs, seed);
+        var sport = query.Sport ?? prefs.TemplateSport;
+        if (!prefs.Sports.Contains(sport))
+        {
+            throw new ArgumentException($"The user does not train {sport}.", nameof(query));
+        }
+
+        var planningPreferences = query.Sport is null ? prefs : prefs.WithTemplateSport(sport);
+        var seed = query.Seed ?? PureRecommendationRequest.SeedForDay(time.GetUtcNow());
+        var request = PureWorkoutTemplateCatalog.ToRequest(template, planningPreferences, seed);
         var settings = await adaptation.Handle(new GetAdaptationProfileQuery(), ct).ConfigureAwait(false);
-        return planning.Handle(new PlanWorkoutQuery(request.WithComboLengthStep(settings.ComboLengthStep), PureWorkoutTemplateCatalog.PlanId(template, prefs, seed))).Plan;
+        return planning.Handle(new PlanWorkoutQuery(request.WithComboLengthStep(settings.ComboLengthStep), PureWorkoutTemplateCatalog.PlanId(template, planningPreferences, seed))).Plan;
     }
 }

@@ -440,7 +440,7 @@
   </data>
   <data name="HomeRecommendedHeading" xml:space="preserve">
     <value>Today, try this</value>
-    <comment>Small heading of the prominent card on the home screen that offers one workout picked for the user; tapping the card starts it. ccw-localization-max-chars: 32</comment>
+    <comment>Small heading of the prominent Home card for the featured workout selected from today's catalog proposals. ccw-localization-max-chars: 32</comment>
   </data>
   <data name="HomeStartButton" xml:space="preserve">
     <value>Start</value>

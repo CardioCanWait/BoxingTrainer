@@ -36,7 +36,6 @@
                                 <Label Text="{StaticResource IconTimer}" Style="{StaticResource HeroMetadataIcon}" />
                                 <Label Grid.Column="1" Text="{Binding CardSummary}" Style="{StaticResource HeroMetadataText}" LineBreakMode="WordWrap" />
                             </Grid>
-                            <Label Text="{Binding CardReason}" Style="{StaticResource CaptionText}" LineBreakMode="TailTruncation" MaxLines="2" />
                         </VerticalStackLayout>
                         <Grid Grid.Column="1" WidthRequest="136" VerticalOptions="Center">
                             <Button Command="{Binding StartRecommendedCommand}"

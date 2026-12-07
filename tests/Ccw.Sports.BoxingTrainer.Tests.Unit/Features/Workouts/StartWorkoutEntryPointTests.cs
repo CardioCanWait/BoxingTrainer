@@ -1,14 +1,11 @@
 using Ccw.Foundation.Logging.Abstractions;
-using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
-using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
-using Ccw.Sports.BoxingTrainer.Application.Features.Customization.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Home.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
-using Ccw.Sports.BoxingTrainer.Application.Features.Recommendations.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Validation;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels;
@@ -29,8 +26,8 @@ using static Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts.WorkoutPlanFi
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 
 /// <summary>
-/// The screens that open the shared Start Workout pop-up: tapping a recommended card, a template, a curated workout or a favorite must show the pop-up for that workout (title and summary line from the
-/// row, the plan behind it) and must not start anything by itself, while the home screen's Start button still starts the recommended workout in one tap.
+/// The screens that open the shared Start Workout pop-up: tapping a daily Home proposal, template, curated workout or favorite must show the pop-up for that workout (title and summary line from the
+/// row, the plan behind it) and must not start anything by itself, while the Home hero's Start button still starts its featured workout in one tap.
 /// </summary>
 [TestFixture]
 public sealed class StartWorkoutEntryPointTests
@@ -51,13 +48,11 @@ public sealed class StartWorkoutEntryPointTests
 
     private HomeViewModel CreateHomeViewModel()
     {
-        var recommendations = new RecommendationService(
-            Preferences(),
-            new WorkoutHistoryService(new InMemoryWorkoutHistoryPort()),
-            new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()));
         var clock = new MutableClock(DateTimeOffset.UnixEpoch);
-        var home = new HomeService(recommendations, Planning(), clock, new CustomWorkoutService(Preferences(), Planning(), clock, AdaptationFixtures.Service()), AdaptationFixtures.Service());
-        return new HomeViewModel(home, new WorkoutTexts(), _launcher, _sheet, _navigation, Substitute.For<IAppLogger>());
+        var catalog = new WorkoutCatalogService(Preferences(), Planning(), clock, AdaptationFixtures.Service());
+        var proposals = new DailyHomeWorkoutProposalService(
+            new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()), catalog, Preferences(), clock);
+        return new HomeViewModel(proposals, new WorkoutTexts(), _launcher, _sheet, _navigation, Substitute.For<IAppLogger>());
     }
 
     private static FavoriteWorkoutsService NewFavorites() => TestFavoriteWorkouts.Service(new InMemoryFavoriteWorkoutsPort(), new MutableClock(DateTimeOffset.UnixEpoch));
@@ -86,7 +81,7 @@ public sealed class StartWorkoutEntryPointTests
     }
 
     [Test]
-    public async Task Home_LoadsOneGoalCardPerGoalAndTappingOneOpensThePopupForIt()
+    public async Task Home_LoadsFourDailyCompactCardsAndTappingOneOpensThePopupForIt()
     {
         var viewModel = CreateHomeViewModel();
         await viewModel.LoadCommand.ExecuteAsync(null);
@@ -94,7 +89,7 @@ public sealed class StartWorkoutEntryPointTests
         Assert.That(viewModel.HasGoalCards, Is.True);
         Assert.That(viewModel.GoalCards, Has.Count.EqualTo(4));
         Assert.That(viewModel.GoalCards.Select(c => (c.Row, c.Column)), Is.EqualTo(new[] { (0, 0), (0, 1), (1, 0), (1, 1) }));
-        Assert.That(viewModel.GoalCards.Select(c => c.Image), Is.EqualTo(new[] { "goal_technique.jpg", "goal_coordination.jpg", "goal_high_intensity.jpg", "goal_oxygen.jpg" }));
+        Assert.That(viewModel.GoalCards.All(c => !string.IsNullOrWhiteSpace(c.Image)), Is.True);
         Assert.That(viewModel.GoalCards.All(c => c.Title.Length > 0 && c.Description.Length > 0 && c.Summary.Length > 0), Is.True);
 
         var card = viewModel.GoalCards[2];
@@ -103,7 +98,7 @@ public sealed class StartWorkoutEntryPointTests
         Assert.That(_shown, Is.Not.Null);
         Assert.That(_shown!.Title, Is.EqualTo(card.Title));
         Assert.That(_shown.Subtitle, Is.EqualTo(card.Summary));
-        Assert.That(card.Title, Is.EqualTo("HIIT"));
+        Assert.That(card.Title, Is.Not.Empty);
     }
 
     [Test]
