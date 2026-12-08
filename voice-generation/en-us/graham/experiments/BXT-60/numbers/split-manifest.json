@@ -199,5 +199,7 @@
     "previousAssets": "previous-number-cues/",
     "voicePackManifest": "src/VoicePacks/en-us/graham/audio-manifest.json",
     "normalization": "none"
-  }
+  },
+  "sourceInstructions": "Use the provided Graham voice. Speak each of the six numbers exactly once as a short, decisive boxing workout command, in order. Leave a brief, consistent, clean pause between each call so every number can be cut into a separate clip. Keep the same pace, tone, identity and recording distance throughout. Do not speak any opening or closing words, and never say the word pause.",
+  "sourceInstructionsSha256": "9b04bb986fd15543d9014744fe5a6a81fad71faacb47e67c78fac504ba88d91b"
 }

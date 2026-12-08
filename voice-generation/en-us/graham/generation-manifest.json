@@ -226,7 +226,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "40-block-body.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Block body!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Block body!"
       }
     },
     "energetic/technique/block-high/1.mp3": {
@@ -246,7 +246,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "39-block-high.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Block high!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Block high!"
       }
     },
     "energetic/technique/body-cross/1.mp3": {
@@ -306,7 +306,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "09-body-jab.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Body jab!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Body jab!"
       }
     },
     "energetic/technique/burpee/1.mp3": {
@@ -326,7 +326,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "52-burpee.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Burpees!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Burpees!"
       }
     },
     "energetic/technique/check-kick/1.mp3": {
@@ -360,7 +360,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "02-cross.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Cross!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Cross!"
       }
     },
     "energetic/technique/downward-elbow/1.mp3": {
@@ -380,7 +380,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "33-downward-elbow.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Downward elbow!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Downward elbow!"
       }
     },
     "energetic/technique/duck/1.mp3": {
@@ -400,7 +400,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "35-duck.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Duck!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Duck!"
       }
     },
     "energetic/technique/elbow/1.mp3": {
@@ -420,7 +420,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "30-elbow.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Elbow!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Elbow!"
       }
     },
     "energetic/technique/evade-low-kick/1.mp3": {
@@ -460,7 +460,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "23-high-kick.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] High kick!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] High kick!"
       }
     },
     "energetic/technique/hook/1.mp3": {
@@ -480,7 +480,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "03-hook.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Hook!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Hook!"
       }
     },
     "energetic/technique/jab/1.mp3": {
@@ -500,7 +500,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "01-jab.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Jab!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Jab!"
       }
     },
     "energetic/technique/knee/1.mp3": {
@@ -520,7 +520,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "27-knee.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Knee!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Knee!"
       }
     },
     "energetic/technique/lean-back/1.mp3": {
@@ -540,7 +540,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "37-lean-back.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Lean back!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Lean back!"
       }
     },
     "energetic/technique/left-body-hook/1.mp3": {
@@ -560,7 +560,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "12-left-body-hook.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left body hook!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Left body hook!"
       }
     },
     "energetic/technique/left-elbow/1.mp3": {
@@ -580,7 +580,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "31-left-elbow.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left elbow!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Left elbow!"
       }
     },
     "energetic/technique/left-high-kick/1.mp3": {
@@ -600,7 +600,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "24-left-high-kick.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left high kick!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Left high kick!"
       }
     },
     "energetic/technique/left-hook/1.mp3": {
@@ -620,7 +620,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "04-left-hook.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left hook!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Left hook!"
       }
     },
     "energetic/technique/left-knee/1.mp3": {
@@ -640,7 +640,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "28-left-knee.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left knee!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Left knee!"
       }
     },
     "energetic/technique/left-low-kick/1.mp3": {
@@ -660,7 +660,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "18-left-low-kick.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left low kick!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Left low kick!"
       }
     },
     "energetic/technique/left-middle-kick/1.mp3": {
@@ -680,7 +680,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "21-left-middle-kick.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left middle kick!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Left middle kick!"
       }
     },
     "energetic/technique/left-teep/1.mp3": {
@@ -700,7 +700,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "15-left-teep.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left front kick!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Left front kick!"
       }
     },
     "energetic/technique/left-uppercut/1.mp3": {
@@ -720,7 +720,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "07-left-uppercut.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left uppercut!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Left uppercut!"
       }
     },
     "energetic/technique/low-kick/1.mp3": {
@@ -740,7 +740,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "17-low-kick.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Low kick!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Low kick!"
       }
     },
     "energetic/technique/middle-kick/1.mp3": {
@@ -760,7 +760,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "20-middle-kick.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Middle kick!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Middle kick!"
       }
     },
     "energetic/technique/mountain-climber/1.mp3": {
@@ -780,7 +780,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "51-mountain-climber.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Mountain climbers!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Mountain climbers!"
       }
     },
     "energetic/technique/number-1/1.mp3": {
@@ -920,7 +920,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "38-parry.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Parry!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Parry!"
       }
     },
     "energetic/technique/pivot/1.mp3": {
@@ -940,7 +940,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "45-pivot.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Pivot!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Pivot!"
       }
     },
     "energetic/technique/pushup/1.mp3": {
@@ -960,7 +960,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "49-pushup.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Push-ups!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Push-ups!"
       }
     },
     "energetic/technique/right-body-hook/1.mp3": {
@@ -980,7 +980,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "13-right-body-hook.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right body hook!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Right body hook!"
       }
     },
     "energetic/technique/right-elbow/1.mp3": {
@@ -1000,7 +1000,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "32-right-elbow.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right elbow!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Right elbow!"
       }
     },
     "energetic/technique/right-high-kick/1.mp3": {
@@ -1020,7 +1020,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "25-right-high-kick.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right high kick!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Right high kick!"
       }
     },
     "energetic/technique/right-hook/1.mp3": {
@@ -1040,7 +1040,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "05-right-hook.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right hook!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Right hook!"
       }
     },
     "energetic/technique/right-knee/1.mp3": {
@@ -1060,7 +1060,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "29-right-knee.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right knee!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Right knee!"
       }
     },
     "energetic/technique/right-low-kick/1.mp3": {
@@ -1080,7 +1080,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "19-right-low-kick.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right low kick!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Right low kick!"
       }
     },
     "energetic/technique/right-middle-kick/1.mp3": {
@@ -1100,7 +1100,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "22-right-middle-kick.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right middle kick!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Right middle kick!"
       }
     },
     "energetic/technique/right-teep/1.mp3": {
@@ -1120,7 +1120,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "16-right-teep.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right front kick!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Right front kick!"
       }
     },
     "energetic/technique/right-uppercut/1.mp3": {
@@ -1140,7 +1140,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "08-right-uppercut.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right uppercut!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Right uppercut!"
       }
     },
     "energetic/technique/roll/1.mp3": {
@@ -1160,7 +1160,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "36-roll.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Roll!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Roll!"
       }
     },
     "energetic/technique/sidestep/1.mp3": {
@@ -1180,7 +1180,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "46-sidestep.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Sidestep!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Sidestep!"
       }
     },
     "energetic/technique/slip/1.mp3": {
@@ -1200,7 +1200,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "34-slip.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Slip!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Slip!"
       }
     },
     "energetic/technique/sprawl/1.mp3": {
@@ -1220,7 +1220,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "48-sprawl.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Sprawls!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Sprawls!"
       }
     },
     "energetic/technique/squat-jump/1.mp3": {
@@ -1240,7 +1240,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "50-squat-jump.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Squat jumps!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Squat jumps!"
       }
     },
     "energetic/technique/step-back/1.mp3": {
@@ -1260,7 +1260,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "43-step-back.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Step back!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Step back!"
       }
     },
     "energetic/technique/step-forward/1.mp3": {
@@ -1280,7 +1280,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "44-step-forward.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Step forward!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Step forward!"
       }
     },
     "energetic/technique/switch-kick/1.mp3": {
@@ -1300,7 +1300,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "26-switch-kick.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Switch kick!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Switch kick!"
       }
     },
     "energetic/technique/switch-stance/1.mp3": {
@@ -1320,7 +1320,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "47-switch-stance.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Switch stance!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Switch stance!"
       }
     },
     "energetic/technique/teep/1.mp3": {
@@ -1340,7 +1340,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "14-teep.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Front kick!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Front kick!"
       }
     },
     "energetic/technique/uppercut/1.mp3": {
@@ -1360,7 +1360,7 @@
         "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
         "splitFile": "06-uppercut.mp3",
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Uppercut!"
+        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Uppercut!"
       }
     },
     "energetic/transition/finisher/1.mp3": {

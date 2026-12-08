@@ -125,9 +125,12 @@ def outdated(rows: list[dict], recorded: dict, voice: dict, source: Path) -> lis
         except (json.JSONDecodeError, OSError) as exception:
             raise invalid(f"source metadata or split manifest cannot be read ({exception})") from exception
         generation_id = split_source.get("sourceGenerationId")
+        source_instructions = source_metadata.get("instructions")
         if (source_metadata.get("generation_id") != generation_id
                 or split_manifest.get("sourceGenerationId") != generation_id
                 or source_metadata.get("text") != split_manifest.get("spokenText")
+                or not isinstance(source_instructions, str)
+                or source_instructions != split_manifest.get("sourceInstructions")
                 or entry.get("request_input") != source_metadata.get("request_input")
                 or [source_metadata.get(name) for name in ("model", "voice", "locale")]
                 != [voice[name] for name in ("model", "voice", "locale")]
@@ -139,6 +142,9 @@ def outdated(rows: list[dict], recorded: dict, voice: dict, source: Path) -> lis
         source_hash = hashlib.sha256(source_file.read_bytes()).hexdigest()
         if split_manifest.get("sourceSha256") != source_hash:
             raise invalid("continuous take hash differs from its split manifest")
+        instructions_hash = hashlib.sha256(source_instructions.encode()).hexdigest()
+        if split_manifest.get("sourceInstructionsSha256") != instructions_hash:
+            raise invalid("source instructions hash differs from its split manifest")
 
         split_file = split_source.get("splitFile")
         if not isinstance(split_file, str) or not split_file:

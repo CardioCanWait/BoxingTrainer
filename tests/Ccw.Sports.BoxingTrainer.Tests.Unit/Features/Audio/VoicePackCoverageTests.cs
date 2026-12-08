@@ -90,6 +90,13 @@ public sealed class VoicePackCoverageTests
         Assert.That(sourceMetadata.RootElement.GetProperty("generation_id").GetString(), Is.EqualTo(sourceGenerationId), $"{voice.Folder}/{file}");
         Assert.That(splitManifest.RootElement.GetProperty("sourceGenerationId").GetString(), Is.EqualTo(sourceGenerationId), $"{voice.Folder}/{file}");
         Assert.That(sourceMetadata.RootElement.GetProperty("text").GetString(), Is.EqualTo(splitManifest.RootElement.GetProperty("spokenText").GetString()), $"{voice.Folder}/{file} source text");
+        var sourceInstructions = sourceMetadata.RootElement.GetProperty("instructions").GetString();
+        Assert.That(sourceInstructions, Is.EqualTo(splitManifest.RootElement.GetProperty("sourceInstructions").GetString()), $"{voice.Folder}/{file} source instructions");
+        if (sourceInstructions is not null)
+        {
+            var instructionsHash = Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(sourceInstructions)));
+            Assert.That(instructionsHash, Is.EqualTo(splitManifest.RootElement.GetProperty("sourceInstructionsSha256").GetString()), $"{voice.Folder}/{file} source instructions hash");
+        }
         var sourceHash = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(sourceFile)));
         Assert.That(sourceHash, Is.EqualTo(splitManifest.RootElement.GetProperty("sourceSha256").GetString()), $"{voice.Folder}/{file} take hash");
         Assert.That(recording.GetProperty("request_input").GetString(), Is.EqualTo(sourceMetadata.RootElement.GetProperty("request_input").GetString()), $"{voice.Folder}/{file}");

@@ -2175,5 +2175,7 @@
         ]
       }
     }
-  ]
+  ],
+  "sourceInstructions": "Use the same Graham voice as the approved number take. Speak these 52 cues exactly once, in order, as short, decisive boxing workout commands. Give every cue the same energetic emphasis and pace. Leave a brief, consistent, clean pause between each cue so the recording can be split into separate clips. Keep the same tone, identity and recording distance throughout. Do not speak any opening or closing words, and never say the word pause.",
+  "sourceInstructionsSha256": "d3d52cdbde01b81d3dfd19eb16ccacb8799423f545efef96c60e4d48c473a2a1"
 }
