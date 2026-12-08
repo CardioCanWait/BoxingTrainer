@@ -91,10 +91,50 @@ def drop_unlisted(rows: list[dict], recorded: dict, manifest_path: Path, folders
 
 def outdated(rows: list[dict], recorded: dict, voice: dict, source: Path) -> list[dict]:
     """The rows that have to be generated again."""
+    voice_folder = source.parent
+
+    def split_source_is_current(row: dict, entry: dict) -> bool:
+        split_source = entry.get("splitSource")
+        if not split_source or entry.get("text") != row["text"] or entry.get("key") != row["key"]:
+            return False
+
+        source_file = voice_folder / split_source["sourceFile"]
+        source_metadata_path = Path(f"{source_file}.metadata.json")
+        split_manifest_path = voice_folder / split_source["splitManifest"]
+        if not source_metadata_path.is_file() or not split_manifest_path.is_file():
+            return False
+
+        source_metadata = json.loads(source_metadata_path.read_text())
+        split_manifest = json.loads(split_manifest_path.read_text())
+        generation_id = split_source.get("sourceGenerationId")
+        if (source_metadata.get("generation_id") != generation_id
+                or split_manifest.get("sourceGenerationId") != generation_id
+                or entry.get("request_input") != source_metadata.get("request_input")
+                or [source_metadata.get(name) for name in ("model", "voice", "locale")]
+                != [voice[name] for name in ("model", "voice", "locale")]
+                or source_metadata.get("response_format") != voice["responseFormat"]
+                or [entry.get(name) for name in REQUEST_FIELDS[1:]]
+                != [voice[name] for name in REQUEST_FIELDS[1:]]):
+            return False
+
+        split_file = split_source.get("splitFile")
+        split_audio = split_manifest_path.parent / split_file
+        recorded_audio = source / row["file"]
+        for clip in split_manifest.get("clips", []):
+            if (clip.get("cueKey") != row["key"] or clip.get("file") != split_file
+                    or clip.get("spokenText") != row["text"] or not split_audio.is_file()):
+                continue
+            return (clip.get("sha256") == hashlib.sha256(split_audio.read_bytes()).hexdigest()
+                    and split_audio.read_bytes() == recorded_audio.read_bytes())
+        return False
+
     def current(row: dict) -> bool:
         entry = recorded.get(row["file"])
-        return (entry is not None and (source / row["file"]).is_file()
-                and [entry.get(name) for name in REQUEST_FIELDS] == [row["request_input"], *(voice[name] for name in REQUEST_FIELDS[1:])])
+        if entry is None or not (source / row["file"]).is_file():
+            return False
+        if entry.get("splitSource"):
+            return split_source_is_current(row, entry)
+        return [entry.get(name) for name in REQUEST_FIELDS] == [row["request_input"], *(voice[name] for name in REQUEST_FIELDS[1:])]
 
     return [row for row in rows if not current(row)]
 

@@ -140,10 +140,37 @@
       "key": "feedback.good",
       "tone": "normal",
       "take": 1,
-      "durationMs": 625,
+      "durationMs": 2172,
       "leadingSilenceMs": 30,
-      "trailingSilenceMs": 86,
-      "sha256": "d89bc44ec046f17168353290832d54937c33a4f4cf42776158eada2dffce7080"
+      "trailingSilenceMs": 81,
+      "sha256": "8441144b871193921f6b452f96f177b73a9835a525f6550f083d15b46f4ca1ec"
+    },
+    {
+      "key": "feedback.good",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 1412,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 81,
+      "sha256": "7a3867b8dc295fd77cf0deaa649750103ace12346e242c026381d4c9e259c8d4"
+    },
+    {
+      "key": "feedback.good",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 2128,
+      "leadingSilenceMs": 40,
+      "trailingSilenceMs": 80,
+      "sha256": "e88963a41f38f1573d53da156d0c33ee36885d2761aa8ebeef6317e2f2689ed2"
+    },
+    {
+      "key": "feedback.good",
+      "tone": "normal",
+      "take": 4,
+      "durationMs": 1992,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 81,
+      "sha256": "f84f7318d6d5b5640f972335b64214843afa3dce2253bf02070ab4b4cf2bcfd2"
     },
     {
       "key": "feedback.keep-going",
@@ -294,8 +321,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1271,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 133,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 0,
       "sha256": "bd4b0061a3075e55f0ae07a43a9c420503b503ad534a67369789025eb80ca6e4"
     },
     {
@@ -303,7 +330,7 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1474,
-      "leadingSilenceMs": 77,
+      "leadingSilenceMs": 0,
       "trailingSilenceMs": 90,
       "sha256": "ee2913b491b9b1d3e13738191a07887753f559c66967813adab1447521d49e4f"
     },
@@ -312,8 +339,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1338,
-      "leadingSilenceMs": 52,
-      "trailingSilenceMs": 91,
+      "leadingSilenceMs": 40,
+      "trailingSilenceMs": 90,
       "sha256": "8b625d6d72aca42e60b4ec2132e76e497d7c4f1820eb2bead902215f989e3bf0"
     },
     {
@@ -321,8 +348,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1247,
-      "leadingSilenceMs": 41,
-      "trailingSilenceMs": 143,
+      "leadingSilenceMs": 40,
+      "trailingSilenceMs": 90,
       "sha256": "fb3d424b32c83deb41e38bd4c296ce69d18cba4e5407c68016970b04933a5621"
     },
     {
@@ -330,8 +357,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1335,
-      "leadingSilenceMs": 112,
-      "trailingSilenceMs": 169,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 90,
       "sha256": "495557b6b1f7da2de0212e336b9b9111ab0c51f4d470f7ff4b97bc4c3a6a664a"
     },
     {
@@ -348,8 +375,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1133,
-      "leadingSilenceMs": 34,
-      "trailingSilenceMs": 106,
+      "leadingSilenceMs": 33,
+      "trailingSilenceMs": 81,
       "sha256": "e4fefac6ea1c8db48f7821e93d58a17dfe901da8e65c6bc23b361513fe9c67b4"
     },
     {
@@ -384,8 +411,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1089,
-      "leadingSilenceMs": 37,
-      "trailingSilenceMs": 119,
+      "leadingSilenceMs": 32,
+      "trailingSilenceMs": 113,
       "sha256": "a4c0addfc7cc105099c3f9efaa124240f1d51a0470929d7d05680eda96b3eaf5"
     },
     {
@@ -420,8 +447,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 700,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 99,
+      "leadingSilenceMs": 28,
+      "trailingSilenceMs": 0,
       "sha256": "b9046d33f923bfaa4cc1608af3c65baa620beb367f57e74b7130e4e6adbe8c8d"
     },
     {
@@ -438,8 +465,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1656,
-      "leadingSilenceMs": 41,
-      "trailingSilenceMs": 139,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 95,
       "sha256": "a64d22bf43ec45a7dae5bdac17e24fae214d103f7fb712a7590294ae9da9f401"
     },
     {
@@ -447,8 +474,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 880,
-      "leadingSilenceMs": 97,
-      "trailingSilenceMs": 90,
+      "leadingSilenceMs": 25,
+      "trailingSilenceMs": 0,
       "sha256": "7b67efe5e91a3f0b17c436552f49260d80c8aa117b374af9e033daf5d4b55723"
     },
     {
@@ -456,9 +483,18 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1056,
-      "leadingSilenceMs": 167,
-      "trailingSilenceMs": 140,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 90,
       "sha256": "b7b53426a1b87faa590d8879576c8bfa6a3de0d5fb4f31d21bba1a23c20928cd"
+    },
+    {
+      "key": "technique.evade-low-kick",
+      "tone": "energetic",
+      "take": 1,
+      "durationMs": 1255,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 61,
+      "sha256": "7faab602a37deb0f83ce5a8591475933867b7b26cd59134d1dd499b6abdd54e6"
     },
     {
       "key": "technique.forward-lunges",
@@ -474,8 +510,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1103,
-      "leadingSilenceMs": 116,
-      "trailingSilenceMs": 83,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 80,
       "sha256": "4f4bb50b4fcc9aae60ed2705dbb5205c72eeb7490ce08e7950207c4fd66984d5"
     },
     {
@@ -501,8 +537,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 561,
-      "leadingSilenceMs": 41,
-      "trailingSilenceMs": 125,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 44,
       "sha256": "fe706f7db68d89115aec3c63d3c5826c91a4ddf92778f3d59b7c7db7c4a5f6fc"
     },
     {
@@ -528,8 +564,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 620,
-      "leadingSilenceMs": 33,
-      "trailingSilenceMs": 93,
+      "leadingSilenceMs": 31,
+      "trailingSilenceMs": 25,
       "sha256": "b678e685a027738d713e34b28429e94b5e5d90c989f170e125a2a7828bfa5164"
     },
     {
@@ -546,8 +582,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 872,
-      "leadingSilenceMs": 106,
-      "trailingSilenceMs": 132,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 40,
       "sha256": "0d972cdf017fd508f50e7f9d41872d3624a0bc8f920e0830c88cfd8317b4322d"
     },
     {
@@ -573,8 +609,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1262,
-      "leadingSilenceMs": 111,
-      "trailingSilenceMs": 138,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 78,
       "sha256": "d15679f9bcccfc7d4ca6c8dac31fc5f26f5827df2f4e9b0f4def190b8ee5c30c"
     },
     {
@@ -582,8 +618,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1343,
-      "leadingSilenceMs": 110,
-      "trailingSilenceMs": 91,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 90,
       "sha256": "7ca4543b2aff3976c419a59c77f05a23c8bed72e808187a23171aec19e9e2648"
     },
     {
@@ -591,8 +627,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1370,
-      "leadingSilenceMs": 127,
-      "trailingSilenceMs": 110,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 91,
       "sha256": "613dcff2e3b8bdc5e482ebefdb0edaede36145299acbea3fcd32b7b193223e3b"
     },
     {
@@ -600,8 +636,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1299,
-      "leadingSilenceMs": 38,
-      "trailingSilenceMs": 83,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 0,
       "sha256": "0b19b0d8aa60ee3b5b970d1e753003c62881424aa7e8fe5e6f6cf759dfe7e591"
     },
     {
@@ -609,8 +645,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 885,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 144,
+      "leadingSilenceMs": 30,
+      "trailingSilenceMs": 104,
       "sha256": "cf317f05cdd9724bcdc66d7741863d7d6bc1bb0082014a1d30200ee3bb479c88"
     },
     {
@@ -618,8 +654,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1146,
-      "leadingSilenceMs": 133,
-      "trailingSilenceMs": 108,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 27,
       "sha256": "cfc5c98e44190d60f72a7e38a8e38c729d3409ed39add22b79da02435bc571d2"
     },
     {
@@ -627,8 +663,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1588,
-      "leadingSilenceMs": 235,
-      "trailingSilenceMs": 180,
+      "leadingSilenceMs": 48,
+      "trailingSilenceMs": 106,
       "sha256": "4d455752e26fffeea21a95e6f55d6703c2b601d8d98f0c31237cb71a02f53745"
     },
     {
@@ -636,8 +672,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1601,
-      "leadingSilenceMs": 192,
-      "trailingSilenceMs": 146,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 90,
       "sha256": "e674ae3aa14e5d50a945d74d71f8abeaa08b3bf56099d96f0b11a023371e9199"
     },
     {
@@ -645,8 +681,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1454,
-      "leadingSilenceMs": 195,
-      "trailingSilenceMs": 144,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 90,
       "sha256": "d7a42dad0cd6c7cbed2c0de4781ef9b4f3247d579e238989c3f9ad8898150ecb"
     },
     {
@@ -654,8 +690,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1308,
-      "leadingSilenceMs": 169,
-      "trailingSilenceMs": 163,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 125,
       "sha256": "2b1111082b4f1d79155bbe0c69abd7e16a894c818845009de91cab995e614ddf"
     },
     {
@@ -672,8 +708,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1085,
-      "leadingSilenceMs": 116,
-      "trailingSilenceMs": 143,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 91,
       "sha256": "8008ea747dc704e13033a67e17c9b08cdd470b17263a12547144ef9efa10c019"
     },
     {
@@ -690,8 +726,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1099,
-      "leadingSilenceMs": 97,
-      "trailingSilenceMs": 106,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 90,
       "sha256": "9017a9ca3e504a53c72778f07ca4dc84abc726791ffedf02ae39832a0cc615a4"
     },
     {
@@ -699,8 +735,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1440,
-      "leadingSilenceMs": 93,
-      "trailingSilenceMs": 85,
+      "leadingSilenceMs": 33,
+      "trailingSilenceMs": 0,
       "sha256": "a4211d0ac8de48ba02b9d597b1095a8259c6d19bf4cf740e0af774c45805a351"
     },
     {
@@ -771,8 +807,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 969,
-      "leadingSilenceMs": 138,
-      "trailingSilenceMs": 142,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 92,
       "sha256": "2a2059c776550be10afcfb95118df096e3951c47c371f5385a1fa2622ab60792"
     },
     {
@@ -780,8 +816,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 931,
-      "leadingSilenceMs": 162,
-      "trailingSilenceMs": 154,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 90,
       "sha256": "d306dec57b92c691688386efd0c5c1417ca03eca96181e1c601a22cf34f8b048"
     },
     {
@@ -799,7 +835,7 @@
       "take": 1,
       "durationMs": 1141,
       "leadingSilenceMs": 40,
-      "trailingSilenceMs": 104,
+      "trailingSilenceMs": 91,
       "sha256": "bbe04dda7bc5d4b684851373324b6c64e26a00a571269ac55096c38f2a5a91c3"
     },
     {
@@ -807,8 +843,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1477,
-      "leadingSilenceMs": 41,
-      "trailingSilenceMs": 140,
+      "leadingSilenceMs": 40,
+      "trailingSilenceMs": 96,
       "sha256": "a46538b7665981f90d56e30e906fc861a665d1d49f0d7b7da7debc2d584dfe1e"
     },
     {
@@ -816,8 +852,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1451,
-      "leadingSilenceMs": 63,
-      "trailingSilenceMs": 137,
+      "leadingSilenceMs": 50,
+      "trailingSilenceMs": 90,
       "sha256": "65f077f52f2519dabec31dd8a709d76407a2ee2c2fd8f19717cf87e2476a8096"
     },
     {
@@ -825,8 +861,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1304,
-      "leadingSilenceMs": 83,
-      "trailingSilenceMs": 92,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 90,
       "sha256": "75f18372fb70f6737b5ee01dd03103d7bc7dc1b965191e8e19d7df817837ccd8"
     },
     {
@@ -834,8 +870,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 956,
-      "leadingSilenceMs": 160,
-      "trailingSilenceMs": 107,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 33,
       "sha256": "9f694f9feba74e13a859d85ef2e74199837eea4cf28f181dbd2501dd9a69d1d7"
     },
     {
@@ -843,8 +879,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1200,
-      "leadingSilenceMs": 108,
-      "trailingSilenceMs": 167,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 0,
       "sha256": "2937255329c3cb11f9dcb37fa4baa7b2bd46aa7f1af9fd95524401dd12c37b46"
     },
     {
@@ -852,8 +888,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1382,
-      "leadingSilenceMs": 90,
-      "trailingSilenceMs": 98,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 0,
       "sha256": "9cad0b21dc25b969401d7eaf13cb05e0a2eca8fb349b0b8741f8f2c2b02a1e71"
     },
     {
@@ -861,8 +897,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1422,
-      "leadingSilenceMs": 87,
-      "trailingSilenceMs": 113,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 80,
       "sha256": "4ac64dabc625ccc109f44641e1a73ac5b9058d683ddedbb3b4f4a5eae92901fb"
     },
     {
@@ -870,8 +906,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1436,
-      "leadingSilenceMs": 166,
-      "trailingSilenceMs": 116,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 0,
       "sha256": "7180577f6ed5912975e29af47e7a1c87470e10e7d01359bc4c21d4bb54d925f2"
     },
     {
@@ -879,8 +915,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1328,
-      "leadingSilenceMs": 152,
-      "trailingSilenceMs": 142,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 93,
       "sha256": "a4ce114c2eef188dff11459963c8e5ff5687060d3d93a3ad64bccade540646c0"
     },
     {
@@ -888,8 +924,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 961,
-      "leadingSilenceMs": 90,
-      "trailingSilenceMs": 130,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 0,
       "sha256": "a98abfe1391c36ef9ff2137612f201da89d9c920b24d9d0306a960c33819d958"
     },
     {
@@ -933,8 +969,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1344,
-      "leadingSilenceMs": 96,
-      "trailingSilenceMs": 103,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 90,
       "sha256": "790df11c857c60755d53b014f8f73f0b13caacf7cc7ab3f631f24996c5d4f74e"
     },
     {
@@ -942,8 +978,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 921,
-      "leadingSilenceMs": 107,
-      "trailingSilenceMs": 97,
+      "leadingSilenceMs": 22,
+      "trailingSilenceMs": 0,
       "sha256": "9458c95148a30af303a2edfa9611a2b10ab109a7da4a2cb1c57b43dd35496baf"
     },
     {
@@ -951,7 +987,7 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1376,
-      "leadingSilenceMs": 112,
+      "leadingSilenceMs": 0,
       "trailingSilenceMs": 90,
       "sha256": "a45996bc0c9d09ad2fb5ec16aa536a496e6979f0b68a573b384951ced5d73b99"
     },
@@ -960,8 +996,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1545,
-      "leadingSilenceMs": 89,
-      "trailingSilenceMs": 112,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 80,
       "sha256": "a4ef3bb013544155b4f0c53f22bf00226e689fec1e13f6aecb135f493e8b04db"
     },
     {
@@ -978,8 +1014,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1332,
-      "leadingSilenceMs": 165,
-      "trailingSilenceMs": 82,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 0,
       "sha256": "6a78e419bb333903197349db8240e4fba5242bbe58dd270ff17d216f210af395"
     },
     {
@@ -987,8 +1023,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1577,
-      "leadingSilenceMs": 81,
-      "trailingSilenceMs": 123,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 66,
       "sha256": "089cc8e689d28fc33c825d6e2245889fd0cec2df68b8b22cc115259333594dd2"
     },
     {
@@ -996,8 +1032,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1298,
-      "leadingSilenceMs": 56,
-      "trailingSilenceMs": 109,
+      "leadingSilenceMs": 43,
+      "trailingSilenceMs": 0,
       "sha256": "89b178ef5d3a93b8adf5cab28081d3730f09ee6c929ba04ce3adcc78fe1ed7b1"
     },
     {
@@ -1005,8 +1041,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1486,
-      "leadingSilenceMs": 44,
-      "trailingSilenceMs": 110,
+      "leadingSilenceMs": 40,
+      "trailingSilenceMs": 0,
       "sha256": "2846ba0e669da4fa568e46980b9bf9e1f4ef87967b593d6daf714490506a0330"
     },
     {
@@ -1014,8 +1050,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1132,
-      "leadingSilenceMs": 181,
-      "trailingSilenceMs": 144,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 97,
       "sha256": "df3bd7c349f4762bc41e1d3b6856707d03db35c789a40095853c8a512eadef03"
     },
     {
@@ -1041,8 +1077,8 @@
       "tone": "energetic",
       "take": 1,
       "durationMs": 1044,
-      "leadingSilenceMs": 216,
-      "trailingSilenceMs": 163,
+      "leadingSilenceMs": 46,
+      "trailingSilenceMs": 90,
       "sha256": "2e161b4cfeaa64cd484cd2ccb03183d0ec8767d6ea309b926326d185fbc390b4"
     },
     {
@@ -2043,15 +2079,6 @@
       "leadingSilenceMs": 30,
       "trailingSilenceMs": 80,
       "sha256": "9be02102b018fac6b95e7c1ad08971c789c4426d862787028476b0630cdba5f2"
-    },
-    {
-      "key": "technique.evade-low-kick",
-      "tone": "energetic",
-      "take": 1,
-      "durationMs": 1255,
-      "leadingSilenceMs": 40,
-      "trailingSilenceMs": 93,
-      "sha256": "7faab602a37deb0f83ce5a8591475933867b7b26cd59134d1dd499b6abdd54e6"
     }
   ]
 }

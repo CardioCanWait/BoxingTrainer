@@ -213,79 +213,115 @@
       "key": "technique.block-body",
       "tone": "energetic",
       "take": 1,
-      "text": "Block body",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Block body",
+      "text": "Block body!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324908-WesE8YvnkHajeB7nCo5a",
-      "completed_at": "2026-12-03T19:08:28+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "40-block-body.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/block-high/1.mp3": {
       "key": "technique.block-high",
       "tone": "energetic",
       "take": 1,
-      "text": "Block high",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Block high",
+      "text": "Block high!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324909-wy3MZJUoHh8DXoD85eF6",
-      "completed_at": "2026-12-03T19:08:29+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "39-block-high.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/body-cross/1.mp3": {
       "key": "technique.body-cross",
       "tone": "energetic",
       "take": 1,
-      "text": "Body cross",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Body cross",
+      "text": "Body cross!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324909-SzXDOiV5eFeqBJcEAHk9",
-      "completed_at": "2026-12-03T19:08:29+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "10-body-cross.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/body-hook/1.mp3": {
       "key": "technique.body-hook",
       "tone": "energetic",
       "take": 1,
-      "text": "Body hook",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Body hook",
+      "text": "Body hook!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324910-gRjwdvSWhHgMgRuRjMgR",
-      "completed_at": "2026-12-03T19:08:30+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "11-body-hook.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/body-jab/1.mp3": {
       "key": "technique.body-jab",
       "tone": "energetic",
       "take": 1,
-      "text": "Body jab",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Body jab",
+      "text": "Body jab!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324910-dQmzVaEAW9th5JiFDLcP",
-      "completed_at": "2026-12-03T19:08:31+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "09-body-jab.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/burpee/1.mp3": {
       "key": "technique.burpee",
       "tone": "energetic",
       "take": 1,
-      "text": "Burpees",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Burpees",
+      "text": "Burpees!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324911-nMPk5cD09uAmZQ1ivCeb",
-      "completed_at": "2026-12-03T19:08:31+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "52-burpee.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/check-kick/1.mp3": {
       "key": "technique.check-kick",
@@ -299,657 +335,976 @@
       "responseFormat": "mp3",
       "generation_id": "gen-tts-1796729288-jF08Go6WB14TyLuc3NuF",
       "completed_at": "2026-12-08T11:28:09+00:00",
-      "instructions": "Use the same Graham voice as the approved number take. Speak this cue exactly once as a short, decisive boxing workout command. Give it energetic emphasis and the same pace. Keep the same tone, identity and recording distance throughout. Do not speak any opening or closing words."
+      "sourceFile": "experiments/BXT-60/shin-block-replacement.mp3"
     },
     "energetic/technique/cross/1.mp3": {
       "key": "technique.cross",
       "tone": "energetic",
       "take": 1,
-      "text": "Cross",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Cross",
+      "text": "Cross!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324912-PolZyB6d3LN3YVCPJ6M6",
-      "completed_at": "2026-12-03T19:08:32+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "02-cross.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/downward-elbow/1.mp3": {
       "key": "technique.downward-elbow",
       "tone": "energetic",
       "take": 1,
-      "text": "Downward elbow",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Downward elbow",
+      "text": "Downward elbow!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324913-KSofQQ6Yx19R8gfEucew",
-      "completed_at": "2026-12-03T19:08:33+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "33-downward-elbow.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/duck/1.mp3": {
       "key": "technique.duck",
       "tone": "energetic",
       "take": 1,
-      "text": "Duck",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Duck",
+      "text": "Duck!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324914-vyMNYys2ZhWP6aHjdW37",
-      "completed_at": "2026-12-03T19:08:34+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "35-duck.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/elbow/1.mp3": {
       "key": "technique.elbow",
       "tone": "energetic",
       "take": 1,
-      "text": "Elbow",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Elbow",
+      "text": "Elbow!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324914-fWev0lWtwmpuHnAdH9Xt",
-      "completed_at": "2026-12-03T19:08:34+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "30-elbow.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
+    },
+    "energetic/technique/evade-low-kick/1.mp3": {
+      "key": "technique.evade-low-kick",
+      "tone": "energetic",
+      "take": 1,
+      "text": "Slide back!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "42-evade-low-kick.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/high-kick/1.mp3": {
       "key": "technique.high-kick",
       "tone": "energetic",
       "take": 1,
-      "text": "High kick",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] High kick",
+      "text": "High kick!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324915-SlIUKhqSM1vx3EKw8AgX",
-      "completed_at": "2026-12-03T19:08:35+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "23-high-kick.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/hook/1.mp3": {
       "key": "technique.hook",
       "tone": "energetic",
       "take": 1,
-      "text": "Hook",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Hook",
+      "text": "Hook!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324915-6W6uMOaeqjGHTVUSwjX4",
-      "completed_at": "2026-12-03T19:08:36+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "03-hook.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/jab/1.mp3": {
       "key": "technique.jab",
       "tone": "energetic",
       "take": 1,
-      "text": "Jab",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Jab",
+      "text": "Jab!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324916-ShjpXaEzG93eustbRWfy",
-      "completed_at": "2026-12-03T19:08:36+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "01-jab.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/knee/1.mp3": {
       "key": "technique.knee",
       "tone": "energetic",
       "take": 1,
-      "text": "Knee",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Knee",
+      "text": "Knee!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324917-2dDGd1ptVVhJxENht8tx",
-      "completed_at": "2026-12-03T19:08:37+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "27-knee.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/lean-back/1.mp3": {
       "key": "technique.lean-back",
       "tone": "energetic",
       "take": 1,
-      "text": "Lean back",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Lean back",
+      "text": "Lean back!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324917-Egrwv0qja0WqMWhwh7m1",
-      "completed_at": "2026-12-03T19:08:37+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "37-lean-back.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/left-body-hook/1.mp3": {
       "key": "technique.left-body-hook",
       "tone": "energetic",
       "take": 1,
-      "text": "Left body hook",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left body hook",
+      "text": "Left body hook!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324918-y4H50IDX1TMjCzMBmMIv",
-      "completed_at": "2026-12-03T19:08:38+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "12-left-body-hook.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/left-elbow/1.mp3": {
       "key": "technique.left-elbow",
       "tone": "energetic",
       "take": 1,
-      "text": "Left elbow",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left elbow",
+      "text": "Left elbow!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324919-X7VrVn6dYjMZBynMwlgM",
-      "completed_at": "2026-12-03T19:08:39+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "31-left-elbow.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/left-high-kick/1.mp3": {
       "key": "technique.left-high-kick",
       "tone": "energetic",
       "take": 1,
-      "text": "Left high kick",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left high kick",
+      "text": "Left high kick!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324919-Xko0CWR35ZIQsXzld0Fg",
-      "completed_at": "2026-12-03T19:08:39+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "24-left-high-kick.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/left-hook/1.mp3": {
       "key": "technique.left-hook",
       "tone": "energetic",
       "take": 1,
-      "text": "Left hook",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left hook",
+      "text": "Left hook!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324920-NZkXmiQQunzKEHZf3qKJ",
-      "completed_at": "2026-12-03T19:08:40+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "04-left-hook.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/left-knee/1.mp3": {
       "key": "technique.left-knee",
       "tone": "energetic",
       "take": 1,
-      "text": "Left knee",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left knee",
+      "text": "Left knee!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324920-GWrfoZPfwZnXF7sbhIef",
-      "completed_at": "2026-12-03T19:08:41+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "28-left-knee.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/left-low-kick/1.mp3": {
       "key": "technique.left-low-kick",
       "tone": "energetic",
       "take": 1,
-      "text": "Left low kick",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left low kick",
+      "text": "Left low kick!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324921-3kK2pOMkRnkgrWPbdBjW",
-      "completed_at": "2026-12-03T19:08:41+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "18-left-low-kick.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/left-middle-kick/1.mp3": {
       "key": "technique.left-middle-kick",
       "tone": "energetic",
       "take": 1,
-      "text": "Left middle kick",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left middle kick",
+      "text": "Left middle kick!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324922-CKXNecNj1K0bZuO4m2C9",
-      "completed_at": "2026-12-03T19:08:42+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "21-left-middle-kick.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/left-teep/1.mp3": {
       "key": "technique.left-teep",
       "tone": "energetic",
       "take": 1,
-      "text": "Left front kick",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left front kick",
+      "text": "Left front kick!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324922-bdlH5jac4a7oBFTBykPH",
-      "completed_at": "2026-12-03T19:08:43+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "15-left-teep.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/left-uppercut/1.mp3": {
       "key": "technique.left-uppercut",
       "tone": "energetic",
       "take": 1,
-      "text": "Left uppercut",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Left uppercut",
+      "text": "Left uppercut!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324923-LpKCnBSIaSfifOVyI9Cb",
-      "completed_at": "2026-12-03T19:08:43+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "07-left-uppercut.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/low-kick/1.mp3": {
       "key": "technique.low-kick",
       "tone": "energetic",
       "take": 1,
-      "text": "Low kick",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Low kick",
+      "text": "Low kick!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324924-p5TwKQOFWi6kUI4IOJtS",
-      "completed_at": "2026-12-03T19:08:44+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "17-low-kick.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/middle-kick/1.mp3": {
       "key": "technique.middle-kick",
       "tone": "energetic",
       "take": 1,
-      "text": "Middle kick",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Middle kick",
+      "text": "Middle kick!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324924-sLACnRO4tKiNw5VkZJKv",
-      "completed_at": "2026-12-03T19:08:44+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "20-middle-kick.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/mountain-climber/1.mp3": {
       "key": "technique.mountain-climber",
       "tone": "energetic",
       "take": 1,
-      "text": "Mountain climbers",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Mountain climbers",
+      "text": "Mountain climbers!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324925-GcMJMiVq8fdL9YzQpUwS",
-      "completed_at": "2026-12-03T19:08:45+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "51-mountain-climber.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/number-1/1.mp3": {
       "key": "technique.number-1",
       "tone": "energetic",
       "take": 1,
-      "text": "One",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] One",
+      "text": "One!",
+      "request_input": "One! Two! Three! Four! Five! Six!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324926-pZcTJNNzW7B1c9PniCu5",
-      "completed_at": "2026-12-03T19:08:46+00:00"
+      "generation_id": "gen-tts-1796676684-VYpq6kbh7fHMW3b76gJG",
+      "completed_at": "2026-12-07T20:51:25+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/numbers-1-to-6.mp3",
+        "splitManifest": "experiments/BXT-60/numbers/split-manifest.json",
+        "splitFile": "number-1.mp3",
+        "sourceGenerationId": "gen-tts-1796676684-VYpq6kbh7fHMW3b76gJG"
+      }
     },
     "energetic/technique/number-2/1.mp3": {
       "key": "technique.number-2",
       "tone": "energetic",
       "take": 1,
-      "text": "Two",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Two",
+      "text": "Two!",
+      "request_input": "One! Two! Three! Four! Five! Six!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324926-ES5XHM0mDh2bPBlmmJoc",
-      "completed_at": "2026-12-03T19:08:46+00:00"
+      "generation_id": "gen-tts-1796676684-VYpq6kbh7fHMW3b76gJG",
+      "completed_at": "2026-12-07T20:51:25+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/numbers-1-to-6.mp3",
+        "splitManifest": "experiments/BXT-60/numbers/split-manifest.json",
+        "splitFile": "number-2.mp3",
+        "sourceGenerationId": "gen-tts-1796676684-VYpq6kbh7fHMW3b76gJG"
+      }
     },
     "energetic/technique/number-3/1.mp3": {
       "key": "technique.number-3",
       "tone": "energetic",
       "take": 1,
-      "text": "Three",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Three",
+      "text": "Three!",
+      "request_input": "One! Two! Three! Four! Five! Six!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324927-E1ijBmacibhE5iDQDqax",
-      "completed_at": "2026-12-03T19:08:47+00:00"
+      "generation_id": "gen-tts-1796676684-VYpq6kbh7fHMW3b76gJG",
+      "completed_at": "2026-12-07T20:51:25+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/numbers-1-to-6.mp3",
+        "splitManifest": "experiments/BXT-60/numbers/split-manifest.json",
+        "splitFile": "number-3.mp3",
+        "sourceGenerationId": "gen-tts-1796676684-VYpq6kbh7fHMW3b76gJG"
+      }
     },
     "energetic/technique/number-4/1.mp3": {
       "key": "technique.number-4",
       "tone": "energetic",
       "take": 1,
-      "text": "Four",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Four",
+      "text": "Four!",
+      "request_input": "One! Two! Three! Four! Five! Six!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324927-mMyHOhHX0UjSl6YdDoia",
-      "completed_at": "2026-12-03T19:08:47+00:00"
+      "generation_id": "gen-tts-1796676684-VYpq6kbh7fHMW3b76gJG",
+      "completed_at": "2026-12-07T20:51:25+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/numbers-1-to-6.mp3",
+        "splitManifest": "experiments/BXT-60/numbers/split-manifest.json",
+        "splitFile": "number-4.mp3",
+        "sourceGenerationId": "gen-tts-1796676684-VYpq6kbh7fHMW3b76gJG"
+      }
     },
     "energetic/technique/number-5/1.mp3": {
       "key": "technique.number-5",
       "tone": "energetic",
       "take": 1,
-      "text": "Five",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Five",
+      "text": "Five!",
+      "request_input": "One! Two! Three! Four! Five! Six!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324928-jY0vitpBmivKqXKj9Q1M",
-      "completed_at": "2026-12-03T19:08:48+00:00"
+      "generation_id": "gen-tts-1796676684-VYpq6kbh7fHMW3b76gJG",
+      "completed_at": "2026-12-07T20:51:25+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/numbers-1-to-6.mp3",
+        "splitManifest": "experiments/BXT-60/numbers/split-manifest.json",
+        "splitFile": "number-5.mp3",
+        "sourceGenerationId": "gen-tts-1796676684-VYpq6kbh7fHMW3b76gJG"
+      }
     },
     "energetic/technique/number-6/1.mp3": {
       "key": "technique.number-6",
       "tone": "energetic",
       "take": 1,
-      "text": "Six",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Six",
+      "text": "Six!",
+      "request_input": "One! Two! Three! Four! Five! Six!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324928-WsEggGKy5UOjfeRgZxZU",
-      "completed_at": "2026-12-03T19:08:48+00:00"
+      "generation_id": "gen-tts-1796676684-VYpq6kbh7fHMW3b76gJG",
+      "completed_at": "2026-12-07T20:51:25+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/numbers-1-to-6.mp3",
+        "splitManifest": "experiments/BXT-60/numbers/split-manifest.json",
+        "splitFile": "number-6.mp3",
+        "sourceGenerationId": "gen-tts-1796676684-VYpq6kbh7fHMW3b76gJG"
+      }
     },
     "energetic/technique/parry/1.mp3": {
       "key": "technique.parry",
       "tone": "energetic",
       "take": 1,
-      "text": "Parry",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Parry",
+      "text": "Parry!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324929-4uygRx69Os788hXplQYO",
-      "completed_at": "2026-12-03T19:08:49+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "38-parry.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/pivot/1.mp3": {
       "key": "technique.pivot",
       "tone": "energetic",
       "take": 1,
-      "text": "Pivot",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Pivot",
+      "text": "Pivot!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324929-4WoTqsrPPoqy5ACgPPmu",
-      "completed_at": "2026-12-03T19:08:50+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "45-pivot.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/pushup/1.mp3": {
       "key": "technique.pushup",
       "tone": "energetic",
       "take": 1,
-      "text": "Push-ups",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Push-ups",
+      "text": "Push-ups!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324930-5Ck8Y9ZzqJjPMTIKYL3m",
-      "completed_at": "2026-12-03T19:08:50+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "49-pushup.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/right-body-hook/1.mp3": {
       "key": "technique.right-body-hook",
       "tone": "energetic",
       "take": 1,
-      "text": "Right body hook",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right body hook",
+      "text": "Right body hook!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324931-FyijtkXqBQ9Y9VdziLqu",
-      "completed_at": "2026-12-03T19:08:51+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "13-right-body-hook.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/right-elbow/1.mp3": {
       "key": "technique.right-elbow",
       "tone": "energetic",
       "take": 1,
-      "text": "Right elbow",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right elbow",
+      "text": "Right elbow!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324931-cP5wfOd0fd2Sad43nlQS",
-      "completed_at": "2026-12-03T19:08:51+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "32-right-elbow.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/right-high-kick/1.mp3": {
       "key": "technique.right-high-kick",
       "tone": "energetic",
       "take": 1,
-      "text": "Right high kick",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right high kick",
+      "text": "Right high kick!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324932-oVxKwQdC9zCmOeqVvZBx",
-      "completed_at": "2026-12-03T19:08:52+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "25-right-high-kick.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/right-hook/1.mp3": {
       "key": "technique.right-hook",
       "tone": "energetic",
       "take": 1,
-      "text": "Right hook",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right hook",
+      "text": "Right hook!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324933-vygM9IdnCgGFTZQBWNHm",
-      "completed_at": "2026-12-03T19:08:53+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "05-right-hook.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/right-knee/1.mp3": {
       "key": "technique.right-knee",
       "tone": "energetic",
       "take": 1,
-      "text": "Right knee",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right knee",
+      "text": "Right knee!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324933-FcnfUfVNlRxiPzCnVdXX",
-      "completed_at": "2026-12-03T19:08:53+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "29-right-knee.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/right-low-kick/1.mp3": {
       "key": "technique.right-low-kick",
       "tone": "energetic",
       "take": 1,
-      "text": "Right low kick",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right low kick",
+      "text": "Right low kick!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324934-qIhAeZxlK17pLwWCqcbr",
-      "completed_at": "2026-12-03T19:08:54+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "19-right-low-kick.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/right-middle-kick/1.mp3": {
       "key": "technique.right-middle-kick",
       "tone": "energetic",
       "take": 1,
-      "text": "Right middle kick",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right middle kick",
+      "text": "Right middle kick!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324935-jVC0gryPQ8FgWeNoJ3ba",
-      "completed_at": "2026-12-03T19:08:55+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "22-right-middle-kick.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/right-teep/1.mp3": {
       "key": "technique.right-teep",
       "tone": "energetic",
       "take": 1,
-      "text": "Right front kick",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right front kick",
+      "text": "Right front kick!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324935-p90iOaDJkp2qdHbT2eVK",
-      "completed_at": "2026-12-03T19:08:56+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "16-right-teep.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/right-uppercut/1.mp3": {
       "key": "technique.right-uppercut",
       "tone": "energetic",
       "take": 1,
-      "text": "Right uppercut",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Right uppercut",
+      "text": "Right uppercut!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324936-USSyTRNnaWFZtzGPVwK6",
-      "completed_at": "2026-12-03T19:08:56+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "08-right-uppercut.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/roll/1.mp3": {
       "key": "technique.roll",
       "tone": "energetic",
       "take": 1,
-      "text": "Roll",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Roll",
+      "text": "Roll!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324937-AQUd4ks0VwtF3p7M8y5u",
-      "completed_at": "2026-12-03T19:08:57+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "36-roll.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/sidestep/1.mp3": {
       "key": "technique.sidestep",
       "tone": "energetic",
       "take": 1,
-      "text": "Sidestep",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Sidestep",
+      "text": "Sidestep!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324937-VrDFRDuKA3i85T9aWt9k",
-      "completed_at": "2026-12-03T19:08:58+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "46-sidestep.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/slip/1.mp3": {
       "key": "technique.slip",
       "tone": "energetic",
       "take": 1,
-      "text": "Slip",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Slip",
+      "text": "Slip!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324938-s09CXLMSP4vGsNt1ynw7",
-      "completed_at": "2026-12-03T19:08:58+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "34-slip.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/sprawl/1.mp3": {
       "key": "technique.sprawl",
       "tone": "energetic",
       "take": 1,
-      "text": "Sprawls",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Sprawls",
+      "text": "Sprawls!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324939-p5ehsA1OHVtrsbd8IGHA",
-      "completed_at": "2026-12-03T19:08:59+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "48-sprawl.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/squat-jump/1.mp3": {
       "key": "technique.squat-jump",
       "tone": "energetic",
       "take": 1,
-      "text": "Squat jumps",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Squat jumps",
+      "text": "Squat jumps!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324939-Y6jNAZa47CEBGZLE1y37",
-      "completed_at": "2026-12-03T19:08:59+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "50-squat-jump.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/step-back/1.mp3": {
       "key": "technique.step-back",
       "tone": "energetic",
       "take": 1,
-      "text": "Step back",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Step back",
+      "text": "Step back!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324940-q9cQqP4T0f7PZ9iAEzyf",
-      "completed_at": "2026-12-03T19:09:00+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "43-step-back.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/step-forward/1.mp3": {
       "key": "technique.step-forward",
       "tone": "energetic",
       "take": 1,
-      "text": "Step forward",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Step forward",
+      "text": "Step forward!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324940-khf2QCO9Xcea5sEq7iTY",
-      "completed_at": "2026-12-03T19:09:01+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "44-step-forward.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/switch-kick/1.mp3": {
       "key": "technique.switch-kick",
       "tone": "energetic",
       "take": 1,
-      "text": "Switch kick",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Switch kick",
+      "text": "Switch kick!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324941-coksdFTED8q2rli4ZBQT",
-      "completed_at": "2026-12-03T19:09:01+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "26-switch-kick.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/switch-stance/1.mp3": {
       "key": "technique.switch-stance",
       "tone": "energetic",
       "take": 1,
-      "text": "Switch stance",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Switch stance",
+      "text": "Switch stance!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324942-zFJ2JOLgeprPjPpuwU4i",
-      "completed_at": "2026-12-03T19:09:02+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "47-switch-stance.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/teep/1.mp3": {
       "key": "technique.teep",
       "tone": "energetic",
       "take": 1,
-      "text": "Front kick",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Front kick",
+      "text": "Front kick!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324943-I5ip0dk0fnmj5Dj51Jln",
-      "completed_at": "2026-12-03T19:09:03+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "14-teep.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/technique/uppercut/1.mp3": {
       "key": "technique.uppercut",
       "tone": "energetic",
       "take": 1,
-      "text": "Uppercut",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Uppercut",
+      "text": "Uppercut!",
+      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324943-PoJ2Cs7UsYIHOv18paOc",
-      "completed_at": "2026-12-03T19:09:03+00:00"
+      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+      "completed_at": "2026-12-08T10:09:02+00:00",
+      "splitSource": {
+        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
+        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
+        "splitFile": "06-uppercut.mp3",
+        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq"
+      }
     },
     "energetic/transition/finisher/1.mp3": {
       "key": "transition.finisher",
@@ -1423,14 +1778,53 @@
       "key": "feedback.good",
       "tone": "normal",
       "take": 1,
-      "text": "Good.",
-      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Good.",
+      "text": "Yeah, you\u2019re doing very good!",
+      "request_input": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Yeah, you\u2019re doing very good!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
       "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324865-ixf3LIr6qoIU0BPBhJbs",
-      "completed_at": "2026-12-03T19:07:45+00:00"
+      "generation_id": "gen-tts-1796736514-bBEOI8Bh62ifQkziB3DR",
+      "completed_at": "2026-12-08T13:28:35+00:00"
+    },
+    "normal/feedback/good/2.mp3": {
+      "key": "feedback.good",
+      "tone": "normal",
+      "take": 2,
+      "text": "Yeah, keep it up!",
+      "request_input": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Yeah, keep it up!",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796736515-uaHaQzKpv4aXhSGXw6s5",
+      "completed_at": "2026-12-08T13:28:36+00:00"
+    },
+    "normal/feedback/good/3.mp3": {
+      "key": "feedback.good",
+      "tone": "normal",
+      "take": 3,
+      "text": "Yeah, very good, keep it up!",
+      "request_input": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Yeah, very good, keep it up!",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796736516-LFddbhW4uUcSWAkDpLA3",
+      "completed_at": "2026-12-08T13:28:37+00:00"
+    },
+    "normal/feedback/good/4.mp3": {
+      "key": "feedback.good",
+      "tone": "normal",
+      "take": 4,
+      "text": "That\u2019s right, keep on going!",
+      "request_input": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] That\u2019s right, keep on going!",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1796736517-lwY7zXWSMdpBdf61rWcq",
+      "completed_at": "2026-12-08T13:28:38+00:00"
     },
     "normal/feedback/keep-going/1.mp3": {
       "key": "feedback.keep-going",
