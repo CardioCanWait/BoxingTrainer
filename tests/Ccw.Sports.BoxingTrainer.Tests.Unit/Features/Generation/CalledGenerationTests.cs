@@ -87,6 +87,26 @@ public sealed class CalledGenerationTests
         Assert.That(Calls(Options(SportRuleset.Boxing, SkillLevel.Beginner, 2, emphasis), 60, 4).SelectMany(c => c), Does.Not.Contain("cross"));
     }
 
+    [TestCaseSource(nameof(LowKickRulesets))]
+    public void Flow_CanCallLowKickEvasionWhenLowKicksAreAllowed(SportRuleset ruleset)
+    {
+        var options = Options(ruleset, SkillLevel.Intermediate, seed: 42);
+        var flow = new CalledFlowGenerator(options);
+        var call = flow.TryNextWith(options.CreateRandom("flow"), 5, Catalog.Get("evade-low-kick"));
+
+        Assert.That(call, Is.Not.Null);
+        if (call is { } combination)
+        {
+            Assert.That(combination.Select(technique => technique.Id), Does.Contain("evade-low-kick"));
+        }
+    }
+
+    private static IEnumerable<TestCaseData> LowKickRulesets() =>
+    [
+        new TestCaseData(SportRuleset.KickboxingK1).SetName("Flow_CanCallLowKickEvasionWhenLowKicksAreAllowed(Kickboxing)"),
+        new TestCaseData(SportRuleset.MuayThai).SetName("Flow_CanCallLowKickEvasionWhenLowKicksAreAllowed(MuayThai)"),
+    ];
+
     private static EmphasisProfile Only(params string[] allowed) =>
         Catalog.All.Where(t => !allowed.Contains(t.Id)).Aggregate(EmphasisProfile.Default, (p, t) => p.With(t.Id, TechniqueEmphasis.Excluded));
 
