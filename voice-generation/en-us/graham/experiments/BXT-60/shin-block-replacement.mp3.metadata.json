@@ -1,0 +1,17 @@
+{
+  "id": "technique.check-kick",
+  "text": "Shin block!",
+  "request_input": "Shin block!",
+  "model": "fish-audio/drama-3",
+  "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+  "locale": "en-US",
+  "response_format": "mp3",
+  "instructions": "Use the same Graham voice as the approved number take. Speak this cue exactly once as a short, decisive boxing workout command. Give it energetic emphasis and the same pace. Keep the same tone, identity and recording distance throughout. Do not speak any opening or closing words.",
+  "speed": null,
+  "provider_options": null,
+  "content_type": "audio/mpeg",
+  "generation_id": "gen-tts-1796729288-jF08Go6WB14TyLuc3NuF",
+  "output": "voice-generation/en-us/graham/experiments/BXT-60/shin-block-replacement.mp3",
+  "bytes": 22568,
+  "completed_at": "2026-12-08T11:28:09+00:00"
+}

@@ -256,7 +256,7 @@
         "minimumSilenceMs": 5,
         "durationMs": 956,
         "leadingSilenceMs": 160,
-        "trailingSilenceMs": 106
+        "trailingSilenceMs": 107
       }
     },
     {
@@ -395,7 +395,7 @@
         "minimumSilenceMs": 5,
         "durationMs": 1335,
         "leadingSilenceMs": 112,
-        "trailingSilenceMs": 170
+        "trailingSilenceMs": 169
       }
     },
     {
@@ -640,7 +640,7 @@
         "minimumSilenceMs": 5,
         "durationMs": 1454,
         "leadingSilenceMs": 195,
-        "trailingSilenceMs": 145
+        "trailingSilenceMs": 144
       }
     },
     {
@@ -725,7 +725,7 @@
         "minimumSilenceMs": 5,
         "durationMs": 1085,
         "leadingSilenceMs": 116,
-        "trailingSilenceMs": 142
+        "trailingSilenceMs": 143
       }
     },
     {
@@ -865,7 +865,7 @@
         "minimumSilenceMs": 5,
         "durationMs": 1601,
         "leadingSilenceMs": 192,
-        "trailingSilenceMs": 147
+        "trailingSilenceMs": 146
       }
     },
     {
@@ -1010,7 +1010,7 @@
         "minimumSilenceMs": 5,
         "durationMs": 1304,
         "leadingSilenceMs": 83,
-        "trailingSilenceMs": 93
+        "trailingSilenceMs": 92
       }
     },
     {
@@ -1085,7 +1085,7 @@
         "minimumSilenceMs": 5,
         "durationMs": 872,
         "leadingSilenceMs": 106,
-        "trailingSilenceMs": 133
+        "trailingSilenceMs": 132
       }
     },
     {
@@ -1285,7 +1285,7 @@
         "minimumSilenceMs": 5,
         "durationMs": 1451,
         "leadingSilenceMs": 63,
-        "trailingSilenceMs": 136
+        "trailingSilenceMs": 137
       }
     },
     {
@@ -1314,7 +1314,7 @@
         "minimumSilenceMs": 5,
         "durationMs": 1656,
         "leadingSilenceMs": 41,
-        "trailingSilenceMs": 138
+        "trailingSilenceMs": 139
       }
     },
     {
@@ -1418,7 +1418,7 @@
         "minimumSilenceMs": 5,
         "durationMs": 961,
         "leadingSilenceMs": 90,
-        "trailingSilenceMs": 129
+        "trailingSilenceMs": 130
       }
     },
     {
@@ -1498,7 +1498,7 @@
         "minimumSilenceMs": 5,
         "durationMs": 969,
         "leadingSilenceMs": 138,
-        "trailingSilenceMs": 141
+        "trailingSilenceMs": 142
       }
     },
     {
@@ -1551,89 +1551,117 @@
       "cueKey": "technique.block-body",
       "spokenText": "Block body!",
       "file": "40-block-body.mp3",
-      "sourceStartMs": 46295,
-      "sourceEndMs": 47525,
-      "durationMs": 1230,
+      "sourceStartMs": 45024,
+      "sourceEndMs": 46295,
+      "durationMs": 1271,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
       },
-      "rawSplitSilenceMs": {
-        "leading": 30,
-        "trailing": 80,
-        "internal": [
-          {
-            "startMs": 47,
-            "endMs": 68,
-            "durationMs": 21
-          },
-          {
-            "startMs": 77,
-            "endMs": 146,
-            "durationMs": 69
-          },
-          {
-            "startMs": 450,
-            "endMs": 475,
-            "durationMs": 25
-          },
-          {
-            "startMs": 1008,
-            "endMs": 1074,
-            "durationMs": 66
-          }
-        ]
-      },
-      "trimStartWithinSplitMs": 0,
-      "trimEndWithinSplitMs": 1230,
-      "sha256": "011743dcca51e068a9b8e3273837acb73e5e4899b4a451a648ad0a85e011b983",
+      "sha256": "bd4b0061a3075e55f0ae07a43a9c420503b503ad534a67369789025eb80ca6e4",
       "appCopyMeasurement": {
         "method": "ffmpeg silencedetect on packaged MP3",
         "thresholdDb": -42,
         "minimumSilenceMs": 5,
-        "durationMs": 1230,
+        "durationMs": 1271,
         "leadingSilenceMs": 30,
-        "trailingSilenceMs": 80
+        "trailingSilenceMs": 133
+      },
+      "sourceOverride": {
+        "method": "re-split from the continuous take at the corrected cue boundary",
+        "measuredAppCopySilenceMs": {
+          "leading": 30,
+          "trailing": 133,
+          "internal": [
+            {
+              "startMs": 36,
+              "endMs": 60,
+              "durationMs": 24
+            },
+            {
+              "startMs": 476,
+              "endMs": 489,
+              "durationMs": 13
+            },
+            {
+              "startMs": 498,
+              "endMs": 505,
+              "durationMs": 7
+            },
+            {
+              "startMs": 621,
+              "endMs": 628,
+              "durationMs": 7
+            },
+            {
+              "startMs": 1125,
+              "endMs": 1131,
+              "durationMs": 6
+            }
+          ]
+        }
       }
     },
     {
       "index": 41,
       "cueKey": "technique.check-kick",
-      "spokenText": "Check the kick!",
-      "file": "41-check-kick.mp3",
-      "sourceStartMs": 47487,
-      "sourceEndMs": 48825,
-      "durationMs": 1428,
+      "spokenText": "Shin block!",
+      "file": "41-shin-block.mp3",
+      "sourceStartMs": null,
+      "sourceEndMs": null,
+      "durationMs": 1089,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
       },
       "rawSplitSilenceMs": {
-        "leading": 0,
-        "trailing": 0,
+        "leading": 109,
+        "trailing": 368,
         "internal": [
           {
-            "startMs": 136,
-            "endMs": 163,
-            "durationMs": 27
+            "startMs": 886,
+            "endMs": 960,
+            "durationMs": 74
           },
           {
-            "startMs": 1204,
-            "endMs": 1225,
-            "durationMs": 21
+            "startMs": 1035,
+            "endMs": 1042,
+            "durationMs": 7
           }
         ]
       },
-      "trimStartWithinSplitMs": 0,
-      "trimEndWithinSplitMs": 1338,
-      "sha256": "a2894508aa8210a8dc4189b92dfed2104f561fb9a31957062ae6b3f3d67efc24",
+      "trimStartWithinSplitMs": null,
+      "trimEndWithinSplitMs": null,
+      "sha256": "a4c0addfc7cc105099c3f9efaa124240f1d51a0470929d7d05680eda96b3eaf5",
       "appCopyMeasurement": {
         "method": "ffmpeg silencedetect on packaged MP3",
         "thresholdDb": -42,
         "minimumSilenceMs": 5,
-        "durationMs": 1428,
-        "leadingSilenceMs": 185,
-        "trailingSilenceMs": 124
+        "durationMs": 1089,
+        "leadingSilenceMs": 37,
+        "trailingSilenceMs": 119
+      },
+      "sourceOverride": {
+        "file": "voice-generation/en-us/graham/experiments/BXT-60/shin-block-replacement.mp3",
+        "generationId": "gen-tts-1796729288-jF08Go6WB14TyLuc3NuF",
+        "sourceDurationMs": 1410,
+        "trimMethod": "ffmpeg silenceremove at -42 dB; retained 60 ms leading and 120 ms trailing target silence",
+        "measuredAppCopySilenceMs": {
+          "leading": 37,
+          "trailing": 119,
+          "internal": [
+            {
+              "startMs": 812,
+              "endMs": 887,
+              "durationMs": 75
+            },
+            {
+              "startMs": 962,
+              "endMs": 970,
+              "durationMs": 8
+            }
+          ]
+        }
       }
     },
     {
@@ -1641,44 +1669,40 @@
       "cueKey": "technique.evade-low-kick",
       "spokenText": "Slide back!",
       "file": "42-evade-low-kick.mp3",
-      "sourceStartMs": 48825,
-      "sourceEndMs": 49512,
-      "durationMs": 776,
+      "sourceStartMs": 47641,
+      "sourceEndMs": 48825,
+      "durationMs": 1255,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
       },
-      "rawSplitSilenceMs": {
-        "leading": 0,
-        "trailing": 0,
-        "internal": [
-          {
-            "startMs": 49,
-            "endMs": 84,
-            "durationMs": 35
-          },
-          {
-            "startMs": 111,
-            "endMs": 156,
-            "durationMs": 45
-          },
-          {
-            "startMs": 392,
-            "endMs": 419,
-            "durationMs": 27
-          }
-        ]
-      },
-      "trimStartWithinSplitMs": 0,
-      "trimEndWithinSplitMs": 686,
-      "sha256": "2639f1f25aeb6823776e3fe347fd28251063bcd2b08db376c501c1dd52142bbc",
+      "sha256": "7faab602a37deb0f83ce5a8591475933867b7b26cd59134d1dd499b6abdd54e6",
       "appCopyMeasurement": {
         "method": "ffmpeg silencedetect on packaged MP3",
         "thresholdDb": -42,
         "minimumSilenceMs": 5,
-        "durationMs": 776,
-        "leadingSilenceMs": 170,
-        "trailingSilenceMs": 151
+        "durationMs": 1255,
+        "leadingSilenceMs": 40,
+        "trailingSilenceMs": 93
+      },
+      "sourceOverride": {
+        "method": "re-split from the continuous take at the corrected cue boundary",
+        "measuredAppCopySilenceMs": {
+          "leading": 40,
+          "trailing": 93,
+          "internal": [
+            {
+              "startMs": 1018,
+              "endMs": 1028,
+              "durationMs": 10
+            },
+            {
+              "startMs": 1031,
+              "endMs": 1093,
+              "durationMs": 62
+            }
+          ]
+        }
       }
     },
     {
@@ -1686,90 +1710,131 @@
       "cueKey": "technique.step-back",
       "spokenText": "Step back!",
       "file": "43-step-back.mp3",
-      "sourceStartMs": 49512,
-      "sourceEndMs": 50070,
-      "durationMs": 649,
+      "sourceStartMs": 48825,
+      "sourceEndMs": 50157,
+      "durationMs": 1332,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
       },
-      "rawSplitSilenceMs": {
-        "leading": 0,
-        "trailing": 0,
-        "internal": [
-          {
-            "startMs": 397,
-            "endMs": 452,
-            "durationMs": 55
-          }
-        ]
-      },
-      "trimStartWithinSplitMs": 0,
-      "trimEndWithinSplitMs": 559,
-      "sha256": "6767f928d1ddfdc8fecaf5206692bee171a78e4e90dd0e0436aa9ae4d66463b8",
+      "sha256": "6a78e419bb333903197349db8240e4fba5242bbe58dd270ff17d216f210af395",
       "appCopyMeasurement": {
         "method": "ffmpeg silencedetect on packaged MP3",
         "thresholdDb": -42,
         "minimumSilenceMs": 5,
-        "durationMs": 649,
-        "leadingSilenceMs": 60,
-        "trailingSilenceMs": 90
-      }
+        "durationMs": 1332,
+        "leadingSilenceMs": 165,
+        "trailingSilenceMs": 82
+      },
+      "sourceOverride": {
+        "method": "re-split from the continuous take at the corrected speech boundary",
+        "measuredAppCopySilenceMs": {
+          "leading": 165,
+          "trailing": 82,
+          "internal": [
+            {
+              "startMs": 165,
+              "endMs": 170,
+              "durationMs": 5
+            },
+            {
+              "startMs": 370,
+              "endMs": 420,
+              "durationMs": 49
+            },
+            {
+              "startMs": 620,
+              "endMs": 626,
+              "durationMs": 5
+            },
+            {
+              "startMs": 626,
+              "endMs": 747,
+              "durationMs": 121
+            },
+            {
+              "startMs": 1060,
+              "endMs": 1074,
+              "durationMs": 14
+            },
+            {
+              "startMs": 1075,
+              "endMs": 1140,
+              "durationMs": 66
+            },
+            {
+              "startMs": 1211,
+              "endMs": 1241,
+              "durationMs": 29
+            }
+          ]
+        }
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1332
     },
     {
       "index": 44,
       "cueKey": "technique.step-forward",
       "spokenText": "Step forward!",
       "file": "44-step-forward.mp3",
-      "sourceStartMs": 50070,
-      "sourceEndMs": 51572,
-      "durationMs": 1542,
+      "sourceStartMs": 50157,
+      "sourceEndMs": 51734,
+      "durationMs": 1577,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
       },
-      "rawSplitSilenceMs": {
-        "leading": 0,
-        "trailing": 0,
-        "internal": [
-          {
-            "startMs": 41,
-            "endMs": 63,
-            "durationMs": 22
-          },
-          {
-            "startMs": 114,
-            "endMs": 163,
-            "durationMs": 49
-          },
-          {
-            "startMs": 350,
-            "endMs": 379,
-            "durationMs": 28
-          },
-          {
-            "startMs": 1347,
-            "endMs": 1368,
-            "durationMs": 21
-          },
-          {
-            "startMs": 1371,
-            "endMs": 1392,
-            "durationMs": 21
-          }
-        ]
-      },
-      "trimStartWithinSplitMs": 0,
-      "trimEndWithinSplitMs": 1502,
-      "sha256": "7aa270a9a89d66de76a88673b28b91e09afa9ef54a997ba73ebe3f52561f215a",
+      "sha256": "089cc8e689d28fc33c825d6e2245889fd0cec2df68b8b22cc115259333594dd2",
       "appCopyMeasurement": {
         "method": "ffmpeg silencedetect on packaged MP3",
         "thresholdDb": -42,
         "minimumSilenceMs": 5,
-        "durationMs": 1542,
-        "leadingSilenceMs": 40,
-        "trailingSilenceMs": 162
-      }
+        "durationMs": 1577,
+        "leadingSilenceMs": 81,
+        "trailingSilenceMs": 123
+      },
+      "sourceOverride": {
+        "method": "re-split from the continuous take at the corrected speech boundary",
+        "measuredAppCopySilenceMs": {
+          "leading": 81,
+          "trailing": 123,
+          "internal": [
+            {
+              "startMs": 256,
+              "endMs": 295,
+              "durationMs": 39
+            },
+            {
+              "startMs": 496,
+              "endMs": 530,
+              "durationMs": 35
+            },
+            {
+              "startMs": 581,
+              "endMs": 588,
+              "durationMs": 7
+            },
+            {
+              "startMs": 604,
+              "endMs": 615,
+              "durationMs": 11
+            },
+            {
+              "startMs": 1247,
+              "endMs": 1253,
+              "durationMs": 6
+            },
+            {
+              "startMs": 1253,
+              "endMs": 1451,
+              "durationMs": 197
+            }
+          ]
+        }
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1577
     },
     {
       "index": 45,
@@ -1808,7 +1873,7 @@
         "minimumSilenceMs": 5,
         "durationMs": 931,
         "leadingSilenceMs": 162,
-        "trailingSilenceMs": 153
+        "trailingSilenceMs": 154
       }
     },
     {
@@ -1848,7 +1913,7 @@
         "minimumSilenceMs": 5,
         "durationMs": 1344,
         "leadingSilenceMs": 96,
-        "trailingSilenceMs": 102
+        "trailingSilenceMs": 103
       }
     },
     {
@@ -1992,7 +2057,7 @@
         "minimumSilenceMs": 5,
         "durationMs": 1545,
         "leadingSilenceMs": 89,
-        "trailingSilenceMs": 113
+        "trailingSilenceMs": 112
       }
     },
     {
@@ -2062,31 +2127,53 @@
         "minimumSilenceMs": 5,
         "durationMs": 1133,
         "leadingSilenceMs": 34,
-        "trailingSilenceMs": 107
+        "trailingSilenceMs": 106
       }
     }
   ],
   "manualCorrections": [
     {
       "clipIndices": [
-        39,
         40
       ],
-      "reason": "User-confirmed split defect: the source has an unscripted repeated “Block” between “Block high!” and “Block body!”. Keep the two scripted cues and omit that repeated word.",
+      "reason": "Restored “Block body!” from its spoken interval in the continuous take; the previous cut was incorrectly assigned the following cue audio.",
       "sourceSegmentsMs": {
-        "39-block-high": [
-          43670,
-          45054
-        ],
         "40-block-body": [
-          46295,
-          47525
+          45024,
+          46295
         ]
-      },
-      "omittedSourceSegmentMs": [
-        45054,
-        46295
-      ]
+      }
+    },
+    {
+      "clipIndices": [
+        41
+      ],
+      "reason": "Replaced the awkward “Check the kick!” wording with the user-requested “Shin block!” using a single-phrase recording with the same Drama 3 voice ID.",
+      "replacementSourceFile": "voice-generation/en-us/graham/experiments/BXT-60/shin-block-replacement.mp3",
+      "generationId": "gen-tts-1796729288-jF08Go6WB14TyLuc3NuF",
+      "outputFile": "41-shin-block.mp3"
+    },
+    {
+      "clipIndices": [
+        42,
+        43,
+        44
+      ],
+      "reason": "Re-aligned Slide back, Step back, and Step forward to the corresponding speech intervals after restoring Block body.",
+      "sourceSegmentsMs": {
+        "42-slide-back": [
+          47641,
+          48825
+        ],
+        "43-step-back": [
+          48825,
+          50157
+        ],
+        "44-step-forward": [
+          50157,
+          51734
+        ]
+      }
     }
   ]
 }

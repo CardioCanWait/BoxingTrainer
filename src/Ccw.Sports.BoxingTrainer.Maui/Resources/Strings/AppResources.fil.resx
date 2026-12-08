@@ -1022,7 +1022,7 @@
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Defence: blocking a strike to the body. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueCheckKick" xml:space="preserve">
-    <value>Check the kick</value>
+    <value>Shin block</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Defence: lifting the shin to stop an incoming leg kick. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueLowKickEvade" xml:space="preserve">
