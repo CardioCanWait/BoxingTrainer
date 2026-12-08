@@ -68,8 +68,9 @@ public sealed class VoicePackCoverageTests
         var sourceFile = Path.Combine(voice.Folder, splitSource.GetProperty("sourceFile").GetString()!);
         var sourceMetadataPath = $"{sourceFile}.metadata.json";
         var splitManifestPath = Path.Combine(voice.Folder, splitSource.GetProperty("splitManifest").GetString()!);
-        Assert.That(splitSource.TryGetProperty("configuredRequestInput", out var configuredRequestInput), Is.True, $"{voice.Folder}/{file} configured request");
-        if (configuredRequestInput.ValueKind != JsonValueKind.String)
+        var hasConfiguredRequestInput = splitSource.TryGetProperty("configuredRequestInput", out var configuredRequestInput);
+        Assert.That(hasConfiguredRequestInput && configuredRequestInput.ValueKind == JsonValueKind.String, Is.True, $"{voice.Folder}/{file} configured request must be a string");
+        if (!hasConfiguredRequestInput || configuredRequestInput.ValueKind != JsonValueKind.String)
         {
             return;
         }
