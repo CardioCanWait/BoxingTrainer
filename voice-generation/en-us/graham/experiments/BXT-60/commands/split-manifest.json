@@ -68,7 +68,17 @@
     "shortNoiseMergeMaxMs": 80,
     "minimumInterCuePauseMs": 100,
     "splitPlacement": "midpoint of each of the 51 merged inter-cue silences",
-    "edgePolicy": "remove detected leading/trailing silence while preserving about 30 ms before speech and 80 ms after speech; no loudness normalization"
+    "edgePolicy": "remove detected leading/trailing silence while preserving about 30 ms before speech and 80 ms after speech; no loudness normalization",
+    "appCopyVerification": {
+      "method": "ffmpeg silencedetect applied to each packaged MAUI MP3 after encoding",
+      "silenceThresholdDb": -42,
+      "minimumSilenceMs": 5,
+      "targetEdgeSilenceMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "policy": "Only add quiet edge padding when a measured edge falls below target. Do not remove additional speech or silence from existing clips."
+    }
   },
   "clips": [
     {
@@ -90,7 +100,15 @@
       },
       "trimStartWithinSplitMs": 72,
       "trimEndWithinSplitMs": 692,
-      "sha256": "b678e685a027738d713e34b28429e94b5e5d90c989f170e125a2a7828bfa5164"
+      "sha256": "b678e685a027738d713e34b28429e94b5e5d90c989f170e125a2a7828bfa5164",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 620,
+        "leadingSilenceMs": 33,
+        "trailingSilenceMs": 93
+      }
     },
     {
       "index": 2,
@@ -111,7 +129,15 @@
       },
       "trimStartWithinSplitMs": 62,
       "trimEndWithinSplitMs": 763,
-      "sha256": "b9046d33f923bfaa4cc1608af3c65baa620beb367f57e74b7130e4e6adbe8c8d"
+      "sha256": "b9046d33f923bfaa4cc1608af3c65baa620beb367f57e74b7130e4e6adbe8c8d",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 700,
+        "leadingSilenceMs": 31,
+        "trailingSilenceMs": 99
+      }
     },
     {
       "index": 3,
@@ -138,7 +164,15 @@
       },
       "trimStartWithinSplitMs": 59,
       "trimEndWithinSplitMs": 620,
-      "sha256": "fe706f7db68d89115aec3c63d3c5826c91a4ddf92778f3d59b7c7db7c4a5f6fc"
+      "sha256": "fe706f7db68d89115aec3c63d3c5826c91a4ddf92778f3d59b7c7db7c4a5f6fc",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 561,
+        "leadingSilenceMs": 41,
+        "trailingSilenceMs": 125
+      }
     },
     {
       "index": 4,
@@ -147,7 +181,7 @@
       "file": "04-left-hook.mp3",
       "sourceStartMs": 2075,
       "sourceEndMs": 2962,
-      "durationMs": 795,
+      "durationMs": 885,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -165,7 +199,15 @@
       },
       "trimStartWithinSplitMs": 92,
       "trimEndWithinSplitMs": 887,
-      "sha256": "31e22ddb1f2ac8c1d95dcd492032ce12c77ad45b3723fb81d79025effe3684ed"
+      "sha256": "cf317f05cdd9724bcdc66d7741863d7d6bc1bb0082014a1d30200ee3bb479c88",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 885,
+        "leadingSilenceMs": 31,
+        "trailingSilenceMs": 144
+      }
     },
     {
       "index": 5,
@@ -207,7 +249,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 956,
-      "sha256": "9f694f9feba74e13a859d85ef2e74199837eea4cf28f181dbd2501dd9a69d1d7"
+      "sha256": "9f694f9feba74e13a859d85ef2e74199837eea4cf28f181dbd2501dd9a69d1d7",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 956,
+        "leadingSilenceMs": 160,
+        "trailingSilenceMs": 106
+      }
     },
     {
       "index": 6,
@@ -216,7 +266,7 @@
       "file": "06-uppercut.mp3",
       "sourceStartMs": 3917,
       "sourceEndMs": 4887,
-      "durationMs": 954,
+      "durationMs": 1044,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -234,7 +284,15 @@
       },
       "trimStartWithinSplitMs": 15,
       "trimEndWithinSplitMs": 970,
-      "sha256": "67e04015a1030a8fef8b9fe11d4dd01b0b071b7367f1fafa13a5ea049deebd1b"
+      "sha256": "2e161b4cfeaa64cd484cd2ccb03183d0ec8767d6ea309b926326d185fbc390b4",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1044,
+        "leadingSilenceMs": 216,
+        "trailingSilenceMs": 163
+      }
     },
     {
       "index": 7,
@@ -243,7 +301,7 @@
       "file": "07-left-uppercut.mp3",
       "sourceStartMs": 4887,
       "sourceEndMs": 6105,
-      "durationMs": 1218,
+      "durationMs": 1308,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -255,7 +313,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1218,
-      "sha256": "e0aaf4f175ddf68d2895e4075ada9944e7c2b3e0d85efe4e690bd2dfb74d8410"
+      "sha256": "2b1111082b4f1d79155bbe0c69abd7e16a894c818845009de91cab995e614ddf",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1308,
+        "leadingSilenceMs": 169,
+        "trailingSilenceMs": 163
+      }
     },
     {
       "index": 8,
@@ -264,7 +330,7 @@
       "file": "08-right-uppercut.mp3",
       "sourceStartMs": 6105,
       "sourceEndMs": 7343,
-      "durationMs": 1238,
+      "durationMs": 1328,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -287,7 +353,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1238,
-      "sha256": "e7b93c72324eddc0f0339a8a91f1d56f83c03476019bbaf666780515d635ecf3"
+      "sha256": "a4ce114c2eef188dff11459963c8e5ff5687060d3d93a3ad64bccade540646c0",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1328,
+        "leadingSilenceMs": 152,
+        "trailingSilenceMs": 142
+      }
     },
     {
       "index": 9,
@@ -296,7 +370,7 @@
       "file": "09-body-jab.mp3",
       "sourceStartMs": 7343,
       "sourceEndMs": 8589,
-      "durationMs": 1245,
+      "durationMs": 1335,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -314,7 +388,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1245,
-      "sha256": "4bd4ff866a28f18fc8bdbbe9d28d4a9aa7426fb8433b31c01a75e5f5fe33a87e"
+      "sha256": "495557b6b1f7da2de0212e336b9b9111ab0c51f4d470f7ff4b97bc4c3a6a664a",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1335,
+        "leadingSilenceMs": 112,
+        "trailingSilenceMs": 170
+      }
     },
     {
       "index": 10,
@@ -323,7 +405,7 @@
       "file": "10-body-cross.mp3",
       "sourceStartMs": 8589,
       "sourceEndMs": 9797,
-      "durationMs": 1208,
+      "durationMs": 1338,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -341,7 +423,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1208,
-      "sha256": "2cf852ed06992769f34dca9de21e383d9fb2e7738f6b8062334c8f871e96b8b5"
+      "sha256": "8b625d6d72aca42e60b4ec2132e76e497d7c4f1820eb2bead902215f989e3bf0",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1338,
+        "leadingSilenceMs": 52,
+        "trailingSilenceMs": 91
+      }
     },
     {
       "index": 11,
@@ -350,7 +440,7 @@
       "file": "11-body-hook.mp3",
       "sourceStartMs": 9797,
       "sourceEndMs": 10914,
-      "durationMs": 1117,
+      "durationMs": 1247,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -368,7 +458,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1117,
-      "sha256": "fcdc4ce57cf8a5fdd4525d51e418695539866c4722e0891d1c2951b8e562012a"
+      "sha256": "fb3d424b32c83deb41e38bd4c296ce69d18cba4e5407c68016970b04933a5621",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1247,
+        "leadingSilenceMs": 41,
+        "trailingSilenceMs": 143
+      }
     },
     {
       "index": 12,
@@ -377,7 +475,7 @@
       "file": "12-left-body-hook.mp3",
       "sourceStartMs": 10914,
       "sourceEndMs": 12167,
-      "durationMs": 1253,
+      "durationMs": 1343,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -395,7 +493,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1253,
-      "sha256": "f05853a346c2473ef22d5aa31637a1ab7b1caa9ce6a1cb318bb7869854d55425"
+      "sha256": "7ca4543b2aff3976c419a59c77f05a23c8bed72e808187a23171aec19e9e2648",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1343,
+        "leadingSilenceMs": 110,
+        "trailingSilenceMs": 91
+      }
     },
     {
       "index": 13,
@@ -404,7 +510,7 @@
       "file": "13-right-body-hook.mp3",
       "sourceStartMs": 12167,
       "sourceEndMs": 13515,
-      "durationMs": 1347,
+      "durationMs": 1477,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -432,7 +538,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1347,
-      "sha256": "9c1a033210cdba79e65497af08a063d081ddb61499b40a623a48e5291d8cfe5e"
+      "sha256": "a46538b7665981f90d56e30e906fc861a665d1d49f0d7b7da7debc2d584dfe1e",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1477,
+        "leadingSilenceMs": 41,
+        "trailingSilenceMs": 140
+      }
     },
     {
       "index": 14,
@@ -441,7 +555,7 @@
       "file": "14-teep.mp3",
       "sourceStartMs": 13515,
       "sourceEndMs": 14557,
-      "durationMs": 1042,
+      "durationMs": 1132,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -469,7 +583,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1042,
-      "sha256": "be494b3f4f2097139c10dab4b82feb55937cd7a2ce04a269fe4373a368b1e40a"
+      "sha256": "df3bd7c349f4762bc41e1d3b6856707d03db35c789a40095853c8a512eadef03",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1132,
+        "leadingSilenceMs": 181,
+        "trailingSilenceMs": 144
+      }
     },
     {
       "index": 15,
@@ -478,7 +600,7 @@
       "file": "15-left-teep.mp3",
       "sourceStartMs": 14557,
       "sourceEndMs": 15921,
-      "durationMs": 1364,
+      "durationMs": 1454,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -511,7 +633,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1364,
-      "sha256": "9a9a4bbc6b71e246beacba9c06f9e476ea18a485a2e0f4b81962e4f9e15c59ab"
+      "sha256": "d7a42dad0cd6c7cbed2c0de4781ef9b4f3247d579e238989c3f9ad8898150ecb",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1454,
+        "leadingSilenceMs": 195,
+        "trailingSilenceMs": 145
+      }
     },
     {
       "index": 16,
@@ -553,7 +683,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1436,
-      "sha256": "7180577f6ed5912975e29af47e7a1c87470e10e7d01359bc4c21d4bb54d925f2"
+      "sha256": "7180577f6ed5912975e29af47e7a1c87470e10e7d01359bc4c21d4bb54d925f2",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1436,
+        "leadingSilenceMs": 166,
+        "trailingSilenceMs": 116
+      }
     },
     {
       "index": 17,
@@ -562,7 +700,7 @@
       "file": "17-low-kick.mp3",
       "sourceStartMs": 17357,
       "sourceEndMs": 18351,
-      "durationMs": 995,
+      "durationMs": 1085,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -580,7 +718,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 995,
-      "sha256": "5b6c393e765a1728bddfd196d30f8a5a5ffaa8b384ca527a7a5c0438a84a6f3f"
+      "sha256": "8008ea747dc704e13033a67e17c9b08cdd470b17263a12547144ef9efa10c019",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1085,
+        "leadingSilenceMs": 116,
+        "trailingSilenceMs": 142
+      }
     },
     {
       "index": 18,
@@ -589,7 +735,7 @@
       "file": "18-left-low-kick.mp3",
       "sourceStartMs": 18351,
       "sourceEndMs": 19809,
-      "durationMs": 1458,
+      "durationMs": 1588,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -607,7 +753,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1458,
-      "sha256": "f321e6dfc1f60c8b4c065face32d7da4096cd04053528bd6f29e5847541ecb61"
+      "sha256": "4d455752e26fffeea21a95e6f55d6703c2b601d8d98f0c31237cb71a02f53745",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1588,
+        "leadingSilenceMs": 235,
+        "trailingSilenceMs": 180
+      }
     },
     {
       "index": 19,
@@ -634,7 +788,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1382,
-      "sha256": "9cad0b21dc25b969401d7eaf13cb05e0a2eca8fb349b0b8741f8f2c2b02a1e71"
+      "sha256": "9cad0b21dc25b969401d7eaf13cb05e0a2eca8fb349b0b8741f8f2c2b02a1e71",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1382,
+        "leadingSilenceMs": 90,
+        "trailingSilenceMs": 98
+      }
     },
     {
       "index": 20,
@@ -643,7 +805,7 @@
       "file": "20-middle-kick.mp3",
       "sourceStartMs": 21192,
       "sourceEndMs": 22201,
-      "durationMs": 1009,
+      "durationMs": 1099,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -661,7 +823,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1009,
-      "sha256": "fd7f3a6e058ebb008e7d28ba4fc76ee06ce2d5135d308cd4069663baeac7252f"
+      "sha256": "9017a9ca3e504a53c72778f07ca4dc84abc726791ffedf02ae39832a0cc615a4",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1099,
+        "leadingSilenceMs": 97,
+        "trailingSilenceMs": 106
+      }
     },
     {
       "index": 21,
@@ -670,7 +840,7 @@
       "file": "21-left-middle-kick.mp3",
       "sourceStartMs": 22201,
       "sourceEndMs": 23712,
-      "durationMs": 1511,
+      "durationMs": 1601,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -688,7 +858,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1511,
-      "sha256": "1e8d33a5fe47f0fe9c77cfda81e103f0b7d5e275cc2d6ed4ba93deb8e9f29f21"
+      "sha256": "e674ae3aa14e5d50a945d74d71f8abeaa08b3bf56099d96f0b11a023371e9199",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1601,
+        "leadingSilenceMs": 192,
+        "trailingSilenceMs": 147
+      }
     },
     {
       "index": 22,
@@ -720,7 +898,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1422,
-      "sha256": "4ac64dabc625ccc109f44641e1a73ac5b9058d683ddedbb3b4f4a5eae92901fb"
+      "sha256": "4ac64dabc625ccc109f44641e1a73ac5b9058d683ddedbb3b4f4a5eae92901fb",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1422,
+        "leadingSilenceMs": 87,
+        "trailingSilenceMs": 113
+      }
     },
     {
       "index": 23,
@@ -747,7 +933,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1103,
-      "sha256": "4f4bb50b4fcc9aae60ed2705dbb5205c72eeb7490ce08e7950207c4fd66984d5"
+      "sha256": "4f4bb50b4fcc9aae60ed2705dbb5205c72eeb7490ce08e7950207c4fd66984d5",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1103,
+        "leadingSilenceMs": 116,
+        "trailingSilenceMs": 83
+      }
     },
     {
       "index": 24,
@@ -774,7 +968,15 @@
       },
       "trimStartWithinSplitMs": 228,
       "trimEndWithinSplitMs": 1527,
-      "sha256": "0b19b0d8aa60ee3b5b970d1e753003c62881424aa7e8fe5e6f6cf759dfe7e591"
+      "sha256": "0b19b0d8aa60ee3b5b970d1e753003c62881424aa7e8fe5e6f6cf759dfe7e591",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1299,
+        "leadingSilenceMs": 38,
+        "trailingSilenceMs": 83
+      }
     },
     {
       "index": 25,
@@ -783,7 +985,7 @@
       "file": "25-right-high-kick.mp3",
       "sourceStartMs": 27951,
       "sourceEndMs": 29165,
-      "durationMs": 1214,
+      "durationMs": 1304,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -801,7 +1003,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1214,
-      "sha256": "e80df4c1b9b7c368a441aa553e6bab5584204c37b05f0ce34ae7ba075e84a8ef"
+      "sha256": "75f18372fb70f6737b5ee01dd03103d7bc7dc1b965191e8e19d7df817837ccd8",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1304,
+        "leadingSilenceMs": 83,
+        "trailingSilenceMs": 93
+      }
     },
     {
       "index": 26,
@@ -810,7 +1020,7 @@
       "file": "26-switch-kick.mp3",
       "sourceStartMs": 29165,
       "sourceEndMs": 30423,
-      "durationMs": 1258,
+      "durationMs": 1298,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -833,7 +1043,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1258,
-      "sha256": "08090bdbe4f39b40ffe0270baeb96fe803d03ad63be1c4db96f291291c1069eb"
+      "sha256": "89b178ef5d3a93b8adf5cab28081d3730f09ee6c929ba04ce3adcc78fe1ed7b1",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1298,
+        "leadingSilenceMs": 56,
+        "trailingSilenceMs": 109
+      }
     },
     {
       "index": 27,
@@ -860,7 +1078,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 872,
-      "sha256": "0d972cdf017fd508f50e7f9d41872d3624a0bc8f920e0830c88cfd8317b4322d"
+      "sha256": "0d972cdf017fd508f50e7f9d41872d3624a0bc8f920e0830c88cfd8317b4322d",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 872,
+        "leadingSilenceMs": 106,
+        "trailingSilenceMs": 133
+      }
     },
     {
       "index": 28,
@@ -897,7 +1123,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1146,
-      "sha256": "cfc5c98e44190d60f72a7e38a8e38c729d3409ed39add22b79da02435bc571d2"
+      "sha256": "cfc5c98e44190d60f72a7e38a8e38c729d3409ed39add22b79da02435bc571d2",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1146,
+        "leadingSilenceMs": 133,
+        "trailingSilenceMs": 108
+      }
     },
     {
       "index": 29,
@@ -939,7 +1173,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1200,
-      "sha256": "2937255329c3cb11f9dcb37fa4baa7b2bd46aa7f1af9fd95524401dd12c37b46"
+      "sha256": "2937255329c3cb11f9dcb37fa4baa7b2bd46aa7f1af9fd95524401dd12c37b46",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1200,
+        "leadingSilenceMs": 108,
+        "trailingSilenceMs": 167
+      }
     },
     {
       "index": 30,
@@ -948,7 +1190,7 @@
       "file": "30-elbow.mp3",
       "sourceStartMs": 33641,
       "sourceEndMs": 34607,
-      "durationMs": 966,
+      "durationMs": 1056,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -966,7 +1208,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 966,
-      "sha256": "c63aee2bc4963826acb5cf2125de0442fb0436847a8dc550e74610b39d957621"
+      "sha256": "b7b53426a1b87faa590d8879576c8bfa6a3de0d5fb4f31d21bba1a23c20928cd",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1056,
+        "leadingSilenceMs": 167,
+        "trailingSilenceMs": 140
+      }
     },
     {
       "index": 31,
@@ -975,7 +1225,7 @@
       "file": "31-left-elbow.mp3",
       "sourceStartMs": 34607,
       "sourceEndMs": 35887,
-      "durationMs": 1280,
+      "durationMs": 1370,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -993,7 +1243,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1280,
-      "sha256": "f14a94fd489a5aedd8149c97272d26c805fb36ac1705256b9c41990c259d41f6"
+      "sha256": "613dcff2e3b8bdc5e482ebefdb0edaede36145299acbea3fcd32b7b193223e3b",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1370,
+        "leadingSilenceMs": 127,
+        "trailingSilenceMs": 110
+      }
     },
     {
       "index": 32,
@@ -1002,7 +1260,7 @@
       "file": "32-right-elbow.mp3",
       "sourceStartMs": 35887,
       "sourceEndMs": 37207,
-      "durationMs": 1321,
+      "durationMs": 1451,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -1020,7 +1278,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1321,
-      "sha256": "91b042190ec7f34482fc31d8f11d5d8d9f7dfd0164ba7def6f23d672bdfcc745"
+      "sha256": "65f077f52f2519dabec31dd8a709d76407a2ee2c2fd8f19717cf87e2476a8096",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1451,
+        "leadingSilenceMs": 63,
+        "trailingSilenceMs": 136
+      }
     },
     {
       "index": 33,
@@ -1029,7 +1295,7 @@
       "file": "33-downward-elbow.mp3",
       "sourceStartMs": 37207,
       "sourceEndMs": 38773,
-      "durationMs": 1566,
+      "durationMs": 1656,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -1041,7 +1307,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1566,
-      "sha256": "8e09ba8546e78102c288ffea4d0d039f957e67556da8c25d570802b4972d0f9f"
+      "sha256": "a64d22bf43ec45a7dae5bdac17e24fae214d103f7fb712a7590294ae9da9f401",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1656,
+        "leadingSilenceMs": 41,
+        "trailingSilenceMs": 138
+      }
     },
     {
       "index": 34,
@@ -1073,7 +1347,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 921,
-      "sha256": "9458c95148a30af303a2edfa9611a2b10ab109a7da4a2cb1c57b43dd35496baf"
+      "sha256": "9458c95148a30af303a2edfa9611a2b10ab109a7da4a2cb1c57b43dd35496baf",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 921,
+        "leadingSilenceMs": 107,
+        "trailingSilenceMs": 97
+      }
     },
     {
       "index": 35,
@@ -1100,7 +1382,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 880,
-      "sha256": "7b67efe5e91a3f0b17c436552f49260d80c8aa117b374af9e033daf5d4b55723"
+      "sha256": "7b67efe5e91a3f0b17c436552f49260d80c8aa117b374af9e033daf5d4b55723",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 880,
+        "leadingSilenceMs": 97,
+        "trailingSilenceMs": 90
+      }
     },
     {
       "index": 36,
@@ -1121,7 +1411,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 961,
-      "sha256": "a98abfe1391c36ef9ff2137612f201da89d9c920b24d9d0306a960c33819d958"
+      "sha256": "a98abfe1391c36ef9ff2137612f201da89d9c920b24d9d0306a960c33819d958",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 961,
+        "leadingSilenceMs": 90,
+        "trailingSilenceMs": 129
+      }
     },
     {
       "index": 37,
@@ -1153,7 +1451,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1262,
-      "sha256": "d15679f9bcccfc7d4ca6c8dac31fc5f26f5827df2f4e9b0f4def190b8ee5c30c"
+      "sha256": "d15679f9bcccfc7d4ca6c8dac31fc5f26f5827df2f4e9b0f4def190b8ee5c30c",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1262,
+        "leadingSilenceMs": 111,
+        "trailingSilenceMs": 138
+      }
     },
     {
       "index": 38,
@@ -1162,7 +1468,7 @@
       "file": "38-parry.mp3",
       "sourceStartMs": 42797,
       "sourceEndMs": 43676,
-      "durationMs": 879,
+      "durationMs": 969,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -1185,16 +1491,24 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 879,
-      "sha256": "a1b26549c004df3953e2898b1aab2978ad80218d51cded5c1daa50d6269b64c7"
+      "sha256": "2a2059c776550be10afcfb95118df096e3951c47c371f5385a1fa2622ab60792",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 969,
+        "leadingSilenceMs": 138,
+        "trailingSilenceMs": 141
+      }
     },
     {
       "index": 39,
       "cueKey": "technique.block-high",
       "spokenText": "Block high!",
       "file": "39-block-high.mp3",
-      "sourceStartMs": 43676,
-      "sourceEndMs": 46302,
-      "durationMs": 2625,
+      "sourceStartMs": 43670,
+      "sourceEndMs": 45054,
+      "durationMs": 1474,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -1212,16 +1526,24 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 2625,
-      "sha256": "5d37a3d61f4a1ce1ace10e2c11758dcebbf3f6cf851bc8bbefc7432aed123c9e"
+      "sha256": "ee2913b491b9b1d3e13738191a07887753f559c66967813adab1447521d49e4f",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1474,
+        "leadingSilenceMs": 77,
+        "trailingSilenceMs": 90
+      }
     },
     {
       "index": 40,
       "cueKey": "technique.block-body",
       "spokenText": "Block body!",
       "file": "40-block-body.mp3",
-      "sourceStartMs": 46302,
-      "sourceEndMs": 47487,
-      "durationMs": 1186,
+      "sourceStartMs": 46295,
+      "sourceEndMs": 47525,
+      "durationMs": 1230,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -1244,7 +1566,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1186,
-      "sha256": "563fea4436c269b6d52126660f7a427b8de1e8f668a00be093b1694b1e143274"
+      "sha256": "011743dcca51e068a9b8e3273837acb73e5e4899b4a451a648ad0a85e011b983",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1230,
+        "leadingSilenceMs": 30,
+        "trailingSilenceMs": 80
+      }
     },
     {
       "index": 41,
@@ -1253,7 +1583,7 @@
       "file": "41-check-kick.mp3",
       "sourceStartMs": 47487,
       "sourceEndMs": 48825,
-      "durationMs": 1338,
+      "durationMs": 1428,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -1276,7 +1606,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1338,
-      "sha256": "7dec025d7800fc7d1dde6517773e9684679e54223b001eed678d039306f443fc"
+      "sha256": "a2894508aa8210a8dc4189b92dfed2104f561fb9a31957062ae6b3f3d67efc24",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1428,
+        "leadingSilenceMs": 185,
+        "trailingSilenceMs": 124
+      }
     },
     {
       "index": 42,
@@ -1285,7 +1623,7 @@
       "file": "42-evade-low-kick.mp3",
       "sourceStartMs": 48825,
       "sourceEndMs": 49512,
-      "durationMs": 686,
+      "durationMs": 776,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -1313,7 +1651,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 686,
-      "sha256": "0c1833637b66d1d0cfaebd1d61506cb00a41b3d80964845cec26b4f881da091e"
+      "sha256": "2639f1f25aeb6823776e3fe347fd28251063bcd2b08db376c501c1dd52142bbc",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 776,
+        "leadingSilenceMs": 170,
+        "trailingSilenceMs": 151
+      }
     },
     {
       "index": 43,
@@ -1322,7 +1668,7 @@
       "file": "43-step-back.mp3",
       "sourceStartMs": 49512,
       "sourceEndMs": 50070,
-      "durationMs": 559,
+      "durationMs": 649,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -1340,7 +1686,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 559,
-      "sha256": "62dd7fb2fd33f50aaf01d9caabbd10a43f0c25eece16cb8d3c6ff4e643a70eb5"
+      "sha256": "6767f928d1ddfdc8fecaf5206692bee171a78e4e90dd0e0436aa9ae4d66463b8",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 649,
+        "leadingSilenceMs": 60,
+        "trailingSilenceMs": 90
+      }
     },
     {
       "index": 44,
@@ -1349,7 +1703,7 @@
       "file": "44-step-forward.mp3",
       "sourceStartMs": 50070,
       "sourceEndMs": 51572,
-      "durationMs": 1502,
+      "durationMs": 1542,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -1387,7 +1741,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1502,
-      "sha256": "472511609fd058385433191239b9ff18e482d921661ad064a9319bfa7d8df9ad"
+      "sha256": "7aa270a9a89d66de76a88673b28b91e09afa9ef54a997ba73ebe3f52561f215a",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1542,
+        "leadingSilenceMs": 40,
+        "trailingSilenceMs": 162
+      }
     },
     {
       "index": 45,
@@ -1396,7 +1758,7 @@
       "file": "45-pivot.mp3",
       "sourceStartMs": 51572,
       "sourceEndMs": 52413,
-      "durationMs": 841,
+      "durationMs": 931,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -1419,7 +1781,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 841,
-      "sha256": "2034ba7170040d286429bc37e1871e3f4e119c5937df2361ee9054d83cd76f60"
+      "sha256": "d306dec57b92c691688386efd0c5c1417ca03eca96181e1c601a22cf34f8b048",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 931,
+        "leadingSilenceMs": 162,
+        "trailingSilenceMs": 153
+      }
     },
     {
       "index": 46,
@@ -1428,7 +1798,7 @@
       "file": "46-sidestep.mp3",
       "sourceStartMs": 52413,
       "sourceEndMs": 53667,
-      "durationMs": 1254,
+      "durationMs": 1344,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -1451,7 +1821,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1254,
-      "sha256": "5fd66b3f935d2946bd9d45003ee91636c5766996e6c0c7d3c21cdffaa0bd7deb"
+      "sha256": "790df11c857c60755d53b014f8f73f0b13caacf7cc7ab3f631f24996c5d4f74e",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1344,
+        "leadingSilenceMs": 96,
+        "trailingSilenceMs": 102
+      }
     },
     {
       "index": 47,
@@ -1460,7 +1838,7 @@
       "file": "47-switch-stance.mp3",
       "sourceStartMs": 53667,
       "sourceEndMs": 55113,
-      "durationMs": 1446,
+      "durationMs": 1486,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -1478,7 +1856,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1446,
-      "sha256": "8d0161271ee4fc1c199b416fe3ffe199f9f67af9c0e9f1da04ec641fa0ec0a1c"
+      "sha256": "2846ba0e669da4fa568e46980b9bf9e1f4ef87967b593d6daf714490506a0330",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1486,
+        "leadingSilenceMs": 44,
+        "trailingSilenceMs": 110
+      }
     },
     {
       "index": 48,
@@ -1487,7 +1873,7 @@
       "file": "48-sprawl.mp3",
       "sourceStartMs": 55113,
       "sourceEndMs": 56399,
-      "durationMs": 1286,
+      "durationMs": 1376,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -1499,7 +1885,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1286,
-      "sha256": "0553395ec3f0d57ac1b65b55a19c73cf20611a2545a984359dc1ae3d66d71372"
+      "sha256": "a45996bc0c9d09ad2fb5ec16aa536a496e6979f0b68a573b384951ced5d73b99",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1376,
+        "leadingSilenceMs": 112,
+        "trailingSilenceMs": 90
+      }
     },
     {
       "index": 49,
@@ -1508,7 +1902,7 @@
       "file": "49-pushup.mp3",
       "sourceStartMs": 56399,
       "sourceEndMs": 57410,
-      "durationMs": 1011,
+      "durationMs": 1141,
       "edgePaddingMs": {
         "leading": 30,
         "trailing": 80
@@ -1526,7 +1920,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1011,
-      "sha256": "16aa43ad9a9e4a55de1b580e7fba0e57dcde39082cbb9e51ff27ec033fe0484d"
+      "sha256": "bbe04dda7bc5d4b684851373324b6c64e26a00a571269ac55096c38f2a5a91c3",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1141,
+        "leadingSilenceMs": 40,
+        "trailingSilenceMs": 104
+      }
     },
     {
       "index": 50,
@@ -1563,7 +1965,15 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1545,
-      "sha256": "a4ef3bb013544155b4f0c53f22bf00226e689fec1e13f6aecb135f493e8b04db"
+      "sha256": "a4ef3bb013544155b4f0c53f22bf00226e689fec1e13f6aecb135f493e8b04db",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1545,
+        "leadingSilenceMs": 89,
+        "trailingSilenceMs": 113
+      }
     },
     {
       "index": 51,
@@ -1590,7 +2000,15 @@
       },
       "trimStartWithinSplitMs": 148,
       "trimEndWithinSplitMs": 1588,
-      "sha256": "a4211d0ac8de48ba02b9d597b1095a8259c6d19bf4cf740e0af774c45805a351"
+      "sha256": "a4211d0ac8de48ba02b9d597b1095a8259c6d19bf4cf740e0af774c45805a351",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1440,
+        "leadingSilenceMs": 93,
+        "trailingSilenceMs": 85
+      }
     },
     {
       "index": 52,
@@ -1617,7 +2035,38 @@
       },
       "trimStartWithinSplitMs": 0,
       "trimEndWithinSplitMs": 1133,
-      "sha256": "e4fefac6ea1c8db48f7821e93d58a17dfe901da8e65c6bc23b361513fe9c67b4"
+      "sha256": "e4fefac6ea1c8db48f7821e93d58a17dfe901da8e65c6bc23b361513fe9c67b4",
+      "appCopyMeasurement": {
+        "method": "ffmpeg silencedetect on packaged MP3",
+        "thresholdDb": -42,
+        "minimumSilenceMs": 5,
+        "durationMs": 1133,
+        "leadingSilenceMs": 34,
+        "trailingSilenceMs": 107
+      }
+    }
+  ],
+  "manualCorrections": [
+    {
+      "clipIndices": [
+        39,
+        40
+      ],
+      "reason": "User-confirmed split defect: the source has an unscripted repeated “Block” between “Block high!” and “Block body!”. Keep the two scripted cues and omit that repeated word.",
+      "sourceSegmentsMs": {
+        "39-block-high": [
+          43670,
+          45054
+        ],
+        "40-block-body": [
+          46295,
+          47525
+        ]
+      },
+      "omittedSourceSegmentMs": [
+        45054,
+        46295
+      ]
     }
   ]
 }
