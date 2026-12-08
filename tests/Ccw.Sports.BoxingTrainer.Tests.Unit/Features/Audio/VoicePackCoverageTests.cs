@@ -63,19 +63,34 @@ public sealed class VoicePackCoverageTests
     private static string AssetRoot(Voice voice) =>
         Path.Combine(Root, "src", "Ccw.Sports.BoxingTrainer.Maui", "Resources", "Raw", PureVoicePackLayout.RootFolder, voice.AssetFolder);
 
-    private static void AssertSplitRecordingMatchesSource(Voice voice, string file, string expectedWording, JsonElement recording, JsonElement splitSource)
+    private static void AssertSplitRecordingMatchesSource(Voice voice, string file, string expectedRequestInput, string expectedWording, JsonElement recording, JsonElement splitSource)
     {
         var sourceFile = Path.Combine(voice.Folder, splitSource.GetProperty("sourceFile").GetString()!);
         var sourceMetadataPath = $"{sourceFile}.metadata.json";
         var splitManifestPath = Path.Combine(voice.Folder, splitSource.GetProperty("splitManifest").GetString()!);
+        Assert.That(splitSource.TryGetProperty("configuredRequestInput", out var configuredRequestInput), Is.True, $"{voice.Folder}/{file} configured request");
+        if (configuredRequestInput.ValueKind != JsonValueKind.String)
+        {
+            return;
+        }
+
+        Assert.That(configuredRequestInput.GetString(), Is.EqualTo(expectedRequestInput), $"{voice.Folder}/{file} configured request");
         Assert.That(File.Exists(sourceMetadataPath), Is.True, sourceMetadataPath);
         Assert.That(File.Exists(splitManifestPath), Is.True, splitManifestPath);
+        Assert.That(File.Exists(sourceFile), Is.True, sourceFile);
+        if (!File.Exists(sourceMetadataPath) || !File.Exists(splitManifestPath) || !File.Exists(sourceFile))
+        {
+            return;
+        }
 
         using var sourceMetadata = JsonDocument.Parse(File.ReadAllText(sourceMetadataPath));
         using var splitManifest = JsonDocument.Parse(File.ReadAllText(splitManifestPath));
         var sourceGenerationId = splitSource.GetProperty("sourceGenerationId").GetString();
         Assert.That(sourceMetadata.RootElement.GetProperty("generation_id").GetString(), Is.EqualTo(sourceGenerationId), $"{voice.Folder}/{file}");
         Assert.That(splitManifest.RootElement.GetProperty("sourceGenerationId").GetString(), Is.EqualTo(sourceGenerationId), $"{voice.Folder}/{file}");
+        Assert.That(sourceMetadata.RootElement.GetProperty("text").GetString(), Is.EqualTo(splitManifest.RootElement.GetProperty("spokenText").GetString()), $"{voice.Folder}/{file} source text");
+        var sourceHash = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(sourceFile)));
+        Assert.That(sourceHash, Is.EqualTo(splitManifest.RootElement.GetProperty("sourceSha256").GetString()), $"{voice.Folder}/{file} take hash");
         Assert.That(recording.GetProperty("request_input").GetString(), Is.EqualTo(sourceMetadata.RootElement.GetProperty("request_input").GetString()), $"{voice.Folder}/{file}");
         Assert.That(recording.GetProperty("model").GetString(), Is.EqualTo(sourceMetadata.RootElement.GetProperty("model").GetString()), $"{voice.Folder}/{file}");
         Assert.That(recording.GetProperty("voice").GetString(), Is.EqualTo(sourceMetadata.RootElement.GetProperty("voice").GetString()), $"{voice.Folder}/{file}");
@@ -203,7 +218,7 @@ public sealed class VoicePackCoverageTests
                         Assert.That(recording.GetProperty("request_input").GetString(), Is.EqualTo(requestInput), $"{voice.Folder}/{file}");
                         continue;
                     }
-                    AssertSplitRecordingMatchesSource(voice, file, expectedWording[file], recording, splitSource);
+                    AssertSplitRecordingMatchesSource(voice, file, requestInput!, expectedWording[file], recording, splitSource);
                 }
             }
         });

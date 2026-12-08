@@ -92,48 +92,81 @@ def drop_unlisted(rows: list[dict], recorded: dict, manifest_path: Path, folders
 def outdated(rows: list[dict], recorded: dict, voice: dict, source: Path) -> list[dict]:
     """The rows that have to be generated again."""
     voice_folder = source.parent
+    resolved_voice_folder = voice_folder.resolve()
+
+    def split_path(relative_path: str, description: str) -> Path:
+        path = (voice_folder / relative_path).resolve()
+        if not path.is_relative_to(resolved_voice_folder):
+            raise ValueError(f"Split recording {description} escapes voice folder: {relative_path}")
+        return path
 
     def split_source_is_current(row: dict, entry: dict) -> bool:
         split_source = entry.get("splitSource")
-        if not split_source or entry.get("text") != row["text"] or entry.get("key") != row["key"]:
-            return False
+        def invalid(reason: str) -> ValueError:
+            return ValueError(f"{row['file']} has unverified split provenance ({reason}); restore its recorded source or explicitly approve a new recording.")
 
-        source_file = voice_folder / split_source["sourceFile"]
+        if not isinstance(split_source, dict):
+            raise invalid("missing split-source details")
+        if entry.get("text") != row["text"] or entry.get("key") != row["key"]:
+            raise invalid("phrase wording or key changed")
+        if split_source.get("configuredRequestInput") != row["request_input"]:
+            raise invalid("configured phrase instructions changed")
+
+        source_file = split_path(split_source.get("sourceFile", ""), "take")
         source_metadata_path = Path(f"{source_file}.metadata.json")
-        split_manifest_path = voice_folder / split_source["splitManifest"]
-        if not source_metadata_path.is_file() or not split_manifest_path.is_file():
-            return False
+        split_manifest_path = split_path(split_source.get("splitManifest", ""), "manifest")
+        recorded_audio = source / row["file"]
+        if not source_file.is_file() or not source_metadata_path.is_file() or not split_manifest_path.is_file() or not recorded_audio.is_file():
+            raise invalid("source take, metadata, split manifest, or retained split is missing")
 
-        source_metadata = json.loads(source_metadata_path.read_text())
-        split_manifest = json.loads(split_manifest_path.read_text())
+        try:
+            source_metadata = json.loads(source_metadata_path.read_text())
+            split_manifest = json.loads(split_manifest_path.read_text())
+        except (json.JSONDecodeError, OSError) as exception:
+            raise invalid(f"source metadata or split manifest cannot be read ({exception})") from exception
         generation_id = split_source.get("sourceGenerationId")
         if (source_metadata.get("generation_id") != generation_id
                 or split_manifest.get("sourceGenerationId") != generation_id
+                or source_metadata.get("text") != split_manifest.get("spokenText")
                 or entry.get("request_input") != source_metadata.get("request_input")
                 or [source_metadata.get(name) for name in ("model", "voice", "locale")]
                 != [voice[name] for name in ("model", "voice", "locale")]
                 or source_metadata.get("response_format") != voice["responseFormat"]
                 or [entry.get(name) for name in REQUEST_FIELDS[1:]]
                 != [voice[name] for name in REQUEST_FIELDS[1:]]):
-            return False
+            raise invalid("source metadata no longer identifies the approved take")
+
+        source_hash = hashlib.sha256(source_file.read_bytes()).hexdigest()
+        if split_manifest.get("sourceSha256") != source_hash:
+            raise invalid("continuous take hash differs from its split manifest")
 
         split_file = split_source.get("splitFile")
+        if not isinstance(split_file, str) or not split_file:
+            raise invalid("split clip reference is missing")
         split_audio = split_manifest_path.parent / split_file
-        recorded_audio = source / row["file"]
+        if not split_audio.resolve().is_relative_to(resolved_voice_folder):
+            raise invalid(f"split clip path escapes voice folder: {split_file}")
         for clip in split_manifest.get("clips", []):
             if (clip.get("cueKey") != row["key"] or clip.get("file") != split_file
-                    or clip.get("spokenText") != row["text"] or not split_audio.is_file()):
+                    or clip.get("spokenText") != row["text"]):
                 continue
-            return (clip.get("sha256") == hashlib.sha256(split_audio.read_bytes()).hexdigest()
-                    and split_audio.read_bytes() == recorded_audio.read_bytes())
-        return False
+            if not split_audio.is_file():
+                raise invalid(f"split clip is missing: {split_file}")
+            split_audio_bytes = split_audio.read_bytes()
+            if (clip.get("sha256") != hashlib.sha256(split_audio_bytes).hexdigest()
+                    or split_audio_bytes != recorded_audio.read_bytes()):
+                raise invalid(f"split clip hash does not match the retained source: {split_file}")
+            return True
+        raise invalid(f"split manifest has no matching cue: {split_file}")
 
     def current(row: dict) -> bool:
         entry = recorded.get(row["file"])
-        if entry is None or not (source / row["file"]).is_file():
+        if entry is None:
             return False
-        if entry.get("splitSource"):
+        if "splitSource" in entry:
             return split_source_is_current(row, entry)
+        if not (source / row["file"]).is_file():
+            return False
         return [entry.get(name) for name in REQUEST_FIELDS] == [row["request_input"], *(voice[name] for name in REQUEST_FIELDS[1:])]
 
     return [row for row in rows if not current(row)]
