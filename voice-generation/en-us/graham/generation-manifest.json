@@ -292,7 +292,7 @@
       "tone": "energetic",
       "take": 1,
       "text": "Shin block!",
-      "request_input": "Shin block!",
+      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Shin block!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
