@@ -1,0 +1,370 @@
+{
+  "story": "BXT-60",
+  "backupOf": "app energetic technique cues before single-take replacement",
+  "files": [
+    {
+      "cueKey": "technique.jab",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/jab/1.mp3",
+      "previousSha256": "cef3763e8a765adec1d077e56ddaace5c25b0e5211d30fc30804d3917371b86d",
+      "backupFile": "previous-app-cues/jab-1.mp3",
+      "replacementSha256": "b678e685a027738d713e34b28429e94b5e5d90c989f170e125a2a7828bfa5164"
+    },
+    {
+      "cueKey": "technique.cross",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/cross/1.mp3",
+      "previousSha256": "75cb036ad44a1c46e07e65f56fcc34982891a3aab7685179697dda3f83a3cbdd",
+      "backupFile": "previous-app-cues/cross-1.mp3",
+      "replacementSha256": "b9046d33f923bfaa4cc1608af3c65baa620beb367f57e74b7130e4e6adbe8c8d"
+    },
+    {
+      "cueKey": "technique.hook",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/hook/1.mp3",
+      "previousSha256": "b43dab02a010ce9ae56c0e4e24dc4bf2b8ae9060c4d5d9d04425cc5dc3e0d021",
+      "backupFile": "previous-app-cues/hook-1.mp3",
+      "replacementSha256": "fe706f7db68d89115aec3c63d3c5826c91a4ddf92778f3d59b7c7db7c4a5f6fc"
+    },
+    {
+      "cueKey": "technique.left-hook",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/left-hook/1.mp3",
+      "previousSha256": "f9a04fce65fad30f15eddd8a211f99dda7276928efae98855ac1986c174fa071",
+      "backupFile": "previous-app-cues/left-hook-1.mp3",
+      "replacementSha256": "31e22ddb1f2ac8c1d95dcd492032ce12c77ad45b3723fb81d79025effe3684ed"
+    },
+    {
+      "cueKey": "technique.right-hook",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/right-hook/1.mp3",
+      "previousSha256": "48672a2e33cd04acbf6a985f95bc0d75fa0b656e89a14d354c698cbe55f1bd80",
+      "backupFile": "previous-app-cues/right-hook-1.mp3",
+      "replacementSha256": "9f694f9feba74e13a859d85ef2e74199837eea4cf28f181dbd2501dd9a69d1d7"
+    },
+    {
+      "cueKey": "technique.uppercut",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/uppercut/1.mp3",
+      "previousSha256": "024c66c20ab070310f45ffdfdc3b11f755fc768332e3500a6bdf059e9221c09e",
+      "backupFile": "previous-app-cues/uppercut-1.mp3",
+      "replacementSha256": "67e04015a1030a8fef8b9fe11d4dd01b0b071b7367f1fafa13a5ea049deebd1b"
+    },
+    {
+      "cueKey": "technique.left-uppercut",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/left-uppercut/1.mp3",
+      "previousSha256": "1b07a8d3dada88b14a2688557891245f9c5619dead7986b92444edf04ed56de4",
+      "backupFile": "previous-app-cues/left-uppercut-1.mp3",
+      "replacementSha256": "e0aaf4f175ddf68d2895e4075ada9944e7c2b3e0d85efe4e690bd2dfb74d8410"
+    },
+    {
+      "cueKey": "technique.right-uppercut",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/right-uppercut/1.mp3",
+      "previousSha256": "d3fbb89a29a455565b22557dffb1529065d2c7956c492b6d244b3280eecf79b6",
+      "backupFile": "previous-app-cues/right-uppercut-1.mp3",
+      "replacementSha256": "e7b93c72324eddc0f0339a8a91f1d56f83c03476019bbaf666780515d635ecf3"
+    },
+    {
+      "cueKey": "technique.body-jab",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/body-jab/1.mp3",
+      "previousSha256": "7b6caab05329154742657fbda4fd5ca479efd05c5640d79226c521ab9d8889d9",
+      "backupFile": "previous-app-cues/body-jab-1.mp3",
+      "replacementSha256": "4bd4ff866a28f18fc8bdbbe9d28d4a9aa7426fb8433b31c01a75e5f5fe33a87e"
+    },
+    {
+      "cueKey": "technique.body-cross",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/body-cross/1.mp3",
+      "previousSha256": "e0563a8d6771218dd4e9a30f0751a9dbdb07ae091e0f34da164415f425ab4018",
+      "backupFile": "previous-app-cues/body-cross-1.mp3",
+      "replacementSha256": "2cf852ed06992769f34dca9de21e383d9fb2e7738f6b8062334c8f871e96b8b5"
+    },
+    {
+      "cueKey": "technique.body-hook",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/body-hook/1.mp3",
+      "previousSha256": "6b79e635eedc19fc0773fb38d3e4758050cc8881cbe9a6e0cd5b82a958425776",
+      "backupFile": "previous-app-cues/body-hook-1.mp3",
+      "replacementSha256": "fcdc4ce57cf8a5fdd4525d51e418695539866c4722e0891d1c2951b8e562012a"
+    },
+    {
+      "cueKey": "technique.left-body-hook",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/left-body-hook/1.mp3",
+      "previousSha256": "207eef1858cd46dbf235fbab61ce1424678347572f3695bb116fa0e5656d3565",
+      "backupFile": "previous-app-cues/left-body-hook-1.mp3",
+      "replacementSha256": "f05853a346c2473ef22d5aa31637a1ab7b1caa9ce6a1cb318bb7869854d55425"
+    },
+    {
+      "cueKey": "technique.right-body-hook",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/right-body-hook/1.mp3",
+      "previousSha256": "847e24be7ffc9278099e67a9d28cc1188a175a26e6a81908f97fd110301d10a4",
+      "backupFile": "previous-app-cues/right-body-hook-1.mp3",
+      "replacementSha256": "9c1a033210cdba79e65497af08a063d081ddb61499b40a623a48e5291d8cfe5e"
+    },
+    {
+      "cueKey": "technique.teep",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/teep/1.mp3",
+      "previousSha256": "413ccdac0b55e51b2b8868d3f1b064effdd70d5f9cfd55ac1b4d817d04aaa8de",
+      "backupFile": "previous-app-cues/teep-1.mp3",
+      "replacementSha256": "be494b3f4f2097139c10dab4b82feb55937cd7a2ce04a269fe4373a368b1e40a"
+    },
+    {
+      "cueKey": "technique.left-teep",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/left-teep/1.mp3",
+      "previousSha256": "76180a888c8cb3080e5f38d23b14612cfc8561e5224334d18062489fb1f17298",
+      "backupFile": "previous-app-cues/left-teep-1.mp3",
+      "replacementSha256": "9a9a4bbc6b71e246beacba9c06f9e476ea18a485a2e0f4b81962e4f9e15c59ab"
+    },
+    {
+      "cueKey": "technique.right-teep",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/right-teep/1.mp3",
+      "previousSha256": "7bc4ec47804a6044f36aeefcde0bd6dfd22949a488e9b55301290a90e12ea3b4",
+      "backupFile": "previous-app-cues/right-teep-1.mp3",
+      "replacementSha256": "7180577f6ed5912975e29af47e7a1c87470e10e7d01359bc4c21d4bb54d925f2"
+    },
+    {
+      "cueKey": "technique.low-kick",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/low-kick/1.mp3",
+      "previousSha256": "42bbe9687251121ac1402035ce78d78f6157a837be65c88cc17dab34196fbf28",
+      "backupFile": "previous-app-cues/low-kick-1.mp3",
+      "replacementSha256": "5b6c393e765a1728bddfd196d30f8a5a5ffaa8b384ca527a7a5c0438a84a6f3f"
+    },
+    {
+      "cueKey": "technique.left-low-kick",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/left-low-kick/1.mp3",
+      "previousSha256": "c47a49633066c7f5775d25dd7f14d04bd069ba2c3c1ae2dde683d6a3f4f5fe04",
+      "backupFile": "previous-app-cues/left-low-kick-1.mp3",
+      "replacementSha256": "f321e6dfc1f60c8b4c065face32d7da4096cd04053528bd6f29e5847541ecb61"
+    },
+    {
+      "cueKey": "technique.right-low-kick",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/right-low-kick/1.mp3",
+      "previousSha256": "9dcc2744af1fe4ecf36acf0f2dd5256c771e797fd8a146174ffa06b17ba4f7cb",
+      "backupFile": "previous-app-cues/right-low-kick-1.mp3",
+      "replacementSha256": "9cad0b21dc25b969401d7eaf13cb05e0a2eca8fb349b0b8741f8f2c2b02a1e71"
+    },
+    {
+      "cueKey": "technique.middle-kick",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/middle-kick/1.mp3",
+      "previousSha256": "02fa289a7f2366d9217628994546b5ad175ae7151c4226c6fcea72ae8f3cbc75",
+      "backupFile": "previous-app-cues/middle-kick-1.mp3",
+      "replacementSha256": "fd7f3a6e058ebb008e7d28ba4fc76ee06ce2d5135d308cd4069663baeac7252f"
+    },
+    {
+      "cueKey": "technique.left-middle-kick",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/left-middle-kick/1.mp3",
+      "previousSha256": "3c2593547a148f533ca080c80a9d95c6f943b784bcffe3f42b484eb3cb2bb599",
+      "backupFile": "previous-app-cues/left-middle-kick-1.mp3",
+      "replacementSha256": "1e8d33a5fe47f0fe9c77cfda81e103f0b7d5e275cc2d6ed4ba93deb8e9f29f21"
+    },
+    {
+      "cueKey": "technique.right-middle-kick",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/right-middle-kick/1.mp3",
+      "previousSha256": "3713f451ea848bb606d4d5510da11efda4214f04d51f868a598735c5e2fc0d59",
+      "backupFile": "previous-app-cues/right-middle-kick-1.mp3",
+      "replacementSha256": "4ac64dabc625ccc109f44641e1a73ac5b9058d683ddedbb3b4f4a5eae92901fb"
+    },
+    {
+      "cueKey": "technique.high-kick",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/high-kick/1.mp3",
+      "previousSha256": "4e8e5b6f808c32c2ce3e7aaa9aba299000f809e17f08ce8f8c77ca14ee92a3ba",
+      "backupFile": "previous-app-cues/high-kick-1.mp3",
+      "replacementSha256": "4f4bb50b4fcc9aae60ed2705dbb5205c72eeb7490ce08e7950207c4fd66984d5"
+    },
+    {
+      "cueKey": "technique.left-high-kick",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/left-high-kick/1.mp3",
+      "previousSha256": "669980d840f473dd1175f774b82b003058bac80613437f68fc529e6ab9e42f3d",
+      "backupFile": "previous-app-cues/left-high-kick-1.mp3",
+      "replacementSha256": "0b19b0d8aa60ee3b5b970d1e753003c62881424aa7e8fe5e6f6cf759dfe7e591"
+    },
+    {
+      "cueKey": "technique.right-high-kick",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/right-high-kick/1.mp3",
+      "previousSha256": "ac427906e4417e684efe71165e2feb09e1b009c642167ebeabbda8d3a5b1760b",
+      "backupFile": "previous-app-cues/right-high-kick-1.mp3",
+      "replacementSha256": "e80df4c1b9b7c368a441aa553e6bab5584204c37b05f0ce34ae7ba075e84a8ef"
+    },
+    {
+      "cueKey": "technique.switch-kick",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/switch-kick/1.mp3",
+      "previousSha256": "d348a463aff9c4eb766cafea490c7a6ced7d0f916fa53688b7db5b7123515440",
+      "backupFile": "previous-app-cues/switch-kick-1.mp3",
+      "replacementSha256": "08090bdbe4f39b40ffe0270baeb96fe803d03ad63be1c4db96f291291c1069eb"
+    },
+    {
+      "cueKey": "technique.knee",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/knee/1.mp3",
+      "previousSha256": "13f71becf7d5beb66073bdac8b6e060db05fe2f9d23cae5315f03df2bc8fdfd0",
+      "backupFile": "previous-app-cues/knee-1.mp3",
+      "replacementSha256": "0d972cdf017fd508f50e7f9d41872d3624a0bc8f920e0830c88cfd8317b4322d"
+    },
+    {
+      "cueKey": "technique.left-knee",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/left-knee/1.mp3",
+      "previousSha256": "ae1e6b5c1cffbc4830d51529187aa7255c9ad535d8d9e1fb50906e8ecbdf9ef8",
+      "backupFile": "previous-app-cues/left-knee-1.mp3",
+      "replacementSha256": "cfc5c98e44190d60f72a7e38a8e38c729d3409ed39add22b79da02435bc571d2"
+    },
+    {
+      "cueKey": "technique.right-knee",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/right-knee/1.mp3",
+      "previousSha256": "bbeeefe951801e4e3629e0ff1b1f9d9072393e3205728cb62c742cd0862ac42e",
+      "backupFile": "previous-app-cues/right-knee-1.mp3",
+      "replacementSha256": "2937255329c3cb11f9dcb37fa4baa7b2bd46aa7f1af9fd95524401dd12c37b46"
+    },
+    {
+      "cueKey": "technique.elbow",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/elbow/1.mp3",
+      "previousSha256": "9ace3c38016e700cfb4189dc4ac760be13ba857fba2dc29c7d6041e58f1d2d15",
+      "backupFile": "previous-app-cues/elbow-1.mp3",
+      "replacementSha256": "c63aee2bc4963826acb5cf2125de0442fb0436847a8dc550e74610b39d957621"
+    },
+    {
+      "cueKey": "technique.left-elbow",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/left-elbow/1.mp3",
+      "previousSha256": "548ec92a446c23c429bf2565762fea23a02c340fa769104b3ebc3c6404b82590",
+      "backupFile": "previous-app-cues/left-elbow-1.mp3",
+      "replacementSha256": "f14a94fd489a5aedd8149c97272d26c805fb36ac1705256b9c41990c259d41f6"
+    },
+    {
+      "cueKey": "technique.right-elbow",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/right-elbow/1.mp3",
+      "previousSha256": "2e54657533ce050c684e373a8ecdf637e016b0b7aec2a99cf9b34394b647bebb",
+      "backupFile": "previous-app-cues/right-elbow-1.mp3",
+      "replacementSha256": "91b042190ec7f34482fc31d8f11d5d8d9f7dfd0164ba7def6f23d672bdfcc745"
+    },
+    {
+      "cueKey": "technique.downward-elbow",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/downward-elbow/1.mp3",
+      "previousSha256": "74ef1aca9683fd54ce267812543a384ca036ce0a703c7b4e3d40aa3ce2bb0b4b",
+      "backupFile": "previous-app-cues/downward-elbow-1.mp3",
+      "replacementSha256": "8e09ba8546e78102c288ffea4d0d039f957e67556da8c25d570802b4972d0f9f"
+    },
+    {
+      "cueKey": "technique.slip",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/slip/1.mp3",
+      "previousSha256": "1f7afe7f4257be232d1895281668cc79ed88f4e881f4e511ddb965852da73b97",
+      "backupFile": "previous-app-cues/slip-1.mp3",
+      "replacementSha256": "9458c95148a30af303a2edfa9611a2b10ab109a7da4a2cb1c57b43dd35496baf"
+    },
+    {
+      "cueKey": "technique.duck",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/duck/1.mp3",
+      "previousSha256": "316244b7e5475fac0fd0271af223151b03ffc4a5bfd7530df8b3fd1f1c476c00",
+      "backupFile": "previous-app-cues/duck-1.mp3",
+      "replacementSha256": "7b67efe5e91a3f0b17c436552f49260d80c8aa117b374af9e033daf5d4b55723"
+    },
+    {
+      "cueKey": "technique.roll",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/roll/1.mp3",
+      "previousSha256": "a18a35fd62639fa662d5d85c38ebeb3bc32f3826bff055c62c9f507c206b38f7",
+      "backupFile": "previous-app-cues/roll-1.mp3",
+      "replacementSha256": "a98abfe1391c36ef9ff2137612f201da89d9c920b24d9d0306a960c33819d958"
+    },
+    {
+      "cueKey": "technique.lean-back",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/lean-back/1.mp3",
+      "previousSha256": "35d8b8c0400b6e008a9beca16b3dbbce144aae42f4183dd82bb97c5539fa9431",
+      "backupFile": "previous-app-cues/lean-back-1.mp3",
+      "replacementSha256": "d15679f9bcccfc7d4ca6c8dac31fc5f26f5827df2f4e9b0f4def190b8ee5c30c"
+    },
+    {
+      "cueKey": "technique.parry",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/parry/1.mp3",
+      "previousSha256": "29342ea494b49722ae6ddc2f777e628ae648dd2b1f9768ba979098ec25aa46fc",
+      "backupFile": "previous-app-cues/parry-1.mp3",
+      "replacementSha256": "a1b26549c004df3953e2898b1aab2978ad80218d51cded5c1daa50d6269b64c7"
+    },
+    {
+      "cueKey": "technique.block-high",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/block-high/1.mp3",
+      "previousSha256": "74d8a6a957dd6524ed3002ee0b45f51cb274be9f9482b24d277b99aefeb900a8",
+      "backupFile": "previous-app-cues/block-high-1.mp3",
+      "replacementSha256": "5d37a3d61f4a1ce1ace10e2c11758dcebbf3f6cf851bc8bbefc7432aed123c9e"
+    },
+    {
+      "cueKey": "technique.block-body",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/block-body/1.mp3",
+      "previousSha256": "3b197551848d3ca43fe445da2923442ed2244f1c8b8f3a71363ba9bf30d8ef8e",
+      "backupFile": "previous-app-cues/block-body-1.mp3",
+      "replacementSha256": "563fea4436c269b6d52126660f7a427b8de1e8f668a00be093b1694b1e143274"
+    },
+    {
+      "cueKey": "technique.check-kick",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/check-kick/1.mp3",
+      "previousSha256": "c4fb3d08664cdb04fc0a10c051f44f54248464a1b110d913daf32c70f08a3ac1",
+      "backupFile": "previous-app-cues/check-kick-1.mp3",
+      "replacementSha256": "7dec025d7800fc7d1dde6517773e9684679e54223b001eed678d039306f443fc"
+    },
+    {
+      "cueKey": "technique.evade-low-kick",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/evade-low-kick/1.mp3",
+      "previousSha256": null,
+      "backupFile": null,
+      "replacementSha256": "0c1833637b66d1d0cfaebd1d61506cb00a41b3d80964845cec26b4f881da091e"
+    },
+    {
+      "cueKey": "technique.step-back",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/step-back/1.mp3",
+      "previousSha256": "4840e9c985a74068626b249b03159e93f46a74a274121832c270ffbea1599b72",
+      "backupFile": "previous-app-cues/step-back-1.mp3",
+      "replacementSha256": "62dd7fb2fd33f50aaf01d9caabbd10a43f0c25eece16cb8d3c6ff4e643a70eb5"
+    },
+    {
+      "cueKey": "technique.step-forward",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/step-forward/1.mp3",
+      "previousSha256": "5cb1bacfb4f638fa7d1e534e6e6e87297f5e576e9a84acfd6999f14020745680",
+      "backupFile": "previous-app-cues/step-forward-1.mp3",
+      "replacementSha256": "472511609fd058385433191239b9ff18e482d921661ad064a9319bfa7d8df9ad"
+    },
+    {
+      "cueKey": "technique.pivot",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/pivot/1.mp3",
+      "previousSha256": "345f6ff8127714645ea9639e785b6df754c54edf144bb07472ce5cc766aa1383",
+      "backupFile": "previous-app-cues/pivot-1.mp3",
+      "replacementSha256": "2034ba7170040d286429bc37e1871e3f4e119c5937df2361ee9054d83cd76f60"
+    },
+    {
+      "cueKey": "technique.sidestep",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/sidestep/1.mp3",
+      "previousSha256": "b372f9aff9c15d8b13fa29efc0be7cb8f9ab793054a78a3fc82d853f1c2fe96f",
+      "backupFile": "previous-app-cues/sidestep-1.mp3",
+      "replacementSha256": "5fd66b3f935d2946bd9d45003ee91636c5766996e6c0c7d3c21cdffaa0bd7deb"
+    },
+    {
+      "cueKey": "technique.switch-stance",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/switch-stance/1.mp3",
+      "previousSha256": "846fd18d5950be4d67ff5b55349da63a96513e645144aeedc581ed472d3c7d82",
+      "backupFile": "previous-app-cues/switch-stance-1.mp3",
+      "replacementSha256": "8d0161271ee4fc1c199b416fe3ffe199f9f67af9c0e9f1da04ec641fa0ec0a1c"
+    },
+    {
+      "cueKey": "technique.sprawl",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/sprawl/1.mp3",
+      "previousSha256": "6b50cf4073e51d6394071b968176c04ff5a9a78e48bfd0e5454bc975f7d43d4b",
+      "backupFile": "previous-app-cues/sprawl-1.mp3",
+      "replacementSha256": "0553395ec3f0d57ac1b65b55a19c73cf20611a2545a984359dc1ae3d66d71372"
+    },
+    {
+      "cueKey": "technique.pushup",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/pushup/1.mp3",
+      "previousSha256": "74f62553e3f043c1556e19d92b496a3051b31e0fb34c14cb35567a05e4d3d601",
+      "backupFile": "previous-app-cues/pushup-1.mp3",
+      "replacementSha256": "16aa43ad9a9e4a55de1b580e7fba0e57dcde39082cbb9e51ff27ec033fe0484d"
+    },
+    {
+      "cueKey": "technique.squat-jump",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/squat-jump/1.mp3",
+      "previousSha256": "f4b047c6b65f2f02555b16db61ff3f51ee723c77b614594bd78036af65796eb0",
+      "backupFile": "previous-app-cues/squat-jump-1.mp3",
+      "replacementSha256": "a4ef3bb013544155b4f0c53f22bf00226e689fec1e13f6aecb135f493e8b04db"
+    },
+    {
+      "cueKey": "technique.mountain-climber",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/mountain-climber/1.mp3",
+      "previousSha256": "6d294f966f62870da763388f8f13920ed3cb997735a9351ba712da95626b32b5",
+      "backupFile": "previous-app-cues/mountain-climber-1.mp3",
+      "replacementSha256": "a4211d0ac8de48ba02b9d597b1095a8259c6d19bf4cf740e0af774c45805a351"
+    },
+    {
+      "cueKey": "technique.burpee",
+      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/burpee/1.mp3",
+      "previousSha256": "d1dc9fe51b5d36ecb4164eddb07e39d8403a6dc11def4bcd0d5868153c6a3eff",
+      "backupFile": "previous-app-cues/burpee-1.mp3",
+      "replacementSha256": "e4fefac6ea1c8db48f7821e93d58a17dfe901da8e65c6bc23b361513fe9c67b4"
+    }
+  ]
+}

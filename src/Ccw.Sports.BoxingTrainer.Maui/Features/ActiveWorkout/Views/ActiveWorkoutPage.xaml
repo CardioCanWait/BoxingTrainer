@@ -26,36 +26,6 @@
         <Setter Property="SpokenColor" Value="{StaticResource TextPrimary}" />
         <Setter Property="UpcomingColor" Value="{StaticResource ComboUpcoming}" />
     </Style>
-    <Style x:Key="ActiveWorkoutControlButton" TargetType="Button" BasedOn="{StaticResource LargeButton}">
-        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
-        <Setter Property="Padding" Value="4,2" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeActiveWorkoutButton}" />
-        <Setter Property="CharacterSpacing" Value="0" />
-    </Style>
-    <Style x:Key="ActiveWorkoutSlowerButton" TargetType="Button" BasedOn="{StaticResource PaceSlowerButton}">
-        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
-        <Setter Property="Padding" Value="4,2" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeActiveWorkoutButton}" />
-        <Setter Property="CharacterSpacing" Value="0" />
-    </Style>
-    <Style x:Key="ActiveWorkoutFasterButton" TargetType="Button" BasedOn="{StaticResource PaceFasterButton}">
-        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
-        <Setter Property="Padding" Value="4,2" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeActiveWorkoutButton}" />
-        <Setter Property="CharacterSpacing" Value="0" />
-    </Style>
-    <Style x:Key="ActiveWorkoutSkipButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
-        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
-        <Setter Property="Padding" Value="4,2" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeActiveWorkoutButton}" />
-        <Setter Property="CharacterSpacing" Value="0" />
-    </Style>
-    <Style x:Key="ActiveWorkoutEndButton" TargetType="Button" BasedOn="{StaticResource DangerButton}">
-        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
-        <Setter Property="Padding" Value="4,2" />
-        <Setter Property="FontSize" Value="{StaticResource FontSizeActiveWorkoutButton}" />
-        <Setter Property="CharacterSpacing" Value="0" />
-    </Style>
     </ContentPage.Resources>
 
     <!-- The spoken coach leads; compact, highlighted cues provide a clear glanceable reference while leaving room for the timer and controls. -->
@@ -127,13 +97,13 @@
         </ScrollView>
 
         <Grid Grid.Row="4" RowSpacing="{StaticResource SpacingSm}" ColumnSpacing="{StaticResource SpacingSm}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" IsVisible="{Binding ShowControls}">
-            <Button Grid.Row="0" Grid.ColumnSpan="2" Text="{Binding PauseResumeText}" Command="{Binding PauseOrResumeCommand}" Style="{StaticResource ActiveWorkoutControlButton}" />
-            <Button Grid.Row="1" Grid.Column="0" Text="{x:Static res:AppResources.ActiveWorkoutSlowerButton}" Command="{Binding SlowerCommand}" IsEnabled="{Binding CanAdjustPace}" Style="{StaticResource ActiveWorkoutSlowerButton}" />
-            <Button Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutFasterButton}" Command="{Binding FasterCommand}" IsEnabled="{Binding CanAdjustPace}" Style="{StaticResource ActiveWorkoutFasterButton}" />
-            <Button Grid.Row="2" Grid.Column="0" Text="{Binding SkipText}" Command="{Binding SkipCommand}" IsEnabled="{Binding CanSkip}" Style="{StaticResource ActiveWorkoutSkipButton}" />
-            <Button Grid.Row="2" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutEndButton}" Command="{Binding EndCommand}" Style="{StaticResource ActiveWorkoutEndButton}" />
+            <Button Grid.Row="0" Grid.ColumnSpan="2" Text="{Binding PauseResumeText}" Command="{Binding PauseOrResumeCommand}" Style="{StaticResource LargeButton}" />
+            <Button Grid.Row="1" Grid.Column="0" Text="{x:Static res:AppResources.ActiveWorkoutSlowerButton}" Command="{Binding SlowerCommand}" IsEnabled="{Binding CanAdjustPace}" Style="{StaticResource PaceSlowerButton}" />
+            <Button Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutFasterButton}" Command="{Binding FasterCommand}" IsEnabled="{Binding CanAdjustPace}" Style="{StaticResource PaceFasterButton}" />
+            <Button Grid.Row="2" Grid.Column="0" Text="{Binding SkipText}" Command="{Binding SkipCommand}" IsEnabled="{Binding CanSkip}" Style="{StaticResource SecondaryButton}" />
+            <Button Grid.Row="2" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutEndButton}" Command="{Binding EndCommand}" Style="{StaticResource DangerButton}" />
         </Grid>
 
-        <Button Grid.Row="4" Text="{x:Static res:AppResources.ActiveWorkoutDoneButton}" Command="{Binding CloseCommand}" IsVisible="{Binding IsFinished}" Style="{StaticResource ActiveWorkoutControlButton}" />
+        <Button Grid.Row="4" Text="{x:Static res:AppResources.ActiveWorkoutDoneButton}" Command="{Binding CloseCommand}" IsVisible="{Binding IsFinished}" Style="{StaticResource LargeButton}" />
     </Grid>
 </ContentPage>

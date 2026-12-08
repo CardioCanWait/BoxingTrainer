@@ -1,0 +1,1623 @@
+{
+  "story": "BXT-60",
+  "experiment": "Single continuous take of 52 energetic workout commands",
+  "sourceFile": "commands-1-to-52.mp3",
+  "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+  "model": "fish-audio/drama-3",
+  "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+  "locale": "en-US",
+  "spokenText": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
+  "sourceDurationMs": 62145,
+  "sourceSha256": "d0a99c10dba9763cce9592aa6e7bc9b5a5cf9c2f2b259fa1edb10648e9878028",
+  "cutBoundariesMs": [
+    692,
+    1455,
+    2075,
+    2962,
+    3917,
+    4887,
+    6105,
+    7343,
+    8589,
+    9797,
+    10914,
+    12167,
+    13515,
+    14557,
+    15921,
+    17357,
+    18351,
+    19809,
+    21192,
+    22201,
+    23712,
+    25138,
+    26424,
+    27951,
+    29165,
+    30423,
+    31295,
+    32441,
+    33641,
+    34607,
+    35887,
+    37207,
+    38773,
+    39694,
+    40574,
+    41535,
+    42797,
+    43676,
+    46302,
+    47487,
+    48825,
+    49512,
+    50070,
+    51572,
+    52413,
+    53667,
+    55113,
+    56399,
+    57410,
+    59084,
+    60672
+  ],
+  "measurement": {
+    "silenceThresholdDb": -42,
+    "minimumSilenceMs": 20,
+    "shortNoiseMergeMaxMs": 80,
+    "minimumInterCuePauseMs": 100,
+    "splitPlacement": "midpoint of each of the 51 merged inter-cue silences",
+    "edgePolicy": "remove detected leading/trailing silence while preserving about 30 ms before speech and 80 ms after speech; no loudness normalization"
+  },
+  "clips": [
+    {
+      "index": 1,
+      "cueKey": "technique.jab",
+      "spokenText": "Jab!",
+      "file": "01-jab.mp3",
+      "sourceStartMs": 0,
+      "sourceEndMs": 692,
+      "durationMs": 620,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 102,
+        "trailing": 23,
+        "internal": []
+      },
+      "trimStartWithinSplitMs": 72,
+      "trimEndWithinSplitMs": 692,
+      "sha256": "b678e685a027738d713e34b28429e94b5e5d90c989f170e125a2a7828bfa5164"
+    },
+    {
+      "index": 2,
+      "cueKey": "technique.cross",
+      "spokenText": "Cross!",
+      "file": "02-cross.mp3",
+      "sourceStartMs": 692,
+      "sourceEndMs": 1455,
+      "durationMs": 700,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 92,
+        "trailing": 0,
+        "internal": []
+      },
+      "trimStartWithinSplitMs": 62,
+      "trimEndWithinSplitMs": 763,
+      "sha256": "b9046d33f923bfaa4cc1608af3c65baa620beb367f57e74b7130e4e6adbe8c8d"
+    },
+    {
+      "index": 3,
+      "cueKey": "technique.hook",
+      "spokenText": "Hook!",
+      "file": "03-hook.mp3",
+      "sourceStartMs": 1455,
+      "sourceEndMs": 2075,
+      "durationMs": 561,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 89,
+        "trailing": 44,
+        "internal": [
+          {
+            "startMs": 333,
+            "endMs": 357,
+            "durationMs": 23
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 59,
+      "trimEndWithinSplitMs": 620,
+      "sha256": "fe706f7db68d89115aec3c63d3c5826c91a4ddf92778f3d59b7c7db7c4a5f6fc"
+    },
+    {
+      "index": 4,
+      "cueKey": "technique.left-hook",
+      "spokenText": "Left hook!",
+      "file": "04-left-hook.mp3",
+      "sourceStartMs": 2075,
+      "sourceEndMs": 2962,
+      "durationMs": 795,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 122,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 665,
+            "endMs": 688,
+            "durationMs": 23
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 92,
+      "trimEndWithinSplitMs": 887,
+      "sha256": "31e22ddb1f2ac8c1d95dcd492032ce12c77ad45b3723fb81d79025effe3684ed"
+    },
+    {
+      "index": 5,
+      "cueKey": "technique.right-hook",
+      "spokenText": "Right hook!",
+      "file": "05-right-hook.mp3",
+      "sourceStartMs": 2962,
+      "sourceEndMs": 3917,
+      "durationMs": 956,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 33,
+        "internal": [
+          {
+            "startMs": 69,
+            "endMs": 90,
+            "durationMs": 21
+          },
+          {
+            "startMs": 102,
+            "endMs": 134,
+            "durationMs": 32
+          },
+          {
+            "startMs": 135,
+            "endMs": 159,
+            "durationMs": 24
+          },
+          {
+            "startMs": 747,
+            "endMs": 788,
+            "durationMs": 41
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 956,
+      "sha256": "9f694f9feba74e13a859d85ef2e74199837eea4cf28f181dbd2501dd9a69d1d7"
+    },
+    {
+      "index": 6,
+      "cueKey": "technique.uppercut",
+      "spokenText": "Uppercut!",
+      "file": "06-uppercut.mp3",
+      "sourceStartMs": 3917,
+      "sourceEndMs": 4887,
+      "durationMs": 954,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 45,
+        "trailing": 66,
+        "internal": [
+          {
+            "startMs": 46,
+            "endMs": 215,
+            "durationMs": 169
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 15,
+      "trimEndWithinSplitMs": 970,
+      "sha256": "67e04015a1030a8fef8b9fe11d4dd01b0b071b7367f1fafa13a5ea049deebd1b"
+    },
+    {
+      "index": 7,
+      "cueKey": "technique.left-uppercut",
+      "spokenText": "Left uppercut!",
+      "file": "07-left-uppercut.mp3",
+      "sourceStartMs": 4887,
+      "sourceEndMs": 6105,
+      "durationMs": 1218,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": []
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1218,
+      "sha256": "e0aaf4f175ddf68d2895e4075ada9944e7c2b3e0d85efe4e690bd2dfb74d8410"
+    },
+    {
+      "index": 8,
+      "cueKey": "technique.right-uppercut",
+      "spokenText": "Right uppercut!",
+      "file": "08-right-uppercut.mp3",
+      "sourceStartMs": 6105,
+      "sourceEndMs": 7343,
+      "durationMs": 1238,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 106,
+            "endMs": 150,
+            "durationMs": 44
+          },
+          {
+            "startMs": 1068,
+            "endMs": 1097,
+            "durationMs": 29
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1238,
+      "sha256": "e7b93c72324eddc0f0339a8a91f1d56f83c03476019bbaf666780515d635ecf3"
+    },
+    {
+      "index": 9,
+      "cueKey": "technique.body-jab",
+      "spokenText": "Body jab!",
+      "file": "09-body-jab.mp3",
+      "sourceStartMs": 7343,
+      "sourceEndMs": 8589,
+      "durationMs": 1245,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 35,
+        "internal": [
+          {
+            "startMs": 135,
+            "endMs": 179,
+            "durationMs": 44
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1245,
+      "sha256": "4bd4ff866a28f18fc8bdbbe9d28d4a9aa7426fb8433b31c01a75e5f5fe33a87e"
+    },
+    {
+      "index": 10,
+      "cueKey": "technique.body-cross",
+      "spokenText": "Body cross!",
+      "file": "10-body-cross.mp3",
+      "sourceStartMs": 8589,
+      "sourceEndMs": 9797,
+      "durationMs": 1208,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 33,
+            "endMs": 66,
+            "durationMs": 33
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1208,
+      "sha256": "2cf852ed06992769f34dca9de21e383d9fb2e7738f6b8062334c8f871e96b8b5"
+    },
+    {
+      "index": 11,
+      "cueKey": "technique.body-hook",
+      "spokenText": "Body hook!",
+      "file": "11-body-hook.mp3",
+      "sourceStartMs": 9797,
+      "sourceEndMs": 10914,
+      "durationMs": 1117,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 858,
+            "endMs": 890,
+            "durationMs": 32
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1117,
+      "sha256": "fcdc4ce57cf8a5fdd4525d51e418695539866c4722e0891d1c2951b8e562012a"
+    },
+    {
+      "index": 12,
+      "cueKey": "technique.left-body-hook",
+      "spokenText": "Left body hook!",
+      "file": "12-left-body-hook.mp3",
+      "sourceStartMs": 10914,
+      "sourceEndMs": 12167,
+      "durationMs": 1253,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 1119,
+            "endMs": 1158,
+            "durationMs": 39
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1253,
+      "sha256": "f05853a346c2473ef22d5aa31637a1ab7b1caa9ce6a1cb318bb7869854d55425"
+    },
+    {
+      "index": 13,
+      "cueKey": "technique.right-body-hook",
+      "spokenText": "Right body hook!",
+      "file": "13-right-body-hook.mp3",
+      "sourceStartMs": 12167,
+      "sourceEndMs": 13515,
+      "durationMs": 1347,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 92,
+            "endMs": 137,
+            "durationMs": 46
+          },
+          {
+            "startMs": 591,
+            "endMs": 614,
+            "durationMs": 24
+          },
+          {
+            "startMs": 1198,
+            "endMs": 1236,
+            "durationMs": 38
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1347,
+      "sha256": "9c1a033210cdba79e65497af08a063d081ddb61499b40a623a48e5291d8cfe5e"
+    },
+    {
+      "index": 14,
+      "cueKey": "technique.teep",
+      "spokenText": "Front kick!",
+      "file": "14-teep.mp3",
+      "sourceStartMs": 13515,
+      "sourceEndMs": 14557,
+      "durationMs": 1042,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 94,
+            "endMs": 118,
+            "durationMs": 23
+          },
+          {
+            "startMs": 119,
+            "endMs": 154,
+            "durationMs": 34
+          },
+          {
+            "startMs": 585,
+            "endMs": 618,
+            "durationMs": 33
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1042,
+      "sha256": "be494b3f4f2097139c10dab4b82feb55937cd7a2ce04a269fe4373a368b1e40a"
+    },
+    {
+      "index": 15,
+      "cueKey": "technique.left-teep",
+      "spokenText": "Left front kick!",
+      "file": "15-left-teep.mp3",
+      "sourceStartMs": 14557,
+      "sourceEndMs": 15921,
+      "durationMs": 1364,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 104,
+            "endMs": 124,
+            "durationMs": 20
+          },
+          {
+            "startMs": 130,
+            "endMs": 167,
+            "durationMs": 37
+          },
+          {
+            "startMs": 935,
+            "endMs": 957,
+            "durationMs": 22
+          },
+          {
+            "startMs": 1216,
+            "endMs": 1259,
+            "durationMs": 43
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1364,
+      "sha256": "9a9a4bbc6b71e246beacba9c06f9e476ea18a485a2e0f4b81962e4f9e15c59ab"
+    },
+    {
+      "index": 16,
+      "cueKey": "technique.right-teep",
+      "spokenText": "Right front kick!",
+      "file": "16-right-teep.mp3",
+      "sourceStartMs": 15921,
+      "sourceEndMs": 17357,
+      "durationMs": 1436,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 89,
+            "endMs": 136,
+            "durationMs": 47
+          },
+          {
+            "startMs": 143,
+            "endMs": 165,
+            "durationMs": 22
+          },
+          {
+            "startMs": 893,
+            "endMs": 929,
+            "durationMs": 36
+          },
+          {
+            "startMs": 1194,
+            "endMs": 1237,
+            "durationMs": 43
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1436,
+      "sha256": "7180577f6ed5912975e29af47e7a1c87470e10e7d01359bc4c21d4bb54d925f2"
+    },
+    {
+      "index": 17,
+      "cueKey": "technique.low-kick",
+      "spokenText": "Low kick!",
+      "file": "17-low-kick.mp3",
+      "sourceStartMs": 17357,
+      "sourceEndMs": 18351,
+      "durationMs": 995,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 827,
+            "endMs": 878,
+            "durationMs": 51
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 995,
+      "sha256": "5b6c393e765a1728bddfd196d30f8a5a5ffaa8b384ca527a7a5c0438a84a6f3f"
+    },
+    {
+      "index": 18,
+      "cueKey": "technique.left-low-kick",
+      "spokenText": "Left low kick!",
+      "file": "18-left-low-kick.mp3",
+      "sourceStartMs": 18351,
+      "sourceEndMs": 19809,
+      "durationMs": 1458,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 115,
+            "endMs": 194,
+            "durationMs": 80
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1458,
+      "sha256": "f321e6dfc1f60c8b4c065face32d7da4096cd04053528bd6f29e5847541ecb61"
+    },
+    {
+      "index": 19,
+      "cueKey": "technique.right-low-kick",
+      "spokenText": "Right low kick!",
+      "file": "19-right-low-kick.mp3",
+      "sourceStartMs": 19809,
+      "sourceEndMs": 21192,
+      "durationMs": 1382,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 38,
+            "endMs": 64,
+            "durationMs": 27
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1382,
+      "sha256": "9cad0b21dc25b969401d7eaf13cb05e0a2eca8fb349b0b8741f8f2c2b02a1e71"
+    },
+    {
+      "index": 20,
+      "cueKey": "technique.middle-kick",
+      "spokenText": "Middle kick!",
+      "file": "20-middle-kick.mp3",
+      "sourceStartMs": 21192,
+      "sourceEndMs": 22201,
+      "durationMs": 1009,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 61,
+            "endMs": 97,
+            "durationMs": 36
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1009,
+      "sha256": "fd7f3a6e058ebb008e7d28ba4fc76ee06ce2d5135d308cd4069663baeac7252f"
+    },
+    {
+      "index": 21,
+      "cueKey": "technique.left-middle-kick",
+      "spokenText": "Left middle kick!",
+      "file": "21-left-middle-kick.mp3",
+      "sourceStartMs": 22201,
+      "sourceEndMs": 23712,
+      "durationMs": 1511,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 155,
+            "endMs": 187,
+            "durationMs": 32
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1511,
+      "sha256": "1e8d33a5fe47f0fe9c77cfda81e103f0b7d5e275cc2d6ed4ba93deb8e9f29f21"
+    },
+    {
+      "index": 22,
+      "cueKey": "technique.right-middle-kick",
+      "spokenText": "Right middle kick!",
+      "file": "22-right-middle-kick.mp3",
+      "sourceStartMs": 23712,
+      "sourceEndMs": 25138,
+      "durationMs": 1422,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 84,
+        "internal": [
+          {
+            "startMs": 55,
+            "endMs": 84,
+            "durationMs": 29
+          },
+          {
+            "startMs": 1184,
+            "endMs": 1209,
+            "durationMs": 25
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1422,
+      "sha256": "4ac64dabc625ccc109f44641e1a73ac5b9058d683ddedbb3b4f4a5eae92901fb"
+    },
+    {
+      "index": 23,
+      "cueKey": "technique.high-kick",
+      "spokenText": "High kick!",
+      "file": "23-high-kick.mp3",
+      "sourceStartMs": 25138,
+      "sourceEndMs": 26424,
+      "durationMs": 1103,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 264,
+        "internal": [
+          {
+            "startMs": 855,
+            "endMs": 875,
+            "durationMs": 20
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1103,
+      "sha256": "4f4bb50b4fcc9aae60ed2705dbb5205c72eeb7490ce08e7950207c4fd66984d5"
+    },
+    {
+      "index": 24,
+      "cueKey": "technique.left-high-kick",
+      "spokenText": "Left high kick!",
+      "file": "24-left-high-kick.mp3",
+      "sourceStartMs": 26424,
+      "sourceEndMs": 27951,
+      "durationMs": 1299,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 258,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 1073,
+            "endMs": 1097,
+            "durationMs": 24
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 228,
+      "trimEndWithinSplitMs": 1527,
+      "sha256": "0b19b0d8aa60ee3b5b970d1e753003c62881424aa7e8fe5e6f6cf759dfe7e591"
+    },
+    {
+      "index": 25,
+      "cueKey": "technique.right-high-kick",
+      "spokenText": "Right high kick!",
+      "file": "25-right-high-kick.mp3",
+      "sourceStartMs": 27951,
+      "sourceEndMs": 29165,
+      "durationMs": 1214,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 1062,
+            "endMs": 1091,
+            "durationMs": 28
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1214,
+      "sha256": "e80df4c1b9b7c368a441aa553e6bab5584204c37b05f0ce34ae7ba075e84a8ef"
+    },
+    {
+      "index": 26,
+      "cueKey": "technique.switch-kick",
+      "spokenText": "Switch kick!",
+      "file": "26-switch-kick.mp3",
+      "sourceStartMs": 29165,
+      "sourceEndMs": 30423,
+      "durationMs": 1258,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 118,
+            "endMs": 155,
+            "durationMs": 37
+          },
+          {
+            "startMs": 1028,
+            "endMs": 1054,
+            "durationMs": 26
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1258,
+      "sha256": "08090bdbe4f39b40ffe0270baeb96fe803d03ad63be1c4db96f291291c1069eb"
+    },
+    {
+      "index": 27,
+      "cueKey": "technique.knee",
+      "spokenText": "Knee!",
+      "file": "27-knee.mp3",
+      "sourceStartMs": 30423,
+      "sourceEndMs": 31295,
+      "durationMs": 872,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 40,
+        "internal": [
+          {
+            "startMs": 75,
+            "endMs": 102,
+            "durationMs": 28
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 872,
+      "sha256": "0d972cdf017fd508f50e7f9d41872d3624a0bc8f920e0830c88cfd8317b4322d"
+    },
+    {
+      "index": 28,
+      "cueKey": "technique.left-knee",
+      "spokenText": "Left knee!",
+      "file": "28-left-knee.mp3",
+      "sourceStartMs": 31295,
+      "sourceEndMs": 32441,
+      "durationMs": 1146,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 27,
+        "internal": [
+          {
+            "startMs": 46,
+            "endMs": 67,
+            "durationMs": 21
+          },
+          {
+            "startMs": 73,
+            "endMs": 93,
+            "durationMs": 20
+          },
+          {
+            "startMs": 100,
+            "endMs": 132,
+            "durationMs": 32
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1146,
+      "sha256": "cfc5c98e44190d60f72a7e38a8e38c729d3409ed39add22b79da02435bc571d2"
+    },
+    {
+      "index": 29,
+      "cueKey": "technique.right-knee",
+      "spokenText": "Right knee!",
+      "file": "29-right-knee.mp3",
+      "sourceStartMs": 32441,
+      "sourceEndMs": 33641,
+      "durationMs": 1200,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 44,
+            "endMs": 69,
+            "durationMs": 25
+          },
+          {
+            "startMs": 525,
+            "endMs": 545,
+            "durationMs": 20
+          },
+          {
+            "startMs": 1056,
+            "endMs": 1087,
+            "durationMs": 31
+          },
+          {
+            "startMs": 1096,
+            "endMs": 1116,
+            "durationMs": 20
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1200,
+      "sha256": "2937255329c3cb11f9dcb37fa4baa7b2bd46aa7f1af9fd95524401dd12c37b46"
+    },
+    {
+      "index": 30,
+      "cueKey": "technique.elbow",
+      "spokenText": "Elbow!",
+      "file": "30-elbow.mp3",
+      "sourceStartMs": 33641,
+      "sourceEndMs": 34607,
+      "durationMs": 966,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 29,
+        "internal": [
+          {
+            "startMs": 56,
+            "endMs": 166,
+            "durationMs": 109
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 966,
+      "sha256": "c63aee2bc4963826acb5cf2125de0442fb0436847a8dc550e74610b39d957621"
+    },
+    {
+      "index": 31,
+      "cueKey": "technique.left-elbow",
+      "spokenText": "Left elbow!",
+      "file": "31-left-elbow.mp3",
+      "sourceStartMs": 34607,
+      "sourceEndMs": 35887,
+      "durationMs": 1280,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 61,
+            "endMs": 90,
+            "durationMs": 29
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1280,
+      "sha256": "f14a94fd489a5aedd8149c97272d26c805fb36ac1705256b9c41990c259d41f6"
+    },
+    {
+      "index": 32,
+      "cueKey": "technique.right-elbow",
+      "spokenText": "Right elbow!",
+      "file": "32-right-elbow.mp3",
+      "sourceStartMs": 35887,
+      "sourceEndMs": 37207,
+      "durationMs": 1321,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 42,
+            "endMs": 71,
+            "durationMs": 29
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1321,
+      "sha256": "91b042190ec7f34482fc31d8f11d5d8d9f7dfd0164ba7def6f23d672bdfcc745"
+    },
+    {
+      "index": 33,
+      "cueKey": "technique.downward-elbow",
+      "spokenText": "Downward elbow!",
+      "file": "33-downward-elbow.mp3",
+      "sourceStartMs": 37207,
+      "sourceEndMs": 38773,
+      "durationMs": 1566,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": []
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1566,
+      "sha256": "8e09ba8546e78102c288ffea4d0d039f957e67556da8c25d570802b4972d0f9f"
+    },
+    {
+      "index": 34,
+      "cueKey": "technique.slip",
+      "spokenText": "Slip!",
+      "file": "34-slip.mp3",
+      "sourceStartMs": 38773,
+      "sourceEndMs": 39694,
+      "durationMs": 921,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 52,
+            "endMs": 96,
+            "durationMs": 44
+          },
+          {
+            "startMs": 675,
+            "endMs": 703,
+            "durationMs": 28
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 921,
+      "sha256": "9458c95148a30af303a2edfa9611a2b10ab109a7da4a2cb1c57b43dd35496baf"
+    },
+    {
+      "index": 35,
+      "cueKey": "technique.duck",
+      "spokenText": "Duck!",
+      "file": "35-duck.mp3",
+      "sourceStartMs": 39694,
+      "sourceEndMs": 40574,
+      "durationMs": 880,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 23,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 45,
+            "endMs": 94,
+            "durationMs": 49
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 880,
+      "sha256": "7b67efe5e91a3f0b17c436552f49260d80c8aa117b374af9e033daf5d4b55723"
+    },
+    {
+      "index": 36,
+      "cueKey": "technique.roll",
+      "spokenText": "Roll!",
+      "file": "36-roll.mp3",
+      "sourceStartMs": 40574,
+      "sourceEndMs": 41535,
+      "durationMs": 961,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": []
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 961,
+      "sha256": "a98abfe1391c36ef9ff2137612f201da89d9c920b24d9d0306a960c33819d958"
+    },
+    {
+      "index": 37,
+      "cueKey": "technique.lean-back",
+      "spokenText": "Lean back!",
+      "file": "37-lean-back.mp3",
+      "sourceStartMs": 41535,
+      "sourceEndMs": 42797,
+      "durationMs": 1262,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 66,
+        "internal": [
+          {
+            "startMs": 74,
+            "endMs": 107,
+            "durationMs": 33
+          },
+          {
+            "startMs": 969,
+            "endMs": 1018,
+            "durationMs": 49
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1262,
+      "sha256": "d15679f9bcccfc7d4ca6c8dac31fc5f26f5827df2f4e9b0f4def190b8ee5c30c"
+    },
+    {
+      "index": 38,
+      "cueKey": "technique.parry",
+      "spokenText": "Parry!",
+      "file": "38-parry.mp3",
+      "sourceStartMs": 42797,
+      "sourceEndMs": 43676,
+      "durationMs": 879,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 49,
+            "endMs": 76,
+            "durationMs": 27
+          },
+          {
+            "startMs": 85,
+            "endMs": 137,
+            "durationMs": 51
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 879,
+      "sha256": "a1b26549c004df3953e2898b1aab2978ad80218d51cded5c1daa50d6269b64c7"
+    },
+    {
+      "index": 39,
+      "cueKey": "technique.block-high",
+      "spokenText": "Block high!",
+      "file": "39-block-high.mp3",
+      "sourceStartMs": 43676,
+      "sourceEndMs": 46302,
+      "durationMs": 2625,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 1386,
+            "endMs": 1406,
+            "durationMs": 20
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 2625,
+      "sha256": "5d37a3d61f4a1ce1ace10e2c11758dcebbf3f6cf851bc8bbefc7432aed123c9e"
+    },
+    {
+      "index": 40,
+      "cueKey": "technique.block-body",
+      "spokenText": "Block body!",
+      "file": "40-block-body.mp3",
+      "sourceStartMs": 46302,
+      "sourceEndMs": 47487,
+      "durationMs": 1186,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 23,
+        "internal": [
+          {
+            "startMs": 110,
+            "endMs": 131,
+            "durationMs": 21
+          },
+          {
+            "startMs": 1018,
+            "endMs": 1045,
+            "durationMs": 27
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1186,
+      "sha256": "563fea4436c269b6d52126660f7a427b8de1e8f668a00be093b1694b1e143274"
+    },
+    {
+      "index": 41,
+      "cueKey": "technique.check-kick",
+      "spokenText": "Check the kick!",
+      "file": "41-check-kick.mp3",
+      "sourceStartMs": 47487,
+      "sourceEndMs": 48825,
+      "durationMs": 1338,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 136,
+            "endMs": 163,
+            "durationMs": 27
+          },
+          {
+            "startMs": 1204,
+            "endMs": 1225,
+            "durationMs": 21
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1338,
+      "sha256": "7dec025d7800fc7d1dde6517773e9684679e54223b001eed678d039306f443fc"
+    },
+    {
+      "index": 42,
+      "cueKey": "technique.evade-low-kick",
+      "spokenText": "Slide back!",
+      "file": "42-evade-low-kick.mp3",
+      "sourceStartMs": 48825,
+      "sourceEndMs": 49512,
+      "durationMs": 686,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 49,
+            "endMs": 84,
+            "durationMs": 35
+          },
+          {
+            "startMs": 111,
+            "endMs": 156,
+            "durationMs": 45
+          },
+          {
+            "startMs": 392,
+            "endMs": 419,
+            "durationMs": 27
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 686,
+      "sha256": "0c1833637b66d1d0cfaebd1d61506cb00a41b3d80964845cec26b4f881da091e"
+    },
+    {
+      "index": 43,
+      "cueKey": "technique.step-back",
+      "spokenText": "Step back!",
+      "file": "43-step-back.mp3",
+      "sourceStartMs": 49512,
+      "sourceEndMs": 50070,
+      "durationMs": 559,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 397,
+            "endMs": 452,
+            "durationMs": 55
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 559,
+      "sha256": "62dd7fb2fd33f50aaf01d9caabbd10a43f0c25eece16cb8d3c6ff4e643a70eb5"
+    },
+    {
+      "index": 44,
+      "cueKey": "technique.step-forward",
+      "spokenText": "Step forward!",
+      "file": "44-step-forward.mp3",
+      "sourceStartMs": 50070,
+      "sourceEndMs": 51572,
+      "durationMs": 1502,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 41,
+            "endMs": 63,
+            "durationMs": 22
+          },
+          {
+            "startMs": 114,
+            "endMs": 163,
+            "durationMs": 49
+          },
+          {
+            "startMs": 350,
+            "endMs": 379,
+            "durationMs": 28
+          },
+          {
+            "startMs": 1347,
+            "endMs": 1368,
+            "durationMs": 21
+          },
+          {
+            "startMs": 1371,
+            "endMs": 1392,
+            "durationMs": 21
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1502,
+      "sha256": "472511609fd058385433191239b9ff18e482d921661ad064a9319bfa7d8df9ad"
+    },
+    {
+      "index": 45,
+      "cueKey": "technique.pivot",
+      "spokenText": "Pivot!",
+      "file": "45-pivot.mp3",
+      "sourceStartMs": 51572,
+      "sourceEndMs": 52413,
+      "durationMs": 841,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 48,
+            "endMs": 82,
+            "durationMs": 34
+          },
+          {
+            "startMs": 96,
+            "endMs": 160,
+            "durationMs": 64
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 841,
+      "sha256": "2034ba7170040d286429bc37e1871e3f4e119c5937df2361ee9054d83cd76f60"
+    },
+    {
+      "index": 46,
+      "cueKey": "technique.sidestep",
+      "spokenText": "Sidestep!",
+      "file": "46-sidestep.mp3",
+      "sourceStartMs": 52413,
+      "sourceEndMs": 53667,
+      "durationMs": 1254,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 49,
+            "endMs": 82,
+            "durationMs": 33
+          },
+          {
+            "startMs": 1023,
+            "endMs": 1060,
+            "durationMs": 37
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1254,
+      "sha256": "5fd66b3f935d2946bd9d45003ee91636c5766996e6c0c7d3c21cdffaa0bd7deb"
+    },
+    {
+      "index": 47,
+      "cueKey": "technique.switch-stance",
+      "spokenText": "Switch stance!",
+      "file": "47-switch-stance.mp3",
+      "sourceStartMs": 53667,
+      "sourceEndMs": 55113,
+      "durationMs": 1446,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 56,
+            "endMs": 81,
+            "durationMs": 26
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1446,
+      "sha256": "8d0161271ee4fc1c199b416fe3ffe199f9f67af9c0e9f1da04ec641fa0ec0a1c"
+    },
+    {
+      "index": 48,
+      "cueKey": "technique.sprawl",
+      "spokenText": "Sprawls!",
+      "file": "48-sprawl.mp3",
+      "sourceStartMs": 55113,
+      "sourceEndMs": 56399,
+      "durationMs": 1286,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": []
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1286,
+      "sha256": "0553395ec3f0d57ac1b65b55a19c73cf20611a2545a984359dc1ae3d66d71372"
+    },
+    {
+      "index": 49,
+      "cueKey": "technique.pushup",
+      "spokenText": "Push-ups!",
+      "file": "49-pushup.mp3",
+      "sourceStartMs": 56399,
+      "sourceEndMs": 57410,
+      "durationMs": 1011,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 54,
+            "endMs": 100,
+            "durationMs": 46
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1011,
+      "sha256": "16aa43ad9a9e4a55de1b580e7fba0e57dcde39082cbb9e51ff27ec033fe0484d"
+    },
+    {
+      "index": 50,
+      "cueKey": "technique.squat-jump",
+      "spokenText": "Squat jumps!",
+      "file": "50-squat-jump.mp3",
+      "sourceStartMs": 57410,
+      "sourceEndMs": 59084,
+      "durationMs": 1545,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 209,
+        "internal": [
+          {
+            "startMs": 295,
+            "endMs": 318,
+            "durationMs": 23
+          },
+          {
+            "startMs": 320,
+            "endMs": 342,
+            "durationMs": 22
+          },
+          {
+            "startMs": 1132,
+            "endMs": 1165,
+            "durationMs": 33
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1545,
+      "sha256": "a4ef3bb013544155b4f0c53f22bf00226e689fec1e13f6aecb135f493e8b04db"
+    },
+    {
+      "index": 51,
+      "cueKey": "technique.mountain-climber",
+      "spokenText": "Mountain climbers!",
+      "file": "51-mountain-climber.mp3",
+      "sourceStartMs": 59084,
+      "sourceEndMs": 60672,
+      "durationMs": 1440,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 178,
+        "trailing": 0,
+        "internal": [
+          {
+            "startMs": 51,
+            "endMs": 92,
+            "durationMs": 41
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 148,
+      "trimEndWithinSplitMs": 1588,
+      "sha256": "a4211d0ac8de48ba02b9d597b1095a8259c6d19bf4cf740e0af774c45805a351"
+    },
+    {
+      "index": 52,
+      "cueKey": "technique.burpee",
+      "spokenText": "Burpees!",
+      "file": "52-burpee.mp3",
+      "sourceStartMs": 60672,
+      "sourceEndMs": 62145,
+      "durationMs": 1133,
+      "edgePaddingMs": {
+        "leading": 30,
+        "trailing": 80
+      },
+      "rawSplitSilenceMs": {
+        "leading": 0,
+        "trailing": 420,
+        "internal": [
+          {
+            "startMs": 50,
+            "endMs": 81,
+            "durationMs": 31
+          }
+        ]
+      },
+      "trimStartWithinSplitMs": 0,
+      "trimEndWithinSplitMs": 1133,
+      "sha256": "e4fefac6ea1c8db48f7821e93d58a17dfe901da8e65c6bc23b361513fe9c67b4"
+    }
+  ]
+}
