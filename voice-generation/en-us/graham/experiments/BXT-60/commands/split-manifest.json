@@ -1514,18 +1514,28 @@
         "trailing": 80
       },
       "rawSplitSilenceMs": {
-        "leading": 0,
-        "trailing": 0,
+        "leading": 30,
+        "trailing": 34,
         "internal": [
           {
-            "startMs": 1386,
-            "endMs": 1406,
-            "durationMs": 20
+            "startMs": 30,
+            "endMs": 77,
+            "durationMs": 46
+          },
+          {
+            "startMs": 84,
+            "endMs": 117,
+            "durationMs": 33
+          },
+          {
+            "startMs": 1178,
+            "endMs": 1209,
+            "durationMs": 30
           }
         ]
       },
       "trimStartWithinSplitMs": 0,
-      "trimEndWithinSplitMs": 2625,
+      "trimEndWithinSplitMs": 1384,
       "sha256": "ee2913b491b9b1d3e13738191a07887753f559c66967813adab1447521d49e4f",
       "appCopyMeasurement": {
         "method": "ffmpeg silencedetect on packaged MP3",
@@ -1549,23 +1559,33 @@
         "trailing": 80
       },
       "rawSplitSilenceMs": {
-        "leading": 0,
-        "trailing": 23,
+        "leading": 30,
+        "trailing": 80,
         "internal": [
           {
-            "startMs": 110,
-            "endMs": 131,
+            "startMs": 47,
+            "endMs": 68,
             "durationMs": 21
           },
           {
-            "startMs": 1018,
-            "endMs": 1045,
-            "durationMs": 27
+            "startMs": 77,
+            "endMs": 146,
+            "durationMs": 69
+          },
+          {
+            "startMs": 450,
+            "endMs": 475,
+            "durationMs": 25
+          },
+          {
+            "startMs": 1008,
+            "endMs": 1074,
+            "durationMs": 66
           }
         ]
       },
       "trimStartWithinSplitMs": 0,
-      "trimEndWithinSplitMs": 1186,
+      "trimEndWithinSplitMs": 1230,
       "sha256": "011743dcca51e068a9b8e3273837acb73e5e4899b4a451a648ad0a85e011b983",
       "appCopyMeasurement": {
         "method": "ffmpeg silencedetect on packaged MP3",
