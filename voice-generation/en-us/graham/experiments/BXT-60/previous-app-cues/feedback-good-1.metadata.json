@@ -1,0 +1,13 @@
+{
+  "key": "feedback.good",
+  "tone": "normal",
+  "take": 1,
+  "text": "Good.",
+  "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Good.",
+  "model": "fish-audio/drama-3",
+  "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+  "locale": "en-US",
+  "responseFormat": "mp3",
+  "generation_id": "gen-tts-1796324865-ixf3LIr6qoIU0BPBhJbs",
+  "completed_at": "2026-12-03T19:07:45+00:00"
+}

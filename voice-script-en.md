@@ -78,7 +78,7 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 | technique.parry | Parry |
 | technique.block-high | Block high |
 | technique.block-body | Block body |
-| technique.check-kick | Check the kick |
+| technique.check-kick | Shin block |
 
 ### Footwork (5)
 | Key | Spoken text |

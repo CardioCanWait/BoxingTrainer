@@ -48,6 +48,7 @@ public sealed class SportRulesetTests
         {
             Assert.That(legal, Does.Contain("rear-middle-kick").And.Contain("rear-high-kick").And.Contain("lead-teep"));
             Assert.That(legal, Has.None.Contains("low-kick").And.None.EqualTo("lead-knee").And.None.EqualTo("rear-knee").And.None.Contains("elbow"));
+            Assert.That(legal, Does.Not.Contain("evade-low-kick"));
         });
     }
 

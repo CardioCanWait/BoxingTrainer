@@ -1,0 +1,17 @@
+{
+  "id": "BXT-60-coach-cues-single-take-52",
+  "text": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
+  "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
+  "model": "fish-audio/drama-3",
+  "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+  "locale": "en-US",
+  "response_format": "mp3",
+  "instructions": "Use the same Graham voice as the approved number take. Speak these 52 cues exactly once, in order, as short, decisive boxing workout commands. Give every cue the same energetic emphasis and pace. Leave a brief, consistent, clean pause between each cue so the recording can be split into separate clips. Keep the same tone, identity and recording distance throughout. Do not speak any opening or closing words, and never say the word pause.",
+  "speed": null,
+  "provider_options": null,
+  "content_type": "audio/mpeg",
+  "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
+  "output": "voice-generation/en-us/graham/experiments/BXT-60/commands-1-to-52.mp3",
+  "bytes": 994323,
+  "completed_at": "2026-12-08T10:09:02+00:00"
+}
