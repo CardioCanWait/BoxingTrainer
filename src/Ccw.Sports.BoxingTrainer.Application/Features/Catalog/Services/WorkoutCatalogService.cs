@@ -10,7 +10,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
-using Ccw.Sports.BoxingTrainer.Primitives.Features.Recommendations;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 
@@ -60,7 +60,7 @@ public sealed class WorkoutCatalogService(UserPreferencesService preferences, Wo
         }
 
         var planningPreferences = query.Sport is null ? prefs : prefs.WithTemplateSport(sport);
-        var seed = query.Seed ?? PureRecommendationRequest.SeedForDay(time.GetUtcNow());
+        var seed = query.Seed ?? PureWorkoutSeed.SeedForDay(time.GetUtcNow());
         var request = PureWorkoutTemplateCatalog.ToRequest(template, planningPreferences, seed);
         var settings = await adaptation.Handle(new GetAdaptationProfileQuery(), ct).ConfigureAwait(false);
         return planning.Handle(new PlanWorkoutQuery(request.WithComboLengthStep(settings.ComboLengthStep), PureWorkoutTemplateCatalog.PlanId(template, planningPreferences, seed), template.Id)).Plan;

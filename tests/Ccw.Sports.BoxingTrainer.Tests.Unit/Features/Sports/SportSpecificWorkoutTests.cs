@@ -3,7 +3,6 @@ using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Validation;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
-using Ccw.Sports.BoxingTrainer.Primitives.Features.Home;
 using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Sports;
@@ -100,12 +99,4 @@ public sealed class SportSpecificWorkoutTests
         Assert.That(Compose(options, kicks: false, knees: false, elbows: false).Sport, Is.EqualTo(CombatSport.MuayThai));
     }
 
-    [Test]
-    public void GoalOptions_UseOnlyThatSportAndItsWeapons()
-    {
-        var options = PureHomeGoals.ToOptions(Defaults(CombatSport.Boxing, CombatSport.MuayThai), PureHomeGoals.Goals[0], CombatSport.Boxing);
-
-        Assert.That(options.Sport, Is.EqualTo(CombatSport.Boxing));
-        Assert.That(options.Restrictions, Is.EqualTo(new[] { RestrictableCategory.Kicks, RestrictableCategory.Knees, RestrictableCategory.Elbows }));
-    }
 }

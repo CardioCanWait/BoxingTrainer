@@ -1,7 +1,7 @@
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Favorites;
-using Ccw.Sports.BoxingTrainer.Primitives.Features.Recommendations;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Home;
@@ -13,8 +13,8 @@ public sealed class PureFavoriteMatchTests
     [Test]
     public void FavoriteIdFor_ReturnsTheIdOfTheFavoriteHoldingAnEqualPlanAndNullOtherwise()
     {
-        var plan = PureStarterWorkout.Create(CombatSport.Boxing, TrainingMode.HeavyBag)!;
-        var other = PureStarterWorkout.Create(CombatSport.MuayThai, TrainingMode.HeavyBag)!;
+        var plan = WorkoutPlanFixtures.Workout();
+        var other = new WorkoutPlan("other", plan.Sport, plan.RulesetId, plan.Objective, plan.SkillLevel, plan.TrainingMode, plan.Intensity, plan.Rounds);
         var favorites = new[] { new FavoriteWorkout("fav-1", new DateTimeOffset(2026, 11, 1, 10, 0, 0, TimeSpan.Zero), plan) };
 
         Assert.That(PureFavoriteMatch.FavoriteIdFor(favorites, plan), Is.EqualTo("fav-1"));
