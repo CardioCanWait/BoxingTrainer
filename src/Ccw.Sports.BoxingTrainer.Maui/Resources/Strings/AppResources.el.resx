@@ -365,14 +365,6 @@
     <value>Προπόνηση ανά στόχο</value>
     <comment>Heading above the row of goal cards on the home screen; the cards are workouts grouped by what the user wants to train (technique, coordination, HIIT, aerobic conditioning). ccw-localization-max-chars: 32</comment>
   </data>
-  <data name="HomeGoalHighIntensityTitle" xml:space="preserve">
-    <value>HIIT</value>
-    <comment>Title of the home goal card for high-intensity interval training (HIIT): short, hard rounds. ccw-localization-max-chars: 26 ccw-localization-invariant: HIIT is the international acronym and is not translated.</comment>
-  </data>
-  <data name="HomeGoalOxygenTitle" xml:space="preserve">
-    <value>Αεροβική φόρμα</value>
-    <comment>Title of the home goal card for oxygen (aerobic) conditioning: steady, sustained work that builds the body's oxygen use and endurance. ccw-localization-max-chars: 26</comment>
-  </data>
   <data name="HomeGoalTechniqueDescription" xml:space="preserve">
     <value>Χτίσε σταδιακά τους συνδυασμούς σου, από απλούς σε προχωρημένους.</value>
     <comment>One-line description under the Technique home goal card: the workout gradually builds combinations from simple to advanced. ccw-localization-max-chars: 90</comment>
@@ -440,18 +432,6 @@
   <data name="ObjectiveMixed" xml:space="preserve">
     <value>Μικτή φυσική κατάσταση</value>
     <comment>Name of a training objective: a mix of cardio and strength conditioning. Used as a workout title. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="ReasonFirstSession" xml:space="preserve">
-    <value>Μια ήπια αρχή</value>
-    <comment>Short reason under the recommended workout for a user who has not trained yet. ccw-localization-max-chars: 50</comment>
-  </data>
-  <data name="ReasonNotTrainedYet" xml:space="preserve">
-    <value>Δεν το έχετε προπονήσει ακόμη</value>
-    <comment>Short reason under the recommended workout when the user has never trained this objective. ccw-localization-max-chars: 50</comment>
-  </data>
-  <data name="ReasonLongestSinceTrained" xml:space="preserve">
-    <value>Έχει περάσει καιρός από την τελευταία φορά</value>
-    <comment>Short reason under the recommended workout when this objective was trained the longest time ago. ccw-localization-max-chars: 60</comment>
   </data>
   <data name="ActiveWorkoutTitle" xml:space="preserve">
     <value>Προπόνηση</value>
