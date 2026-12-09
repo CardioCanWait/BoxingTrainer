@@ -68,22 +68,13 @@ public sealed class VoicePackCoverageTests
         var sourceFile = Path.Combine(voice.Folder, splitSource.GetProperty("sourceFile").GetString()!);
         var sourceMetadataPath = $"{sourceFile}.metadata.json";
         var splitManifestPath = Path.Combine(voice.Folder, splitSource.GetProperty("splitManifest").GetString()!);
-        var hasConfiguredRequestInput = splitSource.TryGetProperty("configuredRequestInput", out var configuredRequestInput);
-        Assert.That(hasConfiguredRequestInput && configuredRequestInput.ValueKind == JsonValueKind.String, Is.True, $"{voice.Folder}/{file} configured request must be a string");
-        if (!hasConfiguredRequestInput || configuredRequestInput.ValueKind != JsonValueKind.String)
-        {
-            return;
-        }
-
+        Assert.That(splitSource.TryGetProperty("configuredRequestInput", out _), Is.True, $"{voice.Folder}/{file} configured request must exist");
+        var configuredRequestInput = splitSource.GetProperty("configuredRequestInput");
+        Assert.That(configuredRequestInput.ValueKind, Is.EqualTo(JsonValueKind.String), $"{voice.Folder}/{file} configured request must be a string");
         Assert.That(configuredRequestInput.GetString(), Is.EqualTo(expectedRequestInput), $"{voice.Folder}/{file} configured request");
         Assert.That(File.Exists(sourceMetadataPath), Is.True, sourceMetadataPath);
         Assert.That(File.Exists(splitManifestPath), Is.True, splitManifestPath);
         Assert.That(File.Exists(sourceFile), Is.True, sourceFile);
-        if (!File.Exists(sourceMetadataPath) || !File.Exists(splitManifestPath) || !File.Exists(sourceFile))
-        {
-            return;
-        }
-
         using var sourceMetadata = JsonDocument.Parse(File.ReadAllText(sourceMetadataPath));
         using var splitManifest = JsonDocument.Parse(File.ReadAllText(splitManifestPath));
         var sourceGenerationId = splitSource.GetProperty("sourceGenerationId").GetString();
@@ -93,11 +84,8 @@ public sealed class VoicePackCoverageTests
         var sourceInstructions = sourceMetadata.RootElement.GetProperty("instructions").GetString();
         Assert.That(sourceInstructions, Is.Not.Null.And.Not.Empty, $"{voice.Folder}/{file} source instructions");
         Assert.That(sourceInstructions, Is.EqualTo(splitManifest.RootElement.GetProperty("sourceInstructions").GetString()), $"{voice.Folder}/{file} source instructions");
-        if (!string.IsNullOrEmpty(sourceInstructions))
-        {
-            var instructionsHash = Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(sourceInstructions)));
-            Assert.That(instructionsHash, Is.EqualTo(splitManifest.RootElement.GetProperty("sourceInstructionsSha256").GetString()), $"{voice.Folder}/{file} source instructions hash");
-        }
+        var instructionsHash = Convert.ToHexStringLower(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(sourceInstructions!)));
+        Assert.That(instructionsHash, Is.EqualTo(splitManifest.RootElement.GetProperty("sourceInstructionsSha256").GetString()), $"{voice.Folder}/{file} source instructions hash");
         var sourceHash = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(sourceFile)));
         Assert.That(sourceHash, Is.EqualTo(splitManifest.RootElement.GetProperty("sourceSha256").GetString()), $"{voice.Folder}/{file} take hash");
         Assert.That(recording.GetProperty("request_input").GetString(), Is.EqualTo(sourceMetadata.RootElement.GetProperty("request_input").GetString()), $"{voice.Folder}/{file}");
@@ -112,21 +100,15 @@ public sealed class VoicePackCoverageTests
         var clip = splitManifest.RootElement.GetProperty("clips").EnumerateArray()
             .SingleOrDefault(c => c.GetProperty("cueKey").GetString() == cueKey && c.GetProperty("file").GetString() == splitFile);
         Assert.That(clip.ValueKind, Is.Not.EqualTo(JsonValueKind.Undefined), $"{voice.Folder}/{file} split clip");
-        if (clip.ValueKind != JsonValueKind.Undefined)
-        {
-            Assert.That(clip.GetProperty("spokenText").GetString(), Is.EqualTo(expectedWording), $"{voice.Folder}/{file} split wording");
-            var splitAudioPath = Path.Combine(Path.GetDirectoryName(splitManifestPath)!, splitFile!);
-            var recordedAudioPath = Path.Combine(voice.Folder, "generation-source", file);
-            Assert.That(File.Exists(splitAudioPath), Is.True, splitAudioPath);
-            Assert.That(File.Exists(recordedAudioPath), Is.True, recordedAudioPath);
-            if (File.Exists(splitAudioPath) && File.Exists(recordedAudioPath))
-            {
-                var splitHash = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(splitAudioPath)));
-                var recordedHash = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(recordedAudioPath)));
-                Assert.That(splitHash, Is.EqualTo(clip.GetProperty("sha256").GetString()), $"{voice.Folder}/{file} split hash");
-                Assert.That(recordedHash, Is.EqualTo(splitHash), $"{voice.Folder}/{file} source hash");
-            }
-        }
+        Assert.That(clip.GetProperty("spokenText").GetString(), Is.EqualTo(expectedWording), $"{voice.Folder}/{file} split wording");
+        var splitAudioPath = Path.Combine(Path.GetDirectoryName(splitManifestPath)!, splitFile!);
+        var recordedAudioPath = Path.Combine(voice.Folder, "generation-source", file);
+        Assert.That(File.Exists(splitAudioPath), Is.True, splitAudioPath);
+        Assert.That(File.Exists(recordedAudioPath), Is.True, recordedAudioPath);
+        var splitHash = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(splitAudioPath)));
+        var recordedHash = Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(recordedAudioPath)));
+        Assert.That(splitHash, Is.EqualTo(clip.GetProperty("sha256").GetString()), $"{voice.Folder}/{file} split hash");
+        Assert.That(recordedHash, Is.EqualTo(splitHash), $"{voice.Folder}/{file} source hash");
     }
 
     [Test]
@@ -190,47 +172,40 @@ public sealed class VoicePackCoverageTests
         var recording = Voices().Where(v => v.Records).ToList();
         Assert.That(recording, Is.Not.Empty);
 
-        Assert.Multiple(() =>
+        foreach (var voice in recording)
         {
-            foreach (var voice in recording)
+            var locale = voice.AssetFolder.Split('/')[0];
+            using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(voice.Folder, "generation-manifest.json")));
+            var recordings = document.RootElement.GetProperty("recordings").EnumerateObject()
+                .ToDictionary(r => r.Name, r => r.Value);
+            var expected = new Dictionary<string, string?>();
+            var expectedWording = new Dictionary<string, string>();
+            foreach (var tone in Tones)
             {
-                var locale = voice.AssetFolder.Split('/')[0];
-                using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(voice.Folder, "generation-manifest.json")));
-                var recordings = document.RootElement.GetProperty("recordings").EnumerateObject()
-                    .ToDictionary(r => r.Name, r => r.Value);
-                var expected = new Dictionary<string, string?>();
-                var expectedWording = new Dictionary<string, string>();
-                foreach (var tone in Tones)
+                var (instruction, phrases, phraseInstructions) = ToneFile(locale, tone);
+                foreach (var (key, wordings) in phrases)
                 {
-                    var (instruction, phrases, phraseInstructions) = ToneFile(locale, tone);
-                    foreach (var (key, wordings) in phrases)
+                    for (var take = 1; take <= wordings.Length; take++)
                     {
-                        for (var take = 1; take <= wordings.Length; take++)
-                        {
-                            var file = $"{tone.ToString().ToLowerInvariant()}/{key.Replace('.', '/')}/{take}.mp3";
-                            expected[file] = $"[{phraseInstructions.GetValueOrDefault(key, instruction)}] {wordings[take - 1]}";
-                            expectedWording[file] = wordings[take - 1];
-                        }
+                        var file = $"{tone.ToString().ToLowerInvariant()}/{key.Replace('.', '/')}/{take}.mp3";
+                        expected[file] = $"[{phraseInstructions.GetValueOrDefault(key, instruction)}] {wordings[take - 1]}";
+                        expectedWording[file] = wordings[take - 1];
                     }
-                }
-
-                Assert.That(recordings.Keys, Is.EquivalentTo(expected.Keys), voice.Folder);
-                foreach (var (file, requestInput) in expected)
-                {
-                    if (!recordings.TryGetValue(file, out var recording))
-                    {
-                        continue;
-                    }
-
-                    if (!recording.TryGetProperty("splitSource", out var splitSource))
-                    {
-                        Assert.That(recording.GetProperty("request_input").GetString(), Is.EqualTo(requestInput), $"{voice.Folder}/{file}");
-                        continue;
-                    }
-                    AssertSplitRecordingMatchesSource(voice, file, requestInput!, expectedWording[file], recording, splitSource);
                 }
             }
-        });
+
+            Assert.That(recordings.Keys, Is.EquivalentTo(expected.Keys), voice.Folder);
+            foreach (var (file, requestInput) in expected)
+            {
+                var recordingEntry = recordings[file];
+                if (!recordingEntry.TryGetProperty("splitSource", out var splitSource))
+                {
+                    Assert.That(recordingEntry.GetProperty("request_input").GetString(), Is.EqualTo(requestInput), $"{voice.Folder}/{file}");
+                    continue;
+                }
+                AssertSplitRecordingMatchesSource(voice, file, requestInput!, expectedWording[file], recordingEntry, splitSource);
+            }
+        }
     }
 
     /// <summary>What the app can say in each tone, derived from its own vocabulary, so a new technique or line cannot be forgotten in the tone files.</summary>

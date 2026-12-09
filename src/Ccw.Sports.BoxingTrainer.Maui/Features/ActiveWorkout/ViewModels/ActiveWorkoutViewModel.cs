@@ -161,7 +161,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         HasLongCombos = _blocks.SelectMany(block => block.Round.Drills).Any(drill => PureComboDisplay.SizeOf(_workoutTexts.MoveNames(drill)) == ComboTextSize.Small);
         HasWorkout = true;
         PauseResumeText = _texts.PauseResume(false);
-        WorkoutTitle = _workoutTexts.CreateCard(plan).Title;
+        WorkoutTitle = _workoutTexts.ObjectiveName(plan.Objective);
         await RunAsync(plan);
     }
 
