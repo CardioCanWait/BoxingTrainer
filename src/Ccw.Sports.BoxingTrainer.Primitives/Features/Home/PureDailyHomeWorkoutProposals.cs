@@ -35,6 +35,10 @@ public static class PureDailyHomeWorkoutProposals
         HomeWorkoutProposalSource[] sourceOrder = (localDate.DayNumber / sports.Length) % 2 == 0
             ? [HomeWorkoutProposalSource.Template, HomeWorkoutProposalSource.Curated]
             : [HomeWorkoutProposalSource.Curated, HomeWorkoutProposalSource.Template];
+        var groupOrder = (
+            from sport in sportOrder
+            from source in sourceOrder
+            select (sport, source)).ToArray();
         var used = new HashSet<string>(StringComparer.Ordinal);
         var usedObjectives = new HashSet<(CombatSport Sport, WorkoutObjective Objective)>();
         var result = new List<HomeWorkoutProposalCandidate>(ProposalCount);
@@ -49,52 +53,46 @@ public static class PureDailyHomeWorkoutProposals
 
         void AddProposals(bool preferUniqueObjectives)
         {
-            while (result.Count < ProposalCount)
+            for (var pass = 0; pass < ProposalCount && result.Count < ProposalCount; pass++)
             {
-                var added = false;
-                foreach (var sport in sportOrder)
+                if (!AddRound(preferUniqueObjectives))
                 {
-                    foreach (var source in sourceOrder)
-                    {
-                        if (!byGroup.TryGetValue((sport, source), out var group) || group.Length == 0)
-                        {
-                            continue;
-                        }
-
-                        var offset = (int)(rotationCycle % (uint)group.Length);
-                        for (var index = 0; index < group.Length; index++)
-                        {
-                            var candidate = group[(index + offset) % group.Length];
-                            var objective = (candidate.Sport, candidate.Objective);
-                            if (used.Contains(candidate.Id) || preferUniqueObjectives && usedObjectives.Contains(objective))
-                            {
-                                continue;
-                            }
-
-                            used.Add(candidate.Id);
-                            usedObjectives.Add(objective);
-                            result.Add(candidate);
-                            added = true;
-                            break;
-                        }
-
-                        if (result.Count == ProposalCount)
-                        {
-                            break;
-                        }
-                    }
-
-                    if (result.Count == ProposalCount)
-                    {
-                        break;
-                    }
-                }
-
-                if (!added)
-                {
-                    break;
+                    return;
                 }
             }
+        }
+
+        bool AddRound(bool preferUniqueObjectives)
+        {
+            var countBefore = result.Count;
+            foreach (var (sport, source) in groupOrder)
+            {
+                if (!byGroup.TryGetValue((sport, source), out var group) || group.Length == 0)
+                {
+                    continue;
+                }
+
+                var offset = (int)(rotationCycle % (uint)group.Length);
+                var candidate = group.Skip(offset).Concat(group.Take(offset)).FirstOrDefault(candidate =>
+                {
+                    var objective = (candidate.Sport, candidate.Objective);
+                    return !used.Contains(candidate.Id) && (!preferUniqueObjectives || !usedObjectives.Contains(objective));
+                });
+                if (candidate is null)
+                {
+                    continue;
+                }
+
+                used.Add(candidate.Id);
+                usedObjectives.Add((candidate.Sport, candidate.Objective));
+                result.Add(candidate);
+                if (result.Count == ProposalCount)
+                {
+                    return true;
+                }
+            }
+
+            return result.Count > countBefore;
         }
     }
 }

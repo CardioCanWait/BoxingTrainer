@@ -7,7 +7,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
-using Ccw.Sports.BoxingTrainer.Primitives.Features.Recommendations;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Customization.Services;
 
@@ -42,7 +42,7 @@ public sealed class CustomWorkoutService(UserPreferencesService preferences, Wor
     {
         ArgumentNullException.ThrowIfNull(query);
         var options = PureCustomWorkoutRequest.Clamp(query.Options);
-        var seed = PureRecommendationRequest.SeedForDay(time.GetUtcNow());
+        var seed = PureWorkoutSeed.SeedForDay(time.GetUtcNow());
         var settings = await adaptation.Handle(new GetAdaptationProfileQuery(), ct).ConfigureAwait(false);
         var request = PureCustomWorkoutRequest.ToRequest(options, seed).WithComboLengthStep(settings.ComboLengthStep);
         var planned = planning.Handle(new PlanWorkoutQuery(request, $"custom-{options.Sport.ToString().ToLowerInvariant()}-{options.Objective.ToString().ToLowerInvariant()}-{seed}"));

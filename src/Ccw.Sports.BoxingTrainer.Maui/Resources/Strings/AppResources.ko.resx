@@ -365,14 +365,6 @@
     <value>목표별 트레이닝</value>
     <comment>Heading above the row of goal cards on the home screen; the cards are workouts grouped by what the user wants to train (technique, coordination, HIIT, aerobic conditioning). ccw-localization-max-chars: 32</comment>
   </data>
-  <data name="HomeGoalHighIntensityTitle" xml:space="preserve">
-    <value>HIIT</value>
-    <comment>Title of the home goal card for high-intensity interval training (HIIT): short, hard rounds. ccw-localization-max-chars: 26 ccw-localization-invariant: HIIT is the international acronym and is not translated.</comment>
-  </data>
-  <data name="HomeGoalOxygenTitle" xml:space="preserve">
-    <value>산소 컨디셔닝</value>
-    <comment>Title of the home goal card for oxygen (aerobic) conditioning: steady, sustained work that builds the body's oxygen use and endurance. ccw-localization-max-chars: 26</comment>
-  </data>
   <data name="HomeGoalTechniqueDescription" xml:space="preserve">
     <value>쉬운 콤비네이션부터 고급까지 차근차근 쌓아 보세요.</value>
     <comment>One-line description under the Technique home goal card: the workout gradually builds combinations from simple to advanced. ccw-localization-max-chars: 90</comment>
@@ -440,18 +432,6 @@
   <data name="ObjectiveMixed" xml:space="preserve">
     <value>복합 컨디셔닝</value>
     <comment>Name of a training objective: a mix of cardio and strength conditioning. Used as a workout title. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="ReasonFirstSession" xml:space="preserve">
-    <value>가벼운 시작</value>
-    <comment>Short reason under the recommended workout for a user who has not trained yet. ccw-localization-max-chars: 50</comment>
-  </data>
-  <data name="ReasonNotTrainedYet" xml:space="preserve">
-    <value>아직 이 운동을 하지 않았어요</value>
-    <comment>Short reason under the recommended workout when the user has never trained this objective. ccw-localization-max-chars: 50</comment>
-  </data>
-  <data name="ReasonLongestSinceTrained" xml:space="preserve">
-    <value>이 운동을 한 지 꽤 되었어요</value>
-    <comment>Short reason under the recommended workout when this objective was trained the longest time ago. ccw-localization-max-chars: 60</comment>
   </data>
   <data name="ActiveWorkoutTitle" xml:space="preserve">
     <value>운동</value>

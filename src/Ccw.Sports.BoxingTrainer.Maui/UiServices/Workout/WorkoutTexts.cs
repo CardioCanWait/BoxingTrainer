@@ -2,7 +2,6 @@ using System.Globalization;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
-using Ccw.Sports.BoxingTrainer.Domain.Recommendations;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
@@ -16,7 +15,7 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 
 /// <summary>
-/// Turns workout domain values (objectives, recommendation reasons, plans) into the localized texts the screens show. It reads <see cref="AppResources"/> on
+/// Turns workout domain values (objectives and plans) into the localized texts the screens show. It reads <see cref="AppResources"/> on
 /// every call so the texts follow the language chosen at runtime, and keeps that lookup out of the view models, which only assign the results.
 /// Technique names say left and right according to the user's stance, read from <see cref="FighterStanceService"/> (orthodox without one).
 /// </summary>
@@ -37,15 +36,6 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         WorkoutObjective.FightOriented => AppResources.ObjectiveFight,
         WorkoutObjective.MixedConditioning => AppResources.ObjectiveMixed,
         _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "Unknown objective."),
-    };
-
-    /// <summary>The localized one-line explanation of why a workout is recommended.</summary>
-    public string ReasonText(RecommendationReason reason) => reason switch
-    {
-        RecommendationReason.FirstSession => AppResources.ReasonFirstSession,
-        RecommendationReason.NotTrainedYet => AppResources.ReasonNotTrainedYet,
-        RecommendationReason.LongestSinceTrained => AppResources.ReasonLongestSinceTrained,
-        _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, "Unknown reason."),
     };
 
     /// <summary>
@@ -137,24 +127,6 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
             : names[index])];
     }
 
-    /// <summary>The localized title of a home goal card.</summary>
-    public string GoalTitle(WorkoutObjective objective) => objective switch
-    {
-        WorkoutObjective.HighIntensityConditioning => AppResources.HomeGoalHighIntensityTitle,
-        WorkoutObjective.AerobicConditioning => AppResources.HomeGoalOxygenTitle,
-        _ => ObjectiveName(objective),
-    };
-
-    /// <summary>The localized one-line description of a home goal card.</summary>
-    public string GoalDescription(WorkoutObjective objective) => objective switch
-    {
-        WorkoutObjective.Technique => AppResources.HomeGoalTechniqueDescription,
-        WorkoutObjective.Coordination => AppResources.HomeGoalCoordinationDescription,
-        WorkoutObjective.HighIntensityConditioning => AppResources.HomeGoalHighIntensityDescription,
-        WorkoutObjective.AerobicConditioning => AppResources.HomeGoalOxygenDescription,
-        _ => ObjectiveName(objective),
-    };
-
     /// <summary>The picture file of a home goal card.</summary>
     public static string GoalImage(WorkoutObjective objective) => objective switch
     {
@@ -166,30 +138,20 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "Unknown workout objective."),
     };
 
-    /// <summary>Builds the home goal card for a goal workout.</summary>
-    public GoalCard CreateGoalCard(WorkoutObjective objective, WorkoutPlan plan, int position) =>
-        new(GoalTitle(objective), GoalDescription(objective), SportSummary(plan), GoalImage(objective), plan, position);
-
     /// <summary>Builds a localized compact card for a curated workout or template proposal.</summary>
     public GoalCard CreateProposalCard(WorkoutPlan plan, int position)
     {
         ArgumentNullException.ThrowIfNull(plan);
         var template = PureWorkoutTemplateCatalog.Find(plan.TemplateId);
-        var title = template is null ? ObjectiveName(plan.Objective) : TemplateName(template.Id);
         var description = template is null ? ProposalDescription(plan.Objective) : TemplateDescription(template.Id);
-        return new GoalCard(title, description, SportSummary(plan), GoalImage(plan.Objective), plan, position);
+        return new GoalCard(ProposalTitle(plan), description, SportSummary(plan), GoalImage(plan.Objective), plan, position);
     }
-
-    /// <summary>A card entry titled by the plan's objective, naming its sport.</summary>
-    public WorkoutCard CreateCard(WorkoutPlan plan) => new(ObjectiveName(plan.Objective), SportSummary(plan), plan);
 
     /// <summary>Builds the localized hero card for a curated workout or template proposal.</summary>
     public WorkoutCard CreateProposalHeroCard(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        var template = PureWorkoutTemplateCatalog.Find(plan.TemplateId);
-        var title = template is null ? ObjectiveName(plan.Objective) : TemplateName(template.Id);
-        return new WorkoutCard(title, SportSummary(plan), plan);
+        return new WorkoutCard(ProposalTitle(plan), SportSummary(plan), plan);
     }
 
     /// <summary>The localized heading of a template group.</summary>
@@ -263,12 +225,22 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown template."),
     };
 
+    private string ProposalTitle(WorkoutPlan plan)
+    {
+        var template = PureWorkoutTemplateCatalog.Find(plan.TemplateId);
+        return template is null ? ObjectiveName(plan.Objective) : TemplateName(template.Id);
+    }
+
     private string ProposalDescription(WorkoutObjective objective) => objective switch
     {
+        WorkoutObjective.Technique => AppResources.HomeGoalTechniqueDescription,
+        WorkoutObjective.Coordination => AppResources.HomeGoalCoordinationDescription,
+        WorkoutObjective.HighIntensityConditioning => AppResources.HomeGoalHighIntensityDescription,
+        WorkoutObjective.AerobicConditioning => AppResources.HomeGoalOxygenDescription,
         WorkoutObjective.Power => AppResources.TemplatePowerRoundsDescription,
         WorkoutObjective.FightOriented => AppResources.TemplateFightSimulationDescription,
         WorkoutObjective.SpeedAndExplosiveness or WorkoutObjective.MixedConditioning => string.Empty,
-        _ => GoalDescription(objective),
+        _ => ObjectiveName(objective),
     };
 
     private static string Name(string techniqueId, bool leadIsLeft) => techniqueId switch
