@@ -28,7 +28,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui
         {
             base.OnCreate(savedInstanceState);
 
-            var logger = IPlatformApplication.Current?.Services.GetService<IAppLogger>();
+            var logger = AndroidServiceLookup.GetService<IAppLogger>(IPlatformApplication.Current?.Services);
             logger?.Info(LogCategories.Lifecycle, "MainActivity.OnCreate");
         }
 
@@ -40,7 +40,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui
 
         protected override void OnPause()
         {
-            IPlatformApplication.Current?.Services.GetService<AppActivationCoordinator>()?.Pause();
+            AndroidServiceLookup.GetService<AppActivationCoordinator>(IPlatformApplication.Current?.Services)?.Pause();
             base.OnPause();
         }
 
@@ -54,8 +54,8 @@ namespace Ccw.Sports.BoxingTrainer.Maui
         private async Task RunActivationAsync(UserAction? action)
         {
             var services = IPlatformApplication.Current?.Services;
-            var logger = services?.GetService<IAppLogger>();
-            var activation = services?.GetService<AppActivationCoordinator>();
+            var logger = AndroidServiceLookup.GetService<IAppLogger>(services);
+            var activation = AndroidServiceLookup.GetService<AppActivationCoordinator>(services);
             if (activation is null)
             {
                 logger?.Warn(LogCategories.Lifecycle, "Activation unavailable: coordinator not registered");

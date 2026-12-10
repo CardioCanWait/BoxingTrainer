@@ -26,7 +26,7 @@ public static class AndroidNotificationLifecycle
             .OnNewIntent(static (_, intent) => Publish(intent))
             .OnResume(static _ =>
             {
-                var options = IPlatformApplication.Current?.Services.GetService<NotificationOptions>();
+                var options = IPlatformApplication.Current?.Services?.GetService<NotificationOptions>();
                 if (options is not null)
                     AndroidNotificationChannel.EnsureCreated(options);
             })));
@@ -36,7 +36,7 @@ public static class AndroidNotificationLifecycle
     {
         if (intent?.Action != AndroidNotificationChannel.OpenAction)
             return;
-        var dispatcher = IPlatformApplication.Current?.Services.GetService<NotificationActivationDispatcher>();
+        var dispatcher = IPlatformApplication.Current?.Services?.GetService<NotificationActivationDispatcher>();
         if (dispatcher is null)
             return;
         var route = intent.GetStringExtra(AndroidNotificationChannel.RouteKey);
