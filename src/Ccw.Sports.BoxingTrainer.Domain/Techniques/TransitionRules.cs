@@ -44,10 +44,8 @@ public static class TransitionRules
     }
 
     private static bool IsUppercutToHighKick(TechniqueDefinition previous, TechniqueDefinition next) =>
-        previous.Category == TechniqueCategory.Punch
-        && previous.Id.EndsWith("uppercut", StringComparison.Ordinal)
-        && next.Category == TechniqueCategory.Kick
-        && next.TargetLevel == TargetLevel.High;
+        previous.Id == "lead-uppercut"
+        && next.Id is "lead-high-kick" or "rear-high-kick";
 
     /// <summary>Exercises and warm-up movements each follow only their own kind.</summary>
     private static bool IsIsolated(TechniqueDefinition technique) => technique.Category is TechniqueCategory.Conditioning or TechniqueCategory.WarmUp or TechniqueCategory.CoolDown;
