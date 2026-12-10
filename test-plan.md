@@ -4,7 +4,7 @@ Manual verification for Android startup and notification lifecycle behavior.
 
 ## Android startup and notifications
 
-- [ ] On the resolved physical Android phone, cold-start the Debug app and confirm it reaches its main screen without a fatal startup failure if lifecycle services are not yet available.
-- [ ] Open the app from an Android notification and confirm the app handles the launch without a fatal error; notification routing and channel setup proceed when the MAUI provider is available.
+- [ ] On the resolved physical Android phone, force-stop and cold-start the Debug app; confirm it reaches its main screen.
+- [ ] Open the app from an Android notification; confirm it reaches the main screen and handles the notification route.
 
-Automated regression coverage: `AndroidLifecycle_ServiceLookupsUseNullSafeResolver` and the `AndroidServiceLookup` null-provider/registered-service tests in the architecture suite.
+The physical-device checks exercise normal startup and notification launch. The architecture suite separately verifies the null-provider fallback and registered-service lookup.
