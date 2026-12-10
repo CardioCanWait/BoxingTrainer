@@ -78,7 +78,10 @@ public sealed class CalledRoundGenerator
             }
             else if (required.TryPeek(out var wanted))
             {
-                combination = flow.NextWith(random, maxLength, wanted);
+                var pendingRepeat = flow.PendingStageRepeat;
+                combination = !pendingRepeat.IsEmpty && FitsBeforeRequiredTechniques(pendingRepeat, required, planned, flowTime, exercises.Count)
+                    ? flow.Next(random, maxLength)
+                    : flow.NextWith(random, maxLength, wanted);
             }
             else if (flow.HasPendingStageRepeat || wishes.Count == 0)
             {
@@ -144,6 +147,41 @@ public sealed class CalledRoundGenerator
 
     private DrillPlan Call(string id, ImmutableArray<TechniqueDefinition> combination, TimeSpan duration, TimeSpan perform, bool isFinisher) =>
         Call(_options, id, combination, duration, perform, isFinisher);
+
+    private bool FitsBeforeRequiredTechniques(ImmutableArray<TechniqueDefinition> repeat, Queue<TechniqueDefinition> required, TimeSpan planned, TimeSpan flowTime, int remainingExercises)
+    {
+        var repeatSlot = CallTiming.PlannedSpeech(repeat.Length, _options.Skill)
+            + CallTiming.AtNominalPace(CallTiming.Perform(repeat, _options.Skill, _options.Intensity, memorised: true));
+        var mandatoryReserve = required.Aggregate(TimeSpan.Zero, (total, technique) => total + MinimumMandatorySlot(technique));
+        return planned + repeatSlot + mandatoryReserve <= flowTime - (ExerciseLength * remainingExercises);
+    }
+
+    private TimeSpan MinimumMandatorySlot(TechniqueDefinition required)
+    {
+        var partners = _options.Matrix.Techniques.Where(technique => technique.Id != required.Id
+            && _options.Emphasis.IsAllowed(technique.Id)
+            && technique.Category is not (TechniqueCategory.Conditioning or TechniqueCategory.WarmUp or TechniqueCategory.CoolDown)
+            && technique.StanceEffect != StanceEffect.Changes
+            && (technique.IsStrike || technique.StanceEffect == StanceEffect.None));
+        var shortest = TimeSpan.MaxValue;
+        foreach (var partner in partners)
+        {
+            foreach (var combination in new[] { ImmutableArray.Create(required, partner), ImmutableArray.Create(partner, required) })
+            {
+                if (!_options.Matrix.IsValid(combination[0].Id, combination[1].Id)
+                    || combination[^1].Category == TechniqueCategory.Defense)
+                {
+                    continue;
+                }
+
+                var slot = CallTiming.PlannedSpeech(combination.Length, _options.Skill)
+                    + CallTiming.AtNominalPace(CallTiming.Perform(combination, _options.Skill, _options.Intensity, memorised: false));
+                shortest = slot < shortest ? slot : shortest;
+            }
+        }
+
+        return shortest;
+    }
 
     /// <summary>A drill calling one combination at the pace of the options' skill level.</summary>
     internal static DrillPlan Call(GenerationOptions options, string id, ImmutableArray<TechniqueDefinition> combination, TimeSpan duration, TimeSpan perform, bool isFinisher) =>

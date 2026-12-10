@@ -89,6 +89,9 @@ public sealed class CalledFlowGenerator
     /// <summary>Whether the current progressive stage still has calls to repeat before it can grow.</summary>
     public bool HasPendingStageRepeat => _stageCallsRemaining > 0 && !_current.IsEmpty;
 
+    /// <summary>The current combination when it still has scheduled repetitions, otherwise an empty combination.</summary>
+    public ImmutableArray<TechniqueDefinition> PendingStageRepeat => HasPendingStageRepeat ? _current : [];
+
     /// <summary>The next combination, of two to <paramref name="maxLength"/> moves.</summary>
     /// <exception cref="DomainValidationException">The available techniques allow no combination at all.</exception>
     public ImmutableArray<TechniqueDefinition> Next(GenerationRandom random, int maxLength)

@@ -950,6 +950,7 @@ internal sealed class WorkoutRun
         // Measured once for the round: speech estimates move with the measured voice delay, and an exercise is checked against the length its room was reserved with.
         var exerciseLengths = guardsExercises ? await ExerciseLengthsAsync(round) : null;
         var laterExercises = exerciseLengths is null ? new TimeSpan[round.Drills.Length] : ExerciseTimeAfter(round, exerciseLengths);
+        var calledFlowEnded = false;
         for (var i = firstDrill; i < round.Drills.Length && !IsSkipRequested(); i++)
         {
             if (Elapsed >= end)
@@ -967,7 +968,7 @@ internal sealed class WorkoutRun
 
             if (round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination)
             {
-                await RunCallsInOrderAsync(block, i, finisher, finisherStart - laterExercises[i], end);
+                calledFlowEnded = await RunCalledProgressionDrillAsync(block, i, finisher, finisherStart - laterExercises[i], end, calledFlowEnded);
                 continue;
             }
 
@@ -1002,8 +1003,21 @@ internal sealed class WorkoutRun
         }
     }
 
+    /// <summary>Runs a called drill while preserving its position in the authored flow after the first call that no longer fits.</summary>
+    private async Task<bool> RunCalledProgressionDrillAsync(WorkoutBlock block, int index, DrillPlan? finisher, TimeSpan callsEnd, TimeSpan blockEnd, bool flowEnded)
+    {
+        var isFinisher = finisher is not null && index == block.Round.Drills.Length - 1;
+        if (flowEnded && !isFinisher)
+        {
+            return true;
+        }
+
+        var completed = await RunCallsInOrderAsync(block, index, finisher, callsEnd, blockEnd);
+        return flowEnded || (!completed && !isFinisher);
+    }
+
     /// <summary>Runs a called combination in its turn; before the finisher, which is the last drill, what is left of the round is filled first.</summary>
-    private async Task RunCallsInOrderAsync(WorkoutBlock block, int index, DrillPlan? finisher, TimeSpan callsEnd, TimeSpan blockEnd)
+    private async Task<bool> RunCallsInOrderAsync(WorkoutBlock block, int index, DrillPlan? finisher, TimeSpan callsEnd, TimeSpan blockEnd)
     {
         var isFinisher = finisher is not null && index == block.Round.Drills.Length - 1;
         if (isFinisher)
@@ -1012,7 +1026,7 @@ internal sealed class WorkoutRun
             await RepeatCallsAsync(block, index, callsEnd, blockEnd);
         }
 
-        await RunCalledBlockDrillAsync(index, block.Round, isFinisher, callsEnd, blockEnd);
+        return await RunCalledBlockDrillAsync(index, block.Round, isFinisher, callsEnd, blockEnd);
     }
 
     /// <summary>
@@ -1040,7 +1054,13 @@ internal sealed class WorkoutRun
 
                 if (!IsSkipRequested())
                 {
-                    called |= await RunCalledBlockDrillAsync(index, block.Round, isFinisher: false, callsEnd, blockEnd);
+                    if (!await RunCalledBlockDrillAsync(index, block.Round, isFinisher: false, callsEnd, blockEnd))
+                    {
+                        called = false;
+                        break;
+                    }
+
+                    called = true;
                 }
             }
         }

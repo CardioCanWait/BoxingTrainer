@@ -230,6 +230,27 @@ public sealed class CalledGenerationTests
     }
 
     [Test]
+    public void Round_RepeatsPendingMandatoryStageWhenThereIsTimeBeforeTheNextRequiredTechnique()
+    {
+        var emphasis = EmphasisProfile.Default
+            .With("jab", TechniqueEmphasis.Mandatory)
+            .With("rear-high-kick", TechniqueEmphasis.Mandatory);
+        var options = Options(SportRuleset.KickboxingK1, SkillLevel.Advanced, seed: 33, emphasis);
+        var round = new CalledRoundGenerator(options).Generate("mandatory-stage", TimeSpan.FromSeconds(180), TimeSpan.Zero, firstOfSeveral: false);
+        var calls = round.Drills.Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination && !drill.IsFinisher)
+            .Select(drill => drill.Techniques.Select(technique => technique.TechniqueId).ToArray()).ToArray();
+        var firstContainingJab = Array.FindIndex(calls, call => call.Contains("jab", StringComparer.Ordinal));
+        var firstContainingHighKick = Array.FindIndex(calls, call => call.Contains("rear-high-kick", StringComparer.Ordinal));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(firstContainingJab, Is.GreaterThanOrEqualTo(0));
+            Assert.That(firstContainingHighKick, Is.GreaterThan(firstContainingJab));
+            Assert.That(calls[firstContainingJab + 1], Is.EqualTo(calls[firstContainingJab]), "the first required stage gets its authored repetition before the next mandatory technique");
+        });
+    }
+
+    [Test]
     public void BeginnerBoxing_FreeFormCallsDoNotBorrowLongCommittedRunsFromAnIneligibleFamily()
     {
         for (var seed = 0; seed < 20; seed++)
