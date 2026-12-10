@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 7,
+  "catalogVersion": 8,
   "workouts": [
     {
       "id": "boxing-beginner",
@@ -18,24 +18,24 @@
     },
     {
       "id": "kickboxing-advanced",
-      "version": 1,
-      "path": "workouts/kickboxing-advanced-v1.json",
-      "sha256": "3e2f7b97a00ca4637e617777aaa7d0f6d6b6ccc741c0d23e409ed91efdd68c04",
-      "sizeBytes": 89292
+      "version": 2,
+      "path": "workouts/kickboxing-advanced-v2.json",
+      "sha256": "ee41daf4528eb88dd092bded560b2b44daa7523133154666aec9abfcabfe04fe",
+      "sizeBytes": 72817
     },
     {
       "id": "kickboxing-beginner",
-      "version": 2,
-      "path": "workouts/kickboxing-beginner-v2.json",
-      "sha256": "857517d2840a0b22cf253d34430c696c3bd5689f422731f40ca0092e4ee622e3",
-      "sizeBytes": 46574
+      "version": 3,
+      "path": "workouts/kickboxing-beginner-v3.json",
+      "sha256": "b60bf0d34b3fbe262e548b4c645e06470927450bdf3c04fcf5f7dda19455756c",
+      "sizeBytes": 47414
     },
     {
       "id": "kickboxing-intermediate",
-      "version": 2,
-      "path": "workouts/kickboxing-intermediate-v2.json",
-      "sha256": "d054b538dbfb9388bb627b11f6bb8e8664ee08747730e3abf7d62129e9b7b676",
-      "sizeBytes": 64403
+      "version": 3,
+      "path": "workouts/kickboxing-intermediate-v3.json",
+      "sha256": "cd175047b849171486780d2a4503a9d41edc5d132e857c5180358e7de8059d96",
+      "sizeBytes": 68266
     },
     {
       "id": "muay-thai-beginner",
@@ -46,10 +46,10 @@
     },
     {
       "id": "muay-thai-intermediate",
-      "version": 2,
-      "path": "workouts/muay-thai-intermediate-v2.json",
-      "sha256": "6f943ab9f8c3c380ae06ddfd9adc24c11863d594d41dedd16ef4cf804d42da52",
-      "sizeBytes": 93158
+      "version": 3,
+      "path": "workouts/muay-thai-intermediate-v3.json",
+      "sha256": "254c36d1098cca3e8f96a8daf2f0ba9231e97c51e6fc6d84d88d8f99b834762c",
+      "sizeBytes": 79321
     }
   ]
 }

@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Domain.Generation;
+using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using NUnit.Framework;
@@ -108,6 +109,24 @@ public sealed class CalledGenerationTests
                 .Any(call => call.SequenceEqual(sourceProgression)));
 
         Assert.That(found, Is.True, "advanced kickboxing can grow through the supplied seven-strike combination");
+    }
+
+    [Test]
+    public void AdvancedKickboxingWorkout_CanCallTheCompleteFourLevelOverload()
+    {
+        var source = new[] { "jab", "cross", "lead-hook", "rear-low-kick", "cross", "lead-uppercut", "rear-high-kick" };
+        var found = Enumerable.Range(0, 100).Any(seed =>
+        {
+            var request = new WorkoutPlanRequest(CombatSport.Kickboxing, SkillLevel.Advanced, WorkoutObjective.Technique,
+                ProgressionStrategy.TechnicalProgression, 1, TimeSpan.FromMinutes(3), 5, seed, "k-1",
+                includeWarmUp: false, includeCoolDown: false, allowConditioning: false);
+            var plan = new WorkoutPlanner().Plan(request);
+            return plan.Rounds.SelectMany(round => round.Drills)
+                .Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination)
+                .Any(drill => drill.Techniques.Select(technique => technique.TechniqueId).SequenceEqual(source));
+        });
+
+        Assert.That(found, Is.True, "a planned advanced kickboxing round can call the full approved seven-strike overload");
     }
 
     [TestCaseSource(nameof(Levels))]
