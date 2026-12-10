@@ -21,46 +21,52 @@ public sealed class CalledFlowGenerator
     private static readonly string[] Defences = ["slip", "duck", "roll", "parry", "check-kick", "evade-low-kick"];
     private const string Retreat = "step-back";
 
-    // Source-backed ladders use only techniques represented in the app. Each one is filtered again through the selected ruleset, skill, exclusions and transition matrix.
-    private static readonly string[][] ProgressionFamilies =
+    /// <summary>A source-backed sequence and the cue lengths at which its trainee practices each stage.</summary>
+    private sealed record ProgressionFamily(string[] Techniques, int[] StageLengths);
+
+    // These supported owner-supplied progressions are filtered through sport, skill, exclusions and transition rules before selection.
+    private static readonly ProgressionFamily[] ProgressionFamilies =
     [
-        ["jab", "jab", "cross", "lead-body-hook", "rear-low-kick", "cross", "jab"],
-        ["jab", "cross", "lead-body-hook", "rear-low-kick", "cross", "jab"],
-        ["jab", "jab", "lead-hook", "rear-low-kick", "cross", "rear-uppercut"],
-        ["jab", "cross", "rear-middle-kick", "cross", "lead-hook", "rear-knee"],
-        ["jab", "cross", "lead-hook", "rear-low-kick", "cross", "lead-uppercut", "rear-high-kick"],
-        ["jab", "switch-kick", "cross", "lead-hook", "rear-middle-kick"],
-        ["jab", "cross", "rear-low-kick", "cross", "lead-hook", "lead-uppercut", "rear-high-kick"],
-        ["jab", "lead-body-hook", "rear-uppercut", "lead-hook", "rear-low-kick", "rear-high-kick"],
-        ["lead-uppercut", "body-cross", "lead-hook", "lead-body-hook", "rear-high-kick"],
-        ["jab", "cross", "lead-hook", "slip", "lead-body-hook", "rear-low-kick"],
-        ["jab", "cross", "lead-teep", "cross", "rear-low-kick"],
-        ["jab", "cross", "lead-teep", "cross", "rear-low-kick"],
-        ["jab", "cross", "lead-hook", "rear-low-kick", "lead-knee"],
-        ["jab", "cross", "lead-elbow", "rear-elbow", "rear-knee"],
-        ["jab", "lead-hook", "lead-elbow", "rear-elbow", "lead-knee"],
-        ["jab", "cross", "rear-middle-kick", "lead-knee", "rear-elbow"],
-        ["cross", "lead-hook", "lead-elbow", "rear-knee", "rear-elbow", "lead-knee"],
-        ["jab", "body-cross", "lead-elbow", "rear-elbow", "lead-knee", "rear-knee"],
-        ["jab", "cross", "lead-uppercut", "rear-elbow", "lead-hook", "rear-low-kick"],
-        ["jab", "cross", "lead-hook", "rear-low-kick", "lead-elbow", "rear-knee", "switch-kick"],
-        ["jab", "cross", "lead-hook", "rear-uppercut", "cross"],
-        ["jab", "cross", "lead-hook", "lead-body-hook", "cross"],
-        ["slip", "cross", "lead-hook", "cross", "roll", "lead-hook"],
-        ["jab", "body-cross", "lead-hook", "rear-uppercut", "lead-hook", "cross"],
-        ["jab", "jab", "body-cross", "lead-hook", "rear-hook", "lead-uppercut"],
-        ["lead-uppercut", "cross", "lead-hook", "lead-body-hook", "rear-uppercut", "lead-hook"],
-        ["jab", "cross", "lead-hook", "pivot", "cross", "lead-hook", "cross"],
-        ["jab", "cross", "step-back", "cross", "lead-hook", "body-cross", "lead-hook"],
-        ["jab", "lead-hook", "lead-body-hook", "cross", "lead-uppercut", "cross"],
-        ["jab", "cross", "lead-hook", "cross", "lead-uppercut", "cross", "lead-hook"],
+        Family("jab", "cross", "lead-body-hook", "rear-low-kick", "cross", "jab"),
+        Family("jab", "jab", "lead-hook", "rear-low-kick", "cross", "lead-uppercut"),
+        Family("jab", "cross", "rear-middle-kick", "cross", "lead-hook", "rear-knee"),
+        Family("jab", "cross", "lead-hook", "rear-low-kick", "cross", "lead-uppercut", "rear-high-kick"),
+        Family("jab", "switch-kick", "cross", "lead-hook", "rear-middle-kick"),
+        Family("jab", "cross", "rear-low-kick", "cross", "lead-hook", "lead-uppercut", "rear-high-kick"),
+        Family("jab", "lead-body-hook", "rear-uppercut", "lead-hook", "rear-low-kick", "rear-high-kick"),
+        Family("lead-uppercut", "body-cross", "lead-hook", "lead-body-hook", "rear-high-kick"),
+        StagedFamily([2, 3, 5, 6], "jab", "cross", "lead-hook", "slip", "lead-body-hook", "rear-low-kick"),
+        Family("jab", "cross", "lead-teep", "cross", "rear-low-kick"),
+        Family("jab", "cross", "lead-hook", "rear-low-kick", "lead-knee"),
+        Family("jab", "cross", "lead-elbow", "rear-elbow", "rear-knee"),
+        Family("jab", "lead-hook", "lead-elbow", "rear-elbow", "lead-knee"),
+        Family("jab", "cross", "rear-middle-kick", "lead-knee", "rear-elbow"),
+        Family("cross", "lead-hook", "lead-elbow", "rear-knee", "rear-elbow", "lead-knee"),
+        Family("jab", "body-cross", "lead-elbow", "rear-elbow", "lead-knee", "rear-knee"),
+        Family("jab", "cross", "lead-uppercut", "rear-elbow", "lead-hook", "rear-low-kick"),
+        Family("jab", "cross", "lead-hook", "rear-uppercut", "cross"),
+        Family("jab", "cross", "lead-hook", "lead-body-hook", "cross"),
+        StagedFamily([3, 4, 6], "slip", "cross", "lead-hook", "cross", "roll", "lead-hook"),
+        Family("jab", "body-cross", "lead-hook", "rear-uppercut", "lead-hook", "cross"),
+        Family("jab", "jab", "body-cross", "lead-hook", "rear-hook", "lead-uppercut"),
+        Family("lead-uppercut", "cross", "lead-hook", "lead-body-hook", "rear-uppercut", "lead-hook"),
+        Family("jab", "cross", "lead-hook", "pivot", "cross", "lead-hook", "cross"),
+        Family("jab", "cross", "step-back", "cross", "lead-hook", "body-cross", "lead-hook"),
+        Family("jab", "lead-hook", "lead-body-hook", "cross", "lead-uppercut", "cross"),
+        Family("jab", "cross", "lead-hook", "cross", "lead-uppercut", "cross", "lead-hook"),
     ];
+
+    private static ProgressionFamily Family(params string[] techniques) =>
+        new(techniques, [.. Enumerable.Range(2, techniques.Length - 1)]);
+
+    private static ProgressionFamily StagedFamily(int[] stageLengths, params string[] techniques) =>
+        new(techniques, stageLengths);
 
     private readonly GenerationOptions _options;
     private readonly ImmutableArray<TechniqueDefinition> _pool;
     private readonly List<ImmutableArray<TechniqueDefinition>> _history = [];
     private ImmutableArray<TechniqueDefinition> _current = [];
-    private ImmutableArray<TechniqueDefinition> _currentFamily = [];
+    private ImmutableArray<ImmutableArray<TechniqueDefinition>> _currentFamily = [];
     private int _stageCallsRemaining;
 
     /// <summary>Creates the flow of one round for the given options.</summary>
@@ -77,7 +83,7 @@ public sealed class CalledFlowGenerator
         ArgumentNullException.ThrowIfNull(random);
         Guard.InRange(maxLength, 2, int.MaxValue, nameof(maxLength));
         ImmutableArray<TechniqueDefinition>? fallback = null;
-        ImmutableArray<TechniqueDefinition>? fallbackFamily = null;
+        ImmutableArray<ImmutableArray<TechniqueDefinition>>? fallbackFamily = null;
         for (var attempt = 0; attempt < Attempts; attempt++)
         {
             if (_stageCallsRemaining > 0)
@@ -87,13 +93,13 @@ public sealed class CalledFlowGenerator
             }
 
             var extending = !_current.IsEmpty && _current.Length < maxLength;
-            ImmutableArray<TechniqueDefinition>? family = extending ? _currentFamily : null;
+            ImmutableArray<ImmutableArray<TechniqueDefinition>>? family = extending ? _currentFamily : null;
             var candidate = extending ? Extend(random, maxLength) : null;
 
             if (!extending)
             {
                 family = SelectFamily(random, maxLength);
-                candidate = family is { } selected ? [.. selected.Take(2)] : Seed(random, 2);
+                candidate = family is { } selected ? selected[0] : Seed(random, 2);
             }
 
             // If no legal extension exists, start a new combination instead.
@@ -101,7 +107,7 @@ public sealed class CalledFlowGenerator
             {
                 extending = false;
                 family = SelectFamily(random, maxLength);
-                candidate = family is { } selected ? [.. selected.Take(2)] : Seed(random, 2);
+                candidate = family is { } selected ? selected[0] : Seed(random, 2);
             }
 
             if (candidate is not { } combination || !IsSound(combination, maxLength))
@@ -135,6 +141,12 @@ public sealed class CalledFlowGenerator
     {
         ArgumentNullException.ThrowIfNull(random);
         ArgumentNullException.ThrowIfNull(required);
+        if (_stageCallsRemaining > 0 && !_current.IsEmpty)
+        {
+            _stageCallsRemaining--;
+            return Record(_current);
+        }
+
         for (var attempt = 0; attempt < Attempts; attempt++)
         {
             if (Seed(random, 2 + random.NextInt(Math.Min(3, maxLength - 1))) is not { } seed)
@@ -152,7 +164,7 @@ public sealed class CalledFlowGenerator
         return null;
     }
 
-    private ImmutableArray<TechniqueDefinition> StartStage(ImmutableArray<TechniqueDefinition> combination, GenerationRandom random, ImmutableArray<TechniqueDefinition>? family)
+    private ImmutableArray<TechniqueDefinition> StartStage(ImmutableArray<TechniqueDefinition> combination, GenerationRandom random, ImmutableArray<ImmutableArray<TechniqueDefinition>>? family)
     {
         _stageCallsRemaining = RepetitionsForStage(combination.Length, random) - 1;
         _current = combination;
@@ -208,33 +220,38 @@ public sealed class CalledFlowGenerator
         var previous = _current[^1];
         if (!_currentFamily.IsEmpty)
         {
-            if (_current.Length >= _currentFamily.Length)
+            var currentStage = -1;
+            for (var index = 0; index < _currentFamily.Length; index++)
             {
-                return null;
+                if (_currentFamily[index].SequenceEqual(_current))
+                {
+                    currentStage = index;
+                    break;
+                }
             }
 
-            var next = _currentFamily[..(_current.Length + 1)];
-            return IsSound(next, maxLength) ? next : null;
+            var nextStage = currentStage + 1;
+            return currentStage >= 0 && nextStage < _currentFamily.Length ? _currentFamily[nextStage] : null;
         }
 
         var candidates = _pool.Where(t => _options.Matrix.IsValid(previous.Id, t.Id) && IsSound(_current.Add(t), maxLength)).ToList();
         return WeightedPicker.TryPick(random, candidates, t => Weight(t, previous, null), out var picked) ? _current.Add(picked) : null;
     }
 
-    private ImmutableArray<TechniqueDefinition>? SelectFamily(GenerationRandom random, int maxLength)
+    private ImmutableArray<ImmutableArray<TechniqueDefinition>>? SelectFamily(GenerationRandom random, int maxLength)
     {
         var available = _pool.ToDictionary(technique => technique.Id, StringComparer.Ordinal);
-        var candidates = new List<ImmutableArray<TechniqueDefinition>>();
+        var candidates = new List<ImmutableArray<ImmutableArray<TechniqueDefinition>>>();
         foreach (var source in ProgressionFamilies)
         {
-            var length = Math.Min(source.Length, maxLength);
-            if (length < 2 || source.Take(length).Any(id => !available.ContainsKey(id)))
+            var lengths = source.StageLengths.Where(length => length <= maxLength).ToArray();
+            if (lengths.Length == 0 || source.Techniques.Take(lengths[^1]).Any(id => !available.ContainsKey(id)))
             {
                 continue;
             }
 
-            var family = source.Take(length).Select(id => available[id]).ToImmutableArray();
-            if (Enumerable.Range(2, family.Length - 1).All(stageLength => IsSound(family[..stageLength], maxLength)))
+            var family = lengths.Select(length => source.Techniques.Take(length).Select(id => available[id]).ToImmutableArray()).ToImmutableArray();
+            if (family.All(stage => IsSound(stage, maxLength)))
             {
                 candidates.Add(family);
             }
@@ -243,12 +260,13 @@ public sealed class CalledFlowGenerator
         return WeightedPicker.TryPick(random, candidates, FamilyWeight, out var selected) ? selected : null;
     }
 
-    private int FamilyWeight(ImmutableArray<TechniqueDefinition> family)
+    private int FamilyWeight(ImmutableArray<ImmutableArray<TechniqueDefinition>> family)
     {
         var weight = 0;
-        for (var index = 0; index < family.Length; index++)
+        var finalStage = family[^1];
+        for (var index = 0; index < finalStage.Length; index++)
         {
-            weight += Weight(family[index], index == 0 ? null : family[index - 1], null);
+            weight += Weight(finalStage[index], index == 0 ? null : finalStage[index - 1], null);
         }
 
         return Math.Max(1, weight);
@@ -303,7 +321,13 @@ public sealed class CalledFlowGenerator
         }
 
         var committedRun = 0;
-        var committedCap = _options.Skill switch { SkillLevel.Beginner => 3, SkillLevel.Intermediate => 4, _ => IsFourLevelOverloadPrefix(combination) ? 6 : 3 };
+        var sourceStage = IsProgressionFamilyStage(combination);
+        var committedCap = _options.Skill switch { SkillLevel.Beginner => 2, SkillLevel.Intermediate => 2, _ => 3 };
+        if (sourceStage)
+        {
+            committedCap = Math.Max(committedCap, combination.Length);
+        }
+
         for (var i = 0; i < combination.Length; i++)
         {
             var move = combination[i];
@@ -319,16 +343,21 @@ public sealed class CalledFlowGenerator
             }
         }
 
+        var repeatedMoveLimit = sourceStage ? SourceStageRepeatLimit(combination) : 2;
         return combination.Count(t => t.IsStrike) >= 2
-            && combination.GroupBy(t => t.Id).All(g => g.Count() <= 2)
+            && combination.GroupBy(t => t.Id).All(g => g.Count() <= repeatedMoveLimit)
             && combination.Count(t => t.Category == TechniqueCategory.Defense) <= 1
             && combination.Count(t => t.Category is TechniqueCategory.Kick or TechniqueCategory.Knee) <= 2;
     }
 
-    private static bool IsFourLevelOverloadPrefix(ImmutableArray<TechniqueDefinition> combination)
-    {
-        string[] source = ["jab", "cross", "lead-hook", "rear-low-kick", "cross", "lead-uppercut", "rear-high-kick"];
-        return combination.Length <= source.Length
-            && combination.Select((technique, index) => technique.Id == source[index]).All(matches => matches);
-    }
+    private static bool IsProgressionFamilyStage(ImmutableArray<TechniqueDefinition> combination) => ProgressionFamilies.Any(family =>
+        family.StageLengths.Contains(combination.Length)
+        && family.Techniques.Take(combination.Length).SequenceEqual(combination.Select(technique => technique.Id)));
+
+    private static int SourceStageRepeatLimit(ImmutableArray<TechniqueDefinition> combination) => ProgressionFamilies
+        .Where(family => family.StageLengths.Contains(combination.Length)
+            && family.Techniques.Take(combination.Length).SequenceEqual(combination.Select(technique => technique.Id)))
+        .Select(family => family.Techniques.Take(combination.Length).GroupBy(id => id, StringComparer.Ordinal).Max(group => group.Count()))
+        .DefaultIfEmpty(2)
+        .Max();
 }

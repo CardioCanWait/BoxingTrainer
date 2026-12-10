@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Ccw.Sports.BoxingTrainer.Domain.Generation;
 using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
@@ -62,11 +63,15 @@ public sealed class CalledGenerationTests
 
                 foreach (var (current, next) in stages.Zip(stages.Skip(1)))
                 {
-                    var startsFreshCombination = next.Call.Count == 2 && current.Call.Count > 2;
-                    Assert.That(next.Call.Count, Is.EqualTo(current.Call.Count < maxLength && !startsFreshCombination ? current.Call.Count + 1 : 2), $"max {maxLength}, seed {seed}");
-                    if (!startsFreshCombination && current.Call.Count < maxLength)
+                    var extendsCurrent = next.Call.Count > current.Call.Count
+                        && next.Call.Take(current.Call.Count).SequenceEqual(current.Call);
+                    if (extendsCurrent)
                     {
-                        Assert.That(next.Call.Take(current.Call.Count), Is.EqualTo(current.Call), $"max {maxLength}, seed {seed}");
+                        Assert.That(next.Call.Count, Is.LessThanOrEqualTo(maxLength), $"max {maxLength}, seed {seed}");
+                    }
+                    else
+                    {
+                        Assert.That(next.Call.Count, Is.AnyOf(2, 3), $"max {maxLength}, seed {seed}");
                     }
                 }
             }
@@ -129,6 +134,64 @@ public sealed class CalledGenerationTests
         Assert.That(found, Is.True, "a planned advanced kickboxing round can call the full approved seven-strike overload");
     }
 
+    [TestCaseSource(nameof(AdvancedSportFamilies))]
+    public void AdvancedFlow_CanReachSeveralSportAppropriateSourceFamilies(SportRuleset ruleset, string[][] expectedFamilies)
+    {
+        var calls = Enumerable.Range(0, 40)
+            .SelectMany(seed => Calls(Options(ruleset, SkillLevel.Advanced, seed), 70, 7))
+            .ToArray();
+
+        foreach (var expected in expectedFamilies)
+        {
+            Assert.That(calls.Any(call => call.SequenceEqual(expected)), Is.True,
+                $"{ruleset} can reach {string.Join(' ', expected)}");
+        }
+    }
+
+    [Test]
+    public void MandatoryTechnique_DoesNotInterruptTheCurrentStageRepetitions()
+    {
+        var options = Options(SportRuleset.KickboxingK1, SkillLevel.Advanced, seed: 0);
+        var random = options.CreateRandom("flow");
+        var flow = new CalledFlowGenerator(options);
+        var first = flow.Next(random, 7);
+        var required = Catalog.Get("rear-high-kick");
+        Assert.That(first, Does.Not.Contain(required));
+
+        var callsToRequired = new List<ImmutableArray<TechniqueDefinition>>();
+        for (var index = 0; index < 8 && callsToRequired.All(call => !call.Contains(required)); index++)
+        {
+            callsToRequired.Add(flow.NextWith(random, 7, required));
+        }
+
+        Assert.That(callsToRequired.TakeWhile(call => !call.Contains(required)).All(call => call.SequenceEqual(first)), Is.True);
+        Assert.That(callsToRequired.Any(call => call.Contains(required)), Is.True);
+    }
+
+    private static IEnumerable<TestCaseData> AdvancedSportFamilies()
+    {
+        yield return new TestCaseData(SportRuleset.Boxing, new[]
+        {
+            new[] { "jab", "cross", "lead-hook", "rear-uppercut", "cross" },
+            new[] { "jab", "body-cross", "lead-hook", "rear-uppercut", "lead-hook", "cross" },
+        }).SetName("AdvancedBoxing_ProgressionsRemainReachable");
+        yield return new TestCaseData(SportRuleset.KickboxingFullContact, new[]
+        {
+            new[] { "jab", "cross", "lead-hook", "rear-uppercut", "cross" },
+            new[] { "jab", "body-cross", "lead-hook", "rear-uppercut", "lead-hook", "cross" },
+        }).SetName("AdvancedFullContact_ProgressionsRemainReachable");
+        yield return new TestCaseData(SportRuleset.KickboxingK1, new[]
+        {
+            new[] { "jab", "cross", "lead-hook", "rear-low-kick", "cross", "lead-uppercut", "rear-high-kick" },
+            new[] { "jab", "cross", "lead-teep", "cross", "rear-low-kick" },
+        }).SetName("AdvancedK1_ProgressionsRemainReachable");
+        yield return new TestCaseData(SportRuleset.MuayThai, new[]
+        {
+            new[] { "jab", "cross", "lead-elbow", "rear-elbow", "rear-knee" },
+            new[] { "jab", "cross", "rear-middle-kick", "lead-knee", "rear-elbow" },
+        }).SetName("AdvancedMuayThai_ElbowAndKneeProgressionsRemainReachable");
+    }
+
     [TestCaseSource(nameof(Levels))]
     public void Flow_AllTransitionsValid(SportRuleset ruleset, SkillLevel skill)
     {
@@ -144,11 +207,14 @@ public sealed class CalledGenerationTests
                     Assert.That(call.Zip(call.Skip(1)).All(p => matrix.IsValid(p.First, p.Second)), Is.True, text);
                     Assert.That(techniques.Count(t => t.IsStrike), Is.GreaterThanOrEqualTo(2), text);
                     Assert.That(call.Count, Is.InRange(2, 6), text);
-                    Assert.That(call.GroupBy(id => id).Max(g => g.Count()), Is.LessThanOrEqualTo(2), text);
+                    var maxRepeats = call.GroupBy(id => id).Max(g => g.Count());
+                    var allowedThreeCrosses = call.Count(id => id == "cross") == 3
+                        && call.Take(6).SequenceEqual(new[] { "jab", "cross", "lead-hook", "cross", "lead-uppercut", "cross" });
+                    Assert.That(maxRepeats <= 2 || allowedThreeCrosses, Is.True, text);
                     Assert.That(techniques.Count(t => t.Category == TechniqueCategory.Defense), Is.LessThanOrEqualTo(1), text);
                     Assert.That(techniques[^1].Category, Is.Not.EqualTo(TechniqueCategory.Defense), text);
                     Assert.That(techniques.SkipLast(1).Where(t => t.Category == TechniqueCategory.Footwork).Select(t => t.Id)
-                        .All(id => id is "pivot" or "step-back" or "step-forward"), Is.True, text);
+                        .All(id => id is "pivot" or "step-back"), Is.True, text);
                     Assert.That(techniques.Count(t => t.Category is TechniqueCategory.Kick or TechniqueCategory.Knee), Is.LessThanOrEqualTo(2), text);
                 });
             }
