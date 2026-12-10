@@ -12,6 +12,7 @@ public sealed class TransitionRulesTests
     private static TransitionRule? Rule(string from, string to) => TransitionRules.Evaluate(Catalog.Get(from), Catalog.Get(to)).Violation;
 
     [TestCase("jab", "cross")]
+    [TestCase("cross", "rear-uppercut")]
     [TestCase("cross", "lead-hook")]
     [TestCase("lead-hook", "cross")]
     [TestCase("jab", "jab")]
@@ -46,10 +47,6 @@ public sealed class TransitionRulesTests
     [TestCase("cross", "cross", TransitionRule.NotRepeatable)]
     [TestCase("pivot", "pivot", TransitionRule.NotRepeatable)]
     [TestCase("switch-stance", "switch-stance", TransitionRule.NotRepeatable)]
-    [TestCase("cross", "rear-uppercut", TransitionRule.CommittedSameLimb)]
-    [TestCase("lead-hook", "lead-uppercut", TransitionRule.CommittedSameLimb)]
-    [TestCase("rear-low-kick", "rear-knee", TransitionRule.CommittedSameLimb)]
-    [TestCase("lead-low-kick", "lead-knee", TransitionRule.CommittedSameLimb)]
     [TestCase("rear-low-kick", "lead-teep", TransitionRule.RearToLeadLeg)]
     [TestCase("rear-middle-kick", "lead-knee", TransitionRule.RearToLeadLeg)]
     [TestCase("rear-knee", "switch-kick", TransitionRule.RearToLeadLeg)]
@@ -90,7 +87,7 @@ public sealed class TransitionRulesTests
     private static readonly string[] ClosePunch = ["lead-uppercut", "rear-uppercut"];
 
     [Test]
-    public void CommittedSameLimb_HoldsForEveryPairInTheSameCommittedLimbGroup()
+    public void DistinctCommittedStrikesOnTheSameLimb_AreNotRejectedByThatRule()
     {
         foreach (var group in new[] { CommittedRearHand, CommittedLeadHand, CommittedRearLeg, CommittedLeadLeg })
         {
@@ -98,12 +95,25 @@ public sealed class TransitionRulesTests
             {
                 foreach (var to in group)
                 {
-                    var expected = from == to ? TransitionRule.NotRepeatable : TransitionRule.CommittedSameLimb;
-                    Assert.That(Rule(from, to), Is.EqualTo(expected), $"{from}->{to}");
+                    var violation = Rule(from, to);
+                    if (from == to)
+                    {
+                        Assert.That(violation, Is.EqualTo(TransitionRule.NotRepeatable), $"{from}->{to}");
+                    }
+                    else
+                    {
+                        Assert.That(violation, Is.Not.EqualTo(TransitionRule.CommittedSameLimb), $"{from}->{to}");
+                    }
                 }
             }
         }
     }
+
+    [TestCase("lead-uppercut", "rear-high-kick")]
+    [TestCase("lead-uppercut", "lead-high-kick")]
+    [TestCase("rear-uppercut", "rear-high-kick")]
+    public void UppercutToHighKick_IsAllowedAcrossTheRangeGap(string from, string to) =>
+        Assert.That(Rule(from, to), Is.Null);
 
     [Test]
     public void RearToLeadLeg_HoldsForEveryCommittedRearLegThenAnyLeadLegTechnique()
@@ -153,6 +163,14 @@ public sealed class TransitionRulesTests
 
         foreach (var (from, to) in pairs)
         {
+            var uppercutToHighKick = (from is "lead-uppercut" or "rear-uppercut")
+                && (to is "lead-high-kick" or "rear-high-kick");
+            if (uppercutToHighKick)
+            {
+                Assert.That(Rule(from, to), Is.Null, $"{from}->{to}");
+                continue;
+            }
+
             var violation = Rule(from, to);
             Assert.That(violation, Is.Not.Null, $"{from}->{to}");
             if (!earlierRuleApplies(from, to))

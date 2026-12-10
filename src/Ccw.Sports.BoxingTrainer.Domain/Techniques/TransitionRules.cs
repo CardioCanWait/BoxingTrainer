@@ -27,12 +27,6 @@ public static class TransitionRules
             return TransitionVerdict.Invalid(TransitionRule.NotRepeatable);
         }
 
-        if (previous.Cadence == TechniqueCadence.Committed && next.Cadence == TechniqueCadence.Committed
-            && previous.Limb != StanceLimb.None && previous.Limb == next.Limb)
-        {
-            return TransitionVerdict.Invalid(TransitionRule.CommittedSameLimb);
-        }
-
         if (previous.Limb == StanceLimb.RearLeg && previous.Cadence == TechniqueCadence.Committed && next.Limb == StanceLimb.LeadLeg)
         {
             return TransitionVerdict.Invalid(TransitionRule.RearToLeadLeg);
@@ -40,13 +34,20 @@ public static class TransitionRules
 
         if (previous.IsStrike && next.IsStrike
             && (previous.Category != TechniqueCategory.Punch || next.Category != TechniqueCategory.Punch)
-            && Math.Abs(previous.Range - next.Range) >= 2)
+            && Math.Abs(previous.Range - next.Range) >= 2
+            && !IsUppercutToHighKick(previous, next))
         {
             return TransitionVerdict.Invalid(TransitionRule.RangeSkip);
         }
 
         return TransitionVerdict.Valid;
     }
+
+    private static bool IsUppercutToHighKick(TechniqueDefinition previous, TechniqueDefinition next) =>
+        previous.Category == TechniqueCategory.Punch
+        && previous.Id.EndsWith("uppercut", StringComparison.Ordinal)
+        && next.Category == TechniqueCategory.Kick
+        && next.TargetLevel == TargetLevel.High;
 
     /// <summary>Exercises and warm-up movements each follow only their own kind.</summary>
     private static bool IsIsolated(TechniqueDefinition technique) => technique.Category is TechniqueCategory.Conditioning or TechniqueCategory.WarmUp or TechniqueCategory.CoolDown;
