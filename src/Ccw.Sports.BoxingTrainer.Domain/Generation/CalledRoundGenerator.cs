@@ -37,7 +37,7 @@ public sealed class CalledRoundGenerator
     {
         Guard.NotBlank(roundId, nameof(roundId));
         Guard.Positive(duration, nameof(duration));
-        var maxLength = (_options.Skill switch { SkillLevel.Beginner => 4, SkillLevel.Intermediate => 5, _ => 6 }) + _options.ComboLengthStep - (firstOfSeveral ? 1 : 0);
+        var maxLength = (_options.Skill switch { SkillLevel.Beginner => 4, SkillLevel.Intermediate => 5, _ => 7 }) + _options.ComboLengthStep - (firstOfSeveral ? 1 : 0);
         var hasFinisher = duration >= ShortestRoundWithFinisher;
         var flowTime = hasFinisher ? duration - FinisherLength : duration;
         var random = _options.CreateRandom("called:" + roundId);

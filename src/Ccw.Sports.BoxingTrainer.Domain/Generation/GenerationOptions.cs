@@ -68,7 +68,7 @@ public sealed record GenerationOptions
     /// <summary>Whether conditioning exercises may be prescribed.</summary>
     public bool AllowConditioning { get; }
 
-    /// <summary>Punches added to (or taken from) the longest combination the skill level allows; the user's own preference.</summary>
+    /// <summary>Moves added to (or taken from) the longest combination the skill level allows; the user's own preference.</summary>
     public int ComboLengthStep { get; }
 
     /// <summary>Skill level of the matrix.</summary>

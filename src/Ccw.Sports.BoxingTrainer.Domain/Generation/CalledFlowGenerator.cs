@@ -27,14 +27,18 @@ public sealed class CalledFlowGenerator
         ["jab", "jab", "cross", "lead-body-hook", "rear-low-kick", "cross", "jab"],
         ["jab", "cross", "lead-body-hook", "rear-low-kick", "cross", "jab"],
         ["jab", "jab", "lead-hook", "rear-low-kick", "cross", "rear-uppercut"],
-        ["jab", "cross", "rear-middle-kick", "cross", "lead-hook", "lead-knee"],
+        ["jab", "cross", "rear-middle-kick", "cross", "lead-hook", "rear-knee"],
         ["jab", "cross", "lead-hook", "rear-low-kick", "cross", "lead-uppercut", "rear-high-kick"],
         ["jab", "switch-kick", "cross", "lead-hook", "rear-middle-kick"],
+        ["jab", "cross", "lead-uppercut", "cross", "switch-kick", "lead-low-kick"],
         ["jab", "cross", "rear-low-kick", "cross", "lead-hook", "lead-uppercut", "rear-high-kick"],
         ["jab", "lead-body-hook", "rear-uppercut", "lead-hook", "rear-low-kick", "rear-high-kick"],
+        ["lead-uppercut", "body-cross", "lead-hook", "lead-body-hook", "rear-high-kick"],
         ["jab", "cross", "lead-hook", "slip", "lead-body-hook", "rear-low-kick"],
         ["jab", "cross", "lead-teep", "cross", "rear-low-kick"],
         ["slip", "lead-uppercut", "lead-hook", "cross", "rear-low-kick", "rear-high-kick"],
+        ["parry", "cross", "lead-hook", "lead-body-hook", "lead-uppercut", "pivot", "rear-middle-kick"],
+        ["jab", "cross", "jab", "lead-teep", "step-forward", "rear-knee"],
         ["jab", "cross", "lead-hook", "rear-low-kick", "lead-knee"],
         ["jab", "cross", "lead-elbow", "rear-elbow", "rear-knee"],
         ["jab", "lead-hook", "lead-elbow", "rear-elbow", "lead-knee"],
@@ -42,7 +46,7 @@ public sealed class CalledFlowGenerator
         ["cross", "lead-hook", "lead-elbow", "rear-knee", "rear-elbow", "lead-knee"],
         ["jab", "body-cross", "lead-elbow", "rear-elbow", "lead-knee", "rear-knee"],
         ["jab", "cross", "lead-uppercut", "rear-elbow", "lead-hook", "rear-low-kick"],
-        ["jab", "cross", "lead-hook", "rear-low-kick", "lead-elbow", "rear-knee", "switch-kick"],
+        ["jab", "cross", "lead-hook", "rear-low-kick", "step-forward", "lead-elbow", "rear-knee", "step-back", "switch-kick"],
         ["jab", "cross", "lead-hook", "rear-uppercut", "cross"],
         ["jab", "cross", "lead-hook", "lead-body-hook", "cross"],
         ["slip", "cross", "lead-hook", "cross", "roll", "lead-hook"],
@@ -176,7 +180,7 @@ public sealed class CalledFlowGenerator
         _options.Emphasis.IsAllowed(technique.Id)
         && technique.Category is not (TechniqueCategory.Conditioning or TechniqueCategory.WarmUp or TechniqueCategory.CoolDown)
         && technique.StanceEffect != StanceEffect.Changes
-        && (technique.IsStrike || Defences.Contains(technique.Id) || technique.Id is Retreat or "pivot"
+        && (technique.IsStrike || Defences.Contains(technique.Id) || technique.Id is Retreat or "pivot" or "step-forward"
             || _options.Emphasis.Get(technique.Id) == TechniqueEmphasis.Mandatory);
 
     private ImmutableArray<TechniqueDefinition>? Seed(GenerationRandom random, int length)
@@ -302,7 +306,7 @@ public sealed class CalledFlowGenerator
         }
 
         var committedRun = 0;
-        var committedCap = _options.Skill switch { SkillLevel.Beginner => 3, SkillLevel.Intermediate => 4, _ => 5 };
+        var committedCap = _options.Skill switch { SkillLevel.Beginner => 3, SkillLevel.Intermediate => 4, _ => 6 };
         for (var i = 0; i < combination.Length; i++)
         {
             var move = combination[i];
@@ -312,7 +316,7 @@ public sealed class CalledFlowGenerator
                 || (i > 0 && !_options.Matrix.IsValid(combination[i - 1].Id, move.Id))
                 || (i > 1 && combination[i - 1].Id == move.Id && combination[i - 2].Id == move.Id)
                 || (last && move.Category == TechniqueCategory.Defense)
-            || (!last && move.Category == TechniqueCategory.Footwork && move.Id is not ("pivot" or "step-back")))
+                || (!last && move.Category == TechniqueCategory.Footwork && move.Id is not ("pivot" or "step-back" or "step-forward")))
             {
                 return false;
             }

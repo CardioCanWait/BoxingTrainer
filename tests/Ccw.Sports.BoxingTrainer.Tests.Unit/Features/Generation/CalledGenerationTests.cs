@@ -99,6 +99,17 @@ public sealed class CalledGenerationTests
         Assert.That(found, Is.True, "the supplied Teep-Reset Rhythm Chain is a generator family");
     }
 
+    [Test]
+    public void AdvancedFlow_CanReachTheCompleteFourLevelOverload()
+    {
+        var sourceProgression = new[] { "jab", "cross", "lead-hook", "rear-low-kick", "cross", "lead-uppercut", "rear-high-kick" };
+        var found = Enumerable.Range(0, 20).Any(seed =>
+            Calls(Options(SportRuleset.KickboxingK1, SkillLevel.Advanced, seed), 50, 7)
+                .Any(call => call.SequenceEqual(sourceProgression)));
+
+        Assert.That(found, Is.True, "advanced kickboxing can grow through the supplied seven-strike combination");
+    }
+
     [TestCaseSource(nameof(Levels))]
     public void Flow_AllTransitionsValid(SportRuleset ruleset, SkillLevel skill)
     {
@@ -118,7 +129,7 @@ public sealed class CalledGenerationTests
                     Assert.That(techniques.Count(t => t.Category == TechniqueCategory.Defense), Is.LessThanOrEqualTo(1), text);
                     Assert.That(techniques[^1].Category, Is.Not.EqualTo(TechniqueCategory.Defense), text);
                     Assert.That(techniques.SkipLast(1).Where(t => t.Category == TechniqueCategory.Footwork).Select(t => t.Id)
-                        .All(id => id is "pivot" or "step-back"), Is.True, text);
+                        .All(id => id is "pivot" or "step-back" or "step-forward"), Is.True, text);
                     Assert.That(techniques.Count(t => t.Category is TechniqueCategory.Kick or TechniqueCategory.Knee), Is.LessThanOrEqualTo(2), text);
                 });
             }
