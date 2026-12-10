@@ -1,4 +1,6 @@
 using System.Xml.Linq;
+using Ccw.Sports.BoxingTrainer.Maui;
+using Microsoft.Extensions.DependencyInjection;
 using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Architecture;
@@ -145,6 +147,36 @@ public sealed class PlatformCompositionTopologyTests
         Assert.That(condition, Does.Contain("net10.0-android"));
         Assert.That(condition, Does.Contain("'$(CcwStoreFlavor)' == 'Huawei'"));
         Assert.That(condition, Does.Contain("Exists("));
+    }
+
+    [Test]
+    public void AndroidLifecycle_ServiceLookupsUseNullSafeResolver()
+    {
+        var mainActivity = ReadSource("Maui/Platforms/Android/MainActivity.cs");
+        var notifications = ReadSource("Maui.Android/Features/Notifications/AndroidNotificationLifecycle.cs");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(mainActivity, Does.Contain("AndroidServiceLookup.GetService<"));
+            Assert.That(mainActivity, Does.Not.Contain("?.Services.GetService<"));
+            Assert.That(notifications, Does.Contain("?.Services?.GetService<"));
+            Assert.That(notifications, Does.Not.Contain("?.Services.GetService<"));
+        });
+    }
+
+    [Test]
+    public void AndroidServiceLookup_ReturnsNullWhenProviderIsUnavailable()
+    {
+        Assert.That(AndroidServiceLookup.GetService<object>(null), Is.Null);
+    }
+
+    [Test]
+    public void AndroidServiceLookup_ReturnsRegisteredService()
+    {
+        var expected = new object();
+        using var provider = new ServiceCollection().AddSingleton(expected).BuildServiceProvider();
+
+        Assert.That(AndroidServiceLookup.GetService<object>(provider), Is.SameAs(expected));
     }
 
     private static XDocument ReadProject(string suffix)
