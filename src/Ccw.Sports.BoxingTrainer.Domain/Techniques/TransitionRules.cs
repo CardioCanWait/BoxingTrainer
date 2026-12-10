@@ -6,7 +6,7 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Techniques;
 /// The pure biomechanical transition grammar: decides whether technique B may directly follow technique A using only
 /// their <see cref="TechniqueDefinition"/> metadata (category, stance-relative limb, cadence, range, repeatability).
 /// Rules are evaluated in the fixed order of <see cref="TransitionRule"/>, and the first violated rule is reported, so
-/// results are deterministic. Sport legality and skill gating are not decided here; see <see cref="SportRuleset"/> and
+/// results are deterministic. Direct rear round-kick to lead-knee links are allowed for the supplied Muay Thai progression. Sport legality and skill gating are not decided here; see <see cref="SportRuleset"/> and
 /// <see cref="TransitionMatrix"/>. Defences and footwork connect freely with strikes, which is what allows counters.
 /// </summary>
 public static class TransitionRules
@@ -27,7 +27,8 @@ public static class TransitionRules
             return TransitionVerdict.Invalid(TransitionRule.NotRepeatable);
         }
 
-        if (previous.Limb == StanceLimb.RearLeg && previous.Cadence == TechniqueCadence.Committed && next.Limb == StanceLimb.LeadLeg)
+        if (previous.Limb == StanceLimb.RearLeg && previous.Cadence == TechniqueCadence.Committed && next.Limb == StanceLimb.LeadLeg
+            && !IsRearKickToLeadKnee(previous, next))
         {
             return TransitionVerdict.Invalid(TransitionRule.RearToLeadLeg);
         }
@@ -35,7 +36,8 @@ public static class TransitionRules
         if (previous.IsStrike && next.IsStrike
             && (previous.Category != TechniqueCategory.Punch || next.Category != TechniqueCategory.Punch)
             && Math.Abs(previous.Range - next.Range) >= 2
-            && !IsUppercutToHighKick(previous, next))
+            && !IsUppercutToHighKick(previous, next)
+            && !IsRearKickToLeadKnee(previous, next))
         {
             return TransitionVerdict.Invalid(TransitionRule.RangeSkip);
         }
@@ -46,6 +48,10 @@ public static class TransitionRules
     private static bool IsUppercutToHighKick(TechniqueDefinition previous, TechniqueDefinition next) =>
         previous.Id == "lead-uppercut"
         && next.Id is "lead-high-kick" or "rear-high-kick";
+
+    private static bool IsRearKickToLeadKnee(TechniqueDefinition previous, TechniqueDefinition next) =>
+        previous.Id is "rear-low-kick" or "rear-middle-kick"
+        && next.Id == "lead-knee";
 
     /// <summary>Exercises and warm-up movements each follow only their own kind.</summary>
     private static bool IsIsolated(TechniqueDefinition technique) => technique.Category is TechniqueCategory.Conditioning or TechniqueCategory.WarmUp or TechniqueCategory.CoolDown;

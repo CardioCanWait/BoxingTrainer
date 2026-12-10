@@ -23,6 +23,8 @@ public sealed class TransitionRulesTests
     [TestCase("jab", "rear-low-kick")]
     [TestCase("lead-hook", "rear-low-kick")]
     [TestCase("rear-low-kick", "lead-hook")]
+    [TestCase("rear-low-kick", "lead-knee")]
+    [TestCase("rear-middle-kick", "lead-knee")]
     [TestCase("rear-low-kick", "step-back")]
     [TestCase("step-back", "lead-teep")]
     [TestCase("lead-teep", "rear-low-kick")]
@@ -49,7 +51,6 @@ public sealed class TransitionRulesTests
     [TestCase("pivot", "pivot", TransitionRule.NotRepeatable)]
     [TestCase("switch-stance", "switch-stance", TransitionRule.NotRepeatable)]
     [TestCase("rear-low-kick", "lead-teep", TransitionRule.RearToLeadLeg)]
-    [TestCase("rear-middle-kick", "lead-knee", TransitionRule.RearToLeadLeg)]
     [TestCase("rear-knee", "switch-kick", TransitionRule.RearToLeadLeg)]
     [TestCase("lead-teep", "lead-knee", TransitionRule.RangeSkip)]
     [TestCase("jab", "rear-knee", TransitionRule.RangeSkip)]
@@ -104,7 +105,8 @@ public sealed class TransitionRulesTests
         {
             foreach (var to in LeadLegAny)
             {
-                Assert.That(Rule(from, to), Is.EqualTo(TransitionRule.RearToLeadLeg), $"{from}->{to}");
+                var kickToLeadKnee = from is "rear-low-kick" or "rear-middle-kick" && to == "lead-knee";
+                Assert.That(Rule(from, to), Is.EqualTo(kickToLeadKnee ? null : TransitionRule.RearToLeadLeg), $"{from}->{to}");
             }
         }
     }
@@ -145,7 +147,8 @@ public sealed class TransitionRulesTests
         {
             var uppercutToHighKick = from == "lead-uppercut"
                 && (to is "lead-high-kick" or "rear-high-kick");
-            if (uppercutToHighKick)
+            var kickToLeadKnee = from is "rear-low-kick" or "rear-middle-kick" && to == "lead-knee";
+            if (uppercutToHighKick || kickToLeadKnee)
             {
                 Assert.That(Rule(from, to), Is.Null, $"{from}->{to}");
                 continue;

@@ -51,12 +51,14 @@ public sealed class CalledRoundGenerator
         var drills = ImmutableArray.CreateBuilder<DrillPlan>();
         var called = new List<ImmutableArray<TechniqueDefinition>>();
         ImmutableArray<TechniqueDefinition> previousCall = [];
+        ImmutableArray<TechniqueDefinition>? pendingCombination = null;
         var planned = TimeSpan.Zero;
         var nextExerciseAt = ExerciseEvery - ExerciseLength;
         void PlaceExercise()
         {
             drills.Add(new DrillPlan($"{roundId}-d{drills.Count + 1}", _options.Objective, DrillExecutionMode.Conditioning,
                 [exercises.Dequeue().ToCall()], ExerciseLength, ExerciseLength));
+            previousCall = [];
             planned += ExerciseLength;
             nextExerciseAt += ExerciseEvery;
         }
@@ -70,7 +72,11 @@ public sealed class CalledRoundGenerator
             }
 
             ImmutableArray<TechniqueDefinition> combination;
-            if (required.TryPeek(out var wanted))
+            if (pendingCombination is { } pending)
+            {
+                combination = pending;
+            }
+            else if (required.TryPeek(out var wanted))
             {
                 combination = flow.NextWith(random, maxLength, wanted);
             }
@@ -96,6 +102,7 @@ public sealed class CalledRoundGenerator
             // The end of the flow is kept free for the exercises still waiting: a call that would eat into it gives way to the next one.
             if (exercises.Count > 0 && planned + slot > flowTime - (ExerciseLength * exercises.Count))
             {
+                pendingCombination = combination;
                 PlaceExercise();
                 continue;
             }
@@ -116,6 +123,7 @@ public sealed class CalledRoundGenerator
 
             drills.Add(Call($"{roundId}-d{drills.Count + 1}", combination, slot, perform, isFinisher: false));
             called.Add(combination);
+            pendingCombination = null;
             previousCall = combination;
             planned += slot;
         }

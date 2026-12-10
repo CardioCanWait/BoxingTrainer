@@ -30,43 +30,73 @@ public sealed class CalledGenerationTests
     [TestCaseSource(nameof(Levels))]
     public void Flow_RepeatsEachStageBeforeExtendingIt(SportRuleset ruleset, SkillLevel skill)
     {
-        for (var seed = 0; seed < 20; seed++)
+        foreach (var maxLength in new[] { 4, 5 })
         {
-            var calls = Calls(Options(ruleset, skill, seed), 60, 5);
-            var stages = new List<(List<string> Call, int Repetitions)>();
-            for (var index = 0; index < calls.Count;)
+            for (var seed = 0; seed < 20; seed++)
             {
-                var end = index + 1;
-                while (end < calls.Count && calls[end].SequenceEqual(calls[index]))
+                var calls = Calls(Options(ruleset, skill, seed), 60, maxLength);
+                var stages = new List<(List<string> Call, int Repetitions)>();
+                for (var index = 0; index < calls.Count;)
                 {
-                    end++;
+                    var end = index + 1;
+                    while (end < calls.Count && calls[end].SequenceEqual(calls[index]))
+                    {
+                        end++;
+                    }
+
+                    stages.Add((calls[index], end - index));
+                    index = end;
                 }
 
-                stages.Add((calls[index], end - index));
-                index = end;
-            }
-
-            foreach (var (call, repetitions) in stages.SkipLast(1))
-            {
-                var allowed = call.Count switch
+                foreach (var (call, repetitions) in stages.SkipLast(1))
                 {
-                    <= 2 => (Minimum: 2, Maximum: 3),
-                    <= 4 => (Minimum: 3, Maximum: 5),
-                    _ => (Minimum: 2, Maximum: 3),
-                };
-                Assert.That(repetitions, Is.InRange(allowed.Minimum, allowed.Maximum), $"seed {seed}, stage {string.Join(' ', call)}");
-            }
+                    var allowed = call.Count switch
+                    {
+                        <= 2 => (Minimum: 2, Maximum: 2),
+                        <= 4 => (Minimum: 3, Maximum: 5),
+                        _ => (Minimum: 2, Maximum: 3),
+                    };
+                    Assert.That(repetitions, Is.InRange(allowed.Minimum, allowed.Maximum), $"max {maxLength}, seed {seed}, stage {string.Join(' ', call)}");
+                }
 
-            foreach (var (current, next) in stages.Zip(stages.Skip(1)))
-            {
-                var startsFreshCombination = next.Call.Count == 2 && current.Call.Count > 2;
-                Assert.That(next.Call.Count, Is.EqualTo(current.Call.Count < 5 && !startsFreshCombination ? current.Call.Count + 1 : 2), $"seed {seed}");
-                if (!startsFreshCombination && current.Call.Count < 5)
+                foreach (var (current, next) in stages.Zip(stages.Skip(1)))
                 {
-                    Assert.That(next.Call.Take(current.Call.Count), Is.EqualTo(current.Call), $"seed {seed}");
+                    var startsFreshCombination = next.Call.Count == 2 && current.Call.Count > 2;
+                    Assert.That(next.Call.Count, Is.EqualTo(current.Call.Count < maxLength && !startsFreshCombination ? current.Call.Count + 1 : 2), $"max {maxLength}, seed {seed}");
+                    if (!startsFreshCombination && current.Call.Count < maxLength)
+                    {
+                        Assert.That(next.Call.Take(current.Call.Count), Is.EqualTo(current.Call), $"max {maxLength}, seed {seed}");
+                    }
                 }
             }
         }
+    }
+
+    [Test]
+    public void Flow_SeedsFromOwnerSuppliedProgressionFamilies()
+    {
+        var sourceProgression = new[] { "jab", "cross", "lead-teep", "cross", "rear-low-kick" };
+        var found = Enumerable.Range(0, 40).Any(seed =>
+        {
+            var calls = Calls(Options(SportRuleset.KickboxingK1, SkillLevel.Intermediate, seed), 30, 5);
+            var stages = calls.Aggregate(new List<List<string>>(), (result, call) =>
+            {
+                if (result.Count == 0 || !result[^1].SequenceEqual(call))
+                {
+                    result.Add(call);
+                }
+
+                return result;
+            });
+            var expected = Enumerable.Range(2, sourceProgression.Length - 1)
+                .Select(length => sourceProgression.Take(length).ToArray())
+                .ToArray();
+            return Enumerable.Range(0, Math.Max(0, stages.Count - expected.Length + 1)).Any(start =>
+                stages.Skip(start).Take(expected.Length).Select(stage => stage.ToArray())
+                    .Zip(expected).All(pair => pair.First.SequenceEqual(pair.Second)));
+        });
+
+        Assert.That(found, Is.True, "the supplied Teep-Reset Rhythm Chain is a generator family");
     }
 
     [TestCaseSource(nameof(Levels))]
@@ -87,7 +117,8 @@ public sealed class CalledGenerationTests
                     Assert.That(call.GroupBy(id => id).Max(g => g.Count()), Is.LessThanOrEqualTo(2), text);
                     Assert.That(techniques.Count(t => t.Category == TechniqueCategory.Defense), Is.LessThanOrEqualTo(1), text);
                     Assert.That(techniques[^1].Category, Is.Not.EqualTo(TechniqueCategory.Defense), text);
-                    Assert.That(techniques.SkipLast(1).Select(t => t.Category), Does.Not.Contain(TechniqueCategory.Footwork), text);
+                    Assert.That(techniques.SkipLast(1).Where(t => t.Category == TechniqueCategory.Footwork).Select(t => t.Id)
+                        .All(id => id is "pivot" or "step-back"), Is.True, text);
                     Assert.That(techniques.Count(t => t.Category is TechniqueCategory.Kick or TechniqueCategory.Knee), Is.LessThanOrEqualTo(2), text);
                 });
             }
@@ -114,6 +145,18 @@ public sealed class CalledGenerationTests
         {
             Assert.That(combination.Select(technique => technique.Id), Does.Contain("evade-low-kick"));
         }
+    }
+
+    [Test]
+    public void Flow_NextWithRepeatsTheRequiredStageBeforeContinuing()
+    {
+        var options = Options(SportRuleset.MuayThai, SkillLevel.Intermediate, seed: 12);
+        var flow = new CalledFlowGenerator(options);
+        var random = options.CreateRandom("flow");
+        var required = flow.NextWith(random, 6, Catalog.Get("rear-elbow"));
+
+        Assert.That(required.Select(technique => technique.Id), Does.Contain("rear-elbow"));
+        Assert.That(flow.Next(random, 6), Is.EqualTo(required));
     }
 
     private static IEnumerable<TestCaseData> LowKickRulesets() =>
@@ -243,6 +286,62 @@ public sealed class CalledGenerationTests
                 var round = Round(Options(SportRuleset.Boxing, skill, seed, objective: WorkoutObjective.MixedConditioning), seconds: seconds);
 
                 Assert.That(round.Drills.Count(d => d.ExecutionMode == DrillExecutionMode.Conditioning), Is.EqualTo(exercises), $"{skill}, seed {seed}");
+            }
+        }
+    }
+
+    [Test]
+    public void Round_ForConditioning_ReservesCallsAcrossExerciseSlotsAndResetsRecall()
+    {
+        for (var seed = 0; seed < 20; seed++)
+        {
+            var round = Round(Options(SportRuleset.KickboxingK1, SkillLevel.Intermediate, seed, objective: WorkoutObjective.MixedConditioning), seconds: 150);
+            var calls = round.Drills.Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination && !drill.IsFinisher)
+                .Select(drill => drill.Techniques.Select(technique => technique.TechniqueId).ToList()).ToList();
+            var stages = calls.Aggregate(new List<(List<string> Call, int Repetitions)>(), (result, call) =>
+            {
+                if (result.Count > 0 && result[^1].Call.SequenceEqual(call))
+                {
+                    result[^1] = (result[^1].Call, result[^1].Repetitions + 1);
+                }
+                else
+                {
+                    result.Add((call, 1));
+                }
+
+                return result;
+            });
+            foreach (var (call, repetitions) in stages.SkipLast(1))
+            {
+                var (minimum, maximum) = call.Count switch
+                {
+                    <= 2 => (2, 2),
+                    <= 4 => (3, 5),
+                    _ => (2, 3),
+                };
+                Assert.That(repetitions, Is.InRange(minimum, maximum), $"seed {seed}: {string.Join(' ', call)}");
+            }
+
+            var previous = Array.Empty<string>();
+            foreach (var drill in round.Drills)
+            {
+                if (drill.IsFinisher)
+                {
+                    continue;
+                }
+
+                if (drill.ExecutionMode == DrillExecutionMode.Conditioning)
+                {
+                    previous = [];
+                    continue;
+                }
+
+                var ids = drill.Techniques.Select(technique => technique.TechniqueId).ToArray();
+                var memorised = previous.SequenceEqual(ids);
+                var definitions = ids.Select(Catalog.Get).ToList();
+                Assert.That(drill.PerformTime, Is.EqualTo(CallTiming.Perform(definitions, SkillLevel.Intermediate, 5, memorised)),
+                    $"seed {seed}: {string.Join(' ', ids)}, previous {string.Join(' ', previous)}");
+                previous = ids;
             }
         }
     }
