@@ -130,11 +130,16 @@ public sealed class CalledGenerationTests
     {
         var calls = Enumerable.Range(0, 20)
             .SelectMany(seed => Calls(Options(SportRuleset.Boxing, SkillLevel.Intermediate, seed), 40, 5))
-            .Select(call => string.Join('|', call))
-            .Distinct(StringComparer.Ordinal)
-            .Count();
+            .ToArray();
+        string[][] expectedFamilies =
+        [
+            ["jab", "cross", "lead-hook", "rear-uppercut", "cross"],
+            ["jab", "cross", "lead-hook", "lead-body-hook", "cross"],
+            ["jab", "body-cross", "lead-hook", "rear-uppercut", "lead-hook"],
+        ];
+        var reachableFamilies = expectedFamilies.Count(family => calls.Any(call => call.SequenceEqual(family)));
 
-        Assert.That(calls, Is.GreaterThan(2), "Intermediate Boxing varies across eligible authored families and weighted free-form starts");
+        Assert.That(reachableFamilies, Is.EqualTo(expectedFamilies.Length), "Intermediate Boxing retains three distinct eligible authored five-move families");
     }
 
     [Test]

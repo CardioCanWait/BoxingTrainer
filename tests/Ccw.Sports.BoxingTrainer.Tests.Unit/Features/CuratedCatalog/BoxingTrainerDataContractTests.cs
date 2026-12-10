@@ -3,6 +3,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Validation;
 using Ccw.Sports.BoxingTrainer.Domain.Generation;
+using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.CuratedCatalog;
@@ -84,6 +85,25 @@ public sealed class BoxingTrainerDataContractTests
                     drill.Techniques.Select(technique => technique.TechniqueId).SequenceEqual(finisherIds)), Is.True,
                     $"{workout.Plan.Id}/{round.Id} finisher is a stage the athlete practiced");
             }
+        }
+    }
+
+    [Test]
+    public async Task EveryPublishedWorkout_HasCurrentGeneratorVersionAndCalmBlocksWithoutIdleWarnings()
+    {
+        var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());
+        await service.Handle(new SyncCuratedCatalogCommand());
+        var validator = new WorkoutValidator();
+        foreach (var workout in await service.Handle(new GetCuratedWorkoutsQuery()))
+        {
+            Assert.That(workout.Plan.GeneratorVersion, Is.EqualTo(WorkoutPlanner.GeneratorVersionTag),
+                $"{workout.Plan.Id} generator version");
+            Assert.That(workout.Plan.WarmUp, Is.Not.Null, $"{workout.Plan.Id} warm-up");
+            Assert.That(workout.Plan.CoolDown, Is.Not.Null, $"{workout.Plan.Id} cool-down");
+
+            var calmIdleWarnings = validator.Validate(workout.Plan).Issues.Where(issue =>
+                issue.Code == WorkoutIssueCode.IdleRoundTime && issue.Location is "warm-up" or "cool-down");
+            Assert.That(calmIdleWarnings, Is.Empty, $"{workout.Plan.Id} calm blocks fit their planned durations");
         }
     }
 
