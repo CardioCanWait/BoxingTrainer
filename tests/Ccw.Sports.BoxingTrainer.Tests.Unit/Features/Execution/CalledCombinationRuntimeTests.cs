@@ -72,7 +72,7 @@ public sealed class CalledCombinationRuntimeTests
     }
 
     [Test]
-    public async Task AShorterLaterCall_IsStillStartedWhenALongOneNoLongerFits()
+    public async Task AShorterLaterCall_IsSkippedWhenAnEarlierCallNoLongerFits()
     {
         var rig = new ExecutionTestRig();
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(
@@ -81,9 +81,51 @@ public sealed class CalledCombinationRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(Starts(rig, "jab"), Has.Count.EqualTo(1));
-            Assert.That(Starts(rig, "right-low-kick"), Has.Count.EqualTo(2), "in its turn, and again in the time left over");
+            Assert.That(Starts(rig, "right-low-kick"), Is.Empty, "the later short combination cannot jump ahead of the long one");
         });
     }
+
+    [Test]
+    public async Task ReplayStopsAtTheFirstCallThatNoLongerFits()
+    {
+        var rig = new ExecutionTestRig();
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(
+            Plan(14, Call("a", 1), Call("b", 5), Call("c", 0.5, WorkoutPlanFixtures.RearLowKick())))), Limit);
+
+        Assert.That(Starts(rig, "right-low-kick"), Has.Count.EqualTo(1), "the short third call runs once in order, not again after the second replay call fails");
+    }
+
+    [Test]
+    public async Task IncompleteInitialFlow_DoesNotRestartEarlierCallsInARoundWithoutAFinisher()
+    {
+        var rig = new ExecutionTestRig();
+        var plan = Plan(10, Call("a", 1, WorkoutPlanFixtures.RearLowKick()), LongCall("b"));
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
+
+        Assert.That(Starts(rig, "right-low-kick"), Has.Count.EqualTo(1), $"the first call is not replayed when the long second call never fits: {string.Join(", ", Starts(rig, "right-low-kick"))}");
+    }
+
+    [Test]
+    public async Task IncompleteInitialFlow_KeepsConditioningAndFinisherWithoutRestartingEarlierCalls()
+    {
+        var rig = new ExecutionTestRig();
+        var plan = Plan(59, Call("a", 1, WorkoutPlanFixtures.RearLowKick()), LongCall("b"), Exercise(), Finisher());
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
+
+        var exercise = Starts(rig, "jumping-jacks").Single();
+        var finisher = Starts(rig, "finisher").Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(Starts(rig, "right-low-kick").Count(start => start < exercise), Is.EqualTo(1), "the initial short call runs once before conditioning");
+            Assert.That(Starts(rig, "right-low-kick").Count(start => start > exercise && start < finisher), Is.Zero, "incomplete progression is not replayed after conditioning");
+            Assert.That(Starts(rig, "jumping-jacks"), Has.Count.EqualTo(1), "the reserved conditioning exercise still runs");
+            Assert.That(Starts(rig, "finisher"), Has.Count.EqualTo(1), "the finisher still starts at its scheduled time");
+        });
+    }
+
+    private static DrillPlan LongCall(string id) => Call(id, 3,
+        WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(), WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(),
+        WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(), WorkoutPlanFixtures.Jab());
 
     [Test]
     public async Task Finisher_StartsThirtySecondsBeforeRoundEnd()
@@ -405,7 +447,7 @@ public sealed class CalledCombinationRuntimeTests
         var finisher = Starts(rig, "finisher").Single();
         Assert.Multiple(() =>
         {
-            Assert.That(Starts(rig, "jab").Count(start => start < exercise), Is.EqualTo(1), "the second call would shorten the exercise");
+            Assert.That(Starts(rig, "jab").Count(start => start < exercise), Is.LessThanOrEqualTo(1), "at most the first authored call fits before the reserved exercise and finisher");
             Assert.That(finisher - exercise, Is.GreaterThanOrEqualTo(20.8 - Tolerance), "announcement and all twenty seconds");
             Assert.That(Starts(rig, "ten-seconds-left").Count(start => start > exercise && start < finisher), Is.EqualTo(1));
         });
@@ -420,7 +462,7 @@ public sealed class CalledCombinationRuntimeTests
         var exercise = Starts(rig, "jumping-jacks").Single();
         Assert.Multiple(() =>
         {
-            Assert.That(Starts(rig, "jab").Count(start => start < exercise), Is.EqualTo(1), "the second call would shorten the exercise");
+            Assert.That(Starts(rig, "jab").Count(start => start < exercise), Is.EqualTo(1), "the first call fits; the second would shorten the exercise");
             Assert.That(Starts(rig, "ten-seconds-left"), Is.EqualTo(new[] { 19.0 }).Within(1),
                 "the round says it before the exercise is over, so the exercise does not say it too");
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(29).Within(Tolerance));

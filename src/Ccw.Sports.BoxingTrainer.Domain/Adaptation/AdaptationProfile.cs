@@ -38,7 +38,7 @@ public sealed record AdaptationProfile : IEquatable<AdaptationProfile>
     /// <summary>Pace a workout starts at, in hundredths of the normal pace (100 = 1.0×).</summary>
     public int PacePercent { get; }
 
-    /// <summary>Punches added to (or taken from) the longest combination a newly built workout calls.</summary>
+    /// <summary>Moves added to (or taken from) the longest combination a newly built workout calls.</summary>
     public int ComboLengthStep { get; }
 
     /// <summary>Ids of the history entries whose feedback was applied, oldest first, at most <see cref="MaxRememberedFeedbackEntries"/>.</summary>

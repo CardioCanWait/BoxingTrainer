@@ -9,10 +9,7 @@ public enum TransitionRule
     /// <summary>The technique may not directly follow itself.</summary>
     NotRepeatable = 2,
 
-    /// <summary>A committed technique cannot be followed by another committed technique with the same limb (no recovery).</summary>
-    CommittedSameLimb = 3,
-
-    /// <summary>After a committed rear-leg technique the weight is forward, so a lead-leg technique needs footwork in between.</summary>
+    /// <summary>After a committed rear-leg technique the weight is forward, so most lead-leg techniques need footwork in between.</summary>
     RearToLeadLeg = 4,
 
     /// <summary>A kick, knee or elbow cannot directly connect with a strike two range steps away (long to close or the reverse).</summary>

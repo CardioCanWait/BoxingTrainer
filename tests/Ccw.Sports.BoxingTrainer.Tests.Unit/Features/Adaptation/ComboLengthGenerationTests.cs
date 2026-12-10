@@ -23,7 +23,7 @@ public sealed class ComboLengthGenerationTests
             {
                 var preferences = new UserPreferences([sport], TrainingMode.HeavyBag);
                 var request = PureWorkoutTemplateCatalog.ToRequest(template, preferences, 7);
-                var limit = template.Skill switch { SkillLevel.Beginner => 4, SkillLevel.Intermediate => 5, _ => 6 };
+                var limit = template.Skill switch { SkillLevel.Beginner => 4, SkillLevel.Intermediate => 5, _ => 7 };
                 foreach (var step in new[] { -1, 0, 1 })
                 {
                     var plan = planner.Plan(request.WithComboLengthStep(step));
