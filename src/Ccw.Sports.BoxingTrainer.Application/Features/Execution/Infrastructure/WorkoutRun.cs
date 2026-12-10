@@ -997,9 +997,14 @@ internal sealed class WorkoutRun
             EndDrill();
         }
 
-        if (finisher is null)
+        await RepeatCallsAfterInitialPassAsync(block, finisher, round.Drills.Length, end, calledFlowEnded);
+    }
+
+    private async Task RepeatCallsAfterInitialPassAsync(WorkoutBlock block, DrillPlan? finisher, int drillCount, TimeSpan end, bool initialFlowEnded)
+    {
+        if (finisher is null && !initialFlowEnded)
         {
-            await RepeatCallsAsync(block, round.Drills.Length, end, end);
+            await RepeatCallsAsync(block, drillCount, end, end);
         }
     }
 
@@ -1012,15 +1017,15 @@ internal sealed class WorkoutRun
             return true;
         }
 
-        var completed = await RunCallsInOrderAsync(block, index, finisher, callsEnd, blockEnd);
+        var completed = await RunCallsInOrderAsync(block, index, finisher, callsEnd, blockEnd, allowReplay: !flowEnded);
         return flowEnded || (!completed && !isFinisher);
     }
 
     /// <summary>Runs a called combination in its turn; before the finisher, which is the last drill, what is left of the round is filled first.</summary>
-    private async Task<bool> RunCallsInOrderAsync(WorkoutBlock block, int index, DrillPlan? finisher, TimeSpan callsEnd, TimeSpan blockEnd)
+    private async Task<bool> RunCallsInOrderAsync(WorkoutBlock block, int index, DrillPlan? finisher, TimeSpan callsEnd, TimeSpan blockEnd, bool allowReplay)
     {
         var isFinisher = finisher is not null && index == block.Round.Drills.Length - 1;
-        if (isFinisher)
+        if (isFinisher && allowReplay)
         {
             // The finisher reserves nothing after itself, so this is where it starts.
             await RepeatCallsAsync(block, index, callsEnd, blockEnd);

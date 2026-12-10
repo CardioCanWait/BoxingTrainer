@@ -96,6 +96,38 @@ public sealed class CalledCombinationRuntimeTests
     }
 
     [Test]
+    public async Task IncompleteInitialFlow_DoesNotRestartEarlierCallsInARoundWithoutAFinisher()
+    {
+        var rig = new ExecutionTestRig();
+        var plan = Plan(10, Call("a", 1, WorkoutPlanFixtures.RearLowKick()), LongCall("b"));
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
+
+        Assert.That(Starts(rig, "right-low-kick"), Has.Count.EqualTo(1), $"the first call is not replayed when the long second call never fits: {string.Join(", ", Starts(rig, "right-low-kick"))}");
+    }
+
+    [Test]
+    public async Task IncompleteInitialFlow_KeepsConditioningAndFinisherWithoutRestartingEarlierCalls()
+    {
+        var rig = new ExecutionTestRig();
+        var plan = Plan(59, Call("a", 1, WorkoutPlanFixtures.RearLowKick()), LongCall("b"), Exercise(), Finisher());
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
+
+        var exercise = Starts(rig, "jumping-jacks").Single();
+        var finisher = Starts(rig, "finisher").Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(Starts(rig, "right-low-kick").Count(start => start < exercise), Is.EqualTo(1), "the initial short call runs once before conditioning");
+            Assert.That(Starts(rig, "right-low-kick").Count(start => start > exercise && start < finisher), Is.Zero, "incomplete progression is not replayed after conditioning");
+            Assert.That(Starts(rig, "jumping-jacks"), Has.Count.EqualTo(1), "the reserved conditioning exercise still runs");
+            Assert.That(Starts(rig, "finisher"), Has.Count.EqualTo(1), "the finisher still starts at its scheduled time");
+        });
+    }
+
+    private static DrillPlan LongCall(string id) => Call(id, 3,
+        WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(), WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(),
+        WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(), WorkoutPlanFixtures.Jab());
+
+    [Test]
     public async Task Finisher_StartsThirtySecondsBeforeRoundEnd()
     {
         var rig = new ExecutionTestRig();
