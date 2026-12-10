@@ -7,8 +7,8 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Generation;
 /// <summary>
 /// Generates the flow of combinations a coach calls one after another. Each combination is repeated for several calls before one move is added to extend it;
 /// when it reaches the requested length or cannot be extended legally, a new two-move combination starts. Every call uses valid transitions, has at least two
-/// strikes, never repeats a move three times in a row or more than twice, holds
-/// at most two kicks or knees and one defence (two only in a validated source-backed counter sequence), keeps pivot and step-back moves as supported in-combination footwork and limits committed moves in a row. A fresh combination avoids
+/// strikes and never repeats a move three times in a row. Free-form calls repeat a move at most twice; validated source-family stages may use their authored non-consecutive repeats. Source families may start at three moves or skip a defense-ending stage to add its counter, and only validated source-backed counter sequences may contain two defences. Every call holds
+/// at most two kicks or knees, keeps pivot and step-back moves as supported in-combination footwork and limits committed moves in a row. A fresh combination avoids
 /// the recent call history when possible. Most starts use validated owner-supplied families; a smaller share remains weighted free-form generation, so
 /// emphasis can surface other callable techniques. Selection favours the baseline weights scaled by the user's emphasis,
 /// alternating sides and opening with the jab. Excluded techniques never appear. One instance serves one round; <see cref="CalledRoundGenerator"/> owns it.
