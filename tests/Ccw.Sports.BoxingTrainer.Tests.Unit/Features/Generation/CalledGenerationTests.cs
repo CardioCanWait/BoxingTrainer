@@ -106,10 +106,53 @@ public sealed class CalledGenerationTests
     }
 
     [Test]
+    public void BeginnerAndIntermediateRounds_UseValidPrefixesOfLongerOwnerFamilies()
+    {
+        var beginnerBoxingFamily = new[] { "jab", "cross", "lead-hook", "rear-uppercut", "cross" };
+        var beginnerPrefixFound = Enumerable.Range(0, 40).Any(seed =>
+            Calls(Options(SportRuleset.Boxing, SkillLevel.Beginner, seed), 40, 4)
+                .Any(call => call.SequenceEqual(beginnerBoxingFamily.Take(4))));
+
+        var intermediateKickboxingFamily = new[] { "jab", "cross", "lead-body-hook", "rear-low-kick", "cross", "jab" };
+        var intermediatePrefixFound = Enumerable.Range(0, 40).Any(seed =>
+            Calls(Options(SportRuleset.KickboxingK1, SkillLevel.Intermediate, seed), 40, 5)
+                .Any(call => call.SequenceEqual(intermediateKickboxingFamily.Take(5))));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(beginnerPrefixFound, Is.True, "Beginner Boxing can use the authored four-move prefix within its length limit");
+            Assert.That(intermediatePrefixFound, Is.True, "Intermediate Kickboxing can use an authored five-move prefix of a longer family");
+        });
+    }
+
+    [Test]
+    public void IntermediateBoxing_RetainsFamilyVarietyAcrossSeeds()
+    {
+        var calls = Enumerable.Range(0, 20)
+            .SelectMany(seed => Calls(Options(SportRuleset.Boxing, SkillLevel.Intermediate, seed), 40, 5))
+            .Select(call => string.Join('|', call))
+            .Distinct(StringComparer.Ordinal)
+            .Count();
+
+        Assert.That(calls, Is.GreaterThan(2), "Intermediate Boxing varies across eligible authored families and weighted free-form starts");
+    }
+
+    [Test]
+    public void BoostedTechniqueOutsideOwnerFamilies_CanAppearInProgressiveFreeFormCalls()
+    {
+        var emphasis = EmphasisProfile.Default.With("body-jab", TechniqueEmphasis.Boosted);
+        var found = Enumerable.Range(0, 20).Any(seed =>
+            Calls(Options(SportRuleset.KickboxingK1, SkillLevel.Advanced, seed, emphasis), 50, 7)
+                .Any(call => call.Contains("body-jab", StringComparer.Ordinal)));
+
+        Assert.That(found, Is.True, "a boosted callable technique outside the authored families remains selectable");
+    }
+
+    [Test]
     public void AdvancedFlow_CanReachTheCompleteFourLevelOverload()
     {
         var sourceProgression = new[] { "jab", "cross", "lead-hook", "rear-low-kick", "cross", "lead-uppercut", "rear-high-kick" };
-        var found = Enumerable.Range(0, 20).Any(seed =>
+        var found = Enumerable.Range(0, 100).Any(seed =>
             Calls(Options(SportRuleset.KickboxingK1, SkillLevel.Advanced, seed), 50, 7)
                 .Any(call => call.SequenceEqual(sourceProgression)));
 
@@ -182,11 +225,13 @@ public sealed class CalledGenerationTests
     }
 
     [Test]
-    public void BeginnerBoxing_DoesNotBorrowLongCommittedRunsFromOtherFamilies()
+    public void BeginnerBoxing_FreeFormCallsDoNotBorrowLongCommittedRunsFromAnIneligibleFamily()
     {
         for (var seed = 0; seed < 20; seed++)
         {
-            foreach (var call in Calls(Options(SportRuleset.Boxing, SkillLevel.Beginner, seed), 40, 4))
+            var options = Options(SportRuleset.Boxing, SkillLevel.Beginner, seed,
+                Only("jab", "body-cross", "lead-hook", "rear-hook"));
+            foreach (var call in Calls(options, 40, 4))
             {
                 var committedRun = call.Select(Catalog.Get).Aggregate((Current: 0, Maximum: 0), (state, technique) =>
                 {

@@ -65,6 +65,28 @@ public sealed class BoxingTrainerDataContractTests
         }
     }
 
+    [Test]
+    public async Task EveryPublishedRoundFinisher_RepeatsAShortStagePracticedInThatRound()
+    {
+        var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());
+        await service.Handle(new SyncCuratedCatalogCommand());
+        foreach (var workout in await service.Handle(new GetCuratedWorkoutsQuery()))
+        {
+            foreach (var round in workout.Plan.Rounds)
+            {
+                var calls = round.Drills.Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination).ToArray();
+                var finishers = calls.Where(drill => drill.IsFinisher).ToArray();
+                Assert.That(finishers, Has.Length.EqualTo(1), $"{workout.Plan.Id}/{round.Id} has one finisher");
+
+                var finisherIds = finishers[0].Techniques.Select(technique => technique.TechniqueId).ToArray();
+                Assert.That(finisherIds.Length, Is.InRange(2, 3), $"{workout.Plan.Id}/{round.Id} finisher length");
+                Assert.That(calls.Where(drill => !drill.IsFinisher).Any(drill =>
+                    drill.Techniques.Select(technique => technique.TechniqueId).SequenceEqual(finisherIds)), Is.True,
+                    $"{workout.Plan.Id}/{round.Id} finisher is a stage the athlete practiced");
+            }
+        }
+    }
+
     private static void AssertWorkoutCallContract(WorkoutPlan plan)
     {
         foreach (var round in plan.Rounds)

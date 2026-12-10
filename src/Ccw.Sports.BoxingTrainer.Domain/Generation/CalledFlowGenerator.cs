@@ -9,7 +9,8 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Generation;
 /// when it reaches the requested length or cannot be extended legally, a new two-move combination starts. Every call uses valid transitions, has at least two
 /// strikes, never repeats a move three times in a row or more than twice, holds
 /// at most two kicks or knees and one defence (two only in a validated source-backed counter sequence), keeps pivot and step-back moves as supported in-combination footwork and limits committed moves in a row. A fresh combination avoids
-/// the recent call history when possible. Selection favours the baseline weights scaled by the user's emphasis,
+/// the recent call history when possible. Most starts use validated owner-supplied families; a smaller share remains weighted free-form generation, so
+/// emphasis can surface other callable techniques. Selection favours the baseline weights scaled by the user's emphasis,
 /// alternating sides and opening with the jab. Excluded techniques never appear. One instance serves one round; <see cref="CalledRoundGenerator"/> owns it.
 /// The output depends only on the options, the random stream and the calls made before.
 /// </summary>
@@ -17,6 +18,7 @@ public sealed class CalledFlowGenerator
 {
     private const int Attempts = 400;
     private const int RecentCalls = 6;
+    private const int FreeFormStartDenominator = 5;
 
     private static readonly string[] Defences = ["slip", "duck", "roll", "parry", "check-kick", "evade-low-kick"];
     private const string Retreat = "step-back";
@@ -25,7 +27,10 @@ public sealed class CalledFlowGenerator
     private sealed record ProgressionFamily(string[] Techniques, int[] StageLengths);
 
     /// <summary>The stages of a progression family after validation for this generator's ruleset and skill.</summary>
-    private sealed record ProgressionStages(ProgressionFamily Source, ImmutableArray<ImmutableArray<TechniqueDefinition>> Stages);
+    private sealed record ProgressionStages(
+        ProgressionFamily Source,
+        ImmutableArray<ImmutableArray<TechniqueDefinition>> Stages,
+        int ActiveStageCount);
 
     // These supported owner-supplied progressions are filtered through sport, skill, exclusions and transition rules before selection.
     private static readonly ProgressionFamily[] ProgressionFamilies =
@@ -67,7 +72,7 @@ public sealed class CalledFlowGenerator
 
     private readonly GenerationOptions _options;
     private readonly ImmutableArray<TechniqueDefinition> _pool;
-    private readonly ImmutableArray<ProgressionFamily> _eligibleProgressionFamilies;
+    private readonly ImmutableArray<ProgressionStages> _eligibleProgressionFamilies;
     private readonly List<ImmutableArray<TechniqueDefinition>> _history = [];
     private ImmutableArray<TechniqueDefinition> _current = [];
     private ProgressionStages? _currentFamily;
@@ -78,7 +83,7 @@ public sealed class CalledFlowGenerator
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _pool = [.. options.Matrix.Techniques.Where(IsCallable)];
-        _eligibleProgressionFamilies = [.. ProgressionFamilies.Where(IsFamilyEligible)];
+        _eligibleProgressionFamilies = [.. ProgressionFamilies.Select(ValidateFamily).Where(family => family is not null).Select(family => family!)];
     }
 
     /// <summary>Whether the current progressive stage still has calls to repeat before it can grow.</summary>
@@ -106,16 +111,14 @@ public sealed class CalledFlowGenerator
 
             if (!extending)
             {
-                family = SelectFamily(random, maxLength);
-                candidate = family is { } selected ? selected.Stages[0] : Seed(random, 2);
+                (family, candidate) = SelectStart(random, maxLength);
             }
 
             // If no legal extension exists, start a new combination instead.
             if (extending && candidate is null)
             {
                 extending = false;
-                family = SelectFamily(random, maxLength);
-                candidate = family is { } selected ? selected.Stages[0] : Seed(random, 2);
+                (family, candidate) = SelectStart(random, maxLength);
             }
 
             if (candidate is not { } combination || !IsSound(combination, maxLength, family?.Source))
@@ -223,7 +226,7 @@ public sealed class CalledFlowGenerator
         if (_currentFamily is { } family)
         {
             var currentStage = -1;
-            for (var index = 0; index < family.Stages.Length; index++)
+            for (var index = 0; index < family.ActiveStageCount; index++)
             {
                 if (family.Stages[index].SequenceEqual(_current))
                 {
@@ -233,7 +236,7 @@ public sealed class CalledFlowGenerator
             }
 
             var nextStage = currentStage + 1;
-            return currentStage >= 0 && nextStage < family.Stages.Length ? family.Stages[nextStage] : null;
+            return currentStage >= 0 && nextStage < family.ActiveStageCount ? family.Stages[nextStage] : null;
         }
 
         var candidates = _pool.Where(t => _options.Matrix.IsValid(previous.Id, t.Id) && IsSound(_current.Add(t), maxLength)).ToList();
@@ -242,35 +245,29 @@ public sealed class CalledFlowGenerator
 
     private ProgressionStages? SelectFamily(GenerationRandom random, int maxLength)
     {
-        var available = _pool.ToDictionary(technique => technique.Id, StringComparer.Ordinal);
-        var candidates = new List<ProgressionStages>();
-        foreach (var source in _eligibleProgressionFamilies)
-        {
-            if (source.Techniques.Length > maxLength)
-            {
-                continue;
-            }
-
-            var lengths = source.StageLengths.Where(length => length <= maxLength).ToArray();
-            if (lengths.Length == 0)
-            {
-                continue;
-            }
-
-            var family = lengths.Select(length => source.Techniques.Take(length).Select(id => available[id]).ToImmutableArray()).ToImmutableArray();
-            if (family.All(stage => IsSound(stage, maxLength, source)))
-            {
-                candidates.Add(new ProgressionStages(source, family));
-            }
-        }
+        var candidates = _eligibleProgressionFamilies
+            .Select(family => family with { ActiveStageCount = family.Stages.TakeWhile(stage => stage.Length <= maxLength).Count() })
+            .Where(family => family.ActiveStageCount > 0)
+            .ToList();
 
         return WeightedPicker.TryPick(random, candidates, FamilyWeight, out var selected) ? selected : null;
+    }
+
+    private (ProgressionStages? Family, ImmutableArray<TechniqueDefinition>? Combination) SelectStart(GenerationRandom random, int maxLength)
+    {
+        var family = SelectFamily(random, maxLength);
+        if (family is null || random.NextInt(FreeFormStartDenominator) == 0)
+        {
+            return (null, Seed(random, 2));
+        }
+
+        return (family, family.Stages[0]);
     }
 
     private int FamilyWeight(ProgressionStages family)
     {
         var weight = 0;
-        var finalStage = family.Stages[^1];
+        var finalStage = family.Stages[family.ActiveStageCount - 1];
         for (var index = 0; index < finalStage.Length; index++)
         {
             weight += Weight(finalStage[index], index == 0 ? null : finalStage[index - 1], null);
@@ -320,20 +317,19 @@ public sealed class CalledFlowGenerator
         _ => 0,
     };
 
-    private bool IsFamilyEligible(ProgressionFamily family)
+    private ProgressionStages? ValidateFamily(ProgressionFamily family)
     {
         if (family.StageLengths.Length == 0 || family.StageLengths[^1] != family.Techniques.Length
             || family.Techniques.Any(id => !_pool.Any(technique => technique.Id == id)))
         {
-            return false;
+            return null;
         }
 
         var definitions = family.Techniques.Select(_options.Matrix.Get).ToArray();
-        return family.StageLengths.All(length =>
-        {
-            var stage = definitions.Take(length).ToImmutableArray();
-            return IsSound(stage, definitions.Length, family);
-        });
+        var stages = family.StageLengths.Select(length => definitions.Take(length).ToImmutableArray()).ToImmutableArray();
+        return stages.All(stage => IsSound(stage, definitions.Length, family))
+            ? new ProgressionStages(family, stages, stages.Length)
+            : null;
     }
 
     private bool IsSound(ImmutableArray<TechniqueDefinition> combination, int maxLength, ProgressionFamily? sourceFamily = null)
