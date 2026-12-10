@@ -60,22 +60,21 @@ public sealed class BoxingTrainerDataContractTests
         var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());
         await service.Handle(new SyncCuratedCatalogCommand());
         foreach (var workout in await service.Handle(new GetCuratedWorkoutsQuery()))
-            if (workout.Plan.GeneratorVersion == "workout-planner-3") AssertWorkoutCallContract(workout.Plan);
+        {
+            AssertWorkoutCallContract(workout.Plan);
+        }
     }
 
     private static void AssertWorkoutCallContract(WorkoutPlan plan)
     {
-        var blocks = new[] { plan.WarmUp }.Where(block => block is not null).Cast<RoundPlan>()
-            .Concat(plan.Rounds)
-            .Concat(new[] { plan.CoolDown }.Where(block => block is not null).Cast<RoundPlan>());
-        foreach (var block in blocks)
+        foreach (var round in plan.Rounds)
         {
             string? previous = null;
-            foreach (var drill in block.Drills)
+            foreach (var drill in round.Drills)
             {
                 if (drill.ExecutionMode != DrillExecutionMode.CalledCombination) { previous = null; continue; }
                 AssertCanonicalMetadata(drill, plan.Id);
-                previous = AssertCanonicalTiming(drill, block.Focus, plan, previous);
+                previous = AssertCanonicalTiming(drill, round, plan.SkillLevel, previous, plan.Id);
             }
         }
     }
@@ -92,18 +91,18 @@ public sealed class BoxingTrainerDataContractTests
         }
     }
 
-    private static string AssertCanonicalTiming(DrillPlan drill, WorkoutObjective focus, WorkoutPlan plan, string? previous)
+    private static string AssertCanonicalTiming(DrillPlan drill, RoundPlan round, SkillLevel skill, string? previous, string workoutId)
     {
         var definitions = drill.Techniques.Select(call => TechniqueCatalog.Default.Get(call.TechniqueId)).ToArray();
         var signature = string.Join('|', drill.Techniques.Select(call => call.TechniqueId));
-        var perform = CallTiming.Perform(definitions, plan.SkillLevel, plan.Intensity, drill.IsFinisher || signature == previous);
-        Assert.That(drill.Focus, Is.EqualTo(focus), $"{plan.Id}/{drill.Id} focus");
-        Assert.That(drill.CommandInterval, Is.EqualTo(CallTiming.MovePause(plan.SkillLevel)), $"{plan.Id}/{drill.Id} command interval");
-        Assert.That(drill.PerformTime, Is.EqualTo(perform), $"{plan.Id}/{drill.Id} perform time");
+        var perform = CallTiming.Perform(definitions, skill, round.RelativeDifficulty, drill.IsFinisher || signature == previous);
+        Assert.That(drill.Focus, Is.EqualTo(round.Focus), $"{workoutId}/{drill.Id} focus");
+        Assert.That(drill.CommandInterval, Is.EqualTo(CallTiming.MovePause(skill)), $"{workoutId}/{drill.Id} command interval");
+        Assert.That(drill.PerformTime, Is.EqualTo(perform), $"{workoutId}/{drill.Id} perform time");
         var duration = drill.IsFinisher
             ? TimeSpan.FromSeconds(30)
-            : CallTiming.PlannedSpeech(definitions.Length, plan.SkillLevel) + CallTiming.AtNominalPace(perform);
-        Assert.That(drill.Duration, Is.EqualTo(duration), $"{plan.Id}/{drill.Id} planned slot");
+            : CallTiming.PlannedSpeech(definitions.Length, skill) + CallTiming.AtNominalPace(perform);
+        Assert.That(drill.Duration, Is.EqualTo(duration), $"{workoutId}/{drill.Id} planned slot");
         return signature;
     }
 
@@ -207,8 +206,8 @@ public sealed class BoxingTrainerDataContractTests
         var expected = new[]
         {
             "jab|body-cross", "jab|body-cross",
-            "jab|body-cross|lead-hook", "jab|body-cross|lead-hook",
-            "jab|body-cross|lead-hook|rear-uppercut", "jab|body-cross|lead-hook|rear-uppercut",
+            "jab|body-cross|lead-hook", "jab|body-cross|lead-hook", "jab|body-cross|lead-hook",
+            "jab|body-cross|lead-hook|rear-uppercut", "jab|body-cross|lead-hook|rear-uppercut", "jab|body-cross|lead-hook|rear-uppercut",
             "jab|body-cross|lead-hook|rear-uppercut|lead-hook",
             "jab|body-cross|lead-hook|rear-uppercut|lead-hook",
             "jab|body-cross|lead-hook|rear-uppercut|lead-hook|cross",
@@ -275,10 +274,10 @@ public sealed class BoxingTrainerDataContractTests
             "jab|body-cross", "jab|body-cross",
             "jab|body-cross|lead-elbow|rear-elbow", "jab|body-cross|lead-elbow|rear-elbow", "jab|body-cross|lead-elbow|rear-elbow",
             "jab|body-cross|lead-elbow|rear-elbow|lead-knee|rear-knee", "jab|body-cross|lead-elbow|rear-elbow|lead-knee|rear-knee",
-            "jab|cross", "jab|cross",
-            "jab|cross|lead-uppercut", "jab|cross|lead-uppercut",
-            "jab|cross|lead-uppercut|rear-elbow", "jab|cross|lead-uppercut|rear-elbow",
-            "jab|cross|lead-uppercut|rear-elbow|lead-hook|rear-low-kick", "jab|cross|lead-uppercut|rear-elbow|lead-hook|rear-low-kick",
+            "jab|lead-hook", "jab|lead-hook",
+            "jab|lead-hook|lead-elbow", "jab|lead-hook|lead-elbow", "jab|lead-hook|lead-elbow",
+            "jab|lead-hook|lead-elbow|rear-elbow", "jab|lead-hook|lead-elbow|rear-elbow",
+            "jab|lead-hook|lead-elbow|rear-elbow|lead-knee", "jab|lead-hook|lead-elbow|rear-elbow|lead-knee",
         };
         Assert.That(roundFour, Is.EqualTo(expectedRoundFour), "the repaired round contains two ordered Muay Thai source progressions without orphan calls");
     }

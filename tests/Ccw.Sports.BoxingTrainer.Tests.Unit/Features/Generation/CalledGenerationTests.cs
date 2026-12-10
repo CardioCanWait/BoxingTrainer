@@ -149,23 +149,53 @@ public sealed class CalledGenerationTests
     }
 
     [Test]
-    public void MandatoryTechnique_DoesNotInterruptTheCurrentStageRepetitions()
+    public void TryNextWith_AlwaysReturnsACombinationContainingTheRequiredTechnique()
     {
         var options = Options(SportRuleset.KickboxingK1, SkillLevel.Advanced, seed: 0);
         var random = options.CreateRandom("flow");
         var flow = new CalledFlowGenerator(options);
-        var first = flow.Next(random, 7);
+        _ = flow.Next(random, 7);
         var required = Catalog.Get("rear-high-kick");
-        Assert.That(first, Does.Not.Contain(required));
+        var call = flow.TryNextWith(random, 7, required);
 
-        var callsToRequired = new List<ImmutableArray<TechniqueDefinition>>();
-        for (var index = 0; index < 8 && callsToRequired.All(call => !call.Contains(required)); index++)
+        Assert.That(call, Is.Not.Null);
+        Assert.That(call!.Value, Does.Contain(required));
+    }
+
+    [Test]
+    public void ShortBeginnerRound_DoesNotStarveMultipleMandatoryTechniques()
+    {
+        var emphasis = EmphasisProfile.Default
+            .With("jab", TechniqueEmphasis.Mandatory)
+            .With("cross", TechniqueEmphasis.Mandatory)
+            .With("lead-hook", TechniqueEmphasis.Mandatory);
+
+        for (var seed = 0; seed < 20; seed++)
         {
-            callsToRequired.Add(flow.NextWith(random, 7, required));
-        }
+            var options = Options(SportRuleset.Boxing, SkillLevel.Beginner, seed, emphasis);
+            var round = new CalledRoundGenerator(options).Generate($"short-{seed}", TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(20), firstOfSeveral: false);
+            var called = round.Drills.Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination)
+                .SelectMany(drill => drill.Techniques).Select(technique => technique.TechniqueId).ToHashSet(StringComparer.Ordinal);
 
-        Assert.That(callsToRequired.TakeWhile(call => !call.Contains(required)).All(call => call.SequenceEqual(first)), Is.True);
-        Assert.That(callsToRequired.Any(call => call.Contains(required)), Is.True);
+            Assert.That(called, Does.Contain("jab").And.Contain("cross").And.Contain("lead-hook"), $"seed {seed}");
+        }
+    }
+
+    [Test]
+    public void BeginnerBoxing_DoesNotBorrowLongCommittedRunsFromOtherFamilies()
+    {
+        for (var seed = 0; seed < 20; seed++)
+        {
+            foreach (var call in Calls(Options(SportRuleset.Boxing, SkillLevel.Beginner, seed), 40, 4))
+            {
+                var committedRun = call.Select(Catalog.Get).Aggregate((Current: 0, Maximum: 0), (state, technique) =>
+                {
+                    var current = technique.Cadence == TechniqueCadence.Committed ? state.Current + 1 : 0;
+                    return (current, Math.Max(state.Maximum, current));
+                }).Maximum;
+                Assert.That(committedRun, Is.LessThanOrEqualTo(2), $"seed {seed}: {string.Join(' ', call)}");
+            }
+        }
     }
 
     private static IEnumerable<TestCaseData> AdvancedSportFamilies()
@@ -174,6 +204,7 @@ public sealed class CalledGenerationTests
         {
             new[] { "jab", "cross", "lead-hook", "rear-uppercut", "cross" },
             new[] { "jab", "body-cross", "lead-hook", "rear-uppercut", "lead-hook", "cross" },
+            new[] { "slip", "cross", "lead-hook", "cross", "roll", "lead-hook" },
         }).SetName("AdvancedBoxing_ProgressionsRemainReachable");
         yield return new TestCaseData(SportRuleset.KickboxingFullContact, new[]
         {
@@ -196,9 +227,16 @@ public sealed class CalledGenerationTests
     public void Flow_AllTransitionsValid(SportRuleset ruleset, SkillLevel skill)
     {
         var matrix = TransitionMatrix.Create(Catalog, ruleset, skill);
+        var maxLength = skill == SkillLevel.Advanced ? 7 : 6;
+        string[][] threeCrossFamilies =
+        [
+            ["jab", "cross", "lead-hook", "cross", "lead-uppercut", "cross", "lead-hook"],
+            ["jab", "cross", "lead-hook", "pivot", "cross", "lead-hook", "cross"],
+        ];
+        var twoDefenseFamily = new[] { "slip", "cross", "lead-hook", "cross", "roll", "lead-hook" };
         for (var seed = 0; seed < 50; seed++)
         {
-            foreach (var call in Calls(Options(ruleset, skill, seed), 30, 6))
+            foreach (var call in Calls(Options(ruleset, skill, seed), 30, maxLength))
             {
                 var techniques = call.Select(matrix.Get).ToList();
                 var text = $"seed {seed}: {string.Join(' ', call)}";
@@ -206,12 +244,13 @@ public sealed class CalledGenerationTests
                 {
                     Assert.That(call.Zip(call.Skip(1)).All(p => matrix.IsValid(p.First, p.Second)), Is.True, text);
                     Assert.That(techniques.Count(t => t.IsStrike), Is.GreaterThanOrEqualTo(2), text);
-                    Assert.That(call.Count, Is.InRange(2, 6), text);
+                    Assert.That(call.Count, Is.InRange(2, maxLength), text);
                     var maxRepeats = call.GroupBy(id => id).Max(g => g.Count());
                     var allowedThreeCrosses = call.Count(id => id == "cross") == 3
-                        && call.Take(6).SequenceEqual(new[] { "jab", "cross", "lead-hook", "cross", "lead-uppercut", "cross" });
+                        && threeCrossFamilies.Any(family => family.Take(call.Count).SequenceEqual(call));
                     Assert.That(maxRepeats <= 2 || allowedThreeCrosses, Is.True, text);
-                    Assert.That(techniques.Count(t => t.Category == TechniqueCategory.Defense), Is.LessThanOrEqualTo(1), text);
+                    var allowedTwoDefenses = call.SequenceEqual(twoDefenseFamily);
+                    Assert.That(techniques.Count(t => t.Category == TechniqueCategory.Defense), Is.LessThanOrEqualTo(allowedTwoDefenses ? 2 : 1), text);
                     Assert.That(techniques[^1].Category, Is.Not.EqualTo(TechniqueCategory.Defense), text);
                     Assert.That(techniques.SkipLast(1).Where(t => t.Category == TechniqueCategory.Footwork).Select(t => t.Id)
                         .All(id => id is "pivot" or "step-back"), Is.True, text);

@@ -80,7 +80,7 @@ public sealed class CalledRoundGenerator
             {
                 combination = flow.NextWith(random, maxLength, wanted);
             }
-            else if (wishes.Count == 0)
+            else if (flow.HasPendingStageRepeat || wishes.Count == 0)
             {
                 combination = flow.Next(random, maxLength);
             }

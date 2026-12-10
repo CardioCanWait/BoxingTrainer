@@ -6,7 +6,7 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Techniques;
 /// The pure biomechanical transition grammar: decides whether technique B may directly follow technique A using only
 /// their <see cref="TechniqueDefinition"/> metadata (category, stance-relative limb, cadence, range, repeatability).
 /// Rules are evaluated in the fixed order of <see cref="TransitionRule"/>, and the first violated rule is reported, so
-/// results are deterministic. Direct rear round-kick to lead-knee links are allowed for the supplied Muay Thai progression. Sport legality and skill gating are not decided here; see <see cref="SportRuleset"/> and
+/// results are deterministic. The supplied progressions allow two narrow range transitions: a lead uppercut into either high kick, and a rear round kick into a lead knee. Sport legality and skill gating are not decided here; see <see cref="SportRuleset"/> and
 /// <see cref="TransitionMatrix"/>. Defences and footwork connect freely with strikes, which is what allows counters.
 /// </summary>
 public static class TransitionRules

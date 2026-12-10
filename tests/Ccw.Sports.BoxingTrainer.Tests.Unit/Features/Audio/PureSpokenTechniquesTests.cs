@@ -81,6 +81,14 @@ public sealed class PureSpokenTechniquesTests
     }
 
     [Test]
+    public void Numbers_UppercutToHighKick_ExplicitlyCuesSameSideAndLeavesOppositeSideBare()
+    {
+        Assert.That(
+            Names(TechniqueCueStyle.Numbers, "lead-uppercut", "lead-high-kick", "rear-high-kick"),
+            Is.EqualTo(new[] { "technique.number-5", "technique.left-high-kick", "technique.high-kick" }));
+    }
+
+    [Test]
     public void Names_DefenceKeepsTrackedSide() =>
         Assert.That(Names(TechniqueCueStyle.Names, "cross", "slip", "lead-hook"), Is.EqualTo(new[] { "technique.cross", "technique.slip", "technique.hook" }));
 
