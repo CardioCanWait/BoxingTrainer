@@ -28,15 +28,43 @@ public sealed class CalledGenerationTests
         select new TestCaseData(ruleset, skill).SetName($"{{m}}({ruleset}@{skill})");
 
     [TestCaseSource(nameof(Levels))]
-    public void Flow_NeverRepeatsWithinSixCalls(SportRuleset ruleset, SkillLevel skill)
+    public void Flow_RepeatsEachStageBeforeExtendingIt(SportRuleset ruleset, SkillLevel skill)
     {
         for (var seed = 0; seed < 20; seed++)
         {
-            var calls = Calls(Options(ruleset, skill, seed), 40, 5).Select(c => string.Join(' ', c)).ToList();
-
-            for (var i = 0; i < calls.Count; i++)
+            var calls = Calls(Options(ruleset, skill, seed), 60, 5);
+            var stages = new List<(List<string> Call, int Repetitions)>();
+            for (var index = 0; index < calls.Count;)
             {
-                Assert.That(calls.Skip(Math.Max(0, i - 6)).Take(Math.Min(i, 6)), Does.Not.Contain(calls[i]), $"seed {seed}, call {i}");
+                var end = index + 1;
+                while (end < calls.Count && calls[end].SequenceEqual(calls[index]))
+                {
+                    end++;
+                }
+
+                stages.Add((calls[index], end - index));
+                index = end;
+            }
+
+            foreach (var (call, repetitions) in stages.SkipLast(1))
+            {
+                var allowed = call.Count switch
+                {
+                    <= 2 => (Minimum: 2, Maximum: 3),
+                    <= 4 => (Minimum: 3, Maximum: 5),
+                    _ => (Minimum: 2, Maximum: 3),
+                };
+                Assert.That(repetitions, Is.InRange(allowed.Minimum, allowed.Maximum), $"seed {seed}, stage {string.Join(' ', call)}");
+            }
+
+            foreach (var (current, next) in stages.Zip(stages.Skip(1)))
+            {
+                var startsFreshCombination = next.Call.Count == 2 && current.Call.Count > 2;
+                Assert.That(next.Call.Count, Is.EqualTo(current.Call.Count < 5 && !startsFreshCombination ? current.Call.Count + 1 : 2), $"seed {seed}");
+                if (!startsFreshCombination && current.Call.Count < 5)
+                {
+                    Assert.That(next.Call.Take(current.Call.Count), Is.EqualTo(current.Call), $"seed {seed}");
+                }
             }
         }
     }
@@ -64,19 +92,6 @@ public sealed class CalledGenerationTests
                 });
             }
         }
-    }
-
-    [Test]
-    public void Flow_EvolvesInsteadOfDrillingOneCombination()
-    {
-        var calls = Calls(Options(SportRuleset.KickboxingK1, SkillLevel.Intermediate, 3), 40, 5);
-
-        var related = calls.Zip(calls.Skip(1)).Count(p => p.First.Intersect(p.Second).Any());
-        Assert.Multiple(() =>
-        {
-            Assert.That(calls.Select(c => string.Join(' ', c)).Distinct().Count(), Is.GreaterThan(30));
-            Assert.That(related, Is.GreaterThan(25), "most calls build on the one before");
-        });
     }
 
     [Test]
@@ -149,15 +164,19 @@ public sealed class CalledGenerationTests
     {
         var options = Options(SportRuleset.Boxing, SkillLevel.Beginner);
 
+        var previous = Array.Empty<string>();
         foreach (var drill in Round(options).Drills[..^1])
         {
             var techniques = drill.Techniques.Select(t => Catalog.Get(t.TechniqueId)).ToList();
+            var ids = techniques.Select(t => t.Id).ToArray();
+            var memorised = previous.SequenceEqual(ids);
             Assert.Multiple(() =>
             {
                 Assert.That(drill.CommandInterval, Is.EqualTo(TimeSpan.FromMilliseconds(450)));
-                Assert.That(drill.PerformTime, Is.EqualTo(CallTiming.Perform(techniques, SkillLevel.Beginner, 5, memorised: false)));
+                Assert.That(drill.PerformTime, Is.EqualTo(CallTiming.Perform(techniques, SkillLevel.Beginner, 5, memorised)));
                 Assert.That(drill.Duration, Is.EqualTo(CallTiming.PlannedSpeech(techniques.Count, SkillLevel.Beginner) + CallTiming.AtNominalPace(drill.PerformTime!.Value)));
             });
+            previous = ids;
         }
     }
 

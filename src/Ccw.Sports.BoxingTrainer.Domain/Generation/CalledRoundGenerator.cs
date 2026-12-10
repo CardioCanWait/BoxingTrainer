@@ -6,7 +6,7 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Generation;
 
 /// <summary>
 /// Builds a round of called combinations: a flow from <see cref="CalledFlowGenerator"/>, each call with its move pause and time to perform from
-/// <see cref="CallTiming"/>, followed by a thirty second finisher that repeats one short combination already called (three different punches when there is such a
+/// <see cref="CallTiming"/> (a consecutive repeat uses the shorter memorised recall), followed by a thirty second finisher that repeats one short combination already called (three different punches when there is such a
 /// call). Every weapon and defence the ruleset and level allow may appear from the first round; the first of several rounds only keeps combinations one move
 /// shorter. Techniques marked mandatory are placed first, then the preferred ones the caller passes in, which are dropped quietly when they do not fit. Conditioning objectives add a twenty second exercise in each full minute of the flow when conditioning
 /// is allowed. The planned slots fill the round using a deliberately short speech estimate, so the plan holds a few spare calls; the execution engine only starts
@@ -50,6 +50,7 @@ public sealed class CalledRoundGenerator
 
         var drills = ImmutableArray.CreateBuilder<DrillPlan>();
         var called = new List<ImmutableArray<TechniqueDefinition>>();
+        ImmutableArray<TechniqueDefinition> previousCall = [];
         var planned = TimeSpan.Zero;
         var nextExerciseAt = ExerciseEvery - ExerciseLength;
         void PlaceExercise()
@@ -88,7 +89,8 @@ public sealed class CalledRoundGenerator
                 continue;
             }
 
-            var perform = CallTiming.Perform(combination, _options.Skill, _options.Intensity, memorised: false);
+            var memorised = previousCall.SequenceEqual(combination);
+            var perform = CallTiming.Perform(combination, _options.Skill, _options.Intensity, memorised);
             var slot = CallTiming.PlannedSpeech(combination.Length, _options.Skill) + CallTiming.AtNominalPace(perform);
 
             // The end of the flow is kept free for the exercises still waiting: a call that would eat into it gives way to the next one.
@@ -114,6 +116,7 @@ public sealed class CalledRoundGenerator
 
             drills.Add(Call($"{roundId}-d{drills.Count + 1}", combination, slot, perform, isFinisher: false));
             called.Add(combination);
+            previousCall = combination;
             planned += slot;
         }
 

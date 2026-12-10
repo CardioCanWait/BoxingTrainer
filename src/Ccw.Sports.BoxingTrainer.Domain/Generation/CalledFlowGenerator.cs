@@ -5,11 +5,11 @@ using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 namespace Ccw.Sports.BoxingTrainer.Domain.Generation;
 
 /// <summary>
-/// Generates the flow of combinations a coach calls one after another. Instead of drilling one combination, most calls are made from the previous one: a move
-/// is added at the end or the front, the combination is shortened to its opening or ending, one move is swapped, or a kept move opens a new ending; every few
-/// calls a fresh idea starts. Every call uses valid transitions, has at least two strikes, never repeats a move three times in a row or more than twice, holds
-/// at most two kicks or knees and one defence (never at the end), keeps footwork to the end, limits committed moves in a row, and is different from the last
-/// few calls; the history rules relax only when the technique pool is too small for them. Selection favours the baseline weights scaled by the user's emphasis,
+/// Generates the flow of combinations a coach calls one after another. Each combination is repeated for several calls before one move is added to extend it;
+/// when it reaches the requested length or cannot be extended legally, a new two-move combination starts. Every call uses valid transitions, has at least two
+/// strikes, never repeats a move three times in a row or more than twice, holds
+/// at most two kicks or knees and one defence (never at the end), keeps footwork to the end and limits committed moves in a row. A fresh combination avoids
+/// the recent call history when possible. Selection favours the baseline weights scaled by the user's emphasis,
 /// alternating sides and opening with the jab. Excluded techniques never appear. One instance serves one round; <see cref="CalledRoundGenerator"/> owns it.
 /// The output depends only on the options, the random stream and the calls made before.
 /// </summary>
@@ -17,7 +17,6 @@ public sealed class CalledFlowGenerator
 {
     private const int Attempts = 400;
     private const int RecentCalls = 6;
-    private const int CallsPerCombination = 2;
 
     private static readonly string[] Defences = ["slip", "duck", "roll", "parry", "check-kick", "evade-low-kick"];
     private const string Retreat = "step-back";
@@ -25,9 +24,8 @@ public sealed class CalledFlowGenerator
     private readonly GenerationOptions _options;
     private readonly ImmutableArray<TechniqueDefinition> _pool;
     private readonly List<ImmutableArray<TechniqueDefinition>> _history = [];
-    private readonly Dictionary<string, int> _counts = new(StringComparer.Ordinal);
     private ImmutableArray<TechniqueDefinition> _current = [];
-    private int _chainLeft;
+    private int _stageCallsRemaining;
 
     /// <summary>Creates the flow of one round for the given options.</summary>
     public CalledFlowGenerator(GenerationOptions options)
@@ -45,23 +43,37 @@ public sealed class CalledFlowGenerator
         ImmutableArray<TechniqueDefinition>? fallback = null;
         for (var attempt = 0; attempt < Attempts; attempt++)
         {
-            var fresh = _chainLeft <= 0 || _current.IsEmpty || attempt > Attempts / 3;
-            var candidate = fresh ? Seed(random, 2 + random.NextInt(Math.Min(2, maxLength - 1))) : Mutate(random, maxLength);
+            if (_stageCallsRemaining > 0)
+            {
+                _stageCallsRemaining--;
+                return Record(_current);
+            }
+
+            var extending = !_current.IsEmpty && _current.Length < maxLength;
+            var candidate = extending
+                ? Extend(random, maxLength)
+                : Seed(random, 2);
+
+            // If no legal extension exists, start a new combination instead.
+            if (extending && candidate is null)
+            {
+                extending = false;
+                candidate = Seed(random, 2);
+            }
+
             if (candidate is not { } combination || !IsSound(combination, maxLength))
             {
                 continue;
             }
 
             fallback = combination;
-            var recent = attempt > Attempts * 3 / 4 ? 1 : RecentCalls;
-            var cap = attempt > Attempts / 2 ? CallsPerCombination * 2 : CallsPerCombination;
-            if (!_history.TakeLast(recent).Any(h => h.SequenceEqual(combination)) && _counts.GetValueOrDefault(Key(combination)) < cap)
+            if (extending || !_history.TakeLast(RecentCalls).Any(h => h.SequenceEqual(combination)))
             {
-                return Take(combination, fresh ? 5 + random.NextInt(3) : null);
+                return StartStage(combination, random);
             }
         }
 
-        return Take(fallback ?? throw new DomainValidationException($"The available techniques allow no combination under {_options.Matrix.Ruleset} at {_options.Skill}."), null);
+        return StartStage(fallback ?? throw new DomainValidationException($"The available techniques allow no combination under {_options.Matrix.Ruleset} at {_options.Skill}."), random);
     }
 
     /// <summary>A combination that contains <paramref name="required"/>, used to place the techniques the athlete asked for.</summary>
@@ -89,28 +101,30 @@ public sealed class CalledFlowGenerator
             var combination = seed.SetItem(random.NextInt(seed.Length), required);
             if (IsSound(combination, maxLength))
             {
-                return Take(combination, 5);
+                return StartStage(combination, random);
             }
         }
 
         return null;
     }
 
-    private ImmutableArray<TechniqueDefinition> Take(ImmutableArray<TechniqueDefinition> combination, int? newChainLength)
+    private ImmutableArray<TechniqueDefinition> StartStage(ImmutableArray<TechniqueDefinition> combination, GenerationRandom random)
     {
-        if (newChainLength is { } length)
+        _stageCallsRemaining = combination.Length switch
         {
-            _chainLeft = length;
-        }
-
-        _chainLeft--;
+            <= 2 => 2 + random.NextInt(2),
+            <= 4 => 3 + random.NextInt(3),
+            _ => 2 + random.NextInt(2),
+        } - 1;
         _current = combination;
-        _history.Add(combination);
-        _counts[Key(combination)] = _counts.GetValueOrDefault(Key(combination)) + 1;
-        return combination;
+        return Record(combination);
     }
 
-    private static string Key(ImmutableArray<TechniqueDefinition> combination) => string.Join(' ', combination.Select(t => t.Id));
+    private ImmutableArray<TechniqueDefinition> Record(ImmutableArray<TechniqueDefinition> combination)
+    {
+        _history.Add(combination);
+        return combination;
+    }
 
     private bool IsCallable(TechniqueDefinition technique) =>
         _options.Emphasis.IsAllowed(technique.Id)
@@ -135,50 +149,18 @@ public sealed class CalledFlowGenerator
         return moves.ToImmutable();
     }
 
-    private ImmutableArray<TechniqueDefinition>? Mutate(GenerationRandom random, int maxLength)
-    {
-        var n = _current.Length;
-        (int Weight, Func<ImmutableArray<TechniqueDefinition>?> Apply)[] operations =
-        [
-            // Add a move at the end, or at the front.
-            (n < maxLength ? 4 : 0, () => Pick(random, _current[^1], null) is { } tail ? _current.Add(tail) : null),
-            (n < maxLength ? 4 : 0, () => Pick(random, null, _current[0]) is { } head ? _current.Insert(0, head) : null),
-            // Shorten to the opening or the ending, more often when the combination cannot grow.
-            (n >= 3 ? (n >= maxLength ? 6 : 2) : 0, () => Shorten(random)),
-            // Swap one move.
-            (2, () => Swap(random)),
-            // One move of the current combination opens a new ending.
-            (1, () => Remix(random)),
-        ];
-        return WeightedPicker.TryPick(random, operations, o => o.Weight, out var operation) ? operation.Apply() : null;
-    }
-
-    private ImmutableArray<TechniqueDefinition> Shorten(GenerationRandom random)
-    {
-        var keep = 2 + random.NextInt(Math.Max(1, _current.Length - 2));
-        return random.NextInt(2) == 0 ? [.. _current.Take(keep)] : [.. _current.TakeLast(keep)];
-    }
-
-    private ImmutableArray<TechniqueDefinition>? Swap(GenerationRandom random)
-    {
-        var i = random.NextInt(_current.Length);
-        var replacement = Pick(random, i == 0 ? null : _current[i - 1], i == _current.Length - 1 ? null : _current[i + 1]);
-        return replacement is null ? null : _current.SetItem(i, replacement);
-    }
-
-    private ImmutableArray<TechniqueDefinition>? Remix(GenerationRandom random)
-    {
-        var anchor = _current[random.NextInt(_current.Length)];
-        var second = Pick(random, anchor, null);
-        var third = second is null ? null : Pick(random, second, null);
-        return second is null || third is null ? null : [anchor, second, third];
-    }
-
     private TechniqueDefinition? Pick(GenerationRandom random, TechniqueDefinition? previous, TechniqueDefinition? following)
     {
         var candidates = _pool.Where(t => (previous is null || _options.Matrix.IsValid(previous.Id, t.Id))
             && (following is null || _options.Matrix.IsValid(t.Id, following.Id))).ToList();
         return WeightedPicker.TryPick(random, candidates, t => Weight(t, previous, following), out var picked) ? picked : null;
+    }
+
+    private ImmutableArray<TechniqueDefinition>? Extend(GenerationRandom random, int maxLength)
+    {
+        var previous = _current[^1];
+        var candidates = _pool.Where(t => _options.Matrix.IsValid(previous.Id, t.Id) && IsSound(_current.Add(t), maxLength)).ToList();
+        return WeightedPicker.TryPick(random, candidates, t => Weight(t, previous, null), out var picked) ? _current.Add(picked) : null;
     }
 
     private int Weight(TechniqueDefinition technique, TechniqueDefinition? previous, TechniqueDefinition? following)
