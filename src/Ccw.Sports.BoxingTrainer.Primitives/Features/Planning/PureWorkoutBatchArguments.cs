@@ -74,7 +74,7 @@ public static class PureWorkoutBatchArguments
                 Rulesets(options),
                 Enums<SkillLevel>(options, "--skills"),
                 Enums<ProgressionStrategy>(options, "--strategies"),
-                Enums<WorkoutObjective>(options, "--objectives"),
+                Objectives(options),
                 Ints(options, "--rounds", 4),
                 Ints(options, "--seeds", 1),
                 TimeSpan.FromMinutes(Ints(options, "--round-minutes", 3).Single()),
@@ -113,6 +113,23 @@ public static class PureWorkoutBatchArguments
             Enum.TryParse<T>(token, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
                 ? parsed
                 : throw new FormatException($"Unknown value '{token}' for {name}."));
+    }
+
+    private static IEnumerable<WorkoutObjective> Objectives(Dictionary<string, string> options)
+    {
+        if (!options.TryGetValue("--objectives", out var value))
+        {
+            return Enum.GetValues<WorkoutObjective>();
+        }
+
+        return Split(value).Select(token => token.ToLowerInvariant() switch
+        {
+            "technique" or "coordination" or "fightoriented" => WorkoutObjective.Technique,
+            "speedandpower" or "speedandexplosiveness" or "power" => WorkoutObjective.SpeedAndPower,
+            "aerobicconditioning" or "mixedconditioning" => WorkoutObjective.AerobicConditioning,
+            "highintensityintervaltraining" or "highintensityconditioning" => WorkoutObjective.HighIntensityIntervalTraining,
+            _ => throw new FormatException($"Unknown value '{token}' for --objectives."),
+        });
     }
 
     private static IEnumerable<int> Ints(Dictionary<string, string> options, string name, int fallback)

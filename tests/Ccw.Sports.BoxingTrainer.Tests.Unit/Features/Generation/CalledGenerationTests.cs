@@ -460,9 +460,32 @@ public sealed class CalledGenerationTests
     }
 
     [Test]
+    public void SpeedAndPowerCalls_AreShortAndFinishWithACommittedStrikeThatIsNotAJabOrHighKick([Range(0, 29)] int seed)
+    {
+        var round = Round(Options(SportRuleset.MuayThai, SkillLevel.Advanced, seed, objective: WorkoutObjective.SpeedAndPower), seconds: 120);
+        var calls = round.Drills.Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination)
+            .Select(drill => drill.Techniques.Select(technique => Catalog.Get(technique.TechniqueId)).ToArray()).ToArray();
+
+        Assert.That(calls, Has.All.Matches<TechniqueDefinition[]>(call => call.Length is >= 2 and <= 4
+            && call[^1].Cadence == TechniqueCadence.Committed
+            && call[^1].Id != "jab"
+            && !(call[^1].Category == TechniqueCategory.Kick && call[^1].TargetLevel == TargetLevel.High)));
+    }
+
+    [Test]
+    public void HighIntensityIntervalCalls_StaySimple([Range(0, 29)] int seed)
+    {
+        var round = Round(Options(SportRuleset.KickboxingK1, SkillLevel.Advanced, seed, objective: WorkoutObjective.HighIntensityIntervalTraining), seconds: 30);
+        var calls = round.Drills.Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination);
+
+        Assert.That(calls, Is.Not.Empty);
+        Assert.That(calls.Select(drill => drill.Techniques.Length), Has.All.LessThanOrEqualTo(3));
+    }
+
+    [Test]
     public void Round_ForConditioning_AddsAShortExerciseInEachFullMinute()
     {
-        var round = Round(Options(SportRuleset.Boxing, SkillLevel.Intermediate, objective: WorkoutObjective.HighIntensityConditioning));
+        var round = Round(Options(SportRuleset.Boxing, SkillLevel.Intermediate, objective: WorkoutObjective.HighIntensityIntervalTraining));
         var exercises = round.Drills.Where(d => d.ExecutionMode == DrillExecutionMode.Conditioning).ToList();
 
         Assert.Multiple(() =>
@@ -476,7 +499,7 @@ public sealed class CalledGenerationTests
 
     [Test]
     public void Round_ForConditioningWithoutPermission_HasNoExercises() =>
-        Assert.That(Round(Options(SportRuleset.Boxing, SkillLevel.Intermediate, objective: WorkoutObjective.HighIntensityConditioning, conditioning: false)).Drills
+        Assert.That(Round(Options(SportRuleset.Boxing, SkillLevel.Intermediate, objective: WorkoutObjective.HighIntensityIntervalTraining, conditioning: false)).Drills
             .Select(d => d.ExecutionMode), Has.All.EqualTo(DrillExecutionMode.CalledCombination));
 
     [TestCase(90, 1)]
@@ -489,7 +512,7 @@ public sealed class CalledGenerationTests
         {
             for (var seed = 0; seed < 30; seed++)
             {
-                var round = Round(Options(SportRuleset.Boxing, skill, seed, objective: WorkoutObjective.MixedConditioning), seconds: seconds);
+                var round = Round(Options(SportRuleset.Boxing, skill, seed, objective: WorkoutObjective.AerobicConditioning), seconds: seconds);
 
                 Assert.That(round.Drills.Count(d => d.ExecutionMode == DrillExecutionMode.Conditioning), Is.EqualTo(exercises), $"{skill}, seed {seed}");
             }
@@ -501,7 +524,7 @@ public sealed class CalledGenerationTests
     {
         for (var seed = 0; seed < 20; seed++)
         {
-            var round = Round(Options(SportRuleset.KickboxingK1, SkillLevel.Intermediate, seed, objective: WorkoutObjective.MixedConditioning), seconds: 150);
+            var round = Round(Options(SportRuleset.KickboxingK1, SkillLevel.Intermediate, seed, objective: WorkoutObjective.AerobicConditioning), seconds: 150);
             var calls = round.Drills.Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination && !drill.IsFinisher)
                 .Select(drill => drill.Techniques.Select(technique => technique.TechniqueId).ToList()).ToList();
             var stages = calls.Aggregate(new List<(List<string> Call, int Repetitions)>(), (result, call) =>

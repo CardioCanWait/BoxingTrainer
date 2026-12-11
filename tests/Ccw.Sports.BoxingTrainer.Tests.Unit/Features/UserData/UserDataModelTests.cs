@@ -84,7 +84,7 @@ public sealed class UserDataModelTests
     public void HistoryEntry_NormalizesTimestampToUtcMilliseconds()
     {
         var local = new DateTimeOffset(2026, 11, 11, 14, 0, 0, 123, TimeSpan.FromHours(2)).AddTicks(4567);
-        var entry = new WorkoutHistoryEntry("h", local, CombatSport.Boxing, WorkoutObjective.Power, TimeSpan.FromMinutes(5), WorkoutCompletionStatus.Completed);
+        var entry = new WorkoutHistoryEntry("h", local, CombatSport.Boxing, WorkoutObjective.SpeedAndPower, TimeSpan.FromMinutes(5), WorkoutCompletionStatus.Completed);
 
         Assert.That(entry.CompletedAt.Offset, Is.EqualTo(TimeSpan.Zero));
         Assert.That(entry.CompletedAt, Is.EqualTo(new DateTimeOffset(2026, 11, 11, 12, 0, 0, 123, TimeSpan.Zero)));
@@ -93,7 +93,7 @@ public sealed class UserDataModelTests
     [Test]
     public void HistoryEntry_TrimsWorkoutPlanId()
     {
-        var entry = new WorkoutHistoryEntry("h", UserDataFixtures.Noon, CombatSport.Boxing, WorkoutObjective.Power, TimeSpan.FromMinutes(5), WorkoutCompletionStatus.Completed, null, "  w1 ");
+        var entry = new WorkoutHistoryEntry("h", UserDataFixtures.Noon, CombatSport.Boxing, WorkoutObjective.SpeedAndPower, TimeSpan.FromMinutes(5), WorkoutCompletionStatus.Completed, null, "  w1 ");
 
         Assert.That(entry.WorkoutPlanId, Is.EqualTo("w1"));
     }
@@ -102,7 +102,7 @@ public sealed class UserDataModelTests
     public void HistoryEntry_ValueEquality_IncludesPaceAdjustments()
     {
         Assert.That(UserDataFixtures.History(), Is.EqualTo(UserDataFixtures.History()));
-        var other = new WorkoutHistoryEntry("h1", UserDataFixtures.Noon, CombatSport.Boxing, WorkoutObjective.Power, TimeSpan.FromMinutes(21), WorkoutCompletionStatus.Completed, null, "w1");
+        var other = new WorkoutHistoryEntry("h1", UserDataFixtures.Noon, CombatSport.Boxing, WorkoutObjective.SpeedAndPower, TimeSpan.FromMinutes(21), WorkoutCompletionStatus.Completed, null, "w1");
         Assert.That(other, Is.Not.EqualTo(UserDataFixtures.History()));
     }
 
@@ -110,18 +110,18 @@ public sealed class UserDataModelTests
     public void HistoryEntry_Invalid_Throws()
     {
         var noon = UserDataFixtures.Noon;
-        Assert.Throws<DomainValidationException>(() => new WorkoutHistoryEntry(" ", noon, CombatSport.Boxing, WorkoutObjective.Power, TimeSpan.FromMinutes(1), WorkoutCompletionStatus.Completed));
-        Assert.Throws<DomainValidationException>(() => new WorkoutHistoryEntry("h", noon, CombatSport.Boxing, WorkoutObjective.Power, TimeSpan.Zero, WorkoutCompletionStatus.Completed));
-        Assert.Throws<DomainValidationException>(() => new WorkoutHistoryEntry("h", noon, CombatSport.Boxing, WorkoutObjective.Power, TimeSpan.FromMinutes(1), (WorkoutCompletionStatus)7));
-        Assert.Throws<DomainValidationException>(() => new WorkoutHistoryEntry("h", noon, CombatSport.Boxing, WorkoutObjective.Power, TimeSpan.FromMinutes(1), WorkoutCompletionStatus.Completed, null, " "));
-        Assert.Throws<DomainValidationException>(() => new WorkoutHistoryEntry("h", noon, CombatSport.Boxing, WorkoutObjective.Power, TimeSpan.FromMinutes(1), WorkoutCompletionStatus.Completed, [null!]));
+        Assert.Throws<DomainValidationException>(() => new WorkoutHistoryEntry(" ", noon, CombatSport.Boxing, WorkoutObjective.SpeedAndPower, TimeSpan.FromMinutes(1), WorkoutCompletionStatus.Completed));
+        Assert.Throws<DomainValidationException>(() => new WorkoutHistoryEntry("h", noon, CombatSport.Boxing, WorkoutObjective.SpeedAndPower, TimeSpan.Zero, WorkoutCompletionStatus.Completed));
+        Assert.Throws<DomainValidationException>(() => new WorkoutHistoryEntry("h", noon, CombatSport.Boxing, WorkoutObjective.SpeedAndPower, TimeSpan.FromMinutes(1), (WorkoutCompletionStatus)7));
+        Assert.Throws<DomainValidationException>(() => new WorkoutHistoryEntry("h", noon, CombatSport.Boxing, WorkoutObjective.SpeedAndPower, TimeSpan.FromMinutes(1), WorkoutCompletionStatus.Completed, null, " "));
+        Assert.Throws<DomainValidationException>(() => new WorkoutHistoryEntry("h", noon, CombatSport.Boxing, WorkoutObjective.SpeedAndPower, TimeSpan.FromMinutes(1), WorkoutCompletionStatus.Completed, [null!]));
     }
 
     [Test]
     public void HistoryEntry_PaceAdjustments_MustBeChronologicalAndWithinDuration()
     {
         WorkoutHistoryEntry Build(params PaceAdjustment[] adjustments) =>
-            new("h", UserDataFixtures.Noon, CombatSport.Boxing, WorkoutObjective.Power, TimeSpan.FromMinutes(5), WorkoutCompletionStatus.Completed, adjustments);
+            new("h", UserDataFixtures.Noon, CombatSport.Boxing, WorkoutObjective.SpeedAndPower, TimeSpan.FromMinutes(5), WorkoutCompletionStatus.Completed, adjustments);
 
         Assert.DoesNotThrow(() => Build(new PaceAdjustment(TimeSpan.Zero, 90), new PaceAdjustment(TimeSpan.FromMinutes(2), 100), new PaceAdjustment(TimeSpan.FromMinutes(2), 110), new PaceAdjustment(TimeSpan.FromMinutes(5), 100)));
         Assert.Throws<DomainValidationException>(() => Build(new PaceAdjustment(TimeSpan.FromMinutes(5) + TimeSpan.FromMilliseconds(1), 100)));

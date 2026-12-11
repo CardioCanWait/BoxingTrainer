@@ -37,7 +37,13 @@ public sealed class CalledRoundGenerator
     {
         Guard.NotBlank(roundId, nameof(roundId));
         Guard.Positive(duration, nameof(duration));
-        var maxLength = (_options.Skill switch { SkillLevel.Beginner => 4, SkillLevel.Intermediate => 5, _ => 7 }) + _options.ComboLengthStep - (firstOfSeveral ? 1 : 0);
+        var skillMaxLength = (_options.Skill switch { SkillLevel.Beginner => 4, SkillLevel.Intermediate => 5, _ => 7 }) + _options.ComboLengthStep - (firstOfSeveral ? 1 : 0);
+        var maxLength = _options.Objective switch
+        {
+            WorkoutObjective.SpeedAndPower or WorkoutObjective.AerobicConditioning => Math.Min(4, skillMaxLength),
+            WorkoutObjective.HighIntensityIntervalTraining => Math.Min(3, skillMaxLength),
+            _ => skillMaxLength,
+        };
         var hasFinisher = duration >= ShortestRoundWithFinisher;
         var flowTime = hasFinisher ? duration - FinisherLength : duration;
         var random = _options.CreateRandom("called:" + roundId);
@@ -100,6 +106,10 @@ public sealed class CalledRoundGenerator
 
             var memorised = previousCall.SequenceEqual(combination);
             var perform = CallTiming.Perform(combination, _options.Skill, _options.Intensity, memorised);
+            if (_options.Objective == WorkoutObjective.SpeedAndPower)
+            {
+                perform += TimeSpan.FromSeconds(3);
+            }
             var slot = CallTiming.PlannedSpeech(combination.Length, _options.Skill) + CallTiming.AtNominalPace(perform);
 
             // The end of the flow is kept free for the exercises still waiting: a call that would eat into it gives way to the next one.
@@ -202,7 +212,7 @@ public sealed class CalledRoundGenerator
             throw new DomainValidationException($"The round is too short for its {exercises.Count} mandatory exercise(s).");
         }
 
-        if (!_options.AllowConditioning || _options.Objective is not (WorkoutObjective.HighIntensityConditioning or WorkoutObjective.MixedConditioning))
+        if (!_options.AllowConditioning || _options.Objective is not (WorkoutObjective.HighIntensityIntervalTraining or WorkoutObjective.HighIntensityIntervalTraining or WorkoutObjective.AerobicConditioning))
         {
             return exercises;
         }

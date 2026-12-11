@@ -36,14 +36,14 @@ public sealed class PlanningPolicyTests
     [Test]
     public void Rest_GrowsWithIntensityAndShrinksWithSkill_AndAerobicRestsLessThanPower()
     {
-        var low = RestSchedulePolicy.RestAfterRound(WorkoutObjective.Power, 1, SkillLevel.Intermediate);
-        var high = RestSchedulePolicy.RestAfterRound(WorkoutObjective.Power, 10, SkillLevel.Intermediate);
+        var low = RestSchedulePolicy.RestAfterRound(WorkoutObjective.SpeedAndPower, 1, SkillLevel.Intermediate);
+        var high = RestSchedulePolicy.RestAfterRound(WorkoutObjective.SpeedAndPower, 10, SkillLevel.Intermediate);
         Assert.That(high, Is.GreaterThan(low));
 
-        Assert.That(RestSchedulePolicy.RestAfterRound(WorkoutObjective.Power, 5, SkillLevel.Beginner),
-            Is.GreaterThan(RestSchedulePolicy.RestAfterRound(WorkoutObjective.Power, 5, SkillLevel.Advanced)));
+        Assert.That(RestSchedulePolicy.RestAfterRound(WorkoutObjective.SpeedAndPower, 5, SkillLevel.Beginner),
+            Is.GreaterThan(RestSchedulePolicy.RestAfterRound(WorkoutObjective.SpeedAndPower, 5, SkillLevel.Advanced)));
         Assert.That(RestSchedulePolicy.RestAfterRound(WorkoutObjective.AerobicConditioning, 5, SkillLevel.Intermediate),
-            Is.LessThan(RestSchedulePolicy.RestAfterRound(WorkoutObjective.Power, 5, SkillLevel.Intermediate)));
+            Is.LessThan(RestSchedulePolicy.RestAfterRound(WorkoutObjective.SpeedAndPower, 5, SkillLevel.Intermediate)));
     }
 
     [Test]
@@ -255,7 +255,7 @@ public sealed class PlanningPolicyTests
     {
         for (var seed = 0; seed < 20; seed++)
         {
-            var plan = new WorkoutPlanner().Plan(new WorkoutPlanRequest(CombatSport.MuayThai, SkillLevel.Advanced, WorkoutObjective.MixedConditioning,
+            var plan = new WorkoutPlanner().Plan(new WorkoutPlanRequest(CombatSport.MuayThai, SkillLevel.Advanced, WorkoutObjective.AerobicConditioning,
                 ProgressionStrategy.IndependentFocusRounds, 4, TimeSpan.FromMinutes(3), 6, seed));
 
             Assert.That(plan.Rounds.SelectMany(r => r.Drills).SelectMany(d => d.Techniques).Select(t => t.TechniqueId).Intersect(Exercises.Concat(CoolDownPool)), Is.Empty);
@@ -295,9 +295,9 @@ public sealed class PlanningPolicyTests
         Assert.Throws<DomainValidationException>(() => Make(21, TimeSpan.FromMinutes(3)));
         Assert.Throws<DomainValidationException>(() => Make(3, TimeSpan.FromSeconds(10)));
         Assert.Throws<DomainValidationException>(() => Make(3, TimeSpan.FromMinutes(11)));
-        Assert.Throws<DomainValidationException>(() => Make(2, TimeSpan.FromMinutes(3), objectives: [WorkoutObjective.Power]));
-        Assert.Throws<DomainValidationException>(() => Make(2, TimeSpan.FromMinutes(3), ProgressionStrategy.TechnicalProgression, [WorkoutObjective.Power, WorkoutObjective.Technique]));
-        Assert.That(Make(2, TimeSpan.FromMinutes(3), objectives: [WorkoutObjective.Power, WorkoutObjective.Technique]).RoundObjectives, Has.Length.EqualTo(2));
+        Assert.Throws<DomainValidationException>(() => Make(2, TimeSpan.FromMinutes(3), objectives: [WorkoutObjective.SpeedAndPower]));
+        Assert.Throws<DomainValidationException>(() => Make(2, TimeSpan.FromMinutes(3), ProgressionStrategy.TechnicalProgression, [WorkoutObjective.SpeedAndPower, WorkoutObjective.Technique]));
+        Assert.That(Make(2, TimeSpan.FromMinutes(3), objectives: [WorkoutObjective.SpeedAndPower, WorkoutObjective.Technique]).RoundObjectives, Has.Length.EqualTo(2));
     }
 
     [Test]

@@ -28,13 +28,9 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     public string ObjectiveName(WorkoutObjective objective) => objective switch
     {
         WorkoutObjective.Technique => AppResources.ObjectiveTechnique,
-        WorkoutObjective.Coordination => AppResources.ObjectiveCoordination,
-        WorkoutObjective.SpeedAndExplosiveness => AppResources.ObjectiveSpeed,
-        WorkoutObjective.Power => AppResources.ObjectivePower,
+        WorkoutObjective.SpeedAndPower => AppResources.ObjectiveSpeed,
         WorkoutObjective.AerobicConditioning => AppResources.ObjectiveAerobic,
-        WorkoutObjective.HighIntensityConditioning => AppResources.ObjectiveHighIntensity,
-        WorkoutObjective.FightOriented => AppResources.ObjectiveFight,
-        WorkoutObjective.MixedConditioning => AppResources.ObjectiveMixed,
+        WorkoutObjective.HighIntensityIntervalTraining => AppResources.ObjectiveHighIntensity,
         _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "Unknown objective."),
     };
 
@@ -131,10 +127,8 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     public static string GoalImage(WorkoutObjective objective) => objective switch
     {
         WorkoutObjective.Technique => "goal_technique.jpg",
-        WorkoutObjective.Coordination => "goal_coordination.jpg",
-        WorkoutObjective.HighIntensityConditioning or WorkoutObjective.Power or WorkoutObjective.SpeedAndExplosiveness => "goal_high_intensity.jpg",
-        WorkoutObjective.AerobicConditioning or WorkoutObjective.MixedConditioning => "goal_oxygen.jpg",
-        WorkoutObjective.FightOriented => "boxing_hero.jpg",
+        WorkoutObjective.HighIntensityIntervalTraining or WorkoutObjective.SpeedAndPower => "goal_high_intensity.jpg",
+        WorkoutObjective.AerobicConditioning => "goal_oxygen.jpg",
         _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "Unknown workout objective."),
     };
 
@@ -234,12 +228,9 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     private string ProposalDescription(WorkoutObjective objective) => objective switch
     {
         WorkoutObjective.Technique => AppResources.HomeGoalTechniqueDescription,
-        WorkoutObjective.Coordination => AppResources.HomeGoalCoordinationDescription,
-        WorkoutObjective.HighIntensityConditioning => AppResources.HomeGoalHighIntensityDescription,
+        WorkoutObjective.HighIntensityIntervalTraining => AppResources.HomeGoalHighIntensityDescription,
         WorkoutObjective.AerobicConditioning => AppResources.HomeGoalOxygenDescription,
-        WorkoutObjective.Power => AppResources.TemplatePowerRoundsDescription,
-        WorkoutObjective.FightOriented => AppResources.TemplateFightSimulationDescription,
-        WorkoutObjective.SpeedAndExplosiveness or WorkoutObjective.MixedConditioning => string.Empty,
+        WorkoutObjective.SpeedAndPower => AppResources.TemplatePowerRoundsDescription,
         _ => ObjectiveName(objective),
     };
 

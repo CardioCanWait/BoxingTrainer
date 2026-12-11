@@ -20,7 +20,7 @@ public sealed class PureWorkoutBatchArgumentsTests
         Assert.That(spec.Rulesets, Is.EquivalentTo(SportRuleset.All));
         Assert.That(spec.Skills, Has.Length.EqualTo(3));
         Assert.That(spec.Strategies, Has.Length.EqualTo(2));
-        Assert.That(spec.Objectives, Has.Length.EqualTo(8));
+        Assert.That(spec.Objectives, Has.Length.EqualTo(4));
         Assert.That(spec.RoundCounts, Is.EqualTo(new[] { 4 }));
         Assert.That(spec.Seeds, Is.EqualTo(new[] { 1 }));
         Assert.That(spec.RoundDuration, Is.EqualTo(TimeSpan.FromMinutes(3)));
@@ -37,7 +37,7 @@ public sealed class PureWorkoutBatchArgumentsTests
         Assert.That(spec.Rulesets.Select(r => r.ToString()), Is.EqualTo(new[] { "Boxing/standard", "Kickboxing/k-1" }));
         Assert.That(spec.Skills, Is.EqualTo(new[] { SkillLevel.Beginner, SkillLevel.Advanced }));
         Assert.That(spec.Strategies, Is.EqualTo(new[] { ProgressionStrategy.TechnicalProgression }));
-        Assert.That(spec.Objectives, Is.EqualTo(new[] { WorkoutObjective.Power }));
+        Assert.That(spec.Objectives, Is.EqualTo(new[] { WorkoutObjective.SpeedAndPower }));
         Assert.That(spec.RoundCounts, Is.EqualTo(new[] { 2, 5 }));
         Assert.That(spec.Seeds, Is.EqualTo(new[] { 7, 8, 9 }));
         Assert.That(spec.RoundDuration, Is.EqualTo(TimeSpan.FromMinutes(2)));

@@ -70,7 +70,7 @@ public sealed class WorkoutPlanTests
     [TestCase(CombatSport.Kickboxing)]
     [TestCase(CombatSport.MuayThai)]
     public void Constructor_AcceptsAllSports(CombatSport sport) =>
-        Assert.That(new WorkoutPlan("w", sport, "r", WorkoutObjective.Power, SkillLevel.Advanced, TrainingMode.HeavyBag, 9, [WorkoutPlanFixtures.Round()]).Sport, Is.EqualTo(sport));
+        Assert.That(new WorkoutPlan("w", sport, "r", WorkoutObjective.SpeedAndPower, SkillLevel.Advanced, TrainingMode.HeavyBag, 9, [WorkoutPlanFixtures.Round()]).Sport, Is.EqualTo(sport));
 
     [Test]
     public void Constructor_AcceptsAllObjectives()
@@ -87,12 +87,12 @@ public sealed class WorkoutPlanTests
         var rounds = new[] { WorkoutPlanFixtures.Round() };
         Assert.Multiple(() =>
         {
-            Assert.Throws<DomainValidationException>(() => new WorkoutPlan("", CombatSport.Boxing, "r", WorkoutObjective.Power, SkillLevel.Beginner, TrainingMode.HeavyBag, 5, rounds));
-            Assert.Throws<DomainValidationException>(() => new WorkoutPlan("w", CombatSport.Boxing, " ", WorkoutObjective.Power, SkillLevel.Beginner, TrainingMode.HeavyBag, 5, rounds));
-            Assert.Throws<DomainValidationException>(() => new WorkoutPlan("w", (CombatSport)0, "r", WorkoutObjective.Power, SkillLevel.Beginner, TrainingMode.HeavyBag, 5, rounds));
-            Assert.Throws<DomainValidationException>(() => new WorkoutPlan("w", CombatSport.Boxing, "r", WorkoutObjective.Power, SkillLevel.Beginner, TrainingMode.HeavyBag, 0, rounds));
-            Assert.Throws<DomainValidationException>(() => new WorkoutPlan("w", CombatSport.Boxing, "r", WorkoutObjective.Power, SkillLevel.Beginner, TrainingMode.HeavyBag, 5, []));
-            Assert.Throws<DomainValidationException>(() => new WorkoutPlan("w", CombatSport.Boxing, "r", WorkoutObjective.Power, SkillLevel.Beginner, TrainingMode.HeavyBag, 5, rounds, templateId: " "));
+            Assert.Throws<DomainValidationException>(() => new WorkoutPlan("", CombatSport.Boxing, "r", WorkoutObjective.SpeedAndPower, SkillLevel.Beginner, TrainingMode.HeavyBag, 5, rounds));
+            Assert.Throws<DomainValidationException>(() => new WorkoutPlan("w", CombatSport.Boxing, " ", WorkoutObjective.SpeedAndPower, SkillLevel.Beginner, TrainingMode.HeavyBag, 5, rounds));
+            Assert.Throws<DomainValidationException>(() => new WorkoutPlan("w", (CombatSport)0, "r", WorkoutObjective.SpeedAndPower, SkillLevel.Beginner, TrainingMode.HeavyBag, 5, rounds));
+            Assert.Throws<DomainValidationException>(() => new WorkoutPlan("w", CombatSport.Boxing, "r", WorkoutObjective.SpeedAndPower, SkillLevel.Beginner, TrainingMode.HeavyBag, 0, rounds));
+            Assert.Throws<DomainValidationException>(() => new WorkoutPlan("w", CombatSport.Boxing, "r", WorkoutObjective.SpeedAndPower, SkillLevel.Beginner, TrainingMode.HeavyBag, 5, []));
+            Assert.Throws<DomainValidationException>(() => new WorkoutPlan("w", CombatSport.Boxing, "r", WorkoutObjective.SpeedAndPower, SkillLevel.Beginner, TrainingMode.HeavyBag, 5, rounds, templateId: " "));
         });
     }
 }

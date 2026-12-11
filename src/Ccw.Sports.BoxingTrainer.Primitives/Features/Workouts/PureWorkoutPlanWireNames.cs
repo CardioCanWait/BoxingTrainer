@@ -29,26 +29,22 @@ internal static class PureWorkoutPlanWireNames
     public static string ToWire(WorkoutObjective value) => value switch
     {
         WorkoutObjective.Technique => "technique",
-        WorkoutObjective.Coordination => "coordination",
-        WorkoutObjective.SpeedAndExplosiveness => "speedAndExplosiveness",
-        WorkoutObjective.Power => "power",
+        WorkoutObjective.SpeedAndPower => "speedAndPower",
         WorkoutObjective.AerobicConditioning => "aerobicConditioning",
-        WorkoutObjective.HighIntensityConditioning => "highIntensityConditioning",
-        WorkoutObjective.FightOriented => "fightOriented",
-        WorkoutObjective.MixedConditioning => "mixedConditioning",
+        WorkoutObjective.HighIntensityIntervalTraining => "highIntensityIntervalTraining",
         _ => throw Unmapped(value),
     };
 
     public static WorkoutObjective ParseObjective(string? wire, string field) => wire switch
     {
         "technique" => WorkoutObjective.Technique,
-        "coordination" => WorkoutObjective.Coordination,
-        "speedAndExplosiveness" => WorkoutObjective.SpeedAndExplosiveness,
-        "power" => WorkoutObjective.Power,
+        "coordination" or "fightOriented" => WorkoutObjective.Technique,
+        "speedAndExplosiveness" or "power" => WorkoutObjective.SpeedAndPower,
         "aerobicConditioning" => WorkoutObjective.AerobicConditioning,
-        "highIntensityConditioning" => WorkoutObjective.HighIntensityConditioning,
-        "fightOriented" => WorkoutObjective.FightOriented,
-        "mixedConditioning" => WorkoutObjective.MixedConditioning,
+        "mixedConditioning" => WorkoutObjective.AerobicConditioning,
+        "highIntensityConditioning" => WorkoutObjective.HighIntensityIntervalTraining,
+        "speedAndPower" => WorkoutObjective.SpeedAndPower,
+        "highIntensityIntervalTraining" => WorkoutObjective.HighIntensityIntervalTraining,
         _ => throw Unknown(field, wire),
     };
 

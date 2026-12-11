@@ -30,6 +30,36 @@ public sealed class SportSpecificWorkoutTests
     }
 
     [Test]
+    public void FocusChoices_AreTheFourProductCategories()
+    {
+        Assert.That(PureCustomWorkoutRequest.Objectives, Is.EqualTo(new[]
+        {
+            WorkoutObjective.SpeedAndPower,
+            WorkoutObjective.AerobicConditioning,
+            WorkoutObjective.HighIntensityIntervalTraining,
+            WorkoutObjective.Technique,
+        }));
+    }
+
+    [TestCase(WorkoutObjective.SpeedAndPower, 5, 120, 90, 7)]
+    [TestCase(WorkoutObjective.AerobicConditioning, 4, 240, 45, 5)]
+    [TestCase(WorkoutObjective.HighIntensityIntervalTraining, 8, 30, 30, 8)]
+    [TestCase(WorkoutObjective.Technique, 4, 180, 45, 4)]
+    public void Defaults_UseTheSelectedFocusProfile(WorkoutObjective focus, int rounds, int seconds, int restSeconds, int intensity)
+    {
+        var defaults = PureCustomWorkoutRequest.Defaults([CombatSport.Boxing], TrainingMode.HeavyBag, []) with { Objective = focus };
+
+        Assert.That(PureCustomWorkoutRequest.ForFocus(defaults, focus), Is.EqualTo(defaults with
+        {
+            Objective = focus,
+            RoundCount = rounds,
+            RoundDuration = TimeSpan.FromSeconds(seconds),
+            Rest = TimeSpan.FromSeconds(restSeconds),
+            Intensity = intensity,
+        }));
+    }
+
+    [Test]
     public void BoxingUserSelectingElbows_PlansAMuayThaiWorkout()
     {
         var options = Compose(Defaults(CombatSport.Boxing), kicks: false, knees: false, elbows: true);

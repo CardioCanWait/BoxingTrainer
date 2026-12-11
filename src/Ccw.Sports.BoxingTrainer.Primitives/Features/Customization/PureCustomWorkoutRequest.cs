@@ -62,7 +62,13 @@ public static class PureCustomWorkoutRequest
     }
 
     /// <summary>Objectives the screen offers.</summary>
-    public static IReadOnlyList<WorkoutObjective> Objectives { get; } = Enum.GetValues<WorkoutObjective>();
+    public static IReadOnlyList<WorkoutObjective> Objectives { get; } =
+    [
+        WorkoutObjective.SpeedAndPower,
+        WorkoutObjective.AerobicConditioning,
+        WorkoutObjective.HighIntensityIntervalTraining,
+        WorkoutObjective.Technique,
+    ];
 
     /// <summary>
     /// Defaults shown first: a balanced intermediate-friendly workout for the user's sports and equipment mode, with the weapons none of the sports allows switched off.
@@ -70,11 +76,34 @@ public static class PureCustomWorkoutRequest
     public static CustomWorkoutOptions Defaults(IReadOnlyList<CombatSport> sports, TrainingMode trainingMode, IEnumerable<string> excludedTechniqueIds)
     {
         var switchedOff = PureSportSelection.RestrictionsFor(sports);
-        return new CustomWorkoutOptions(PureSportSelection.SportFor(sports, switchedOff), trainingMode, WorkoutObjective.MixedConditioning, SkillLevel.Intermediate,
-            5, 4, TimeSpan.FromMinutes(3), TimeSpan.FromSeconds(60), [.. switchedOff], [.. excludedTechniqueIds])
+        return new CustomWorkoutOptions(PureSportSelection.SportFor(sports, switchedOff), trainingMode, WorkoutObjective.Technique, SkillLevel.Intermediate,
+            4, 4, TimeSpan.FromMinutes(3), TimeSpan.FromSeconds(45), [.. switchedOff], [.. excludedTechniqueIds])
         {
             ChosenSports = [.. sports],
         };
+    }
+
+    /// <summary>Applies the selected focus defaults while retaining the user's sport, equipment, skill and technique restrictions.</summary>
+    public static CustomWorkoutOptions ForFocus(CustomWorkoutOptions options, WorkoutObjective focus)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var defaults = focus switch
+        {
+            WorkoutObjective.SpeedAndPower => (Rounds: 5, Seconds: 120, RestSeconds: 90, Intensity: 7),
+            WorkoutObjective.AerobicConditioning => (Rounds: 4, Seconds: 240, RestSeconds: 45, Intensity: 5),
+            WorkoutObjective.HighIntensityIntervalTraining => (Rounds: 8, Seconds: 30, RestSeconds: 30, Intensity: 8),
+            WorkoutObjective.Technique => (Rounds: 4, Seconds: 180, RestSeconds: 45, Intensity: 4),
+            _ => (Rounds: 4, Seconds: 180, RestSeconds: 45, Intensity: options.Intensity),
+        };
+
+        return Clamp(options with
+        {
+            Objective = focus,
+            RoundCount = defaults.Rounds,
+            RoundDuration = TimeSpan.FromSeconds(defaults.Seconds),
+            Rest = TimeSpan.FromSeconds(defaults.RestSeconds),
+            Intensity = defaults.Intensity,
+        });
     }
 
     /// <summary>
@@ -259,7 +288,7 @@ public static class PureCustomWorkoutRequest
             clamped.Sport,
             clamped.Skill,
             clamped.Objective,
-            clamped.Objective is WorkoutObjective.Technique or WorkoutObjective.FightOriented ? ProgressionStrategy.TechnicalProgression : ProgressionStrategy.IndependentFocusRounds,
+            clamped.Objective is WorkoutObjective.Technique or WorkoutObjective.Technique ? ProgressionStrategy.TechnicalProgression : ProgressionStrategy.IndependentFocusRounds,
             clamped.RoundCount,
             clamped.RoundDuration,
             clamped.Intensity,

@@ -27,7 +27,7 @@ public sealed class PureDailyHomeWorkoutProposalsTests
     [Test]
     public void Select_OnlyReturnsSelectedSportsAndCoversAvailableSourcesAndObjectives()
     {
-        var candidates = Candidates().Append(Candidate("kickboxing-template", CombatSport.Kickboxing, WorkoutObjective.Power, HomeWorkoutProposalSource.Template));
+        var candidates = Candidates().Append(Candidate("kickboxing-template", CombatSport.Kickboxing, WorkoutObjective.SpeedAndPower, HomeWorkoutProposalSource.Template));
 
         var selected = PureDailyHomeWorkoutProposals.Select(candidates.ToArray(), Sports, new DateOnly(2026, 12, 7));
 
@@ -55,12 +55,12 @@ public sealed class PureDailyHomeWorkoutProposalsTests
     private static HomeWorkoutProposalCandidate[] Candidates() =>
     [
         Candidate("boxing-curated-technique", CombatSport.Boxing, WorkoutObjective.Technique, HomeWorkoutProposalSource.Curated),
-        Candidate("boxing-curated-power", CombatSport.Boxing, WorkoutObjective.Power, HomeWorkoutProposalSource.Curated),
-        Candidate("boxing-template-coordination", CombatSport.Boxing, WorkoutObjective.Coordination, HomeWorkoutProposalSource.Template),
+        Candidate("boxing-curated-power", CombatSport.Boxing, WorkoutObjective.SpeedAndPower, HomeWorkoutProposalSource.Curated),
+        Candidate("boxing-template-coordination", CombatSport.Boxing, WorkoutObjective.Technique, HomeWorkoutProposalSource.Template),
         Candidate("boxing-template-aerobic", CombatSport.Boxing, WorkoutObjective.AerobicConditioning, HomeWorkoutProposalSource.Template),
         Candidate("muaythai-curated-technique", CombatSport.MuayThai, WorkoutObjective.Technique, HomeWorkoutProposalSource.Curated),
-        Candidate("muaythai-curated-power", CombatSport.MuayThai, WorkoutObjective.Power, HomeWorkoutProposalSource.Curated),
-        Candidate("muaythai-template-coordination", CombatSport.MuayThai, WorkoutObjective.Coordination, HomeWorkoutProposalSource.Template),
+        Candidate("muaythai-curated-power", CombatSport.MuayThai, WorkoutObjective.SpeedAndPower, HomeWorkoutProposalSource.Curated),
+        Candidate("muaythai-template-coordination", CombatSport.MuayThai, WorkoutObjective.Technique, HomeWorkoutProposalSource.Template),
         Candidate("muaythai-template-aerobic", CombatSport.MuayThai, WorkoutObjective.AerobicConditioning, HomeWorkoutProposalSource.Template),
     ];
 

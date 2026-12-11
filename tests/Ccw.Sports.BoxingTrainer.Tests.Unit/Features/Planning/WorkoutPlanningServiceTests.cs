@@ -22,12 +22,12 @@ public sealed class WorkoutPlanningServiceTests
 
     private static WorkoutBatchSpec Spec(IEnumerable<int>? rounds = null, IEnumerable<int>? seeds = null, TimeSpan? duration = null) =>
         new([SportRuleset.Boxing, SportRuleset.MuayThai], [SkillLevel.Beginner, SkillLevel.Advanced], [ProgressionStrategy.IndependentFocusRounds, ProgressionStrategy.TechnicalProgression],
-            [WorkoutObjective.Technique, WorkoutObjective.Power], rounds ?? [3], seeds ?? [1, 2], duration ?? TimeSpan.FromMinutes(3), 6);
+            [WorkoutObjective.Technique, WorkoutObjective.SpeedAndPower], rounds ?? [3], seeds ?? [1, 2], duration ?? TimeSpan.FromMinutes(3), 6);
 
     [Test]
     public void PlanWorkout_ReturnsPlanReportAndScoreForTheSameWorkout()
     {
-        var request = new WorkoutPlanRequest(CombatSport.Kickboxing, SkillLevel.Intermediate, WorkoutObjective.Coordination, ProgressionStrategy.TechnicalProgression, 6, TimeSpan.FromMinutes(3), 6, 3, "k-1");
+        var request = new WorkoutPlanRequest(CombatSport.Kickboxing, SkillLevel.Intermediate, WorkoutObjective.Technique, ProgressionStrategy.TechnicalProgression, 6, TimeSpan.FromMinutes(3), 6, 3, "k-1");
         var planned = Service.Handle(new PlanWorkoutQuery(request, "my-id"));
 
         Assert.That(planned.Plan.Id, Is.EqualTo("my-id"));
@@ -116,7 +116,7 @@ public sealed class WorkoutPlanningServiceTests
     [Test]
     public void ReviewDocument_PlanSectionRoundTripsThroughThePlanReader()
     {
-        var request = new WorkoutPlanRequest(CombatSport.MuayThai, SkillLevel.Advanced, WorkoutObjective.Power, ProgressionStrategy.TechnicalProgression, 4, TimeSpan.FromMinutes(3), 7, 9);
+        var request = new WorkoutPlanRequest(CombatSport.MuayThai, SkillLevel.Advanced, WorkoutObjective.SpeedAndPower, ProgressionStrategy.TechnicalProgression, 4, TimeSpan.FromMinutes(3), 7, 9);
         var planned = Service.Handle(new PlanWorkoutQuery(request));
         var json = PureWorkoutReviewJson.Serialize(planned.Plan, planned.Report, planned.Score, request);
 

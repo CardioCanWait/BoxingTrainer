@@ -108,7 +108,7 @@ public sealed class WorkoutPlanner
             var objective = stage switch
             {
                 0 or 1 => WorkoutObjective.Technique,
-                2 or 3 => WorkoutObjective.Coordination,
+                2 or 3 => WorkoutObjective.Technique,
                 _ => request.Objective,
             };
             var intensity = Math.Clamp(request.Intensity + StageIntensityOffset[stage], RoundPlan.MinDifficulty, RoundPlan.MaxDifficulty);

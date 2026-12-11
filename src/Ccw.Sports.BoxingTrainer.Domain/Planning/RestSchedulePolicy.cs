@@ -29,12 +29,9 @@ public static class RestSchedulePolicy
         var baseSeconds = objective switch
         {
             WorkoutObjective.AerobicConditioning => 30,
+            WorkoutObjective.HighIntensityIntervalTraining => 30,
             WorkoutObjective.Technique => 45,
-            WorkoutObjective.Coordination => 45,
-            WorkoutObjective.MixedConditioning => 45,
-            WorkoutObjective.FightOriented => 60,
-            WorkoutObjective.HighIntensityConditioning => 60,
-            WorkoutObjective.SpeedAndExplosiveness => 75,
+            WorkoutObjective.SpeedAndPower => 90,
             _ => 90,
         };
 

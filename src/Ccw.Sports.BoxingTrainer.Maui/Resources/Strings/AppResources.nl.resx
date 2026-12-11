@@ -410,8 +410,8 @@
     <comment>Name of a training objective: coordination and flow between moves. Used as a workout title. ccw-localization-max-chars: 24</comment>
   </data>
   <data name="ObjectiveSpeed" xml:space="preserve">
-    <value>Snelheid &amp; explosiviteit</value>
-    <comment>Name of a training objective: fast and explosive strikes. Used as a workout title. ccw-localization-max-chars: 30</comment>
+    <value>Snelheid en kracht</value>
+    <comment>Name of a training focus combining quick movement, explosive speed and powerful strikes. Used as a workout title. ccw-localization-max-chars: 36</comment>
   </data>
   <data name="ObjectivePower" xml:space="preserve">
     <value>Kracht</value>

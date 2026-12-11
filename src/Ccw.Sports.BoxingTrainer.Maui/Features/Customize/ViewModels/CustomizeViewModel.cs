@@ -102,11 +102,11 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
         }
 
         ObjectiveNames = texts.ObjectiveNames(PureCustomWorkoutRequest.Objectives);
-        ObjectiveIndex = PureCustomWorkoutRequest.Objectives.ToList().IndexOf(_defaults.Objective);
-        IsHeavyBag = _defaults.TrainingMode == TrainingMode.HeavyBag;
         _loadingDefaults = true;
         try
         {
+            ObjectiveIndex = PureCustomWorkoutRequest.Objectives.ToList().IndexOf(_defaults.Objective);
+            IsHeavyBag = _defaults.TrainingMode == TrainingMode.HeavyBag;
             Rounds = _defaults.RoundCount;
             RoundSeconds = _defaults.RoundDuration.TotalSeconds;
             RestSeconds = _defaults.Rest.TotalSeconds;
@@ -198,6 +198,29 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
     }
 
     partial void OnRoundsChanged(double value) => SnapOrRefresh(value, PureCustomWorkoutRequest.MinRounds, PureCustomWorkoutRequest.MaxRounds, PureCustomWorkoutRequest.RoundCountStep, PureCustomWorkoutRequest.LargestFittingRounds, snapped => Rounds = snapped);
+
+    partial void OnObjectiveIndexChanged(int value)
+    {
+        if (_loadingDefaults || _defaults is null || value < 0 || value >= PureCustomWorkoutRequest.Objectives.Count)
+        {
+            return;
+        }
+
+        _defaults = PureCustomWorkoutRequest.ForFocus(_defaults, PureCustomWorkoutRequest.Objectives[value]);
+        _loadingDefaults = true;
+        try
+        {
+            Rounds = _defaults.RoundCount;
+            RoundSeconds = _defaults.RoundDuration.TotalSeconds;
+            RestSeconds = _defaults.Rest.TotalSeconds;
+        }
+        finally
+        {
+            _loadingDefaults = false;
+        }
+
+        Refresh();
+    }
 
     partial void OnRoundSecondsChanged(double value) => SnapOrRefresh(value, PureCustomWorkoutRequest.MinRoundSeconds, PureCustomWorkoutRequest.MaxRoundSeconds, PureCustomWorkoutRequest.RoundStepSeconds, PureCustomWorkoutRequest.LargestFittingRoundSeconds, snapped => RoundSeconds = snapped);
 

@@ -19,11 +19,11 @@ public static class PureWorkoutTemplateCatalog
     public static ImmutableArray<WorkoutTemplate> All { get; } =
     [
         new("technique-basics", TemplateGroup.Technique, WorkoutObjective.Technique, SkillLevel.Beginner, ProgressionStrategy.TechnicalProgression, 3, Two, 3),
-        new("coordination-flow", TemplateGroup.Technique, WorkoutObjective.Coordination, SkillLevel.Beginner, ProgressionStrategy.IndependentFocusRounds, 4, Two, 3),
-        new("power-rounds", TemplateGroup.Speed, WorkoutObjective.Power, SkillLevel.Intermediate, ProgressionStrategy.IndependentFocusRounds, 4, Three, 7),
+        new("coordination-flow", TemplateGroup.Technique, WorkoutObjective.Technique, SkillLevel.Beginner, ProgressionStrategy.IndependentFocusRounds, 4, Two, 3),
+        new("power-rounds", TemplateGroup.Speed, WorkoutObjective.SpeedAndPower, SkillLevel.Intermediate, ProgressionStrategy.IndependentFocusRounds, 4, Three, 7),
         new("aerobic-base", TemplateGroup.Conditioning, WorkoutObjective.AerobicConditioning, SkillLevel.Beginner, ProgressionStrategy.IndependentFocusRounds, 5, Three, 4),
-        new("interval-burner", TemplateGroup.Conditioning, WorkoutObjective.HighIntensityConditioning, SkillLevel.Intermediate, ProgressionStrategy.IndependentFocusRounds, 6, Two, 8),
-        new("fight-simulation", TemplateGroup.Fighting, WorkoutObjective.FightOriented, SkillLevel.Advanced, ProgressionStrategy.TechnicalProgression, 6, Three, 7),
+        new("interval-burner", TemplateGroup.Conditioning, WorkoutObjective.HighIntensityIntervalTraining, SkillLevel.Intermediate, ProgressionStrategy.IndependentFocusRounds, 6, Two, 8),
+        new("fight-simulation", TemplateGroup.Fighting, WorkoutObjective.Technique, SkillLevel.Advanced, ProgressionStrategy.TechnicalProgression, 6, Three, 7),
     ];
 
     /// <summary>The groups that contain at least one template, in display order.</summary>
