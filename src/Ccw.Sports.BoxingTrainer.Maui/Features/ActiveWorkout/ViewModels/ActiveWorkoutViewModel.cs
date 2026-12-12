@@ -347,11 +347,9 @@ public partial class ActiveWorkoutViewModel : ObservableObject
                 return (plan, null);
             }
 
-            var candidate = checkpoint.WorkoutPlanId == plan.Id
-                ? plan
-                : checkpoint.HistoryEntryId is { } historyEntryId
-                    ? entries.FirstOrDefault(entry => entry.Id == historyEntryId)?.Plan
-                    : null;
+            var candidate = checkpoint.HistoryEntryId is { } historyEntryId
+                ? entries.FirstOrDefault(entry => entry.Id == historyEntryId)?.Plan
+                : null;
             if (candidate is null || candidate.Id != checkpoint.WorkoutPlanId)
             {
                 _logger.Error(LogCategory, "A workout checkpoint exists, but its exact plan snapshot is unavailable; starting the selected workout instead.", null);

@@ -33,6 +33,7 @@ public sealed class WorkoutRecoveryHistoryTests
     private IAppNavigationService _navigation = null!;
     private IAlertDisplay _alerts = null!;
     private ActiveWorkoutViewModel _sut = null!;
+    private ActiveWorkoutCoordinator _execution = null!;
 
     [SetUp]
     public void SetUp()
@@ -44,10 +45,10 @@ public sealed class WorkoutRecoveryHistoryTests
             new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(
                 new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()),
             Substitute.For<IAppLogger>());
-        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery,
+        _execution = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery,
             new WorkoutCueStyleService(_rig.Registry));
         _alerts = Substitute.For<IAlertDisplay>();
-        _sut = new ActiveWorkoutViewModel(coordinator, new WorkoutHistoryService(_rig.History), _launcher,
+        _sut = new ActiveWorkoutViewModel(_execution, new WorkoutHistoryService(_rig.History), _launcher,
             new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
     }
 
@@ -89,12 +90,20 @@ public sealed class WorkoutRecoveryHistoryTests
         await _rig.Pump(TimeSpan.FromSeconds(3));
         await FinishAsync(load);
 
-        var entryId = checkpoint.HistoryEntryId ?? throw new InvalidOperationException("Expected the checkpoint to identify its history entry.");
-        var ended = (await new WorkoutHistoryService(_rig.History).Handle(new GetWorkoutHistoryQuery()))
-            .Single(entry => entry.Id == entryId);
-        var duration = checkpoint.TrainingElapsed > TimeSpan.Zero ? checkpoint.TrainingElapsed : TimeSpan.FromMilliseconds(1);
-        Assert.That((ended.IsFinalized, ended.Status, ended.CompletedAt, ended.Duration),
-            Is.EqualTo((true, WorkoutCompletionStatus.EndedEarly, checkpoint.SavedAt, duration)));
+        await WorkoutRecoveryHistoryAssertions.AssertCheckpointHistoryFinalizedAsync(_rig, checkpoint);
+    }
+
+    [Test]
+    public async Task LoadingHistory_AfterProcessInterruptionShowsSnapshotAndKeepsCheckpointForRecovery()
+    {
+        using var cts = new CancellationTokenSource();
+        var interrupted = _rig.Engine.Handle(new StartWorkoutCommand(Plan), cts.Token);
+        await _rig.Pump(TimeSpan.FromSeconds(3));
+        await cts.CancelAsync();
+        await _rig.PumpUntilDone(interrupted, Limit);
+        var checkpointBeforeHistory = await _rig.Recovery.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Execution.Queries.GetPendingCheckpointQuery());
+
+        await WorkoutRecoveryHistoryAssertions.AssertHistoryShowsInterruptedSnapshotAsync(_rig, _execution, checkpointBeforeHistory, Plan);
     }
 
     private Task FinishAsync(Task load) =>

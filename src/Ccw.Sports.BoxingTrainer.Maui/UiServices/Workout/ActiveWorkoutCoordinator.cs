@@ -30,6 +30,9 @@ public sealed class ActiveWorkoutCoordinator(
     /// <summary>Live view of the current (or last) run; null before the first start.</summary>
     public WorkoutExecutionSnapshot? Snapshot => engine.Snapshot;
 
+    /// <summary>Whether the current workout run is still executing.</summary>
+    public bool IsRunning => engine.IsRunning;
+
     /// <summary>Runs the workout (optionally continuing a checkpoint) and completes when it ends; cancelling the token interrupts it.</summary>
     public Task<WorkoutRunSummary> StartAsync(WorkoutPlan plan, WorkoutCheckpoint? resumeFrom, CancellationToken cancellationToken) =>
         engine.Handle(new StartWorkoutCommand(plan, resumeFrom), cancellationToken);

@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.History.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Queries;
@@ -12,7 +13,8 @@ using CommunityToolkit.Mvvm.Input;
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.History.ViewModels;
 
 /// <summary>View model of the history list: the most recent finished or ended workouts, newest first, read from <see cref="WorkoutHistoryService"/>.</summary>
-public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWorkoutsService favorites, WorkoutTexts texts, IAppLogger logger) : ObservableObject
+public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWorkoutsService favorites, WorkoutTexts texts,
+    ActiveWorkoutCoordinator execution, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "History";
     [ObservableProperty]
@@ -34,6 +36,8 @@ public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWor
         HasFavoriteFailed = false;
         try
         {
+            var checkpoint = await execution.PendingCheckpointAsync(CancellationToken.None);
+            await history.Handle(new ReconcileProvisionalWorkoutHistoryCommand(checkpoint, execution.IsRunning), CancellationToken.None);
             var entries = await history.Handle(new GetWorkoutHistoryQuery(), CancellationToken.None);
             IReadOnlyList<FavoriteWorkout> saved;
             try
