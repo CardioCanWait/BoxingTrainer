@@ -1,6 +1,7 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Home.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Home.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Home;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Foundation.Logging.Abstractions;
@@ -59,7 +60,9 @@ public partial class HomeViewModel(DailyHomeWorkoutProposalService proposals, Wo
             CardTitle = card.Title;
             CardSummary = card.Subtitle;
             HasRecommendation = true;
-            LoadProposalCards(daily.Plans.Skip(1));
+            LoadProposalCards(daily.Plans.Count >= PureDailyHomeWorkoutProposals.ProposalCount
+                ? daily.Plans.Skip(1)
+                : daily.Plans);
         }
         catch (Exception exception)
         {

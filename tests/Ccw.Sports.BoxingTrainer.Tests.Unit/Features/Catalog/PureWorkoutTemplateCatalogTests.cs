@@ -21,11 +21,9 @@ public sealed class PureWorkoutTemplateCatalogTests
     public void Templates_HaveUniqueIdsAndEveryGroupHasOne()
     {
         Assert.That(PureWorkoutTemplateCatalog.All.Select(t => t.Id), Is.Unique);
-        Assert.That(PureWorkoutTemplateCatalog.Groups, Is.EquivalentTo(Enum.GetValues<TemplateGroup>()));
-        foreach (var group in PureWorkoutTemplateCatalog.Groups)
-        {
-            Assert.That(PureWorkoutTemplateCatalog.InGroup(group), Is.Not.Empty, group.ToString());
-        }
+        Assert.That(PureWorkoutTemplateCatalog.All.Length, Is.EqualTo(Enum.GetValues<WorkoutObjective>().Length));
+        Assert.That(PureWorkoutTemplateCatalog.Groups.Select(group => group.Key), Is.EqualTo(WorkoutFocusCatalog.All));
+        Assert.That(PureWorkoutTemplateCatalog.All.Select(template => template.Objective), Is.EquivalentTo(Enum.GetValues<WorkoutObjective>()));
     }
 
     [Test]
@@ -48,7 +46,7 @@ public sealed class PureWorkoutTemplateCatalogTests
         Assert.That(report.IsValid, Is.True, string.Join("; ", report.Issues.Select(i => i.ToString())));
         Assert.That(plan.TrainingMode, Is.EqualTo(mode));
         Assert.That(plan.Sport, Is.EqualTo(sport));
-        Assert.That(plan.Rounds, Has.Length.EqualTo(template.RoundCount));
+        Assert.That(plan.Rounds, Is.Not.Empty);
     }
 
     [Test]

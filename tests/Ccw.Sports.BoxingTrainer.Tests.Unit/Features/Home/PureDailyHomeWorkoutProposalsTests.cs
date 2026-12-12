@@ -25,7 +25,7 @@ public sealed class PureDailyHomeWorkoutProposalsTests
     }
 
     [Test]
-    public void Select_OnlyReturnsSelectedSportsAndCoversAvailableSourcesAndObjectives()
+    public void Select_OnlyReturnsSelectedSportsAndLeavesFourUniqueFocusCardsAfterTheFeaturedPlan()
     {
         var candidates = Candidates().Append(Candidate("kickboxing-template", CombatSport.Kickboxing, WorkoutObjective.SpeedAndPower, HomeWorkoutProposalSource.Template));
 
@@ -35,7 +35,8 @@ public sealed class PureDailyHomeWorkoutProposalsTests
         Assert.That(selected.All(candidate => Sports.Contains(candidate.Sport)), Is.True);
         Assert.That(selected.Select(candidate => candidate.Source).Distinct().ToArray(), Is.EquivalentTo(new[] { HomeWorkoutProposalSource.Curated, HomeWorkoutProposalSource.Template }));
         Assert.That(selected.Select(candidate => candidate.Id).Distinct().Count(), Is.EqualTo(selected.Count));
-        Assert.That(selected.GroupBy(candidate => (candidate.Sport, candidate.Objective)).All(group => group.Count() == 1), Is.True);
+        Assert.That(selected.Count(candidate => candidate.Objective == selected[0].Objective), Is.EqualTo(2), "the featured workout repeats one focus also shown in its goal card");
+        Assert.That(selected.Skip(1).Select(candidate => candidate.Objective).Distinct(), Is.EquivalentTo(WorkoutFocusCatalog.All));
     }
 
     [Test]
@@ -58,10 +59,12 @@ public sealed class PureDailyHomeWorkoutProposalsTests
         Candidate("boxing-curated-power", CombatSport.Boxing, WorkoutObjective.SpeedAndPower, HomeWorkoutProposalSource.Curated),
         Candidate("boxing-template-coordination", CombatSport.Boxing, WorkoutObjective.Technique, HomeWorkoutProposalSource.Template),
         Candidate("boxing-template-aerobic", CombatSport.Boxing, WorkoutObjective.AerobicConditioning, HomeWorkoutProposalSource.Template),
+        Candidate("boxing-curated-hiit", CombatSport.Boxing, WorkoutObjective.HighIntensityIntervalTraining, HomeWorkoutProposalSource.Curated),
         Candidate("muaythai-curated-technique", CombatSport.MuayThai, WorkoutObjective.Technique, HomeWorkoutProposalSource.Curated),
         Candidate("muaythai-curated-power", CombatSport.MuayThai, WorkoutObjective.SpeedAndPower, HomeWorkoutProposalSource.Curated),
         Candidate("muaythai-template-coordination", CombatSport.MuayThai, WorkoutObjective.Technique, HomeWorkoutProposalSource.Template),
         Candidate("muaythai-template-aerobic", CombatSport.MuayThai, WorkoutObjective.AerobicConditioning, HomeWorkoutProposalSource.Template),
+        Candidate("muaythai-curated-hiit", CombatSport.MuayThai, WorkoutObjective.HighIntensityIntervalTraining, HomeWorkoutProposalSource.Curated),
     ];
 
     private static HomeWorkoutProposalCandidate Candidate(string id, CombatSport sport, WorkoutObjective objective, HomeWorkoutProposalSource source) =>

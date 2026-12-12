@@ -6,7 +6,6 @@
        xmlns:update="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.AppUpdate.Views"
        xmlns:homeViews="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Home.Views"
        xmlns:catalogViews="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.Views"
-       xmlns:curatedViews="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Curated.Views"
        xmlns:favoritesViews="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Favorites.Views"
        xmlns:historyViews="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.History.Views"
        xmlns:menu="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Navigation.ViewModels"
@@ -115,19 +114,11 @@
             </ShellContent.Icon>
         </ShellContent>
         <ShellContent
-            Title="{x:Static res:AppResources.TabTemplates}"
+            Title="{x:Static res:AppResources.TabWorkouts}"
             ContentTemplate="{DataTemplate catalogViews:CatalogPage}"
             Route="CatalogTab">
             <ShellContent.Icon>
                 <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconTemplates}" Size="{StaticResource FontSizeIcon}" />
-            </ShellContent.Icon>
-        </ShellContent>
-        <ShellContent
-            Title="{x:Static res:AppResources.TabCurated}"
-            ContentTemplate="{DataTemplate curatedViews:CuratedPage}"
-            Route="CuratedTab">
-            <ShellContent.Icon>
-                <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconTrophy}" Size="{StaticResource FontSizeIcon}" />
             </ShellContent.Icon>
         </ShellContent>
         <ShellContent

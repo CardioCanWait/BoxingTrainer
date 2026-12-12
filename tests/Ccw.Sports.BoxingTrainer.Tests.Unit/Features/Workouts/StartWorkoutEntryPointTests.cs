@@ -7,6 +7,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Planning;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Domain.Validation;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Curated.ViewModels;
@@ -49,9 +50,15 @@ public sealed class StartWorkoutEntryPointTests
     private HomeViewModel CreateHomeViewModel(TimeProvider? time = null)
     {
         var clock = time ?? new MutableClock(DateTimeOffset.UnixEpoch);
-        var catalog = new WorkoutCatalogService(Preferences(), Planning(), clock, AdaptationFixtures.Service());
-        var proposals = new DailyHomeWorkoutProposalService(
-            new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()), catalog, Preferences(), clock);
+        return CreateHomeViewModel(new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()), clock);
+    }
+
+    private HomeViewModel CreateHomeViewModel(CuratedCatalogService curated, TimeProvider? time = null)
+    {
+        var clock = time ?? new MutableClock(DateTimeOffset.UnixEpoch);
+        var preferences = Preferences();
+        var catalog = new WorkoutCatalogService(preferences, Planning(), clock, AdaptationFixtures.Service());
+        var proposals = new DailyHomeWorkoutProposalService(curated, catalog, preferences, clock);
         return new HomeViewModel(proposals, new WorkoutTexts(), _launcher, _sheet, _navigation, Substitute.For<IAppLogger>());
     }
 
@@ -59,12 +66,21 @@ public sealed class StartWorkoutEntryPointTests
 
     private static UserPreferencesService Preferences() => new(new InMemoryUserPreferencesPort());
 
+    private CatalogViewModel CreateCatalogViewModel()
+    {
+        var preferences = Preferences();
+        var catalog = new WorkoutCatalogService(preferences, Planning(), new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
+        var curatedCatalog = new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache());
+        var curated = new CuratedBrowseService(curatedCatalog, preferences);
+        return new CatalogViewModel(catalog, curated, NewFavorites(), new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
+    }
+
     private static WorkoutPlanningService Planning() => new(new WorkoutPlanner(), new WorkoutValidator());
 
     [Test]
     public async Task Home_TappingTheCardOpensThePopupAndTheStartButtonStillStartsInOneTap()
     {
-        var viewModel = CreateHomeViewModel();
+        var viewModel = CreateHomeViewModel(await TestSyncedCuratedCatalog.CreateAsync());
         await viewModel.LoadCommand.ExecuteAsync(null);
 
         await viewModel.OpenSheetCommand.ExecuteAsync(null);
@@ -83,11 +99,12 @@ public sealed class StartWorkoutEntryPointTests
     [Test]
     public async Task Home_LoadsFourDailyCompactCardsAndTappingOneOpensThePopupForIt()
     {
-        var viewModel = CreateHomeViewModel();
+        var viewModel = CreateHomeViewModel(await TestSyncedCuratedCatalog.CreateAsync());
         await viewModel.LoadCommand.ExecuteAsync(null);
 
         Assert.That(viewModel.HasGoalCards, Is.True);
         Assert.That(viewModel.GoalCards, Has.Count.EqualTo(4));
+        Assert.That(viewModel.GoalCards.Select(card => card.Plan.Objective).Distinct(), Is.EquivalentTo(WorkoutFocusCatalog.All));
         Assert.That(viewModel.GoalCards.Select(c => (c.Row, c.Column)), Is.EqualTo(new[] { (0, 0), (0, 1), (1, 0), (1, 1) }));
         Assert.That(viewModel.GoalCards.All(c => !string.IsNullOrWhiteSpace(c.Image)), Is.True);
         Assert.That(viewModel.GoalCards.All(c => c.Title.Length > 0 && c.Description.Length > 0 && c.Summary.Length > 0), Is.True);
@@ -145,17 +162,16 @@ public sealed class StartWorkoutEntryPointTests
     }
 
     [Test]
-    public async Task Templates_TappingATemplatePlansItAndOpensThePopupWithoutStartingIt()
+    public async Task Workouts_GenerateButtonUsesItsFocusAndOpensThePopupWithoutStartingIt()
     {
-        var catalog = new WorkoutCatalogService(Preferences(), Planning(), new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
-        var viewModel = new CatalogViewModel(catalog, new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
+        var viewModel = CreateCatalogViewModel();
         await viewModel.LoadCommand.ExecuteAsync(null);
-        var entry = viewModel.Sections.First().First();
+        var section = viewModel.Sections.First();
 
-        await viewModel.OpenTemplateCommand.ExecuteAsync(entry);
+        await viewModel.GenerateCommand.ExecuteAsync(section);
 
         Assert.That(_shown, Is.Not.Null);
-        Assert.That(_shown!.Title, Is.EqualTo(entry.Name));
+        Assert.That(_shown!.Title, Is.EqualTo(section.Heading));
         Assert.That(_shown.Subtitle, Does.StartWith(new WorkoutTexts().SportName(Ccw.Sports.BoxingTrainer.Domain.Workouts.CombatSport.Boxing) + " · "));
         Assert.That(viewModel.HasFailed, Is.False);
         await _navigation.DidNotReceive().NavigateToActiveWorkoutAsync();

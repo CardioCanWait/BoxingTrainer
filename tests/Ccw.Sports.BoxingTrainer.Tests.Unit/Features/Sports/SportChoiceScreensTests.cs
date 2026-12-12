@@ -2,6 +2,8 @@ using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
 using System.Globalization;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Planning;
@@ -13,8 +15,9 @@ using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
-using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.CuratedCatalog;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
 using NSubstitute;
 using NUnit.Framework;
@@ -54,7 +57,9 @@ public sealed class SportChoiceScreensTests
     private CatalogViewModel Templates()
     {
         var catalog = new WorkoutCatalogService(_preferences, new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()), new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
-        return new CatalogViewModel(catalog, new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
+        var curated = new CuratedBrowseService(new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()), _preferences);
+        var favorites = TestFavoriteWorkouts.Service(new InMemoryFavoriteWorkoutsPort(), new MutableClock(DateTimeOffset.UnixEpoch));
+        return new CatalogViewModel(catalog, curated, favorites, new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
     }
 
     [Test]
@@ -66,7 +71,7 @@ public sealed class SportChoiceScreensTests
         await screen.LoadCommand.ExecuteAsync(null);
 
         Assert.That(screen.HasSportChoice, Is.False);
-        Assert.That(screen.Sections.SelectMany(s => s).Count(), Is.EqualTo(6));
+        Assert.That(screen.Sections.Select(section => section.Objective), Is.EqualTo(WorkoutFocusCatalog.All));
     }
 
     [Test]
@@ -105,7 +110,7 @@ public sealed class SportChoiceScreensTests
     }
 
     [Test]
-    public async Task Templates_ATemplateOpenedWhileThePickIsBeingSaved_UsesThePickedSport()
+    public async Task Workouts_GeneratedWhileThePickIsBeingSaved_UsesThePickedSport()
     {
         Train(CombatSport.Boxing, CombatSport.MuayThai);
         var screen = Templates();
@@ -113,7 +118,7 @@ public sealed class SportChoiceScreensTests
         var save = _gate.HoldNextSave();
 
         var picking = screen.SelectSportCommand.ExecuteAsync(screen.SportOptions.Single(o => o.Sport == CombatSport.MuayThai));
-        var opening = screen.OpenTemplateCommand.ExecuteAsync(screen.Sections.First().First());
+        var opening = screen.GenerateCommand.ExecuteAsync(screen.Sections.First());
         var openedEarly = _shown is not null;
         save.SetResult();
         await Task.WhenAll(picking, opening);

@@ -62,13 +62,7 @@ public static class PureCustomWorkoutRequest
     }
 
     /// <summary>Objectives the screen offers.</summary>
-    public static IReadOnlyList<WorkoutObjective> Objectives { get; } =
-    [
-        WorkoutObjective.SpeedAndPower,
-        WorkoutObjective.AerobicConditioning,
-        WorkoutObjective.HighIntensityIntervalTraining,
-        WorkoutObjective.Technique,
-    ];
+    public static IReadOnlyList<WorkoutObjective> Objectives => WorkoutFocusCatalog.All;
 
     /// <summary>
     /// Defaults shown first: a balanced intermediate-friendly workout for the user's sports and equipment mode, with the weapons none of the sports allows switched off.

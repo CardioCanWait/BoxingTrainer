@@ -15,16 +15,16 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 
 /// <summary>
-/// Backs the template catalog screen: lists the built-in templates by group, switches between the sports the user trains and plans a template on the picked
-/// sport with the equipment mode in the user's preferences. The catalog itself is static data; planning and the sport pick touch preferences.
+/// Backs workout generation actions: exposes one recipe per focus, switches between the sports the user trains, and plans on the picked sport with
+/// the shared focus defaults and the user's equipment and technique preferences.
 /// </summary>
 public sealed class WorkoutCatalogService(UserPreferencesService preferences, WorkoutPlanningService planning, TimeProvider time, FeedbackAdaptationService adaptation)
 {
-    /// <summary>Returns the templates grouped by <see cref="TemplateGroup"/> in display order.</summary>
-    public ImmutableArray<IGrouping<TemplateGroup, WorkoutTemplate>> Handle(GetTemplateCatalogQuery query)
+    /// <summary>Returns one generation recipe per canonical focus.</summary>
+    public ImmutableArray<IGrouping<WorkoutObjective, WorkoutTemplate>> Handle(GetTemplateCatalogQuery query)
     {
         ArgumentNullException.ThrowIfNull(query);
-        return [.. PureWorkoutTemplateCatalog.All.GroupBy(t => t.Group)];
+        return PureWorkoutTemplateCatalog.Groups;
     }
 
     /// <summary>Returns the sports the user trains and the one templates are planned for.</summary>

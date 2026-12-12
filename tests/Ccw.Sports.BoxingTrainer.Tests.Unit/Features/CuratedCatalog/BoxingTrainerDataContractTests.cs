@@ -138,6 +138,10 @@ public sealed class BoxingTrainerDataContractTests
         var definitions = drill.Techniques.Select(call => TechniqueCatalog.Default.Get(call.TechniqueId)).ToArray();
         var signature = string.Join('|', drill.Techniques.Select(call => call.TechniqueId));
         var perform = CallTiming.Perform(definitions, skill, round.RelativeDifficulty, drill.IsFinisher || signature == previous);
+        if (round.Focus == WorkoutObjective.SpeedAndPower && !drill.IsFinisher)
+        {
+            perform += TimeSpan.FromSeconds(3);
+        }
         Assert.That(drill.Focus, Is.EqualTo(round.Focus), $"{workoutId}/{drill.Id} focus");
         Assert.That(drill.CommandInterval, Is.EqualTo(CallTiming.MovePause(skill)), $"{workoutId}/{drill.Id} command interval");
         Assert.That(drill.PerformTime, Is.EqualTo(perform), $"{workoutId}/{drill.Id} perform time");
@@ -165,163 +169,86 @@ public sealed class BoxingTrainerDataContractTests
     }
 
     [Test]
-    public async Task AdvancedKickboxingWorkout_KeepsTheCompleteFourLevelOverload()
+    public async Task SpeedAndPowerPlans_UseShortCombosAndPowerfulFinisherChoices()
     {
         var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());
         await service.Handle(new SyncCuratedCatalogCommand());
         var workouts = await service.Handle(new GetCuratedWorkoutsQuery());
-        var advanced = workouts.Single(workout => workout.Plan.Id == "kickboxing-advanced");
-        var stages = new[]
+        foreach (var workout in workouts.Where(item => item.Plan.Objective == WorkoutObjective.SpeedAndPower))
         {
-            (new[] { "jab", "cross" }, 2),
-            (new[] { "jab", "cross", "lead-hook", "rear-low-kick" }, 3),
-            (new[] { "jab", "cross", "lead-hook", "rear-low-kick", "cross" }, 2),
-            (new[] { "jab", "cross", "lead-hook", "rear-low-kick", "cross", "lead-uppercut" }, 2),
-            (new[] { "jab", "cross", "lead-hook", "rear-low-kick", "cross", "lead-uppercut", "rear-high-kick" }, 2),
-        };
-        var expected = stages.SelectMany(stage => Enumerable.Repeat(string.Join('|', stage.Item1), stage.Item2)).ToArray();
-        var actual = advanced.Plan.Rounds[0].Drills
-            .Where(drill => !drill.IsFinisher && drill.ExecutionMode == DrillExecutionMode.CalledCombination)
-            .Select(drill => string.Join('|', drill.Techniques.Select(technique => technique.TechniqueId)))
-            .ToArray();
-
-        Assert.That(actual, Is.EqualTo(expected), "the overload grows through five ordered stages with the authored repetitions");
-    }
-
-    [Test]
-    public async Task KickboxingProgressionRounds_PreserveOwnerSuppliedLineRepetitions()
-    {
-        var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());
-        await service.Handle(new SyncCuratedCatalogCommand());
-        var workouts = await service.Handle(new GetCuratedWorkoutsQuery());
-        var workout = workouts.Single(item => item.Plan.Id == "kickboxing-intermediate").Plan;
-        var expected = new[]
-        {
-            new (string Sequence, int Repetitions)[]
+            foreach (var round in workout.Plan.Rounds)
             {
-                ("jab", 2), ("jab|cross", 2), ("jab|cross|lead-body-hook", 2),
-                ("jab|cross|lead-body-hook|rear-low-kick", 3),
-                ("jab|cross|lead-body-hook|rear-low-kick|cross", 1),
-                ("jab|cross|lead-body-hook|rear-low-kick|cross|jab", 2),
-            },
-            new (string Sequence, int Repetitions)[]
-            {
-                ("jab|jab", 2), ("jab|jab|lead-hook", 3),
-                ("jab|jab|lead-hook|rear-low-kick", 3),
-                ("jab|jab|lead-hook|rear-low-kick|cross", 2),
-                ("jab|jab|lead-hook|rear-low-kick|cross|lead-uppercut", 2),
-            },
-            new (string Sequence, int Repetitions)[]
-            {
-                ("jab|cross", 3), ("jab|cross|rear-middle-kick", 3),
-                ("jab|cross|rear-middle-kick|cross|lead-hook", 2),
-                ("jab|cross|rear-middle-kick|cross|lead-hook|rear-knee", 2),
-            },
-            new (string Sequence, int Repetitions)[]
-            {
-                ("jab|switch-kick", 2), ("jab|switch-kick|cross", 3),
-                ("jab|switch-kick|cross|lead-hook", 2),
-                ("jab|switch-kick|cross|lead-hook|rear-middle-kick", 2),
-            },
-        };
-
-        for (var index = 0; index < expected.Length; index++)
-        {
-            var actual = workout.Rounds[index].Drills
-                .Where(drill => !drill.IsFinisher)
-                .Select(drill => string.Join('|', drill.Techniques.Select(technique => technique.TechniqueId)))
-                .ToArray();
-            var expectedCalls = expected[index].SelectMany(stage => Enumerable.Repeat(stage.Sequence, stage.Repetitions)).ToArray();
-            Assert.That(actual, Is.EqualTo(expectedCalls), $"Round {index + 1} preserves script order and each repeated line.");
+                var calls = round.Drills.Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination).ToArray();
+                Assert.That(calls.All(drill => drill.Techniques.Length <= 4), Is.True, workout.Plan.Id);
+                var finisher = calls.Single(drill => drill.IsFinisher);
+                Assert.That(finisher.Techniques.Length, Is.InRange(2, 4), workout.Plan.Id);
+                var final = TechniqueCatalog.Default.Get(finisher.Techniques[^1].TechniqueId);
+                Assert.That(finisher.Techniques[^1].TechniqueId, Is.Not.EqualTo("jab"), workout.Plan.Id);
+                Assert.That(final.Id, Is.Not.EqualTo("rear-high-kick").And.Not.EqualTo("lead-high-kick"), workout.Plan.Id);
+            }
         }
     }
 
     [Test]
-    public async Task KickboxingBeginner_BodyToHeadLadderIncludesItsFinalCross()
+    public async Task EverySportHasAuthoredPlansInAllFourCanonicalFocuses()
     {
         var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());
         await service.Handle(new SyncCuratedCatalogCommand());
         var workouts = await service.Handle(new GetCuratedWorkoutsQuery());
-        var round = workouts.Single(item => item.Plan.Id == "kickboxing-beginner").Plan.Rounds[2];
-        var actual = round.Drills.Where(drill => !drill.IsFinisher)
-            .Select(drill => string.Join('|', drill.Techniques.Select(technique => technique.TechniqueId))).ToArray();
-        var expected = new[]
+        foreach (var sport in Enum.GetValues<CombatSport>())
         {
-            "jab|body-cross", "jab|body-cross",
-            "jab|body-cross|lead-hook", "jab|body-cross|lead-hook", "jab|body-cross|lead-hook",
-            "jab|body-cross|lead-hook|rear-uppercut", "jab|body-cross|lead-hook|rear-uppercut", "jab|body-cross|lead-hook|rear-uppercut",
-            "jab|body-cross|lead-hook|rear-uppercut|lead-hook",
-            "jab|body-cross|lead-hook|rear-uppercut|lead-hook",
-            "jab|body-cross|lead-hook|rear-uppercut|lead-hook|cross",
-        };
-
-        Assert.That(actual, Is.EqualTo(expected));
+            Assert.That(workouts.Where(item => item.Plan.Sport == sport).Select(item => item.Plan.Objective),
+                Is.EquivalentTo(WorkoutFocusCatalog.All), sport.ToString());
+        }
     }
 
     [Test]
-    public async Task KickboxingAdvanced_BodyToHeadLadderIncludesItsFinalCross()
+    public async Task AerobicPlans_UseLongRoundsAndMediumComplexityCombos()
     {
         var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());
         await service.Handle(new SyncCuratedCatalogCommand());
         var workouts = await service.Handle(new GetCuratedWorkoutsQuery());
-        var round = workouts.Single(item => item.Plan.Id == "kickboxing-advanced").Plan.Rounds[3];
-        var actual = round.Drills.Where(drill => !drill.IsFinisher)
-            .Select(drill => string.Join('|', drill.Techniques.Select(technique => technique.TechniqueId))).ToArray();
-        var expectedPrefix = new[]
+        foreach (var workout in workouts.Where(item => item.Plan.Objective == WorkoutObjective.AerobicConditioning))
         {
-            "jab|body-cross", "jab|body-cross",
-            "jab|body-cross|lead-hook|rear-uppercut", "jab|body-cross|lead-hook|rear-uppercut", "jab|body-cross|lead-hook|rear-uppercut",
-            "jab|body-cross|lead-hook|rear-uppercut|lead-hook", "jab|body-cross|lead-hook|rear-uppercut|lead-hook",
-            "jab|body-cross|lead-hook|rear-uppercut|lead-hook|cross", "jab|body-cross|lead-hook|rear-uppercut|lead-hook|cross",
-        };
-
-        Assert.That(actual.Take(expectedPrefix.Length), Is.EqualTo(expectedPrefix));
+            Assert.That(workout.Plan.Rounds, Has.Length.EqualTo(4), workout.Plan.Id);
+            Assert.That(workout.Plan.Rounds.All(round => round.Duration == TimeSpan.FromMinutes(4)), Is.True, workout.Plan.Id);
+            Assert.That(workout.Plan.Rounds.SelectMany(round => round.Drills)
+                .Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination)
+                .All(drill => drill.Techniques.Length <= 4), Is.True, workout.Plan.Id);
+        }
     }
 
     [Test]
-    public async Task MuayThaiIntermediate_DoesNotReplaceUnsupportedFeintsOrSpinningStrikes()
+    public async Task HiitPlans_UseShortRoundsShortRestAndSimpleCombos()
     {
         var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());
         await service.Handle(new SyncCuratedCatalogCommand());
         var workouts = await service.Handle(new GetCuratedWorkoutsQuery());
-        var workout = workouts.Single(item => item.Plan.Id == "muay-thai-intermediate").Plan;
-        var calls = workout.Rounds.SelectMany(round => round.Drills)
-            .Where(drill => !drill.IsFinisher)
-            .Select(drill => drill.Techniques.Select(technique => technique.TechniqueId).ToArray())
-            .ToArray();
-        var rangeBuild = new[]
+        foreach (var workout in workouts.Where(item => item.Plan.Objective == WorkoutObjective.HighIntensityIntervalTraining))
         {
-            new[] { "jab", "cross" }, new[] { "jab", "cross" },
-            new[] { "jab", "cross", "lead-hook", "rear-low-kick" },
-            new[] { "jab", "cross", "lead-hook", "rear-low-kick" },
-            new[] { "jab", "cross", "lead-hook", "rear-low-kick" },
-            new[] { "jab", "cross", "lead-hook", "rear-low-kick", "step-forward", "lead-elbow" },
-            new[] { "jab", "cross", "lead-hook", "rear-low-kick", "step-forward", "lead-elbow" },
-            new[] { "jab", "cross", "lead-hook", "rear-low-kick", "step-forward", "lead-elbow", "rear-knee" },
-            new[] { "jab", "cross", "lead-hook", "rear-low-kick", "step-forward", "lead-elbow", "rear-knee" },
-            new[] { "jab", "cross", "lead-hook", "rear-low-kick", "step-forward", "lead-elbow", "rear-knee", "step-back", "switch-kick" },
-            new[] { "jab", "cross", "lead-hook", "rear-low-kick", "step-forward", "lead-elbow", "rear-knee", "step-back", "switch-kick" },
-        };
+            Assert.That(workout.Plan.Rounds, Has.Length.EqualTo(8), workout.Plan.Id);
+            Assert.That(workout.Plan.Rounds.All(round => round.Duration == TimeSpan.FromMinutes(1)), Is.True, workout.Plan.Id);
+            Assert.That(workout.Plan.Rounds.Take(workout.Plan.Rounds.Length - 1).All(round => round.RestAfter == TimeSpan.FromSeconds(30)), Is.True, workout.Plan.Id);
+            Assert.That(workout.Plan.Rounds.SelectMany(round => round.Drills)
+                .Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination)
+                .All(drill => drill.Techniques.Length <= 3), Is.True, workout.Plan.Id);
+        }
+    }
 
-        Assert.That(calls.Any(call => call.SequenceEqual(new[] { "jab", "cross", "lead-hook", "rear-low-kick", "pivot", "rear-elbow" })), Is.False);
-        Assert.That(calls.Any(call => call.SequenceEqual(new[] { "jab", "cross", "jab", "lead-teep", "step-forward", "rear-knee" })), Is.False);
-        var actualRangeBuild = workout.Rounds[1].Drills.Where(drill => !drill.IsFinisher)
-            .Select(drill => drill.Techniques.Select(technique => technique.TechniqueId).ToArray()).ToArray();
-        Assert.That(actualRangeBuild, Is.EqualTo(rangeBuild), "range-changing footwork stays in the source progression with intermediate stages");
-
-        var roundFour = workout.Rounds[3].Drills.Where(drill => !drill.IsFinisher)
-            .Select(drill => string.Join('|', drill.Techniques.Select(technique => technique.TechniqueId))).ToArray();
-        var expectedRoundFour = new[]
+    [Test]
+    public async Task TechniquePlansUseProgressiveComboBuilding()
+    {
+        var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());
+        await service.Handle(new SyncCuratedCatalogCommand());
+        var workouts = await service.Handle(new GetCuratedWorkoutsQuery());
+        foreach (var workout in workouts.Where(item => item.Plan.Objective == WorkoutObjective.Technique))
         {
-            "jab|body-cross", "jab|body-cross",
-            "jab|body-cross|lead-elbow|rear-elbow", "jab|body-cross|lead-elbow|rear-elbow", "jab|body-cross|lead-elbow|rear-elbow",
-            "jab|body-cross|lead-elbow|rear-elbow|lead-knee|rear-knee", "jab|body-cross|lead-elbow|rear-elbow|lead-knee|rear-knee",
-            "jab|lead-hook", "jab|lead-hook",
-            "jab|lead-hook|lead-elbow", "jab|lead-hook|lead-elbow", "jab|lead-hook|lead-elbow",
-            "jab|lead-hook|lead-elbow|rear-elbow", "jab|lead-hook|lead-elbow|rear-elbow",
-            "jab|lead-hook|lead-elbow|rear-elbow|lead-knee", "jab|lead-hook|lead-elbow|rear-elbow|lead-knee",
-        };
-        Assert.That(roundFour, Is.EqualTo(expectedRoundFour), "the repaired round contains two ordered Muay Thai source progressions without orphan calls");
+            var sequences = workout.Plan.Rounds.SelectMany(round => round.Drills)
+                .Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination && !drill.IsFinisher)
+                .Select(drill => drill.Techniques.Select(technique => technique.TechniqueId).ToArray()).ToArray();
+            Assert.That(sequences.Any(shorter => sequences.Any(longer => longer.Length > shorter.Length && shorter.SequenceEqual(longer.Take(shorter.Length)))),
+                Is.True, workout.Plan.Id);
+        }
     }
 
     [Test]

@@ -45,26 +45,26 @@ public sealed class WorkoutTextsProposalTests
     }
 
     [Test]
-    public void TemplateProposalCardsUseLocalizedTemplateCopyAndNameTheSport()
+    public void FocusProposalCardsUseSharedFocusCopyAndNameTheSport()
     {
         var plan = Plan(WorkoutObjective.SpeedAndPower, CombatSport.MuayThai, "power-rounds");
 
         var compact = _texts.CreateProposalCard(plan, 0);
         var hero = _texts.CreateProposalHeroCard(plan);
 
-        Assert.That(compact.Title, Is.EqualTo(AppResources.TemplatePowerRoundsName));
-        Assert.That(compact.Description, Is.EqualTo(AppResources.TemplatePowerRoundsDescription));
+        Assert.That(compact.Title, Is.EqualTo(AppResources.ObjectiveSpeed));
+        Assert.That(compact.Description, Is.EqualTo(AppResources.FocusSpeedAndPowerDescription));
         Assert.That(compact.Summary, Is.EqualTo(_texts.SportSummary(plan)));
         Assert.That(compact.Summary, Does.StartWith(AppResources.SportMuayThai));
         Assert.That(compact.Plan, Is.SameAs(plan));
-        Assert.That(hero.Title, Is.EqualTo(AppResources.TemplatePowerRoundsName));
+        Assert.That(hero.Title, Is.EqualTo(AppResources.ObjectiveSpeed));
         Assert.That(hero.Subtitle, Is.EqualTo(_texts.SportSummary(plan)));
         Assert.That(hero.Subtitle, Does.StartWith(AppResources.SportMuayThai));
         Assert.That(hero.Plan, Is.SameAs(plan));
     }
 
     [Test]
-    public void EveryBuiltInTemplateHasLocalizedCompactAndHeroProposalCopy()
+    public void EveryFocusHasLocalizedCompactAndHeroProposalCopy()
     {
         foreach (var template in PureWorkoutTemplateCatalog.All)
         {
@@ -101,10 +101,10 @@ public sealed class WorkoutTextsProposalTests
 
     private static string ExpectedDescription(WorkoutObjective objective) => objective switch
     {
-        WorkoutObjective.Technique => AppResources.HomeGoalTechniqueDescription,
-        WorkoutObjective.HighIntensityIntervalTraining => AppResources.HomeGoalHighIntensityDescription,
-        WorkoutObjective.AerobicConditioning => AppResources.HomeGoalOxygenDescription,
-        WorkoutObjective.SpeedAndPower => AppResources.TemplatePowerRoundsDescription,
+        WorkoutObjective.Technique => AppResources.FocusTechniqueDescription,
+        WorkoutObjective.HighIntensityIntervalTraining => AppResources.FocusHighIntensityDescription,
+        WorkoutObjective.AerobicConditioning => AppResources.FocusAerobicDescription,
+        WorkoutObjective.SpeedAndPower => AppResources.FocusSpeedAndPowerDescription,
         _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, null),
     };
 
