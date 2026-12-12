@@ -119,6 +119,20 @@ public sealed class UserDataJsonTests
     }
 
     [Test]
+    public void History_StartedButUnfinishedEntry_RoundTripsAndLegacyEntryDefaultsToFinalized()
+    {
+        var plain = UserDataFixtures.History("h1");
+        var started = new WorkoutHistoryEntry(plain.Id, plain.CompletedAt, plain.Sport, plain.Objective, plain.Duration, plain.Status,
+            plain.PaceAdjustments, plain.WorkoutPlanId, plain.FinalPacePercent, plain.Plan, isFinalized: false);
+
+        var restored = PureWorkoutHistoryJson.Deserialize(PureWorkoutHistoryJson.Serialize([started])).Single();
+
+        Assert.That(restored, Is.EqualTo(started));
+        Assert.That(restored.IsFinalized, Is.False);
+        Assert.That(PureWorkoutHistoryJson.Deserialize(HistoryV1).Single().IsFinalized, Is.True);
+    }
+
+    [Test]
     public void History_UnsupportedPlanSnapshot_DoesNotInvalidateTheSessionRecord()
     {
         const string history = """{"schemaVersion":1,"entries":[{"id":"h1","completedAtMs":1794398400000,"sport":"boxing","objective":"technique","durationMs":60000,"status":"completed","workoutPlanId":"w1","paceAdjustments":[],"plan":{"schemaVersion":99}}]}""";

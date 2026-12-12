@@ -7,7 +7,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
 
 /// <summary>
 /// The use cases of the favourite workouts: listing them (most recently saved first), looking one up by its favourite id, saving and removing. Saving stores the
-/// complete plan (so it can be repeated exactly) under a new favourite id stamped with the current time; a plan that is already a favourite (same plan id) is not
+/// complete plan (so it can be repeated exactly) under a new favourite id stamped with the current time; a plan that is already a favorite (same plan content) is not
 /// duplicated, even when saves overlap, because the store decides atomically, and the existing favourite is returned. Reads return the stored snapshots unchanged.
 /// Storage problems (<see cref="UserDataStoreException"/>) of reading, saving and removing propagate to the caller. Persistence is the <see cref="IFavoriteWorkoutsPort"/>.
 /// </summary>

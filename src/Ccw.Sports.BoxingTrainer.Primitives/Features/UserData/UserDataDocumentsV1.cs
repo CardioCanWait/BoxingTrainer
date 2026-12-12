@@ -59,6 +59,8 @@ internal sealed class WorkoutHistoryEntryDtoV1
 
     public int? FinalPacePercent { get; set; }
 
+    public bool IsFinalized { get; set; } = true;
+
     /// <summary>The full immutable plan snapshot; optional for compatibility with existing history records.</summary>
     public JsonElement? Plan { get; set; }
 

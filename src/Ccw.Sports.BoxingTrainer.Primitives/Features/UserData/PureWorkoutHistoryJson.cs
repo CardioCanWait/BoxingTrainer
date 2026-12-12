@@ -48,6 +48,7 @@ public static class PureWorkoutHistoryJson
         Status = PureUserDataWireNames.ToWire(entry.Status),
         WorkoutPlanId = entry.WorkoutPlanId,
         FinalPacePercent = entry.FinalPacePercent,
+        IsFinalized = entry.IsFinalized,
         Plan = ToPlanElement(entry),
         PaceAdjustments = [.. entry.PaceAdjustments.Select(a => new PaceAdjustmentDtoV1 { OffsetMs = PureUserDataJsonReader.ToMs(a.Offset), PacePercent = a.PacePercent })],
     };
@@ -87,7 +88,8 @@ public static class PureWorkoutHistoryJson
             workoutPlanId: e.WorkoutPlanId,
             finalPacePercent: e.FinalPacePercent,
             plan: plan,
-            unreadablePlanJson: e.Plan is { } rawPlan && plan is null ? rawPlan.GetRawText() : null);
+            unreadablePlanJson: e.Plan is { } rawPlan && plan is null ? rawPlan.GetRawText() : null,
+            isFinalized: e.IsFinalized);
     }
 
     private static WorkoutPlan? TryReadPlan(JsonElement? element, CombatSport sport, WorkoutObjective objective)

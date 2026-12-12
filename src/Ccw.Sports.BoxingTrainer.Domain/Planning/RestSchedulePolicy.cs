@@ -32,7 +32,7 @@ public static class RestSchedulePolicy
             WorkoutObjective.HighIntensityIntervalTraining => 30,
             WorkoutObjective.Technique => 45,
             WorkoutObjective.SpeedAndPower => 90,
-            _ => 90,
+            _ => throw new ArgumentOutOfRangeException(nameof(objective)),
         };
 
         var intensityPercent = 90 + (3 * intensity);

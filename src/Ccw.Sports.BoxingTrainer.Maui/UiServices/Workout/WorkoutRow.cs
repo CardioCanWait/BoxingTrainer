@@ -25,6 +25,10 @@ public partial class WorkoutRow(string title, string subtitle, WorkoutPlan plan,
     [NotifyPropertyChangedFor(nameof(FavoriteAccessibilityName))]
     private string? favoriteId = favoriteId;
 
+    /// <summary>Whether a favorite change is being saved for this row.</summary>
+    [ObservableProperty]
+    private bool isFavoriteChanging;
+
     /// <summary>Whether the plan is saved as a favorite.</summary>
     public bool IsFavorite => FavoriteId is not null;
 

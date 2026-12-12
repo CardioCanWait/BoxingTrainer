@@ -212,7 +212,7 @@ public sealed class CalledRoundGenerator
             throw new DomainValidationException($"The round is too short for its {exercises.Count} mandatory exercise(s).");
         }
 
-        if (!_options.AllowConditioning || _options.Objective is not (WorkoutObjective.HighIntensityIntervalTraining or WorkoutObjective.HighIntensityIntervalTraining or WorkoutObjective.AerobicConditioning))
+        if (!_options.AllowConditioning || _options.Objective is not (WorkoutObjective.HighIntensityIntervalTraining or WorkoutObjective.AerobicConditioning))
         {
             return exercises;
         }

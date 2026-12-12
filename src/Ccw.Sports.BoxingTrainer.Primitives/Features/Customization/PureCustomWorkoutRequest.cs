@@ -87,7 +87,7 @@ public static class PureCustomWorkoutRequest
             WorkoutObjective.AerobicConditioning => (Rounds: 4, Seconds: 240, RestSeconds: 45, Intensity: 5),
             WorkoutObjective.HighIntensityIntervalTraining => (Rounds: 8, Seconds: 30, RestSeconds: 30, Intensity: 8),
             WorkoutObjective.Technique => (Rounds: 4, Seconds: 180, RestSeconds: 45, Intensity: 4),
-            _ => (Rounds: 4, Seconds: 180, RestSeconds: 45, Intensity: options.Intensity),
+            _ => throw new ArgumentOutOfRangeException(nameof(focus)),
         };
 
         return Clamp(options with

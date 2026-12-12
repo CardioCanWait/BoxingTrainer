@@ -5,6 +5,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData;
@@ -137,6 +138,15 @@ internal sealed class ExecutionTestRig
     public FailableHistoryPort History { get; }
 
     public InMemoryCheckpointPort Checkpoints { get; }
+
+    /// <summary>Simulates a checkpoint written by an older app version before history-entry ids were included.</summary>
+    public async Task RemoveHistoryEntryLinkFromPendingCheckpointAsync()
+    {
+        var stored = await Recovery.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Execution.Queries.GetPendingCheckpointQuery())
+            ?? throw new InvalidOperationException("The test has no pending checkpoint to adapt.");
+        await Checkpoints.SaveAsync(new WorkoutCheckpoint(stored.WorkoutPlanId, stored.SavedAt, stored.BlockIndex, stored.State, stored.IsPaused,
+            stored.ElapsedInSegment, stored.DrillIndex, stored.ElapsedInDrill, stored.TrainingElapsed, stored.PacePercent, stored.PaceAdjustments));
+    }
 
     public List<WorkoutExecutionSnapshot> Snapshots { get; } = [];
 

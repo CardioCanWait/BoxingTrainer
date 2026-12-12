@@ -53,7 +53,7 @@ public sealed class FeedbackAdaptationService(ITrainingProfilePort profileStore,
     private async Task<WorkoutHistoryEntry> FindRecentAsync(string historyEntryId, CancellationToken ct)
     {
         var entries = await history.ListAsync(ct).ConfigureAwait(false);
-        return entries.Take(AdaptationProfile.MaxRememberedFeedbackEntries).FirstOrDefault(e => string.Equals(e.Id, historyEntryId, StringComparison.Ordinal))
+        return entries.Where(entry => entry.IsFinalized).Take(AdaptationProfile.MaxRememberedFeedbackEntries).FirstOrDefault(e => string.Equals(e.Id, historyEntryId, StringComparison.Ordinal))
             ?? throw new DomainValidationException(
                 $"No recent recorded workout with id '{historyEntryId}' to attach feedback to (unknown, or older than the newest {AdaptationProfile.MaxRememberedFeedbackEntries}).");
     }

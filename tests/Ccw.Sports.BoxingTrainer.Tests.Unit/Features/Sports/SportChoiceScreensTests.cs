@@ -172,7 +172,7 @@ public sealed class SportChoiceScreensTests
     }
 
     [Test]
-    public async Task Workouts_FavoriteSaveFails_ShowsTheSaveError()
+    public async Task Workouts_FavoriteSaveFails_ShowsTheFavoriteError()
     {
         Train(CombatSport.Boxing);
         var favorites = new InMemoryFavoriteWorkoutsPort
@@ -184,7 +184,7 @@ public sealed class SportChoiceScreensTests
 
         await screen.ToggleFavoriteCommand.ExecuteAsync(row);
 
-        Assert.That(screen.HasSaveFailed, Is.True);
+        Assert.That(screen.HasFavoriteFailed, Is.True);
         Assert.That(row.IsFavorite, Is.False);
     }
 

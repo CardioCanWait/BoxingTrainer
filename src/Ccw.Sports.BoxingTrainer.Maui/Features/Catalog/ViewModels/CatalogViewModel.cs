@@ -38,6 +38,7 @@ public partial class CatalogViewModel(
     [ObservableProperty] private bool hasSportChoice;
     [ObservableProperty] private bool hasFailed;
     [ObservableProperty] private bool hasSaveFailed;
+    [ObservableProperty] private bool hasFavoriteFailed;
 
     [RelayCommand]
     private async Task LoadAsync()
@@ -46,6 +47,7 @@ public partial class CatalogViewModel(
         var selectionVersion = _selectionVersion;
         HasFailed = false;
         HasSaveFailed = false;
+        HasFavoriteFailed = false;
         try
         {
             var templates = catalog.Handle(new GetTemplateCatalogQuery());
@@ -169,7 +171,8 @@ public partial class CatalogViewModel(
     [RelayCommand]
     private async Task ToggleFavoriteAsync(WorkoutRow? row)
     {
-        if (row is null) return;
+        if (row is null || row.IsFavoriteChanging) return;
+        row.IsFavoriteChanging = true;
         try
         {
             if (row.FavoriteId is { } id)
@@ -182,11 +185,17 @@ public partial class CatalogViewModel(
                 var saved = await favorites.Handle(new SaveFavoriteWorkoutCommand(row.Plan), CancellationToken.None);
                 row.FavoriteId = saved.Id;
             }
+
+            HasFavoriteFailed = false;
         }
         catch (Exception exception)
         {
             logger.Error(LogCategory, "Changing the favorite failed.", exception);
-            HasSaveFailed = true;
+            HasFavoriteFailed = true;
+        }
+        finally
+        {
+            row.IsFavoriteChanging = false;
         }
     }
 

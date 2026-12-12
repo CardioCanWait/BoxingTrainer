@@ -2,6 +2,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.History.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
@@ -290,8 +291,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     }
 
     /// <summary>
-    /// When the stored checkpoint belongs to this plan, asks whether to continue it; declining throws the checkpoint away, and so does a plan of the old
-    /// repetitive style, without asking. Storage problems are logged and mean a fresh start.
+    /// Offers a matching or recoverable saved plan; declining discards it and keeps the selected plan. When its exact snapshot is unavailable, the selected
+    /// plan starts and the stale checkpoint is discarded. Legacy execution plans are discarded without asking.
     /// </summary>
     private async Task<(WorkoutPlan? Plan, WorkoutCheckpoint? Checkpoint)> RecoverStoredPlanAsync()
     {
@@ -307,6 +308,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             var plan = entries.FirstOrDefault(entry => entry.Id == historyEntryId)?.Plan;
             if (plan is null || plan.Id != checkpoint.WorkoutPlanId || PureWorkoutStyle.HasLegacyExecutionStyle(plan))
             {
+                await FinalizeCheckpointHistoryAsync(checkpoint);
+                await _workout.DiscardCheckpointAsync(CancellationToken.None);
                 return (null, null);
             }
 
@@ -316,6 +319,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
                 return (plan, checkpoint);
             }
 
+            await FinalizeCheckpointHistoryAsync(checkpoint);
             await _workout.DiscardCheckpointAsync(CancellationToken.None);
             return (null, null);
         }
@@ -328,7 +332,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
     private async Task<(WorkoutPlan? Plan, WorkoutCheckpoint? Checkpoint)> OfferRecoveryAsync(WorkoutPlan plan)
     {
-        var hasCheckpoint = false;
+        var checkpointFound = false;
         try
         {
             var checkpoint = await _workout.PendingCheckpointAsync(CancellationToken.None);
@@ -337,8 +341,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
                 return (plan, null);
             }
 
-            hasCheckpoint = true;
-
+            checkpointFound = true;
             var candidate = checkpoint.WorkoutPlanId == plan.Id
                 ? plan
                 : checkpoint.HistoryEntryId is { } historyEntryId
@@ -346,29 +349,81 @@ public partial class ActiveWorkoutViewModel : ObservableObject
                     : null;
             if (candidate is null || candidate.Id != checkpoint.WorkoutPlanId)
             {
-                _logger.Error(LogCategory, "A workout checkpoint exists, but its exact plan snapshot is unavailable.", null);
-                return (null, null);
+                _logger.Error(LogCategory, "A workout checkpoint exists, but its exact plan snapshot is unavailable; starting the selected workout instead.", null);
+                await FinalizeCheckpointHistoryAsync(checkpoint);
+                await _workout.DiscardCheckpointAsync(CancellationToken.None);
+                return (plan, null);
             }
 
             if (PureWorkoutStyle.HasLegacyExecutionStyle(candidate))
             {
+                await FinalizeCheckpointHistoryAsync(checkpoint);
                 await _workout.DiscardCheckpointAsync(CancellationToken.None);
                 return (plan, null);
             }
 
             var dialog = _texts.RecoverDialog;
-            if (await _alerts.ConfirmAsync(dialog.Title, dialog.Message, dialog.Continue, dialog.StartOver))
+            var recoveryMessage = $"{dialog.Message}\n\n{_workoutTexts.ObjectiveName(candidate.Objective)} · {_workoutTexts.SportSummary(candidate)}";
+            if (await _alerts.ConfirmAsync(dialog.Title, recoveryMessage, dialog.Continue, dialog.StartOver))
             {
                 return (candidate, checkpoint);
             }
 
+            await FinalizeCheckpointHistoryAsync(checkpoint);
             await _workout.DiscardCheckpointAsync(CancellationToken.None);
             return (plan, null);
         }
         catch (UserDataStoreException exception)
         {
             _logger.Error(LogCategory, "The stored workout checkpoint could not be used.", exception);
-            return (hasCheckpoint ? null : plan, null);
+            if (checkpointFound)
+            {
+                try
+                {
+                    await _workout.DiscardCheckpointAsync(CancellationToken.None);
+                }
+                catch (UserDataStoreException discardException)
+                {
+                    _logger.Error(LogCategory, "The stale checkpoint could not be discarded.", discardException);
+                }
+            }
+
+            return (plan, null);
+        }
+    }
+
+    private async Task FinalizeCheckpointHistoryAsync(WorkoutCheckpoint checkpoint)
+    {
+        if (checkpoint.HistoryEntryId is not { } entryId)
+        {
+            return;
+        }
+
+        try
+        {
+            var entry = (await _history.Handle(new GetWorkoutHistoryQuery())).FirstOrDefault(candidate => candidate.Id == entryId);
+            if (entry is null || entry.IsFinalized)
+            {
+                return;
+            }
+
+            var ended = new WorkoutHistoryEntry(
+                entry.Id,
+                _time.GetUtcNow(),
+                entry.Sport,
+                entry.Objective,
+                checkpoint.TrainingElapsed > TimeSpan.Zero ? checkpoint.TrainingElapsed : TimeSpan.FromMilliseconds(1),
+                WorkoutCompletionStatus.EndedEarly,
+                checkpoint.PaceAdjustments,
+                entry.WorkoutPlanId,
+                checkpoint.PacePercent,
+                entry.Plan,
+                entry.UnreadablePlanJson);
+            await _history.Handle(new RecordWorkoutCommand(ended), CancellationToken.None);
+        }
+        catch (UserDataStoreException exception)
+        {
+            _logger.Error(LogCategory, "The abandoned workout history entry could not be finalized.", exception);
         }
     }
 

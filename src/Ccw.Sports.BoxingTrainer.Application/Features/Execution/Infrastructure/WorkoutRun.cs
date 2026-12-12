@@ -471,7 +471,7 @@ internal sealed class WorkoutRun
         Exception? runFailure = null;
         try
         {
-            await RecordHistoryAsync();
+            await RecordHistoryAsync(isFinalized: false);
             await BeginSessionAsync();
             await TakeStartingPaceAsync();
             _publish(Snapshot());
@@ -686,7 +686,7 @@ internal sealed class WorkoutRun
         Failed,
     }
 
-    private async Task<HistoryOutcome> RecordHistoryAsync()
+    private async Task<HistoryOutcome> RecordHistoryAsync(bool isFinalized = true)
     {
         WorkoutHistoryEntry entry;
         lock (_gate)
@@ -703,7 +703,8 @@ internal sealed class WorkoutRun
                     _adjustments,
                     PureOptionalBlocks.SourceId(_plan.Id),
                     _pacePercent,
-                    _plan);
+                    _plan,
+                    isFinalized: isFinalized);
             }
             catch (DomainValidationException)
             {
