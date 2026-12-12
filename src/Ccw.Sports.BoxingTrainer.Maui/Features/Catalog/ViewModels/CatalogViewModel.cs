@@ -29,6 +29,7 @@ public partial class CatalogViewModel(
     private const string LogCategory = "Workouts";
     private CombatSport _savedSport;
     private CombatSport _pickedSport;
+    private IReadOnlyList<CombatSport> _trainingSports = [];
     private Task _saving = Task.CompletedTask;
     private int _selectionVersion;
     private int _loadVersion;
@@ -36,6 +37,7 @@ public partial class CatalogViewModel(
     [ObservableProperty] private IReadOnlyList<WorkoutFocusSection> sections = [];
     [ObservableProperty] private IReadOnlyList<SportOption> sportOptions = [];
     [ObservableProperty] private bool hasSportChoice;
+    [ObservableProperty] private bool needsTrainingSettingsToGenerate;
     [ObservableProperty] private bool hasFailed;
     [ObservableProperty] private bool hasSaveFailed;
     [ObservableProperty] private bool hasFavoriteFailed;
@@ -55,9 +57,11 @@ public partial class CatalogViewModel(
             var sports = await catalog.Handle(new GetTemplateSportsQuery(), CancellationToken.None);
             if (loadVersion != _loadVersion || selectionVersion != _selectionVersion) return;
 
+            _trainingSports = sports.TrainingSports;
             _savedSport = _pickedSport = sports.Selected;
             SportOptions = texts.CreateSportOptions(sports.Sports, sport => sport == sports.Selected);
             HasSportChoice = sports.Sports.Count > 1;
+            NeedsTrainingSettingsToGenerate = false;
             await LoadSectionsAsync(sports.Selected, templates, loadVersion);
         }
         catch (Exception exception)
@@ -79,7 +83,7 @@ public partial class CatalogViewModel(
 
         try
         {
-            var browse = await curated.Handle(new GetCuratedBrowseQuery(false), CancellationToken.None);
+            var browse = await curated.Handle(new GetCuratedBrowseQuery(true), CancellationToken.None);
             plans = browse.Workouts.Select(workout => workout.Plan).ToArray();
         }
         catch (Exception exception)
@@ -113,6 +117,7 @@ public partial class CatalogViewModel(
             texts.ObjectiveName(recipe.Objective),
             texts.FocusDescription(recipe.Objective),
             recipe.Id,
+            _trainingSports.Contains(sport),
             texts.CreateRows(plans.Where(plan => plan.Sport == sport && plan.Objective == recipe.Objective), saved)))];
 
     [RelayCommand(AllowConcurrentExecutions = true)]
@@ -120,20 +125,26 @@ public partial class CatalogViewModel(
     {
         if (option is null || option.Sport == _pickedSport) return;
         _pickedSport = option.Sport;
+        var canGenerate = _trainingSports.Contains(option.Sport);
+        NeedsTrainingSettingsToGenerate = !canGenerate;
         var selectionVersion = ++_selectionVersion;
         var loadVersion = ++_loadVersion;
         HasFailed = false;
         Sections = CreateSections(option.Sport, PureWorkoutTemplateCatalog.All, [], []);
         logger.Info(LogCategory, $"UserAction: SelectSport {option.Sport}");
         foreach (var offered in SportOptions) offered.IsSelected = offered.Sport == option.Sport;
-        _saving = SaveSportAsync(_saving, option.Sport);
+        if (canGenerate)
+        {
+            _saving = SaveSportAsync(_saving, option.Sport);
+        }
+
         var save = _saving;
         await save;
-        if (selectionVersion == _selectionVersion && !HasSaveFailed && _pickedSport == option.Sport)
+        if (selectionVersion == _selectionVersion && (!canGenerate || !HasSaveFailed) && _pickedSport == option.Sport)
         {
             await LoadSectionsAsync(option.Sport, PureWorkoutTemplateCatalog.All, loadVersion);
         }
-        else if (selectionVersion == _selectionVersion && HasSaveFailed)
+        else if (selectionVersion == _selectionVersion && canGenerate && HasSaveFailed)
         {
             await LoadSectionsAsync(_savedSport, PureWorkoutTemplateCatalog.All, loadVersion);
         }
@@ -202,11 +213,11 @@ public partial class CatalogViewModel(
     [RelayCommand]
     private async Task GenerateAsync(WorkoutFocusSection? section)
     {
-        if (section is null) return;
+        if (section is null || !_trainingSports.Contains(_pickedSport)) return;
         try
         {
             await _saving;
-            var plan = await catalog.Handle(new PlanTemplateWorkoutQuery(section.TemplateId), CancellationToken.None);
+            var plan = await catalog.Handle(new PlanTemplateWorkoutQuery(section.TemplateId, _pickedSport), CancellationToken.None);
             logger.Info(LogCategory, $"UserAction: Generate {section.Objective}");
             await sheet.ShowAsync(section.Heading, texts.SportSummary(plan), plan);
         }

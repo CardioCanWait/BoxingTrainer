@@ -1152,6 +1152,10 @@
     <value>종목</value>
     <comment>Screen reader hint of the buttons above the workout templates that switch which combat sport the templates are made for. The singular word for sport. ccw-localization-max-chars: 20</comment>
   </data>
+  <data name="CatalogSportGenerationRequiresSetup" xml:space="preserve">
+    <value>운동을 만들려면 트레이닝 설정에서 이 종목을 추가하세요.</value>
+    <comment>Hint shown in Workouts when browsing a sport not enabled in Training Settings; generated workouts are available only for enabled sports. ccw-localization-max-chars: 80</comment>
+  </data>
   <data name="ChoiceSaveFailed" xml:space="preserve">
     <value>선택을 저장하지 못했습니다. 다시 시도해 주세요.</value>
     <comment>Error message shown when a choice the user just made (for example the sport, the voice or the way the coach calls moves) could not be stored. ccw-localization-max-chars: 90</comment>

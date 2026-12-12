@@ -63,15 +63,28 @@ public sealed class SportChoiceScreensTests
     }
 
     [Test]
-    public async Task Templates_OneSport_HasNoSwitch()
+    public async Task Workouts_OneTrainingSport_CanBrowseAllSportsButOnlyGenerateForEnabledSport()
     {
-        Train(CombatSport.MuayThai);
-        var screen = Templates();
+        Train(CombatSport.Boxing);
+        var cache = CuratedCatalogFixtures.KickboxingCatalog();
+        var screen = Templates(curatedCache: cache);
 
         await screen.LoadCommand.ExecuteAsync(null);
+        var kickboxing = screen.SportOptions.Single(option => option.Sport == CombatSport.Kickboxing);
+        kickboxing.IsSelected = true;
+        await screen.SelectSportCommand.ExecuteAsync(kickboxing);
 
-        Assert.That(screen.HasSportChoice, Is.False);
+        Assert.That(screen.HasSportChoice, Is.True);
+        Assert.That(screen.SportOptions.Select(option => option.Sport), Is.EquivalentTo(Enum.GetValues<CombatSport>()));
         Assert.That(screen.Sections.Select(section => section.Objective), Is.EqualTo(WorkoutFocusCatalog.All));
+        Assert.That(screen.Sections.All(section => !section.CanGenerate), Is.True);
+        Assert.That(screen.NeedsTrainingSettingsToGenerate, Is.True);
+        Assert.That(screen.Sections.SelectMany(section => section.Workouts).Select(row => row.Plan.Id), Does.Contain("kickboxing-authored"));
+        Assert.That(_store.Stored!.Sports, Is.EqualTo(new[] { CombatSport.Boxing }));
+
+        await screen.GenerateCommand.ExecuteAsync(screen.Sections.First());
+
+        Assert.That(_shown, Is.Null);
     }
 
     [Test]

@@ -16,8 +16,9 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 
 /// <summary>
-/// Backs workout generation actions: exposes one recipe per focus, switches between the sports the user trains, and plans on the picked sport with
-/// the shared focus defaults and the user's equipment and technique preferences. Explicit generation gets a fresh seed; daily proposals pass their stable seed.
+/// Backs workout generation actions: exposes one recipe per focus, lists every catalog sport for browsing, and plans on the picked sport with
+/// the shared focus defaults and the user's equipment and technique preferences. Generation is offered only for sports enabled in Training Settings.
+/// Explicit generation gets a fresh seed; daily proposals pass their stable seed.
 /// </summary>
 public sealed class WorkoutCatalogService(UserPreferencesService preferences, WorkoutPlanningService planning, FeedbackAdaptationService adaptation)
 {
@@ -28,12 +29,12 @@ public sealed class WorkoutCatalogService(UserPreferencesService preferences, Wo
         return PureWorkoutTemplateCatalog.All;
     }
 
-    /// <summary>Returns the sports the user trains and the one templates are planned for.</summary>
+    /// <summary>Returns every sport available for browsing, the preferred sport, and the sports enabled for generation.</summary>
     public async Task<TemplateSports> Handle(GetTemplateSportsQuery query, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(query);
         var prefs = await preferences.Handle(new GetUserPreferencesQuery(), ct).ConfigureAwait(false);
-        return new TemplateSports(prefs.Sports, prefs.TemplateSport);
+        return new TemplateSports(Enum.GetValues<CombatSport>(), prefs.TemplateSport, prefs.Sports);
     }
 
     /// <summary>Picks the sport templates are planned for; throws <see cref="ArgumentException"/> for a sport the user does not train.</summary>

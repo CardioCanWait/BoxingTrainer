@@ -206,6 +206,7 @@ public static class AppResources
     public static string TabFavorites => Get(nameof(TabFavorites));
     public static string TabHistory => Get(nameof(TabHistory));
     public static string CatalogSportSwitchDescription => Get(nameof(CatalogSportSwitchDescription));
+    public static string CatalogSportGenerationRequiresSetup => Get(nameof(CatalogSportGenerationRequiresSetup));
     public static string CatalogWorkoutOpenHint => Get(nameof(CatalogWorkoutOpenHint));
     public static string SportBoxing => Get(nameof(SportBoxing));
     public static string SportKickboxing => Get(nameof(SportKickboxing));
