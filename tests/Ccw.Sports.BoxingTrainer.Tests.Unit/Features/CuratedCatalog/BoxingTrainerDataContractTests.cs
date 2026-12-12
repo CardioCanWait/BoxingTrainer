@@ -44,7 +44,7 @@ public sealed class BoxingTrainerDataContractTests
     }
 
     [Test]
-    public void EveryPublishedWorkout_UsesObjectiveWireValuesSupportedByPreviouslyReleasedApps()
+    public void EveryPublishedWorkout_UsesFocusWireValuesSupportedByPreviouslyReleasedApps()
     {
         string[] legacyObjectiveWires =
         [
@@ -55,9 +55,40 @@ public sealed class BoxingTrainerDataContractTests
         foreach (var entry in catalog.Entries)
         {
             using var workout = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(SampleRoot, entry.Path)));
-            var objective = workout.RootElement.GetProperty("workout").GetProperty("objective").GetString();
-            Assert.That(legacyObjectiveWires, Does.Contain(objective), $"{entry.Id} must remain readable by already released apps");
+            var document = workout.RootElement.GetProperty("workout");
+            AssertLegacyFocusWire(document, "objective", entry.Id, legacyObjectiveWires);
+            if (document.TryGetProperty("warmUp", out var warmUp))
+            {
+                AssertLegacyBlockFocusWires(warmUp, $"{entry.Id}/warmUp", legacyObjectiveWires);
+            }
+
+            foreach (var round in document.GetProperty("rounds").EnumerateArray())
+            {
+                var location = $"{entry.Id}/{round.GetProperty("id").GetString()}";
+                AssertLegacyBlockFocusWires(round, location, legacyObjectiveWires);
+            }
+
+            if (document.TryGetProperty("coolDown", out var coolDown))
+            {
+                AssertLegacyBlockFocusWires(coolDown, $"{entry.Id}/coolDown", legacyObjectiveWires);
+            }
         }
+    }
+
+    private static void AssertLegacyBlockFocusWires(JsonElement block, string location, IReadOnlyCollection<string> legacyObjectiveWires)
+    {
+        AssertLegacyFocusWire(block, "focus", location, legacyObjectiveWires);
+        foreach (var drill in block.GetProperty("drills").EnumerateArray())
+        {
+            AssertLegacyFocusWire(drill, "focus", $"{location}/{drill.GetProperty("id").GetString()}", legacyObjectiveWires);
+        }
+    }
+
+    private static void AssertLegacyFocusWire(JsonElement element, string property, string location,
+        IReadOnlyCollection<string> legacyObjectiveWires)
+    {
+        var wire = element.GetProperty(property).GetString();
+        Assert.That(legacyObjectiveWires, Does.Contain(wire), $"{location}/{property} must remain readable by already released apps");
     }
 
     [Test]
