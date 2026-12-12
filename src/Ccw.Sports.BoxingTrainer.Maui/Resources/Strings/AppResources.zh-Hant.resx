@@ -1312,4 +1312,8 @@
     <value>教練會在暖身時講解。</value>
     <comment>Caption under that switch, saying when the explanation is spoken. "Coach" is the voice that calls the moves. ccw-localization-max-chars: 64</comment>
   </data>
+  <data name="HistoryFavoriteFailed" xml:space="preserve">
+    <value>最愛項目無法使用，請再試一次。</value>
+    <comment>Shown on History when saved favorites are unavailable. ccw-localization-max-chars: 48</comment>
+  </data>
 </root>

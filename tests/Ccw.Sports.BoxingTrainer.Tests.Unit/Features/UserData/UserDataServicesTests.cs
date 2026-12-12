@@ -10,6 +10,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.CompositionRoot;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using Microsoft.Extensions.DependencyInjection;
@@ -96,6 +97,28 @@ public sealed class UserDataServicesTests
         Assert.That(second, Is.SameAs(first));
         Assert.That(port.SaveCalls, Is.EqualTo(1));
         Assert.That(await TestFavoriteWorkouts.Service(port).Handle(new GetFavoriteWorkoutsQuery()), Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task Favorites_SamePlanIdWithChangedContent_KeepsBothExactSnapshots()
+    {
+        var port = new InMemoryFavoriteWorkoutsPort();
+        var service = TestFavoriteWorkouts.Service(port, new FixedClock(UserDataFixtures.Noon));
+        var original = WorkoutPlanFixtures.CalledWorkout();
+        var updated = new WorkoutPlan(original.Id, original.Sport, original.RulesetId, original.Objective, original.SkillLevel, original.TrainingMode,
+            original.Intensity + 1, original.Rounds, original.WarmUp, original.CoolDown, original.TemplateId, original.GeneratorVersion,
+            original.RuleSetVersion, original.RandomSeed);
+
+        var first = await service.Handle(new SaveFavoriteWorkoutCommand(original));
+        var second = await service.Handle(new SaveFavoriteWorkoutCommand(updated));
+        var storedPlans = (await port.ListAsync()).Select(favorite => favorite.Plan).ToArray();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(second.Id, Is.Not.EqualTo(first.Id));
+            Assert.That(second.Plan, Is.EqualTo(updated));
+            Assert.That(storedPlans, Is.EquivalentTo(new[] { original, updated }));
+        });
     }
 
     [Test]

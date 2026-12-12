@@ -1312,4 +1312,8 @@
     <value>Der Coach erklärt es beim Aufwärmen.</value>
     <comment>Caption under that switch, saying when the explanation is spoken. "Coach" is the voice that calls the moves. ccw-localization-max-chars: 64</comment>
   </data>
+  <data name="HistoryFavoriteFailed" xml:space="preserve">
+    <value>Favoriten nicht verfügbar. Bitte erneut.</value>
+    <comment>Shown on History when saved favorites are unavailable. ccw-localization-max-chars: 48</comment>
+  </data>
 </root>

@@ -8,6 +8,31 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.UserData;
 /// </summary>
 public static class PureUserDataCollections
 {
+    /// <summary>Maximum number of the newest history entries that retain full plan snapshots.</summary>
+    public const int HistoryPlanSnapshotLimit = 100;
+
+    /// <summary>Keeps all history records while retaining snapshots only for the newest <paramref name="maximumSnapshots"/> entries.</summary>
+    public static IReadOnlyList<WorkoutHistoryEntry> LimitHistoryPlanSnapshots(IEnumerable<WorkoutHistoryEntry> entries, int maximumSnapshots = HistoryPlanSnapshotLimit)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        if (maximumSnapshots < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(maximumSnapshots));
+        }
+
+        var snapshotsKept = 0;
+        return OrderHistory(entries).Select(entry =>
+        {
+            if (entry.Plan is null || snapshotsKept++ < maximumSnapshots)
+            {
+                return entry;
+            }
+
+            return new WorkoutHistoryEntry(entry.Id, entry.CompletedAt, entry.Sport, entry.Objective, entry.Duration, entry.Status,
+                entry.PaceAdjustments, entry.WorkoutPlanId, entry.FinalPacePercent);
+        }).ToList();
+    }
+
     /// <summary>Returns <paramref name="existing"/> with <paramref name="entry"/> added or replacing the entry of the same id, newest first.</summary>
     public static IReadOnlyList<WorkoutHistoryEntry> UpsertHistory(IEnumerable<WorkoutHistoryEntry> existing, WorkoutHistoryEntry entry)
     {
@@ -40,7 +65,7 @@ public static class PureUserDataCollections
     }
 
     /// <summary>
-    /// Adds <paramref name="candidate"/> unless a favourite for the same workout plan (same <c>Plan.Id</c>) is present. Returns the resulting list in canonical
+    /// Adds <paramref name="candidate"/> unless a favourite with the exact same plan content is present. Returns the resulting list in canonical
     /// order and the favourite that represents the plan afterwards (the existing one, or the candidate).
     /// </summary>
     public static (IReadOnlyList<FavoriteWorkout> Favorites, FavoriteWorkout Stored) AddFavoriteIfPlanAbsent(IEnumerable<FavoriteWorkout> existing, FavoriteWorkout candidate)
@@ -48,7 +73,7 @@ public static class PureUserDataCollections
         ArgumentNullException.ThrowIfNull(existing);
         ArgumentNullException.ThrowIfNull(candidate);
         var list = existing.ToList();
-        var present = list.FirstOrDefault(f => f.Plan.Id == candidate.Plan.Id);
+        var present = list.FirstOrDefault(f => f.Plan == candidate.Plan);
         return present is not null ? (OrderFavorites(list), present) : (UpsertFavorite(list, candidate), candidate);
     }
 

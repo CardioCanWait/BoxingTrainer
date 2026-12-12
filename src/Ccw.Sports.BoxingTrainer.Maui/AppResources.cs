@@ -215,6 +215,7 @@ public static class AppResources
     public static string FavoriteAddButton => Get(nameof(FavoriteAddButton));
     public static string FavoritesEmpty => Get(nameof(FavoritesEmpty));
     public static string FavoriteRemoveButton => Get(nameof(FavoriteRemoveButton));
+    public static string HistoryFavoriteFailed => Get(nameof(HistoryFavoriteFailed));
     public static string HistoryEmpty => Get(nameof(HistoryEmpty));
     public static string HistoryStatusCompleted => Get(nameof(HistoryStatusCompleted));
     public static string HistoryStatusEndedEarly => Get(nameof(HistoryStatusEndedEarly));

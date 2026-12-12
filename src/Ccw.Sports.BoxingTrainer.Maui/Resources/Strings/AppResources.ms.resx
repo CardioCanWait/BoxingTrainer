@@ -1312,4 +1312,8 @@
     <value>Jurulatih menerangkannya semasa panaskan badan.</value>
     <comment>Caption under that switch, saying when the explanation is spoken. "Coach" is the voice that calls the moves. ccw-localization-max-chars: 64</comment>
   </data>
+  <data name="HistoryFavoriteFailed" xml:space="preserve">
+    <value>Kegemaran tidak tersedia. Cuba lagi.</value>
+    <comment>Shown on History when saved favorites are unavailable. ccw-localization-max-chars: 48</comment>
+  </data>
 </root>

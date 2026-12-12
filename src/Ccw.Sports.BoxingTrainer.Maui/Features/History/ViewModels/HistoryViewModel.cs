@@ -5,6 +5,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.UserData;
 using Ccw.Foundation.Logging.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,7 +16,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.History.ViewModels;
 public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWorkoutsService favorites, WorkoutTexts texts, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "History";
-    private const int MaxEntries = 100;
+    private const int MaxEntries = PureUserDataCollections.HistoryPlanSnapshotLimit;
 
     [ObservableProperty]
     private IReadOnlyList<HistoryRow> rows = [];
@@ -64,7 +65,8 @@ public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWor
     [RelayCommand]
     private async Task ToggleFavoriteAsync(HistoryRow? row)
     {
-        if (row?.Plan is not { } plan) return;
+        if (row?.Plan is not { } plan || row.IsFavoriteChanging) return;
+        row.IsFavoriteChanging = true;
         try
         {
             if (row.FavoriteId is { } id)
@@ -75,13 +77,24 @@ public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWor
             else
             {
                 var saved = await favorites.Handle(new SaveFavoriteWorkoutCommand(plan), CancellationToken.None);
+                if (saved.Plan != plan)
+                {
+                    throw new InvalidOperationException("The favorite store returned a different plan snapshot.");
+                }
+
                 row.FavoriteId = saved.Id;
             }
+
+            HasFavoriteFailed = false;
         }
         catch (Exception exception)
         {
             logger.Error(LogCategory, "Changing the history favorite failed.", exception);
             HasFavoriteFailed = true;
+        }
+        finally
+        {
+            row.IsFavoriteChanging = false;
         }
     }
 }

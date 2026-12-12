@@ -27,9 +27,16 @@ public partial class HistoryRow(string title, string detail, string status, Work
     [NotifyPropertyChangedFor(nameof(FavoriteAccessibilityName))]
     private string? favoriteId = favoriteId;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanToggleFavorite))]
+    private bool isFavoriteChanging;
+
     /// <summary>The star glyph shown on this history item.</summary>
     public string FavoriteGlyph => FavoriteId is null ? "☆" : "★";
 
     /// <summary>Localized accessible action for the star.</summary>
     public string FavoriteAccessibilityName => FavoriteId is null ? AppResources.FavoriteAddButton : AppResources.FavoriteRemoveButton;
+
+    /// <summary>Whether the favorite action can run at this moment.</summary>
+    public bool CanToggleFavorite => HasPlan && !IsFavoriteChanging;
 }

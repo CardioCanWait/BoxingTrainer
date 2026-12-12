@@ -12,7 +12,7 @@
             <Label Text="{x:Static res:AppResources.HomeLoadFailed}" Style="{StaticResource EmptyStateText}" />
             <Button Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
         </VerticalStackLayout>
-        <Label Grid.Row="0" IsVisible="{Binding HasFavoriteFailed}" Text="{x:Static res:AppResources.HomeLoadFailed}" Style="{StaticResource ErrorText}" Margin="{StaticResource PagePadding}" />
+        <Label Grid.Row="0" IsVisible="{Binding HasFavoriteFailed}" Text="{x:Static res:AppResources.HistoryFavoriteFailed}" Style="{StaticResource ErrorText}" Margin="{StaticResource PagePadding}" />
         <Label Grid.RowSpan="2" IsVisible="{Binding IsEmpty}" Text="{x:Static res:AppResources.HistoryEmpty}" Style="{StaticResource EmptyStateText}" />
         <CollectionView Grid.Row="1" ItemsSource="{Binding Rows}" SelectionMode="None">
             <CollectionView.ItemTemplate>
@@ -26,6 +26,7 @@
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=ToggleFavoriteCommand, x:DataType=vm:HistoryViewModel}"
                                     CommandParameter="{Binding .}" MinimumWidthRequest="48" MinimumHeightRequest="48"
                                     IsVisible="{Binding HasPlan}"
+                                    IsEnabled="{Binding CanToggleFavorite}"
                                     SemanticProperties.Description="{Binding FavoriteAccessibilityName}" />
                         </Grid>
                     </Border>

@@ -2,6 +2,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
@@ -157,7 +158,13 @@ public sealed class CoachLineRuntimeTests
 
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
 
-        Assert.That((await rig.History.ListAsync()).Single().WorkoutPlanId, Is.EqualTo("w1"));
+        var entry = (await rig.History.ListAsync()).Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(entry.WorkoutPlanId, Is.EqualTo("w1"));
+            Assert.That(entry.Plan, Is.EqualTo(plan), "history must keep the exact shortened plan started by the run");
+            Assert.That(entry.Status, Is.EqualTo(WorkoutCompletionStatus.Completed));
+        });
     }
 
     [Test]

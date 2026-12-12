@@ -1312,4 +1312,8 @@
     <value>코치가 준비 운동 중에 설명해 줍니다.</value>
     <comment>Caption under that switch, saying when the explanation is spoken. "Coach" is the voice that calls the moves. ccw-localization-max-chars: 64</comment>
   </data>
+  <data name="HistoryFavoriteFailed" xml:space="preserve">
+    <value>즐겨찾기를 이용할 수 없습니다. 다시 시도하세요.</value>
+    <comment>Shown on History when saved favorites are unavailable. ccw-localization-max-chars: 48</comment>
+  </data>
 </root>
