@@ -17,7 +17,7 @@ public sealed class WorkoutHistoryService(IWorkoutHistoryPort store)
     public Task Handle(RecordWorkoutCommand command, CancellationToken ct = default) =>
         store.AppendAsync(command.Entry, ct);
 
-    /// <summary>Returns the recorded sessions, newest first, at most <see cref="GetWorkoutHistoryQuery.Limit"/> of them.</summary>
+    /// <summary>Returns finalized sessions newest first by default, filtering provisional entries before applying the optional limit.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The limit is negative.</exception>
     /// <exception cref="UserDataStoreException">The history cannot be read.</exception>
     public async Task<IReadOnlyList<WorkoutHistoryEntry>> Handle(GetWorkoutHistoryQuery query, CancellationToken ct = default)
@@ -28,6 +28,7 @@ public sealed class WorkoutHistoryService(IWorkoutHistoryPort store)
         }
 
         var all = await store.ListAsync(ct).ConfigureAwait(false);
-        return query.Limit is { } limit && limit < all.Count ? all.Take(limit).ToList() : all;
+        var visible = query.IncludeProvisional ? all : all.Where(entry => entry.IsFinalized).ToList();
+        return query.Limit is { } limit && limit < visible.Count ? visible.Take(limit).ToList() : visible;
     }
 }

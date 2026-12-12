@@ -26,14 +26,7 @@ public static class RestSchedulePolicy
         Guard.Defined(skill, nameof(skill));
         Guard.InRange(intensity, RoundPlan.MinDifficulty, RoundPlan.MaxDifficulty, nameof(intensity));
 
-        var baseSeconds = objective switch
-        {
-            WorkoutObjective.AerobicConditioning => 30,
-            WorkoutObjective.HighIntensityIntervalTraining => 30,
-            WorkoutObjective.Technique => 45,
-            WorkoutObjective.SpeedAndPower => 90,
-            _ => throw new ArgumentOutOfRangeException(nameof(objective)),
-        };
+        var baseSeconds = WorkoutFocusCatalog.For(objective).DefaultRest.TotalSeconds;
 
         var intensityPercent = 90 + (3 * intensity);
         var skillPercent = skill switch

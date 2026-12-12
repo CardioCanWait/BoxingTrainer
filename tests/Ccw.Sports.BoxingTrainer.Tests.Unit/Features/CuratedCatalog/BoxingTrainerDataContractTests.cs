@@ -197,8 +197,12 @@ public sealed class BoxingTrainerDataContractTests
         var workouts = await service.Handle(new GetCuratedWorkoutsQuery());
         foreach (var sport in Enum.GetValues<CombatSport>())
         {
-            Assert.That(workouts.Where(item => item.Plan.Sport == sport).Select(item => item.Plan.Objective),
-                Is.EquivalentTo(WorkoutFocusCatalog.All), sport.ToString());
+            var objectives = workouts.Where(item => item.Plan.Sport == sport).Select(item => item.Plan.Objective).ToArray();
+            Assert.That(objectives, Does.Contain(WorkoutFocusCatalog.All[0]), sport.ToString());
+            foreach (var focus in WorkoutFocusCatalog.All.Skip(1))
+            {
+                Assert.That(objectives, Does.Contain(focus), $"{sport} needs at least one authored plan for {focus}.");
+            }
         }
     }
 

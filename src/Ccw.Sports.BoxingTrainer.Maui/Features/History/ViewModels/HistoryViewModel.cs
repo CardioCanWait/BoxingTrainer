@@ -47,7 +47,7 @@ public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWor
                 HasFavoriteFailed = true;
             }
 
-            Rows = texts.CreateHistoryRows(entries.Where(entry => entry.IsFinalized), saved);
+            Rows = texts.CreateHistoryRows(entries, saved);
         }
         catch (Exception exception)
         {

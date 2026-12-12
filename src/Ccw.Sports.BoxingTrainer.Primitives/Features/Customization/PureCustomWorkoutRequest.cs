@@ -70,8 +70,9 @@ public static class PureCustomWorkoutRequest
     public static CustomWorkoutOptions Defaults(IReadOnlyList<CombatSport> sports, TrainingMode trainingMode, IEnumerable<string> excludedTechniqueIds)
     {
         var switchedOff = PureSportSelection.RestrictionsFor(sports);
-        return new CustomWorkoutOptions(PureSportSelection.SportFor(sports, switchedOff), trainingMode, WorkoutObjective.Technique, SkillLevel.Intermediate,
-            4, 4, TimeSpan.FromMinutes(3), TimeSpan.FromSeconds(45), [.. switchedOff], [.. excludedTechniqueIds])
+        var focus = WorkoutFocusCatalog.For(WorkoutObjective.Technique);
+        return new CustomWorkoutOptions(PureSportSelection.SportFor(sports, switchedOff), trainingMode, focus.Objective, SkillLevel.Intermediate,
+            focus.DefaultRoundCount, focus.DefaultIntensity, focus.DefaultRoundDuration, focus.DefaultRest, [.. switchedOff], [.. excludedTechniqueIds])
         {
             ChosenSports = [.. sports],
         };
@@ -81,22 +82,15 @@ public static class PureCustomWorkoutRequest
     public static CustomWorkoutOptions ForFocus(CustomWorkoutOptions options, WorkoutObjective focus)
     {
         ArgumentNullException.ThrowIfNull(options);
-        var defaults = focus switch
-        {
-            WorkoutObjective.SpeedAndPower => (Rounds: 5, Seconds: 120, RestSeconds: 90, Intensity: 7),
-            WorkoutObjective.AerobicConditioning => (Rounds: 4, Seconds: 240, RestSeconds: 45, Intensity: 5),
-            WorkoutObjective.HighIntensityIntervalTraining => (Rounds: 8, Seconds: 30, RestSeconds: 30, Intensity: 8),
-            WorkoutObjective.Technique => (Rounds: 4, Seconds: 180, RestSeconds: 45, Intensity: 4),
-            _ => throw new ArgumentOutOfRangeException(nameof(focus)),
-        };
+        var defaults = WorkoutFocusCatalog.For(focus);
 
         return Clamp(options with
         {
-            Objective = focus,
-            RoundCount = defaults.Rounds,
-            RoundDuration = TimeSpan.FromSeconds(defaults.Seconds),
-            Rest = TimeSpan.FromSeconds(defaults.RestSeconds),
-            Intensity = defaults.Intensity,
+            Objective = defaults.Objective,
+            RoundCount = defaults.DefaultRoundCount,
+            RoundDuration = defaults.DefaultRoundDuration,
+            Rest = defaults.DefaultRest,
+            Intensity = defaults.DefaultIntensity,
         });
     }
 

@@ -59,6 +59,21 @@ public sealed class UserDataServicesTests
     }
 
     [Test]
+    public async Task History_DefaultQueryHidesProvisionalEntriesBeforeApplyingLimit()
+    {
+        var service = new WorkoutHistoryService(new InMemoryWorkoutHistoryPort());
+        var newest = UserDataFixtures.History("started", UserDataFixtures.Noon);
+        var older = UserDataFixtures.History("finished", UserDataFixtures.Noon.AddDays(-1));
+        var plan = WorkoutPlanFixtures.CalledWorkout();
+        await service.Handle(new RecordWorkoutCommand(new WorkoutHistoryEntry(newest.Id, newest.CompletedAt, plan.Sport, plan.Objective,
+            newest.Duration, WorkoutCompletionStatus.EndedEarly, workoutPlanId: plan.Id, plan: plan, isFinalized: false)));
+        await service.Handle(new RecordWorkoutCommand(older));
+
+        Assert.That((await service.Handle(new GetWorkoutHistoryQuery(Limit: 1))).Select(entry => entry.Id), Is.EqualTo(new[] { older.Id }));
+        Assert.That((await service.Handle(new GetWorkoutHistoryQuery(IncludeProvisional: true))).Select(entry => entry.Id), Is.EqualTo(new[] { newest.Id, older.Id }));
+    }
+
+    [Test]
     public void History_NegativeLimit_IsRejected()
     {
         var service = new WorkoutHistoryService(new InMemoryWorkoutHistoryPort());

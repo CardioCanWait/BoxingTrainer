@@ -17,6 +17,21 @@ public sealed class PureCustomWorkoutRequestTests
         new(CombatSport.Kickboxing, TrainingMode.Shadowboxing, objective, SkillLevel.Intermediate, 5, rounds, TimeSpan.FromMinutes(roundMinutes), TimeSpan.FromSeconds(restSeconds), [.. restrictions], []);
 
     [Test]
+    public void FocusDefaultsAndComboLimitsComeFromTheSharedCatalog()
+    {
+        Assert.That(WorkoutFocusCatalog.Definitions.Select(definition => definition.Objective), Is.EqualTo(WorkoutFocusCatalog.All));
+
+        foreach (var focus in WorkoutFocusCatalog.Definitions)
+        {
+            var options = PureCustomWorkoutRequest.ForFocus(Options(), focus.Objective);
+            Assert.That((options.RoundCount, options.RoundDuration, options.Rest, options.Intensity),
+                Is.EqualTo((focus.DefaultRoundCount, focus.DefaultRoundDuration, focus.DefaultRest, focus.DefaultIntensity)), focus.Objective.ToString());
+            Assert.That(RestSchedulePolicy.RestAfterRound(focus.Objective, focus.DefaultIntensity, SkillLevel.Intermediate),
+                Is.GreaterThanOrEqualTo(focus.DefaultRest), focus.Objective.ToString());
+        }
+    }
+
+    [Test]
     public void Clamp_PullsEveryNumberIntoTheOfferedRanges()
     {
         var clamped = PureCustomWorkoutRequest.Clamp(Options(rounds: 99, roundMinutes: 40, restSeconds: 7) with { Intensity = 99 });
