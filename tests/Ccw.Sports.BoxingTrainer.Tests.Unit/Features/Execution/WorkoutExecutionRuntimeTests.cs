@@ -200,7 +200,7 @@ public sealed class WorkoutExecutionRuntimeTests
     }
 
     [Test]
-    public async Task ConfirmedStopBeforeAnyTraining_RecordsNothing()
+    public async Task ConfirmedStopBeforeAnyTraining_StillKeepsTheStartedPlanInHistory()
     {
         var rig = new ExecutionTestRig();
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 10))));
@@ -209,8 +209,36 @@ public sealed class WorkoutExecutionRuntimeTests
         var summary = await rig.PumpUntilDone(run, TimeSpan.FromSeconds(5));
 
         Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
-        Assert.That(summary.HistoryRecorded, Is.False);
-        Assert.That(await rig.History.ListAsync(), Is.Empty);
+        var entry = (await rig.History.ListAsync()).Single();
+        Assert.That(summary.HistoryRecorded, Is.True);
+        Assert.That(entry.Plan, Is.EqualTo(Plan(SimpleRound("r1", 10))));
+        Assert.That(entry.Status, Is.EqualTo(WorkoutCompletionStatus.EndedEarly));
+    }
+
+    [Test]
+    public async Task StartedPlanIsWrittenImmediatelyAndFinalizedOnTheSameHistoryEntry()
+    {
+        var rig = new ExecutionTestRig();
+        var plan = Plan(SimpleRound("r1", 6));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
+        var started = (await rig.History.ListAsync()).Single();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(started.Plan, Is.EqualTo(plan));
+            Assert.That(started.Status, Is.EqualTo(WorkoutCompletionStatus.EndedEarly));
+            Assert.That(started.Duration, Is.EqualTo(TimeSpan.FromMilliseconds(1)));
+        });
+
+        var summary = await rig.PumpUntilDone(run, Limit);
+        var completed = (await rig.History.ListAsync()).Single();
+        Assert.Multiple(() =>
+        {
+            Assert.That(summary.HistoryEntryId, Is.EqualTo(started.Id));
+            Assert.That(completed.Id, Is.EqualTo(started.Id));
+            Assert.That(completed.Plan, Is.EqualTo(plan));
+            Assert.That(completed.Status, Is.EqualTo(WorkoutCompletionStatus.Completed));
+        });
     }
 
     [Test]
@@ -232,7 +260,7 @@ public sealed class WorkoutExecutionRuntimeTests
     }
 
     [Test]
-    public async Task ExternalCancellation_KeepsTheLastCheckpointAndRecordsNoHistory()
+    public async Task ExternalCancellation_KeepsTheStartedPlanAndLastCheckpoint()
     {
         var rig = new ExecutionTestRig();
         using var cts = new CancellationTokenSource();
@@ -244,14 +272,44 @@ public sealed class WorkoutExecutionRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
-            Assert.That(summary.HistoryRecorded, Is.False);
+            Assert.That(summary.HistoryRecorded, Is.True);
             Assert.That(rig.Checkpoints.Stored, Is.Not.Null);
             Assert.That(rig.Checkpoints.Stored!.BlockIndex, Is.EqualTo(0));
             Assert.That(rig.Checkpoints.Stored.State, Is.EqualTo(WorkoutExecutionState.Active));
             Assert.That(rig.Checkpoints.Stored.TrainingElapsed.TotalSeconds, Is.InRange(7.5, 9));
+            Assert.That(rig.Checkpoints.Stored.HistoryEntryId, Is.EqualTo(summary.HistoryEntryId));
             Assert.That(rig.Checkpoints.ClearCalls, Is.EqualTo(0));
         });
-        Assert.That(await rig.History.ListAsync(), Is.Empty);
+        var entry = (await rig.History.ListAsync()).Single();
+        Assert.That(entry.Plan, Is.EqualTo(Plan(SimpleRound("r1", 20))));
+    }
+
+    [Test]
+    public async Task ResumeFromCheckpoint_UpdatesTheSameStartedHistoryEntry()
+    {
+        var rig = new ExecutionTestRig();
+        var plan = Plan(SimpleRound("r1", 20));
+        using var cts = new CancellationTokenSource();
+        var interrupted = rig.Engine.Handle(new StartWorkoutCommand(plan), cts.Token);
+        await rig.Pump(TimeSpan.FromSeconds(8));
+        await cts.CancelAsync();
+        await rig.PumpUntilDone(interrupted, TimeSpan.FromSeconds(5));
+        var checkpoint = rig.Checkpoints.Stored!;
+        var originalEntry = (await rig.History.ListAsync()).Single();
+
+        var resumed = rig.Engine.Handle(new StartWorkoutCommand(plan, checkpoint));
+        rig.Control.Handle(new ResumeWorkoutCommand());
+        var summary = await rig.PumpUntilDone(resumed, Limit);
+        var entries = await rig.History.ListAsync();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(entries, Has.Count.EqualTo(1));
+            Assert.That(entries.Single().Id, Is.EqualTo(originalEntry.Id));
+            Assert.That(entries.Single().Plan, Is.EqualTo(plan));
+            Assert.That(entries.Single().Duration, Is.EqualTo(summary.TrainingElapsed));
+            Assert.That(entries.Single().Status, Is.EqualTo(WorkoutCompletionStatus.Completed));
+        });
     }
 
     [Test]

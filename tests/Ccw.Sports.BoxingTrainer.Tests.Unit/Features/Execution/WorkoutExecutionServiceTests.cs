@@ -228,7 +228,8 @@ public sealed class WorkoutExecutionServiceTests
         {
             Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
             Assert.That(rig.Checkpoints.Stored, Is.Not.Null);
-            Assert.That(history, Is.Empty);
+            Assert.That(history, Has.Count.EqualTo(1));
+            Assert.That(history.Single().Plan, Is.EqualTo(Plan(SimpleRound("r1", 20))));
             Assert.That(rig.Player.Plays.Count, Is.EqualTo(playsAtRemoval));
             Assert.That(rig.AudioSession.Ends, Is.EqualTo(1));
             Assert.That(rig.TaskLifecycle.SubscriberCount, Is.Zero);

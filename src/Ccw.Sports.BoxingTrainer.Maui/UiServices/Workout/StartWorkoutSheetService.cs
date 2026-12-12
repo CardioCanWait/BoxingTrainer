@@ -10,7 +10,8 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 
 /// <summary>
 /// The single entry point every list and card calls when a workout is tapped: it opens the shared "Start Workout" pop-up (warm-up and cool-down switches, Start,
-/// Customize, See Summary) for that workout, with the current warm-up and any fighting cool-down replaced (<see cref="WorkoutLaunchService.WithCurrentWarmUp"/>), through <see cref="IAppNavigationService"/>, with the switches showing the saved choice. Keeping the call here means
+/// Customize, See Summary) through <see cref="IAppNavigationService"/>. Fresh workouts use the current warm-up draw; saved favorites preserve their exact snapshot
+/// and show optional-block switches from that snapshot. Keeping the call here means
 /// no list knows how the pop-up looks or what its buttons do, so all of them behave identically.
 /// </summary>
 public sealed class StartWorkoutSheetService(
@@ -31,10 +32,19 @@ public sealed class StartWorkoutSheetService(
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentNullException.ThrowIfNull(subtitle);
         ArgumentNullException.ThrowIfNull(plan);
-        return OpenAsync(title, subtitle, plan);
+        return OpenAsync(title, subtitle, plan, preservePlan: false);
     }
 
-    private async Task OpenAsync(string title, string subtitle, WorkoutPlan plan)
+    /// <summary>Opens a saved favorite without regenerating its plan; the switches reflect the saved optional blocks.</summary>
+    public Task ShowSavedAsync(string title, string subtitle, WorkoutPlan plan)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+        ArgumentNullException.ThrowIfNull(subtitle);
+        ArgumentNullException.ThrowIfNull(plan);
+        return OpenAsync(title, subtitle, plan, preservePlan: true);
+    }
+
+    private async Task OpenAsync(string title, string subtitle, WorkoutPlan plan, bool preservePlan)
     {
         var choice = UserPreferences.Default;
         try
@@ -46,15 +56,22 @@ public sealed class StartWorkoutSheetService(
             logger.Error(LogCategory, "The warm-up and cool-down choice could not be read.", exception);
         }
 
-        // The warm-up is the current draw, and stored workouts may still carry a cool-down with strikes; the pop-up shows what will be started.
-        var stored = plan;
-        plan = launcher.WithCurrentWarmUp(stored, choice.ExcludedTechniqueIds);
-        if (!ReferenceEquals(plan, stored))
+        if (preservePlan)
         {
-            // The caller summarised the replacement without the user's exclusions, which can shorten it.
-            subtitle = subtitle == texts.Summary(stored) ? texts.Summary(plan)
-                : subtitle == texts.SportSummary(stored) ? texts.SportSummary(plan)
-                : subtitle;
+            choice = choice.WithOptionalBlocks(plan.WarmUp is not null, plan.CoolDown is not null);
+        }
+        else
+        {
+            // Fresh workouts use the current warm-up draw; stored workouts may still carry a fighting cool-down.
+            var stored = plan;
+            plan = launcher.WithCurrentWarmUp(stored, choice.ExcludedTechniqueIds);
+            if (!ReferenceEquals(plan, stored))
+            {
+                // The caller summarised the replacement without the user's exclusions, which can shorten it.
+                subtitle = subtitle == texts.Summary(stored) ? texts.Summary(plan)
+                    : subtitle == texts.SportSummary(stored) ? texts.SportSummary(plan)
+                    : subtitle;
+            }
         }
 
         var closer = new PopupCloser();

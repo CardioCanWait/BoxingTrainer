@@ -15,6 +15,8 @@ internal sealed class WorkoutCheckpointDtoV1
 {
     public string? WorkoutPlanId { get; set; }
 
+    public string? HistoryEntryId { get; set; }
+
     public long? SavedAtMs { get; set; }
 
     public int? BlockIndex { get; set; }

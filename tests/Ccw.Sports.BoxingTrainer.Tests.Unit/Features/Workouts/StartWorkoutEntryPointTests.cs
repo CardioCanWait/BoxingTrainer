@@ -7,6 +7,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Domain.Validation;
@@ -218,6 +219,30 @@ public sealed class StartWorkoutEntryPointTests
         Assert.That(_shown!.Title, Is.EqualTo(row.Title));
         Assert.That(_shown.Subtitle, Is.EqualTo(row.Subtitle));
         await _navigation.DidNotReceive().NavigateToActiveWorkoutAsync();
+    }
+
+    [Test]
+    public async Task Favorite_StartUsesTheSavedPlanAndOptionalBlocksDespiteNewDrawAndPreferences()
+    {
+        var savedPlan = TestStartWorkout.SavedPlanWithChangedWarmUpDraw();
+        var (launcher, sheet) = TestStartWorkout.Create(_navigation, includeWarmUp: false, includeCoolDown: false);
+        var favorites = NewFavorites();
+        await favorites.Handle(new SaveFavoriteWorkoutCommand(savedPlan, "Saved snapshot"));
+        var viewModel = new FavoritesViewModel(favorites, new WorkoutTexts(), sheet, Substitute.For<IAppLogger>());
+        await viewModel.LoadCommand.ExecuteAsync(null);
+        await viewModel.OpenCommand.ExecuteAsync(viewModel.Rows.Single());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(_shown, Is.Not.Null);
+            Assert.That(_shown!.IncludeWarmUp, Is.True);
+            Assert.That(_shown.IncludeCoolDown, Is.True);
+            Assert.That(TestStartWorkout.HasDifferentWarmUpAtDefaultDraw(savedPlan), Is.True);
+        });
+
+        await _shown!.StartCommand.ExecuteAsync(null);
+
+        Assert.That(launcher.Pending, Is.EqualTo(savedPlan));
     }
 
     [Test]

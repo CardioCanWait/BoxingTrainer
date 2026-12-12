@@ -71,6 +71,7 @@ internal sealed class WorkoutRun
     // While a round repeats its calls: the drill it will carry on with, which a checkpoint records so that a recovered round does not repeat exercises.
     private int? _repeatingBefore;
     private string? _recordedEntryId;
+    private readonly string _historyEntryId;
     private bool _drillRunning;
     private int _spokenMove = -1;
     private int _calledMoves;
@@ -126,6 +127,7 @@ internal sealed class WorkoutRun
         _workoutOver = workoutOver;
         _explanation = WarmUpExplanation.For(plan, explainWarmUp);
         _plan = plan;
+        _historyEntryId = resumeFrom?.HistoryEntryId ?? Guid.NewGuid().ToString("N");
         _encouragement = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
         _roundCueRandom = new GenerationRandom(unchecked((int)time.GetUtcNow().Ticks)).Fork("round-cues");
         _cueStyle = cueStyle;
@@ -467,6 +469,7 @@ internal sealed class WorkoutRun
     {
         try
         {
+            await RecordHistoryAsync();
             await BeginSessionAsync();
             await TakeStartingPaceAsync();
             _publish(Snapshot());
@@ -505,12 +508,9 @@ internal sealed class WorkoutRun
             confirmedStop = _stopConfirmed;
         }
 
-        // Completed and confirmed stops are final: the checkpoint is removed. An interruption nobody confirmed (app shutdown, failure)
-        // keeps its last checkpoint so the workout can be offered again, and records no history yet.
-        // The session is written to the history before the checkpoint is removed: if that write fails, the checkpoint stays as the only
-        // way to get the session back (continuing it records it again).
-        var outcome = completed || confirmedStop ? await RecordHistoryAsync() : HistoryOutcome.NotFinal;
-        await CloseCheckpointsAsync(clear: outcome is HistoryOutcome.Recorded or HistoryOutcome.NothingToRecord);
+        // The plan is recorded at start. Finalizing updates that same entry, including an unconfirmed interruption, while preserving its checkpoint for recovery.
+        var outcome = await RecordHistoryAsync();
+        await CloseCheckpointsAsync(clear: (completed || confirmedStop) && outcome == HistoryOutcome.Recorded);
         _cts.Dispose();
         lock (_gate)
         {
@@ -625,8 +625,6 @@ internal sealed class WorkoutRun
 
     private enum HistoryOutcome
     {
-        NotFinal,
-        NothingToRecord,
         Recorded,
         Failed,
     }
@@ -636,19 +634,14 @@ internal sealed class WorkoutRun
         WorkoutHistoryEntry entry;
         lock (_gate)
         {
-            if (_clock.Elapsed <= TimeSpan.Zero)
-            {
-                return HistoryOutcome.NothingToRecord;
-            }
-
             try
             {
                 entry = new WorkoutHistoryEntry(
-                    Guid.NewGuid().ToString("N"),
+                    _historyEntryId,
                     _time.GetUtcNow(),
                     _plan.Sport,
                     _plan.Objective,
-                    _clock.Elapsed,
+                    _clock.Elapsed > TimeSpan.Zero ? _clock.Elapsed : TimeSpan.FromMilliseconds(1),
                     _state == WorkoutExecutionState.Completed ? WorkoutCompletionStatus.Completed : WorkoutCompletionStatus.EndedEarly,
                     _adjustments,
                     PureOptionalBlocks.SourceId(_plan.Id),
@@ -727,7 +720,7 @@ internal sealed class WorkoutRun
         var resting = running == WorkoutExecutionState.Resting;
         var drillIndex = resting ? 0 : _repeatingBefore ?? (_drillIndex >= 0 ? _drillIndex : _pastDrills ? _drillCount : 0);
         var inDrill = resting || _repeatingBefore is not null || _drillIndex < 0 || _countdownOrigin is null ? TimeSpan.Zero : elapsed - _countdownOrigin.Value;
-        return new WorkoutCheckpoint(_plan.Id, _time.GetUtcNow(), _blockIndex, running, paused, elapsed - _segmentStart, drillIndex, inDrill < TimeSpan.Zero ? TimeSpan.Zero : inDrill, elapsed, _pacePercent, _adjustments);
+        return new WorkoutCheckpoint(_plan.Id, _time.GetUtcNow(), _blockIndex, running, paused, elapsed - _segmentStart, drillIndex, inDrill < TimeSpan.Zero ? TimeSpan.Zero : inDrill, elapsed, _pacePercent, _adjustments, _historyEntryId);
     }
 
     /// <summary>One spoken confirmation of a pace change: waiting until the voice starts it or its cue ends without being said.</summary>

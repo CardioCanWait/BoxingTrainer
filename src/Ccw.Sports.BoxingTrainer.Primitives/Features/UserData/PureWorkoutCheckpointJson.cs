@@ -29,6 +29,7 @@ public static class PureWorkoutCheckpointJson
             Checkpoint = new WorkoutCheckpointDtoV1
             {
                 WorkoutPlanId = checkpoint.WorkoutPlanId,
+                HistoryEntryId = checkpoint.HistoryEntryId,
                 SavedAtMs = checkpoint.SavedAt.ToUnixTimeMilliseconds(),
                 BlockIndex = checkpoint.BlockIndex,
                 State = ToWire(checkpoint.State),
@@ -78,7 +79,8 @@ public static class PureWorkoutCheckpointJson
                 c.PacePercent ?? throw PureUserDataJsonReader.Missing("checkpoint.pacePercent"),
                 PureUserDataJsonReader.Items(c.PaceAdjustments, "checkpoint.paceAdjustments")
                     .Select(a => new PaceAdjustment(PureUserDataJsonReader.ToDuration(a.OffsetMs, "paceAdjustment.offsetMs"), a.PacePercent ?? throw PureUserDataJsonReader.Missing("paceAdjustment.pacePercent")))
-                    .ToList());
+                    .ToList(),
+                c.HistoryEntryId);
         }
         catch (DomainValidationException ex)
         {
