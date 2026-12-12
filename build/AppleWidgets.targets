@@ -35,7 +35,9 @@
     <CcwAppleWidgetsFrameworkSlice Condition="'$(CcwAppleWidgetsSdk)' == 'iphoneos'">$(CcwWidgetsNativeFrameworkDirectory)/ios-arm64</CcwAppleWidgetsFrameworkSlice>
     <CcwAppleWidgetsFrameworkSlice Condition="'$(CcwAppleWidgetsSdk)' == 'iphonesimulator'">$(CcwWidgetsNativeFrameworkDirectory)/ios-arm64_x86_64-simulator</CcwAppleWidgetsFrameworkSlice>
     <CcwAppleWidgetsSigningArguments Condition="'$(CcwAppleWidgetsSdk)' == 'iphonesimulator'">CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=&quot;-&quot;</CcwAppleWidgetsSigningArguments>
-    <CcwAppleWidgetsDestination Condition="'$(CcwAppleWidgetsSdk)' == 'iphonesimulator'">generic/platform=iOS Simulator</CcwAppleWidgetsDestination>
+    <!-- A named destination avoids Xcode's simulator placeholder, which has no OS version. Override on hosts without this simulator. -->
+    <CcwAppleWidgetsSimulatorDestination Condition="'$(CcwAppleWidgetsSimulatorDestination)' == ''">platform=iOS Simulator,name=iPhone 17,OS=latest</CcwAppleWidgetsSimulatorDestination>
+    <CcwAppleWidgetsDestination Condition="'$(CcwAppleWidgetsSdk)' == 'iphonesimulator'">$(CcwAppleWidgetsSimulatorDestination)</CcwAppleWidgetsDestination>
     <CcwAppleWidgetsDestination Condition="'$(CcwAppleWidgetsSdk)' == 'iphoneos'">generic/platform=iOS</CcwAppleWidgetsDestination>
     <CcwAppleWidgetsSigningArguments Condition="'$(CcwAppleWidgetsSdk)' == 'iphoneos'">CODE_SIGNING_ALLOWED=YES DEVELOPMENT_TEAM=&quot;$(CodesignTeamId)&quot; CODE_SIGN_IDENTITY=&quot;$(CodesignKey)&quot; PROVISIONING_PROFILE_SPECIFIER=&quot;$(CcwAppleWidgetsProvisioningProfile)&quot;</CcwAppleWidgetsSigningArguments>
     </PropertyGroup>
