@@ -81,6 +81,26 @@ internal static class WorkoutRecoveryHistoryAssertions
         Assert.That(history.Rows.All(row => row.FavoriteId is null), Is.True);
     }
 
+    public static async Task AssertLiveWorkoutRemainsProvisionalAsync(ExecutionTestRig rig, ActiveWorkoutCoordinator execution,
+        WorkoutPlan plan)
+    {
+        using var cts = new CancellationTokenSource();
+        var running = rig.Engine.Handle(new StartWorkoutCommand(plan), cts.Token);
+        await rig.Pump(TimeSpan.FromMilliseconds(100));
+        Assert.That(await execution.PendingCheckpointAsync(CancellationToken.None), Is.Null,
+            "the session is still in the get-ready lead-in before checkpointing begins");
+        var activeEntryId = execution.ActiveHistoryEntryId
+            ?? throw new InvalidOperationException("Expected the running plan to expose its history entry id.");
+
+        var history = CreateHistoryViewModel(rig, execution, new InMemoryFavoriteWorkoutsPort());
+        await history.LoadCommand.ExecuteAsync(null);
+        var stored = (await rig.History.ListAsync()).Single(entry => entry.Id == activeEntryId);
+
+        Assert.That(stored.IsFinalized, Is.False);
+        await cts.CancelAsync();
+        await rig.PumpUntilDone(running, TimeSpan.FromMinutes(5));
+    }
+
     public static async Task AssertRecoveryUsesStartedSnapshotAsync(ExecutionTestRig rig, ActiveWorkoutViewModel viewModel,
         WorkoutLaunchService launcher, IAlertDisplay alerts, WorkoutPlan plan)
     {

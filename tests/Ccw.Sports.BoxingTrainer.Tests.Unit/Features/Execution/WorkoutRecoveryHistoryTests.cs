@@ -118,6 +118,10 @@ public sealed class WorkoutRecoveryHistoryTests
     public Task TogglingOneRepeatedPlan_UpdatesEveryMatchingHistoryStar() =>
         WorkoutRecoveryHistoryAssertions.AssertRepeatedPlanStarsStaySynchronizedAsync(_rig, _execution, Plan);
 
+    [Test]
+    public Task LoadingHistoryDuringGetReady_KeepsTheLiveWorkoutProvisional() =>
+        WorkoutRecoveryHistoryAssertions.AssertLiveWorkoutRemainsProvisionalAsync(_rig, _execution, Plan);
+
     private Task FinishAsync(Task load) =>
         _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
 }

@@ -156,6 +156,9 @@ internal sealed class WorkoutRun
         }
     }
 
+    /// <summary>The history entry associated with this run's immutable started-plan snapshot.</summary>
+    internal string HistoryEntryId => _historyEntryId;
+
     /// <summary>True once the workout completed or was ended early.</summary>
     public bool IsOver
     {

@@ -40,7 +40,7 @@ public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWor
             try
             {
                 var checkpoint = await execution.PendingCheckpointAsync(CancellationToken.None);
-                await history.Handle(new ReconcileProvisionalWorkoutHistoryCommand(checkpoint, execution.IsRunning), CancellationToken.None);
+                await history.Handle(new ReconcileProvisionalWorkoutHistoryCommand(checkpoint, execution.ActiveHistoryEntryId), CancellationToken.None);
             }
             catch (UserDataStoreException exception)
             {

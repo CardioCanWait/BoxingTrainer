@@ -23,11 +23,11 @@ public sealed class WorkoutHistoryService(IWorkoutHistoryPort store)
     public async Task Handle(ReconcileProvisionalWorkoutHistoryCommand command, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(command);
-        var activeEntryId = command.WorkoutIsRunning ? command.Checkpoint?.HistoryEntryId : null;
+        var activeEntryId = command.ActiveHistoryEntryId;
         var entries = await store.ListAsync(ct).ConfigureAwait(false);
         foreach (var entry in entries.Where(entry => !entry.IsFinalized && entry.Id != activeEntryId))
         {
-            var checkpointMatches = !command.WorkoutIsRunning && command.Checkpoint?.HistoryEntryId == entry.Id;
+            var checkpointMatches = activeEntryId is null && command.Checkpoint?.HistoryEntryId == entry.Id;
             var checkpoint = checkpointMatches ? command.Checkpoint : null;
             var finalized = new WorkoutHistoryEntry(
                 entry.Id,

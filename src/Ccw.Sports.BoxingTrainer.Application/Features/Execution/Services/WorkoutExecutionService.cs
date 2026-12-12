@@ -51,6 +51,9 @@ public sealed class WorkoutExecutionService(
     /// <summary>Whether the current run is still executing, including its closing announcement and audio cleanup.</summary>
     public bool IsRunning => registry.IsRunning;
 
+    /// <summary>The history entry being recorded by the current run, if a run is active.</summary>
+    public string? ActiveHistoryEntryId => registry.ActiveHistoryEntryId;
+
     /// <summary>
     /// Runs the workout and completes when it reaches Completed or Interrupted. Cancelling <paramref name="cancellationToken"/>
     /// interrupts it (the returned task still completes normally with an Interrupted summary; the last checkpoint is kept).
