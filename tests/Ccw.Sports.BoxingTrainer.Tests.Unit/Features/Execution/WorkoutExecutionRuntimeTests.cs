@@ -474,15 +474,18 @@ public sealed class WorkoutExecutionRuntimeTests
     }
 
     [Test]
-    public async Task FailingHistoryStore_KeepsTheCheckpointSoTheSessionIsNotLost()
+    public async Task FailingInitialHistoryWrite_PreventsStartingWithoutARecoverablePlanSnapshot()
     {
         var rig = new ExecutionTestRig();
         rig.History.Failing = true;
-        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 6)))), Limit);
+        var execution = rig.Engine.Handle(new StartWorkoutCommand(Plan(SimpleRound("r1", 6))));
 
-        Assert.That(summary.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
-        Assert.That(summary.HistoryRecorded, Is.False);
-        Assert.That(rig.Checkpoints.Stored, Is.Not.Null);
+        Assert.ThrowsAsync<UserDataStoreException>(async () => await execution);
+        Assert.That(rig.AudioSession.Begins, Is.Zero);
+        Assert.That(rig.AudioSession.Ends, Is.Zero);
+        Assert.That(rig.Checkpoints.Stored, Is.Null);
+        Assert.That(rig.Checkpoints.Saves, Is.Empty);
+        Assert.That(await rig.History.ListAsync(), Is.Empty);
         Assert.That(rig.Checkpoints.ClearCalls, Is.EqualTo(0));
     }
 

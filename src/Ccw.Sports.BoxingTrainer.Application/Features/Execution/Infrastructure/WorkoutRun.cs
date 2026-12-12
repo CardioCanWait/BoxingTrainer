@@ -474,7 +474,16 @@ internal sealed class WorkoutRun
         Exception? runFailure = null;
         try
         {
-            await RecordHistoryAsync(isFinalized: false);
+            await RecordHistoryAsync(isFinalized: false, required: true);
+        }
+        catch
+        {
+            _cts.Dispose();
+            throw;
+        }
+
+        try
+        {
             await BeginSessionAsync();
             await TakeStartingPaceAsync();
             _publish(Snapshot());
@@ -689,7 +698,7 @@ internal sealed class WorkoutRun
         Failed,
     }
 
-    private async Task<HistoryOutcome> RecordHistoryAsync(bool isFinalized = true)
+    private async Task<HistoryOutcome> RecordHistoryAsync(bool isFinalized = true, bool required = false)
     {
         WorkoutHistoryEntry entry;
         lock (_gate)
@@ -709,7 +718,7 @@ internal sealed class WorkoutRun
                     _plan,
                     isFinalized: isFinalized);
             }
-            catch (DomainValidationException)
+            catch (DomainValidationException) when (!required)
             {
                 return HistoryOutcome.Failed;
             }
@@ -721,7 +730,7 @@ internal sealed class WorkoutRun
             _recordedEntryId = entry.Id;
             return HistoryOutcome.Recorded;
         }
-        catch (UserDataStoreException)
+        catch (UserDataStoreException) when (!required)
         {
             return HistoryOutcome.Failed;
         }
