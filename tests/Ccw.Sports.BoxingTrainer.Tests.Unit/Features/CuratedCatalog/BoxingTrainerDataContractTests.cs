@@ -7,6 +7,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.CuratedCatalog;
+using System.Text.Json;
 using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.CuratedCatalog;
@@ -40,6 +41,23 @@ public sealed class BoxingTrainerDataContractTests
         Assert.That(catalog.CatalogVersion, Is.GreaterThanOrEqualTo(1));
         Assert.That(catalog.Entries, Is.Not.Empty);
         Assert.That(catalog.Entries.Select(e => Path.Combine(SampleRoot, e.Path)), Has.All.Matches<string>(File.Exists));
+    }
+
+    [Test]
+    public void EveryPublishedWorkout_UsesObjectiveWireValuesSupportedByPreviouslyReleasedApps()
+    {
+        string[] legacyObjectiveWires =
+        [
+            "technique", "coordination", "speedAndExplosiveness", "power", "aerobicConditioning",
+            "highIntensityConditioning", "fightOriented", "mixedConditioning",
+        ];
+        var catalog = PureCuratedCatalogJson.Deserialize(File.ReadAllBytes(Path.Combine(SampleRoot, "catalog.json")));
+        foreach (var entry in catalog.Entries)
+        {
+            using var workout = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(SampleRoot, entry.Path)));
+            var objective = workout.RootElement.GetProperty("workout").GetProperty("objective").GetString();
+            Assert.That(legacyObjectiveWires, Does.Contain(objective), $"{entry.Id} must remain readable by already released apps");
+        }
     }
 
     [Test]

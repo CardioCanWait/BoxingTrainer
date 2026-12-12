@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 13,
+  "catalogVersion": 14,
   "workouts": [
     {
       "id": "boxing-aerobic",
@@ -18,24 +18,24 @@
     },
     {
       "id": "boxing-hiit",
-      "version": 1,
-      "path": "workouts/boxing-hiit-v1.json",
-      "sha256": "fc77b41136c4db430c2cec741ef06362133599a4b09a9e462008f7c222e0f01a",
-      "sizeBytes": 94348
+      "version": 2,
+      "path": "workouts/boxing-hiit-v2.json",
+      "sha256": "fbb2644466b124b5fd2c361cb0fa3ebc7047f7db2c8edd0ac4cf23b2f422808e",
+      "sizeBytes": 93880
     },
     {
       "id": "boxing-intermediate",
-      "version": 5,
-      "path": "workouts/boxing-intermediate-v5.json",
-      "sha256": "0666851656a7ebf990993b8cbc2f7822d29e47325f716dd3dbd6c15208d740aa",
-      "sizeBytes": 111963
+      "version": 6,
+      "path": "workouts/boxing-intermediate-v6.json",
+      "sha256": "98b341ce7d5f52c0d6b3b3baad1612cae2ae91a2a0254886eaf9d93d19f0e1bf",
+      "sizeBytes": 112979
     },
     {
       "id": "kickboxing-advanced",
-      "version": 7,
-      "path": "workouts/kickboxing-advanced-v7.json",
-      "sha256": "5a742e80fc60e7c7e39e6de9e4c308fde7bd6d4c613b3d03ae36c459e73f6d74",
-      "sizeBytes": 121125
+      "version": 8,
+      "path": "workouts/kickboxing-advanced-v8.json",
+      "sha256": "ae6cd6de9a4c1a97b4460e2bff2cdd84eee9d7c6a84fde1f8a7a513be08b4c91",
+      "sizeBytes": 122229
     },
     {
       "id": "kickboxing-beginner",
@@ -46,10 +46,10 @@
     },
     {
       "id": "kickboxing-hiit",
-      "version": 1,
-      "path": "workouts/kickboxing-hiit-v1.json",
-      "sha256": "c009853725c83c098103e0b2227f99e5591823cd75ee2f2e61686fcd963d3857",
-      "sizeBytes": 87133
+      "version": 2,
+      "path": "workouts/kickboxing-hiit-v2.json",
+      "sha256": "df9841ded6d2b1d9073378bddc759e349349668f50176118fa5cf5886b60faeb",
+      "sizeBytes": 86697
     },
     {
       "id": "kickboxing-intermediate",
@@ -74,17 +74,17 @@
     },
     {
       "id": "muay-thai-hiit",
-      "version": 1,
-      "path": "workouts/muay-thai-hiit-v1.json",
-      "sha256": "a474b692b7b165979e270e7e758e30c2c86ad19ad563480e5e4a09f6baa51312",
-      "sizeBytes": 92604
+      "version": 2,
+      "path": "workouts/muay-thai-hiit-v2.json",
+      "sha256": "ec462700ff2cd12c88500083220a8af84ae63e7d470e1953418406d02ec8139a",
+      "sizeBytes": 92144
     },
     {
       "id": "muay-thai-intermediate",
-      "version": 8,
-      "path": "workouts/muay-thai-intermediate-v8.json",
-      "sha256": "b5b0fce0e50a568d22d68600252d2d4bda45ef731a9f4d04b4f7281264e49ad2",
-      "sizeBytes": 109758
+      "version": 9,
+      "path": "workouts/muay-thai-intermediate-v9.json",
+      "sha256": "10ad706a17018ce3526a9ad9a3332613c2fc091d5681d8d097849ac4510c7495",
+      "sizeBytes": 110758
     }
   ]
 }
