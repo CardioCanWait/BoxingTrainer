@@ -4,6 +4,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Home.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Planning;
@@ -56,7 +57,7 @@ public sealed class StartWorkoutEntryPointTests
     {
         var clock = time ?? new MutableClock(DateTimeOffset.UnixEpoch);
         var preferences = Preferences();
-        var catalog = new WorkoutCatalogService(preferences, Planning(), clock, AdaptationFixtures.Service());
+        var catalog = new WorkoutCatalogService(preferences, Planning(), AdaptationFixtures.Service());
         var proposals = new DailyHomeWorkoutProposalService(curated, catalog, preferences, clock);
         return new HomeViewModel(proposals, new WorkoutTexts(), _launcher, _sheet, _navigation, Substitute.For<IAppLogger>());
     }
@@ -68,7 +69,7 @@ public sealed class StartWorkoutEntryPointTests
     private CatalogViewModel CreateCatalogViewModel(CuratedCatalogService? curatedCatalog = null)
     {
         var preferences = Preferences();
-        var catalog = new WorkoutCatalogService(preferences, Planning(), new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
+        var catalog = new WorkoutCatalogService(preferences, Planning(), AdaptationFixtures.Service());
         var source = curatedCatalog ?? new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache());
         var curated = new CuratedBrowseService(source, preferences);
         return new CatalogViewModel(catalog, curated, NewFavorites(), new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
@@ -175,6 +176,31 @@ public sealed class StartWorkoutEntryPointTests
         Assert.That(viewModel.HasFailed, Is.False);
         await _navigation.DidNotReceive().NavigateToActiveWorkoutAsync();
         Assert.That(_launcher.Pending, Is.Null);
+    }
+
+    [Test]
+    public async Task WorkoutCatalog_UsesFocusRestDefaultsAndFreshSeedsForExplicitGeneration()
+    {
+        var catalog = new WorkoutCatalogService(Preferences(), Planning(), AdaptationFixtures.Service());
+        var restByTemplate = new Dictionary<string, TimeSpan>
+        {
+            ["power-rounds"] = TimeSpan.FromSeconds(90),
+            ["aerobic-base"] = TimeSpan.FromSeconds(45),
+            ["interval-burner"] = TimeSpan.FromSeconds(30),
+            ["technique-basics"] = TimeSpan.FromSeconds(45),
+        };
+
+        foreach (var (templateId, expectedRest) in restByTemplate)
+        {
+            var plan = await catalog.Handle(new PlanTemplateWorkoutQuery(templateId, CombatSport.Boxing, Seed: 4));
+            Assert.That(plan.Rounds.Take(plan.Rounds.Length - 1).Select(round => round.RestAfter),
+                Has.All.EqualTo(expectedRest), templateId);
+        }
+
+        var first = await catalog.Handle(new PlanTemplateWorkoutQuery("technique-basics", CombatSport.Boxing));
+        var second = await catalog.Handle(new PlanTemplateWorkoutQuery("technique-basics", CombatSport.Boxing));
+        Assert.That(second.RandomSeed, Is.Not.EqualTo(first.RandomSeed));
+        Assert.That(second.Id, Is.Not.EqualTo(first.Id));
     }
 
     [Test]

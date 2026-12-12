@@ -33,6 +33,10 @@ public static class PureWorkoutTemplateCatalog
     /// Builds the planner request from the shared focus defaults and the user's sport, equipment, warm-up, cooldown and technique exclusions.
     /// </summary>
     public static WorkoutPlanRequest ToRequest(WorkoutTemplate template, UserPreferences preferences, int seed)
+        => PureCustomWorkoutRequest.ToRequest(ToOptions(template, preferences), seed);
+
+    /// <summary>Returns the shared focus defaults and user selections used by both customization and generated catalog workouts.</summary>
+    public static CustomWorkoutOptions ToOptions(WorkoutTemplate template, UserPreferences preferences)
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(preferences);
@@ -43,7 +47,7 @@ public static class PureWorkoutTemplateCatalog
             Sport = preferences.TemplateSport,
             SeedSport = preferences.TemplateSport,
         };
-        return PureCustomWorkoutRequest.ToRequest(PureCustomWorkoutRequest.ForFocus(defaults, template.Objective), seed);
+        return PureCustomWorkoutRequest.ForFocus(defaults, template.Objective);
     }
 
     /// <summary>Stable plan id for a template planned with the given seed.</summary>

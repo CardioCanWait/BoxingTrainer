@@ -6,8 +6,8 @@ namespace Ccw.Sports.BoxingTrainer.Adapters.Driven.Features.UserData.Infrastruct
 
 /// <summary>
 /// <see cref="IWorkoutHistoryPort"/> over a single JSON file (<c>workout-history.json</c>) in the <see cref="UserDataStorageLocation"/>. The whole
-/// log is rewritten atomically on every append; all session summaries are retained, while only the newest 100 entries retain their full plan snapshots.
-/// Ordering, upsert and snapshot-retention rules come from <see cref="PureUserDataCollections"/>, the format from <see cref="PureWorkoutHistoryJson"/>.
+/// log is rewritten atomically on every append. Every stored session and its plan snapshot are retained. Ordering and upsert rules come from
+/// <see cref="PureUserDataCollections"/>, the format from <see cref="PureWorkoutHistoryJson"/>.
 /// Fully offline. Register as a singleton.
 /// </summary>
 public sealed class WorkoutHistoryAdapter(UserDataStorageLocation location) : IWorkoutHistoryPort
@@ -30,7 +30,7 @@ public sealed class WorkoutHistoryAdapter(UserDataStorageLocation location) : IW
         return _file.UpdateAsync(
             PureWorkoutHistoryJson.Deserialize,
             Empty,
-            current => PureWorkoutHistoryJson.Serialize(PureUserDataCollections.LimitHistoryPlanSnapshots(PureUserDataCollections.UpsertHistory(current, entry))),
+            current => PureWorkoutHistoryJson.Serialize(PureUserDataCollections.UpsertHistory(current, entry)),
             cancellationToken);
     }
 }

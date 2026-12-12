@@ -56,7 +56,7 @@ public sealed class SportChoiceScreensTests
 
     private CatalogViewModel Templates(InMemoryFavoriteWorkoutsPort? favoriteStore = null, InMemoryCuratedCache? curatedCache = null)
     {
-        var catalog = new WorkoutCatalogService(_preferences, new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()), new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
+        var catalog = new WorkoutCatalogService(_preferences, new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()), AdaptationFixtures.Service());
         var curated = new CuratedBrowseService(new CuratedCatalogService(new FakeCatalogSource { Online = false }, curatedCache ?? new InMemoryCuratedCache()), _preferences);
         var favorites = TestFavoriteWorkouts.Service(favoriteStore ?? new InMemoryFavoriteWorkoutsPort(), new MutableClock(DateTimeOffset.UnixEpoch));
         return new CatalogViewModel(catalog, curated, favorites, new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());

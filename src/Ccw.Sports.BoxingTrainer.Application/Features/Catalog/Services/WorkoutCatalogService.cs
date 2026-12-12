@@ -10,15 +10,16 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 
 /// <summary>
 /// Backs workout generation actions: exposes one recipe per focus, switches between the sports the user trains, and plans on the picked sport with
-/// the shared focus defaults and the user's equipment and technique preferences.
+/// the shared focus defaults and the user's equipment and technique preferences. Explicit generation gets a fresh seed; daily proposals pass their stable seed.
 /// </summary>
-public sealed class WorkoutCatalogService(UserPreferencesService preferences, WorkoutPlanningService planning, TimeProvider time, FeedbackAdaptationService adaptation)
+public sealed class WorkoutCatalogService(UserPreferencesService preferences, WorkoutPlanningService planning, FeedbackAdaptationService adaptation)
 {
     /// <summary>Returns one generation recipe per canonical focus.</summary>
     public ImmutableArray<WorkoutTemplate> Handle(GetTemplateCatalogQuery query)
@@ -60,9 +61,11 @@ public sealed class WorkoutCatalogService(UserPreferencesService preferences, Wo
         }
 
         var planningPreferences = query.Sport is null ? prefs : prefs.WithTemplateSport(sport);
-        var seed = query.Seed ?? PureWorkoutSeed.SeedForDay(time.GetUtcNow());
-        var request = PureWorkoutTemplateCatalog.ToRequest(template, planningPreferences, seed);
+        var seed = query.Seed ?? Random.Shared.Next();
+        var options = PureWorkoutTemplateCatalog.ToOptions(template, planningPreferences);
+        var request = PureCustomWorkoutRequest.ToRequest(options, seed);
         var settings = await adaptation.Handle(new GetAdaptationProfileQuery(), ct).ConfigureAwait(false);
-        return planning.Handle(new PlanWorkoutQuery(request.WithComboLengthStep(settings.ComboLengthStep), PureWorkoutTemplateCatalog.PlanId(template, planningPreferences, seed), template.Id)).Plan;
+        var plan = planning.Handle(new PlanWorkoutQuery(request.WithComboLengthStep(settings.ComboLengthStep), PureWorkoutTemplateCatalog.PlanId(template, planningPreferences, seed), template.Id)).Plan;
+        return PureWorkoutRestOverride.Apply(plan, options.Rest);
     }
 }

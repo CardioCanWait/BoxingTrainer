@@ -8,31 +8,6 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.UserData;
 /// </summary>
 public static class PureUserDataCollections
 {
-    /// <summary>Maximum number of the newest history entries that retain full plan snapshots.</summary>
-    public const int HistoryPlanSnapshotLimit = 100;
-
-    /// <summary>Keeps all history records while retaining snapshots only for the newest <paramref name="maximumSnapshots"/> entries.</summary>
-    public static IReadOnlyList<WorkoutHistoryEntry> LimitHistoryPlanSnapshots(IEnumerable<WorkoutHistoryEntry> entries, int maximumSnapshots = HistoryPlanSnapshotLimit)
-    {
-        ArgumentNullException.ThrowIfNull(entries);
-        if (maximumSnapshots < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(maximumSnapshots));
-        }
-
-        var snapshotsKept = 0;
-        return OrderHistory(entries).Select(entry =>
-        {
-            if (entry.Plan is null || snapshotsKept++ < maximumSnapshots)
-            {
-                return entry;
-            }
-
-            return new WorkoutHistoryEntry(entry.Id, entry.CompletedAt, entry.Sport, entry.Objective, entry.Duration, entry.Status,
-                entry.PaceAdjustments, entry.WorkoutPlanId, entry.FinalPacePercent);
-        }).ToList();
-    }
-
     /// <summary>Returns <paramref name="existing"/> with <paramref name="entry"/> added or replacing the entry of the same id, newest first.</summary>
     public static IReadOnlyList<WorkoutHistoryEntry> UpsertHistory(IEnumerable<WorkoutHistoryEntry> existing, WorkoutHistoryEntry entry)
     {

@@ -130,20 +130,18 @@ public sealed class UserDataJsonTests
     }
 
     [Test]
-    public void History_SnapshotRetention_KeepsAllEntriesButLimitsFullPlans()
+    public void History_MoreThanOneHundredSnapshots_RoundTripWithoutLosingPlans()
     {
         var plan = WorkoutPlanFixtures.CalledWorkout();
-        var entries = Enumerable.Range(0, PureUserDataCollections.HistoryPlanSnapshotLimit + 2)
+        var entries = Enumerable.Range(0, 102)
             .Select(index => new WorkoutHistoryEntry($"h{index}", UserDataFixtures.Noon.AddMinutes(index), plan.Sport, plan.Objective,
                 TimeSpan.FromMinutes(1), WorkoutCompletionStatus.Completed, workoutPlanId: plan.Id, plan: plan))
             .ToArray();
 
-        var retained = PureUserDataCollections.LimitHistoryPlanSnapshots(entries);
+        var restored = PureWorkoutHistoryJson.Deserialize(PureWorkoutHistoryJson.Serialize(entries));
 
-        Assert.That(retained, Has.Count.EqualTo(entries.Length));
-        Assert.That(retained.Count(entry => entry.Plan is not null), Is.EqualTo(PureUserDataCollections.HistoryPlanSnapshotLimit));
-        Assert.That(retained.Take(PureUserDataCollections.HistoryPlanSnapshotLimit).All(entry => entry.Plan is not null), Is.True);
-        Assert.That(retained.TakeLast(2).All(entry => entry.Plan is null), Is.True);
+        Assert.That(restored, Is.EqualTo(entries));
+        Assert.That(restored.All(entry => entry.Plan == plan), Is.True);
     }
 
     [Test]

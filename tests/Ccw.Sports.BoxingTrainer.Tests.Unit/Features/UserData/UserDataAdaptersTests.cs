@@ -1,6 +1,8 @@
 using Ccw.Sports.BoxingTrainer.Adapters.Driven.Features.UserData.Infrastructure;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.UserData;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
@@ -122,6 +124,31 @@ public sealed class UserDataAdaptersTests
 
         Assert.That(reloaded.Select(e => e.Id), Is.EqualTo(new[] { "new", "mid", "old" }));
         Assert.That(reloaded[1], Is.EqualTo(UserDataFixtures.History("mid", UserDataFixtures.Noon.AddDays(-1), WorkoutCompletionStatus.EndedEarly)));
+    }
+
+    [Test]
+    public async Task History_OverOneHundredPlansRemainStored_AndTheOldestCanBeFavorited()
+    {
+        var plan = WorkoutPlanFixtures.CalledWorkout();
+        var history = new WorkoutHistoryAdapter(_location);
+        for (var index = 0; index < 102; index++)
+        {
+            await history.AppendAsync(new WorkoutHistoryEntry($"h{index:000}", UserDataFixtures.Noon.AddMinutes(index), plan.Sport, plan.Objective,
+                TimeSpan.FromMinutes(1), WorkoutCompletionStatus.Completed, workoutPlanId: plan.Id, plan: plan));
+        }
+
+        var oldest = (await new WorkoutHistoryAdapter(_location).ListAsync()).Last();
+        var favorites = new FavoriteWorkoutsAdapter(_location);
+        var saved = new FavoriteWorkout("oldest-plan", UserDataFixtures.Noon, oldest.Plan!);
+        await favorites.SaveAsync(saved);
+        var restoredFavorite = await favorites.FindAsync(saved.Id);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(oldest.Id, Is.EqualTo("h000"));
+            Assert.That(oldest.Plan, Is.EqualTo(plan));
+            Assert.That(restoredFavorite, Is.EqualTo(saved));
+        });
     }
 
     [Test]

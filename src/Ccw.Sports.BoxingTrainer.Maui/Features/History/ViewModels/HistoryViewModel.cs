@@ -5,7 +5,6 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
-using Ccw.Sports.BoxingTrainer.Primitives.Features.UserData;
 using Ccw.Foundation.Logging.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -16,8 +15,6 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.History.ViewModels;
 public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWorkoutsService favorites, WorkoutTexts texts, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "History";
-    private const int MaxEntries = PureUserDataCollections.HistoryPlanSnapshotLimit;
-
     [ObservableProperty]
     private IReadOnlyList<HistoryRow> rows = [];
 
@@ -37,7 +34,7 @@ public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWor
         HasFavoriteFailed = false;
         try
         {
-            var entries = await history.Handle(new GetWorkoutHistoryQuery(MaxEntries), CancellationToken.None);
+            var entries = await history.Handle(new GetWorkoutHistoryQuery(), CancellationToken.None);
             IReadOnlyList<FavoriteWorkout> saved;
             try
             {
