@@ -235,22 +235,6 @@ public sealed class UserDataAdaptersTests
     }
 
     [Test]
-    public async Task Favorites_ReplaceIfUnchanged_ChangesOnlyTheOneAsReadAndNeverAddsOne()
-    {
-        var adapter = new FavoriteWorkoutsAdapter(_location);
-        await adapter.SaveAsync(UserDataFixtures.Favorite("f", name: "A"));
-        var asRead = (await adapter.FindAsync("f"))!;
-        var gone = UserDataFixtures.Favorite("gone", name: "C");
-
-        var replaced = await adapter.ReplaceIfUnchangedAsync(asRead, UserDataFixtures.Favorite("f", name: "B"));
-        var tooLate = await adapter.ReplaceIfUnchangedAsync(asRead, UserDataFixtures.Favorite("f", name: "D"));
-
-        Assert.That((replaced!.Name, tooLate!.Name), Is.EqualTo(("B", "B")));
-        Assert.That(await adapter.ReplaceIfUnchangedAsync(gone, gone), Is.Null);
-        Assert.That((await new FavoriteWorkoutsAdapter(_location).ListAsync()).Select(f => f.Name), Is.EqualTo(new[] { "B" }));
-    }
-
-    [Test]
     public async Task Favorites_AddIfPlanAbsent_KeepsExistingAndIsAtomicUnderOverlap()
     {
         var plan = WorkoutPlanFixtures.Workout();

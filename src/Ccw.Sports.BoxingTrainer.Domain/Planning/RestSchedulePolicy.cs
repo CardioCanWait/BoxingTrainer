@@ -3,8 +3,8 @@ using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 namespace Ccw.Sports.BoxingTrainer.Domain.Planning;
 
 /// <summary>
-/// Chooses the rest after a training round. The base rest follows the round objective (short for aerobic work, longer for explosive speed and power
-/// efforts, one minute for fight-oriented rounds as in competition), then scales with intensity and skill: harder workouts and beginners rest longer,
+/// Chooses the rest after a training round. The base rest follows the round focus (short for aerobic and interval work, longer for deliberate speed and power
+/// efforts), then scales with intensity and skill: harder workouts and beginners rest longer,
 /// advanced athletes slightly shorter. Values are rounded to 5 seconds and clamped to 20 s .. 3 min. The numbers are scheduling data, not a claim that
 /// a rest "develops" a particular physiological capacity. Pure and deterministic.
 /// </summary>

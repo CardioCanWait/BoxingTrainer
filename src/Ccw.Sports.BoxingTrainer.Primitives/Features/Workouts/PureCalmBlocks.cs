@@ -36,8 +36,8 @@ public static class PureCalmBlocks
         var matrix = TransitionMatrix.Create(TechniqueCatalog.Default, ruleset, plan.SkillLevel);
         var emphasis = PureExclusionEmphasis.For(excludedTechniqueIds);
         var source = Unmarked(plan.Id);
-        var warmUpPlanner = new WarmUpCoolDownPlanner(matrix, PureWorkoutStyle.StableSeed($"{source}|{plan.RandomSeed}|{draw}"), emphasis: emphasis);
-        var coolDownPlanner = new WarmUpCoolDownPlanner(matrix, plan.RandomSeed ?? PureWorkoutStyle.StableSeed(source), emphasis: emphasis);
+        var warmUpPlanner = new WarmUpCoolDownPlanner(matrix, StableSeed($"{source}|{plan.RandomSeed}|{draw}"), emphasis: emphasis);
+        var coolDownPlanner = new WarmUpCoolDownPlanner(matrix, plan.RandomSeed ?? StableSeed(source), emphasis: emphasis);
         // The new block keeps the old one's id, which is already unique within the workout.
         var warmUp = plan.WarmUp is { } w ? warmUpPlanner.WarmUp(w.Id, plan.Intensity, w.RestAfter) : null;
         var coolDown = oldCoolDown is null ? plan.CoolDown : coolDownPlanner.CoolDown(oldCoolDown.Id, plan.Intensity);
@@ -48,7 +48,7 @@ public static class PureCalmBlocks
 
         var exercises = new[] { warmUp, coolDown }.SelectMany(block => block?.Drills ?? []).SelectMany(drill => drill.Techniques).Select(call => call.TechniqueId);
         return new WorkoutPlan(
-            $"{source}{Mark}{PureWorkoutStyle.StableSeed(string.Join(',', exercises)):x8}", plan.Sport, plan.RulesetId, plan.Objective, plan.SkillLevel, plan.TrainingMode, plan.Intensity, plan.Rounds,
+            $"{source}{Mark}{StableSeed(string.Join(',', exercises)):x8}", plan.Sport, plan.RulesetId, plan.Objective, plan.SkillLevel, plan.TrainingMode, plan.Intensity, plan.Rounds,
             warmUp,
             coolDown,
             plan.TemplateId, plan.GeneratorVersion, plan.RuleSetVersion, plan.RandomSeed);
@@ -76,4 +76,8 @@ public static class PureCalmBlocks
 
     private static bool HoldsOnly(RoundPlan block, TechniqueCategory category) =>
         block.Drills.All(drill => drill.Techniques.All(call => call.Category == category));
+
+    /// <summary>Stable FNV-1a seed for the deterministic warm-up and cool-down draw.</summary>
+    private static int StableSeed(string text) =>
+        unchecked((int)text.Aggregate(2166136261u, (hash, character) => (hash ^ character) * 16777619u));
 }
