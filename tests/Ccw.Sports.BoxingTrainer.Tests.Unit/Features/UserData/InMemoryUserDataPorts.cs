@@ -1,13 +1,7 @@
-using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
-using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
-using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
-using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
-using Ccw.Sports.BoxingTrainer.Domain.Validation;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.UserData;
-using NSubstitute;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData;
 
@@ -51,9 +45,7 @@ internal sealed class InMemoryWorkoutHistoryPort : IWorkoutHistoryPort
 internal static class TestFavoriteWorkouts
 {
     public static FavoriteWorkoutsService Service(
-        IFavoriteWorkoutsPort port, TimeProvider? time = null, IUserPreferencesPort? preferences = null, IAppLogger? logger = null) =>
-        new(port, time ?? TimeProvider.System, new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()),
-            new UserPreferencesService(preferences ?? new InMemoryUserPreferencesPort()), logger ?? Substitute.For<IAppLogger>());
+        IFavoriteWorkoutsPort port, TimeProvider? time = null) => new(port, time ?? TimeProvider.System);
 }
 
 /// <summary>In-memory <see cref="IFavoriteWorkoutsPort"/> using the same ordering rules as the real adapter.</summary>

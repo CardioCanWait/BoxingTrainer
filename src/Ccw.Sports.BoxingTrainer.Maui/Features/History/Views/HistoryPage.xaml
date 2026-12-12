@@ -7,20 +7,26 @@
              x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.History.Views.HistoryPage"
              x:DataType="vm:HistoryViewModel"
              Title="{x:Static res:AppResources.TabHistory}">
-    <Grid>
-        <VerticalStackLayout IsVisible="{Binding HasFailed}" Spacing="{StaticResource SpacingMd}" Margin="{StaticResource EmptyStateMargin}" VerticalOptions="Center">
+    <Grid RowDefinitions="Auto,*">
+        <VerticalStackLayout Grid.RowSpan="2" IsVisible="{Binding HasFailed}" Spacing="{StaticResource SpacingMd}" Margin="{StaticResource EmptyStateMargin}" VerticalOptions="Center">
             <Label Text="{x:Static res:AppResources.HomeLoadFailed}" Style="{StaticResource EmptyStateText}" />
             <Button Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
         </VerticalStackLayout>
-        <Label IsVisible="{Binding IsEmpty}" Text="{x:Static res:AppResources.HistoryEmpty}" Style="{StaticResource EmptyStateText}" />
-        <CollectionView ItemsSource="{Binding Rows}" SelectionMode="None">
+        <Label Grid.Row="0" IsVisible="{Binding HasFavoriteFailed}" Text="{x:Static res:AppResources.HomeLoadFailed}" Style="{StaticResource ErrorText}" Margin="{StaticResource PagePadding}" />
+        <Label Grid.RowSpan="2" IsVisible="{Binding IsEmpty}" Text="{x:Static res:AppResources.HistoryEmpty}" Style="{StaticResource EmptyStateText}" />
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Rows}" SelectionMode="None">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="ui:HistoryRow">
                     <Border Style="{StaticResource ListItemCard}">
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}">
+                        <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}">
                             <Label Text="{Binding Title}" Style="{StaticResource RowTitle}" />
                             <Label Grid.Row="1" Text="{Binding Detail}" Style="{StaticResource RowSubtitle}" />
                             <Label Grid.RowSpan="2" Grid.Column="1" Text="{Binding Status}" Style="{StaticResource RowMeta}" VerticalOptions="Center" />
+                            <Button Grid.RowSpan="2" Grid.Column="2" Text="{Binding FavoriteGlyph}" Style="{StaticResource InlineAccentButton}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=ToggleFavoriteCommand, x:DataType=vm:HistoryViewModel}"
+                                    CommandParameter="{Binding .}" MinimumWidthRequest="48" MinimumHeightRequest="48"
+                                    IsVisible="{Binding HasPlan}"
+                                    SemanticProperties.Description="{Binding FavoriteAccessibilityName}" />
                         </Grid>
                     </Border>
                 </DataTemplate>

@@ -5,8 +5,8 @@ namespace Ccw.Sports.BoxingTrainer.Domain.UserData;
 
 /// <summary>
 /// One finished (or abandoned) training session as shown in the history and consumed by the feedback and recommendation logic: when it ended,
-/// the sport and objective, how long the user actually trained, every pace change and whether the plan was completed. It deliberately holds no
-/// copy of the plan; <see cref="WorkoutPlanId"/> only links to it. The timestamp is normalised to UTC with whole milliseconds so the stored form
+/// the sport and objective, how long the user actually trained, every pace change and whether the plan was completed. New entries retain the exact
+/// immutable plan that was started so history can reproduce and favorite it; older entries may have no plan. The timestamp is normalised to UTC with whole milliseconds so the stored form
 /// round-trips exactly. Persisted through <c>IWorkoutHistoryPort</c>; entries are identified by <see cref="Id"/>.
 /// </summary>
 public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
@@ -21,7 +21,8 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
         WorkoutCompletionStatus status,
         IEnumerable<PaceAdjustment>? paceAdjustments = null,
         string? workoutPlanId = null,
-        int? finalPacePercent = null)
+        int? finalPacePercent = null,
+        WorkoutPlan? plan = null)
     {
         Id = Guard.NotBlank(id, nameof(id));
         CompletedAt = Guard.UtcMilliseconds(completedAt);
@@ -32,6 +33,12 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
         PaceAdjustments = ValidateTimeline(ImmutableLists.Snapshot(paceAdjustments ?? [], nameof(paceAdjustments), requireNonEmpty: false), Duration);
         WorkoutPlanId = workoutPlanId is null ? null : Guard.NotBlank(workoutPlanId, nameof(workoutPlanId)).Trim();
         FinalPacePercent = finalPacePercent is { } pace ? Guard.InRange(pace, PaceAdjustment.MinPacePercent, int.MaxValue, nameof(finalPacePercent)) : null;
+        if (plan is not null && (plan.Sport != Sport || plan.Objective != Objective))
+        {
+            throw new DomainValidationException("plan must match the history sport and objective.");
+        }
+
+        Plan = plan;
     }
 
     private static ImmutableArray<PaceAdjustment> ValidateTimeline(ImmutableArray<PaceAdjustment> adjustments, TimeSpan duration)
@@ -82,6 +89,9 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
     /// <summary>Pace the session was running at when it ended, in hundredths of the normal pace; null for sessions recorded before this was kept.</summary>
     public int? FinalPacePercent { get; }
 
+    /// <summary>The exact immutable workout plan started for this session; null for legacy entries recorded before plan snapshots were stored.</summary>
+    public WorkoutPlan? Plan { get; }
+
     /// <inheritdoc />
     public bool Equals(WorkoutHistoryEntry? other) =>
         other is not null
@@ -93,9 +103,10 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
         && Status == other.Status
         && WorkoutPlanId == other.WorkoutPlanId
         && FinalPacePercent == other.FinalPacePercent
+        && Equals(Plan, other.Plan)
         && ImmutableLists.SequenceEqual(PaceAdjustments, other.PaceAdjustments);
 
     /// <inheritdoc />
     public override int GetHashCode() =>
-        HashCode.Combine(Id, CompletedAt, Sport, Objective, Duration, Status, WorkoutPlanId, HashCode.Combine(FinalPacePercent, ImmutableLists.Hash(PaceAdjustments)));
+        HashCode.Combine(Id, CompletedAt, Sport, Objective, Duration, Status, WorkoutPlanId, HashCode.Combine(FinalPacePercent, ImmutableLists.Hash(PaceAdjustments), Plan));
 }

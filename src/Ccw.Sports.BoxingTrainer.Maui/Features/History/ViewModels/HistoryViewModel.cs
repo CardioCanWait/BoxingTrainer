@@ -1,5 +1,9 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Foundation.Logging.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -8,7 +12,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.History.ViewModels;
 
 /// <summary>View model of the history list: the most recent finished or ended workouts, newest first, read from <see cref="WorkoutHistoryService"/>.</summary>
-public partial class HistoryViewModel(WorkoutHistoryService history, WorkoutTexts texts, IAppLogger logger) : ObservableObject
+public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWorkoutsService favorites, WorkoutTexts texts, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "History";
     private const int MaxEntries = 100;
@@ -22,13 +26,30 @@ public partial class HistoryViewModel(WorkoutHistoryService history, WorkoutText
     [ObservableProperty]
     private bool hasFailed;
 
+    [ObservableProperty]
+    private bool hasFavoriteFailed;
+
     [RelayCommand]
     private async Task LoadAsync()
     {
         HasFailed = false;
+        HasFavoriteFailed = false;
         try
         {
-            Rows = texts.CreateHistoryRows(await history.Handle(new GetWorkoutHistoryQuery(MaxEntries), CancellationToken.None));
+            var entries = await history.Handle(new GetWorkoutHistoryQuery(MaxEntries), CancellationToken.None);
+            IReadOnlyList<FavoriteWorkout> saved;
+            try
+            {
+                saved = await favorites.Handle(new GetFavoriteWorkoutsQuery(), CancellationToken.None);
+            }
+            catch (Exception exception)
+            {
+                logger.Error(LogCategory, "Loading favorites for history failed.", exception);
+                saved = [];
+                HasFavoriteFailed = true;
+            }
+
+            Rows = texts.CreateHistoryRows(entries, saved);
         }
         catch (Exception exception)
         {
@@ -38,5 +59,29 @@ public partial class HistoryViewModel(WorkoutHistoryService history, WorkoutText
         }
 
         IsEmpty = !HasFailed && Rows.Count == 0;
+    }
+
+    [RelayCommand]
+    private async Task ToggleFavoriteAsync(HistoryRow? row)
+    {
+        if (row?.Plan is not { } plan) return;
+        try
+        {
+            if (row.FavoriteId is { } id)
+            {
+                await favorites.Handle(new RemoveFavoriteWorkoutCommand(id), CancellationToken.None);
+                row.FavoriteId = null;
+            }
+            else
+            {
+                var saved = await favorites.Handle(new SaveFavoriteWorkoutCommand(plan), CancellationToken.None);
+                row.FavoriteId = saved.Id;
+            }
+        }
+        catch (Exception exception)
+        {
+            logger.Error(LogCategory, "Changing the history favorite failed.", exception);
+            HasFavoriteFailed = true;
+        }
     }
 }

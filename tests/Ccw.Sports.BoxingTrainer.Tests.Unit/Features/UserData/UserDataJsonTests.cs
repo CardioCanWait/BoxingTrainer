@@ -104,6 +104,21 @@ public sealed class UserDataJsonTests
     }
 
     [Test]
+    public void History_StartedPlanSnapshot_RoundTripsExactlyAndLegacyEntryStillLoads()
+    {
+        var plain = UserDataFixtures.History("h1");
+        var plan = WorkoutPlanFixtures.CalledWorkout();
+        var withPlan = new WorkoutHistoryEntry(plain.Id, plain.CompletedAt, plan.Sport, plan.Objective, plain.Duration, plain.Status,
+            plain.PaceAdjustments, plan.Id, plain.FinalPacePercent, plan);
+
+        var restored = PureWorkoutHistoryJson.Deserialize(PureWorkoutHistoryJson.Serialize([withPlan])).Single();
+
+        Assert.That(restored.Plan, Is.EqualTo(plan));
+        Assert.That(PureWorkoutPlanJson.Deserialize(PureWorkoutPlanJson.Serialize(restored.Plan!)), Is.EqualTo(plan));
+        Assert.That(PureWorkoutHistoryJson.Deserialize(HistoryV1).Single().Plan, Is.Null);
+    }
+
+    [Test]
     public void History_Empty_RoundTrips()
     {
         Assert.That(PureWorkoutHistoryJson.Deserialize(PureWorkoutHistoryJson.Serialize([])), Is.Empty);

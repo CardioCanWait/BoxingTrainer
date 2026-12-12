@@ -652,7 +652,8 @@ internal sealed class WorkoutRun
                     _state == WorkoutExecutionState.Completed ? WorkoutCompletionStatus.Completed : WorkoutCompletionStatus.EndedEarly,
                     _adjustments,
                     PureOptionalBlocks.SourceId(_plan.Id),
-                    _pacePercent);
+                    _pacePercent,
+                    _plan);
             }
             catch (DomainValidationException)
             {

@@ -171,14 +171,17 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     }
 
     /// <summary>Builds the history list rows.</summary>
-    public IReadOnlyList<HistoryRow> CreateHistoryRows(IEnumerable<WorkoutHistoryEntry> entries)
+    public IReadOnlyList<HistoryRow> CreateHistoryRows(IEnumerable<WorkoutHistoryEntry> entries, IReadOnlyList<FavoriteWorkout> favorites)
     {
         ArgumentNullException.ThrowIfNull(entries);
+        ArgumentNullException.ThrowIfNull(favorites);
         var culture = AppResources.Culture ?? CultureInfo.CurrentUICulture;
         return [.. entries.Select(e => new HistoryRow(
             ObjectiveName(e.Objective),
             string.Format(culture, AppResources.HistoryEntryFormat, e.CompletedAt.ToLocalTime().ToString("d", culture), PureWorkoutSummary.Minutes(e.Duration)),
-            e.Status == WorkoutCompletionStatus.Completed ? AppResources.HistoryStatusCompleted : AppResources.HistoryStatusEndedEarly))];
+            e.Status == WorkoutCompletionStatus.Completed ? AppResources.HistoryStatusCompleted : AppResources.HistoryStatusEndedEarly,
+            e.Plan,
+            e.Plan is null ? null : PureFavoriteMatch.FavoriteIdFor(favorites, e.Plan)))];
     }
 
     private string ProposalTitle(WorkoutPlan plan)
