@@ -127,6 +127,9 @@ public sealed class UserDataJsonTests
 
         Assert.That(restored.Id, Is.EqualTo("h1"));
         Assert.That(restored.Plan, Is.Null);
+        Assert.That(restored.UnreadablePlanJson, Is.EqualTo("{\"schemaVersion\":99}"));
+        using var serialized = System.Text.Json.JsonDocument.Parse(PureWorkoutHistoryJson.Serialize([restored]));
+        Assert.That(serialized.RootElement.GetProperty("entries")[0].GetProperty("plan").GetProperty("schemaVersion").GetInt32(), Is.EqualTo(99));
     }
 
     [Test]

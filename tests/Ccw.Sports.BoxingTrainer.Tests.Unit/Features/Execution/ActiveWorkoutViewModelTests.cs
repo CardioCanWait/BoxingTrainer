@@ -11,6 +11,7 @@ using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Foundation.UserPromptCoordination;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
 using NSubstitute;
 using NUnit.Framework;
 
@@ -36,7 +37,7 @@ public sealed class ActiveWorkoutViewModelTests
         _launcher = new WorkoutLaunchService(_navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>());
         var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry));
         _alerts = Substitute.For<IAlertDisplay>();
-        _sut = new ActiveWorkoutViewModel(coordinator, _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
+        _sut = new ActiveWorkoutViewModel(coordinator, new WorkoutHistoryService(_rig.History), _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
     }
 
     [TearDown]
@@ -304,6 +305,22 @@ public sealed class ActiveWorkoutViewModelTests
         _sut.PauseOrResumeCommand.Execute(null);
         await Finish(load);
         Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
+    }
+
+    [Test]
+    public async Task AfterProcessRecreation_RecoveryUsesTheExactPlanSnapshotFromStartedHistory()
+    {
+        await LeaveACheckpointAsync();
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry));
+        _sut = new ActiveWorkoutViewModel(coordinator, new WorkoutHistoryService(_rig.History), _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
+
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _alerts.Received(1).ConfirmAsync("Continue workout?", Arg.Any<string>(), "Continue", "Start over");
+        Assert.That(_sut.Headline, Is.EqualTo("Paused"));
+        _sut.PauseOrResumeCommand.Execute(null);
+        await Finish(load);
+        Assert.That(_sut.Summary!.WorkoutPlanId, Is.EqualTo(Plan.Id));
     }
 
     [Test]

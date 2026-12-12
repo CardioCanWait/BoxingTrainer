@@ -48,17 +48,34 @@ public static class PureWorkoutHistoryJson
         Status = PureUserDataWireNames.ToWire(entry.Status),
         WorkoutPlanId = entry.WorkoutPlanId,
         FinalPacePercent = entry.FinalPacePercent,
-        Plan = entry.Plan is null ? null : PureWorkoutPlanJson.ToElement(entry.Plan),
+        Plan = ToPlanElement(entry),
         PaceAdjustments = [.. entry.PaceAdjustments.Select(a => new PaceAdjustmentDtoV1 { OffsetMs = PureUserDataJsonReader.ToMs(a.Offset), PacePercent = a.PacePercent })],
     };
 
     private static List<WorkoutHistoryEntry> FromV1(WorkoutHistoryDocumentV1 document) =>
         PureUserDataJsonReader.Items(document.Entries, "entries").Select(FromDto).ToList();
 
+    private static JsonElement? ToPlanElement(WorkoutHistoryEntry entry)
+    {
+        if (entry.Plan is not null)
+        {
+            return PureWorkoutPlanJson.ToElement(entry.Plan);
+        }
+
+        if (entry.UnreadablePlanJson is null)
+        {
+            return null;
+        }
+
+        using var document = JsonDocument.Parse(entry.UnreadablePlanJson);
+        return document.RootElement.Clone();
+    }
+
     private static WorkoutHistoryEntry FromDto(WorkoutHistoryEntryDtoV1 e)
     {
         var sport = PureWorkoutPlanWireNames.ParseSport(e.Sport);
         var objective = PureWorkoutPlanWireNames.ParseObjective(e.Objective, "entry.objective");
+        var plan = TryReadPlan(e.Plan, sport, objective);
         return new WorkoutHistoryEntry(
             id: e.Id ?? throw PureUserDataJsonReader.Missing("entry.id"),
             completedAt: PureUserDataJsonReader.ToTimestamp(e.CompletedAtMs, "entry.completedAtMs"),
@@ -69,7 +86,8 @@ public static class PureWorkoutHistoryJson
             paceAdjustments: PureUserDataJsonReader.Items(e.PaceAdjustments, "entry.paceAdjustments").Select(FromDto).ToList(),
             workoutPlanId: e.WorkoutPlanId,
             finalPacePercent: e.FinalPacePercent,
-            plan: TryReadPlan(e.Plan, sport, objective));
+            plan: plan,
+            unreadablePlanJson: e.Plan is { } rawPlan && plan is null ? rawPlan.GetRawText() : null);
     }
 
     private static WorkoutPlan? TryReadPlan(JsonElement? element, CombatSport sport, WorkoutObjective objective)

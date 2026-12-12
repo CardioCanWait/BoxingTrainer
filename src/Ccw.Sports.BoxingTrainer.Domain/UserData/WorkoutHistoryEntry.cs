@@ -22,7 +22,8 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
         IEnumerable<PaceAdjustment>? paceAdjustments = null,
         string? workoutPlanId = null,
         int? finalPacePercent = null,
-        WorkoutPlan? plan = null)
+        WorkoutPlan? plan = null,
+        string? unreadablePlanJson = null)
     {
         Id = Guard.NotBlank(id, nameof(id));
         CompletedAt = Guard.UtcMilliseconds(completedAt);
@@ -39,6 +40,7 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
         }
 
         Plan = plan;
+        UnreadablePlanJson = unreadablePlanJson;
     }
 
     private static ImmutableArray<PaceAdjustment> ValidateTimeline(ImmutableArray<PaceAdjustment> adjustments, TimeSpan duration)
@@ -92,6 +94,9 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
     /// <summary>The exact immutable workout plan started for this session; null for legacy entries recorded before plan snapshots were stored.</summary>
     public WorkoutPlan? Plan { get; }
 
+    /// <summary>Opaque JSON for a snapshot this app version cannot interpret; retained so later history writes do not erase newer plan data.</summary>
+    public string? UnreadablePlanJson { get; }
+
     /// <inheritdoc />
     public bool Equals(WorkoutHistoryEntry? other) =>
         other is not null
@@ -103,10 +108,11 @@ public sealed record WorkoutHistoryEntry : IEquatable<WorkoutHistoryEntry>
         && Status == other.Status
         && WorkoutPlanId == other.WorkoutPlanId
         && FinalPacePercent == other.FinalPacePercent
+        && UnreadablePlanJson == other.UnreadablePlanJson
         && Equals(Plan, other.Plan)
         && ImmutableLists.SequenceEqual(PaceAdjustments, other.PaceAdjustments);
 
     /// <inheritdoc />
     public override int GetHashCode() =>
-        HashCode.Combine(Id, CompletedAt, Sport, Objective, Duration, Status, WorkoutPlanId, HashCode.Combine(FinalPacePercent, ImmutableLists.Hash(PaceAdjustments), Plan));
+        HashCode.Combine(Id, CompletedAt, Sport, Objective, Duration, Status, WorkoutPlanId, HashCode.Combine(FinalPacePercent, ImmutableLists.Hash(PaceAdjustments), Plan, UnreadablePlanJson));
 }

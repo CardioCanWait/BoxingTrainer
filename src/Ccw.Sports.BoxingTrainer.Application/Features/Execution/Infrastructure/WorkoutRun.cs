@@ -7,6 +7,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Generation;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
+using System.Runtime.ExceptionServices;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
@@ -467,6 +468,7 @@ internal sealed class WorkoutRun
     /// <summary>Runs the whole workout and returns how it ended.</summary>
     public async Task<WorkoutRunSummary> ExecuteAsync()
     {
+        Exception? runFailure = null;
         try
         {
             await RecordHistoryAsync();
@@ -487,16 +489,38 @@ internal sealed class WorkoutRun
         }
         catch (OperationCanceledException) when (_ct.IsCancellationRequested)
         {
-            await InterruptAsync();
+            try
+            {
+                await InterruptAsync();
+            }
+            catch (Exception exception)
+            {
+                runFailure = exception;
+            }
         }
-        catch
+        catch (Exception exception)
         {
-            await InterruptAsync();
-            throw;
+            runFailure = exception;
+            try
+            {
+                await InterruptAsync();
+            }
+            catch (Exception)
+            {
+                // Preserve the workout failure; history and session cleanup still run below.
+            }
         }
         finally
         {
-            _audio.Handle(new CancelPendingAudioCommand(StopCurrent: false));
+            try
+            {
+                _audio.Handle(new CancelPendingAudioCommand(StopCurrent: false));
+            }
+            catch (Exception exception)
+            {
+                runFailure ??= exception;
+            }
+
             await EndSessionAsync();
         }
 
@@ -509,9 +533,37 @@ internal sealed class WorkoutRun
         }
 
         // The plan is recorded at start. Finalizing updates that same entry, including an unconfirmed interruption, while preserving its checkpoint for recovery.
-        var outcome = await RecordHistoryAsync();
-        await CloseCheckpointsAsync(clear: (completed || confirmedStop) && outcome == HistoryOutcome.Recorded);
-        _cts.Dispose();
+        var outcome = HistoryOutcome.Failed;
+        try
+        {
+            try
+            {
+                outcome = await RecordHistoryAsync();
+            }
+            catch (Exception exception)
+            {
+                runFailure ??= exception;
+            }
+
+            try
+            {
+                await CloseCheckpointsAsync(clear: runFailure is null && (completed || confirmedStop) && outcome == HistoryOutcome.Recorded);
+            }
+            catch (Exception exception)
+            {
+                runFailure ??= exception;
+            }
+        }
+        finally
+        {
+            _cts.Dispose();
+        }
+
+        if (runFailure is not null)
+        {
+            ExceptionDispatchInfo.Capture(runFailure).Throw();
+        }
+
         lock (_gate)
         {
             return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded, outcome == HistoryOutcome.Recorded ? _recordedEntryId : null, _endedBeforeHalf);
@@ -568,10 +620,12 @@ internal sealed class WorkoutRun
     private async Task InterruptAsync()
     {
         bool confirmed;
+        bool terminal;
         lock (_gate)
         {
             confirmed = _stopConfirmed;
-            if (!confirmed && !PureExecutionStateMachine.IsTerminal(_state))
+            terminal = PureExecutionStateMachine.IsTerminal(_state);
+            if (!confirmed && !terminal)
             {
                 _clock.Stop();
             }
@@ -582,7 +636,10 @@ internal sealed class WorkoutRun
             await SaveCheckpointAsync(force: true);
         }
 
-        Transition(ExecutionTrigger.Interrupt, stopClock: true);
+        if (!terminal)
+        {
+            Transition(ExecutionTrigger.Interrupt, stopClock: true);
+        }
     }
 
     private async Task CloseCheckpointsAsync(bool clear)

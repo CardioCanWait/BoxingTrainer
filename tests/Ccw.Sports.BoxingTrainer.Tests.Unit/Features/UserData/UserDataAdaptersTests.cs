@@ -194,6 +194,21 @@ public sealed class UserDataAdaptersTests
     }
 
     [Test]
+    public async Task History_AppendPreservesAnUnsupportedPlanSnapshot()
+    {
+        Directory.CreateDirectory(_dir);
+        var path = Path.Combine(_dir, WorkoutHistoryAdapter.FileName);
+        await File.WriteAllTextAsync(path, """{"schemaVersion":1,"entries":[{"id":"h1","completedAtMs":1794398400000,"sport":"boxing","objective":"technique","durationMs":60000,"status":"completed","workoutPlanId":"w1","paceAdjustments":[],"plan":{"schemaVersion":99,"futureField":"keep-me"}}]}""");
+
+        await new WorkoutHistoryAdapter(_location).AppendAsync(UserDataFixtures.History("h2"));
+
+        using var document = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(path));
+        var plan = document.RootElement.GetProperty("entries").EnumerateArray().Single(entry => entry.GetProperty("id").GetString() == "h1").GetProperty("plan");
+        Assert.That(plan.GetProperty("schemaVersion").GetInt32(), Is.EqualTo(99));
+        Assert.That(plan.GetProperty("futureField").GetString(), Is.EqualTo("keep-me"));
+    }
+
+    [Test]
     public async Task History_FileOfNewerSchema_IsNeverOverwrittenByAppend()
     {
         const string newer = """{ "schemaVersion": 7, "entries": [] }""";
