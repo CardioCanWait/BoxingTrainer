@@ -53,7 +53,7 @@ public partial class FavoritesViewModel(
         }
 
         logger.Info(LogCategory, "UserAction: OpenFavorite");
-        await sheet.ShowAsync(row.Title, row.Subtitle, row.Plan);
+        await sheet.ShowSavedAsync(row.Title, row.Subtitle, row.Plan);
     }
 
     [RelayCommand]

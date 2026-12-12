@@ -65,7 +65,6 @@ public sealed class DailyHomeWorkoutProposalServiceTests
         var catalog = new WorkoutCatalogService(
             preferences,
             new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()),
-            clock,
             AdaptationFixtures.Service());
         return (new DailyHomeWorkoutProposalService(curated, catalog, preferences, clock), clock, preferencesPort);
     }

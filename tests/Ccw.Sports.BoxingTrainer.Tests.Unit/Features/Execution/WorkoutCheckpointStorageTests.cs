@@ -15,7 +15,7 @@ public sealed class WorkoutCheckpointStorageTests
 
     private static WorkoutCheckpoint Sample(WorkoutExecutionState state = WorkoutExecutionState.Active, bool paused = true) =>
         new("w1", new DateTimeOffset(2026, 3, 1, 10, 0, 0, 250, TimeSpan.Zero), 2, state, paused, TimeSpan.FromSeconds(12), 1, TimeSpan.FromSeconds(7.5),
-            TimeSpan.FromMinutes(9), 80, [new PaceAdjustment(TimeSpan.FromSeconds(30), 125), new PaceAdjustment(TimeSpan.FromMinutes(2), 80)]);
+            TimeSpan.FromMinutes(9), 80, [new PaceAdjustment(TimeSpan.FromSeconds(30), 125), new PaceAdjustment(TimeSpan.FromMinutes(2), 80)], "history-1");
 
     [SetUp]
     public void SetUp()
@@ -47,6 +47,14 @@ public sealed class WorkoutCheckpointStorageTests
     public void Json_EmptySlotReadsAsNull()
     {
         Assert.That(PureWorkoutCheckpointJson.Deserialize(PureWorkoutCheckpointJson.SerializeEmpty()), Is.Null);
+    }
+
+    [Test]
+    public void Json_OlderCheckpointWithoutHistoryIdStillLoads()
+    {
+        var older = PureWorkoutCheckpointJson.Serialize(Sample()).Replace("\"historyEntryId\": \"history-1\",", string.Empty, StringComparison.Ordinal);
+
+        Assert.That(PureWorkoutCheckpointJson.Deserialize(older)!.HistoryEntryId, Is.Null);
     }
 
     [TestCase("{\"schemaVersion\":9}", UserDataStoreError.UnsupportedSchemaVersion)]

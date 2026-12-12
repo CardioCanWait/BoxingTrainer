@@ -13,6 +13,14 @@ public sealed class PureCalmBlocksTests
     private static RoundPlan Fighting(string id, int rest) => WorkoutPlanFixtures.Round(id, 120, rest, WorkoutPlanFixtures.CalledDrill($"{id}-d"));
 
     [Test]
+    public void Apply_UsesStableSeedForTheGeneratedBlockId()
+    {
+        var old = WorkoutPlanFixtures.Workout(warmUp: Fighting("warmup", 20));
+        var plan = PureCalmBlocks.Apply(old, []);
+        Assert.That(plan.Id, Is.EqualTo("w1\u001fcalmb1a84685"));
+    }
+
+    [Test]
     public void Apply_ReplacesFightingBlocksAndKeepsTheRounds()
     {
         var old = WorkoutPlanFixtures.Workout(warmUp: Fighting("warmup", 20), coolDown: Fighting("cooldown", 0));

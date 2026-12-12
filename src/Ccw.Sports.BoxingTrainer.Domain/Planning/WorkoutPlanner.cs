@@ -10,7 +10,7 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Planning;
 /// Every training round is a flow of called combinations ending in a finisher, built by <see cref="CalledRoundGenerator"/> with every weapon and defence the
 /// ruleset and level allow; the first of several rounds calls shorter combinations. With <see cref="ProgressionStrategy.IndependentFocusRounds"/> every round has
 /// its own objective (explicit per round or the request objective) at the workout intensity. With <see cref="ProgressionStrategy.TechnicalProgression"/> the
-/// rounds map onto six stages whose objective and intensity rise from technique through coordination to the requested objective. Rest after a round comes from
+/// rounds map onto six stages whose execution difficulty rises through technique practice to the requested focus. Rest after a round comes from
 /// <see cref="RestSchedulePolicy"/> using the round's own intensity, warm-up and cooldown from <see cref="WarmUpCoolDownPlanner"/>. The result is fully
 /// deterministic for a request, tries to call every family in <see cref="WorkoutPlanRequest.CoveredCategories"/> at least once and respects <see cref="WorkoutDurationCaps"/>.
 /// </summary>
@@ -105,12 +105,7 @@ public sealed class WorkoutPlanner
         for (var i = 0; i < request.RoundCount; i++)
         {
             var stage = StageOf(i, request.RoundCount);
-            var objective = stage switch
-            {
-                0 or 1 => WorkoutObjective.Technique,
-                2 or 3 => WorkoutObjective.Coordination,
-                _ => request.Objective,
-            };
+            var objective = stage <= 3 ? WorkoutObjective.Technique : request.Objective;
             var intensity = Math.Clamp(request.Intensity + StageIntensityOffset[stage], RoundPlan.MinDifficulty, RoundPlan.MaxDifficulty);
             rounds.Add(BuildRound(request, matrix, i, objective, intensity, missing));
         }

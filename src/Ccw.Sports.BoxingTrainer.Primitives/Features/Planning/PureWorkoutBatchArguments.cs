@@ -14,7 +14,7 @@ public sealed record BatchExportArguments(WorkoutBatchSpec? Spec, string? Output
 /// <summary>
 /// Parses the command line of the batch export tool into a <see cref="WorkoutBatchSpec"/>. Every dimension takes a comma-separated list
 /// (<c>--rulesets boxing/standard,kickboxing/k-1</c>, <c>--skills beginner,advanced</c>, <c>--strategies independentFocusRounds,technicalProgression</c>,
-/// <c>--objectives technique,power</c>, <c>--rounds 4,6</c>, <c>--seeds 1,2,3</c>) and defaults to everything (rulesets, skills, strategies, objectives) or a
+/// <c>--objectives technique,speedAndPower</c>, <c>--rounds 4,6</c>, <c>--seeds 1,2,3</c>) and defaults to everything (rulesets, skills, strategies, focuses) or a
 /// sensible single value (4 rounds, seed 1, 3-minute rounds, intensity 6). Names are case-insensitive. Pure: no I/O, so it is unit-testable.
 /// </summary>
 public static class PureWorkoutBatchArguments
@@ -27,7 +27,7 @@ public static class PureWorkoutBatchArguments
         + "  --rulesets   boxing/standard, kickboxing/k-1, kickboxing/full-contact, muayThai/standard (default: all)\n"
         + "  --skills     beginner, intermediate, advanced (default: all)\n"
         + "  --strategies independentFocusRounds, technicalProgression (default: both)\n"
-        + "  --objectives technique, coordination, speedAndExplosiveness, power, aerobicConditioning, highIntensityConditioning, fightOriented, mixedConditioning (default: all)\n"
+        + "  --objectives technique, speedAndPower, aerobicConditioning, highIntensityIntervalTraining (default: all; legacy names are accepted as aliases)\n"
         + "  --rounds 4   --seeds 1   --round-minutes 3   --intensity 6";
 
     /// <summary>Parses <paramref name="args"/>.</summary>
@@ -74,7 +74,7 @@ public static class PureWorkoutBatchArguments
                 Rulesets(options),
                 Enums<SkillLevel>(options, "--skills"),
                 Enums<ProgressionStrategy>(options, "--strategies"),
-                Enums<WorkoutObjective>(options, "--objectives"),
+                Objectives(options),
                 Ints(options, "--rounds", 4),
                 Ints(options, "--seeds", 1),
                 TimeSpan.FromMinutes(Ints(options, "--round-minutes", 3).Single()),
@@ -113,6 +113,23 @@ public static class PureWorkoutBatchArguments
             Enum.TryParse<T>(token, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
                 ? parsed
                 : throw new FormatException($"Unknown value '{token}' for {name}."));
+    }
+
+    private static IEnumerable<WorkoutObjective> Objectives(Dictionary<string, string> options)
+    {
+        if (!options.TryGetValue("--objectives", out var value))
+        {
+            return Enum.GetValues<WorkoutObjective>();
+        }
+
+        return Split(value).Select(token => token.ToLowerInvariant() switch
+        {
+            "technique" or "coordination" or "fightoriented" => WorkoutObjective.Technique,
+            "speedandpower" or "speedandexplosiveness" or "power" => WorkoutObjective.SpeedAndPower,
+            "aerobicconditioning" or "mixedconditioning" => WorkoutObjective.AerobicConditioning,
+            "highintensityintervaltraining" or "highintensityconditioning" => WorkoutObjective.HighIntensityIntervalTraining,
+            _ => throw new FormatException($"Unknown value '{token}' for --objectives."),
+        });
     }
 
     private static IEnumerable<int> Ints(Dictionary<string, string> options, string name, int fallback)

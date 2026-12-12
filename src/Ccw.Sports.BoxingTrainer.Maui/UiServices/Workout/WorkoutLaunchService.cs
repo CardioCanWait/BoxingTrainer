@@ -9,11 +9,10 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 
 /// <summary>
-/// The single hand-off from every "start" button (home card, templates, curated, favorites, history, customization) to the workout screen: it gives the workout the warm-up of the current
-/// draw and replaces a fighting cool-down (<see cref="PureCalmBlocks"/>), leaves out the warm-up
-/// or cool-down the user switched off, remembers the plan to run and navigates to the active-workout destination, which reads <see cref="Pending"/> when it opens.
-/// When the saved choice cannot be read the workout runs whole. Keeping the hand-off here means no list or card knows how the workout screen works, so that
-/// screen can change without touching them.
+/// Hands plans to the active-workout screen after optional blocks are applied, remembers the plan to run and navigates to the active-workout destination, which reads
+/// <see cref="Pending"/> when it opens. Fresh direct starts use the current warm-up draw and replace a fighting cool-down (<see cref="PureCalmBlocks"/>); saved favorites
+/// use the overload with explicit optional-block choices so their stored snapshot is not regenerated. When saved preferences cannot be read, the workout runs whole.
+/// Keeping the hand-off here means no list or card knows how the workout screen works, so that screen can change without touching them.
 /// </summary>
 public sealed class WorkoutLaunchService(IAppNavigationService navigation, UserPreferencesService preferences, IAppLogger logger, WarmUpDrawService? warmUpDraw = null)
 {

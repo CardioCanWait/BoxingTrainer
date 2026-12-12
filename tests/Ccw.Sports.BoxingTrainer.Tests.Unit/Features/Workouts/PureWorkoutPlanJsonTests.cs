@@ -14,7 +14,7 @@ public sealed class PureWorkoutPlanJsonTests
             "id": "w-golden",
             "sport": "muayThai",
             "rulesetId": "muay-thai-standard",
-            "objective": "fightOriented",
+            "objective": "technique",
             "skillLevel": "intermediate",
             "trainingMode": "heavyBag",
             "intensity": 7,
@@ -25,7 +25,7 @@ public sealed class PureWorkoutPlanJsonTests
             "rounds": [
               {
                 "id": "r1",
-                "focus": "power",
+                "focus": "speedAndPower",
                 "durationMs": 180000,
                 "relativeDifficulty": 6,
                 "restAfterMs": 60000,
@@ -37,7 +37,7 @@ public sealed class PureWorkoutPlanJsonTests
                 "drills": [
                   {
                     "id": "d1",
-                    "focus": "power",
+                    "focus": "speedAndPower",
                     "executionMode": "coachPacedRepetition",
                     "durationMs": 90000,
                     "commandIntervalMs": 1500,
@@ -65,14 +65,17 @@ public sealed class PureWorkoutPlanJsonTests
         }
         """;
 
-    private static WorkoutPlan GoldenPlan() => new(
-        "w-golden", CombatSport.MuayThai, "muay-thai-standard", WorkoutObjective.FightOriented, SkillLevel.Intermediate, TrainingMode.HeavyBag, 7,
+    private static WorkoutPlan GoldenPlan(
+        WorkoutObjective goal = WorkoutObjective.Technique,
+        WorkoutObjective roundFocus = WorkoutObjective.SpeedAndPower,
+        WorkoutObjective drillFocus = WorkoutObjective.SpeedAndPower) => new(
+        "w-golden", CombatSport.MuayThai, "muay-thai-standard", goal, SkillLevel.Intermediate, TrainingMode.HeavyBag, 7,
         [
             new RoundPlan(
-                "r1", WorkoutObjective.Power, TimeSpan.FromSeconds(180),
+                "r1", roundFocus, TimeSpan.FromSeconds(180),
                 [
                     new DrillPlan(
-                        "d1", WorkoutObjective.Power, DrillExecutionMode.CoachPacedRepetition,
+                        "d1", drillFocus, DrillExecutionMode.CoachPacedRepetition,
                         [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.RearLowKick()],
                         TimeSpan.FromSeconds(90), TimeSpan.FromMilliseconds(1500), TimeSpan.FromSeconds(6), isFinisher: true),
                 ],
@@ -86,19 +89,56 @@ public sealed class PureWorkoutPlanJsonTests
     public void Serialize_ProducesTheGoldenSchemaV1Document() =>
         Assert.That(Normalize(PureWorkoutPlanJson.Serialize(GoldenPlan())), Is.EqualTo(Normalize(GoldenV1)));
 
+    [TestCase(WorkoutObjective.Technique, "technique")]
+    [TestCase(WorkoutObjective.SpeedAndPower, "speedAndPower")]
+    [TestCase(WorkoutObjective.AerobicConditioning, "aerobicConditioning")]
+    [TestCase(WorkoutObjective.HighIntensityIntervalTraining, "highIntensityIntervalTraining")]
+    public void Serialize_UsesOnlyCanonicalObjectiveWireNames(WorkoutObjective objective, string wireName)
+    {
+        var json = PureWorkoutPlanJson.Serialize(GoldenPlan(objective));
+
+        Assert.That(json, Does.Contain($"\"objective\": \"{wireName}\""));
+    }
+
     [Test]
     public void Deserialize_GoldenSchemaV1Document_ReconstructsThePlan() =>
         Assert.That(PureWorkoutPlanJson.Deserialize(GoldenV1), Is.EqualTo(GoldenPlan()));
+
+    [TestCase("coordination", WorkoutObjective.Technique)]
+    [TestCase("fightOriented", WorkoutObjective.Technique)]
+    [TestCase("speedAndExplosiveness", WorkoutObjective.SpeedAndPower)]
+    [TestCase("power", WorkoutObjective.SpeedAndPower)]
+    [TestCase("mixedConditioning", WorkoutObjective.AerobicConditioning)]
+    [TestCase("highIntensityConditioning", WorkoutObjective.HighIntensityIntervalTraining)]
+    public void Deserialize_LegacyObjectiveNames_MigrateToTheFourCurrentFocuses(string oldName, WorkoutObjective expectedGoal)
+    {
+        var legacy = GoldenV1.Replace("\"objective\": \"technique\"", $"\"objective\": \"{oldName}\"");
+
+        Assert.That(PureWorkoutPlanJson.Deserialize(legacy), Is.EqualTo(GoldenPlan(expectedGoal)));
+    }
+
+    [TestCase("speedAndExplosiveness", WorkoutObjective.SpeedAndPower)]
+    [TestCase("power", WorkoutObjective.SpeedAndPower)]
+    [TestCase("coordination", WorkoutObjective.Technique)]
+    [TestCase("fightOriented", WorkoutObjective.Technique)]
+    [TestCase("mixedConditioning", WorkoutObjective.AerobicConditioning)]
+    [TestCase("highIntensityConditioning", WorkoutObjective.HighIntensityIntervalTraining)]
+    public void Deserialize_LegacyRoundAndDrillFocusNames_MigrateToCurrentFocuses(string oldName, WorkoutObjective expectedFocus)
+    {
+        var legacy = GoldenV1.Replace("\"focus\": \"speedAndPower\"", $"\"focus\": \"{oldName}\"");
+
+        Assert.That(PureWorkoutPlanJson.Deserialize(legacy), Is.EqualTo(GoldenPlan(roundFocus: expectedFocus, drillFocus: expectedFocus)));
+    }
 
     [Test]
     public void RoundTrip_FullPlanWithWarmUpCoolDownAndEveryOptionalField_IsLossless()
     {
         var warmUp = new RoundPlan("wu", WorkoutObjective.Technique, TimeSpan.FromSeconds(120), [WorkoutPlanFixtures.Drill("wu-d", DrillExecutionMode.TimedSelfPacedRepetition, 100)], 1, TimeSpan.FromSeconds(30));
         var coolDown = new RoundPlan("cd", WorkoutObjective.AerobicConditioning, TimeSpan.FromSeconds(90), [WorkoutPlanFixtures.Drill("cd-d", DrillExecutionMode.ContinuousSequence, 90)], 1, TimeSpan.Zero);
-        var main = new RoundPlan("r1", WorkoutObjective.HighIntensityConditioning, TimeSpan.FromSeconds(240),
+        var main = new RoundPlan("r1", WorkoutObjective.HighIntensityIntervalTraining, TimeSpan.FromSeconds(240),
             [WorkoutPlanFixtures.Drill("a", DrillExecutionMode.CoachPacedRepetition, 60), WorkoutPlanFixtures.Drill("b", DrillExecutionMode.Conditioning, 60)],
             9, TimeSpan.FromMilliseconds(45_500), new IntervalSchedule(TimeSpan.FromMilliseconds(20_250), TimeSpan.FromSeconds(10), 5));
-        var plan = new WorkoutPlan("w1", CombatSport.Kickboxing, "k-1", WorkoutObjective.MixedConditioning, SkillLevel.Advanced, TrainingMode.HeavyBag, 10,
+        var plan = new WorkoutPlan("w1", CombatSport.Kickboxing, "k-1", WorkoutObjective.AerobicConditioning, SkillLevel.Advanced, TrainingMode.HeavyBag, 10,
             [main], warmUp, coolDown, "tpl", "gen-1", "rules-3", -7);
 
         var restored = PureWorkoutPlanJson.Deserialize(PureWorkoutPlanJson.Serialize(plan));

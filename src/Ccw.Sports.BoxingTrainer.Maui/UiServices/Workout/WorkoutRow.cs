@@ -22,11 +22,19 @@ public partial class WorkoutRow(string title, string subtitle, WorkoutPlan plan,
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFavorite))]
     [NotifyPropertyChangedFor(nameof(FavoriteGlyph))]
+    [NotifyPropertyChangedFor(nameof(FavoriteAccessibilityName))]
     private string? favoriteId = favoriteId;
+
+    /// <summary>Whether a favorite change is being saved for this row.</summary>
+    [ObservableProperty]
+    private bool isFavoriteChanging;
 
     /// <summary>Whether the plan is saved as a favorite.</summary>
     public bool IsFavorite => FavoriteId is not null;
 
     /// <summary>The star glyph shown on the row: filled when saved.</summary>
     public string FavoriteGlyph => IsFavorite ? "★" : "☆";
+
+    /// <summary>The localized action announced for the star button, matching whether this workout is currently saved.</summary>
+    public string FavoriteAccessibilityName => IsFavorite ? AppResources.FavoriteRemoveButton : AppResources.FavoriteAddButton;
 }

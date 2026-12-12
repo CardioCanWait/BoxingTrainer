@@ -32,14 +32,10 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
     /// <summary>The localized one-sentence explanation of what a training goal means.</summary>
     public string GoalExplanation(WorkoutObjective goal) => goal switch
     {
-        WorkoutObjective.Technique => AppResources.GoalExplainTechnique,
-        WorkoutObjective.Coordination => AppResources.GoalExplainCoordination,
-        WorkoutObjective.SpeedAndExplosiveness => AppResources.GoalExplainSpeed,
-        WorkoutObjective.Power => AppResources.GoalExplainPower,
-        WorkoutObjective.AerobicConditioning => AppResources.GoalExplainAerobic,
-        WorkoutObjective.HighIntensityConditioning => AppResources.GoalExplainHighIntensity,
-        WorkoutObjective.FightOriented => AppResources.GoalExplainFight,
-        WorkoutObjective.MixedConditioning => AppResources.GoalExplainMixed,
+        WorkoutObjective.Technique => AppResources.FocusTechniqueDescription,
+        WorkoutObjective.SpeedAndPower => AppResources.FocusSpeedAndPowerDescription,
+        WorkoutObjective.AerobicConditioning => AppResources.FocusAerobicDescription,
+        WorkoutObjective.HighIntensityIntervalTraining => AppResources.FocusHighIntensityDescription,
         _ => throw new ArgumentOutOfRangeException(nameof(goal), goal, "Unknown objective."),
     };
 

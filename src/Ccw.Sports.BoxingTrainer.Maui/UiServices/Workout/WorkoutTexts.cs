@@ -6,7 +6,6 @@ using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
-using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Favorites;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Language;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Techniques;
@@ -28,13 +27,9 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     public string ObjectiveName(WorkoutObjective objective) => objective switch
     {
         WorkoutObjective.Technique => AppResources.ObjectiveTechnique,
-        WorkoutObjective.Coordination => AppResources.ObjectiveCoordination,
-        WorkoutObjective.SpeedAndExplosiveness => AppResources.ObjectiveSpeed,
-        WorkoutObjective.Power => AppResources.ObjectivePower,
+        WorkoutObjective.SpeedAndPower => AppResources.ObjectiveSpeed,
         WorkoutObjective.AerobicConditioning => AppResources.ObjectiveAerobic,
-        WorkoutObjective.HighIntensityConditioning => AppResources.ObjectiveHighIntensity,
-        WorkoutObjective.FightOriented => AppResources.ObjectiveFight,
-        WorkoutObjective.MixedConditioning => AppResources.ObjectiveMixed,
+        WorkoutObjective.HighIntensityIntervalTraining => AppResources.ObjectiveHighIntensity,
         _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "Unknown objective."),
     };
 
@@ -131,10 +126,8 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     public static string GoalImage(WorkoutObjective objective) => objective switch
     {
         WorkoutObjective.Technique => "goal_technique.jpg",
-        WorkoutObjective.Coordination => "goal_coordination.jpg",
-        WorkoutObjective.HighIntensityConditioning or WorkoutObjective.Power or WorkoutObjective.SpeedAndExplosiveness => "goal_high_intensity.jpg",
-        WorkoutObjective.AerobicConditioning or WorkoutObjective.MixedConditioning => "goal_oxygen.jpg",
-        WorkoutObjective.FightOriented => "boxing_hero.jpg",
+        WorkoutObjective.HighIntensityIntervalTraining or WorkoutObjective.SpeedAndPower => "goal_high_intensity.jpg",
+        WorkoutObjective.AerobicConditioning => "goal_oxygen.jpg",
         _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "Unknown workout objective."),
     };
 
@@ -142,9 +135,7 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     public GoalCard CreateProposalCard(WorkoutPlan plan, int position)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        var template = PureWorkoutTemplateCatalog.Find(plan.TemplateId);
-        var description = template is null ? ProposalDescription(plan.Objective) : TemplateDescription(template.Id);
-        return new GoalCard(ProposalTitle(plan), description, SportSummary(plan), GoalImage(plan.Objective), plan, position);
+        return new GoalCard(ProposalTitle(plan), FocusDescription(plan.Objective), SportSummary(plan), GoalImage(plan.Objective), plan, position);
     }
 
     /// <summary>Builds the localized hero card for a curated workout or template proposal.</summary>
@@ -154,22 +145,15 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         return new WorkoutCard(ProposalTitle(plan), SportSummary(plan), plan);
     }
 
-    /// <summary>The localized heading of a template group.</summary>
-    public string GroupName(TemplateGroup group) => group switch
+    /// <summary>Shared description for a focus wherever it appears, including Home goals and Workouts.</summary>
+    public string FocusDescription(WorkoutObjective objective) => objective switch
     {
-        TemplateGroup.Technique => AppResources.GroupTechnique,
-        TemplateGroup.Speed => AppResources.GroupSpeed,
-        TemplateGroup.Conditioning => AppResources.GroupConditioning,
-        TemplateGroup.Fighting => AppResources.GroupFighting,
-        _ => throw new ArgumentOutOfRangeException(nameof(group), group, "Unknown group."),
+        WorkoutObjective.Technique => AppResources.FocusTechniqueDescription,
+        WorkoutObjective.HighIntensityIntervalTraining => AppResources.FocusHighIntensityDescription,
+        WorkoutObjective.AerobicConditioning => AppResources.FocusAerobicDescription,
+        WorkoutObjective.SpeedAndPower => AppResources.FocusSpeedAndPowerDescription,
+        _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "Unknown objective."),
     };
-
-    /// <summary>Builds the catalog sections (heading plus localized entries) from the templates grouped by <see cref="TemplateGroup"/>.</summary>
-    public IReadOnlyList<TemplateSection> CreateTemplateSections(IEnumerable<IGrouping<TemplateGroup, WorkoutTemplate>> groups)
-    {
-        ArgumentNullException.ThrowIfNull(groups);
-        return [.. groups.Select(g => new TemplateSection(GroupName(g.Key), g.Select(CreateTemplateEntry)))];
-    }
 
     /// <summary>Builds list rows for curated workouts, naming each one's sport; a plan found in <paramref name="favorites"/> gets that favorite's id so its star shows as set.</summary>
     public IReadOnlyList<WorkoutRow> CreateRows(IEnumerable<WorkoutPlan> plans, IReadOnlyList<FavoriteWorkout> favorites)
@@ -187,61 +171,23 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     }
 
     /// <summary>Builds the history list rows.</summary>
-    public IReadOnlyList<HistoryRow> CreateHistoryRows(IEnumerable<WorkoutHistoryEntry> entries)
+    public IReadOnlyList<HistoryRow> CreateHistoryRows(IEnumerable<WorkoutHistoryEntry> entries, IReadOnlyList<FavoriteWorkout> favorites)
     {
         ArgumentNullException.ThrowIfNull(entries);
+        ArgumentNullException.ThrowIfNull(favorites);
         var culture = AppResources.Culture ?? CultureInfo.CurrentUICulture;
         return [.. entries.Select(e => new HistoryRow(
             ObjectiveName(e.Objective),
             string.Format(culture, AppResources.HistoryEntryFormat, e.CompletedAt.ToLocalTime().ToString("d", culture), PureWorkoutSummary.Minutes(e.Duration)),
-            e.Status == WorkoutCompletionStatus.Completed ? AppResources.HistoryStatusCompleted : AppResources.HistoryStatusEndedEarly))];
+            e.Status == WorkoutCompletionStatus.Completed ? AppResources.HistoryStatusCompleted : AppResources.HistoryStatusEndedEarly,
+            e.Plan,
+            e.Plan is null ? null : PureFavoriteMatch.FavoriteIdFor(favorites, e.Plan)))];
     }
-
-    private TemplateEntry CreateTemplateEntry(WorkoutTemplate template) => new(
-        template.Id,
-        TemplateName(template.Id),
-        TemplateDescription(template.Id),
-        Summary(template.RoundCount, PureWorkoutSummary.Minutes(template.RoundDuration * template.RoundCount)));
-
-    private static string TemplateName(string id) => id switch
-    {
-        "technique-basics" => AppResources.TemplateTechniqueBasicsName,
-        "coordination-flow" => AppResources.TemplateCoordinationFlowName,
-        "power-rounds" => AppResources.TemplatePowerRoundsName,
-        "aerobic-base" => AppResources.TemplateAerobicBaseName,
-        "interval-burner" => AppResources.TemplateIntervalBurnerName,
-        "fight-simulation" => AppResources.TemplateFightSimulationName,
-        _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown template."),
-    };
-
-    private static string TemplateDescription(string id) => id switch
-    {
-        "technique-basics" => AppResources.TemplateTechniqueBasicsDescription,
-        "coordination-flow" => AppResources.TemplateCoordinationFlowDescription,
-        "power-rounds" => AppResources.TemplatePowerRoundsDescription,
-        "aerobic-base" => AppResources.TemplateAerobicBaseDescription,
-        "interval-burner" => AppResources.TemplateIntervalBurnerDescription,
-        "fight-simulation" => AppResources.TemplateFightSimulationDescription,
-        _ => throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown template."),
-    };
 
     private string ProposalTitle(WorkoutPlan plan)
     {
-        var template = PureWorkoutTemplateCatalog.Find(plan.TemplateId);
-        return template is null ? ObjectiveName(plan.Objective) : TemplateName(template.Id);
+        return ObjectiveName(plan.Objective);
     }
-
-    private string ProposalDescription(WorkoutObjective objective) => objective switch
-    {
-        WorkoutObjective.Technique => AppResources.HomeGoalTechniqueDescription,
-        WorkoutObjective.Coordination => AppResources.HomeGoalCoordinationDescription,
-        WorkoutObjective.HighIntensityConditioning => AppResources.HomeGoalHighIntensityDescription,
-        WorkoutObjective.AerobicConditioning => AppResources.HomeGoalOxygenDescription,
-        WorkoutObjective.Power => AppResources.TemplatePowerRoundsDescription,
-        WorkoutObjective.FightOriented => AppResources.TemplateFightSimulationDescription,
-        WorkoutObjective.SpeedAndExplosiveness or WorkoutObjective.MixedConditioning => string.Empty,
-        _ => ObjectiveName(objective),
-    };
 
     private static string Name(string techniqueId, bool leadIsLeft) => techniqueId switch
     {

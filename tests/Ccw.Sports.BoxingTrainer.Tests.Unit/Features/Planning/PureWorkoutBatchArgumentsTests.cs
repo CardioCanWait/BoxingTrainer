@@ -20,7 +20,7 @@ public sealed class PureWorkoutBatchArgumentsTests
         Assert.That(spec.Rulesets, Is.EquivalentTo(SportRuleset.All));
         Assert.That(spec.Skills, Has.Length.EqualTo(3));
         Assert.That(spec.Strategies, Has.Length.EqualTo(2));
-        Assert.That(spec.Objectives, Has.Length.EqualTo(8));
+        Assert.That(spec.Objectives, Has.Length.EqualTo(4));
         Assert.That(spec.RoundCounts, Is.EqualTo(new[] { 4 }));
         Assert.That(spec.Seeds, Is.EqualTo(new[] { 1 }));
         Assert.That(spec.RoundDuration, Is.EqualTo(TimeSpan.FromMinutes(3)));
@@ -37,11 +37,38 @@ public sealed class PureWorkoutBatchArgumentsTests
         Assert.That(spec.Rulesets.Select(r => r.ToString()), Is.EqualTo(new[] { "Boxing/standard", "Kickboxing/k-1" }));
         Assert.That(spec.Skills, Is.EqualTo(new[] { SkillLevel.Beginner, SkillLevel.Advanced }));
         Assert.That(spec.Strategies, Is.EqualTo(new[] { ProgressionStrategy.TechnicalProgression }));
-        Assert.That(spec.Objectives, Is.EqualTo(new[] { WorkoutObjective.Power }));
+        Assert.That(spec.Objectives, Is.EqualTo(new[] { WorkoutObjective.SpeedAndPower }));
         Assert.That(spec.RoundCounts, Is.EqualTo(new[] { 2, 5 }));
         Assert.That(spec.Seeds, Is.EqualTo(new[] { 7, 8, 9 }));
         Assert.That(spec.RoundDuration, Is.EqualTo(TimeSpan.FromMinutes(2)));
         Assert.That(spec.Intensity, Is.EqualTo(8));
+    }
+
+    [TestCase("technique", WorkoutObjective.Technique)]
+    [TestCase("speedAndPower", WorkoutObjective.SpeedAndPower)]
+    [TestCase("aerobicConditioning", WorkoutObjective.AerobicConditioning)]
+    [TestCase("highIntensityIntervalTraining", WorkoutObjective.HighIntensityIntervalTraining)]
+    [TestCase("coordination", WorkoutObjective.Technique)]
+    [TestCase("fightOriented", WorkoutObjective.Technique)]
+    [TestCase("speedAndExplosiveness", WorkoutObjective.SpeedAndPower)]
+    [TestCase("power", WorkoutObjective.SpeedAndPower)]
+    [TestCase("mixedConditioning", WorkoutObjective.AerobicConditioning)]
+    [TestCase("highIntensityConditioning", WorkoutObjective.HighIntensityIntervalTraining)]
+    public void Objectives_CanonicalNamesAndLegacyAliasesResolveToTheFourFocuses(string name, WorkoutObjective expected)
+    {
+        var result = PureWorkoutBatchArguments.Parse(["--objectives", name, "--out", "o"]);
+
+        Assert.That(result.Error, Is.Null);
+        Assert.That(result.Spec!.Objectives, Is.EqualTo(new[] { expected }));
+    }
+
+    [Test]
+    public void Objectives_UnknownNameReportsAnError()
+    {
+        var result = PureWorkoutBatchArguments.Parse(["--objectives", "notAFocus", "--out", "o"]);
+
+        Assert.That(result.Spec, Is.Null);
+        Assert.That(result.Error, Does.Contain("Unknown value 'notAFocus'"));
     }
 
     [TestCase("--help")]

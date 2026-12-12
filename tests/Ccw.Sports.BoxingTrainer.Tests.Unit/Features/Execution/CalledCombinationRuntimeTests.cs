@@ -434,7 +434,7 @@ public sealed class CalledCombinationRuntimeTests
     }
 
     private static DrillPlan Exercise(string id = "x") =>
-        new(id, WorkoutObjective.HighIntensityConditioning, DrillExecutionMode.Conditioning,
+        new(id, WorkoutObjective.HighIntensityIntervalTraining, DrillExecutionMode.Conditioning,
             [new TechniqueCall("jumping-jacks", TechniqueCategory.Conditioning)], TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20));
 
     [Test]

@@ -62,7 +62,7 @@ public static class PureCustomWorkoutRequest
     }
 
     /// <summary>Objectives the screen offers.</summary>
-    public static IReadOnlyList<WorkoutObjective> Objectives { get; } = Enum.GetValues<WorkoutObjective>();
+    public static IReadOnlyList<WorkoutObjective> Objectives => WorkoutFocusCatalog.All;
 
     /// <summary>
     /// Defaults shown first: a balanced intermediate-friendly workout for the user's sports and equipment mode, with the weapons none of the sports allows switched off.
@@ -70,11 +70,28 @@ public static class PureCustomWorkoutRequest
     public static CustomWorkoutOptions Defaults(IReadOnlyList<CombatSport> sports, TrainingMode trainingMode, IEnumerable<string> excludedTechniqueIds)
     {
         var switchedOff = PureSportSelection.RestrictionsFor(sports);
-        return new CustomWorkoutOptions(PureSportSelection.SportFor(sports, switchedOff), trainingMode, WorkoutObjective.MixedConditioning, SkillLevel.Intermediate,
-            5, 4, TimeSpan.FromMinutes(3), TimeSpan.FromSeconds(60), [.. switchedOff], [.. excludedTechniqueIds])
+        var focus = WorkoutFocusCatalog.For(WorkoutObjective.Technique);
+        return new CustomWorkoutOptions(PureSportSelection.SportFor(sports, switchedOff), trainingMode, focus.Objective, SkillLevel.Intermediate,
+            focus.DefaultRoundCount, focus.DefaultIntensity, focus.DefaultRoundDuration, focus.DefaultRest, [.. switchedOff], [.. excludedTechniqueIds])
         {
             ChosenSports = [.. sports],
         };
+    }
+
+    /// <summary>Applies the selected focus defaults while retaining the user's sport, equipment, skill and technique restrictions.</summary>
+    public static CustomWorkoutOptions ForFocus(CustomWorkoutOptions options, WorkoutObjective focus)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        var defaults = WorkoutFocusCatalog.For(focus);
+
+        return Clamp(options with
+        {
+            Objective = defaults.Objective,
+            RoundCount = defaults.DefaultRoundCount,
+            RoundDuration = defaults.DefaultRoundDuration,
+            Rest = defaults.DefaultRest,
+            Intensity = defaults.DefaultIntensity,
+        });
     }
 
     /// <summary>
@@ -259,7 +276,7 @@ public static class PureCustomWorkoutRequest
             clamped.Sport,
             clamped.Skill,
             clamped.Objective,
-            clamped.Objective is WorkoutObjective.Technique or WorkoutObjective.FightOriented ? ProgressionStrategy.TechnicalProgression : ProgressionStrategy.IndependentFocusRounds,
+            clamped.Objective == WorkoutObjective.Technique ? ProgressionStrategy.TechnicalProgression : ProgressionStrategy.IndependentFocusRounds,
             clamped.RoundCount,
             clamped.RoundDuration,
             clamped.Intensity,

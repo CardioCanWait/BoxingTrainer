@@ -10,29 +10,31 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 
 /// <summary>
-/// Backs the template catalog screen: lists the built-in templates by group, switches between the sports the user trains and plans a template on the picked
-/// sport with the equipment mode in the user's preferences. The catalog itself is static data; planning and the sport pick touch preferences.
+/// Backs workout generation actions: exposes one recipe per focus, lists every catalog sport for browsing, and plans on the picked sport with
+/// the shared focus defaults and the user's equipment and technique preferences. Generation is offered only for sports enabled in Training Settings.
+/// Explicit generation gets a fresh seed; daily proposals pass their stable seed.
 /// </summary>
-public sealed class WorkoutCatalogService(UserPreferencesService preferences, WorkoutPlanningService planning, TimeProvider time, FeedbackAdaptationService adaptation)
+public sealed class WorkoutCatalogService(UserPreferencesService preferences, WorkoutPlanningService planning, FeedbackAdaptationService adaptation)
 {
-    /// <summary>Returns the templates grouped by <see cref="TemplateGroup"/> in display order.</summary>
-    public ImmutableArray<IGrouping<TemplateGroup, WorkoutTemplate>> Handle(GetTemplateCatalogQuery query)
+    /// <summary>Returns one generation recipe per canonical focus.</summary>
+    public ImmutableArray<WorkoutTemplate> Handle(GetTemplateCatalogQuery query)
     {
         ArgumentNullException.ThrowIfNull(query);
-        return [.. PureWorkoutTemplateCatalog.All.GroupBy(t => t.Group)];
+        return PureWorkoutTemplateCatalog.All;
     }
 
-    /// <summary>Returns the sports the user trains and the one templates are planned for.</summary>
+    /// <summary>Returns every sport available for browsing, the preferred sport, and the sports enabled for generation.</summary>
     public async Task<TemplateSports> Handle(GetTemplateSportsQuery query, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(query);
         var prefs = await preferences.Handle(new GetUserPreferencesQuery(), ct).ConfigureAwait(false);
-        return new TemplateSports(prefs.Sports, prefs.TemplateSport);
+        return new TemplateSports(Enum.GetValues<CombatSport>(), prefs.TemplateSport, prefs.Sports);
     }
 
     /// <summary>Picks the sport templates are planned for; throws <see cref="ArgumentException"/> for a sport the user does not train.</summary>
@@ -60,9 +62,11 @@ public sealed class WorkoutCatalogService(UserPreferencesService preferences, Wo
         }
 
         var planningPreferences = query.Sport is null ? prefs : prefs.WithTemplateSport(sport);
-        var seed = query.Seed ?? PureWorkoutSeed.SeedForDay(time.GetUtcNow());
-        var request = PureWorkoutTemplateCatalog.ToRequest(template, planningPreferences, seed);
+        var seed = query.Seed ?? Random.Shared.Next();
+        var options = PureWorkoutTemplateCatalog.ToOptions(template, planningPreferences);
+        var request = PureCustomWorkoutRequest.ToRequest(options, seed);
         var settings = await adaptation.Handle(new GetAdaptationProfileQuery(), ct).ConfigureAwait(false);
-        return planning.Handle(new PlanWorkoutQuery(request.WithComboLengthStep(settings.ComboLengthStep), PureWorkoutTemplateCatalog.PlanId(template, planningPreferences, seed), template.Id)).Plan;
+        var plan = planning.Handle(new PlanWorkoutQuery(request.WithComboLengthStep(settings.ComboLengthStep), PureWorkoutTemplateCatalog.PlanId(template, planningPreferences, seed), template.Id)).Plan;
+        return PureWorkoutRestOverride.Apply(plan, options.Rest);
     }
 }

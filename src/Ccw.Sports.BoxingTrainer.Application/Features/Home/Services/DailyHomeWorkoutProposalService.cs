@@ -25,8 +25,7 @@ public sealed class DailyHomeWorkoutProposalService(
         var seed = localDate.DayNumber;
         var sports = (await preferences.Handle(new GetUserPreferencesQuery(), ct).ConfigureAwait(false)).Sports;
         var curatedWorkouts = await curated.Handle(new GetCuratedWorkoutsQuery(), ct).ConfigureAwait(false);
-        var groups = catalog.Handle(new GetTemplateCatalogQuery());
-        var templates = groups.SelectMany(group => group).ToArray();
+        var templates = catalog.Handle(new GetTemplateCatalogQuery());
         var candidates = curatedWorkouts
             .Select(workout => new HomeWorkoutProposalCandidate(
                 $"curated:{workout.Plan.Id}", workout.Plan.Sport, workout.Plan.Objective, HomeWorkoutProposalSource.Curated, null))

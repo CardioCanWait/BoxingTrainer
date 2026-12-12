@@ -11,6 +11,7 @@ using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Foundation.UserPromptCoordination;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
 using NSubstitute;
 using NUnit.Framework;
 
@@ -36,7 +37,7 @@ public sealed class ActiveWorkoutViewModelTests
         _launcher = new WorkoutLaunchService(_navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>());
         var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry));
         _alerts = Substitute.For<IAlertDisplay>();
-        _sut = new ActiveWorkoutViewModel(coordinator, _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
+        _sut = new ActiveWorkoutViewModel(coordinator, new WorkoutHistoryService(_rig.History), _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
     }
 
     [TearDown]
@@ -48,6 +49,9 @@ public sealed class ActiveWorkoutViewModelTests
         WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10), WorkoutPlanFixtures.Drill("d2", DrillExecutionMode.Conditioning, 10)),
         WorkoutPlanFixtures.Round("r2", 10, 0, WorkoutPlanFixtures.Drill("d3", DrillExecutionMode.Conditioning, 10)),
     ]);
+
+    private static WorkoutPlan DifferentPlan() => new("w2", CombatSport.Boxing, "boxing-standard", WorkoutObjective.Technique, SkillLevel.Beginner,
+        TrainingMode.Shadowboxing, 4, [WorkoutPlanFixtures.Round("other", 10, 0, WorkoutPlanFixtures.Drill("other-d", DrillExecutionMode.Conditioning, 10))]);
 
     [Test]
     public async Task ACheckpointOfAnOldStyleWorkout_IsDiscardedWithoutAsking()
@@ -99,6 +103,18 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(changed, Does.Contain(nameof(ActiveWorkoutViewModel.CanSwitchCueStyle)));
         _sut.HasFailed = false;
         await Finish(load);
+    }
+
+    [Test]
+    public async Task FailedInitialSnapshotWrite_StopsRefreshLoopBeforeANewerRun()
+    {
+        _rig.History.Failing = true;
+        _launcher.Prepare(Plan);
+        await _sut.LoadCommand.ExecuteAsync(null);
+        Assert.That(_sut.HasFailed, Is.True);
+        Assert.That(_rig.Clock.ScheduledTimerCount, Is.Zero);
+        _rig.Clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.That(_rig.Clock.ScheduledTimerCount, Is.Zero);
     }
 
     private async Task<Task> StartAsync()
@@ -304,6 +320,56 @@ public sealed class ActiveWorkoutViewModelTests
         _sut.PauseOrResumeCommand.Execute(null);
         await Finish(load);
         Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
+    }
+
+    [Test]
+    public async Task AfterProcessRecreation_RecoveryUsesTheExactPlanSnapshotFromStartedHistory()
+    {
+        await LeaveACheckpointAsync();
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry));
+        _sut = new ActiveWorkoutViewModel(coordinator, new WorkoutHistoryService(_rig.History), _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
+
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _alerts.Received(1).ConfirmAsync("Continue workout?", Arg.Any<string>(), "Continue", "Start over");
+        Assert.That(_sut.Headline, Is.EqualTo("Paused"));
+        _sut.PauseOrResumeCommand.Execute(null);
+        await Finish(load);
+        Assert.That(_sut.Summary!.WorkoutPlanId, Is.EqualTo(Plan.Id));
+    }
+
+    [Test]
+    public async Task StartingAnotherWorkoutWithAnOlderCheckpointWithoutHistoryLink_DiscardsTheStaleCheckpointAndStartsSelectedPlan()
+    {
+        await LeaveACheckpointAsync();
+        await _rig.RemoveHistoryEntryLinkFromPendingCheckpointAsync();
+        var selected = DifferentPlan();
+        _launcher.Prepare(selected);
+
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(1));
+
+        await _alerts.DidNotReceive().ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>());
+        Assert.That(_sut.Headline, Is.Not.EqualTo(AppResources.ActiveWorkoutNoWorkout));
+        await Finish(load);
+        Assert.That(_sut.Summary!.WorkoutPlanId, Is.EqualTo(selected.Id));
+        Assert.That(await _rig.Recovery.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Execution.Queries.GetPendingCheckpointQuery()), Is.Null);
+    }
+
+    [Test]
+    public async Task RecoveryDialogNamesTheStoredWorkoutWhenItDiffersFromTheSelectedWorkout()
+    {
+        await LeaveACheckpointAsync();
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+        _launcher.Prepare(DifferentPlan());
+
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromMilliseconds(500));
+
+        await _alerts.Received(1).ConfirmAsync("Continue workout?", Arg.Is<string>(message => message.Contains("2 rounds", StringComparison.Ordinal)), "Continue", "Start over");
+        _sut.PauseOrResumeCommand.Execute(null);
+        await Finish(load);
+        Assert.That(_sut.Summary!.WorkoutPlanId, Is.EqualTo(Plan.Id));
     }
 
     [Test]

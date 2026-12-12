@@ -363,21 +363,17 @@
   </data>
   <data name="HomeGoalsHeading" xml:space="preserve">
     <value>Tập theo mục tiêu</value>
-    <comment>Heading above the row of goal cards on the home screen; the cards are workouts grouped by what the user wants to train (technique, coordination, HIIT, aerobic conditioning). ccw-localization-max-chars: 32</comment>
+    <comment>Heading above the Home goal cards; the cards open workouts grouped by the four training focuses. ccw-localization-max-chars: 32</comment>
   </data>
-  <data name="HomeGoalTechniqueDescription" xml:space="preserve">
+  <data name="FocusTechniqueDescription" xml:space="preserve">
     <value>Xây dựng dần các combo của bạn, từ đơn giản đến nâng cao.</value>
     <comment>One-line description under the Technique home goal card: the workout gradually builds combinations from simple to advanced. ccw-localization-max-chars: 90</comment>
   </data>
-  <data name="HomeGoalCoordinationDescription" xml:space="preserve">
-    <value>Combo thay đổi, các đòn đơn. Tập trung vào chỉ dẫn!</value>
-    <comment>One-line description under the Coordination home goal card: combinations keep changing and single strikes (punches, kicks, knees or elbows) are mixed in, so the user must listen to the coach's instructions. ccw-localization-max-chars: 90</comment>
-  </data>
-  <data name="HomeGoalHighIntensityDescription" xml:space="preserve">
+  <data name="FocusHighIntensityDescription" xml:space="preserve">
     <value>Hiệp ngắn, cường độ cao</value>
     <comment>One-line description under the HIIT home goal card: short rounds worked at maximum effort. ccw-localization-max-chars: 40</comment>
   </data>
-  <data name="HomeGoalOxygenDescription" xml:space="preserve">
+  <data name="FocusAerobicDescription" xml:space="preserve">
     <value>Bài tập hiếu khí đều đặn</value>
     <comment>One-line description under the Oxygen conditioning home goal card: a steady aerobic workout. ccw-localization-max-chars: 40</comment>
   </data>
@@ -405,17 +401,9 @@
     <value>Kỹ thuật</value>
     <comment>Name of a training objective: practising clean technique. Used as a workout title and section heading. ccw-localization-max-chars: 24</comment>
   </data>
-  <data name="ObjectiveCoordination" xml:space="preserve">
-    <value>Phối hợp</value>
-    <comment>Name of a training objective: coordination and flow between moves. Used as a workout title. ccw-localization-max-chars: 24</comment>
-  </data>
   <data name="ObjectiveSpeed" xml:space="preserve">
-    <value>Tốc độ và sức bật</value>
-    <comment>Name of a training objective: fast and explosive strikes. Used as a workout title. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="ObjectivePower" xml:space="preserve">
-    <value>Sức mạnh</value>
-    <comment>Name of a training objective: hitting hard. Used as a workout title. ccw-localization-max-chars: 24</comment>
+    <value>Tốc độ và sức mạnh</value>
+    <comment>Name of a training focus combining quick movement, explosive speed and powerful strikes. Used as a workout title. ccw-localization-max-chars: 36</comment>
   </data>
   <data name="ObjectiveAerobic" xml:space="preserve">
     <value>Thể lực hiếu khí</value>
@@ -425,25 +413,16 @@
     <value>HIIT</value>
     <comment>Name of a training objective, high-intensity interval training (HIIT): short hard intervals with rests. Used as a workout title. ccw-localization-max-chars: 36 ccw-localization-invariant: HIIT is the international acronym and is not translated.</comment>
   </data>
-  <data name="ObjectiveFight" xml:space="preserve">
-    <value>Mô phỏng trận đấu</value>
-    <comment>Name of a training objective: rounds that imitate a real fight. Used as a workout title. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="ObjectiveMixed" xml:space="preserve">
-    <value>Thể lực kết hợp</value>
-    <comment>Name of a training objective: a mix of cardio and strength conditioning. Used as a workout title. ccw-localization-max-chars: 30</comment>
-  </data>
   <data name="ActiveWorkoutTitle" xml:space="preserve">
     <value>Buổi tập</value>
     <comment>Title of the screen opened when a workout starts. ccw-localization-max-chars: 20</comment>
   </data>
-  <data name="TabTemplates" xml:space="preserve">
-    <value>Mẫu</value>
+  <data name="TabWorkouts" xml:space="preserve">
+    <value>Bài tập</value>
     <comment>Title of the bottom tab and screen that lists ready-made workout templates grouped by training objective. ccw-localization-max-chars: 14</comment>
   </data>
-  <data name="TabCurated" xml:space="preserve">
-    <value>Tuyển chọn</value>
-    <comment>Title of the bottom tab and screen that lists workouts curated by the app team. ccw-localization-max-chars: 14</comment>
+  <data name="GenerateNewWorkout" xml:space="preserve">
+    <value>Tạo bài tập mới</value>
   </data>
   <data name="TabFavorites" xml:space="preserve">
     <value>Yêu thích</value>
@@ -453,77 +432,17 @@
     <value>Lịch sử</value>
     <comment>Title of the bottom tab and screen that lists the workouts the user already did. ccw-localization-max-chars: 14</comment>
   </data>
-  <data name="GroupTechnique" xml:space="preserve">
-    <value>Kỹ thuật và phối hợp</value>
-    <comment>Section heading in the template list for technique and coordination workouts. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="GroupSpeed" xml:space="preserve">
-    <value>Tốc độ và sức mạnh</value>
-    <comment>Section heading in the template list for speed and power workouts. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="GroupConditioning" xml:space="preserve">
-    <value>Thể lực</value>
-    <comment>Section heading in the template list for cardio and conditioning workouts. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="GroupFighting" xml:space="preserve">
-    <value>Chiến đấu</value>
-    <comment>Section heading in the template list for workouts that imitate fighting. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateTechniqueBasicsName" xml:space="preserve">
-    <value>Nền tảng kỹ thuật</value>
-    <comment>Name of a beginner workout template that teaches basic punches and defence. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateTechniqueBasicsDescription" xml:space="preserve">
-    <value>Học đòn đánh cơ bản và phòng thủ chuẩn xác từng bước.</value>
-    <comment>One-line description of the Technique Basics workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="TemplateCoordinationFlowName" xml:space="preserve">
-    <value>Dòng phối hợp</value>
-    <comment>Name of a workout template that builds rhythm and balance between moves. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateCoordinationFlowDescription" xml:space="preserve">
-    <value>Các hiệp rèn nhịp điệu và thăng bằng giữa các động tác.</value>
-    <comment>One-line description of the Coordination Flow workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="TemplatePowerRoundsName" xml:space="preserve">
-    <value>Hiệp sức mạnh</value>
-    <comment>Name of a workout template for hard, committed strikes. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplatePowerRoundsDescription" xml:space="preserve">
+  <data name="FocusSpeedAndPowerDescription" xml:space="preserve">
     <value>Ít đòn hơn nhưng nặng hơn, dồn hết sức.</value>
     <comment>One-line description of the Power Rounds workout template. ccw-localization-max-chars: 70</comment>
   </data>
-  <data name="TemplateAerobicBaseName" xml:space="preserve">
-    <value>Nền tảng hiếu khí</value>
-    <comment>Name of a workout template that builds steady cardio endurance. ccw-localization-max-chars: 30</comment>
+  <data name="FavoriteAddButton" xml:space="preserve">
+    <value>Thêm vào yêu thích</value>
+    <comment>Accessible label of the star button when a workout is not saved. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TemplateAerobicBaseDescription" xml:space="preserve">
-    <value>Các hiệp đều đặn xây dựng sức bền.</value>
-    <comment>One-line description of the Aerobic Base workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="TemplateIntervalBurnerName" xml:space="preserve">
-    <value>Đốt năng lượng quãng</value>
-    <comment>Name of a workout template with hard bursts and short rests. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateIntervalBurnerDescription" xml:space="preserve">
-    <value>Bứt tốc mạnh và nghỉ ngắn để đốt năng lượng nhanh.</value>
-    <comment>One-line description of the Interval Burner workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="TemplateFightSimulationName" xml:space="preserve">
-    <value>Mô phỏng trận đấu</value>
-    <comment>Name of an advanced workout template with fight-pace rounds. ccw-localization-max-chars: 30</comment>
-  </data>
-  <data name="TemplateFightSimulationDescription" xml:space="preserve">
-    <value>Các hiệp theo nhịp trận đấu có phòng thủ và phản đòn.</value>
-    <comment>One-line description of the Fight Simulation workout template. ccw-localization-max-chars: 70</comment>
-  </data>
-  <data name="CuratedEmpty" xml:space="preserve">
-    <value>Chưa có buổi tập tuyển chọn. Kết nối internet một lần để tải về.</value>
-    <comment>Message on the curated workouts screen when none have been downloaded yet. ccw-localization-max-chars: 100</comment>
-  </data>
-  <data name="FavoriteToggleDescription" xml:space="preserve">
-    <value>Lưu hoặc bỏ yêu thích</value>
-    <comment>Spoken description (screen reader) of the star button that saves a workout to favorites or removes it. ccw-localization-max-chars: 40</comment>
+  <data name="CatalogWorkoutOpenHint" xml:space="preserve">
+    <value>Mở bài tập này</value>
+    <comment>Screen reader hint on a workout row: activating the row opens the workout details. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="FavoritesEmpty" xml:space="preserve">
     <value>Chưa lưu gì. Chạm vào ngôi sao trên buổi tập.</value>
@@ -1049,38 +968,6 @@
     <value>Burpee</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Conditioning exercise. Plural, used as a call. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="GoalExplainTechnique" xml:space="preserve">
-    <value>Các combo gọn gàng, kiểm soát tốt. Chất lượng quan trọng hơn tốc độ.</value>
-    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'technique' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
-  </data>
-  <data name="GoalExplainCoordination" xml:space="preserve">
-    <value>Chuỗi đòn dài hơn, nối liền tấn công và phòng thủ mượt mà.</value>
-    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'coordination' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
-  </data>
-  <data name="GoalExplainSpeed" xml:space="preserve">
-    <value>Combo nhanh và các đợt ngắn, có nghỉ để hồi phục.</value>
-    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'speed and explosiveness' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
-  </data>
-  <data name="GoalExplainPower" xml:space="preserve">
-    <value>Đòn mạnh, bùng nổ với thời gian nghỉ đủ giữa các lần.</value>
-    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'power' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
-  </data>
-  <data name="GoalExplainAerobic" xml:space="preserve">
-    <value>Bài tập dài, đều đặn giúp tăng sức bền.</value>
-    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'aerobic conditioning' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
-  </data>
-  <data name="GoalExplainHighIntensity" xml:space="preserve">
-    <value>Các quãng ngắn, cường độ cao với hồi phục có kiểm soát.</value>
-    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'HIIT' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
-  </data>
-  <data name="GoalExplainFight" xml:space="preserve">
-    <value>Các hiệp mô phỏng trận đấu thật, kết hợp tấn công và phòng thủ.</value>
-    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'fight simulation' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
-  </data>
-  <data name="GoalExplainMixed" xml:space="preserve">
-    <value>Bài tập đấm kết hợp với các bài thể lực.</value>
-    <comment>One short plain-language sentence under 'Goal: ...' at the top of the workout summary, explaining what the training goal 'mixed conditioning' means. Written to the user, easy to understand for a beginner. ccw-localization-max-chars: 80</comment>
-  </data>
   <data name="SummaryTitle" xml:space="preserve">
     <value>Tóm tắt buổi tập</value>
     <comment>Title of the read-only page that describes a whole workout in text before it is started. ccw-localization-max-chars: 28</comment>
@@ -1265,17 +1152,13 @@
     <value>Môn thể thao</value>
     <comment>Screen reader hint of the buttons above the workout templates that switch which combat sport the templates are made for. The singular word for sport. ccw-localization-max-chars: 20</comment>
   </data>
+  <data name="CatalogSportGenerationRequiresSetup" xml:space="preserve">
+    <value>Thêm môn này trong Cài đặt luyện tập để tạo bài tập.</value>
+    <comment>Hint shown in Workouts when browsing a sport not enabled in Training Settings; generated workouts are available only for enabled sports. ccw-localization-max-chars: 80</comment>
+  </data>
   <data name="ChoiceSaveFailed" xml:space="preserve">
     <value>Không lưu được lựa chọn của bạn. Vui lòng thử lại.</value>
     <comment>Error message shown when a choice the user just made (for example the sport, the voice or the way the coach calls moves) could not be stored. ccw-localization-max-chars: 90</comment>
-  </data>
-  <data name="CuratedShowAllSports" xml:space="preserve">
-    <value>Hiện tất cả môn</value>
-    <comment>Label of a switch on the curated workouts screen that also lists workouts of combat sports the user did not choose. ccw-localization-max-chars: 40</comment>
-  </data>
-  <data name="CuratedEmptyForSports" xml:space="preserve">
-    <value>Chưa có bài tập tuyển chọn cho các môn của bạn.</value>
-    <comment>Message on the curated workouts screen when workouts exist but none belongs to the combat sports the user chose. ccw-localization-max-chars: 80</comment>
   </data>
   <data name="TrainingSettingsTitle" xml:space="preserve">
     <value>Cài đặt tập luyện</value>
@@ -1432,5 +1315,9 @@
   <data name="WarmUpExplanationHint" xml:space="preserve">
     <value>Huấn luyện viên giải thích khi khởi động.</value>
     <comment>Caption under that switch, saying when the explanation is spoken. "Coach" is the voice that calls the moves. ccw-localization-max-chars: 64</comment>
+  </data>
+  <data name="HistoryFavoriteFailed" xml:space="preserve">
+    <value>Mục yêu thích không khả dụng. Hãy thử lại.</value>
+    <comment>Shown on History when saved favorites are unavailable. ccw-localization-max-chars: 48</comment>
   </data>
 </root>

@@ -37,7 +37,7 @@ public sealed class WorkoutSummaryTextsTests
         var view = Create(Workout());
 
         Assert.That(view.GoalLine, Is.EqualTo("Goal: Technique"));
-        Assert.That(view.GoalExplanation, Is.EqualTo(AppResources.GoalExplainTechnique).And.Not.Empty);
+        Assert.That(view.GoalExplanation, Is.EqualTo(AppResources.FocusTechniqueDescription).And.Not.Empty);
         Assert.That(view.Overview, Is.EqualTo("2 rounds · 7 min"));
     }
 
@@ -62,11 +62,11 @@ public sealed class WorkoutSummaryTextsTests
     [Test]
     public void Create_ShowsFocusOnlyWhenARoundTrainsSomethingElse()
     {
-        var power = new RoundPlan("r1", WorkoutObjective.Power, TimeSpan.FromSeconds(180), [Drill("d1")], 5, TimeSpan.FromSeconds(60));
+        var power = new RoundPlan("r1", WorkoutObjective.SpeedAndPower, TimeSpan.FromSeconds(180), [Drill("d1")], 5, TimeSpan.FromSeconds(60));
 
         var view = Create(Workout([power, Round("r2")]));
 
-        Assert.That(view.Blocks.Select(b => b.Focus), Is.EqualTo(new[] { "Focus: Power", null }));
+        Assert.That(view.Blocks.Select(b => b.Focus), Is.EqualTo(new[] { "Focus: Speed & Power", null }));
     }
 
     [Test]
@@ -103,7 +103,7 @@ public sealed class WorkoutSummaryTextsTests
     [Test]
     public void Create_MarksFinisherAndShowsIntervals()
     {
-        var finisher = new DrillPlan("f1", WorkoutObjective.Power, DrillExecutionMode.Conditioning, [Jab()], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(1), isFinisher: true);
+        var finisher = new DrillPlan("f1", WorkoutObjective.SpeedAndPower, DrillExecutionMode.Conditioning, [Jab()], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(1), isFinisher: true);
         var intervals = new IntervalSchedule(TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(10), 4);
         var round = new RoundPlan("r1", WorkoutObjective.Technique, TimeSpan.FromSeconds(180), [finisher], 7, TimeSpan.FromSeconds(60), intervals);
 

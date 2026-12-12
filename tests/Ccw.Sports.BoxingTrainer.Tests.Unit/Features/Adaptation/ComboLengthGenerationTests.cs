@@ -23,12 +23,18 @@ public sealed class ComboLengthGenerationTests
             {
                 var preferences = new UserPreferences([sport], TrainingMode.HeavyBag);
                 var request = PureWorkoutTemplateCatalog.ToRequest(template, preferences, 7);
-                var limit = template.Skill switch { SkillLevel.Beginner => 4, SkillLevel.Intermediate => 5, _ => 7 };
+                var limit = template.Objective switch
+                {
+                    WorkoutObjective.HighIntensityIntervalTraining => 3,
+                    WorkoutObjective.Technique => 8,
+                    WorkoutObjective.SpeedAndPower or WorkoutObjective.AerobicConditioning => 4,
+                    _ => throw new ArgumentOutOfRangeException(),
+                };
                 foreach (var step in new[] { -1, 0, 1 })
                 {
                     var plan = planner.Plan(request.WithComboLengthStep(step));
 
-                    Assert.That(Longest(plan), Is.LessThanOrEqualTo(limit + step), $"{sport} {template.Id} {step}");
+                    Assert.That(Longest(plan), Is.LessThanOrEqualTo(limit), $"{sport} {template.Id} {step}");
                 }
             }
         }
@@ -39,8 +45,9 @@ public sealed class ComboLengthGenerationTests
     {
         var planner = new WorkoutPlanner();
         var preferences = UserPreferences.Default;
-        int Total(int step) => Enumerable.Range(0, 20)
-            .Sum(seed => Longest(planner.Plan(PureWorkoutTemplateCatalog.ToRequest(PureWorkoutTemplateCatalog.All[0], preferences, seed).WithComboLengthStep(step))));
+        var technique = PureWorkoutTemplateCatalog.ForFocus(WorkoutObjective.Technique)!;
+        int Total(int step) => Enumerable.Range(0, 100)
+            .Sum(seed => Longest(planner.Plan(PureWorkoutTemplateCatalog.ToRequest(technique, preferences, seed).WithComboLengthStep(step))));
 
         Assert.That(Total(-1), Is.LessThan(Total(0)));
         Assert.That(Total(1), Is.GreaterThan(Total(0)));

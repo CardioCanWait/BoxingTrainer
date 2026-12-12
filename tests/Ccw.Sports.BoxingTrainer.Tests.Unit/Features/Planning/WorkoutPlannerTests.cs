@@ -86,12 +86,12 @@ public sealed class WorkoutPlannerTests
     [Test]
     public void Plan_PlacesWarmUpCoolDownAndRestsAccordingToPolicy()
     {
-        var plan = Planner.Plan(Request(rounds: 4, minutes: 3, objective: WorkoutObjective.Power, intensity: 7));
+        var plan = Planner.Plan(Request(rounds: 4, minutes: 3, objective: WorkoutObjective.SpeedAndPower, intensity: 7));
 
         Assert.That(plan.WarmUp, Is.Not.Null);
         Assert.That(plan.CoolDown, Is.Not.Null);
         Assert.That(plan.WarmUp!.RestAfter, Is.EqualTo(RestSchedulePolicy.TransitionRest));
-        var expected = RestSchedulePolicy.RestAfterRound(WorkoutObjective.Power, 7, SkillLevel.Intermediate);
+        var expected = RestSchedulePolicy.RestAfterRound(WorkoutObjective.SpeedAndPower, 7, SkillLevel.Intermediate);
         Assert.That(plan.Rounds.Take(3).Select(r => r.RestAfter), Is.All.EqualTo(expected));
         Assert.That(plan.Rounds[^1].RestAfter, Is.EqualTo(RestSchedulePolicy.TransitionRest));
         Assert.That(plan.CoolDown!.RestAfter, Is.EqualTo(TimeSpan.Zero));
@@ -152,7 +152,7 @@ public sealed class WorkoutPlannerTests
     [Test]
     public void IndependentRounds_UseExplicitObjectivesPerRound()
     {
-        WorkoutObjective[] objectives = [WorkoutObjective.Technique, WorkoutObjective.SpeedAndExplosiveness, WorkoutObjective.HighIntensityConditioning];
+        WorkoutObjective[] objectives = [WorkoutObjective.Technique, WorkoutObjective.SpeedAndPower, WorkoutObjective.HighIntensityIntervalTraining];
         var plan = Planner.Plan(Request(rounds: 3, roundObjectives: objectives));
         Assert.That(plan.Rounds.Select(r => r.Focus), Is.EqualTo(objectives));
         AssertLegal(plan);
@@ -161,7 +161,7 @@ public sealed class WorkoutPlannerTests
     [Test]
     public void TechnicalProgression_RaisesTheIntensityAcrossRounds()
     {
-        var plan = Planner.Plan(Request(strategy: ProgressionStrategy.TechnicalProgression, rounds: 6, minutes: 4, objective: WorkoutObjective.FightOriented));
+        var plan = Planner.Plan(Request(strategy: ProgressionStrategy.TechnicalProgression, rounds: 6, minutes: 4, objective: WorkoutObjective.Technique));
 
         Assert.That(plan.Rounds.Select(r => r.RelativeDifficulty), Is.Ordered);
         Assert.That(plan.Rounds[5].RelativeDifficulty, Is.GreaterThan(plan.Rounds[0].RelativeDifficulty));
@@ -171,7 +171,7 @@ public sealed class WorkoutPlannerTests
     [Test]
     public void TechnicalProgression_RestsByRoundIntensity()
     {
-        var plan = Planner.Plan(Request(strategy: ProgressionStrategy.TechnicalProgression, rounds: 6, minutes: 5, intensity: 6, objective: WorkoutObjective.Power));
+        var plan = Planner.Plan(Request(strategy: ProgressionStrategy.TechnicalProgression, rounds: 6, minutes: 5, intensity: 6, objective: WorkoutObjective.SpeedAndPower));
 
         Assert.That(plan.Rounds[0].RestAfter, Is.Not.EqualTo(plan.Rounds[4].RestAfter));
     }
@@ -208,7 +208,7 @@ public sealed class WorkoutPlannerTests
     {
         foreach (var strategy in Enum.GetValues<ProgressionStrategy>())
         {
-            var plan = Planner.Plan(Request(strategy: strategy, rounds: 6, objective: WorkoutObjective.MixedConditioning, allowConditioning: false));
+            var plan = Planner.Plan(Request(strategy: strategy, rounds: 6, objective: WorkoutObjective.AerobicConditioning, allowConditioning: false));
             Assert.That(plan.Rounds.SelectMany(Ids).Select(id => Catalog.Get(id).Category), Does.Not.Contain(TechniqueCategory.Conditioning));
         }
     }
@@ -237,7 +237,7 @@ public sealed class WorkoutPlannerTests
     {
         foreach (var strategy in Enum.GetValues<ProgressionStrategy>())
         {
-            var plan = Planner.Plan(new WorkoutPlanRequest(CombatSport.MuayThai, SkillLevel.Advanced, WorkoutObjective.Power, strategy, 6, TimeSpan.FromSeconds(30), 9, 3));
+            var plan = Planner.Plan(new WorkoutPlanRequest(CombatSport.MuayThai, SkillLevel.Advanced, WorkoutObjective.SpeedAndPower, strategy, 6, TimeSpan.FromSeconds(30), 9, 3));
             AssertLegal(plan);
         }
     }

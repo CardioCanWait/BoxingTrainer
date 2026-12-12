@@ -66,10 +66,10 @@ public sealed class PureWorkoutOutlineTests
     [Test]
     public void Create_KeepsEachBlocksOwnFocus()
     {
-        var power = new RoundPlan("r1", WorkoutObjective.Power, TimeSpan.FromSeconds(180), [Drill("d1")], 5, TimeSpan.FromSeconds(60));
+        var power = new RoundPlan("r1", WorkoutObjective.SpeedAndPower, TimeSpan.FromSeconds(180), [Drill("d1")], 5, TimeSpan.FromSeconds(60));
         var outline = PureWorkoutOutline.Create(Workout([power, Round("r2")]));
 
-        Assert.That(outline.Blocks.Select(b => b.Focus), Is.EqualTo(new[] { WorkoutObjective.Power, WorkoutObjective.Technique }));
+        Assert.That(outline.Blocks.Select(b => b.Focus), Is.EqualTo(new[] { WorkoutObjective.SpeedAndPower, WorkoutObjective.Technique }));
     }
 
     [TestCase(DrillExecutionMode.IndividualCommands)]
@@ -92,9 +92,9 @@ public sealed class PureWorkoutOutlineTests
     [Test]
     public void Create_CarriesFinisherFlagAndIntervalSchedule()
     {
-        var finisher = new DrillPlan("f1", WorkoutObjective.Power, DrillExecutionMode.Conditioning, [Jab()], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(1), isFinisher: true);
+        var finisher = new DrillPlan("f1", WorkoutObjective.SpeedAndPower, DrillExecutionMode.Conditioning, [Jab()], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(1), isFinisher: true);
         var intervals = new IntervalSchedule(TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(10), 4);
-        var round = new RoundPlan("r1", WorkoutObjective.HighIntensityConditioning, TimeSpan.FromSeconds(180), [finisher], 7, TimeSpan.FromSeconds(60), intervals);
+        var round = new RoundPlan("r1", WorkoutObjective.HighIntensityIntervalTraining, TimeSpan.FromSeconds(180), [finisher], 7, TimeSpan.FromSeconds(60), intervals);
 
         var block = PureWorkoutOutline.Create(Workout([round])).Blocks.Single();
 

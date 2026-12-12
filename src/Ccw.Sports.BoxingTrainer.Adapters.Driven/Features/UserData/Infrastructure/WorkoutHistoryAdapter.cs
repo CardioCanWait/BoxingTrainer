@@ -6,8 +6,9 @@ namespace Ccw.Sports.BoxingTrainer.Adapters.Driven.Features.UserData.Infrastruct
 
 /// <summary>
 /// <see cref="IWorkoutHistoryPort"/> over a single JSON file (<c>workout-history.json</c>) in the <see cref="UserDataStorageLocation"/>. The whole
-/// log is rewritten atomically on every append, which is cheap for the expected size (one entry per training session). Ordering and upsert rules
-/// come from <see cref="PureUserDataCollections"/>, the format from <see cref="PureWorkoutHistoryJson"/>. Fully offline. Register as a singleton.
+/// log is rewritten atomically on every append. Every stored session and its plan snapshot are retained. Ordering and upsert rules come from
+/// <see cref="PureUserDataCollections"/>, the format from <see cref="PureWorkoutHistoryJson"/>.
+/// Fully offline. Register as a singleton.
 /// </summary>
 public sealed class WorkoutHistoryAdapter(UserDataStorageLocation location) : IWorkoutHistoryPort
 {

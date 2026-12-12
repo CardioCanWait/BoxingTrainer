@@ -25,7 +25,8 @@ public sealed record WorkoutCheckpoint : IEquatable<WorkoutCheckpoint>
         TimeSpan elapsedInDrill,
         TimeSpan trainingElapsed,
         int pacePercent,
-        IEnumerable<PaceAdjustment>? paceAdjustments = null)
+        IEnumerable<PaceAdjustment>? paceAdjustments = null,
+        string? historyEntryId = null)
     {
         WorkoutPlanId = Guard.NotBlank(workoutPlanId, nameof(workoutPlanId));
         SavedAt = Guard.UtcMilliseconds(savedAt);
@@ -40,6 +41,7 @@ public sealed record WorkoutCheckpoint : IEquatable<WorkoutCheckpoint>
         TrainingElapsed = Guard.NotNegative(trainingElapsed, nameof(trainingElapsed));
         PacePercent = Guard.InRange(pacePercent, PaceAdjustment.MinPacePercent, int.MaxValue, nameof(pacePercent));
         PaceAdjustments = ImmutableLists.Snapshot(paceAdjustments ?? [], nameof(paceAdjustments), requireNonEmpty: false);
+        HistoryEntryId = historyEntryId is null ? null : Guard.NotBlank(historyEntryId, nameof(historyEntryId)).Trim();
     }
 
     /// <summary>Id of the <see cref="WorkoutPlan"/> being trained.</summary>
@@ -78,14 +80,17 @@ public sealed record WorkoutCheckpoint : IEquatable<WorkoutCheckpoint>
     /// <summary>Pace changes made so far, chronological.</summary>
     public ImmutableArray<PaceAdjustment> PaceAdjustments { get; }
 
+    /// <summary>History entry created for this started session, used to update the same record after recovery; null for checkpoints from older app versions.</summary>
+    public string? HistoryEntryId { get; }
+
     /// <inheritdoc />
     public bool Equals(WorkoutCheckpoint? other) =>
         other is not null
         && WorkoutPlanId == other.WorkoutPlanId && SavedAt == other.SavedAt && BlockIndex == other.BlockIndex
         && State == other.State && IsPaused == other.IsPaused && ElapsedInSegment == other.ElapsedInSegment && DrillIndex == other.DrillIndex && ElapsedInDrill == other.ElapsedInDrill && TrainingElapsed == other.TrainingElapsed
-        && PacePercent == other.PacePercent && ImmutableLists.SequenceEqual(PaceAdjustments, other.PaceAdjustments);
+        && PacePercent == other.PacePercent && ImmutableLists.SequenceEqual(PaceAdjustments, other.PaceAdjustments) && HistoryEntryId == other.HistoryEntryId;
 
     /// <inheritdoc />
     public override int GetHashCode() =>
-        HashCode.Combine(WorkoutPlanId, SavedAt, BlockIndex, State, IsPaused, ElapsedInSegment, HashCode.Combine(DrillIndex, ElapsedInDrill, TrainingElapsed, PacePercent, ImmutableLists.Hash(PaceAdjustments)));
+        HashCode.Combine(WorkoutPlanId, SavedAt, BlockIndex, State, IsPaused, ElapsedInSegment, HashCode.Combine(DrillIndex, ElapsedInDrill, TrainingElapsed, PacePercent, ImmutableLists.Hash(PaceAdjustments), HistoryEntryId));
 }

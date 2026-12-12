@@ -1,5 +1,6 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
@@ -37,8 +38,14 @@ public sealed class EarlyStopTests
         Stop(rig);
 
         var summary = await rig.PumpUntilDone(run, Limit);
+        var history = (await rig.History.ListAsync()).Single();
 
-        Assert.That((summary.FinalState, summary.EndedBeforeHalf, summary.HistoryRecorded), Is.EqualTo((WorkoutExecutionState.Interrupted, beforeHalf, true)));
+        Assert.Multiple(() =>
+        {
+            Assert.That((summary.FinalState, summary.EndedBeforeHalf, summary.HistoryRecorded), Is.EqualTo((WorkoutExecutionState.Interrupted, beforeHalf, true)));
+            Assert.That(history.Plan, Is.EqualTo(Plan()), "an early stop must retain the full plan that was started");
+            Assert.That(history.Status, Is.EqualTo(WorkoutCompletionStatus.EndedEarly));
+        });
     }
 
     [Test]

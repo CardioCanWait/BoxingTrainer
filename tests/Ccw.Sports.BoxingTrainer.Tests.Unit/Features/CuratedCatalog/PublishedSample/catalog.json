@@ -1,55 +1,90 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 12,
+  "catalogVersion": 14,
   "workouts": [
     {
+      "id": "boxing-aerobic",
+      "version": 1,
+      "path": "workouts/boxing-aerobic-v1.json",
+      "sha256": "12cf5488d3027973ee7547baf30ce076e87e1107dd13fa86a196027dd78f9887",
+      "sizeBytes": 203624
+    },
+    {
       "id": "boxing-beginner",
-      "version": 4,
-      "path": "workouts/boxing-beginner-v4.json",
-      "sha256": "56e8617b9dcc14018a8ac5365462913d590e68c22dfdce3cda2eae2f02e736cb",
-      "sizeBytes": 42895
+      "version": 5,
+      "path": "workouts/boxing-beginner-v5.json",
+      "sha256": "2430b38e29c0fc00ccc86f8854ee02886010603dddca0b6d428c6405fc00f2a6",
+      "sizeBytes": 167376
+    },
+    {
+      "id": "boxing-hiit",
+      "version": 2,
+      "path": "workouts/boxing-hiit-v2.json",
+      "sha256": "fbb2644466b124b5fd2c361cb0fa3ebc7047f7db2c8edd0ac4cf23b2f422808e",
+      "sizeBytes": 93880
     },
     {
       "id": "boxing-intermediate",
-      "version": 4,
-      "path": "workouts/boxing-intermediate-v4.json",
-      "sha256": "67708760ef100ffd88416422929dc3adccd92cc5132375e433358317e92b235a",
-      "sizeBytes": 81464
+      "version": 6,
+      "path": "workouts/boxing-intermediate-v6.json",
+      "sha256": "98b341ce7d5f52c0d6b3b3baad1612cae2ae91a2a0254886eaf9d93d19f0e1bf",
+      "sizeBytes": 112979
     },
     {
       "id": "kickboxing-advanced",
-      "version": 6,
-      "path": "workouts/kickboxing-advanced-v6.json",
-      "sha256": "3e60569b7b293b24568e636a0ce673b2ae7865ab70e7ff2b4f9ab9642fd425e1",
-      "sizeBytes": 89117
+      "version": 8,
+      "path": "workouts/kickboxing-advanced-v8.json",
+      "sha256": "ae6cd6de9a4c1a97b4460e2bff2cdd84eee9d7c6a84fde1f8a7a513be08b4c91",
+      "sizeBytes": 122229
     },
     {
       "id": "kickboxing-beginner",
-      "version": 7,
-      "path": "workouts/kickboxing-beginner-v7.json",
-      "sha256": "5e67f7f68e48c46fce2fe80f5840bad7b85e185b6a238cb588601f7e79e2690a",
-      "sizeBytes": 50830
+      "version": 8,
+      "path": "workouts/kickboxing-beginner-v8.json",
+      "sha256": "86a0b70e2a8748081cf20570a1346424ac582a309a1e9b4f8b6d806eb1c83592",
+      "sizeBytes": 166306
+    },
+    {
+      "id": "kickboxing-hiit",
+      "version": 2,
+      "path": "workouts/kickboxing-hiit-v2.json",
+      "sha256": "df9841ded6d2b1d9073378bddc759e349349668f50176118fa5cf5886b60faeb",
+      "sizeBytes": 86697
     },
     {
       "id": "kickboxing-intermediate",
-      "version": 7,
-      "path": "workouts/kickboxing-intermediate-v7.json",
-      "sha256": "a5cd76c22f547ee8cd0919f3e46cefc74fb4658ad0155da5a3d91b230c1008f3",
-      "sizeBytes": 64868
+      "version": 8,
+      "path": "workouts/kickboxing-intermediate-v8.json",
+      "sha256": "60baee6204132958d7524aa70847a40db5efb635f17e1203511f72ca7ddfba1d",
+      "sizeBytes": 196538
+    },
+    {
+      "id": "muay-thai-aerobic",
+      "version": 1,
+      "path": "workouts/muay-thai-aerobic-v1.json",
+      "sha256": "2857a51683ca169892bce51f88faf02aab536b6320fa022982ac55123d5c1265",
+      "sizeBytes": 198053
     },
     {
       "id": "muay-thai-beginner",
-      "version": 4,
-      "path": "workouts/muay-thai-beginner-v4.json",
-      "sha256": "ebc25bc2ceb49bb3dc9e1ded3fa73a146f4eb0caa6a003c1eb20851e84d9591f",
-      "sizeBytes": 46963
+      "version": 5,
+      "path": "workouts/muay-thai-beginner-v5.json",
+      "sha256": "72332cb3d1fd802c4c81ff2bc4bce752e9c05a1b381584f1f3ed4790ed023848",
+      "sizeBytes": 166308
+    },
+    {
+      "id": "muay-thai-hiit",
+      "version": 2,
+      "path": "workouts/muay-thai-hiit-v2.json",
+      "sha256": "ec462700ff2cd12c88500083220a8af84ae63e7d470e1953418406d02ec8139a",
+      "sizeBytes": 92144
     },
     {
       "id": "muay-thai-intermediate",
-      "version": 7,
-      "path": "workouts/muay-thai-intermediate-v7.json",
-      "sha256": "77d7c2e1c63da60069289d3ce739810c1e39292e5ff1bbea7986a3dbe55d6f43",
-      "sizeBytes": 87283
+      "version": 9,
+      "path": "workouts/muay-thai-intermediate-v9.json",
+      "sha256": "10ad706a17018ce3526a9ad9a3332613c2fc091d5681d8d097849ac4510c7495",
+      "sizeBytes": 110758
     }
   ]
 }

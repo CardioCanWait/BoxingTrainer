@@ -4,7 +4,7 @@ using CommunityToolkit.Maui.Extensions;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.Views;
 
-/// <summary>The template catalog tab: workout templates grouped by training objective, one tap to start.</summary>
+/// <summary>The Workouts destination: authored workouts and focus-based generation in the selected sport.</summary>
 public partial class CatalogPage : ContentPage
 {
     private readonly CatalogViewModel _viewModel;

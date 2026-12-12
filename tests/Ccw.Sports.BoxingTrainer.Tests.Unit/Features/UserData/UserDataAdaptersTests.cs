@@ -1,6 +1,8 @@
 using Ccw.Sports.BoxingTrainer.Adapters.Driven.Features.UserData.Infrastructure;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.UserData;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
@@ -125,6 +127,31 @@ public sealed class UserDataAdaptersTests
     }
 
     [Test]
+    public async Task History_OverOneHundredPlansRemainStored_AndTheOldestCanBeFavorited()
+    {
+        var plan = WorkoutPlanFixtures.CalledWorkout();
+        var history = new WorkoutHistoryAdapter(_location);
+        for (var index = 0; index < 102; index++)
+        {
+            await history.AppendAsync(new WorkoutHistoryEntry($"h{index:000}", UserDataFixtures.Noon.AddMinutes(index), plan.Sport, plan.Objective,
+                TimeSpan.FromMinutes(1), WorkoutCompletionStatus.Completed, workoutPlanId: plan.Id, plan: plan));
+        }
+
+        var oldest = (await new WorkoutHistoryAdapter(_location).ListAsync()).Last();
+        var favorites = new FavoriteWorkoutsAdapter(_location);
+        var saved = new FavoriteWorkout("oldest-plan", UserDataFixtures.Noon, oldest.Plan!);
+        await favorites.SaveAsync(saved);
+        var restoredFavorite = await favorites.FindAsync(saved.Id);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(oldest.Id, Is.EqualTo("h000"));
+            Assert.That(oldest.Plan, Is.EqualTo(plan));
+            Assert.That(restoredFavorite, Is.EqualTo(saved));
+        });
+    }
+
+    [Test]
     public async Task History_RecordingTheSameSessionTwice_IsIdempotent()
     {
         var adapter = new WorkoutHistoryAdapter(_location);
@@ -164,6 +191,21 @@ public sealed class UserDataAdaptersTests
             """{ "schemaVersion": 1, "entries": [ { "id": "h1", "completedAtMs": 1794398400000, "sport": "boxing", "objective": "power", "durationMs": 1260000, "status": "completed", "workoutPlanId": "w1", "paceAdjustments": [ { "offsetMs": 95000, "pacePercent": 80 }, { "offsetMs": 600000, "pacePercent": 110 } ] } ] }""");
 
         Assert.That(await new WorkoutHistoryAdapter(_location).ListAsync(), Is.EqualTo(new[] { UserDataFixtures.History("h1") }));
+    }
+
+    [Test]
+    public async Task History_AppendPreservesAnUnsupportedPlanSnapshot()
+    {
+        Directory.CreateDirectory(_dir);
+        var path = Path.Combine(_dir, WorkoutHistoryAdapter.FileName);
+        await File.WriteAllTextAsync(path, """{"schemaVersion":1,"entries":[{"id":"h1","completedAtMs":1794398400000,"sport":"boxing","objective":"technique","durationMs":60000,"status":"completed","workoutPlanId":"w1","paceAdjustments":[],"plan":{"schemaVersion":99,"futureField":"keep-me"}}]}""");
+
+        await new WorkoutHistoryAdapter(_location).AppendAsync(UserDataFixtures.History("h2"));
+
+        using var document = System.Text.Json.JsonDocument.Parse(await File.ReadAllTextAsync(path));
+        var plan = document.RootElement.GetProperty("entries").EnumerateArray().Single(entry => entry.GetProperty("id").GetString() == "h1").GetProperty("plan");
+        Assert.That(plan.GetProperty("schemaVersion").GetInt32(), Is.EqualTo(99));
+        Assert.That(plan.GetProperty("futureField").GetString(), Is.EqualTo("keep-me"));
     }
 
     [Test]
@@ -232,22 +274,6 @@ public sealed class UserDataAdaptersTests
         var all = await adapter.ListAsync();
         Assert.That(all, Has.Count.EqualTo(1));
         Assert.That(all[0].Name, Is.EqualTo("B"));
-    }
-
-    [Test]
-    public async Task Favorites_ReplaceIfUnchanged_ChangesOnlyTheOneAsReadAndNeverAddsOne()
-    {
-        var adapter = new FavoriteWorkoutsAdapter(_location);
-        await adapter.SaveAsync(UserDataFixtures.Favorite("f", name: "A"));
-        var asRead = (await adapter.FindAsync("f"))!;
-        var gone = UserDataFixtures.Favorite("gone", name: "C");
-
-        var replaced = await adapter.ReplaceIfUnchangedAsync(asRead, UserDataFixtures.Favorite("f", name: "B"));
-        var tooLate = await adapter.ReplaceIfUnchangedAsync(asRead, UserDataFixtures.Favorite("f", name: "D"));
-
-        Assert.That((replaced!.Name, tooLate!.Name), Is.EqualTo(("B", "B")));
-        Assert.That(await adapter.ReplaceIfUnchangedAsync(gone, gone), Is.Null);
-        Assert.That((await new FavoriteWorkoutsAdapter(_location).ListAsync()).Select(f => f.Name), Is.EqualTo(new[] { "B" }));
     }
 
     [Test]

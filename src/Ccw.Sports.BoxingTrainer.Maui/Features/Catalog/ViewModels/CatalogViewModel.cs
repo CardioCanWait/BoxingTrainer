@@ -1,8 +1,15 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Foundation.Logging.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -10,84 +17,139 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels;
 
-/// <summary>
-/// View model of the template catalog: lists the ready-made workouts grouped by training objective and opens the shared Start Workout pop-up for the chosen one,
-/// planned on the equipment mode from the user's preferences through <see cref="WorkoutCatalogService"/>. Someone who trains several sports also gets a switch
-/// that picks the sport templates are planned for; the pick is saved. Picks are saved one after another, the latest one wins, and a template is planned only
-/// after they are stored, so the workout always matches the switch.
-/// </summary>
-public partial class CatalogViewModel(WorkoutCatalogService catalog, WorkoutTexts texts, StartWorkoutSheetService sheet, IAppLogger logger) : ObservableObject
+/// <summary>Loads authored workouts by sport and shared focus, saves favorites, and generates a new plan using that focus's defaults.</summary>
+public partial class CatalogViewModel(
+    WorkoutCatalogService catalog,
+    CuratedBrowseService curated,
+    FavoriteWorkoutsService favorites,
+    WorkoutTexts texts,
+    StartWorkoutSheetService sheet,
+    IAppLogger logger) : ObservableObject
 {
-    private const string LogCategory = "Catalog";
-
+    private const string LogCategory = "Workouts";
     private CombatSport _savedSport;
     private CombatSport _pickedSport;
+    private IReadOnlyList<CombatSport> _trainingSports = [];
     private Task _saving = Task.CompletedTask;
-    private int _picks;
+    private int _selectionVersion;
+    private int _loadVersion;
 
-    [ObservableProperty]
-    private IReadOnlyList<TemplateSection> sections = [];
-
-    [ObservableProperty]
-    private IReadOnlyList<SportOption> sportOptions = [];
-
-    [ObservableProperty]
-    private bool hasSportChoice;
-
-    [ObservableProperty]
-    private bool hasFailed;
-
-    [ObservableProperty]
-    private bool hasSaveFailed;
+    [ObservableProperty] private IReadOnlyList<WorkoutFocusSection> sections = [];
+    [ObservableProperty] private IReadOnlyList<SportOption> sportOptions = [];
+    [ObservableProperty] private bool hasSportChoice;
+    [ObservableProperty] private bool needsTrainingSettingsToGenerate;
+    [ObservableProperty] private bool hasFailed;
+    [ObservableProperty] private bool hasSaveFailed;
+    [ObservableProperty] private bool hasFavoriteFailed;
 
     [RelayCommand]
     private async Task LoadAsync()
     {
+        var loadVersion = ++_loadVersion;
+        var selectionVersion = _selectionVersion;
         HasFailed = false;
         HasSaveFailed = false;
-        Sections = texts.CreateTemplateSections(catalog.Handle(new GetTemplateCatalogQuery()));
+        HasFavoriteFailed = false;
         try
         {
-            TemplateSports sports;
-            int seen;
-            do
-            {
-                // A pick made while the sports are read would be overwritten by the older answer, so they are read again.
-                seen = _picks;
-                await _saving;
-                sports = await catalog.Handle(new GetTemplateSportsQuery(), CancellationToken.None);
-            }
-            while (seen != _picks);
+            var templates = catalog.Handle(new GetTemplateCatalogQuery());
+            await _saving;
+            var sports = await catalog.Handle(new GetTemplateSportsQuery(), CancellationToken.None);
+            if (loadVersion != _loadVersion || selectionVersion != _selectionVersion) return;
 
+            _trainingSports = sports.TrainingSports;
             _savedSport = _pickedSport = sports.Selected;
             SportOptions = texts.CreateSportOptions(sports.Sports, sport => sport == sports.Selected);
             HasSportChoice = sports.Sports.Count > 1;
+            NeedsTrainingSettingsToGenerate = false;
+            await LoadSectionsAsync(sports.Selected, templates, loadVersion);
         }
         catch (Exception exception)
         {
-            logger.Error(LogCategory, "Loading the sports of the templates failed.", exception);
+            logger.Error(LogCategory, "Loading workouts failed.", exception);
+            Sections = [];
             HasSportChoice = false;
             HasFailed = true;
         }
     }
 
-    [RelayCommand(AllowConcurrentExecutions = true)]
-    private Task SelectSportAsync(SportOption? option)
+    private async Task LoadSectionsAsync(CombatSport sport, IReadOnlyList<WorkoutTemplate> templates, int loadVersion)
     {
-        if (option is null || option.Sport == _pickedSport)
+        HasFailed = false;
+        Sections = CreateSections(sport, templates, [], []);
+        IReadOnlyList<WorkoutPlan> plans = [];
+        IReadOnlyList<FavoriteWorkout> saved = [];
+        var failed = false;
+
+        try
         {
-            return Task.CompletedTask;
+            var browse = await curated.Handle(new GetCuratedBrowseQuery(true), CancellationToken.None);
+            plans = browse.Workouts.Select(workout => workout.Plan).ToArray();
+        }
+        catch (Exception exception)
+        {
+            logger.Error(LogCategory, "Loading authored workouts failed; generation remains available.", exception);
+            failed = true;
         }
 
-        logger.Info(LogCategory, $"UserAction: SelectTemplateSport {option.Sport}");
-        _pickedSport = option.Sport;
-        ShowSelection(option.Sport);
-        _picks++;
-        _saving = SaveSportAsync(_saving, option.Sport);
-        return _saving;
+        try
+        {
+            saved = await favorites.Handle(new GetFavoriteWorkoutsQuery(), CancellationToken.None);
+        }
+        catch (Exception exception)
+        {
+            logger.Error(LogCategory, "Loading workout favorites failed; generation remains available.", exception);
+            failed = true;
+        }
+
+        if (loadVersion != _loadVersion || sport != _pickedSport) return;
+        Sections = CreateSections(sport, templates, plans, saved);
+        HasFailed = failed;
     }
 
-    /// <summary>Stores a pick once the previous one is done; a failed latest pick puts the switch back on the stored sport.</summary>
+    private IReadOnlyList<WorkoutFocusSection> CreateSections(
+        CombatSport sport,
+        IReadOnlyList<WorkoutTemplate> templates,
+        IReadOnlyList<WorkoutPlan> plans,
+        IReadOnlyList<FavoriteWorkout> saved) =>
+        [.. templates.Select(recipe => new WorkoutFocusSection(
+            recipe.Objective,
+            texts.ObjectiveName(recipe.Objective),
+            texts.FocusDescription(recipe.Objective),
+            recipe.Id,
+            _trainingSports.Contains(sport),
+            texts.CreateRows(plans.Where(plan => plan.Sport == sport && plan.Objective == recipe.Objective), saved)))];
+
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task SelectSportAsync(SportOption? option)
+    {
+        if (option is null || option.Sport == _pickedSport) return;
+        _pickedSport = option.Sport;
+        var canGenerate = _trainingSports.Contains(option.Sport);
+        NeedsTrainingSettingsToGenerate = !canGenerate;
+        var selectionVersion = ++_selectionVersion;
+        var loadVersion = ++_loadVersion;
+        HasFailed = false;
+        Sections = CreateSections(option.Sport, PureWorkoutTemplateCatalog.All, [], []);
+        logger.Info(LogCategory, $"UserAction: SelectSport {option.Sport}");
+        foreach (var offered in SportOptions) offered.IsSelected = offered.Sport == option.Sport;
+        if (canGenerate)
+        {
+            _saving = SaveSportAsync(_saving, option.Sport);
+        }
+
+        var save = _saving;
+        await save;
+        if (selectionVersion == _selectionVersion && (!canGenerate || !HasSaveFailed) && _pickedSport == option.Sport)
+        {
+            await LoadSectionsAsync(option.Sport, PureWorkoutTemplateCatalog.All, loadVersion);
+        }
+        else if (selectionVersion == _selectionVersion && canGenerate && HasSaveFailed)
+        {
+            await LoadSectionsAsync(_savedSport, PureWorkoutTemplateCatalog.All, loadVersion);
+        }
+    }
+
     private async Task SaveSportAsync(Task previous, CombatSport sport)
     {
         await previous;
@@ -99,43 +161,69 @@ public partial class CatalogViewModel(WorkoutCatalogService catalog, WorkoutText
         }
         catch (Exception exception)
         {
-            logger.Error(LogCategory, $"Picking {sport} for the templates failed.", exception);
+            logger.Error(LogCategory, $"Picking {sport} for workouts failed.", exception);
             HasSaveFailed = true;
             if (_pickedSport == sport)
             {
                 _pickedSport = _savedSport;
-                ShowSelection(_savedSport);
+                foreach (var offered in SportOptions) offered.IsSelected = offered.Sport == _savedSport;
             }
         }
     }
 
-    private void ShowSelection(CombatSport sport)
+    [RelayCommand]
+    private async Task OpenWorkoutAsync(WorkoutRow? row)
     {
-        foreach (var offered in SportOptions)
+        if (row is null) return;
+        logger.Info(LogCategory, "UserAction: OpenAuthoredWorkout");
+        await sheet.ShowAsync(row.Title, row.Subtitle, row.Plan);
+    }
+
+    [RelayCommand]
+    private async Task ToggleFavoriteAsync(WorkoutRow? row)
+    {
+        if (row is null || row.IsFavoriteChanging) return;
+        row.IsFavoriteChanging = true;
+        try
         {
-            offered.IsSelected = offered.Sport == sport;
+            if (row.FavoriteId is { } id)
+            {
+                await favorites.Handle(new RemoveFavoriteWorkoutCommand(id), CancellationToken.None);
+                row.FavoriteId = null;
+            }
+            else
+            {
+                var saved = await favorites.Handle(new SaveFavoriteWorkoutCommand(row.Plan), CancellationToken.None);
+                row.FavoriteId = saved.Id;
+            }
+
+            HasFavoriteFailed = false;
+        }
+        catch (Exception exception)
+        {
+            logger.Error(LogCategory, "Changing the favorite failed.", exception);
+            HasFavoriteFailed = true;
+        }
+        finally
+        {
+            row.IsFavoriteChanging = false;
         }
     }
 
     [RelayCommand]
-    private async Task OpenTemplateAsync(TemplateEntry? entry)
+    private async Task GenerateAsync(WorkoutFocusSection? section)
     {
-        if (entry is null)
-        {
-            return;
-        }
-
-        logger.Info(LogCategory, $"UserAction: OpenTemplate {entry.TemplateId}");
-        HasFailed = false;
+        if (section is null || !_trainingSports.Contains(_pickedSport)) return;
         try
         {
             await _saving;
-            var plan = await catalog.Handle(new PlanTemplateWorkoutQuery(entry.TemplateId), CancellationToken.None);
-            await sheet.ShowAsync(entry.Name, texts.SportSummary(plan), plan);
+            var plan = await catalog.Handle(new PlanTemplateWorkoutQuery(section.TemplateId, _pickedSport), CancellationToken.None);
+            logger.Info(LogCategory, $"UserAction: Generate {section.Objective}");
+            await sheet.ShowAsync(section.Heading, texts.SportSummary(plan), plan);
         }
         catch (Exception exception)
         {
-            logger.Error(LogCategory, $"Planning template {entry.TemplateId} failed.", exception);
+            logger.Error(LogCategory, $"Generating {section.Objective} workout failed.", exception);
             HasFailed = true;
         }
     }

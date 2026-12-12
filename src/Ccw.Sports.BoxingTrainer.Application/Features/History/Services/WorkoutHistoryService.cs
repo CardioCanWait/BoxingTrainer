@@ -1,5 +1,6 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Queries;
+using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 
@@ -17,7 +18,35 @@ public sealed class WorkoutHistoryService(IWorkoutHistoryPort store)
     public Task Handle(RecordWorkoutCommand command, CancellationToken ct = default) =>
         store.AppendAsync(command.Entry, ct);
 
-    /// <summary>Returns the recorded sessions, newest first, at most <see cref="GetWorkoutHistoryQuery.Limit"/> of them.</summary>
+    /// <summary>Finalizes interrupted provisional entries so a restarted workout appears in history; a currently running session remains provisional.</summary>
+    /// <exception cref="UserDataStoreException">The history cannot be read or updated.</exception>
+    public async Task Handle(ReconcileProvisionalWorkoutHistoryCommand command, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var activeEntryId = command.ActiveHistoryEntryId;
+        var entries = await store.ListAsync(ct).ConfigureAwait(false);
+        foreach (var entry in entries.Where(entry => !entry.IsFinalized && entry.Id != activeEntryId))
+        {
+            var checkpointMatches = activeEntryId is null && command.Checkpoint?.HistoryEntryId == entry.Id;
+            var checkpoint = checkpointMatches ? command.Checkpoint : null;
+            var finalized = new WorkoutHistoryEntry(
+                entry.Id,
+                checkpoint?.SavedAt ?? entry.CompletedAt,
+                entry.Sport,
+                entry.Objective,
+                checkpoint is not null && checkpoint.TrainingElapsed > TimeSpan.Zero ? checkpoint.TrainingElapsed : entry.Duration,
+                WorkoutCompletionStatus.EndedEarly,
+                checkpoint?.PaceAdjustments ?? entry.PaceAdjustments,
+                entry.WorkoutPlanId,
+                checkpoint?.PacePercent ?? entry.FinalPacePercent,
+                entry.Plan,
+                entry.UnreadablePlanJson,
+                isFinalized: true);
+            await store.AppendAsync(finalized, ct).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Returns finalized sessions newest first by default, filtering provisional entries before applying the optional limit.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The limit is negative.</exception>
     /// <exception cref="UserDataStoreException">The history cannot be read.</exception>
     public async Task<IReadOnlyList<WorkoutHistoryEntry>> Handle(GetWorkoutHistoryQuery query, CancellationToken ct = default)
@@ -28,6 +57,7 @@ public sealed class WorkoutHistoryService(IWorkoutHistoryPort store)
         }
 
         var all = await store.ListAsync(ct).ConfigureAwait(false);
-        return query.Limit is { } limit && limit < all.Count ? all.Take(limit).ToList() : all;
+        var visible = query.IncludeProvisional ? all : all.Where(entry => entry.IsFinalized).ToList();
+        return query.Limit is { } limit && limit < visible.Count ? visible.Take(limit).ToList() : visible;
     }
 }

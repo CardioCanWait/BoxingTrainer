@@ -46,6 +46,18 @@ public sealed class ActiveWorkoutRegistry
         }
     }
 
+    /// <summary>The history entry being written by the active run, or null when no run is executing.</summary>
+    public string? ActiveHistoryEntryId
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _task is { IsCompleted: false } ? _run?.HistoryEntryId : null;
+            }
+        }
+    }
+
     internal WorkoutRun? Current
     {
         get

@@ -1,61 +1,53 @@
 using System.Collections.Immutable;
-using Ccw.Sports.BoxingTrainer.Domain.Generation;
 using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
 
 /// <summary>
-/// The built-in template catalog and the deterministic conversion of a template plus the user's preferences into a <see cref="WorkoutPlanRequest"/>.
-/// The catalog is plain data, so the catalog screen needs no I/O and works offline; <c>WorkoutCatalogService</c> hands the request to the planner.
+/// The built-in focus generation recipes and their deterministic conversion to planner requests. Each supported focus has exactly one recipe;
+/// round shape and intensity come from <see cref="PureCustomWorkoutRequest"/> so Workouts and Customize stay aligned.
 /// </summary>
 public static class PureWorkoutTemplateCatalog
 {
-    private static readonly TimeSpan Two = TimeSpan.FromMinutes(2);
-    private static readonly TimeSpan Three = TimeSpan.FromMinutes(3);
-
-    /// <summary>All templates in display order, grouped by <see cref="TemplateGroup"/> order.</summary>
+    /// <summary>One generation recipe for each canonical focus, in the shared focus order.</summary>
     public static ImmutableArray<WorkoutTemplate> All { get; } =
     [
-        new("technique-basics", TemplateGroup.Technique, WorkoutObjective.Technique, SkillLevel.Beginner, ProgressionStrategy.TechnicalProgression, 3, Two, 3),
-        new("coordination-flow", TemplateGroup.Technique, WorkoutObjective.Coordination, SkillLevel.Beginner, ProgressionStrategy.IndependentFocusRounds, 4, Two, 3),
-        new("power-rounds", TemplateGroup.Speed, WorkoutObjective.Power, SkillLevel.Intermediate, ProgressionStrategy.IndependentFocusRounds, 4, Three, 7),
-        new("aerobic-base", TemplateGroup.Conditioning, WorkoutObjective.AerobicConditioning, SkillLevel.Beginner, ProgressionStrategy.IndependentFocusRounds, 5, Three, 4),
-        new("interval-burner", TemplateGroup.Conditioning, WorkoutObjective.HighIntensityConditioning, SkillLevel.Intermediate, ProgressionStrategy.IndependentFocusRounds, 6, Two, 8),
-        new("fight-simulation", TemplateGroup.Fighting, WorkoutObjective.FightOriented, SkillLevel.Advanced, ProgressionStrategy.TechnicalProgression, 6, Three, 7),
+        new("power-rounds", WorkoutObjective.SpeedAndPower),
+        new("aerobic-base", WorkoutObjective.AerobicConditioning),
+        new("interval-burner", WorkoutObjective.HighIntensityIntervalTraining),
+        new("technique-basics", WorkoutObjective.Technique),
     ];
-
-    /// <summary>The groups that contain at least one template, in display order.</summary>
-    public static ImmutableArray<TemplateGroup> Groups { get; } =
-        [.. All.Select(t => t.Group).Distinct().OrderBy(g => g)];
 
     /// <summary>Returns the template with the given id, or <see langword="null"/> when there is none.</summary>
     public static WorkoutTemplate? Find(string? id) =>
         All.FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.Ordinal));
 
-    /// <summary>The templates of one group in display order.</summary>
-    public static ImmutableArray<WorkoutTemplate> InGroup(TemplateGroup group) =>
-        [.. All.Where(t => t.Group == group)];
+    /// <summary>The generation recipe for a focus, or <see langword="null"/> when the focus has no recipe.</summary>
+    public static WorkoutTemplate? ForFocus(WorkoutObjective focus) =>
+        All.FirstOrDefault(template => template.Objective == focus);
 
     /// <summary>
-    /// Builds the planner request for a template on the sport picked for templates and the user's training mode, never using the techniques the user excluded in the preferences.
+    /// Builds the planner request from the shared focus defaults and the user's sport, equipment, warm-up, cooldown and technique exclusions.
     /// </summary>
     public static WorkoutPlanRequest ToRequest(WorkoutTemplate template, UserPreferences preferences, int seed)
+        => PureCustomWorkoutRequest.ToRequest(ToOptions(template, preferences), seed);
+
+    /// <summary>Returns the shared focus defaults and user selections used by both customization and generated catalog workouts.</summary>
+    public static CustomWorkoutOptions ToOptions(WorkoutTemplate template, UserPreferences preferences)
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(preferences);
-        return new WorkoutPlanRequest(
-            preferences.TemplateSport,
-            template.Skill,
-            template.Objective,
-            template.Strategy,
-            template.RoundCount,
-            template.RoundDuration,
-            template.Intensity,
-            seed,
-            trainingMode: preferences.TrainingMode,
-            emphasis: PureExclusionEmphasis.For(preferences.ExcludedTechniqueIds));
+        var defaults = PureCustomWorkoutRequest.Defaults(preferences.Sports, preferences.TrainingMode, preferences.ExcludedTechniqueIds) with
+        {
+            IncludeWarmUp = preferences.IncludeWarmUp,
+            IncludeCoolDown = preferences.IncludeCoolDown,
+            Sport = preferences.TemplateSport,
+            SeedSport = preferences.TemplateSport,
+        };
+        return PureCustomWorkoutRequest.ForFocus(defaults, template.Objective);
     }
 
     /// <summary>Stable plan id for a template planned with the given seed.</summary>

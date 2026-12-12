@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.UserData;
@@ -47,22 +48,68 @@ public static class PureWorkoutHistoryJson
         Status = PureUserDataWireNames.ToWire(entry.Status),
         WorkoutPlanId = entry.WorkoutPlanId,
         FinalPacePercent = entry.FinalPacePercent,
+        IsFinalized = entry.IsFinalized,
+        Plan = ToPlanElement(entry),
         PaceAdjustments = [.. entry.PaceAdjustments.Select(a => new PaceAdjustmentDtoV1 { OffsetMs = PureUserDataJsonReader.ToMs(a.Offset), PacePercent = a.PacePercent })],
     };
 
     private static List<WorkoutHistoryEntry> FromV1(WorkoutHistoryDocumentV1 document) =>
         PureUserDataJsonReader.Items(document.Entries, "entries").Select(FromDto).ToList();
 
-    private static WorkoutHistoryEntry FromDto(WorkoutHistoryEntryDtoV1 e) => new(
-        id: e.Id ?? throw PureUserDataJsonReader.Missing("entry.id"),
-        completedAt: PureUserDataJsonReader.ToTimestamp(e.CompletedAtMs, "entry.completedAtMs"),
-        sport: PureWorkoutPlanWireNames.ParseSport(e.Sport),
-        objective: PureWorkoutPlanWireNames.ParseObjective(e.Objective, "entry.objective"),
-        duration: PureUserDataJsonReader.ToDuration(e.DurationMs, "entry.durationMs"),
-        status: PureUserDataWireNames.ParseStatus(e.Status),
-        paceAdjustments: PureUserDataJsonReader.Items(e.PaceAdjustments, "entry.paceAdjustments").Select(FromDto).ToList(),
-        workoutPlanId: e.WorkoutPlanId,
-        finalPacePercent: e.FinalPacePercent);
+    private static JsonElement? ToPlanElement(WorkoutHistoryEntry entry)
+    {
+        if (entry.Plan is not null)
+        {
+            return PureWorkoutPlanJson.ToElement(entry.Plan);
+        }
+
+        if (entry.UnreadablePlanJson is null)
+        {
+            return null;
+        }
+
+        using var document = JsonDocument.Parse(entry.UnreadablePlanJson);
+        return document.RootElement.Clone();
+    }
+
+    private static WorkoutHistoryEntry FromDto(WorkoutHistoryEntryDtoV1 e)
+    {
+        var sport = PureWorkoutPlanWireNames.ParseSport(e.Sport);
+        var objective = PureWorkoutPlanWireNames.ParseObjective(e.Objective, "entry.objective");
+        var plan = TryReadPlan(e.Plan, sport, objective);
+        return new WorkoutHistoryEntry(
+            id: e.Id ?? throw PureUserDataJsonReader.Missing("entry.id"),
+            completedAt: PureUserDataJsonReader.ToTimestamp(e.CompletedAtMs, "entry.completedAtMs"),
+            sport: sport,
+            objective: objective,
+            duration: PureUserDataJsonReader.ToDuration(e.DurationMs, "entry.durationMs"),
+            status: PureUserDataWireNames.ParseStatus(e.Status),
+            paceAdjustments: PureUserDataJsonReader.Items(e.PaceAdjustments, "entry.paceAdjustments").Select(FromDto).ToList(),
+            workoutPlanId: e.WorkoutPlanId,
+            finalPacePercent: e.FinalPacePercent,
+            plan: plan,
+            unreadablePlanJson: e.Plan is { } rawPlan && plan is null ? rawPlan.GetRawText() : null,
+            isFinalized: e.IsFinalized);
+    }
+
+    private static WorkoutPlan? TryReadPlan(JsonElement? element, CombatSport sport, WorkoutObjective objective)
+    {
+        if (element is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            var plan = PureWorkoutPlanJson.FromElement(element.Value);
+            return plan.Sport == sport && plan.Objective == objective ? plan : null;
+        }
+        catch (WorkoutPlanJsonException)
+        {
+            // A snapshot is an optional history attachment. Preserve the session metadata if a later plan schema or taxonomy cannot read it.
+            return null;
+        }
+    }
 
     private static PaceAdjustment FromDto(PaceAdjustmentDtoV1 a) => new(
         PureUserDataJsonReader.ToDuration(a.OffsetMs, "paceAdjustment.offsetMs"),

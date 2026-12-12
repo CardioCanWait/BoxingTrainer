@@ -7,6 +7,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Generation;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
+using System.Runtime.ExceptionServices;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
@@ -71,6 +72,7 @@ internal sealed class WorkoutRun
     // While a round repeats its calls: the drill it will carry on with, which a checkpoint records so that a recovered round does not repeat exercises.
     private int? _repeatingBefore;
     private string? _recordedEntryId;
+    private readonly string _historyEntryId;
     private bool _drillRunning;
     private int _spokenMove = -1;
     private int _calledMoves;
@@ -126,6 +128,7 @@ internal sealed class WorkoutRun
         _workoutOver = workoutOver;
         _explanation = WarmUpExplanation.For(plan, explainWarmUp);
         _plan = plan;
+        _historyEntryId = resumeFrom?.HistoryEntryId ?? Guid.NewGuid().ToString("N");
         _encouragement = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
         _roundCueRandom = new GenerationRandom(unchecked((int)time.GetUtcNow().Ticks)).Fork("round-cues");
         _cueStyle = cueStyle;
@@ -152,6 +155,9 @@ internal sealed class WorkoutRun
             _resumed = NewSignal();
         }
     }
+
+    /// <summary>The history entry associated with this run's immutable started-plan snapshot.</summary>
+    internal string HistoryEntryId => _historyEntryId;
 
     /// <summary>True once the workout completed or was ended early.</summary>
     public bool IsOver
@@ -465,6 +471,17 @@ internal sealed class WorkoutRun
     /// <summary>Runs the whole workout and returns how it ended.</summary>
     public async Task<WorkoutRunSummary> ExecuteAsync()
     {
+        Exception? runFailure = null;
+        try
+        {
+            await RecordHistoryAsync(isFinalized: false, required: true);
+        }
+        catch
+        {
+            _cts.Dispose();
+            throw;
+        }
+
         try
         {
             await BeginSessionAsync();
@@ -484,16 +501,38 @@ internal sealed class WorkoutRun
         }
         catch (OperationCanceledException) when (_ct.IsCancellationRequested)
         {
-            await InterruptAsync();
+            try
+            {
+                await InterruptAsync();
+            }
+            catch (Exception exception)
+            {
+                runFailure = exception;
+            }
         }
-        catch
+        catch (Exception exception)
         {
-            await InterruptAsync();
-            throw;
+            runFailure = exception;
+            try
+            {
+                await InterruptAsync();
+            }
+            catch (Exception)
+            {
+                // Preserve the workout failure; history and session cleanup still run below.
+            }
         }
         finally
         {
-            _audio.Handle(new CancelPendingAudioCommand(StopCurrent: false));
+            try
+            {
+                _audio.Handle(new CancelPendingAudioCommand(StopCurrent: false));
+            }
+            catch (Exception exception)
+            {
+                runFailure ??= exception;
+            }
+
             await EndSessionAsync();
         }
 
@@ -505,13 +544,38 @@ internal sealed class WorkoutRun
             confirmedStop = _stopConfirmed;
         }
 
-        // Completed and confirmed stops are final: the checkpoint is removed. An interruption nobody confirmed (app shutdown, failure)
-        // keeps its last checkpoint so the workout can be offered again, and records no history yet.
-        // The session is written to the history before the checkpoint is removed: if that write fails, the checkpoint stays as the only
-        // way to get the session back (continuing it records it again).
-        var outcome = completed || confirmedStop ? await RecordHistoryAsync() : HistoryOutcome.NotFinal;
-        await CloseCheckpointsAsync(clear: outcome is HistoryOutcome.Recorded or HistoryOutcome.NothingToRecord);
-        _cts.Dispose();
+        // The plan is recorded at start. Finalizing updates that same entry, including an unconfirmed interruption, while preserving its checkpoint for recovery.
+        var outcome = HistoryOutcome.Failed;
+        try
+        {
+            try
+            {
+                outcome = await RecordHistoryAsync();
+            }
+            catch (Exception exception)
+            {
+                runFailure ??= exception;
+            }
+
+            try
+            {
+                await CloseCheckpointsAsync(clear: runFailure is null && (completed || confirmedStop) && outcome == HistoryOutcome.Recorded);
+            }
+            catch (Exception exception)
+            {
+                runFailure ??= exception;
+            }
+        }
+        finally
+        {
+            _cts.Dispose();
+        }
+
+        if (runFailure is not null)
+        {
+            ExceptionDispatchInfo.Capture(runFailure).Throw();
+        }
+
         lock (_gate)
         {
             return new WorkoutRunSummary(_plan.Id, _state, _clock.Elapsed, [.. _adjustments], outcome == HistoryOutcome.Recorded, outcome == HistoryOutcome.Recorded ? _recordedEntryId : null, _endedBeforeHalf);
@@ -568,10 +632,12 @@ internal sealed class WorkoutRun
     private async Task InterruptAsync()
     {
         bool confirmed;
+        bool terminal;
         lock (_gate)
         {
             confirmed = _stopConfirmed;
-            if (!confirmed && !PureExecutionStateMachine.IsTerminal(_state))
+            terminal = PureExecutionStateMachine.IsTerminal(_state);
+            if (!confirmed && !terminal)
             {
                 _clock.Stop();
             }
@@ -582,7 +648,10 @@ internal sealed class WorkoutRun
             await SaveCheckpointAsync(force: true);
         }
 
-        Transition(ExecutionTrigger.Interrupt, stopClock: true);
+        if (!terminal)
+        {
+            Transition(ExecutionTrigger.Interrupt, stopClock: true);
+        }
     }
 
     private async Task CloseCheckpointsAsync(bool clear)
@@ -625,36 +694,31 @@ internal sealed class WorkoutRun
 
     private enum HistoryOutcome
     {
-        NotFinal,
-        NothingToRecord,
         Recorded,
         Failed,
     }
 
-    private async Task<HistoryOutcome> RecordHistoryAsync()
+    private async Task<HistoryOutcome> RecordHistoryAsync(bool isFinalized = true, bool required = false)
     {
         WorkoutHistoryEntry entry;
         lock (_gate)
         {
-            if (_clock.Elapsed <= TimeSpan.Zero)
-            {
-                return HistoryOutcome.NothingToRecord;
-            }
-
             try
             {
                 entry = new WorkoutHistoryEntry(
-                    Guid.NewGuid().ToString("N"),
+                    _historyEntryId,
                     _time.GetUtcNow(),
                     _plan.Sport,
                     _plan.Objective,
-                    _clock.Elapsed,
+                    _clock.Elapsed > TimeSpan.Zero ? _clock.Elapsed : TimeSpan.FromMilliseconds(1),
                     _state == WorkoutExecutionState.Completed ? WorkoutCompletionStatus.Completed : WorkoutCompletionStatus.EndedEarly,
                     _adjustments,
                     PureOptionalBlocks.SourceId(_plan.Id),
-                    _pacePercent);
+                    _pacePercent,
+                    _plan,
+                    isFinalized: isFinalized);
             }
-            catch (DomainValidationException)
+            catch (DomainValidationException) when (!required)
             {
                 return HistoryOutcome.Failed;
             }
@@ -666,7 +730,7 @@ internal sealed class WorkoutRun
             _recordedEntryId = entry.Id;
             return HistoryOutcome.Recorded;
         }
-        catch (UserDataStoreException)
+        catch (UserDataStoreException) when (!required)
         {
             return HistoryOutcome.Failed;
         }
@@ -726,7 +790,7 @@ internal sealed class WorkoutRun
         var resting = running == WorkoutExecutionState.Resting;
         var drillIndex = resting ? 0 : _repeatingBefore ?? (_drillIndex >= 0 ? _drillIndex : _pastDrills ? _drillCount : 0);
         var inDrill = resting || _repeatingBefore is not null || _drillIndex < 0 || _countdownOrigin is null ? TimeSpan.Zero : elapsed - _countdownOrigin.Value;
-        return new WorkoutCheckpoint(_plan.Id, _time.GetUtcNow(), _blockIndex, running, paused, elapsed - _segmentStart, drillIndex, inDrill < TimeSpan.Zero ? TimeSpan.Zero : inDrill, elapsed, _pacePercent, _adjustments);
+        return new WorkoutCheckpoint(_plan.Id, _time.GetUtcNow(), _blockIndex, running, paused, elapsed - _segmentStart, drillIndex, inDrill < TimeSpan.Zero ? TimeSpan.Zero : inDrill, elapsed, _pacePercent, _adjustments, _historyEntryId);
     }
 
     /// <summary>One spoken confirmation of a pace change: waiting until the voice starts it or its cue ends without being said.</summary>

@@ -284,8 +284,8 @@ public sealed class CalledFlowGenerator
         var weight = _options.Emphasis.WeightPercent(technique);
         weight *= (_options.Objective, technique.Cadence) switch
         {
-            (WorkoutObjective.Power, TechniqueCadence.Committed) => 2,
-            (WorkoutObjective.SpeedAndExplosiveness, TechniqueCadence.Quick) => 2,
+            (WorkoutObjective.SpeedAndPower, TechniqueCadence.Committed) => 2,
+            (WorkoutObjective.SpeedAndPower, TechniqueCadence.Quick) => 2,
             _ => 1,
         };
         if (technique.Category == TechniqueCategory.Footwork || (technique.Category == TechniqueCategory.Defense && _options.Skill != SkillLevel.Beginner))
@@ -359,6 +359,7 @@ public sealed class CalledFlowGenerator
                 || (i > 0 && !_options.Matrix.IsValid(combination[i - 1].Id, move.Id))
                 || (i > 1 && combination[i - 1].Id == move.Id && combination[i - 2].Id == move.Id)
                 || (last && move.Category == TechniqueCategory.Defense)
+                || (last && !IsValidFinalMove(move))
                 || (!last && move.Category == TechniqueCategory.Footwork && move.Id is not ("pivot" or "step-back")))
             {
                 return false;
@@ -372,6 +373,10 @@ public sealed class CalledFlowGenerator
             && combination.Count(t => t.Category == TechniqueCategory.Defense) <= defenseLimit
             && combination.Count(t => t.Category is TechniqueCategory.Kick or TechniqueCategory.Knee) <= 2;
     }
+
+    private bool IsValidFinalMove(TechniqueDefinition move) => _options.Objective != WorkoutObjective.SpeedAndPower
+        || (move.Cadence == TechniqueCadence.Committed && move.Id != "jab"
+            && !(move.Category == TechniqueCategory.Kick && move.TargetLevel == TargetLevel.High));
 
     private static bool IsProgressionFamilyStage(ImmutableArray<TechniqueDefinition> combination, ProgressionFamily family) =>
         family.StageLengths.Contains(combination.Length)

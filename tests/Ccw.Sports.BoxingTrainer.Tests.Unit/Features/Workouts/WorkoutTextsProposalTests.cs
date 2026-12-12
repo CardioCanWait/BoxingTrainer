@@ -45,26 +45,26 @@ public sealed class WorkoutTextsProposalTests
     }
 
     [Test]
-    public void TemplateProposalCardsUseLocalizedTemplateCopyAndNameTheSport()
+    public void FocusProposalCardsUseSharedFocusCopyAndNameTheSport()
     {
-        var plan = Plan(WorkoutObjective.Power, CombatSport.MuayThai, "power-rounds");
+        var plan = Plan(WorkoutObjective.SpeedAndPower, CombatSport.MuayThai, "power-rounds");
 
         var compact = _texts.CreateProposalCard(plan, 0);
         var hero = _texts.CreateProposalHeroCard(plan);
 
-        Assert.That(compact.Title, Is.EqualTo(AppResources.TemplatePowerRoundsName));
-        Assert.That(compact.Description, Is.EqualTo(AppResources.TemplatePowerRoundsDescription));
+        Assert.That(compact.Title, Is.EqualTo(AppResources.ObjectiveSpeed));
+        Assert.That(compact.Description, Is.EqualTo(AppResources.FocusSpeedAndPowerDescription));
         Assert.That(compact.Summary, Is.EqualTo(_texts.SportSummary(plan)));
         Assert.That(compact.Summary, Does.StartWith(AppResources.SportMuayThai));
         Assert.That(compact.Plan, Is.SameAs(plan));
-        Assert.That(hero.Title, Is.EqualTo(AppResources.TemplatePowerRoundsName));
+        Assert.That(hero.Title, Is.EqualTo(AppResources.ObjectiveSpeed));
         Assert.That(hero.Subtitle, Is.EqualTo(_texts.SportSummary(plan)));
         Assert.That(hero.Subtitle, Does.StartWith(AppResources.SportMuayThai));
         Assert.That(hero.Plan, Is.SameAs(plan));
     }
 
     [Test]
-    public void EveryBuiltInTemplateHasLocalizedCompactAndHeroProposalCopy()
+    public void EveryFocusHasLocalizedCompactAndHeroProposalCopy()
     {
         foreach (var template in PureWorkoutTemplateCatalog.All)
         {
@@ -92,36 +92,27 @@ public sealed class WorkoutTextsProposalTests
 
     private static string ExpectedTitle(WorkoutObjective objective) => objective switch
     {
-        WorkoutObjective.HighIntensityConditioning => AppResources.ObjectiveHighIntensity,
+        WorkoutObjective.HighIntensityIntervalTraining => AppResources.ObjectiveHighIntensity,
         WorkoutObjective.AerobicConditioning => AppResources.ObjectiveAerobic,
         WorkoutObjective.Technique => AppResources.ObjectiveTechnique,
-        WorkoutObjective.Coordination => AppResources.ObjectiveCoordination,
-        WorkoutObjective.SpeedAndExplosiveness => AppResources.ObjectiveSpeed,
-        WorkoutObjective.Power => AppResources.ObjectivePower,
-        WorkoutObjective.FightOriented => AppResources.ObjectiveFight,
-        WorkoutObjective.MixedConditioning => AppResources.ObjectiveMixed,
+        WorkoutObjective.SpeedAndPower => AppResources.ObjectiveSpeed,
         _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, null),
     };
 
     private static string ExpectedDescription(WorkoutObjective objective) => objective switch
     {
-        WorkoutObjective.Technique => AppResources.HomeGoalTechniqueDescription,
-        WorkoutObjective.Coordination => AppResources.HomeGoalCoordinationDescription,
-        WorkoutObjective.HighIntensityConditioning => AppResources.HomeGoalHighIntensityDescription,
-        WorkoutObjective.AerobicConditioning => AppResources.HomeGoalOxygenDescription,
-        WorkoutObjective.Power => AppResources.TemplatePowerRoundsDescription,
-        WorkoutObjective.FightOriented => AppResources.TemplateFightSimulationDescription,
-        WorkoutObjective.SpeedAndExplosiveness or WorkoutObjective.MixedConditioning => string.Empty,
+        WorkoutObjective.Technique => AppResources.FocusTechniqueDescription,
+        WorkoutObjective.HighIntensityIntervalTraining => AppResources.FocusHighIntensityDescription,
+        WorkoutObjective.AerobicConditioning => AppResources.FocusAerobicDescription,
+        WorkoutObjective.SpeedAndPower => AppResources.FocusSpeedAndPowerDescription,
         _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, null),
     };
 
     private static string ExpectedImage(WorkoutObjective objective) => objective switch
     {
         WorkoutObjective.Technique => "goal_technique.jpg",
-        WorkoutObjective.Coordination => "goal_coordination.jpg",
-        WorkoutObjective.SpeedAndExplosiveness or WorkoutObjective.Power or WorkoutObjective.HighIntensityConditioning => "goal_high_intensity.jpg",
-        WorkoutObjective.AerobicConditioning or WorkoutObjective.MixedConditioning => "goal_oxygen.jpg",
-        WorkoutObjective.FightOriented => "boxing_hero.jpg",
+        WorkoutObjective.SpeedAndPower or WorkoutObjective.HighIntensityIntervalTraining => "goal_high_intensity.jpg",
+        WorkoutObjective.AerobicConditioning => "goal_oxygen.jpg",
         _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, null),
     };
 }

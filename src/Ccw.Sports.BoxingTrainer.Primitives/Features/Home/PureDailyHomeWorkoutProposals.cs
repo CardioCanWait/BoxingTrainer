@@ -40,13 +40,19 @@ public static class PureDailyHomeWorkoutProposals
             from source in sourceOrder
             select (sport, source)).ToArray();
         var used = new HashSet<string>(StringComparer.Ordinal);
-        var usedObjectives = new HashSet<(CombatSport Sport, WorkoutObjective Objective)>();
+        var usedObjectives = new HashSet<WorkoutObjective>();
         var result = new List<HomeWorkoutProposalCandidate>(ProposalCount);
 
         AddProposals(preferUniqueObjectives: true);
         if (result.Count < ProposalCount)
         {
             AddProposals(preferUniqueObjectives: false);
+        }
+
+        if (result.FirstOrDefault(candidate => result.Count(item => item.Objective == candidate.Objective) > 1) is { } repeatedFocus)
+        {
+            result.Remove(repeatedFocus);
+            result.Insert(0, repeatedFocus);
         }
 
         return result;
@@ -75,8 +81,7 @@ public static class PureDailyHomeWorkoutProposals
                 var offset = (int)(rotationCycle % (uint)group.Length);
                 var candidate = group.Skip(offset).Concat(group.Take(offset)).FirstOrDefault(candidate =>
                 {
-                    var objective = (candidate.Sport, candidate.Objective);
-                    return !used.Contains(candidate.Id) && (!preferUniqueObjectives || !usedObjectives.Contains(objective));
+                    return !used.Contains(candidate.Id) && (!preferUniqueObjectives || !usedObjectives.Contains(candidate.Objective));
                 });
                 if (candidate is null)
                 {
@@ -84,7 +89,7 @@ public static class PureDailyHomeWorkoutProposals
                 }
 
                 used.Add(candidate.Id);
-                usedObjectives.Add((candidate.Sport, candidate.Objective));
+                usedObjectives.Add(candidate.Objective);
                 result.Add(candidate);
                 if (result.Count == ProposalCount)
                 {

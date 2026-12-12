@@ -59,25 +59,6 @@ public sealed class FavoriteWorkoutsAdapter(UserDataStorageLocation location) : 
     }
 
     /// <inheritdoc />
-    public async Task<FavoriteWorkout?> ReplaceIfUnchangedAsync(FavoriteWorkout expected, FavoriteWorkout replacement, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(expected);
-        ArgumentNullException.ThrowIfNull(replacement);
-        FavoriteWorkout? stored = null;
-        await _file.UpdateAsync(
-            PureFavoriteWorkoutsJson.Deserialize,
-            Empty,
-            current =>
-            {
-                var (favorites, kept) = PureUserDataCollections.ReplaceFavoriteIfUnchanged(current, expected, replacement);
-                stored = kept;
-                return PureFavoriteWorkoutsJson.Serialize(favorites);
-            },
-            cancellationToken).ConfigureAwait(false);
-        return stored;
-    }
-
-    /// <inheritdoc />
     public async Task<bool> RemoveAsync(string id, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(id);

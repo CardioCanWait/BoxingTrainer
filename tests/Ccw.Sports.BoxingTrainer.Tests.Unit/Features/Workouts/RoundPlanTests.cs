@@ -24,14 +24,14 @@ public sealed class RoundPlanTests
 
     [Test]
     public void Constructor_IntervalsLongerThanRound_Throw() =>
-        Assert.Throws<DomainValidationException>(() => new RoundPlan("r", WorkoutObjective.HighIntensityConditioning, TimeSpan.FromSeconds(60), [WorkoutPlanFixtures.Drill()], 5, TimeSpan.Zero,
+        Assert.Throws<DomainValidationException>(() => new RoundPlan("r", WorkoutObjective.HighIntensityIntervalTraining, TimeSpan.FromSeconds(60), [WorkoutPlanFixtures.Drill()], 5, TimeSpan.Zero,
             new IntervalSchedule(TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30), 2)));
 
     [Test]
     public void Constructor_WithIntervals_KeepsThem()
     {
         var schedule = new IntervalSchedule(TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(10), 4);
-        var round = new RoundPlan("r", WorkoutObjective.HighIntensityConditioning, TimeSpan.FromSeconds(120), [WorkoutPlanFixtures.Drill()], 5, TimeSpan.Zero, schedule);
+        var round = new RoundPlan("r", WorkoutObjective.HighIntensityIntervalTraining, TimeSpan.FromSeconds(120), [WorkoutPlanFixtures.Drill()], 5, TimeSpan.Zero, schedule);
 
         Assert.That(round.Intervals, Is.EqualTo(schedule));
     }

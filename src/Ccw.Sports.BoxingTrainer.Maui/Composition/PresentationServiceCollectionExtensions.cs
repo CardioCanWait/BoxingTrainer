@@ -4,8 +4,6 @@ using Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.Views;
-using Ccw.Sports.BoxingTrainer.Maui.Features.Curated.ViewModels;
-using Ccw.Sports.BoxingTrainer.Maui.Features.Curated.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Summary.ViewModels;
@@ -30,7 +28,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Ccw.Sports.BoxingTrainer.Maui.Composition;
 
 /// <summary>
-/// Registers the head's presentation: the workout screens (home, template catalog, curated, favorites, history, customization, the workout destination and the post-workout survey),
+/// Registers the head's presentation: the workout screens (home, Workouts, favorites, history, customization, the workout destination and the post-workout survey),
 /// training settings, the first-start setup tour, About &amp; Privacy, widgets and privacy with the UI services they share. Each screen is a transient page plus its transient view model, listed here in one place; widgets keep their own
 /// registration because they also register the platform description. One entry point keeps <see cref="MauiProgram"/> within its class coupling limit as screens are added.
 /// </summary>
@@ -42,7 +40,6 @@ public static class PresentationServiceCollectionExtensions
         services.AddWorkoutUiServices();
         services.AddScreen<HomePage, HomeViewModel>();
         services.AddScreen<CatalogPage, CatalogViewModel>();
-        services.AddScreen<CuratedPage, CuratedViewModel>();
         services.AddScreen<FavoritesPage, FavoritesViewModel>();
         services.AddScreen<HistoryPage, HistoryViewModel>();
         services.AddScreen<CustomizePage, CustomizeViewModel>();

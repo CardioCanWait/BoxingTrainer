@@ -6,46 +6,63 @@
              xmlns:ui="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout"
              x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.Views.CatalogPage"
              x:DataType="vm:CatalogViewModel"
-             Title="{x:Static res:AppResources.TabTemplates}">
+             Title="{x:Static res:AppResources.TabWorkouts}">
     <Grid RowDefinitions="Auto,Auto,*">
         <VerticalStackLayout>
             <Label IsVisible="{Binding HasFailed}" Text="{x:Static res:AppResources.HomeLoadFailed}" Style="{StaticResource ErrorText}" Margin="{StaticResource PagePadding}" />
             <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" Margin="{StaticResource PagePadding}" />
+            <Label IsVisible="{Binding HasFavoriteFailed}" Text="{x:Static res:AppResources.HistoryFavoriteFailed}" Style="{StaticResource ErrorText}" Margin="{StaticResource PagePadding}" />
         </VerticalStackLayout>
-        <!-- The sport the templates are made for; shown only to someone who trains several. -->
-        <FlexLayout Grid.Row="1" IsVisible="{Binding HasSportChoice}" BindableLayout.ItemsSource="{Binding SportOptions}"
-                    RadioButtonGroup.GroupName="TemplateSport" Direction="Row" Margin="{StaticResource SportSwitchMargin}">
-            <BindableLayout.ItemTemplate>
-                <DataTemplate x:DataType="ui:SportOption">
-                    <RadioButton Style="{StaticResource SegmentPillRadio}" Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                                 CheckedChanged="OnSportCheckedChanged" FlexLayout.Basis="0" FlexLayout.Grow="1" Margin="{StaticResource SportSegmentMargin}"
-                                 SemanticProperties.Description="{Binding Name}"
-                                 SemanticProperties.Hint="{x:Static res:AppResources.CatalogSportSwitchDescription}" />
-                </DataTemplate>
-            </BindableLayout.ItemTemplate>
-        </FlexLayout>
-        <CollectionView Grid.Row="2" ItemsSource="{Binding Sections}" IsGrouped="True" SelectionMode="None">
-            <CollectionView.GroupHeaderTemplate>
-                <DataTemplate x:DataType="ui:TemplateSection">
-                    <Label Text="{Binding Heading}" Style="{StaticResource GroupHeader}" />
-                </DataTemplate>
-            </CollectionView.GroupHeaderTemplate>
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="ui:TemplateEntry">
-                    <Border Style="{StaticResource ListItemCard}">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatalogViewModel}}, Path=OpenTemplateCommand, x:DataType=vm:CatalogViewModel}"
-                                                  CommandParameter="{Binding .}" />
-                        </Border.GestureRecognizers>
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}">
-                            <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" />
-                            <Label Grid.Row="1" Text="{Binding Description}" Style="{StaticResource RowSubtitle}" />
-                            <Label Grid.Row="2" Text="{Binding Summary}" Style="{StaticResource RowMeta}" Margin="0,6,0,0" />
-                            <Label Grid.RowSpan="3" Grid.Column="1" Text="{StaticResource IconPlay}" Style="{StaticResource RowChevron}" />
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
+        <VerticalStackLayout Grid.Row="1" Spacing="{StaticResource SpacingXs}">
+            <FlexLayout IsVisible="{Binding HasSportChoice}" BindableLayout.ItemsSource="{Binding SportOptions}"
+                        RadioButtonGroup.GroupName="TemplateSport" Direction="Row" Margin="{StaticResource SportSwitchMargin}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="ui:SportOption">
+                        <RadioButton Style="{StaticResource SegmentPillRadio}" Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                     CheckedChanged="OnSportCheckedChanged" FlexLayout.Basis="0" FlexLayout.Grow="1" Margin="{StaticResource SportSegmentMargin}"
+                                     SemanticProperties.Description="{Binding Name}"
+                                     SemanticProperties.Hint="{x:Static res:AppResources.CatalogSportSwitchDescription}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+            <Label IsVisible="{Binding NeedsTrainingSettingsToGenerate}" Text="{x:Static res:AppResources.CatalogSportGenerationRequiresSetup}"
+                   Style="{StaticResource RowSubtitle}" Margin="{StaticResource PagePadding}" />
+        </VerticalStackLayout>
+        <ScrollView Grid.Row="2">
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Sections}" Spacing="{StaticResource SpacingLg}" Padding="{StaticResource PagePadding}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="ui:WorkoutFocusSection">
+                        <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
+                            <Label Text="{Binding Heading}" Style="{StaticResource GroupHeader}" SemanticProperties.HeadingLevel="Level2" />
+                            <Label Text="{Binding Description}" Style="{StaticResource RowSubtitle}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Workouts}" Spacing="{StaticResource SpacingSm}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="ui:WorkoutRow">
+                                        <Border Style="{StaticResource ListItemCard}" MinimumHeightRequest="64"
+                                                SemanticProperties.Description="{Binding Title}"
+                                                SemanticProperties.Hint="{x:Static res:AppResources.CatalogWorkoutOpenHint}">
+                                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}">
+                                                <Grid.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatalogViewModel}}, Path=OpenWorkoutCommand, x:DataType=vm:CatalogViewModel}" CommandParameter="{Binding .}" />
+                                                </Grid.GestureRecognizers>
+                                                <Label Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                                                <Label Grid.Row="1" Text="{Binding Subtitle}" Style="{StaticResource RowSubtitle}" />
+                                                <Button Grid.RowSpan="2" Grid.Column="1" Text="{Binding FavoriteGlyph}" Style="{StaticResource InlineAccentButton}"
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatalogViewModel}}, Path=ToggleFavoriteCommand, x:DataType=vm:CatalogViewModel}"
+                                                        CommandParameter="{Binding .}" MinimumWidthRequest="48" MinimumHeightRequest="48"
+                                                        SemanticProperties.Description="{Binding FavoriteAccessibilityName}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                            <Button Text="{x:Static res:AppResources.GenerateNewWorkout}" IsVisible="{Binding CanGenerate}" Style="{StaticResource SecondaryButton}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatalogViewModel}}, Path=GenerateCommand, x:DataType=vm:CatalogViewModel}"
+                                    CommandParameter="{Binding .}" HorizontalOptions="Start" />
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </ScrollView>
     </Grid>
 </ContentPage>

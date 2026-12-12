@@ -13,8 +13,23 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Customization;
 public sealed class PureCustomWorkoutRequestTests
 {
     private static CustomWorkoutOptions Options(
-        int rounds = 4, double roundMinutes = 3, int restSeconds = 60, WorkoutObjective objective = WorkoutObjective.MixedConditioning, params RestrictableCategory[] restrictions) =>
+        int rounds = 4, double roundMinutes = 3, int restSeconds = 60, WorkoutObjective objective = WorkoutObjective.AerobicConditioning, params RestrictableCategory[] restrictions) =>
         new(CombatSport.Kickboxing, TrainingMode.Shadowboxing, objective, SkillLevel.Intermediate, 5, rounds, TimeSpan.FromMinutes(roundMinutes), TimeSpan.FromSeconds(restSeconds), [.. restrictions], []);
+
+    [Test]
+    public void FocusDefaultsAndComboLimitsComeFromTheSharedCatalog()
+    {
+        Assert.That(WorkoutFocusCatalog.Definitions.Select(definition => definition.Objective), Is.EqualTo(WorkoutFocusCatalog.All));
+
+        foreach (var focus in WorkoutFocusCatalog.Definitions)
+        {
+            var options = PureCustomWorkoutRequest.ForFocus(Options(), focus.Objective);
+            Assert.That((options.RoundCount, options.RoundDuration, options.Rest, options.Intensity),
+                Is.EqualTo((focus.DefaultRoundCount, focus.DefaultRoundDuration, focus.DefaultRest, focus.DefaultIntensity)), focus.Objective.ToString());
+            Assert.That(RestSchedulePolicy.RestAfterRound(focus.Objective, focus.DefaultIntensity, SkillLevel.Intermediate),
+                Is.GreaterThanOrEqualTo(focus.DefaultRest), focus.Objective.ToString());
+        }
+    }
 
     [Test]
     public void Clamp_PullsEveryNumberIntoTheOfferedRanges()
@@ -84,13 +99,13 @@ public sealed class PureCustomWorkoutRequestTests
     }
 
     [TestCase(WorkoutObjective.Technique)]
-    [TestCase(WorkoutObjective.Coordination)]
-    [TestCase(WorkoutObjective.SpeedAndExplosiveness)]
-    [TestCase(WorkoutObjective.Power)]
+    [TestCase(WorkoutObjective.Technique)]
+    [TestCase(WorkoutObjective.SpeedAndPower)]
+    [TestCase(WorkoutObjective.SpeedAndPower)]
     [TestCase(WorkoutObjective.AerobicConditioning)]
-    [TestCase(WorkoutObjective.HighIntensityConditioning)]
-    [TestCase(WorkoutObjective.FightOriented)]
-    [TestCase(WorkoutObjective.MixedConditioning)]
+    [TestCase(WorkoutObjective.HighIntensityIntervalTraining)]
+    [TestCase(WorkoutObjective.Technique)]
+    [TestCase(WorkoutObjective.AerobicConditioning)]
     public void Plan_EveryObjectiveAtTheLimits_IsValid(WorkoutObjective objective)
     {
         foreach (var options in new[] { Options(1, 1, 15, objective), Options(12, 5, 120, objective), Options(4, 3, 60, objective, RestrictableCategory.Kicks, RestrictableCategory.Knees, RestrictableCategory.Elbows) })

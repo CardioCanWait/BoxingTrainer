@@ -10,6 +10,17 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.CuratedCatalog;
 /// <summary>Builds catalog entries and the matching workout bytes for the curated-catalog tests.</summary>
 internal static class CuratedCatalogFixtures
 {
+    public static InMemoryCuratedCache KickboxingCatalog()
+    {
+        var plan = new WorkoutPlan("kickboxing-authored", CombatSport.Kickboxing, "kickboxing-k1", WorkoutObjective.Technique,
+            SkillLevel.Beginner, TrainingMode.Shadowboxing, 4, [WorkoutPlanFixtures.Round("kickboxing-round", drills: WorkoutPlanFixtures.CalledDrill("kickboxing-drill"))]);
+        var bytes = WorkoutBytes(plan);
+        var entry = EntryFor(bytes, plan.Id, path: "workouts/kickboxing-authored.json");
+        var cache = new InMemoryCuratedCache { Index = Encoding.UTF8.GetBytes(PureCuratedCatalogJson.Serialize(new CuratedCatalogManifest(1, [entry]))) };
+        cache.Workouts[entry.CacheKey] = bytes;
+        return cache;
+    }
+
     public static byte[] WorkoutBytes(WorkoutPlan? plan = null) =>
         Encoding.UTF8.GetBytes(PureWorkoutPlanJson.Serialize(plan ?? WorkoutPlanFixtures.CalledWorkout()));
 

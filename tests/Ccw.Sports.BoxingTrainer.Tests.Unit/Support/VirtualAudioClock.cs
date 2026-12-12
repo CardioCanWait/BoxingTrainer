@@ -14,6 +14,18 @@ public sealed class VirtualAudioClock : TimeProvider
     private readonly List<VirtualTimer> _timers = [];
     private TimeSpan _elapsed;
 
+    /// <summary>Number of timers currently scheduled; useful for proving asynchronous view-model work was cleaned up.</summary>
+    public int ScheduledTimerCount
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _timers.Count;
+            }
+        }
+    }
+
     /// <summary>Virtual time since the clock was created.</summary>
     public TimeSpan Elapsed
     {

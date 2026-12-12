@@ -104,6 +104,64 @@ public sealed class UserDataJsonTests
     }
 
     [Test]
+    public void History_StartedPlanSnapshot_RoundTripsExactlyAndLegacyEntryStillLoads()
+    {
+        var plain = UserDataFixtures.History("h1");
+        var plan = WorkoutPlanFixtures.CalledWorkout();
+        var withPlan = new WorkoutHistoryEntry(plain.Id, plain.CompletedAt, plan.Sport, plan.Objective, plain.Duration, plain.Status,
+            plain.PaceAdjustments, plan.Id, plain.FinalPacePercent, plan);
+
+        var restored = PureWorkoutHistoryJson.Deserialize(PureWorkoutHistoryJson.Serialize([withPlan])).Single();
+
+        Assert.That(restored.Plan, Is.EqualTo(plan));
+        Assert.That(PureWorkoutPlanJson.Deserialize(PureWorkoutPlanJson.Serialize(restored.Plan!)), Is.EqualTo(plan));
+        Assert.That(PureWorkoutHistoryJson.Deserialize(HistoryV1).Single().Plan, Is.Null);
+    }
+
+    [Test]
+    public void History_StartedButUnfinishedEntry_RoundTripsAndLegacyEntryDefaultsToFinalized()
+    {
+        var plain = UserDataFixtures.History("h1");
+        var started = new WorkoutHistoryEntry(plain.Id, plain.CompletedAt, plain.Sport, plain.Objective, plain.Duration, plain.Status,
+            plain.PaceAdjustments, plain.WorkoutPlanId, plain.FinalPacePercent, plain.Plan, isFinalized: false);
+
+        var restored = PureWorkoutHistoryJson.Deserialize(PureWorkoutHistoryJson.Serialize([started])).Single();
+
+        Assert.That(restored, Is.EqualTo(started));
+        Assert.That(restored.IsFinalized, Is.False);
+        Assert.That(PureWorkoutHistoryJson.Deserialize(HistoryV1).Single().IsFinalized, Is.True);
+    }
+
+    [Test]
+    public void History_UnsupportedPlanSnapshot_DoesNotInvalidateTheSessionRecord()
+    {
+        const string history = """{"schemaVersion":1,"entries":[{"id":"h1","completedAtMs":1794398400000,"sport":"boxing","objective":"technique","durationMs":60000,"status":"completed","workoutPlanId":"w1","paceAdjustments":[],"plan":{"schemaVersion":99}}]}""";
+
+        var restored = PureWorkoutHistoryJson.Deserialize(history).Single();
+
+        Assert.That(restored.Id, Is.EqualTo("h1"));
+        Assert.That(restored.Plan, Is.Null);
+        Assert.That(restored.UnreadablePlanJson, Is.EqualTo("{\"schemaVersion\":99}"));
+        using var serialized = System.Text.Json.JsonDocument.Parse(PureWorkoutHistoryJson.Serialize([restored]));
+        Assert.That(serialized.RootElement.GetProperty("entries")[0].GetProperty("plan").GetProperty("schemaVersion").GetInt32(), Is.EqualTo(99));
+    }
+
+    [Test]
+    public void History_MoreThanOneHundredSnapshots_RoundTripWithoutLosingPlans()
+    {
+        var plan = WorkoutPlanFixtures.CalledWorkout();
+        var entries = Enumerable.Range(0, 102)
+            .Select(index => new WorkoutHistoryEntry($"h{index}", UserDataFixtures.Noon.AddMinutes(index), plan.Sport, plan.Objective,
+                TimeSpan.FromMinutes(1), WorkoutCompletionStatus.Completed, workoutPlanId: plan.Id, plan: plan))
+            .ToArray();
+
+        var restored = PureWorkoutHistoryJson.Deserialize(PureWorkoutHistoryJson.Serialize(entries));
+
+        Assert.That(restored, Is.EqualTo(entries));
+        Assert.That(restored.All(entry => entry.Plan == plan), Is.True);
+    }
+
+    [Test]
     public void History_Empty_RoundTrips()
     {
         Assert.That(PureWorkoutHistoryJson.Deserialize(PureWorkoutHistoryJson.Serialize([])), Is.Empty);
