@@ -159,14 +159,72 @@ public sealed class WorkoutRecoveryHistoryTests
         Assert.That(retry.Summary!.WorkoutPlanId, Is.EqualTo(Plan.Id));
     }
 
-    private async Task<WorkoutCheckpoint> LeaveCheckpointAsync()
+    [Test]
+    public async Task DecliningRecovery_WhenSecondHistoryReadFails_PreservesCheckpointForRetry()
     {
+        var checkpoint = await LeaveCheckpointAsync(failFinalizationWrite: false);
+        await DeclineRecoveryWithFailureAsync(checkpoint, failHistoryRead: true);
+        await RetryRecoveryAsync();
+    }
+
+    [Test]
+    public async Task DecliningRecovery_WhenFinalizationWriteFails_PreservesCheckpointForRetry()
+    {
+        var checkpoint = await LeaveCheckpointAsync(failFinalizationWrite: true);
+        await DeclineRecoveryWithFailureAsync(checkpoint, failHistoryRead: false);
+        await RetryRecoveryAsync();
+    }
+
+    private async Task<WorkoutCheckpoint> LeaveCheckpointAsync(bool failFinalizationWrite = false)
+    {
+        if (failFinalizationWrite)
+        {
+            _rig.History.FailAppendOnCall = _rig.History.AppendCalls + 2;
+        }
+
         using var cts = new CancellationTokenSource();
         var interrupted = _rig.Engine.Handle(new StartWorkoutCommand(Plan), cts.Token);
         await _rig.Pump(TimeSpan.FromSeconds(3));
         await cts.CancelAsync();
         await _rig.PumpUntilDone(interrupted, Limit);
         return await PendingCheckpointAsync() ?? throw new InvalidOperationException("Expected the interrupted workout checkpoint to exist.");
+    }
+
+    private async Task DeclineRecoveryWithFailureAsync(WorkoutCheckpoint checkpoint, bool failHistoryRead)
+    {
+        if (failHistoryRead)
+        {
+            _rig.History.FailReadOnCall = _rig.History.ReadCalls + 2;
+        }
+        else
+        {
+            _rig.History.FailAppendOnCall = _rig.History.AppendCalls + 1;
+        }
+
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(false);
+        _launcher.Prepare(Plan);
+        await _sut.LoadCommand.ExecuteAsync(null);
+
+        Assert.That(_sut.HasFailed, Is.True);
+        Assert.That(await PendingCheckpointAsync(), Is.EqualTo(checkpoint));
+        Assert.That(_rig.AudioSession.Begins, Is.EqualTo(1), "the selected workout must not start when history finalization fails");
+    }
+
+    private async Task RetryRecoveryAsync()
+    {
+        _rig.History.FailReadOnCall = null;
+        _rig.History.FailAppendOnCall = null;
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+        var retry = CreateViewModel();
+        _launcher.Prepare(Plan);
+        var retryLoad = retry.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromMilliseconds(500));
+        Assert.That(retry.HasFailed, Is.False);
+        Assert.That(retry.Headline, Is.EqualTo("Paused"));
+
+        retry.PauseOrResumeCommand.Execute(null);
+        await FinishAsync(retryLoad);
+        Assert.That(retry.Summary!.WorkoutPlanId, Is.EqualTo(Plan.Id));
     }
 
     private Task<WorkoutCheckpoint?> PendingCheckpointAsync() =>

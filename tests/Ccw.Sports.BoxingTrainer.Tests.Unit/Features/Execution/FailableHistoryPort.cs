@@ -13,9 +13,27 @@ internal sealed class FailableHistoryPort : IWorkoutHistoryPort
 
     public bool ReadFailing { get; set; }
 
-    public Task<IReadOnlyList<WorkoutHistoryEntry>> ListAsync(CancellationToken cancellationToken = default) =>
-        ReadFailing ? throw new UserDataStoreException(UserDataStoreError.Unavailable, "history store unavailable") : _inner.ListAsync(cancellationToken);
+    public int ReadCalls { get; private set; }
 
-    public Task AppendAsync(WorkoutHistoryEntry entry, CancellationToken cancellationToken = default) =>
-        Failing ? throw new UserDataStoreException(UserDataStoreError.Unavailable, "history store down") : _inner.AppendAsync(entry, cancellationToken);
+    public int AppendCalls { get; private set; }
+
+    public int? FailReadOnCall { get; set; }
+
+    public int? FailAppendOnCall { get; set; }
+
+    public Task<IReadOnlyList<WorkoutHistoryEntry>> ListAsync(CancellationToken cancellationToken = default)
+    {
+        ReadCalls++;
+        return ReadFailing || ReadCalls == FailReadOnCall
+            ? throw new UserDataStoreException(UserDataStoreError.Unavailable, "history store unavailable")
+            : _inner.ListAsync(cancellationToken);
+    }
+
+    public Task AppendAsync(WorkoutHistoryEntry entry, CancellationToken cancellationToken = default)
+    {
+        AppendCalls++;
+        return Failing || AppendCalls == FailAppendOnCall
+            ? throw new UserDataStoreException(UserDataStoreError.Unavailable, "history store down")
+            : _inner.AppendAsync(entry, cancellationToken);
+    }
 }

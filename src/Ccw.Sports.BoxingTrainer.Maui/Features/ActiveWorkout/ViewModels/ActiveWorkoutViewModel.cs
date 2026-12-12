@@ -328,7 +328,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             await AbandonCheckpointAsync(checkpoint);
             return (null, null);
         }
-        catch (UserDataStoreException exception)
+        catch (Exception exception) when (exception is UserDataStoreException or DomainValidationException)
         {
             _logger.Error(LogCategory, "Workout recovery could not be checked; retaining the checkpoint so it can be retried.", exception);
             HasFailed = true;
@@ -375,7 +375,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             await AbandonCheckpointAsync(checkpoint);
             return (plan, null);
         }
-        catch (UserDataStoreException exception)
+        catch (Exception exception) when (exception is UserDataStoreException or DomainValidationException)
         {
             _logger.Error(LogCategory, "Workout recovery could not be checked; retaining the checkpoint so it can be retried.", exception);
             HasFailed = true;
@@ -391,33 +391,26 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             return;
         }
 
-        try
+        var entry = (await _history.Handle(new GetWorkoutHistoryQuery(IncludeProvisional: true))).FirstOrDefault(candidate => candidate.Id == entryId);
+        if (entry is null || entry.IsFinalized)
         {
-            var entry = (await _history.Handle(new GetWorkoutHistoryQuery(IncludeProvisional: true))).FirstOrDefault(candidate => candidate.Id == entryId);
-            if (entry is null || entry.IsFinalized)
-            {
-                return;
-            }
+            return;
+        }
 
-            var ended = new WorkoutHistoryEntry(
-                entry.Id,
-                checkpoint.SavedAt,
-                entry.Sport,
-                entry.Objective,
-                checkpoint.TrainingElapsed > TimeSpan.Zero ? checkpoint.TrainingElapsed : TimeSpan.FromMilliseconds(1),
-                WorkoutCompletionStatus.EndedEarly,
-                checkpoint.PaceAdjustments,
-                entry.WorkoutPlanId,
-                checkpoint.PacePercent,
-                entry.Plan,
-                entry.UnreadablePlanJson,
-                isFinalized: true);
-            await _history.Handle(new RecordWorkoutCommand(ended), CancellationToken.None);
-        }
-        catch (Exception exception) when (exception is UserDataStoreException or DomainValidationException)
-        {
-            _logger.Error(LogCategory, "The abandoned workout history entry could not be finalized.", exception);
-        }
+        var ended = new WorkoutHistoryEntry(
+            entry.Id,
+            checkpoint.SavedAt,
+            entry.Sport,
+            entry.Objective,
+            checkpoint.TrainingElapsed > TimeSpan.Zero ? checkpoint.TrainingElapsed : TimeSpan.FromMilliseconds(1),
+            WorkoutCompletionStatus.EndedEarly,
+            checkpoint.PaceAdjustments,
+            entry.WorkoutPlanId,
+            checkpoint.PacePercent,
+            entry.Plan,
+            entry.UnreadablePlanJson,
+            isFinalized: true);
+        await _history.Handle(new RecordWorkoutCommand(ended), CancellationToken.None);
     }
 
     private async Task<IReadOnlyList<WorkoutHistoryEntry>> ReconcileProvisionalHistoryAsync(WorkoutCheckpoint? activeCheckpoint)
@@ -454,14 +447,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
     private async Task AbandonCheckpointAsync(WorkoutCheckpoint checkpoint)
     {
-        try
-        {
-            await FinalizeCheckpointHistoryAsync(checkpoint);
-        }
-        finally
-        {
-            await _workout.DiscardCheckpointAsync(CancellationToken.None);
-        }
+        await FinalizeCheckpointHistoryAsync(checkpoint);
+        await _workout.DiscardCheckpointAsync(CancellationToken.None);
     }
 
     private string RecoveryMessage(string message, WorkoutPlan plan) =>
