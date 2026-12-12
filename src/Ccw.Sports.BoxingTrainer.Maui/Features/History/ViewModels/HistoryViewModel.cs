@@ -5,6 +5,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Foundation.Logging.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -36,8 +37,16 @@ public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWor
         HasFavoriteFailed = false;
         try
         {
-            var checkpoint = await execution.PendingCheckpointAsync(CancellationToken.None);
-            await history.Handle(new ReconcileProvisionalWorkoutHistoryCommand(checkpoint, execution.IsRunning), CancellationToken.None);
+            try
+            {
+                var checkpoint = await execution.PendingCheckpointAsync(CancellationToken.None);
+                await history.Handle(new ReconcileProvisionalWorkoutHistoryCommand(checkpoint, execution.IsRunning), CancellationToken.None);
+            }
+            catch (UserDataStoreException exception)
+            {
+                logger.Error(LogCategory, "Workout recovery could not be checked before loading history; showing finalized entries only.", exception);
+            }
+
             var entries = await history.Handle(new GetWorkoutHistoryQuery(), CancellationToken.None);
             IReadOnlyList<FavoriteWorkout> saved;
             try
@@ -73,7 +82,7 @@ public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWor
             if (row.FavoriteId is { } id)
             {
                 await favorites.Handle(new RemoveFavoriteWorkoutCommand(id), CancellationToken.None);
-                row.FavoriteId = null;
+                UpdateFavoriteForMatchingRows(plan, null);
             }
             else
             {
@@ -83,7 +92,7 @@ public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWor
                     throw new InvalidOperationException("The favorite store returned a different plan snapshot.");
                 }
 
-                row.FavoriteId = saved.Id;
+                UpdateFavoriteForMatchingRows(plan, saved.Id);
             }
 
             HasFavoriteFailed = false;
@@ -96,6 +105,14 @@ public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWor
         finally
         {
             row.IsFavoriteChanging = false;
+        }
+    }
+
+    private void UpdateFavoriteForMatchingRows(WorkoutPlan plan, string? favoriteId)
+    {
+        foreach (var matchingRow in Rows.Where(candidate => candidate.Plan == plan))
+        {
+            matchingRow.FavoriteId = favoriteId;
         }
     }
 }

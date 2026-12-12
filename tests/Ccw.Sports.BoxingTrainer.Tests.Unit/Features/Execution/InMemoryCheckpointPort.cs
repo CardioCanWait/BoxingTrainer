@@ -16,6 +16,8 @@ internal sealed class InMemoryCheckpointPort : IWorkoutCheckpointPort
 
     public bool Failing { get; set; }
 
+    public bool LoadFailing { get; set; }
+
     /// <summary>When set, a save completes only after the returned task.</summary>
     public Func<Task>? SaveDelay { get; set; }
 
@@ -30,7 +32,9 @@ internal sealed class InMemoryCheckpointPort : IWorkoutCheckpointPort
         }
     }
 
-    public Task<WorkoutCheckpoint?> LoadAsync(CancellationToken cancellationToken = default) => Task.FromResult(Stored);
+    public Task<WorkoutCheckpoint?> LoadAsync(CancellationToken cancellationToken = default) =>
+        LoadFailing ? Task.FromException<WorkoutCheckpoint?>(new UserDataStoreException(UserDataStoreError.Unavailable, "checkpoint store unavailable"))
+            : Task.FromResult(Stored);
 
     public Task SaveAsync(WorkoutCheckpoint checkpoint, CancellationToken cancellationToken = default)
     {

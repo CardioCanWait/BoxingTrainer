@@ -94,6 +94,10 @@ public sealed class WorkoutRecoveryHistoryTests
     }
 
     [Test]
+    public Task RecoveryUsesStartedSnapshotWhenRefreshedPlanReusesItsId() =>
+        WorkoutRecoveryHistoryAssertions.AssertRecoveryUsesStartedSnapshotAsync(_rig, _sut, _launcher, _alerts, Plan);
+
+    [Test]
     public async Task LoadingHistory_AfterProcessInterruptionShowsSnapshotAndKeepsCheckpointForRecovery()
     {
         using var cts = new CancellationTokenSource();
@@ -105,6 +109,14 @@ public sealed class WorkoutRecoveryHistoryTests
 
         await WorkoutRecoveryHistoryAssertions.AssertHistoryShowsInterruptedSnapshotAsync(_rig, _execution, checkpointBeforeHistory, Plan);
     }
+
+    [Test]
+    public Task LoadingHistory_WhenCheckpointStoreFails_StillShowsSavedEntries() =>
+        WorkoutRecoveryHistoryAssertions.AssertSavedHistorySurvivesCheckpointReadFailureAsync(_rig, _execution, Plan);
+
+    [Test]
+    public Task TogglingOneRepeatedPlan_UpdatesEveryMatchingHistoryStar() =>
+        WorkoutRecoveryHistoryAssertions.AssertRepeatedPlanStarsStaySynchronizedAsync(_rig, _execution, Plan);
 
     private Task FinishAsync(Task load) =>
         _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
