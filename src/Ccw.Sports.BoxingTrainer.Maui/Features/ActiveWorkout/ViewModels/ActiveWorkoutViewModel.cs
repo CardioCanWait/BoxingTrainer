@@ -273,7 +273,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             }
 
             var dialog = _texts.RecoverDialog;
-            if (!PureWorkoutStyle.NeedsUpgrade(plan) && await _alerts.ConfirmAsync(dialog.Title, dialog.Message, dialog.Continue, dialog.StartOver))
+            if (!PureWorkoutStyle.HasLegacyExecutionStyle(plan) && await _alerts.ConfirmAsync(dialog.Title, dialog.Message, dialog.Continue, dialog.StartOver))
             {
                 return checkpoint;
             }

@@ -363,7 +363,7 @@
   </data>
   <data name="HomeGoalsHeading" xml:space="preserve">
     <value>Trénuj podle cíle</value>
-    <comment>Heading above the row of goal cards on the home screen; the cards are workouts grouped by what the user wants to train (technique, coordination, HIIT, aerobic conditioning). ccw-localization-max-chars: 32</comment>
+    <comment>Heading above the Home goal cards; the cards open workouts grouped by the four training focuses. ccw-localization-max-chars: 32</comment>
   </data>
   <data name="FocusTechniqueDescription" xml:space="preserve">
     <value>Postupně si vytvářej kombinace, od jednoduchých po pokročilé.</value>

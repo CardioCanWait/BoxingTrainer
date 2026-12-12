@@ -10,7 +10,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 public sealed class PureWorkoutStyleTests
 {
     [Test]
-    public void NeedsUpgrade_RecognisesRepetitionAndLongBlocks()
+    public void HasLegacyExecutionStyle_RecognisesRepetitionAndLongBlocks()
     {
         static WorkoutPlan With(DrillPlan drill) => Workout([Round("r1", 120, 0, drill)]);
         static DrillPlan Timed(int seconds) => new("x", WorkoutObjective.Technique, DrillExecutionMode.Conditioning,
@@ -23,18 +23,18 @@ public sealed class PureWorkoutStyleTests
             foreach (var mode in new[] { DrillExecutionMode.IndividualCommands, DrillExecutionMode.ContinuousSequence,
                          DrillExecutionMode.CoachPacedRepetition, DrillExecutionMode.TimedSelfPacedRepetition })
             {
-                Assert.That(PureWorkoutStyle.NeedsUpgrade(With(Drill("d", mode))), Is.True, mode.ToString());
+                Assert.That(PureWorkoutStyle.HasLegacyExecutionStyle(With(Drill("d", mode))), Is.True, mode.ToString());
             }
 
-            Assert.That(PureWorkoutStyle.NeedsUpgrade(With(Timed(31))), Is.True);
-            Assert.That(PureWorkoutStyle.NeedsUpgrade(With(Timed(30))), Is.False);
-            Assert.That(PureWorkoutStyle.NeedsUpgrade(With(Finisher(31))), Is.True);
-            Assert.That(PureWorkoutStyle.NeedsUpgrade(With(Finisher(30))), Is.False);
+            Assert.That(PureWorkoutStyle.HasLegacyExecutionStyle(With(Timed(31))), Is.True);
+            Assert.That(PureWorkoutStyle.HasLegacyExecutionStyle(With(Timed(30))), Is.False);
+            Assert.That(PureWorkoutStyle.HasLegacyExecutionStyle(With(Finisher(31))), Is.True);
+            Assert.That(PureWorkoutStyle.HasLegacyExecutionStyle(With(Finisher(30))), Is.False);
         });
     }
 
     [Test]
-    public void NeedsUpgrade_InspectsWarmUpAndCoolDownDrills()
+    public void HasLegacyExecutionStyle_InspectsWarmUpAndCoolDownDrills()
     {
         var repeated = Drill("warm-repeat", DrillExecutionMode.IndividualCommands);
         var warmUp = Round("warm-up", 120, 0, repeated);
@@ -44,9 +44,9 @@ public sealed class PureWorkoutStyleTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(PureWorkoutStyle.NeedsUpgrade(Workout([round], warmUp)), Is.True, "warm-up drills are included");
-            Assert.That(PureWorkoutStyle.NeedsUpgrade(Workout([round], coolDown: coolDown)), Is.True, "cool-down drills are included");
-            Assert.That(PureWorkoutStyle.NeedsUpgrade(Workout([round])), Is.False, "optional blocks may be absent");
+            Assert.That(PureWorkoutStyle.HasLegacyExecutionStyle(Workout([round], warmUp)), Is.True, "warm-up drills are included");
+            Assert.That(PureWorkoutStyle.HasLegacyExecutionStyle(Workout([round], coolDown: coolDown)), Is.True, "cool-down drills are included");
+            Assert.That(PureWorkoutStyle.HasLegacyExecutionStyle(Workout([round])), Is.False, "optional blocks may be absent");
         });
     }
 }

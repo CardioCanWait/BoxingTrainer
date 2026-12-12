@@ -21,7 +21,7 @@ public sealed class SavedFavoriteSnapshotTests
         _service = TestFavoriteWorkouts.Service(_port);
     }
 
-    private static WorkoutPlan OldPlan(RoundPlan? warmUp = null) => Workout([Round("r1", 180, 30, Drill("legacy"))], warmUp);
+    private static WorkoutPlan LegacyPlan(RoundPlan? warmUp = null) => Workout([Round("r1", 180, 30, Drill("legacy"))], warmUp);
 
     private async Task<FavoriteWorkout> SavedAsync(WorkoutPlan plan)
     {
@@ -35,7 +35,7 @@ public sealed class SavedFavoriteSnapshotTests
     [Test]
     public async Task StoredFavorite_IsReturnedWithoutRegeneration()
     {
-        var old = await SavedAsync(OldPlan(warmUp: Round("w", 120, 30)));
+        var old = await SavedAsync(LegacyPlan(warmUp: Round("w", 120, 30)));
 
         var listed = await ListedAsync();
         var found = await _service.Handle(new GetFavoriteWorkoutQuery(old.Id));
@@ -47,5 +47,4 @@ public sealed class SavedFavoriteSnapshotTests
             Assert.That(_port.SaveCalls, Is.EqualTo(1), "reads must not rewrite the saved plan");
         });
     }
-
 }

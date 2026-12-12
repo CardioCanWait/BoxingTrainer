@@ -12,7 +12,7 @@ public static class PureWorkoutStyle
     private static readonly TimeSpan LongestRepeatedBlock = TimeSpan.FromSeconds(30);
 
     /// <summary>Whether a plan uses a legacy execution shape that cannot be resumed as a current called workout.</summary>
-    public static bool NeedsUpgrade(WorkoutPlan plan)
+    public static bool HasLegacyExecutionStyle(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
         return PureWorkoutTimeline.AllDrills(plan).Any(drill => drill.ExecutionMode switch

@@ -282,7 +282,7 @@ public static class PureCustomWorkoutRequest
             clamped.Sport,
             clamped.Skill,
             clamped.Objective,
-            clamped.Objective is WorkoutObjective.Technique or WorkoutObjective.Technique ? ProgressionStrategy.TechnicalProgression : ProgressionStrategy.IndependentFocusRounds,
+            clamped.Objective == WorkoutObjective.Technique ? ProgressionStrategy.TechnicalProgression : ProgressionStrategy.IndependentFocusRounds,
             clamped.RoundCount,
             clamped.RoundDuration,
             clamped.Intensity,

@@ -44,6 +44,33 @@ public sealed class PureWorkoutBatchArgumentsTests
         Assert.That(spec.Intensity, Is.EqualTo(8));
     }
 
+    [TestCase("technique", WorkoutObjective.Technique)]
+    [TestCase("speedAndPower", WorkoutObjective.SpeedAndPower)]
+    [TestCase("aerobicConditioning", WorkoutObjective.AerobicConditioning)]
+    [TestCase("highIntensityIntervalTraining", WorkoutObjective.HighIntensityIntervalTraining)]
+    [TestCase("coordination", WorkoutObjective.Technique)]
+    [TestCase("fightOriented", WorkoutObjective.Technique)]
+    [TestCase("speedAndExplosiveness", WorkoutObjective.SpeedAndPower)]
+    [TestCase("power", WorkoutObjective.SpeedAndPower)]
+    [TestCase("mixedConditioning", WorkoutObjective.AerobicConditioning)]
+    [TestCase("highIntensityConditioning", WorkoutObjective.HighIntensityIntervalTraining)]
+    public void Objectives_CanonicalNamesAndLegacyAliasesResolveToTheFourFocuses(string name, WorkoutObjective expected)
+    {
+        var result = PureWorkoutBatchArguments.Parse(["--objectives", name, "--out", "o"]);
+
+        Assert.That(result.Error, Is.Null);
+        Assert.That(result.Spec!.Objectives, Is.EqualTo(new[] { expected }));
+    }
+
+    [Test]
+    public void Objectives_UnknownNameReportsAnError()
+    {
+        var result = PureWorkoutBatchArguments.Parse(["--objectives", "notAFocus", "--out", "o"]);
+
+        Assert.That(result.Spec, Is.Null);
+        Assert.That(result.Error, Does.Contain("Unknown value 'notAFocus'"));
+    }
+
     [TestCase("--help")]
     [TestCase("-h")]
     public void Help_IsRecognised(string flag)

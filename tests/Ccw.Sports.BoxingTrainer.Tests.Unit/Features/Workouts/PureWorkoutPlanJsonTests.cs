@@ -65,14 +65,17 @@ public sealed class PureWorkoutPlanJsonTests
         }
         """;
 
-    private static WorkoutPlan GoldenPlan() => new(
-        "w-golden", CombatSport.MuayThai, "muay-thai-standard", WorkoutObjective.Technique, SkillLevel.Intermediate, TrainingMode.HeavyBag, 7,
+    private static WorkoutPlan GoldenPlan(
+        WorkoutObjective goal = WorkoutObjective.Technique,
+        WorkoutObjective roundFocus = WorkoutObjective.SpeedAndPower,
+        WorkoutObjective drillFocus = WorkoutObjective.SpeedAndPower) => new(
+        "w-golden", CombatSport.MuayThai, "muay-thai-standard", goal, SkillLevel.Intermediate, TrainingMode.HeavyBag, 7,
         [
             new RoundPlan(
-                "r1", WorkoutObjective.SpeedAndPower, TimeSpan.FromSeconds(180),
+                "r1", roundFocus, TimeSpan.FromSeconds(180),
                 [
                     new DrillPlan(
-                        "d1", WorkoutObjective.SpeedAndPower, DrillExecutionMode.CoachPacedRepetition,
+                        "d1", drillFocus, DrillExecutionMode.CoachPacedRepetition,
                         [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.RearLowKick()],
                         TimeSpan.FromSeconds(90), TimeSpan.FromMilliseconds(1500), TimeSpan.FromSeconds(6), isFinisher: true),
                 ],
@@ -86,17 +89,45 @@ public sealed class PureWorkoutPlanJsonTests
     public void Serialize_ProducesTheGoldenSchemaV1Document() =>
         Assert.That(Normalize(PureWorkoutPlanJson.Serialize(GoldenPlan())), Is.EqualTo(Normalize(GoldenV1)));
 
+    [TestCase(WorkoutObjective.Technique, "technique")]
+    [TestCase(WorkoutObjective.SpeedAndPower, "speedAndPower")]
+    [TestCase(WorkoutObjective.AerobicConditioning, "aerobicConditioning")]
+    [TestCase(WorkoutObjective.HighIntensityIntervalTraining, "highIntensityIntervalTraining")]
+    public void Serialize_UsesOnlyCanonicalObjectiveWireNames(WorkoutObjective objective, string wireName)
+    {
+        var json = PureWorkoutPlanJson.Serialize(GoldenPlan(objective));
+
+        Assert.That(json, Does.Contain($"\"objective\": \"{wireName}\""));
+    }
+
     [Test]
     public void Deserialize_GoldenSchemaV1Document_ReconstructsThePlan() =>
         Assert.That(PureWorkoutPlanJson.Deserialize(GoldenV1), Is.EqualTo(GoldenPlan()));
 
-    [Test]
-    public void Deserialize_LegacyFocusValues_MigratesToTheFourCurrentFocuses()
+    [TestCase("coordination", WorkoutObjective.Technique)]
+    [TestCase("fightOriented", WorkoutObjective.Technique)]
+    [TestCase("speedAndExplosiveness", WorkoutObjective.SpeedAndPower)]
+    [TestCase("power", WorkoutObjective.SpeedAndPower)]
+    [TestCase("mixedConditioning", WorkoutObjective.AerobicConditioning)]
+    [TestCase("highIntensityConditioning", WorkoutObjective.HighIntensityIntervalTraining)]
+    public void Deserialize_LegacyObjectiveNames_MigrateToTheFourCurrentFocuses(string oldName, WorkoutObjective expectedGoal)
     {
-        var legacy = GoldenV1.Replace("\"objective\": \"technique\"", "\"objective\": \"fightOriented\"")
-            .Replace("\"focus\": \"speedAndPower\"", "\"focus\": \"power\"");
+        var legacy = GoldenV1.Replace("\"objective\": \"technique\"", $"\"objective\": \"{oldName}\"");
 
-        Assert.That(PureWorkoutPlanJson.Deserialize(legacy), Is.EqualTo(GoldenPlan()));
+        Assert.That(PureWorkoutPlanJson.Deserialize(legacy), Is.EqualTo(GoldenPlan(expectedGoal)));
+    }
+
+    [TestCase("speedAndExplosiveness", WorkoutObjective.SpeedAndPower)]
+    [TestCase("power", WorkoutObjective.SpeedAndPower)]
+    [TestCase("coordination", WorkoutObjective.Technique)]
+    [TestCase("fightOriented", WorkoutObjective.Technique)]
+    [TestCase("mixedConditioning", WorkoutObjective.AerobicConditioning)]
+    [TestCase("highIntensityConditioning", WorkoutObjective.HighIntensityIntervalTraining)]
+    public void Deserialize_LegacyRoundAndDrillFocusNames_MigrateToCurrentFocuses(string oldName, WorkoutObjective expectedFocus)
+    {
+        var legacy = GoldenV1.Replace("\"focus\": \"speedAndPower\"", $"\"focus\": \"{oldName}\"");
+
+        Assert.That(PureWorkoutPlanJson.Deserialize(legacy), Is.EqualTo(GoldenPlan(roundFocus: expectedFocus, drillFocus: expectedFocus)));
     }
 
     [Test]

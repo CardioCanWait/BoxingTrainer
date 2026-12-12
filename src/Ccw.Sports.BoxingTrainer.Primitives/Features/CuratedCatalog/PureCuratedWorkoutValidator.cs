@@ -62,7 +62,7 @@ public sealed class CuratedWorkoutValidation
 /// <summary>
 /// Decides whether the bytes downloaded for a catalog entry may enter the offline cache: integrity (size, SHA-256),
 /// the domain schema (via <see cref="PureWorkoutPlanJson"/>, which also enforces the plan invariants), identity (file id equals
-/// entry id), local technique capabilities (the categories the built-in <see cref="SportRuleset.All"/> permit per sport; kickboxing is the union over its rulesets) and today's workout style (a workout <see cref="PureWorkoutStyle"/> would plan again is refused, also when it is already cached). It never throws for bad input;
+/// entry id), local technique capabilities (the categories the built-in <see cref="SportRuleset.All"/> permit per sport; kickboxing is the union over its rulesets) and current called-workout compatibility (legacy repetitive styles are refused, including when already cached). It never throws for bad input;
 /// every refusal is a <see cref="CuratedWorkoutValidation"/> so the sync can skip one workout and continue.
 /// </summary>
 public static class PureCuratedWorkoutValidator
@@ -115,7 +115,7 @@ public static class PureCuratedWorkoutValidator
                 $"'{entry.Id}': technique '{unsupported.TechniqueId}' ({unsupported.Category}) is not supported for {plan.Sport}.");
         }
 
-        return PureWorkoutStyle.NeedsUpgrade(plan)
+        return PureWorkoutStyle.HasLegacyExecutionStyle(plan)
             ? CuratedWorkoutValidation.Fail(CuratedWorkoutFailure.OldStyle, $"'{entry.Id}': the workout repeats itself the way old workouts did.")
             : CuratedWorkoutValidation.Ok(plan);
     }
