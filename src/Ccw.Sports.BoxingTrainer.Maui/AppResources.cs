@@ -203,19 +203,16 @@ public static class AppResources
 
     // ═══ Workouts, favorites and history ═══
     public static string TabWorkouts => Get(nameof(TabWorkouts));
-    public static string TabCurated => Get(nameof(TabCurated));
     public static string TabFavorites => Get(nameof(TabFavorites));
     public static string TabHistory => Get(nameof(TabHistory));
-    public static string CuratedEmpty => Get(nameof(CuratedEmpty));
-    public static string CuratedEmptyForSports => Get(nameof(CuratedEmptyForSports));
-    public static string CuratedShowAllSports => Get(nameof(CuratedShowAllSports));
     public static string CatalogSportSwitchDescription => Get(nameof(CatalogSportSwitchDescription));
+    public static string CatalogWorkoutOpenHint => Get(nameof(CatalogWorkoutOpenHint));
     public static string SportBoxing => Get(nameof(SportBoxing));
     public static string SportKickboxing => Get(nameof(SportKickboxing));
     public static string SportMuayThai => Get(nameof(SportMuayThai));
     public static string WorkoutSportSummaryFormat => Get(nameof(WorkoutSportSummaryFormat));
     public static string ChoiceSaveFailed => Get(nameof(ChoiceSaveFailed));
-    public static string FavoriteToggleDescription => Get(nameof(FavoriteToggleDescription));
+    public static string FavoriteAddButton => Get(nameof(FavoriteAddButton));
     public static string FavoritesEmpty => Get(nameof(FavoritesEmpty));
     public static string FavoriteRemoveButton => Get(nameof(FavoriteRemoveButton));
     public static string HistoryEmpty => Get(nameof(HistoryEmpty));

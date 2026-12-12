@@ -21,10 +21,6 @@ public static class PureWorkoutTemplateCatalog
         new("technique-basics", WorkoutObjective.Technique),
     ];
 
-    /// <summary>Focus sections that have a generation recipe, in the shared user-facing order.</summary>
-    public static ImmutableArray<IGrouping<WorkoutObjective, WorkoutTemplate>> Groups { get; } =
-        [.. All.GroupBy(template => template.Objective)];
-
     /// <summary>Returns the template with the given id, or <see langword="null"/> when there is none.</summary>
     public static WorkoutTemplate? Find(string? id) =>
         All.FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.Ordinal));

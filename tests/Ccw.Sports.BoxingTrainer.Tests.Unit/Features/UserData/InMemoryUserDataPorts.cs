@@ -66,10 +66,14 @@ internal sealed class InMemoryFavoriteWorkoutsPort : IFavoriteWorkoutsPort
     /// <summary>When set, saving and replacing fail like a broken store.</summary>
     public UserDataStoreException? SaveFailure { get; set; }
 
+    /// <summary>When set, listing favorites fails like an unavailable store.</summary>
+    public UserDataStoreException? ReadFailure { get; set; }
+
     /// <summary>Runs just before a replacement, to act as another caller who got in between.</summary>
     public Action? BeforeReplace { get; set; }
 
-    public Task<IReadOnlyList<FavoriteWorkout>> ListAsync(CancellationToken cancellationToken = default) => Task.FromResult(_favorites);
+    public Task<IReadOnlyList<FavoriteWorkout>> ListAsync(CancellationToken cancellationToken = default) =>
+        ReadFailure is null ? Task.FromResult(_favorites) : Task.FromException<IReadOnlyList<FavoriteWorkout>>(ReadFailure);
 
     public Task<FavoriteWorkout?> FindAsync(string id, CancellationToken cancellationToken = default) =>
         Task.FromResult(_favorites.FirstOrDefault(f => f.Id == id));
@@ -88,6 +92,11 @@ internal sealed class InMemoryFavoriteWorkoutsPort : IFavoriteWorkoutsPort
 
     public Task<FavoriteWorkout> AddIfPlanAbsentAsync(FavoriteWorkout candidate, CancellationToken cancellationToken = default)
     {
+        if (SaveFailure is not null)
+        {
+            return Task.FromException<FavoriteWorkout>(SaveFailure);
+        }
+
         var (favorites, stored) = PureUserDataCollections.AddFavoriteIfPlanAbsent(_favorites, candidate);
         if (ReferenceEquals(stored, candidate))
         {

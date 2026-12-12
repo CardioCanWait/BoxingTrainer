@@ -10,7 +10,6 @@ using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Domain.Validation;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels;
-using Ccw.Sports.BoxingTrainer.Maui.Features.Curated.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Favorites.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.Home.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels;
@@ -66,12 +65,12 @@ public sealed class StartWorkoutEntryPointTests
 
     private static UserPreferencesService Preferences() => new(new InMemoryUserPreferencesPort());
 
-    private CatalogViewModel CreateCatalogViewModel()
+    private CatalogViewModel CreateCatalogViewModel(CuratedCatalogService? curatedCatalog = null)
     {
         var preferences = Preferences();
         var catalog = new WorkoutCatalogService(preferences, Planning(), new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
-        var curatedCatalog = new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache());
-        var curated = new CuratedBrowseService(curatedCatalog, preferences);
+        var source = curatedCatalog ?? new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache());
+        var curated = new CuratedBrowseService(source, preferences);
         return new CatalogViewModel(catalog, curated, NewFavorites(), new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
     }
 
@@ -196,13 +195,13 @@ public sealed class StartWorkoutEntryPointTests
     }
 
     [Test]
-    public async Task Curated_TappingACuratedWorkoutOpensThePopupForIt()
+    public async Task Workouts_TappingAnAuthoredWorkoutOpensThePopupForIt()
     {
-        var viewModel = new CuratedViewModel(new CuratedBrowseService(await TestSyncedCuratedCatalog.CreateAsync(), Preferences()), NewFavorites(), new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
+        var viewModel = CreateCatalogViewModel(await TestSyncedCuratedCatalog.CreateAsync());
         await viewModel.LoadCommand.ExecuteAsync(null);
-        var row = viewModel.Rows.Single();
+        var row = viewModel.Sections.SelectMany(section => section.Workouts).Single();
 
-        await viewModel.OpenCommand.ExecuteAsync(row);
+        await viewModel.OpenWorkoutCommand.ExecuteAsync(row);
 
         Assert.That(_shown, Is.Not.Null);
         Assert.That(_shown!.Title, Is.EqualTo(row.Title));

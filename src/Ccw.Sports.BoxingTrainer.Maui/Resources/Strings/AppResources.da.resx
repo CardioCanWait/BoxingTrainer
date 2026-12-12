@@ -424,10 +424,6 @@
   <data name="GenerateNewWorkout" xml:space="preserve">
     <value>Opret ny træning</value>
   </data>
-  <data name="TabCurated" xml:space="preserve">
-    <value>Udvalgte</value>
-    <comment>Title of the bottom tab and screen that lists workouts curated by the app team. ccw-localization-max-chars: 14</comment>
-  </data>
   <data name="TabFavorites" xml:space="preserve">
     <value>Favoritter</value>
     <comment>Title of the bottom tab and screen that lists the workouts the user saved. ccw-localization-max-chars: 14</comment>
@@ -440,13 +436,13 @@
     <value>Færre, hårdere slag med fuld indsats.</value>
     <comment>One-line description of the Power Rounds workout template. ccw-localization-max-chars: 70</comment>
   </data>
-  <data name="CuratedEmpty" xml:space="preserve">
-    <value>Ingen udvalgte træninger endnu. Gå online én gang for at hente dem.</value>
-    <comment>Message on the curated workouts screen when none have been downloaded yet. ccw-localization-max-chars: 100</comment>
+  <data name="FavoriteAddButton" xml:space="preserve">
+    <value>Føj til favoritter</value>
+    <comment>Accessible label of the star button when a workout is not saved. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="FavoriteToggleDescription" xml:space="preserve">
-    <value>Gem eller fjern favorit</value>
-    <comment>Spoken description (screen reader) of the star button that saves a workout to favorites or removes it. ccw-localization-max-chars: 40</comment>
+  <data name="CatalogWorkoutOpenHint" xml:space="preserve">
+    <value>Åbn denne træning</value>
+    <comment>Screen reader hint on a workout row: activating the row opens the workout details. ccw-localization-max-chars: 40</comment>
   </data>
   <data name="FavoritesEmpty" xml:space="preserve">
     <value>Intet gemt endnu. Tryk på stjernen på en træning for at gemme den her.</value>
@@ -1159,14 +1155,6 @@
   <data name="ChoiceSaveFailed" xml:space="preserve">
     <value>Dit valg kunne ikke gemmes. Prøv igen.</value>
     <comment>Error message shown when a choice the user just made (for example the sport, the voice or the way the coach calls moves) could not be stored. ccw-localization-max-chars: 90</comment>
-  </data>
-  <data name="CuratedShowAllSports" xml:space="preserve">
-    <value>Vis alle sportsgrene</value>
-    <comment>Label of a switch on the curated workouts screen that also lists workouts of combat sports the user did not choose. ccw-localization-max-chars: 40</comment>
-  </data>
-  <data name="CuratedEmptyForSports" xml:space="preserve">
-    <value>Ingen udvalgte træninger til dine sportsgrene endnu.</value>
-    <comment>Message on the curated workouts screen when workouts exist but none belongs to the combat sports the user chose. ccw-localization-max-chars: 80</comment>
   </data>
   <data name="TrainingSettingsTitle" xml:space="preserve">
     <value>Træningsindstillinger</value>

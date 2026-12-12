@@ -29,12 +29,14 @@
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="ui:WorkoutFocusSection">
                         <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
-                            <Label Text="{Binding Heading}" Style="{StaticResource GroupHeader}" />
+                            <Label Text="{Binding Heading}" Style="{StaticResource GroupHeader}" SemanticProperties.HeadingLevel="Level2" />
                             <Label Text="{Binding Description}" Style="{StaticResource RowSubtitle}" />
                             <VerticalStackLayout BindableLayout.ItemsSource="{Binding Workouts}" Spacing="{StaticResource SpacingSm}">
                                 <BindableLayout.ItemTemplate>
                                     <DataTemplate x:DataType="ui:WorkoutRow">
-                                        <Border Style="{StaticResource ListItemCard}">
+                                        <Border Style="{StaticResource ListItemCard}" MinimumHeightRequest="64"
+                                                SemanticProperties.Description="{Binding Title}"
+                                                SemanticProperties.Hint="{x:Static res:AppResources.CatalogWorkoutOpenHint}">
                                             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}">
                                                 <Grid.GestureRecognizers>
                                                     <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatalogViewModel}}, Path=OpenWorkoutCommand, x:DataType=vm:CatalogViewModel}" CommandParameter="{Binding .}" />
@@ -43,7 +45,8 @@
                                                 <Label Grid.Row="1" Text="{Binding Subtitle}" Style="{StaticResource RowSubtitle}" />
                                                 <Button Grid.RowSpan="2" Grid.Column="1" Text="{Binding FavoriteGlyph}" Style="{StaticResource InlineAccentButton}"
                                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatalogViewModel}}, Path=ToggleFavoriteCommand, x:DataType=vm:CatalogViewModel}"
-                                                        CommandParameter="{Binding .}" SemanticProperties.Description="{x:Static res:AppResources.FavoriteToggleDescription}" />
+                                                        CommandParameter="{Binding .}" MinimumWidthRequest="48" MinimumHeightRequest="48"
+                                                        SemanticProperties.Description="{Binding FavoriteAccessibilityName}" />
                                             </Grid>
                                         </Border>
                                     </DataTemplate>

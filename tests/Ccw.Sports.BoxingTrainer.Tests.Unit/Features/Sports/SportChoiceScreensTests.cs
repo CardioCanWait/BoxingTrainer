@@ -54,11 +54,11 @@ public sealed class SportChoiceScreensTests
 
     private void Train(params CombatSport[] sports) => _store.Stored = new UserPreferences(sports, TrainingMode.HeavyBag);
 
-    private CatalogViewModel Templates()
+    private CatalogViewModel Templates(InMemoryFavoriteWorkoutsPort? favoriteStore = null, InMemoryCuratedCache? curatedCache = null)
     {
         var catalog = new WorkoutCatalogService(_preferences, new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()), new MutableClock(DateTimeOffset.UnixEpoch), AdaptationFixtures.Service());
-        var curated = new CuratedBrowseService(new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache()), _preferences);
-        var favorites = TestFavoriteWorkouts.Service(new InMemoryFavoriteWorkoutsPort(), new MutableClock(DateTimeOffset.UnixEpoch));
+        var curated = new CuratedBrowseService(new CuratedCatalogService(new FakeCatalogSource { Online = false }, curatedCache ?? new InMemoryCuratedCache()), _preferences);
+        var favorites = TestFavoriteWorkouts.Service(favoriteStore ?? new InMemoryFavoriteWorkoutsPort(), new MutableClock(DateTimeOffset.UnixEpoch));
         return new CatalogViewModel(catalog, curated, favorites, new WorkoutTexts(), _sheet, Substitute.For<IAppLogger>());
     }
 
@@ -71,6 +71,32 @@ public sealed class SportChoiceScreensTests
         await screen.LoadCommand.ExecuteAsync(null);
 
         Assert.That(screen.HasSportChoice, Is.False);
+        Assert.That(screen.Sections.Select(section => section.Objective), Is.EqualTo(WorkoutFocusCatalog.All));
+    }
+
+    [Test]
+    public async Task Workouts_CuratedCacheReadFails_GenerationRemainsAvailable()
+    {
+        Train(CombatSport.Boxing);
+        var cache = new InMemoryCuratedCache { ReadFailure = new IOException("cache unavailable") };
+        var screen = Templates(curatedCache: cache);
+
+        await screen.LoadCommand.ExecuteAsync(null);
+
+        Assert.That(screen.HasFailed, Is.True);
+        Assert.That(screen.Sections.Select(section => section.Objective), Is.EqualTo(WorkoutFocusCatalog.All));
+    }
+
+    [Test]
+    public async Task Workouts_FavoriteReadFails_GenerationRemainsAvailable()
+    {
+        Train(CombatSport.Boxing);
+        var favorites = new InMemoryFavoriteWorkoutsPort { ReadFailure = new UserDataStoreException(UserDataStoreError.Unavailable, "favorites unavailable") };
+        var screen = Templates(favoriteStore: favorites);
+
+        await screen.LoadCommand.ExecuteAsync(null);
+
+        Assert.That(screen.HasFailed, Is.True);
         Assert.That(screen.Sections.Select(section => section.Objective), Is.EqualTo(WorkoutFocusCatalog.All));
     }
 
@@ -141,6 +167,36 @@ public sealed class SportChoiceScreensTests
         await Task.WhenAll(first, second);
 
         Assert.That(_store.Stored!.TemplateSport, Is.EqualTo(CombatSport.Boxing));
+        Assert.That(screen.SportOptions.Single(option => option.IsSelected).Sport, Is.EqualTo(CombatSport.Boxing));
+        Assert.That(screen.Sections.Select(section => section.Objective), Is.EqualTo(WorkoutFocusCatalog.All));
+    }
+
+    [Test]
+    public async Task Workouts_FavoriteSaveFails_ShowsTheSaveError()
+    {
+        Train(CombatSport.Boxing);
+        var favorites = new InMemoryFavoriteWorkoutsPort
+        {
+            SaveFailure = new UserDataStoreException(UserDataStoreError.Unavailable, "favorites unavailable"),
+        };
+        var screen = Templates(favoriteStore: favorites);
+        var row = new WorkoutRow("Technique", "Boxing", Workout(), null);
+
+        await screen.ToggleFavoriteCommand.ExecuteAsync(row);
+
+        Assert.That(screen.HasSaveFailed, Is.True);
+        Assert.That(row.IsFavorite, Is.False);
+    }
+
+    [Test]
+    public void WorkoutRow_FavoriteAccessibilityNameTracksItsSavedState()
+    {
+        var row = new WorkoutRow("Technique", "Boxing", Workout(), null);
+
+        Assert.That(row.FavoriteAccessibilityName, Is.EqualTo(AppResources.FavoriteAddButton));
+        row.FavoriteId = "saved-id";
+
+        Assert.That(row.FavoriteAccessibilityName, Is.EqualTo(AppResources.FavoriteRemoveButton));
     }
 
     [Test]

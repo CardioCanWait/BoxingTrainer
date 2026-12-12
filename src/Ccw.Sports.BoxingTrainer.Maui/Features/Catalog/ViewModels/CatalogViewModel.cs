@@ -7,7 +7,9 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Favorites.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Foundation.Logging.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -28,7 +30,8 @@ public partial class CatalogViewModel(
     private CombatSport _savedSport;
     private CombatSport _pickedSport;
     private Task _saving = Task.CompletedTask;
-    private int _picks;
+    private int _selectionVersion;
+    private int _loadVersion;
 
     [ObservableProperty] private IReadOnlyList<WorkoutFocusSection> sections = [];
     [ObservableProperty] private IReadOnlyList<SportOption> sportOptions = [];
@@ -39,33 +42,21 @@ public partial class CatalogViewModel(
     [RelayCommand]
     private async Task LoadAsync()
     {
+        var loadVersion = ++_loadVersion;
+        var selectionVersion = _selectionVersion;
         HasFailed = false;
         HasSaveFailed = false;
         try
         {
-            var groups = catalog.Handle(new GetTemplateCatalogQuery());
-            var browse = await curated.Handle(new GetCuratedBrowseQuery(false), CancellationToken.None);
-            var saved = await favorites.Handle(new GetFavoriteWorkoutsQuery(), CancellationToken.None);
-            TemplateSports sports;
-            int seen;
-            do
-            {
-                seen = _picks;
-                await _saving;
-                sports = await catalog.Handle(new GetTemplateSportsQuery(), CancellationToken.None);
-            }
-            while (seen != _picks);
+            var templates = catalog.Handle(new GetTemplateCatalogQuery());
+            await _saving;
+            var sports = await catalog.Handle(new GetTemplateSportsQuery(), CancellationToken.None);
+            if (loadVersion != _loadVersion || selectionVersion != _selectionVersion) return;
 
             _savedSport = _pickedSport = sports.Selected;
             SportOptions = texts.CreateSportOptions(sports.Sports, sport => sport == sports.Selected);
             HasSportChoice = sports.Sports.Count > 1;
-            var plans = browse.Workouts.Select(workout => workout.Plan).Where(plan => plan.Sport == sports.Selected).ToArray();
-            Sections = [.. groups.SelectMany(group => group.Take(1).Select(recipe => new WorkoutFocusSection(
-                recipe.Objective,
-                texts.ObjectiveName(recipe.Objective),
-                texts.FocusDescription(recipe.Objective),
-                recipe.Id,
-                texts.CreateRows(plans.Where(plan => plan.Objective == recipe.Objective), saved))))];
+            await LoadSectionsAsync(sports.Selected, templates, loadVersion);
         }
         catch (Exception exception)
         {
@@ -76,18 +67,73 @@ public partial class CatalogViewModel(
         }
     }
 
+    private async Task LoadSectionsAsync(CombatSport sport, IReadOnlyList<WorkoutTemplate> templates, int loadVersion)
+    {
+        HasFailed = false;
+        Sections = CreateSections(sport, templates, [], []);
+        IReadOnlyList<WorkoutPlan> plans = [];
+        IReadOnlyList<FavoriteWorkout> saved = [];
+        var failed = false;
+
+        try
+        {
+            var browse = await curated.Handle(new GetCuratedBrowseQuery(false), CancellationToken.None);
+            plans = browse.Workouts.Select(workout => workout.Plan).ToArray();
+        }
+        catch (Exception exception)
+        {
+            logger.Error(LogCategory, "Loading authored workouts failed; generation remains available.", exception);
+            failed = true;
+        }
+
+        try
+        {
+            saved = await favorites.Handle(new GetFavoriteWorkoutsQuery(), CancellationToken.None);
+        }
+        catch (Exception exception)
+        {
+            logger.Error(LogCategory, "Loading workout favorites failed; generation remains available.", exception);
+            failed = true;
+        }
+
+        if (loadVersion != _loadVersion || sport != _pickedSport) return;
+        Sections = CreateSections(sport, templates, plans, saved);
+        HasFailed = failed;
+    }
+
+    private IReadOnlyList<WorkoutFocusSection> CreateSections(
+        CombatSport sport,
+        IReadOnlyList<WorkoutTemplate> templates,
+        IReadOnlyList<WorkoutPlan> plans,
+        IReadOnlyList<FavoriteWorkout> saved) =>
+        [.. templates.Select(recipe => new WorkoutFocusSection(
+            recipe.Objective,
+            texts.ObjectiveName(recipe.Objective),
+            texts.FocusDescription(recipe.Objective),
+            recipe.Id,
+            texts.CreateRows(plans.Where(plan => plan.Sport == sport && plan.Objective == recipe.Objective), saved)))];
+
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task SelectSportAsync(SportOption? option)
     {
         if (option is null || option.Sport == _pickedSport) return;
         _pickedSport = option.Sport;
+        var selectionVersion = ++_selectionVersion;
+        var loadVersion = ++_loadVersion;
+        HasFailed = false;
+        Sections = CreateSections(option.Sport, PureWorkoutTemplateCatalog.All, [], []);
+        logger.Info(LogCategory, $"UserAction: SelectSport {option.Sport}");
         foreach (var offered in SportOptions) offered.IsSelected = offered.Sport == option.Sport;
-        _picks++;
         _saving = SaveSportAsync(_saving, option.Sport);
-        await _saving;
-        if (!HasSaveFailed && _pickedSport == option.Sport)
+        var save = _saving;
+        await save;
+        if (selectionVersion == _selectionVersion && !HasSaveFailed && _pickedSport == option.Sport)
         {
-            await LoadAsync();
+            await LoadSectionsAsync(option.Sport, PureWorkoutTemplateCatalog.All, loadVersion);
+        }
+        else if (selectionVersion == _selectionVersion && HasSaveFailed)
+        {
+            await LoadSectionsAsync(_savedSport, PureWorkoutTemplateCatalog.All, loadVersion);
         }
     }
 
@@ -116,6 +162,7 @@ public partial class CatalogViewModel(
     private async Task OpenWorkoutAsync(WorkoutRow? row)
     {
         if (row is null) return;
+        logger.Info(LogCategory, "UserAction: OpenAuthoredWorkout");
         await sheet.ShowAsync(row.Title, row.Subtitle, row.Plan);
     }
 
@@ -136,7 +183,11 @@ public partial class CatalogViewModel(
                 row.FavoriteId = saved.Id;
             }
         }
-        catch (Exception exception) { logger.Error(LogCategory, "Changing the favorite failed.", exception); }
+        catch (Exception exception)
+        {
+            logger.Error(LogCategory, "Changing the favorite failed.", exception);
+            HasSaveFailed = true;
+        }
     }
 
     [RelayCommand]
@@ -147,6 +198,7 @@ public partial class CatalogViewModel(
         {
             await _saving;
             var plan = await catalog.Handle(new PlanTemplateWorkoutQuery(section.TemplateId), CancellationToken.None);
+            logger.Info(LogCategory, $"UserAction: Generate {section.Objective}");
             await sheet.ShowAsync(section.Heading, texts.SportSummary(plan), plan);
         }
         catch (Exception exception)

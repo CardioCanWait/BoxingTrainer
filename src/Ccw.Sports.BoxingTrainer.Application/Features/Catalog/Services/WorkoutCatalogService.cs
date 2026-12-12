@@ -21,10 +21,10 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
 public sealed class WorkoutCatalogService(UserPreferencesService preferences, WorkoutPlanningService planning, TimeProvider time, FeedbackAdaptationService adaptation)
 {
     /// <summary>Returns one generation recipe per canonical focus.</summary>
-    public ImmutableArray<IGrouping<WorkoutObjective, WorkoutTemplate>> Handle(GetTemplateCatalogQuery query)
+    public ImmutableArray<WorkoutTemplate> Handle(GetTemplateCatalogQuery query)
     {
         ArgumentNullException.ThrowIfNull(query);
-        return PureWorkoutTemplateCatalog.Groups;
+        return PureWorkoutTemplateCatalog.All;
     }
 
     /// <summary>Returns the sports the user trains and the one templates are planned for.</summary>

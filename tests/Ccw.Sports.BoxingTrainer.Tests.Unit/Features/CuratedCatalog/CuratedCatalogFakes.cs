@@ -34,10 +34,14 @@ internal sealed class InMemoryCuratedCache : ICuratedWorkoutCachePort
 
     public bool FailIndexWrites { get; set; }
 
+    /// <summary>When set, reading the catalog index fails like an unavailable cache.</summary>
+    public Exception? ReadFailure { get; set; }
+
     /// <summary>When set, runs before the index is written (used to simulate cancellation at that point).</summary>
     public Action? BeforeIndexWrite { get; set; }
 
-    public Task<byte[]?> ReadIndexAsync(CancellationToken cancellationToken = default) => Task.FromResult(Index);
+    public Task<byte[]?> ReadIndexAsync(CancellationToken cancellationToken = default) =>
+        ReadFailure is null ? Task.FromResult(Index) : Task.FromException<byte[]?>(ReadFailure);
 
     public Task<bool> WriteIndexAsync(byte[] content, CancellationToken cancellationToken = default)
     {
