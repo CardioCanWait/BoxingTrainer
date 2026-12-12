@@ -181,6 +181,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private async Task RunAsync(WorkoutPlan plan, WorkoutCheckpoint? recoveredCheckpoint = null)
     {
         using var refresh = new CancellationTokenSource();
+        Task? ticker = null;
         _workout.SnapshotChanged += OnSnapshotChanged;
         try
         {
@@ -205,11 +206,9 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
             var checkpoint = recovery.Checkpoint;
             var run = _workout.StartAsync(plan, checkpoint, CancellationToken.None);
-            var ticker = TickAsync(refresh.Token);
+            ticker = TickAsync(refresh.Token);
             Refresh();
             Summary = await run;
-            await refresh.CancelAsync();
-            await ticker;
             Refresh();
             IsFinished = true;
             _logger.Info(LogCategory, $"Workout ended: {Summary.FinalState}, recorded: {Summary.HistoryRecorded}");
@@ -221,6 +220,12 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         }
         finally
         {
+            await refresh.CancelAsync();
+            if (ticker is not null)
+            {
+                await ticker;
+            }
+
             _workout.SnapshotChanged -= OnSnapshotChanged;
         }
     }
@@ -292,7 +297,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
     /// <summary>
     /// Offers a matching or recoverable saved plan; declining discards it and keeps the selected plan. When its exact snapshot is unavailable, the selected
-    /// plan starts and the stale checkpoint is discarded. Legacy execution plans are discarded without asking.
+    /// plan starts and the stale checkpoint is discarded. A storage failure leaves the checkpoint intact so recovery can be retried. Legacy execution plans are discarded without asking.
     /// </summary>
     private async Task<(WorkoutPlan? Plan, WorkoutCheckpoint? Checkpoint)> RecoverStoredPlanAsync()
     {
@@ -325,11 +330,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         }
         catch (UserDataStoreException exception)
         {
-            _logger.Error(LogCategory, "The stored workout checkpoint could not be used.", exception);
-            if (checkpoint is not null)
-            {
-                await DiscardCheckpointAfterRecoveryFailureAsync();
-            }
+            _logger.Error(LogCategory, "Workout recovery could not be checked; retaining the checkpoint so it can be retried.", exception);
+            HasFailed = true;
 
             return (null, null);
         }
@@ -375,13 +377,10 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         }
         catch (UserDataStoreException exception)
         {
-            _logger.Error(LogCategory, "The stored workout checkpoint could not be used.", exception);
-            if (checkpoint is not null)
-            {
-                await DiscardCheckpointAfterRecoveryFailureAsync();
-            }
+            _logger.Error(LogCategory, "Workout recovery could not be checked; retaining the checkpoint so it can be retried.", exception);
+            HasFailed = true;
 
-            return (plan, null);
+            return (null, null);
         }
     }
 
@@ -462,18 +461,6 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         finally
         {
             await _workout.DiscardCheckpointAsync(CancellationToken.None);
-        }
-    }
-
-    private async Task DiscardCheckpointAfterRecoveryFailureAsync()
-    {
-        try
-        {
-            await _workout.DiscardCheckpointAsync(CancellationToken.None);
-        }
-        catch (UserDataStoreException exception)
-        {
-            _logger.Error(LogCategory, "The stale checkpoint could not be discarded.", exception);
         }
     }
 

@@ -122,6 +122,60 @@ public sealed class WorkoutRecoveryHistoryTests
     public Task LoadingHistoryDuringGetReady_KeepsTheLiveWorkoutProvisional() =>
         WorkoutRecoveryHistoryAssertions.AssertLiveWorkoutRemainsProvisionalAsync(_rig, _execution, Plan);
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task HistoryReadFailureDuringRecovery_PreservesCheckpointUntilRecoveryCanBeRetried(bool hasSelectedPlan)
+    {
+        var checkpoint = await LeaveCheckpointAsync();
+
+        _rig.History.ReadFailing = true;
+        if (hasSelectedPlan)
+        {
+            _launcher.Prepare(Plan);
+        }
+
+        await _sut.LoadCommand.ExecuteAsync(null);
+
+        Assert.That(_sut.HasFailed, Is.True);
+        Assert.That(await PendingCheckpointAsync(), Is.EqualTo(checkpoint));
+        Assert.That(_rig.AudioSession.Begins, Is.EqualTo(1), "only the original interrupted run opened an audio session");
+
+        _rig.History.ReadFailing = false;
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+        var retry = CreateViewModel();
+        if (hasSelectedPlan)
+        {
+            _launcher.Prepare(Plan);
+        }
+
+        var retryLoad = retry.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromMilliseconds(500));
+        Assert.That(retry.HasFailed, Is.False);
+        Assert.That(retry.Headline, Is.EqualTo("Paused"));
+        Assert.That(await PendingCheckpointAsync(), Is.EqualTo(checkpoint));
+
+        retry.PauseOrResumeCommand.Execute(null);
+        await FinishAsync(retryLoad);
+        Assert.That(retry.Summary!.WorkoutPlanId, Is.EqualTo(Plan.Id));
+    }
+
+    private async Task<WorkoutCheckpoint> LeaveCheckpointAsync()
+    {
+        using var cts = new CancellationTokenSource();
+        var interrupted = _rig.Engine.Handle(new StartWorkoutCommand(Plan), cts.Token);
+        await _rig.Pump(TimeSpan.FromSeconds(3));
+        await cts.CancelAsync();
+        await _rig.PumpUntilDone(interrupted, Limit);
+        return await PendingCheckpointAsync() ?? throw new InvalidOperationException("Expected the interrupted workout checkpoint to exist.");
+    }
+
+    private Task<WorkoutCheckpoint?> PendingCheckpointAsync() =>
+        _rig.Recovery.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Execution.Queries.GetPendingCheckpointQuery());
+
+    private ActiveWorkoutViewModel CreateViewModel() =>
+        new(_execution, new WorkoutHistoryService(_rig.History), _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation,
+            _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
+
     private Task FinishAsync(Task load) =>
         _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
 }

@@ -105,6 +105,18 @@ public sealed class ActiveWorkoutViewModelTests
         await Finish(load);
     }
 
+    [Test]
+    public async Task FailedInitialSnapshotWrite_StopsRefreshLoopBeforeANewerRun()
+    {
+        _rig.History.Failing = true;
+        _launcher.Prepare(Plan);
+        await _sut.LoadCommand.ExecuteAsync(null);
+        Assert.That(_sut.HasFailed, Is.True);
+        Assert.That(_rig.Clock.ScheduledTimerCount, Is.Zero);
+        _rig.Clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.That(_rig.Clock.ScheduledTimerCount, Is.Zero);
+    }
+
     private async Task<Task> StartAsync()
     {
         _launcher.Prepare(Plan);
