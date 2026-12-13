@@ -37,7 +37,7 @@ public static class PureDrillCuePlan
             DrillExecutionMode.ContinuousSequence => new DrillCuePlan([], [keys], drill.CommandInterval),
             DrillExecutionMode.CoachPacedRepetition => new DrillCuePlan([], [keys], drill.RepeatInterval ?? drill.CommandInterval),
             DrillExecutionMode.TimedSelfPacedRepetition or DrillExecutionMode.Conditioning => new DrillCuePlan(Announcement(keys, drill.Duration), [], TimeSpan.Zero),
-            DrillExecutionMode.CalledCombination => new DrillCuePlan([], [keys], TimeSpan.Zero, TimeSpan.FromMilliseconds(150)),
+            DrillExecutionMode.CalledCombination => new DrillCuePlan([], [keys], TimeSpan.Zero, TimeSpan.FromMilliseconds(Math.Min(150, drill.CommandInterval.TotalMilliseconds))),
             _ => throw new InvalidOperationException($"Drill execution mode '{drill.ExecutionMode}' has no cue plan."),
         };
     }

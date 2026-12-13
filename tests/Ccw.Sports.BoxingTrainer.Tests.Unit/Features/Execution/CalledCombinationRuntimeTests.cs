@@ -59,6 +59,23 @@ public sealed class CalledCombinationRuntimeTests
     }
 
     [Test]
+    public async Task LegacyStanceSwitch_IsNotPlayedAndDoesNotAbortFollowingCalls()
+    {
+        var rig = new ExecutionTestRig();
+        var legacy = new DrillPlan("legacy", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [new TechniqueCall("switch-stance", TechniqueCategory.Footwork), WorkoutPlanFixtures.Jab()],
+            TimeSpan.FromSeconds(10), Pause, performTime: ReferenceTimings.Lasting(3));
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(15, legacy, Call("next")))), Limit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Player.Plays.Any(p => p.Key.Name == "switch-stance"), Is.False);
+            Assert.That(Starts(rig, "jab"), Is.Not.Empty, "the valid strike after the removed legacy move is still called");
+            Assert.That(Starts(rig, "cross"), Is.Not.Empty, "later combinations in the round still run");
+        });
+    }
+
+    [Test]
     public async Task CallThatCannotFinish_IsNotStarted()
     {
         var rig = new ExecutionTestRig();
@@ -154,7 +171,12 @@ public sealed class CalledCombinationRuntimeTests
 
         // The finisher is the last thirty seconds; before it the other combination is repeated.
         var finisherCalls = rig.Snapshots.Where(s => s.DrillIndex == 1 && s.SpokenMove >= 0).ToList();
-        Assert.That(finisherCalls.All(snapshot => snapshot.CalledMoves == 3), Is.True, "a finisher calls complete combinations only");
+        Assert.Multiple(() =>
+        {
+            Assert.That(finisherCalls, Is.Not.Empty, "the finisher called at least one complete combination");
+            Assert.That(finisherCalls.All(snapshot => snapshot.CalledMoves == 3), Is.True, "a finisher calls complete combinations only");
+            Assert.That(Starts(rig, "jab").Count(start => start >= 10), Is.EqualTo(Starts(rig, "right-low-kick").Count), "each finisher jab belongs to a complete combination ending in its kick");
+        });
     }
 
     [Test]

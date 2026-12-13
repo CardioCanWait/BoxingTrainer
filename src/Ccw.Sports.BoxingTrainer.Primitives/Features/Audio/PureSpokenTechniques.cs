@@ -53,6 +53,11 @@ public static class PureSpokenTechniques
         var orientation = StanceOrientation.Original;
         foreach (var call in calls)
         {
+            if (!catalog.TryGet(call.TechniqueId, out var definition))
+            {
+                continue;
+            }
+
             var side = SideOf(call);
             keys.Add(KeyFor(call, side, tracked, style, stance, orientation));
 
@@ -61,7 +66,7 @@ public static class PureSpokenTechniques
                 tracked = side;
             }
 
-            if (catalog.TryGet(call.TechniqueId, out var definition) && definition.StanceEffect == StanceEffect.Changes)
+            if (definition.StanceEffect == StanceEffect.Changes)
             {
                 orientation = orientation == StanceOrientation.Original ? StanceOrientation.Switched : StanceOrientation.Original;
                 if (tracked is not null)

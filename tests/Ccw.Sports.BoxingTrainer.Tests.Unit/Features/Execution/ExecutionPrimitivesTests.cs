@@ -155,7 +155,7 @@ public sealed class ExecutionPrimitivesTests
     }
 
     [Test]
-    public void CuePlan_CalledCombinationUsesOneUnitWithNoAddedFragmentGap()
+    public void CuePlan_CalledCombinationUsesOneUnitWithShortFragmentGap()
     {
         var drill = new DrillPlan("called", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
             [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450),

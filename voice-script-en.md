@@ -2,13 +2,13 @@
 
 Source of truth: `PureAudioVocabulary` (Primitives), `AudioInstructionCue` / `AudioTransitionCue` / `AudioFeedbackCue` (Domain/Audio),
 `DefaultTechniqueVocabulary` (Domain/Techniques), `PureVoicePackLayout` (Primitives), as of master `efb1f4c`.
-Total: **115 phrase keys** = 77 technique + 6 instruction + 15 transition (7 cues and 8 more coach lines) + 6 feedback + 11 duration. Which of them each tone records is in the tone files.
+Total: **113 phrase keys** = 76 technique + 5 instruction + 15 transition (7 cues and 8 more coach lines) + 6 feedback + 11 duration. Which of them each tone records is in the tone files.
 Technique phrases and the spoken wording of durations are proposals; the instruction, transition and feedback phrases are fixed by the code comments.
 
 ## Recording (BXT-45)
 This file documents the meaning of the phrase keys. The wordings and how they are said are in `voice-generation/en-us/tones/{normal,energetic,relaxing}.json`; to record, follow the "Coach voice recordings" note in `AGENTS.md`. A recording is `voices/{assetFolder}/{tone}/{category}/{name}/{take}.mp3`, one take per wording. A new phrase goes into this file and into every tone file the app says it in. Keys are lowercase kebab-case and are not renamed. A coach line with several wordings has one key (for example `transition.rest-start`), not numbered keys.
 
-## 1. Techniques (77)
+## 1. Techniques (76)
 
 Sided techniques are recorded as "left" and "right". The app picks the side from the technique's lead or rear limb and the user's stance (orthodox: lead is left; southpaw: lead is right), so one set of clips serves both stances.
 
@@ -80,7 +80,7 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 | technique.block-body | Block body |
 | technique.check-kick | Shin block |
 
-### Footwork (5)
+### Footwork (4)
 | Key | Spoken text |
 |---|---|
 | technique.step-back | Step back |
@@ -125,7 +125,7 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 | technique.knees-to-chest | Knees to chest |
 | technique.deep-breathing | Deep breathing |
 
-## 2. Instructions (6)
+## 2. Instructions (5)
 | Key | Spoken text |
 |---|---|
 | instruction.keep-guard-up | Hands up! |

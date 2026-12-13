@@ -133,7 +133,7 @@ public sealed class LiveCueStyleTests
     }
 
     [Test]
-    public async Task TheShortenedLastFinisherCall_UsesNumbersToo()
+    public async Task TheLastFinisherCall_UsesNumbersToo()
     {
         var (rig, _) = Rig();
         var finisher = new DrillPlan("finisher", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,

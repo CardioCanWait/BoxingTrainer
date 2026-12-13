@@ -1196,6 +1196,11 @@ internal sealed class WorkoutRun
             // Built for every call, so a switch between names and numbers applies to the next one.
             var style = CueStyle;
             var cues = PureDrillCuePlan.Create(drill, style, _stance);
+            if (cues.Units.Count == 0 || cues.Units[0].Count == 0)
+            {
+                return true;
+            }
+
             var words = Toned(cues.Units[0]);
             var pace = Now().Pace;
             var moveGap = PureMovePause.Heard(cues.FragmentGap, pace);

@@ -133,13 +133,13 @@ public sealed class PureSpokenTechniquesTests
         Assert.That(Names(TechniqueCueStyle.Names), Is.Empty);
 
     [Test]
-    public void Resolve_UnknownTechniqueId_PassesThroughAndDoesNotChangeSide()
+    public void Resolve_UnknownTechniqueId_IsSkippedAndDoesNotChangeSide()
     {
         var calls = new[] { new TechniqueCall("mystery-move", TechniqueCategory.Footwork), Call("lead-hook") };
 
         var keys = PureSpokenTechniques.Resolve(calls, TechniqueCueStyle.Names, FighterStance.Orthodox, TechniqueCatalog.Default).Select(k => k.Value).ToArray();
 
-        Assert.That(keys, Is.EqualTo(new[] { "technique.mystery-move", "technique.left-hook" }));
+        Assert.That(keys, Is.EqualTo(new[] { "technique.left-hook" }));
     }
 
     [Test]

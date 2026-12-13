@@ -107,7 +107,8 @@ public static class PureCuratedWorkoutValidator
         }
 
         var unsupported = PureWorkoutTimeline.AllDrills(plan).SelectMany(d => d.Techniques)
-            .FirstOrDefault(t => !SportRuleset.All.Any(r => r.Sport == plan.Sport && r.AllowedCategories.Contains(t.Category)));
+            .FirstOrDefault(t => !TechniqueCatalog.Default.Contains(t.TechniqueId)
+                || !SportRuleset.All.Any(r => r.Sport == plan.Sport && r.AllowedCategories.Contains(t.Category)));
         if (unsupported is not null)
         {
             return CuratedWorkoutValidation.Fail(
