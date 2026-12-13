@@ -10,7 +10,7 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 /// and a rear form (hook, uppercut, body hook, teep/front kick, low/middle/high kick, knee, elbow) is spoken bare
 /// ("hook") when its side is the opposite of the previous strike, which is the default the app teaches the user, and with
 /// an explicit "left"/"right" clip ("right hook") when it is on the same side as the previous strike or opens the
-/// combination. Which side is left follows the user's <see cref="FighterStance"/> and any stance switch earlier in the
+/// combination. Which side is left follows the user's <see cref="FighterStance"/> and any stance-changing move earlier in the
 /// combination (<see cref="PureFighterStance"/>). Lead hand and lead leg share one side scale, as do rear hand and rear leg.
 /// Defences, footwork and conditioning never change the tracked side; a technique whose <see cref="StanceEffect"/> is
 /// <see cref="StanceEffect.Changes"/> flips it, because lead and rear are exchanged afterwards. In
@@ -41,7 +41,7 @@ public static class PureSpokenTechniques
     /// <param name="calls">The techniques of one combination, in the order they are called.</param>
     /// <param name="style">Names or standard punch numbers.</param>
     /// <param name="stance">The user's stance, which decides the explicit side words.</param>
-    /// <param name="catalog">Source of each technique's stance effect; ids missing from it have no effect.</param>
+    /// <param name="catalog">Source of each technique's stance effect; technique ids missing from the catalog are skipped and do not change the tracked side.</param>
     public static IReadOnlyList<AudioFragmentKey> Resolve(
         IReadOnlyList<TechniqueCall> calls, TechniqueCueStyle style, FighterStance stance, TechniqueCatalog catalog)
     {

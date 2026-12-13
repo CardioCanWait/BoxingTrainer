@@ -101,13 +101,13 @@ public sealed class WorkoutValidationTests
         var boxingMatrix = TransitionMatrix.Create(Catalog, boxing, SkillLevel.Beginner);
         var kick = Catalog.All.First(t => t.Category == TechniqueCategory.Kick);
         Assert.That(boxing.IsLegal(kick), Is.False);
-        var advancedOnly = Catalog.All.First(t => boxing.IsLegal(t) && t.MinimumSkill == SkillLevel.Intermediate);
+        var intermediateTechnique = Catalog.All.First(t => boxing.IsLegal(t) && t.MinimumSkill == SkillLevel.Intermediate);
         var pair = boxingMatrix.Techniques.SelectMany(a => boxingMatrix.Techniques.Select(b => (A: a, B: b))).First(p => !boxingMatrix.IsValid(p.A.Id, p.B.Id));
 
         var plan = Plan(
         [
             Round("r1", [Drill("d1", ["jab", kick.Id])]),
-            Round("r2", [Drill("d2", ["jab", advancedOnly.Id])]),
+            Round("r2", [Drill("d2", ["jab", intermediateTechnique.Id])]),
             Round("r3", [Drill("d3", [pair.A.Id, pair.B.Id])]),
             Round("r4", [new DrillPlan("d4", WorkoutObjective.Technique, DrillExecutionMode.ContinuousSequence, [new TechniqueCall("flying-dragon", TechniqueCategory.Kick)], Minute, TimeSpan.FromSeconds(2))]),
             Round("r5", [new DrillPlan("d5", WorkoutObjective.Technique, DrillExecutionMode.ContinuousSequence, [new TechniqueCall("jab", TechniqueCategory.Kick)], Minute, TimeSpan.FromSeconds(2))]),

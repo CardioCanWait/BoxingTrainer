@@ -26,21 +26,32 @@ public sealed record DrillCuePlan(IReadOnlyList<AudioFragmentKey> Intro, IReadOn
 /// </summary>
 public static class PureDrillCuePlan
 {
+    /// <summary>The maximum natural handover planned between spoken moves in a called combination.</summary>
+    public static readonly TimeSpan MaxCalledCombinationFragmentGap = TimeSpan.FromMilliseconds(150);
+
     /// <summary>Builds the cue plan of <paramref name="drill"/>, voicing its techniques in the given <paramref name="style"/> for a user of the given <paramref name="stance"/>.</summary>
+    /// <remarks>A saved drill whose technique ids are no longer in the catalog produces no cues.</remarks>
     public static DrillCuePlan Create(DrillPlan drill, TechniqueCueStyle style, FighterStance stance)
     {
         ArgumentNullException.ThrowIfNull(drill);
         var keys = PureSpokenTechniques.Resolve(drill.Techniques, style, stance, TechniqueCatalog.Default).ToArray();
+        if (keys.Length == 0)
+        {
+            return new DrillCuePlan([], [], TimeSpan.Zero);
+        }
+
         return drill.ExecutionMode switch
         {
             DrillExecutionMode.IndividualCommands => new DrillCuePlan([], keys.Select(k => (IReadOnlyList<AudioFragmentKey>)[k]).ToArray(), drill.CommandInterval),
             DrillExecutionMode.ContinuousSequence => new DrillCuePlan([], [keys], drill.CommandInterval),
             DrillExecutionMode.CoachPacedRepetition => new DrillCuePlan([], [keys], drill.RepeatInterval ?? drill.CommandInterval),
             DrillExecutionMode.TimedSelfPacedRepetition or DrillExecutionMode.Conditioning => new DrillCuePlan(Announcement(keys, drill.Duration), [], TimeSpan.Zero),
-            DrillExecutionMode.CalledCombination => new DrillCuePlan([], [keys], TimeSpan.Zero, TimeSpan.FromMilliseconds(Math.Min(150, drill.CommandInterval.TotalMilliseconds))),
+            DrillExecutionMode.CalledCombination => new DrillCuePlan([], [keys], TimeSpan.Zero, Min(drill.CommandInterval, MaxCalledCombinationFragmentGap)),
             _ => throw new InvalidOperationException($"Drill execution mode '{drill.ExecutionMode}' has no cue plan."),
         };
     }
+
+    private static TimeSpan Min(TimeSpan first, TimeSpan second) => first < second ? first : second;
 
     private static IReadOnlyList<AudioFragmentKey> Announcement(AudioFragmentKey[] keys, TimeSpan duration) =>
         PureAudioVocabulary.TryForDuration(duration, out var durationKey) ? [.. keys, durationKey] : keys;

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Language;
@@ -73,10 +74,11 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
     private IReadOnlyList<SummaryDrillView> CreateDrills(IReadOnlyList<OutlineDrill> drills)
     {
         static bool IsCall(OutlineDrill drill) => drill.Mode == DrillExecutionMode.CalledCombination && !drill.IsFinisher;
-        var calls = drills.Count(IsCall);
+        var usableDrills = drills.Where(HasKnownTechniques).ToArray();
+        var calls = usableDrills.Count(IsCall);
         var views = new List<SummaryDrillView>();
         var counted = false;
-        foreach (var drill in drills)
+        foreach (var drill in usableDrills)
         {
             if (!IsCall(drill))
             {
@@ -92,6 +94,9 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
         return views;
     }
 
+    private static bool HasKnownTechniques(OutlineDrill drill) =>
+        drill.Techniques.Any(technique => TechniqueCatalog.Default.Contains(technique.TechniqueId));
+
     private SummaryDrillView CreateDrill(OutlineDrill drill)
     {
         var description = drill.Mode switch
@@ -104,7 +109,11 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
             DrillExecutionMode.CalledCombination => Format(AppResources.SummaryDrillRepeated, PureActiveWorkoutDisplay.FormatClock(drill.Duration)),
             _ => throw new ArgumentOutOfRangeException(nameof(drill), drill.Mode, "Unknown drill mode."),
         };
-        var techniques = string.Join(TechniqueSeparator, workoutTexts.TechniqueNames([.. drill.Techniques.Select(t => t.TechniqueId)]));
+        var techniqueIds = drill.Techniques
+            .Where(technique => TechniqueCatalog.Default.Contains(technique.TechniqueId))
+            .Select(technique => technique.TechniqueId)
+            .ToArray();
+        var techniques = string.Join(TechniqueSeparator, workoutTexts.TechniqueNames(techniqueIds));
         return new SummaryDrillView(techniques, description, drill.IsFinisher ? AppResources.SummaryFinisher : null);
     }
 

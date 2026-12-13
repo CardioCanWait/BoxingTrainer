@@ -167,6 +167,7 @@ public sealed class ExecutionPrimitivesTests
         {
             Assert.That(plan.Units, Has.Count.EqualTo(1));
             Assert.That(plan.Units[0].Select(key => key.Name), Is.EqualTo(new[] { "jab", "cross" }));
+            Assert.That(plan.FragmentGap, Is.EqualTo(PureDrillCuePlan.MaxCalledCombinationFragmentGap));
             Assert.That(plan.FragmentGap, Is.EqualTo(TimeSpan.FromMilliseconds(150)));
             Assert.That(plan.UnitInterval, Is.EqualTo(TimeSpan.Zero));
         });
@@ -196,6 +197,31 @@ public sealed class ExecutionPrimitivesTests
         var noPhrase = PureDrillCuePlan.Create(WorkoutPlanFixtures.Drill(mode: DrillExecutionMode.Conditioning, seconds: 37), TechniqueCueStyle.Names, FighterStance.Orthodox);
         Assert.That(noPhrase.Intro.Select(k => k.Category), Is.All.EqualTo(AudioFragmentCategory.Technique));
         Assert.Throws<ArgumentNullException>(() => PureDrillCuePlan.Create(null!, TechniqueCueStyle.Names, FighterStance.Orthodox));
+    }
+
+    [TestCase(DrillExecutionMode.IndividualCommands)]
+    [TestCase(DrillExecutionMode.ContinuousSequence)]
+    [TestCase(DrillExecutionMode.CoachPacedRepetition)]
+    [TestCase(DrillExecutionMode.TimedSelfPacedRepetition)]
+    [TestCase(DrillExecutionMode.Conditioning)]
+    [TestCase(DrillExecutionMode.CalledCombination)]
+    public void CuePlan_LegacyRemovedTechniqueProducesNoCues(DrillExecutionMode mode)
+    {
+        var drill = new DrillPlan("legacy", WorkoutObjective.Technique, mode,
+            [new TechniqueCall("switch-stance", TechniqueCategory.Footwork)],
+            TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(2),
+            mode == DrillExecutionMode.CoachPacedRepetition ? TimeSpan.FromSeconds(6) : null,
+            performTime: mode == DrillExecutionMode.CalledCombination ? TimeSpan.FromSeconds(3) : null);
+
+        var plan = PureDrillCuePlan.Create(drill, TechniqueCueStyle.Names, FighterStance.Orthodox);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(plan.Intro, Is.Empty);
+            Assert.That(plan.Units, Is.Empty);
+            Assert.That(plan.UnitInterval, Is.EqualTo(TimeSpan.Zero));
+            Assert.That(plan.FragmentGap, Is.EqualTo(TimeSpan.Zero));
+        });
     }
 
     private static DrillPlan DrillOf(DrillExecutionMode mode, params string[] techniqueIds) =>

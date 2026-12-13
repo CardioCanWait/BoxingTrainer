@@ -1111,7 +1111,7 @@ internal sealed class WorkoutRun
 
         var calls = Enumerable.Range(0, before)
             .Where(i => block.Round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination)
-            .Where(i => PureDrillCuePlan.Create(block.Round.Drills[i], CueStyle, _stance).Units.Any(unit => unit.Count > 0))
+            .Where(i => PureDrillCuePlan.Create(block.Round.Drills[i], CueStyle, _stance).Units.Count > 0)
             .ToArray();
         var called = calls.Length > 0;
         while (called && !IsSkipRequested() && Elapsed < callsEnd)
@@ -1164,7 +1164,7 @@ internal sealed class WorkoutRun
     {
         var drill = round.Drills[index];
         var cues = PureDrillCuePlan.Create(drill, CueStyle, _stance);
-        if (cues.Units.Count == 0 || cues.Units[0].Count == 0)
+        if (cues.Units.Count == 0)
         {
             return true;
         }
@@ -1204,9 +1204,9 @@ internal sealed class WorkoutRun
             // Built for every call, so a switch between names and numbers applies to the next one.
             var style = CueStyle;
             var cues = PureDrillCuePlan.Create(drill, style, _stance);
-            if (cues.Units.Count == 0 || cues.Units[0].Count == 0)
+            if (cues.Units.Count == 0)
             {
-                return true;
+                return called;
             }
 
             var words = Toned(cues.Units[0]);
