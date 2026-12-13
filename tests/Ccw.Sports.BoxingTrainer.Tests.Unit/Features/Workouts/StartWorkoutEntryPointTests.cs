@@ -219,6 +219,9 @@ public sealed class StartWorkoutEntryPointTests
         Assert.That(_shown!.Title, Is.EqualTo(row.Title));
         Assert.That(_shown.Subtitle, Is.EqualTo(row.Subtitle));
         await _navigation.DidNotReceive().NavigateToActiveWorkoutAsync();
+        await _shown.StartCommand.ExecuteAsync(null);
+        Assert.That(_launcher.Pending!.Rounds.ToArray(), Is.EqualTo(row.Plan.Rounds.ToArray()),
+            "starting an authored row preserves its exact rounds and called combinations");
     }
 
     [Test]
