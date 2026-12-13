@@ -34,6 +34,55 @@ public sealed class PureWorkoutStyleTests
     }
 
     [Test]
+    public void HasLegacyExecutionStyle_LimitsConsecutiveIdenticalCombinationsToThirtySeconds()
+    {
+        static DrillPlan Call(string id) => new(
+            id,
+            WorkoutObjective.Technique,
+            DrillExecutionMode.CalledCombination,
+            [Jab(), Cross()],
+            TimeSpan.FromSeconds(10),
+            TimeSpan.FromMilliseconds(450),
+            performTime: TimeSpan.FromSeconds(4));
+
+        var accepted = Workout([Round("r1", 60, 0, Call("a1"), Call("a2"), Call("a3"))]);
+        var rejected = Workout([Round("r1", 60, 0, Call("a1"), Call("a2"), Call("a3"), Call("a4"))]);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(PureWorkoutStyle.HasLegacyExecutionStyle(accepted), Is.False);
+            Assert.That(PureWorkoutStyle.HasLegacyExecutionStyle(rejected), Is.True);
+        });
+    }
+
+    [Test]
+    public void HasLegacyExecutionStyle_ResetsRepeatedCombinationDurationAfterDifferentDrill()
+    {
+        static DrillPlan Call(string id, params TechniqueCall[] techniques) => new(
+            id,
+            WorkoutObjective.Technique,
+            DrillExecutionMode.CalledCombination,
+            techniques,
+            TimeSpan.FromSeconds(10),
+            TimeSpan.FromMilliseconds(450),
+            performTime: TimeSpan.FromSeconds(4));
+
+        var first = Call("a1", Jab(), Cross());
+        var last = new[]
+        {
+            first,
+            Call("a2", Jab(), Cross()),
+            Call("a3", Jab(), Cross()),
+            Call("b", Cross(), Jab()),
+            Call("a4", Jab(), Cross()),
+            Call("a5", Jab(), Cross()),
+            Call("a6", Jab(), Cross()),
+        };
+
+        Assert.That(PureWorkoutStyle.HasLegacyExecutionStyle(Workout([Round("r1", 120, 0, last)])), Is.False);
+    }
+
+    [Test]
     public void HasLegacyExecutionStyle_InspectsWarmUpAndCoolDownDrills()
     {
         var repeated = Drill("warm-repeat", DrillExecutionMode.IndividualCommands);
