@@ -65,12 +65,12 @@ public sealed class LegacyWorkoutCueCompatibilityTests
     {
         var rig = new ExecutionTestRig();
         var emptyCall = new DrillPlan("legacy-empty-call", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
-            [new TechniqueCall("switch-stance", TechniqueCategory.Footwork)], TimeSpan.FromSeconds(10), LegacyCommandInterval,
+            [new TechniqueCall("switch-stance", TechniqueCategory.Footwork)], TimeSpan.FromSeconds(1), LegacyCommandInterval,
             performTime: TimeSpan.FromSeconds(3));
         var conditioning = new DrillPlan("conditioning", WorkoutObjective.Technique, DrillExecutionMode.Conditioning,
             [new TechniqueCall("jumping-jacks", TechniqueCategory.Conditioning)], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(2));
 
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, emptyCall, conditioning))), Limit);
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(31, emptyCall, conditioning))), Limit);
 
         Assert.Multiple(() =>
         {

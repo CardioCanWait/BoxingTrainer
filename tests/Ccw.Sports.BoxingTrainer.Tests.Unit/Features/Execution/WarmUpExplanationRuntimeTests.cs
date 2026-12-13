@@ -119,6 +119,28 @@ public sealed class WarmUpExplanationRuntimeTests
     }
 
     [Test]
+    public async Task EmptyLegacyCalledDrillDoesNotEnableExplanationButPlayableCallStillDoes()
+    {
+        var emptyLegacyCall = new DrillPlan("legacy-empty-call", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [new TechniqueCall("switch-stance", TechniqueCategory.Footwork)], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(460),
+            performTime: TimeSpan.FromSeconds(3));
+        var warmUp = WorkoutPlanFixtures.Round("w", 30, 0, [Exercise("w-d1")]);
+        var emptyOnlyPlan = WorkoutPlanFixtures.Workout(
+            [WorkoutPlanFixtures.Round("r1", 30, 0, emptyLegacyCall)], warmUp: warmUp);
+        var mixedPlan = WorkoutPlanFixtures.Workout(
+            [WorkoutPlanFixtures.Round("r1", 30, 0, emptyLegacyCall, WorkoutPlanFixtures.CalledDrill("playable-call"))], warmUp: warmUp);
+
+        var emptyOnlyRig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(), emptyOnlyPlan);
+        var mixedRig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(), mixedPlan);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Told(emptyOnlyRig), Is.Empty, "empty legacy called cues do not enable the explanation");
+            Assert.That(Told(mixedRig), Is.Not.Empty, "a playable combination still enables the explanation");
+        });
+    }
+
+    [Test]
     public async Task ARecordingTheVoiceLacks_SkipsTheExplanation()
     {
         var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(missing: Parts[0]), Plan(1));
