@@ -87,7 +87,6 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 | technique.step-forward | Step forward |
 | technique.pivot | Pivot |
 | technique.sidestep | Sidestep |
-| technique.switch-stance | Switch stance |
 
 ### Conditioning (5)
 | Key | Spoken text |
@@ -131,12 +130,10 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 |---|---|
 | instruction.keep-guard-up | Hands up! |
 | instruction.reset-stance | Reset your stance |
-| instruction.switch-stance | Switch stance |
 | instruction.combine | Combine |
 | instruction.breathe | Breathe |
 | instruction.move-around | Keep moving |
 
-Note: `instruction.switch-stance` and `technique.switch-stance` are two separate recordings with the same wording; the instruction is a coaching cue, the technique is a drilled movement. Record both, and they may be identical.
 
 ## 3. Transitions (7)
 | Key | Spoken text |

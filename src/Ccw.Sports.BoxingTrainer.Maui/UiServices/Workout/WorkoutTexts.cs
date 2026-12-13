@@ -228,7 +228,6 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         "step-forward" => AppResources.TechniqueStepForward,
         "pivot" => AppResources.TechniquePivot,
         "sidestep" => AppResources.TechniqueSidestep,
-        "switch-stance" => AppResources.TechniqueSwitchStance,
         "sprawl" => AppResources.TechniqueSprawl,
         "pushup" => AppResources.TechniquePushup,
         "squat-jump" => AppResources.TechniqueSquatJump,

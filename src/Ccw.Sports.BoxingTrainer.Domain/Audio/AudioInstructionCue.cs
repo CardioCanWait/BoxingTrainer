@@ -9,9 +9,6 @@ public enum AudioInstructionCue
     /// <summary>Spoken as "Reset your stance".</summary>
     ResetStance = 2,
 
-    /// <summary>Spoken as "Switch stance".</summary>
-    SwitchStance = 3,
-
     /// <summary>Spoken as "Combine".</summary>
     Combine = 4,
 

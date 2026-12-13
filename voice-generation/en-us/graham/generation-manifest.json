@@ -196,19 +196,6 @@
       "generation_id": "gen-tts-1796324907-cued55itbZC3c1NMTXcb",
       "completed_at": "2026-12-03T19:08:27+00:00"
     },
-    "energetic/instruction/switch-stance/1.mp3": {
-      "key": "instruction.switch-stance",
-      "tone": "energetic",
-      "take": 1,
-      "text": "Switch stance",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Switch stance",
-      "model": "fish-audio/drama-3",
-      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
-      "locale": "en-US",
-      "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324907-78zTNxy0LWk02ZuOsI5N",
-      "completed_at": "2026-12-03T19:08:27+00:00"
-    },
     "energetic/technique/block-body/1.mp3": {
       "key": "technique.block-body",
       "tone": "energetic",
@@ -1303,26 +1290,6 @@
         "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Switch kick!"
       }
     },
-    "energetic/technique/switch-stance/1.mp3": {
-      "key": "technique.switch-stance",
-      "tone": "energetic",
-      "take": 1,
-      "text": "Switch stance!",
-      "request_input": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
-      "model": "fish-audio/drama-3",
-      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
-      "locale": "en-US",
-      "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-      "completed_at": "2026-12-08T10:09:02+00:00",
-      "splitSource": {
-        "sourceFile": "experiments/BXT-60/commands-1-to-52.mp3",
-        "splitManifest": "experiments/BXT-60/commands/split-manifest.json",
-        "splitFile": "47-switch-stance.mp3",
-        "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
-        "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Switch stance!"
-      }
-    },
     "energetic/technique/teep/1.mp3": {
       "key": "technique.teep",
       "tone": "energetic",
@@ -1835,8 +1802,8 @@
       "key": "feedback.good",
       "tone": "normal",
       "take": 1,
-      "text": "Yeah, you\u2019re doing very good!",
-      "request_input": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Yeah, you\u2019re doing very good!",
+      "text": "Yeah, you’re doing very good!",
+      "request_input": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Yeah, you’re doing very good!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",
@@ -1874,8 +1841,8 @@
       "key": "feedback.good",
       "tone": "normal",
       "take": 4,
-      "text": "That\u2019s right, keep on going!",
-      "request_input": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] That\u2019s right, keep on going!",
+      "text": "That’s right, keep on going!",
+      "request_input": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] That’s right, keep on going!",
       "model": "fish-audio/drama-3",
       "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
       "locale": "en-US",

@@ -64,7 +64,6 @@ public static class PureAudioVocabulary
     {
         AudioInstructionCue.KeepGuardUp => "keep-guard-up",
         AudioInstructionCue.ResetStance => "reset-stance",
-        AudioInstructionCue.SwitchStance => "switch-stance",
         AudioInstructionCue.Combine => "combine",
         AudioInstructionCue.Breathe => "breathe",
         AudioInstructionCue.MoveAround => "move-around",

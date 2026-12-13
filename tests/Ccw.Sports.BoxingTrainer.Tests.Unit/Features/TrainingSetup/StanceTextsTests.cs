@@ -67,13 +67,13 @@ public sealed partial class StanceTextsTests
     }
 
     [Test]
-    public void MoveNames_ExchangeLeftAndRightAfterAStanceSwitch()
+    public void MoveNames_FootworkDoesNotSwitchTheUsersStance()
     {
-        var drill = Drill("lead-hook", "switch-stance", "lead-hook");
+        var drill = Drill("lead-hook", "sidestep", "lead-hook");
 
         var names = _texts.MoveNames(drill, TechniqueCueStyle.Names, FighterStance.Orthodox);
 
-        Assert.That((names[0], names[2]), Is.EqualTo(("Left hook", "Right hook")));
+        Assert.That((names[0], names[2]), Is.EqualTo(("Left hook", "Left hook")));
     }
 
     [Test]

@@ -38,7 +38,6 @@ public sealed class TransitionRulesTests
     [TestCase("check-kick", "rear-low-kick")]
     [TestCase("sprawl", "pushup")]
     [TestCase("sprawl", "sprawl")]
-    [TestCase("switch-stance", "jab")]
     public void Evaluate_AcceptsRealisticTransitions(string from, string to)
     {
         Assert.That(Rule(from, to), Is.Null);
@@ -49,7 +48,6 @@ public sealed class TransitionRulesTests
     [TestCase("step-back", "pushup", TransitionRule.ConditioningIsolation)]
     [TestCase("cross", "cross", TransitionRule.NotRepeatable)]
     [TestCase("pivot", "pivot", TransitionRule.NotRepeatable)]
-    [TestCase("switch-stance", "switch-stance", TransitionRule.NotRepeatable)]
     [TestCase("rear-low-kick", "lead-teep", TransitionRule.RearToLeadLeg)]
     [TestCase("rear-knee", "switch-kick", TransitionRule.RearToLeadLeg)]
     [TestCase("lead-teep", "lead-knee", TransitionRule.RangeSkip)]

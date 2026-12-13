@@ -338,7 +338,6 @@ public static class AppResources
     public static string TechniqueStepForward => Get(nameof(TechniqueStepForward));
     public static string TechniquePivot => Get(nameof(TechniquePivot));
     public static string TechniqueSidestep => Get(nameof(TechniqueSidestep));
-    public static string TechniqueSwitchStance => Get(nameof(TechniqueSwitchStance));
     public static string TechniqueSprawl => Get(nameof(TechniqueSprawl));
     public static string TechniquePushup => Get(nameof(TechniquePushup));
     public static string TechniqueSquatJump => Get(nameof(TechniqueSquatJump));

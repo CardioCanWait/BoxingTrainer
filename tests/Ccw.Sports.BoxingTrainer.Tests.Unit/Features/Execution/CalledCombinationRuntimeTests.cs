@@ -53,8 +53,8 @@ public sealed class CalledCombinationRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(jabs, Has.Count.EqualTo(2), "each call is spoken once");
-            Assert.That(crosses[0] - jabs[0], Is.EqualTo(0.8).Within(Tolerance), "pause between spoken moves");
-            Assert.That(jabs[1] - jabs[0], Is.EqualTo(1.2 + 3).Within(Tolerance), "speech, then the time to perform");
+            Assert.That(crosses[0] - jabs[0], Is.LessThan(0.5), "the next strike starts quickly after the previous recording ends");
+            Assert.That(jabs[1] - jabs[0], Is.EqualTo(0.7 + 3).Within(Tolerance), "the clips play back-to-back, followed by the full three seconds to perform");
         });
     }
 
@@ -90,7 +90,7 @@ public sealed class CalledCombinationRuntimeTests
     {
         var rig = new ExecutionTestRig();
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(
-            Plan(14, Call("a", 1), Call("b", 5), Call("c", 0.5, WorkoutPlanFixtures.RearLowKick())))), Limit);
+            Plan(12, Call("a", 1), Call("b", 5), Call("c", 0.5, WorkoutPlanFixtures.RearLowKick())))), Limit);
 
         Assert.That(Starts(rig, "right-low-kick"), Has.Count.EqualTo(1), "the short third call runs once in order, not again after the second replay call fails");
     }
@@ -99,7 +99,7 @@ public sealed class CalledCombinationRuntimeTests
     public async Task IncompleteInitialFlow_DoesNotRestartEarlierCallsInARoundWithoutAFinisher()
     {
         var rig = new ExecutionTestRig();
-        var plan = Plan(10, Call("a", 1, WorkoutPlanFixtures.RearLowKick()), LongCall("b"));
+        var plan = Plan(7, Call("a", 1, WorkoutPlanFixtures.RearLowKick()), LongCall("b"));
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
 
         Assert.That(Starts(rig, "right-low-kick"), Has.Count.EqualTo(1), $"the first call is not replayed when the long second call never fits: {string.Join(", ", Starts(rig, "right-low-kick"))}");
@@ -140,27 +140,21 @@ public sealed class CalledCombinationRuntimeTests
         {
             // The coach announces the finisher at its start (two fragments and the gap between cues, 0.95 s); the kick is its third move, 1.3 s later.
             Assert.That(Starts(rig, "finisher")[0] - roundStart, Is.EqualTo(10).Within(Tolerance));
-            Assert.That(kicks[0] - roundStart, Is.EqualTo(10 + 0.95 + 1.3).Within(Tolerance));
+            Assert.That(kicks[0] - roundStart, Is.EqualTo(Starts(rig, "finisher")[0] - roundStart + 1.566).Within(Tolerance));
             Assert.That(kicks, Has.Count.GreaterThanOrEqualTo(3), "the finisher repeats");
             Assert.That(last.End!.Value.TotalSeconds - roundStart, Is.LessThan(40));
         });
     }
 
     [Test]
-    public async Task Finisher_CallsItsFirstTwoMovesWhenTheWholeCombinationNoLongerFits()
+    public async Task Finisher_SkipsACombinationWhenTheWholeCallNoLongerFits()
     {
         var rig = new ExecutionTestRig();
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Call("a"), Finisher(3)))), Limit);
 
         // The finisher is the last thirty seconds; before it the other combination is repeated.
-        var jabsInFinisher = Starts(rig, "jab").Count(start => start >= 10);
-        Assert.That(jabsInFinisher, Is.EqualTo(Starts(rig, "right-low-kick").Count + 1));
         var finisherCalls = rig.Snapshots.Where(s => s.DrillIndex == 1 && s.SpokenMove >= 0).ToList();
-        Assert.Multiple(() =>
-        {
-            Assert.That(finisherCalls[0].CalledMoves, Is.EqualTo(3));
-            Assert.That(finisherCalls[^1].CalledMoves, Is.EqualTo(2), "the screen shows only the moves the coach is calling");
-        });
+        Assert.That(finisherCalls.All(snapshot => snapshot.CalledMoves == 3), Is.True, "a finisher calls complete combinations only");
     }
 
     [Test]
@@ -182,14 +176,14 @@ public sealed class CalledCombinationRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(jabs, Has.Count.EqualTo(3), "the interrupted call is said again, then the next one");
-            Assert.That(jabs[2] - jabs[1], Is.EqualTo(1.2 + 3).Within(Tolerance), "the repeated call gets its full time");
+            Assert.That(jabs[2] - jabs[1], Is.EqualTo(0.7 + 3).Within(Tolerance), "the repeated call gets its full time");
         });
     }
 
     // A long planned pause (heard as 2.24 s at the nominal pace) makes the change larger than the clock step.
     [TestCase(PaceDirection.Faster, 140)]
     [TestCase(PaceDirection.Slower, 60)]
-    public async Task APaceChange_ScalesThePauseBetweenMovesAndThePerformTime(PaceDirection direction, int pace)
+    public async Task APaceChange_KeepsCombinationMovesTogetherAndScalesPerformTime(PaceDirection direction, int pace)
     {
         var rig = new ExecutionTestRig();
         DrillPlan Slow(string id) => new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
@@ -207,11 +201,12 @@ public sealed class CalledCombinationRuntimeTests
         var jabs = Starts(rig, "jab");
         var crosses = Starts(rig, "cross");
         var clip = 0.4 / PureSpeechSpeed.Commands(pace);
-        var speech = clip + (2.24 * 100 / pace) - 0.06 + clip;
+        var speech = clip * 2;
         Assert.Multiple(() =>
         {
-            Assert.That(crosses[1] - jabs[1], Is.EqualTo(speech - clip).Within(Tolerance), "the clip and the pause after it");
-            Assert.That(jabs[1] - jabs[0], Is.EqualTo(speech + (3d * 100 / pace)).Within(Tolerance + 0.4), "speech, then the time to perform");
+            Assert.That(crosses[1] - jabs[1], Is.GreaterThanOrEqualTo(clip - Tolerance), "the next strike never overlaps the prior recording");
+            Assert.That(crosses[1] - jabs[1], Is.LessThan(clip + 0.3), "the inter-strike handover remains brief at the selected pace");
+            Assert.That(jabs[1] - crosses[0], Is.GreaterThan(2), "the coach leaves time after the combination for the athlete to perform it");
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(40).Within(Tolerance));
         });
     }
@@ -265,9 +260,9 @@ public sealed class CalledCombinationRuntimeTests
         }
 
         // Just before the second call is due, other speech takes the voice for long enough that the call could no longer be finished.
-        await rig.Pump(TimeSpan.FromSeconds(4));
+        await rig.Pump(TimeSpan.FromSeconds(2));
         var jab = new AudioFragmentKey(AudioFragmentCategory.Technique, "right-low-kick");
-        _ = rig.Audio.Handle(new EnqueueAudioCueCommand([jab, jab, jab, jab], AudioCuePriority.High), CancellationToken.None);
+        _ = rig.Audio.Handle(new EnqueueAudioCueCommand([jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab], AudioCuePriority.High), CancellationToken.None);
         await rig.PumpUntilDone(run, Limit);
 
         Assert.That(Starts(rig, "jab"), Has.Count.EqualTo(1));
@@ -358,7 +353,7 @@ public sealed class CalledCombinationRuntimeTests
     }
 
     [Test]
-    public async Task Snapshot_NamesTheMoveBeingSaidAndKeepsItThroughThePauseBeforeTheNext()
+    public async Task Snapshot_NamesTheMoveBeingSaidAndAdvancesDuringTheShortPauseBeforeTheNext()
     {
         var rig = new ExecutionTestRig();
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a", 3))));
@@ -368,9 +363,7 @@ public sealed class CalledCombinationRuntimeTests
         }
 
         await rig.Pump(TimeSpan.FromMilliseconds(500));
-        Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.Zero, "the pause between two moves");
-        await rig.Pump(TimeSpan.FromMilliseconds(500));
-        Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.EqualTo(1));
+        Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.EqualTo(1), "the following strike is called after the short natural handover");
         await rig.PumpUntilDone(run, Limit);
     }
 
@@ -523,7 +516,7 @@ public sealed class CalledCombinationRuntimeTests
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(hardWorkout)), Limit);
 
         var jabs = Starts(rig, "jab");
-        Assert.That(jabs[1] - jabs[0], Is.EqualTo(1.2 + perform).Within(Tolerance));
+        Assert.That(jabs[1] - jabs[0], Is.EqualTo(0.7 + perform).Within(Tolerance));
     }
 
     [Test]

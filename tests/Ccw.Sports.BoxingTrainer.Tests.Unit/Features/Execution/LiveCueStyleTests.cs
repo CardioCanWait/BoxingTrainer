@@ -145,7 +145,7 @@ public sealed class LiveCueStyleTests
         rig.CueStyles.Handle(new ToggleCueStyleCommand());
         await rig.PumpUntilDone(run, Limit);
 
-        Assert.That(Spoken(rig).TakeLast(3), Is.EqualTo(new[] { "right-low-kick", "number-1", "number-2" }));
+        Assert.That(Spoken(rig).TakeLast(3), Is.EqualTo(new[] { "number-1", "number-2", "right-low-kick" }));
     }
 
     [Test]

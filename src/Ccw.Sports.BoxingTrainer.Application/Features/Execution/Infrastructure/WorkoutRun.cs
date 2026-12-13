@@ -1181,15 +1181,13 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>
-    /// Speaks the combination and leaves the time to perform it; a finisher repeats this while a whole call fits before <paramref name="deadline"/> and then
-    /// calls its first two moves once if those still fit. A call cut off by a pause is spoken again after the resume.
+    /// Speaks the complete combination and leaves the time to perform it; a finisher repeats only while a whole call fits before <paramref name="deadline"/>. A call cut off by a pause is spoken again after the resume.
     /// True when anything was called.
     /// </summary>
     private async Task<bool> RunCallsAsync(DrillPlan drill, TimeSpan deadline, TimeSpan? firstFinisherPerform)
     {
         var repeats = firstFinisherPerform is not null;
         var perform = firstFinisherPerform ?? drill.PerformTime!.Value;
-        var shortened = false;
         var called = false;
         while (!IsSkipRequested())
         {
@@ -1198,7 +1196,7 @@ internal sealed class WorkoutRun
             // Built for every call, so a switch between names and numbers applies to the next one.
             var style = CueStyle;
             var cues = PureDrillCuePlan.Create(drill, style, _stance);
-            var words = Toned(shortened ? [.. cues.Units[0].Take(2)] : cues.Units[0]);
+            var words = Toned(cues.Units[0]);
             var pace = Now().Pace;
             var moveGap = PureMovePause.Heard(cues.FragmentGap, pace);
             var estimate = await EstimateAsync(words, moveGap, PureSpeechSpeed.Commands(pace));
@@ -1209,14 +1207,7 @@ internal sealed class WorkoutRun
 
             if (!Fits(speech, perform, deadline))
             {
-                if (!repeats || shortened || words.Count < 3)
-                {
-                    return called;
-                }
-
-                perform = drill.PerformTime!.Value;
-                shortened = true;
-                continue;
+                return called;
             }
 
             // No countdown origin is recorded: the planned slot of a call is only an estimate of the real speech, and a recovered call restarts anyway.
@@ -1235,11 +1226,6 @@ internal sealed class WorkoutRun
             if (!repeats)
             {
                 await CheerIfDueAsync(deadline);
-                return called;
-            }
-
-            if (shortened)
-            {
                 return called;
             }
 

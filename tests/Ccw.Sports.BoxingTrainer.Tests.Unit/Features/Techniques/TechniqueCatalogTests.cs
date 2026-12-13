@@ -63,7 +63,7 @@ public sealed class TechniqueCatalogTests
         [
             "jab", "cross", "lead-hook", "rear-hook", "lead-uppercut", "rear-uppercut", "rear-low-kick", "lead-teep",
             "rear-teep", "switch-kick", "lead-knee", "rear-knee", "lead-elbow", "rear-elbow", "slip", "duck", "parry",
-            "block-high", "check-kick", "step-back", "switch-stance", "sprawl", "burpee",
+            "block-high", "check-kick", "step-back", "sprawl", "burpee",
         ];
 
         Assert.That(required.Where(id => !Catalog.Contains(id)), Is.Empty);
@@ -85,12 +85,12 @@ public sealed class TechniqueCatalogTests
     }
 
     [Test]
-    public void Default_OnlySwitchKickIsTemporaryAndOnlySwitchStanceChangesStance()
+    public void Default_OnlySwitchKickHasATemporaryStanceEffect()
     {
         Assert.Multiple(() =>
         {
             Assert.That(Catalog.All.Where(d => d.StanceEffect == StanceEffect.Temporary).Select(d => d.Id), Is.EqualTo(new[] { "switch-kick" }));
-            Assert.That(Catalog.All.Where(d => d.StanceEffect == StanceEffect.Changes).Select(d => d.Id), Is.EqualTo(new[] { "switch-stance" }));
+            Assert.That(Catalog.All, Has.None.Matches<TechniqueDefinition>(d => d.StanceEffect == StanceEffect.Changes));
         });
     }
 

@@ -98,10 +98,10 @@ public sealed class WorkoutValidationTests
     public void IllegalMovements_AreReported()
     {
         var boxing = SportRuleset.Boxing;
-        var boxingMatrix = TransitionMatrix.Create(Catalog, boxing, SkillLevel.Advanced);
+        var boxingMatrix = TransitionMatrix.Create(Catalog, boxing, SkillLevel.Beginner);
         var kick = Catalog.All.First(t => t.Category == TechniqueCategory.Kick);
         Assert.That(boxing.IsLegal(kick), Is.False);
-        var advancedOnly = Catalog.All.First(t => boxing.IsLegal(t) && t.MinimumSkill == SkillLevel.Advanced);
+        var advancedOnly = Catalog.All.First(t => boxing.IsLegal(t) && t.MinimumSkill == SkillLevel.Intermediate);
         var pair = boxingMatrix.Techniques.SelectMany(a => boxingMatrix.Techniques.Select(b => (A: a, B: b))).First(p => !boxingMatrix.IsValid(p.A.Id, p.B.Id));
 
         var plan = Plan(
@@ -113,7 +113,7 @@ public sealed class WorkoutValidationTests
             Round("r5", [new DrillPlan("d5", WorkoutObjective.Technique, DrillExecutionMode.ContinuousSequence, [new TechniqueCall("jab", TechniqueCategory.Kick)], Minute, TimeSpan.FromSeconds(2))]),
         ]);
 
-        var issues = Validator.Validate(plan).Issues;
+        var issues = Validator.Validate(Plan(plan.Rounds, skill: SkillLevel.Beginner)).Issues;
 
         Assert.That(issues.Select(i => i.Code), Is.SupersetOf(new[]
         {
