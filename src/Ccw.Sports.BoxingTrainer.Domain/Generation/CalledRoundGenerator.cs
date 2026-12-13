@@ -106,7 +106,7 @@ public sealed class CalledRoundGenerator
             {
                 perform += TimeSpan.FromSeconds(3);
             }
-            var slot = CallTiming.PlannedSpeech(combination.Length, _options.Skill) + CallTiming.AtNominalPace(perform);
+            var slot = CallTiming.PlannedSpeech(combination.Length) + CallTiming.AtNominalPace(perform);
 
             // The end of the flow is kept free for the exercises still waiting: a call that would eat into it gives way to the next one.
             if (exercises.Count > 0 && planned + slot > flowTime - (ExerciseLength * exercises.Count))
@@ -156,7 +156,7 @@ public sealed class CalledRoundGenerator
 
     private bool FitsBeforeRequiredTechniques(ImmutableArray<TechniqueDefinition> repeat, Queue<TechniqueDefinition> required, TimeSpan planned, TimeSpan flowTime, int remainingExercises)
     {
-        var repeatSlot = CallTiming.PlannedSpeech(repeat.Length, _options.Skill)
+        var repeatSlot = CallTiming.PlannedSpeech(repeat.Length)
             + CallTiming.AtNominalPace(CallTiming.Perform(repeat, _options.Skill, _options.Intensity, memorised: true));
         var mandatoryReserve = required.Aggregate(TimeSpan.Zero, (total, technique) => total + MinimumMandatorySlot(technique));
         return planned + repeatSlot + mandatoryReserve <= flowTime - (ExerciseLength * remainingExercises);
@@ -180,7 +180,7 @@ public sealed class CalledRoundGenerator
                     continue;
                 }
 
-                var slot = CallTiming.PlannedSpeech(combination.Length, _options.Skill)
+                var slot = CallTiming.PlannedSpeech(combination.Length)
                     + CallTiming.AtNominalPace(CallTiming.Perform(combination, _options.Skill, _options.Intensity, memorised: false));
                 shortest = slot < shortest ? slot : shortest;
             }

@@ -105,7 +105,7 @@ public sealed class BoxingTrainerDataContractTests
     }
 
     [Test]
-    public async Task EveryPublishedCall_UsesCanonicalTechniqueMetadataAndTiming()
+    public async Task EveryPublishedCall_PreservesItsImmutableLegacySlotTiming()
     {
         var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());
         await service.Handle(new SyncCuratedCatalogCommand());
@@ -165,7 +165,7 @@ public sealed class BoxingTrainerDataContractTests
             {
                 if (drill.ExecutionMode != DrillExecutionMode.CalledCombination) { previous = null; continue; }
                 AssertCanonicalMetadata(drill, plan.Id);
-                previous = AssertCanonicalTiming(drill, round, plan.SkillLevel, previous, plan.Id);
+                previous = AssertPublishedCallContract(drill, round, plan.SkillLevel, previous, plan.Id);
             }
         }
     }
@@ -182,7 +182,7 @@ public sealed class BoxingTrainerDataContractTests
         }
     }
 
-    private static string AssertCanonicalTiming(DrillPlan drill, RoundPlan round, SkillLevel skill, string? previous, string workoutId)
+    private static string AssertPublishedCallContract(DrillPlan drill, RoundPlan round, SkillLevel skill, string? previous, string workoutId)
     {
         var definitions = drill.Techniques.Select(call => TechniqueCatalog.Default.Get(call.TechniqueId)).ToArray();
         var signature = string.Join('|', drill.Techniques.Select(call => call.TechniqueId));
@@ -194,10 +194,13 @@ public sealed class BoxingTrainerDataContractTests
         Assert.That(drill.Focus, Is.EqualTo(round.Focus), $"{workoutId}/{drill.Id} focus");
         Assert.That(drill.CommandInterval, Is.EqualTo(CallTiming.MovePause(skill)), $"{workoutId}/{drill.Id} command interval");
         Assert.That(drill.PerformTime, Is.EqualTo(perform), $"{workoutId}/{drill.Id} perform time");
+        var legacySpeechMilliseconds = (400 * definitions.Length)
+            + (CallTiming.AtNominalPace(CallTiming.MovePause(skill)).TotalMilliseconds * (definitions.Length - 1));
+        var legacySpeech = TimeSpan.FromMilliseconds(Math.Round(legacySpeechMilliseconds / 100d, MidpointRounding.AwayFromZero) * 100d);
         var duration = drill.IsFinisher
             ? TimeSpan.FromSeconds(30)
-            : CallTiming.PlannedSpeech(definitions.Length, skill) + CallTiming.AtNominalPace(perform);
-        Assert.That(drill.Duration, Is.EqualTo(duration), $"{workoutId}/{drill.Id} planned slot");
+            : legacySpeech + CallTiming.AtNominalPace(perform);
+        Assert.That(drill.Duration, Is.EqualTo(duration), $"{workoutId}/{drill.Id} retains its immutable authored slot time");
         return signature;
     }
 

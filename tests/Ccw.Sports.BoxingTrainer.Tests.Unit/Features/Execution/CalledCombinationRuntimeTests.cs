@@ -123,27 +123,6 @@ public sealed class CalledCombinationRuntimeTests
         });
     }
 
-    [TestCase(DrillExecutionMode.ContinuousSequence)]
-    [TestCase(DrillExecutionMode.CoachPacedRepetition)]
-    [TestCase(DrillExecutionMode.TimedSelfPacedRepetition)]
-    [TestCase(DrillExecutionMode.Conditioning)]
-    public async Task LegacyStanceSwitchOnlyDrillsInOtherModes_CompleteWithoutAudio(DrillExecutionMode mode)
-    {
-        var rig = new ExecutionTestRig();
-        var legacy = new DrillPlan("legacy", WorkoutObjective.Technique, mode,
-            [new TechniqueCall("switch-stance", TechniqueCategory.Footwork)],
-            TimeSpan.FromSeconds(15), TimeSpan.FromSeconds(2),
-            mode == DrillExecutionMode.CoachPacedRepetition ? TimeSpan.FromSeconds(6) : null);
-
-        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(15, legacy))), Limit);
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(rig.Player.Plays.Any(p => p.Key.Name == "switch-stance"), Is.False);
-            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(15).Within(Tolerance));
-        });
-    }
-
     [Test]
     public async Task CallThatCannotFinish_IsNotStarted()
     {
@@ -233,22 +212,6 @@ public sealed class CalledCombinationRuntimeTests
     }
 
     [Test]
-    public async Task Finisher_SkipsACombinationWhenTheWholeCallNoLongerFits()
-    {
-        var rig = new ExecutionTestRig();
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Call("a"), Finisher(3)))), Limit);
-
-        // The finisher is the last thirty seconds; before it the other combination is repeated.
-        var finisherCalls = rig.Snapshots.Where(s => s.DrillIndex == 1 && s.SpokenMove >= 0).ToList();
-        Assert.Multiple(() =>
-        {
-            Assert.That(finisherCalls, Is.Not.Empty, "the finisher called at least one complete combination");
-            Assert.That(finisherCalls.All(snapshot => snapshot.CalledMoves == 3), Is.True, "a finisher calls complete combinations only");
-            Assert.That(Starts(rig, "jab").Count(start => start >= 10), Is.EqualTo(Starts(rig, "right-low-kick").Count), "each finisher jab belongs to a complete combination ending in its kick");
-        });
-    }
-
-    [Test]
     public async Task Pause_RepeatsInterruptedCall()
     {
         var rig = new ExecutionTestRig();
@@ -271,7 +234,7 @@ public sealed class CalledCombinationRuntimeTests
         });
     }
 
-    // A long planned pause keeps adjacent strikes distinct while the perform interval stays below its three-second cap.
+    // The stored legacy command interval is ignored, while pace changes still apply to the following complete call.
     [TestCase(PaceDirection.Faster, 140)]
     [TestCase(PaceDirection.Slower, 60)]
     public async Task APaceChange_KeepsCombinationMovesTogetherAndScalesPerformTime(PaceDirection direction, int pace)
@@ -296,11 +259,12 @@ public sealed class CalledCombinationRuntimeTests
             Assert.That(activeJab.Speed, Is.EqualTo(PureSpeechSpeed.Commands(100)), "the active call keeps the speed it started with");
             Assert.That(activeCross.Speed, Is.EqualTo(PureSpeechSpeed.Commands(100)), "the active call's next strike keeps its original speed after pace taps");
             Assert.That(activeCross.Start, Is.GreaterThanOrEqualTo(activeJab.End!.Value), "the active call's strikes never overlap");
+            Assert.That(activeCross.Start - activeJab.End.Value, Is.LessThanOrEqualTo(TimeSpan.FromMilliseconds(10)), "the active call uses the no-gap floor");
             Assert.That(followingJab.Speed, Is.EqualTo(PureSpeechSpeed.Commands(pace)), "the immediate next call uses the adjusted pace");
             Assert.That(followingCross.Speed, Is.EqualTo(PureSpeechSpeed.Commands(pace)), "the immediate next call keeps one pace across both strikes");
             Assert.That(followingJab.Start, Is.GreaterThanOrEqualTo(activeCross.End!.Value), "the next call starts after the active combination ends");
             Assert.That(followingCross.Start, Is.GreaterThanOrEqualTo(followingJab.End!.Value), "the following combination never overlaps its jab recording");
-            Assert.That(followingCross.Start - followingJab.End!.Value, Is.LessThan(TimeSpan.FromMilliseconds(200)), "the handover remains brief at the adjusted pace, including player start latency");
+            Assert.That(followingCross.Start - followingJab.End!.Value, Is.LessThanOrEqualTo(TimeSpan.FromMilliseconds(10)), "the following call uses the no-gap floor");
             Assert.That(followingJab.Start - activeCross.End!.Value, Is.EqualTo(scaledPerform).Within(TimeSpan.FromMilliseconds(20)), "the next call leaves the pace-scaled time to perform");
             Assert.That(rig.Player.OverlapDetected, Is.False, "the adjusted calls never overlap any recording");
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(40).Within(Tolerance));

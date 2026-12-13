@@ -5,7 +5,7 @@ using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Generation;
 
-/// <summary>Pins the approved timing rules of called combinations: pause between spoken moves and time left to perform them.</summary>
+/// <summary>Pins called-combination speech estimates without added inter-strike pauses and the time left to perform them.</summary>
 [TestFixture]
 public sealed class CallTimingTests
 {
@@ -53,6 +53,6 @@ public sealed class CallTimingTests
         Assert.That(CallTiming.MovePause(skill), Is.EqualTo(TimeSpan.FromMilliseconds(milliseconds)));
 
     [Test]
-    public void PlannedSpeech_IsShortOfTheRecordingsAtTheNormalPace() =>
-        Assert.That(CallTiming.PlannedSpeech(3, SkillLevel.Beginner), Is.EqualTo(TimeSpan.FromMilliseconds(1500)));
+    public void PlannedSpeech_IsShortOfTheRecordingsWithoutAddedGaps() =>
+        Assert.That(CallTiming.PlannedSpeech(3), Is.EqualTo(TimeSpan.FromMilliseconds(1200)));
 }

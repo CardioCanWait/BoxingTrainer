@@ -92,8 +92,9 @@ public sealed class WorkoutSummaryTextsTests
         {
             Assert.That(drills, Has.Count.EqualTo(2));
             Assert.That(drills[0].Description, Is.EqualTo("Called combinations: 1"));
+            Assert.That(drills[0].Techniques, Is.Empty);
             Assert.That(drills[1].Techniques, Is.EqualTo("Jab – Cross"));
-            Assert.That(drills.SelectMany(drill => drill.Techniques), Does.Not.Contain("switch-stance"));
+            Assert.That(drills.Any(drill => drill.Techniques.Contains("switch-stance", StringComparison.Ordinal)), Is.False);
         });
     }
 
