@@ -129,7 +129,6 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 | Key | Spoken text |
 |---|---|
 | instruction.keep-guard-up | Hands up! |
-| instruction.reset-stance | Reset your stance |
 | instruction.combine | Combine |
 | instruction.breathe | Breathe |
 | instruction.move-around | Keep moving |

@@ -281,15 +281,6 @@
       "sha256": "13d5d9a7fdcf52060c01c99591c5c775871d47f603b06b69300bfbbfaf63c9a9"
     },
     {
-      "key": "instruction.reset-stance",
-      "tone": "energetic",
-      "take": 1,
-      "durationMs": 1611,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "1c1d033889e576403a6ee2abc734a4dc18d95712c7d9c80b706544b263a3e543"
-    },
-    {
       "key": "technique.arm-circles",
       "tone": "normal",
       "take": 1,

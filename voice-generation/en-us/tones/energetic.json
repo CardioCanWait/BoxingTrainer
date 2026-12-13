@@ -106,9 +106,6 @@
     "instruction.move-around": [
       "Keep moving"
     ],
-    "instruction.reset-stance": [
-      "Reset your stance"
-    ],
     "technique.block-body": [
       "Block body!"
     ],

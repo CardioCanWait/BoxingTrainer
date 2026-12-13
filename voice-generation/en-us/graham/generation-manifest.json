@@ -183,19 +183,6 @@
       "generation_id": "gen-tts-1796324906-PxtyUv7g4I6ONL0K7M0c",
       "completed_at": "2026-12-03T19:08:26+00:00"
     },
-    "energetic/instruction/reset-stance/1.mp3": {
-      "key": "instruction.reset-stance",
-      "tone": "energetic",
-      "take": 1,
-      "text": "Reset your stance",
-      "request_input": "[A confident boxing coach giving a command during a round: firm, clear and energetic, slightly raised voice, short and crisp. Never screaming, never angry, never exaggerated.] Reset your stance",
-      "model": "fish-audio/drama-3",
-      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
-      "locale": "en-US",
-      "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796324907-cued55itbZC3c1NMTXcb",
-      "completed_at": "2026-12-03T19:08:27+00:00"
-    },
     "energetic/technique/block-body/1.mp3": {
       "key": "technique.block-body",
       "tone": "energetic",

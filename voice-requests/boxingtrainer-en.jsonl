@@ -40,7 +40,6 @@
 {"id": "technique.mountain-climber", "text": "Mountain climbers", "output": "voices/en-us-coach/technique/mountain-climber.mp3"}
 {"id": "technique.burpee", "text": "Burpees", "output": "voices/en-us-coach/technique/burpee.mp3"}
 {"id": "instruction.keep-guard-up", "text": "Hands up!", "output": "voices/en-us-coach/instruction/keep-guard-up.mp3"}
-{"id": "instruction.reset-stance", "text": "Reset your stance", "output": "voices/en-us-coach/instruction/reset-stance.mp3"}
 {"id": "instruction.combine", "text": "Combine", "output": "voices/en-us-coach/instruction/combine.mp3"}
 {"id": "instruction.breathe", "text": "Breathe", "output": "voices/en-us-coach/instruction/breathe.mp3"}
 {"id": "instruction.move-around", "text": "Keep moving", "output": "voices/en-us-coach/instruction/move-around.mp3"}
