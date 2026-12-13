@@ -11,12 +11,14 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 /// </summary>
 internal static class ReferenceTimings
 {
+    private static readonly TimeSpan LegacyAddedAudioPause = TimeSpan.FromMilliseconds(240);
+
     /// <summary>The reference time that lasts <paramref name="seconds"/> at the normal pace.</summary>
     public static TimeSpan Lasting(double seconds) => TimeSpan.FromMilliseconds(Math.Round(seconds * 1000 * CallTiming.NominalSpeedUp, MidpointRounding.AwayFromZero));
 
     /// <summary>The reference move pause that is heard as <paramref name="heardMilliseconds"/> of silence at the normal pace.</summary>
     public static TimeSpan MovePauseHeardAs(int heardMilliseconds) =>
-        Lasting(heardMilliseconds / 1000d) - PureMovePause.AddedAtNominalPace;
+        Lasting(heardMilliseconds / 1000d) - LegacyAddedAudioPause;
 
     /// <summary>
     /// A drill with timed commands every two seconds (every six for a coach-paced repetition) at the normal pace. A drill shorter than that interval uses its
