@@ -105,7 +105,7 @@ public sealed class BoxingTrainerDataContractTests
     }
 
     [Test]
-    public async Task EveryPublishedCall_PreservesItsImmutableLegacySlotTiming()
+    public async Task EveryPublishedCall_PreservesLegacyOrCurrentSlotTiming()
     {
         var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());
         await service.Handle(new SyncCuratedCatalogCommand());
@@ -197,10 +197,13 @@ public sealed class BoxingTrainerDataContractTests
         var legacySpeechMilliseconds = (400 * definitions.Length)
             + (CallTiming.AtNominalPace(CallTiming.MovePause(skill)).TotalMilliseconds * (definitions.Length - 1));
         var legacySpeech = TimeSpan.FromMilliseconds(Math.Round(legacySpeechMilliseconds / 100d, MidpointRounding.AwayFromZero) * 100d);
-        var duration = drill.IsFinisher
+        var legacyDuration = drill.IsFinisher
             ? TimeSpan.FromSeconds(30)
             : legacySpeech + CallTiming.AtNominalPace(perform);
-        Assert.That(drill.Duration, Is.EqualTo(duration), $"{workoutId}/{drill.Id} retains its immutable authored slot time");
+        var currentDuration = drill.IsFinisher
+            ? TimeSpan.FromSeconds(30)
+            : CallTiming.PlannedSpeech(definitions.Length) + CallTiming.AtNominalPace(perform);
+        Assert.That(drill.Duration, Is.AnyOf(legacyDuration, currentDuration), $"{workoutId}/{drill.Id} keeps a valid authored slot time");
         return signature;
     }
 

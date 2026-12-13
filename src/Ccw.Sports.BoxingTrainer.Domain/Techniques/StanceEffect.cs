@@ -2,7 +2,7 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Techniques;
 
 /// <summary>
 /// Whether executing a technique alters the practitioner's relative stance. Temporary effects (a switch kick) return
-/// to the original stance by the end of the technique; explicit changes (a stance switch) flip lead and rear for
+/// to the original stance by the end of the technique; explicit changes flip lead and rear for
 /// every following technique in the sequence.
 /// </summary>
 public enum StanceEffect

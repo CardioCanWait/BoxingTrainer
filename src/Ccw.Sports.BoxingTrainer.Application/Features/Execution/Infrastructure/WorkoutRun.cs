@@ -126,13 +126,13 @@ internal sealed class WorkoutRun
     {
         _startingPace = startingPace;
         _workoutOver = workoutOver;
-        _explanation = WarmUpExplanation.For(plan, explainWarmUp);
+        _cueStyle = cueStyle;
+        _stance = stance;
+        _explanation = WarmUpExplanation.For(plan, explainWarmUp, cueStyle, stance);
         _plan = plan;
         _historyEntryId = resumeFrom?.HistoryEntryId ?? Guid.NewGuid().ToString("N");
         _encouragement = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
         _roundCueRandom = new GenerationRandom(unchecked((int)time.GetUtcNow().Ticks)).Fork("round-cues");
-        _cueStyle = cueStyle;
-        _stance = stance;
         _resume = resumeFrom;
         _audio = audio;
         _history = history;
@@ -977,7 +977,7 @@ internal sealed class WorkoutRun
             ScheduleCheer();
         }
 
-        await RunDrillsAsync(block, finisher, start, end, resumePoint);
+        await RunDrillsAsync(block, finisher, start, end, resumePoint, called);
         SetDrill(-1);
         if (called)
         {
@@ -1002,7 +1002,7 @@ internal sealed class WorkoutRun
         await SpeakAndWaitAsync(Toned(opening), AudioCuePriority.High);
     }
 
-    private async Task RunDrillsAsync(WorkoutBlock block, DrillPlan? finisher, TimeSpan start, TimeSpan end, WorkoutCheckpoint? resumePoint)
+    private async Task RunDrillsAsync(WorkoutBlock block, DrillPlan? finisher, TimeSpan start, TimeSpan end, WorkoutCheckpoint? resumePoint, bool hasPlayableCalls)
     {
         var round = block.Round;
         var optionalBlock = IsOptional(block);
@@ -1010,7 +1010,7 @@ internal sealed class WorkoutRun
         var firstDrill = resumePoint?.DrillIndex ?? 0;
         var finisherStart = finisher is null ? end : end - finisher.Duration;
         // A round of calls, with or without a finisher, keeps room for its exercises; warm-up movements come first and reserve nothing against each other.
-        var guardsExercises = block.Kind != WorkoutBlockKind.WarmUp && round.Drills.Any(d => d.ExecutionMode == DrillExecutionMode.CalledCombination);
+        var guardsExercises = block.Kind != WorkoutBlockKind.WarmUp && hasPlayableCalls;
         // Measured once for the round: speech estimates move with the measured voice delay, and an exercise is checked against the length its room was reserved with.
         var exerciseLengths = guardsExercises ? await ExerciseLengthsAsync(round) : null;
         var laterExercises = exerciseLengths is null ? new TimeSpan[round.Drills.Length] : ExerciseTimeAfter(round, exerciseLengths);

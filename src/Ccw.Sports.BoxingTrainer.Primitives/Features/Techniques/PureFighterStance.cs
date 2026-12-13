@@ -31,7 +31,7 @@ public static class PureFighterStance
     /// <summary>Whether a technique of the lead (<paramref name="isLead"/>) or rear side is done with the left side of the body.</summary>
     /// <param name="isLead">True for the lead side, false for the rear side, relative to the stance the user is in at that moment.</param>
     /// <param name="stance">The user's own stance.</param>
-    /// <param name="orientation">Whether an earlier stance switch of the same sequence exchanged lead and rear.</param>
+    /// <param name="orientation">Whether an earlier technique of the same sequence exchanged lead and rear.</param>
     public static bool IsLeft(bool isLead, FighterStance stance, StanceOrientation orientation = StanceOrientation.Original) =>
         isLead ^ (stance == FighterStance.Southpaw) ^ (orientation == StanceOrientation.Switched);
 

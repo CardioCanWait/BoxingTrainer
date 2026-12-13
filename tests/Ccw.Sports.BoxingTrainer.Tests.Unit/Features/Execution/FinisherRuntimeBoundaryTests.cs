@@ -17,8 +17,6 @@ public sealed class FinisherRuntimeBoundaryTests
 {
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan LegacyCommandInterval = ReferenceTimings.MovePauseHeardAs(460);
-    private static readonly TimeSpan AudioCueHandover = TimeSpan.FromMilliseconds(150);
-    private static readonly TimeSpan FakeClockTick = TimeSpan.FromMilliseconds(10);
 
     private static DrillPlan Call(string id) =>
         new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
@@ -45,7 +43,7 @@ public sealed class FinisherRuntimeBoundaryTests
             Assert.That(result.JabCount, Is.EqualTo(result.KickCount), "each finisher jab belongs to a complete call ending in its kick");
             Assert.That(result.CrossCount, Is.EqualTo(result.KickCount), "each finisher call includes its cross");
             Assert.That(result.Available, Is.GreaterThanOrEqualTo(result.TwoMoveEstimate), $"the remaining window could fit a shortened call; actual two-move speech is {result.TwoMoveActual}");
-            Assert.That(result.Available, Is.LessThan(result.ThreeMoveEstimate), $"the remaining window after the blocking coach cue cannot fit the complete call; actual three-move speech is {result.ThreeMoveActual}; last kick ends {result.LastKickEnd}; coach cue at {result.CoachCueStart}; next call at {result.NextCallOpportunity}; round ends {result.RoundEnd}; perform interval {result.Perform}");
+            Assert.That(result.Available, Is.LessThan(result.ThreeMoveEstimate), $"the remaining window after the athlete's perform interval cannot fit the complete call; actual three-move speech is {result.ThreeMoveActual}; last kick ends {result.LastKickEnd}; next call at {result.NextCallOpportunity}; round ends {result.RoundEnd}; perform interval {result.Perform}");
             Assert.That(result.OverlapDetected, Is.False);
         });
     }
@@ -71,9 +69,8 @@ public sealed class FinisherRuntimeBoundaryTests
         var kicks = rig.Plays("right-low-kick").Where(p => p.Start >= finisherAnnouncement).ToArray();
         var lastKick = kicks[^1];
         var lastKickEnd = lastKick.End ?? throw new AssertionException("The final finisher kick must complete before round end.");
-        var blockingCoachCue = rig.Player.Plays.First(p => p.Start > lastKickEnd && p.Key.Category != AudioFragmentCategory.Technique && p.Key.Name != "workout-complete");
         var perform = PureCommandSchedule.PerformWait(ReferenceTimings.Lasting(2.5), 100);
-        var nextCallOpportunity = blockingCoachCue.End!.Value + AudioCueHandover + FakeClockTick;
+        var nextCallOpportunity = lastKickEnd + perform;
         var availableForAnotherCall = roundEnd - (nextCallOpportunity + perform);
         var speed = PureSpeechSpeed.Commands(100);
         var actualTwoMoveSpeech = crosses[^1].End!.Value - jabs[^1].Start;
@@ -85,10 +82,10 @@ public sealed class FinisherRuntimeBoundaryTests
 
         return new BoundaryResult(jabs.Length, crosses.Length, kicks.Length, availableForAnotherCall,
             estimatedTwoMoveSpeech, estimatedThreeMoveSpeech, actualTwoMoveSpeech, actualThreeMoveSpeech,
-            lastKickEnd, blockingCoachCue.Start, nextCallOpportunity, roundEnd, perform, rig.Player.OverlapDetected);
+            lastKickEnd, nextCallOpportunity, roundEnd, perform, rig.Player.OverlapDetected);
     }
 
     private sealed record BoundaryResult(int JabCount, int CrossCount, int KickCount, TimeSpan Available,
         TimeSpan TwoMoveEstimate, TimeSpan ThreeMoveEstimate, TimeSpan TwoMoveActual, TimeSpan ThreeMoveActual,
-        TimeSpan LastKickEnd, TimeSpan CoachCueStart, TimeSpan NextCallOpportunity, TimeSpan RoundEnd, TimeSpan Perform, bool OverlapDetected);
+        TimeSpan LastKickEnd, TimeSpan NextCallOpportunity, TimeSpan RoundEnd, TimeSpan Perform, bool OverlapDetected);
 }

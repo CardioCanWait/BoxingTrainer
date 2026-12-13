@@ -61,6 +61,26 @@ public sealed class LegacyWorkoutCueCompatibilityTests
     }
 
     [Test]
+    public async Task LegacyEmptyCalledCombinationDoesNotSuppressPlayableConditioning()
+    {
+        var rig = new ExecutionTestRig();
+        var emptyCall = new DrillPlan("legacy-empty-call", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [new TechniqueCall("switch-stance", TechniqueCategory.Footwork)], TimeSpan.FromSeconds(10), LegacyCommandInterval,
+            performTime: TimeSpan.FromSeconds(3));
+        var conditioning = new DrillPlan("conditioning", WorkoutObjective.Technique, DrillExecutionMode.Conditioning,
+            [new TechniqueCall("jumping-jacks", TechniqueCategory.Conditioning)], TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(2));
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, emptyCall, conditioning))), Limit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Player.Plays.Any(p => p.Key.Name == "jumping-jacks"), Is.True);
+            Assert.That(rig.Player.Plays.Any(p => p.Key.Name == "switch-stance"), Is.False);
+            Assert.That(rig.Player.OverlapDetected, Is.False);
+        });
+    }
+
+    [Test]
     public async Task MixedLegacyCalledCombinationSkipsRemovedTechniqueAndPreservesOrder()
     {
         var rig = new ExecutionTestRig();
