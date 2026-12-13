@@ -115,7 +115,7 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     public IReadOnlyList<string> MoveNames(DrillPlan drill, TechniqueCueStyle cueStyle = TechniqueCueStyle.Names, FighterStance? stance = null)
     {
         ArgumentNullException.ThrowIfNull(drill);
-        string[] ids = [.. drill.Techniques.Select(technique => technique.TechniqueId)];
+        string[] ids = [.. drill.Techniques.Select(technique => technique.TechniqueId).Where(TechniqueCatalog.Default.Contains)];
         var names = TechniqueNames(ids, stance);
         return [.. ids.Select((id, index) => cueStyle == TechniqueCueStyle.Numbers && PureSpokenTechniques.NumberFor(id) is { } number
             ? number.ToString(AppResources.Culture ?? CultureInfo.CurrentUICulture)

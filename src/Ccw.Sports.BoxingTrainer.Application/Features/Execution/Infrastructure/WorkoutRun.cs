@@ -1109,7 +1109,10 @@ internal sealed class WorkoutRun
             return;
         }
 
-        var calls = Enumerable.Range(0, before).Where(i => block.Round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination).ToArray();
+        var calls = Enumerable.Range(0, before)
+            .Where(i => block.Round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination)
+            .Where(i => PureDrillCuePlan.Create(block.Round.Drills[i], CueStyle, _stance).Units.Any(unit => unit.Count > 0))
+            .ToArray();
         var called = calls.Length > 0;
         while (called && !IsSkipRequested() && Elapsed < callsEnd)
         {
@@ -1161,6 +1164,11 @@ internal sealed class WorkoutRun
     {
         var drill = round.Drills[index];
         var cues = PureDrillCuePlan.Create(drill, CueStyle, _stance);
+        if (cues.Units.Count == 0 || cues.Units[0].Count == 0)
+        {
+            return true;
+        }
+
         if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), PureMovePause.Heard(cues.FragmentGap, Now().Pace), PureSpeechSpeed.Commands(Now().Pace)) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
         {
             return false;
