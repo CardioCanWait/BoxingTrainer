@@ -66,16 +66,12 @@ public sealed class SequenceValidatorTests
     }
 
     [Test]
-    public void Validate_SwitchKickKeepsTheStanceButSwitchStanceFlipsIt()
+    public void Validate_SwitchKickKeepsTheStanceAndRemovedSwitchCommandIsUnknown()
     {
-        var validator = Validator(SportRuleset.KickboxingK1);
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(validator.Validate(["jab", "cross", "switch-kick"], Catalog).FinalOrientation, Is.EqualTo(StanceOrientation.Original));
-            Assert.That(validator.Validate(["jab", "switch-stance", "cross"], Catalog).FinalOrientation, Is.EqualTo(StanceOrientation.Switched));
-            Assert.That(validator.Validate(["switch-stance", "step-back", "switch-stance"], Catalog).FinalOrientation, Is.EqualTo(StanceOrientation.Original));
-        });
+        var validator = Validator(SportRuleset.MuayThai);
+        var result = validator.Validate(["jab", "switch-kick", "cross"], Catalog);
+        Assert.That(result.FinalOrientation, Is.EqualTo(StanceOrientation.Original));
+        Assert.That(validator.Validate(["switch-stance"], Catalog).Issues.Single().Kind, Is.EqualTo(SequenceIssueKind.UnknownTechnique));
     }
 
     [Test]

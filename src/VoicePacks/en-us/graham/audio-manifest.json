@@ -281,24 +281,6 @@
       "sha256": "13d5d9a7fdcf52060c01c99591c5c775871d47f603b06b69300bfbbfaf63c9a9"
     },
     {
-      "key": "instruction.reset-stance",
-      "tone": "energetic",
-      "take": 1,
-      "durationMs": 1611,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "1c1d033889e576403a6ee2abc734a4dc18d95712c7d9c80b706544b263a3e543"
-    },
-    {
-      "key": "instruction.switch-stance",
-      "tone": "energetic",
-      "take": 1,
-      "durationMs": 1288,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "47f2c392fb55ef9fdfd1be1427c834be891578c837d66075ba6f05e8eb75f7dc"
-    },
-    {
       "key": "technique.arm-circles",
       "tone": "normal",
       "take": 1,
@@ -1035,15 +1017,6 @@
       "leadingSilenceMs": 43,
       "trailingSilenceMs": 0,
       "sha256": "89b178ef5d3a93b8adf5cab28081d3730f09ee6c929ba04ce3adcc78fe1ed7b1"
-    },
-    {
-      "key": "technique.switch-stance",
-      "tone": "energetic",
-      "take": 1,
-      "durationMs": 1486,
-      "leadingSilenceMs": 40,
-      "trailingSilenceMs": 0,
-      "sha256": "2846ba0e669da4fa568e46980b9bf9e1f4ef87967b593d6daf714490506a0330"
     },
     {
       "key": "technique.teep",

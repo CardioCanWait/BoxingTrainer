@@ -94,8 +94,8 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     public string TechniqueName(string techniqueId) => Name(techniqueId, PureFighterStance.IsLeft(true, Stance));
 
     /// <summary>
-    /// The localized names of one combination's techniques, in order, used by the workout summary and by the active workout screen. A stance switch
-    /// inside the combination exchanges left and right for the moves after it.
+    /// The localized names of one combination's techniques, in order, used by the workout summary and by the active workout screen. Each move follows the
+    /// stance saved for the run.
     /// </summary>
     /// <param name="techniqueIds">The technique ids of the combination.</param>
     /// <param name="stance">The stance to write for; the saved one when omitted.</param>
@@ -115,7 +115,7 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     public IReadOnlyList<string> MoveNames(DrillPlan drill, TechniqueCueStyle cueStyle = TechniqueCueStyle.Names, FighterStance? stance = null)
     {
         ArgumentNullException.ThrowIfNull(drill);
-        string[] ids = [.. drill.Techniques.Select(technique => technique.TechniqueId)];
+        string[] ids = [.. drill.Techniques.Select(technique => technique.TechniqueId).Where(TechniqueCatalog.Default.Contains)];
         var names = TechniqueNames(ids, stance);
         return [.. ids.Select((id, index) => cueStyle == TechniqueCueStyle.Numbers && PureSpokenTechniques.NumberFor(id) is { } number
             ? number.ToString(AppResources.Culture ?? CultureInfo.CurrentUICulture)
@@ -228,7 +228,6 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         "step-forward" => AppResources.TechniqueStepForward,
         "pivot" => AppResources.TechniquePivot,
         "sidestep" => AppResources.TechniqueSidestep,
-        "switch-stance" => AppResources.TechniqueSwitchStance,
         "sprawl" => AppResources.TechniqueSprawl,
         "pushup" => AppResources.TechniquePushup,
         "squat-jump" => AppResources.TechniqueSquatJump,

@@ -60,7 +60,6 @@
     "technique.step-back": "coach-cues",
     "technique.step-forward": "coach-cues",
     "technique.switch-kick": "coach-cues",
-    "technique.switch-stance": "coach-cues",
     "technique.teep": "coach-cues",
     "technique.uppercut": "coach-cues"
   },
@@ -106,12 +105,6 @@
     ],
     "instruction.move-around": [
       "Keep moving"
-    ],
-    "instruction.reset-stance": [
-      "Reset your stance"
-    ],
-    "instruction.switch-stance": [
-      "Switch stance"
     ],
     "technique.block-body": [
       "Block body!"
@@ -277,9 +270,6 @@
     ],
     "technique.switch-kick": [
       "Switch kick!"
-    ],
-    "technique.switch-stance": [
-      "Switch stance!"
     ],
     "technique.teep": [
       "Front kick!"

@@ -126,13 +126,13 @@ internal sealed class WorkoutRun
     {
         _startingPace = startingPace;
         _workoutOver = workoutOver;
-        _explanation = WarmUpExplanation.For(plan, explainWarmUp);
+        _cueStyle = cueStyle;
+        _stance = stance;
+        _explanation = WarmUpExplanation.For(plan, explainWarmUp, cueStyle, stance);
         _plan = plan;
         _historyEntryId = resumeFrom?.HistoryEntryId ?? Guid.NewGuid().ToString("N");
         _encouragement = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
         _roundCueRandom = new GenerationRandom(unchecked((int)time.GetUtcNow().Ticks)).Fork("round-cues");
-        _cueStyle = cueStyle;
-        _stance = stance;
         _resume = resumeFrom;
         _audio = audio;
         _history = history;
@@ -968,8 +968,8 @@ internal sealed class WorkoutRun
             await OpenRoundAsync(block.Index);
         }
 
-        var finisher = round.Drills[^1] is { IsFinisher: true, ExecutionMode: DrillExecutionMode.CalledCombination } last ? last : null;
-        var called = round.Drills.Any(d => d.ExecutionMode == DrillExecutionMode.CalledCombination);
+        var finisher = round.Drills[^1] is { IsFinisher: true, ExecutionMode: DrillExecutionMode.CalledCombination } last && HasPlayableCues(last) ? last : null;
+        var called = round.Drills.Any(d => d.ExecutionMode == DrillExecutionMode.CalledCombination && HasPlayableCues(d));
         // The warm-up counts down its own movements; round time calls would talk over them.
         var marks = called && block.Kind != WorkoutBlockKind.WarmUp ? RunMarksAsync(PureCoachSchedule.RoundMarks(round.Duration, finisher?.Duration), start, end, resumeElapsed) : Task.CompletedTask;
         if (called)
@@ -977,7 +977,7 @@ internal sealed class WorkoutRun
             ScheduleCheer();
         }
 
-        await RunDrillsAsync(block, finisher, start, end, resumePoint);
+        await RunDrillsAsync(block, finisher, start, end, resumePoint, called);
         SetDrill(-1);
         if (called)
         {
@@ -1002,7 +1002,7 @@ internal sealed class WorkoutRun
         await SpeakAndWaitAsync(Toned(opening), AudioCuePriority.High);
     }
 
-    private async Task RunDrillsAsync(WorkoutBlock block, DrillPlan? finisher, TimeSpan start, TimeSpan end, WorkoutCheckpoint? resumePoint)
+    private async Task RunDrillsAsync(WorkoutBlock block, DrillPlan? finisher, TimeSpan start, TimeSpan end, WorkoutCheckpoint? resumePoint, bool hasPlayableCalls)
     {
         var round = block.Round;
         var optionalBlock = IsOptional(block);
@@ -1010,7 +1010,7 @@ internal sealed class WorkoutRun
         var firstDrill = resumePoint?.DrillIndex ?? 0;
         var finisherStart = finisher is null ? end : end - finisher.Duration;
         // A round of calls, with or without a finisher, keeps room for its exercises; warm-up movements come first and reserve nothing against each other.
-        var guardsExercises = block.Kind != WorkoutBlockKind.WarmUp && round.Drills.Any(d => d.ExecutionMode == DrillExecutionMode.CalledCombination);
+        var guardsExercises = block.Kind != WorkoutBlockKind.WarmUp && hasPlayableCalls;
         // Measured once for the round: speech estimates move with the measured voice delay, and an exercise is checked against the length its room was reserved with.
         var exerciseLengths = guardsExercises ? await ExerciseLengthsAsync(round) : null;
         var laterExercises = exerciseLengths is null ? new TimeSpan[round.Drills.Length] : ExerciseTimeAfter(round, exerciseLengths);
@@ -1020,6 +1020,11 @@ internal sealed class WorkoutRun
             if (Elapsed >= end)
             {
                 break;
+            }
+
+            if (!HasPlayableCues(round.Drills[i]))
+            {
+                continue;
             }
 
             // A warm-up or cool-down exercise ends with its slot however long its announcement took, and one whose slot is over (a recovered block) is not
@@ -1109,7 +1114,10 @@ internal sealed class WorkoutRun
             return;
         }
 
-        var calls = Enumerable.Range(0, before).Where(i => block.Round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination).ToArray();
+        var calls = Enumerable.Range(0, before)
+            .Where(i => block.Round.Drills[i].ExecutionMode == DrillExecutionMode.CalledCombination)
+            .Where(i => PureDrillCuePlan.Create(block.Round.Drills[i], CueStyle, _stance).Units.Count > 0)
+            .ToArray();
         var called = calls.Length > 0;
         while (called && !IsSkipRequested() && Elapsed < callsEnd)
         {
@@ -1161,7 +1169,12 @@ internal sealed class WorkoutRun
     {
         var drill = round.Drills[index];
         var cues = PureDrillCuePlan.Create(drill, CueStyle, _stance);
-        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), PureMovePause.Heard(cues.FragmentGap, Now().Pace), PureSpeechSpeed.Commands(Now().Pace)) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
+        if (cues.Units.Count == 0)
+        {
+            return true;
+        }
+
+        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), TimeSpan.Zero, PureSpeechSpeed.Commands(Now().Pace)) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
         {
             return false;
         }
@@ -1181,15 +1194,13 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>
-    /// Speaks the combination and leaves the time to perform it; a finisher repeats this while a whole call fits before <paramref name="deadline"/> and then
-    /// calls its first two moves once if those still fit. A call cut off by a pause is spoken again after the resume.
+    /// Speaks the complete combination and leaves the time to perform it; a finisher repeats only while a whole call fits before <paramref name="deadline"/>. A call cut off by a pause is spoken again after the resume.
     /// True when anything was called.
     /// </summary>
     private async Task<bool> RunCallsAsync(DrillPlan drill, TimeSpan deadline, TimeSpan? firstFinisherPerform)
     {
         var repeats = firstFinisherPerform is not null;
         var perform = firstFinisherPerform ?? drill.PerformTime!.Value;
-        var shortened = false;
         var called = false;
         while (!IsSkipRequested())
         {
@@ -1198,10 +1209,14 @@ internal sealed class WorkoutRun
             // Built for every call, so a switch between names and numbers applies to the next one.
             var style = CueStyle;
             var cues = PureDrillCuePlan.Create(drill, style, _stance);
-            var words = Toned(shortened ? [.. cues.Units[0].Take(2)] : cues.Units[0]);
+            if (cues.Units.Count == 0)
+            {
+                return called;
+            }
+
+            var words = Toned(cues.Units[0]);
             var pace = Now().Pace;
-            var moveGap = PureMovePause.Heard(cues.FragmentGap, pace);
-            var estimate = await EstimateAsync(words, moveGap, PureSpeechSpeed.Commands(pace));
+            var estimate = await EstimateAsync(words, TimeSpan.Zero, PureSpeechSpeed.Commands(pace));
             if (estimate is not { } speech)
             {
                 return called;
@@ -1209,14 +1224,7 @@ internal sealed class WorkoutRun
 
             if (!Fits(speech, perform, deadline))
             {
-                if (!repeats || shortened || words.Count < 3)
-                {
-                    return called;
-                }
-
-                perform = drill.PerformTime!.Value;
-                shortened = true;
-                continue;
+                return called;
             }
 
             // No countdown origin is recorded: the planned slot of a call is only an estimate of the real speech, and a recovered call restarts anyway.
@@ -1224,7 +1232,7 @@ internal sealed class WorkoutRun
             // While the call waited its turn other speech may have used up the time, and the user may have changed the pace or switched between names and numbers:
             // all of it is checked again as it starts, and a dropped call is re-decided.
             var allowed = perform;
-            var (result, pausedMeanwhile) = await SpeakCallAsync(words, moveGap, PureSpeechSpeed.Commands(pace), () => CueStyle == style && Now().Pace == pace && Fits(speech, allowed, deadline));
+            var (result, pausedMeanwhile) = await SpeakCallAsync(words, TimeSpan.Zero, PureSpeechSpeed.Commands(pace), () => CueStyle == style && Now().Pace == pace && Fits(speech, allowed, deadline));
             if (result.Outcome == AudioCueOutcome.Dropped || (result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
             {
                 continue;
@@ -1235,11 +1243,6 @@ internal sealed class WorkoutRun
             if (!repeats)
             {
                 await CheerIfDueAsync(deadline);
-                return called;
-            }
-
-            if (shortened)
-            {
                 return called;
             }
 
@@ -1604,8 +1607,16 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Whether the drill is a movement the coach announces and counts down: thirty seconds in a warm-up or cool-down, twenty in a round.</summary>
-    private static bool IsCountedDown(DrillPlan drill) => drill.ExecutionMode == DrillExecutionMode.Conditioning
-        && (drill.Duration == ExerciseWithCountdown || drill.Duration == ShortExerciseWithCountdown);
+    private bool IsCountedDown(DrillPlan drill) => drill.ExecutionMode == DrillExecutionMode.Conditioning
+        && (drill.Duration == ExerciseWithCountdown || drill.Duration == ShortExerciseWithCountdown)
+        && HasPlayableCues(drill);
+
+    /// <summary>Whether a saved drill still has any known technique audio to announce or repeat.</summary>
+    private bool HasPlayableCues(DrillPlan drill)
+    {
+        var cues = PureDrillCuePlan.Create(drill, CueStyle, _stance);
+        return cues.Intro.Count > 0 || cues.Units.Count > 0;
+    }
 
     /// <summary>For each counted down drill of a round, the time its announcement and countdown need; zero for the others.</summary>
     private async Task<TimeSpan[]> ExerciseLengthsAsync(RoundPlan round)
@@ -1620,7 +1631,7 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>For each drill of a round, the time the exercises after it need, with a little slack for each.</summary>
-    private static TimeSpan[] ExerciseTimeAfter(RoundPlan round, TimeSpan[] lengths)
+    private TimeSpan[] ExerciseTimeAfter(RoundPlan round, TimeSpan[] lengths)
     {
         var after = new TimeSpan[round.Drills.Length];
         for (var i = round.Drills.Length - 2; i >= 0; i--)

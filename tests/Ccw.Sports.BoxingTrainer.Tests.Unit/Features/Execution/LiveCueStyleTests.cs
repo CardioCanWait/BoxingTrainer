@@ -7,6 +7,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
 using NUnit.Framework;
@@ -129,11 +130,17 @@ public sealed class LiveCueStyleTests
 
         var first = rig.Plays("jab").ElementAt(1);
         var second = rig.Plays("cross").ElementAt(1);
-        Assert.That(second.Start - first.End!.Value, Is.LessThanOrEqualTo(TimeSpan.FromMilliseconds(250)), "400 ms at the pace the call was waiting in");
+        Assert.Multiple(() =>
+        {
+            Assert.That(first.Speed, Is.EqualTo(PureSpeechSpeed.Commands(180)), "the first strike uses the pace selected while the cue waited");
+            Assert.That(second.Speed, Is.EqualTo(PureSpeechSpeed.Commands(180)), "the next strike keeps the same waiting-call pace");
+            Assert.That(second.Start, Is.GreaterThanOrEqualTo(first.End!.Value), "the recordings do not overlap");
+            Assert.That(second.Start - first.End.Value, Is.LessThanOrEqualTo(TimeSpan.FromMilliseconds(10)), "the waiting call uses the no-gap floor");
+        });
     }
 
     [Test]
-    public async Task TheShortenedLastFinisherCall_UsesNumbersToo()
+    public async Task TheLastFinisherCall_UsesNumbersToo()
     {
         var (rig, _) = Rig();
         var finisher = new DrillPlan("finisher", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
@@ -145,7 +152,7 @@ public sealed class LiveCueStyleTests
         rig.CueStyles.Handle(new ToggleCueStyleCommand());
         await rig.PumpUntilDone(run, Limit);
 
-        Assert.That(Spoken(rig).TakeLast(3), Is.EqualTo(new[] { "right-low-kick", "number-1", "number-2" }));
+        Assert.That(Spoken(rig).TakeLast(3), Is.EqualTo(new[] { "number-1", "number-2", "right-low-kick" }));
     }
 
     [Test]

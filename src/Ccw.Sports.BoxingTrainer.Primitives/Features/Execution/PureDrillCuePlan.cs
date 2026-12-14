@@ -20,24 +20,30 @@ public sealed record DrillCuePlan(IReadOnlyList<AudioFragmentKey> Intro, IReadOn
 /// Turns a <see cref="DrillPlan"/> into the audio it needs, using the semantic vocabulary only. Individual commands become
 /// one unit per technique at the command interval; a continuous sequence is one unit repeated at the command interval;
 /// coach-paced repetition is one unit repeated at the repeat interval; timed self-paced repetition and conditioning are an
-/// announcement followed by silence; a called combination is one unit spoken with a pause between moves. Which clip each technique speaks (bare, explicit left/right or a punch number) is decided
+/// announcement followed by silence; a called combination is one cue spoken without an added pause between moves. Which clip each technique speaks (bare, explicit left/right or a punch number) is decided
 /// once per drill by <see cref="PureSpokenTechniques"/> over the whole technique list, so every restart of a repeated
 /// combination begins with its explicit first technique. Deterministic, no timing or playback.
 /// </summary>
 public static class PureDrillCuePlan
 {
     /// <summary>Builds the cue plan of <paramref name="drill"/>, voicing its techniques in the given <paramref name="style"/> for a user of the given <paramref name="stance"/>.</summary>
+    /// <remarks>A saved drill whose technique ids are no longer in the catalog produces no cues.</remarks>
     public static DrillCuePlan Create(DrillPlan drill, TechniqueCueStyle style, FighterStance stance)
     {
         ArgumentNullException.ThrowIfNull(drill);
         var keys = PureSpokenTechniques.Resolve(drill.Techniques, style, stance, TechniqueCatalog.Default).ToArray();
+        if (keys.Length == 0)
+        {
+            return new DrillCuePlan([], [], TimeSpan.Zero);
+        }
+
         return drill.ExecutionMode switch
         {
             DrillExecutionMode.IndividualCommands => new DrillCuePlan([], keys.Select(k => (IReadOnlyList<AudioFragmentKey>)[k]).ToArray(), drill.CommandInterval),
             DrillExecutionMode.ContinuousSequence => new DrillCuePlan([], [keys], drill.CommandInterval),
             DrillExecutionMode.CoachPacedRepetition => new DrillCuePlan([], [keys], drill.RepeatInterval ?? drill.CommandInterval),
             DrillExecutionMode.TimedSelfPacedRepetition or DrillExecutionMode.Conditioning => new DrillCuePlan(Announcement(keys, drill.Duration), [], TimeSpan.Zero),
-            DrillExecutionMode.CalledCombination => new DrillCuePlan([], [keys], TimeSpan.Zero, drill.CommandInterval),
+            DrillExecutionMode.CalledCombination => new DrillCuePlan([], [keys], TimeSpan.Zero),
             _ => throw new InvalidOperationException($"Drill execution mode '{drill.ExecutionMode}' has no cue plan."),
         };
     }

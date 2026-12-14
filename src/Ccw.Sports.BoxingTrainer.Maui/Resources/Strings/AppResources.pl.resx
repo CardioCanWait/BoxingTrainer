@@ -944,10 +944,6 @@
     <value>Krok w bok</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Footwork: stepping to the side. ccw-localization-max-chars: 28</comment>
   </data>
-  <data name="TechniqueSwitchStance" xml:space="preserve">
-    <value>Zmiana pozycji</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Footwork: swapping which foot is in front (orthodox/southpaw). ccw-localization-max-chars: 28</comment>
-  </data>
   <data name="TechniqueSprawl" xml:space="preserve">
     <value>Sprawle</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Conditioning exercise: sprawl (dropping the hips back and down, like a takedown defence). Plural, used as a call. ccw-localization-max-chars: 28</comment>

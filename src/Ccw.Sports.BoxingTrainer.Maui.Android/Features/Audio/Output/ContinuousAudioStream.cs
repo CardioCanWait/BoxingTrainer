@@ -18,7 +18,7 @@ internal sealed class ContinuousAudioStream
     private static readonly TimeSpan Stalled = TimeSpan.FromSeconds(2);
     private const int PieceMilliseconds = 20;
     // Silence kept queued ahead of the device: the delay a new recording starts with.
-    private const int QueuedSilenceMilliseconds = 60;
+    private const int QueuedSilenceMilliseconds = 40;
     private const int BufferPerMinimum = 2;
 
     private readonly AudioAttributes _attributes;

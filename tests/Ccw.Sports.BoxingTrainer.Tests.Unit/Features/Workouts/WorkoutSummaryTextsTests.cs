@@ -77,6 +77,27 @@ public sealed class WorkoutSummaryTextsTests
         Assert.That(drill.Techniques, Is.EqualTo("Jab – Cross"));
     }
 
+    [Test]
+    public void Create_LegacyRemovedTechniquesAreHiddenAndEmptyCallsAreNotCounted()
+    {
+        var removed = new TechniqueCall("switch-stance", TechniqueCategory.Footwork);
+        var emptyCall = new DrillPlan("legacy-call", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [removed], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(3));
+        var mixedSequence = new DrillPlan("legacy-sequence", WorkoutObjective.Technique, DrillExecutionMode.ContinuousSequence,
+            [Jab(), removed, Cross()], TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(2));
+        var drills = Create(Workout([Round("r1", 180, 60, CalledDrill("valid-call"), emptyCall, mixedSequence)]))
+            .Blocks.Single().Drills;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(drills, Has.Count.EqualTo(2));
+            Assert.That(drills[0].Description, Is.EqualTo("Called combinations: 1"));
+            Assert.That(drills[0].Techniques, Is.Empty);
+            Assert.That(drills[1].Techniques, Is.EqualTo("Jab – Cross"));
+            Assert.That(drills.Any(drill => drill.Techniques.Contains("switch-stance", StringComparison.Ordinal)), Is.False);
+        });
+    }
+
     [TestCase(DrillExecutionMode.IndividualCommands, "Each move called separately, about every 2 s")]
     [TestCase(DrillExecutionMode.ContinuousSequence, "One flowing sequence, called by the coach")]
     [TestCase(DrillExecutionMode.CoachPacedRepetition, "Coach repeats it about every 6 s")]

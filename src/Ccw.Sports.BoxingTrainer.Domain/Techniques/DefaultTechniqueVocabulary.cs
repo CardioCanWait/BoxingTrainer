@@ -86,7 +86,6 @@ internal static class DefaultTechniqueVocabulary
         Move(list, "step-forward", 40, Beginner, true, StanceEffect.None);
         Move(list, "pivot", 30, Intermediate, false, StanceEffect.None);
         Move(list, "sidestep", 30, Intermediate, false, StanceEffect.None);
-        Move(list, "switch-stance", 10, Advanced, false, StanceEffect.Changes);
 
         // Conditioning.
         Conditioning(list, "sprawl", 20, Beginner);

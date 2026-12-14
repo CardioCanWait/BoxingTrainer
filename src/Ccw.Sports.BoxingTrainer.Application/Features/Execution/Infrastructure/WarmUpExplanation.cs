@@ -1,6 +1,8 @@
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
 
@@ -20,8 +22,9 @@ internal sealed class WarmUpExplanation
     public AudioFragmentKey? Next => _next < _parts.Count ? _parts[_next] : null;
 
     /// <summary>The explanation for a workout; empty when switched off or when the workout has no called combinations.</summary>
-    public static WarmUpExplanation For(WorkoutPlan plan, bool enabled) =>
-        new(enabled && plan.Rounds.Any(r => r.Drills.Any(d => d.ExecutionMode == DrillExecutionMode.CalledCombination)) ? PureWarmUpExplanation.Parts() : []);
+    public static WarmUpExplanation For(WorkoutPlan plan, bool enabled, TechniqueCueStyle cueStyle, FighterStance stance) =>
+        new(enabled && plan.Rounds.Any(r => r.Drills.Any(d => d.ExecutionMode == DrillExecutionMode.CalledCombination
+            && PureDrillCuePlan.Create(d, cueStyle, stance).Units.Count > 0)) ? PureWarmUpExplanation.Parts() : []);
 
     /// <summary>The next part was told to its end.</summary>
     public void Told() => _next++;

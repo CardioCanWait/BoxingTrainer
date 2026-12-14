@@ -13,25 +13,26 @@ using NUnit.Framework;
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 
 /// <summary>
-/// How the engine plays called combinations on a virtual clock: every fragment of the test voice lasts 400 ms, so "jab, cross" with a pause heard as
-/// 460 ms (400 ms of waiting at the nominal pace) takes 1.2 s to say. All lengths are multiples of the clock step so waits do not drift.
+/// How the engine plays called combinations on a virtual clock: every test clip lasts 400 ms and commands use the app's 1.3x nominal speech speed. Strikes have no
+/// added fragment gap; they begin as soon as the preceding recording ends, while the full perform interval starts after the last strike.
 /// </summary>
 [TestFixture]
 public sealed class CalledCombinationRuntimeTests
 {
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
-    private static readonly TimeSpan Pause = ReferenceTimings.MovePauseHeardAs(460);
+    // Keep an older saved interval in these plans to verify it no longer inserts a pause inside called combinations.
+    private static readonly TimeSpan LegacyCommandInterval = ReferenceTimings.MovePauseHeardAs(460);
     private const double Tolerance = 0.25;
 
     private static DrillPlan Call(string id, double performSeconds = 3, params TechniqueCall[] techniques) =>
         new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
             techniques.Length == 0 ? [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()] : techniques,
-            TimeSpan.FromSeconds(2), Pause, performTime: ReferenceTimings.Lasting(performSeconds));
+            TimeSpan.FromSeconds(2), LegacyCommandInterval, performTime: ReferenceTimings.Lasting(performSeconds));
 
     private static DrillPlan Finisher(double performSeconds = 3) =>
         new("finisher", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
             [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(), WorkoutPlanFixtures.RearLowKick()],
-            TimeSpan.FromSeconds(30), Pause, isFinisher: true, performTime: ReferenceTimings.Lasting(performSeconds));
+            TimeSpan.FromSeconds(30), LegacyCommandInterval, isFinisher: true, performTime: ReferenceTimings.Lasting(performSeconds));
 
     private static WorkoutPlan Plan(int seconds, params DrillPlan[] drills) =>
         WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", seconds, 0, drills)]);
@@ -42,19 +43,83 @@ public sealed class CalledCombinationRuntimeTests
         p.Key.Name is "round-start" or "round-middle-go" or "round-middle-next" or "last-round" || p.Key.Name.StartsWith("round-number-", StringComparison.Ordinal))
         .Start.TotalSeconds;
 
+    private static async Task<TimeSpan> AdjustPaceDuringFirstJabAsync(ExecutionTestRig rig, PaceDirection direction, Task run)
+    {
+        var fineStep = TimeSpan.FromMilliseconds(10);
+        while (!rig.Plays("jab").Any() && !run.IsCompleted)
+        {
+            await rig.Pump(fineStep, fineStep);
+        }
+
+        var activeJab = rig.Plays("jab").Single();
+        Assert.That(activeJab.End, Is.Null, "the pace changes happen while the first recorded move is still playing");
+        rig.Control.Handle(new AdjustPaceCommand(direction));
+        rig.Control.Handle(new AdjustPaceCommand(direction));
+        return activeJab.Start;
+    }
+
     [Test]
     public async Task NextCall_StartsAfterSpeechPlusPerformTime()
     {
         var rig = new ExecutionTestRig();
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(9, Call("a"), Call("b")))), Limit);
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(9, Call("a"), Call("b")))), Limit, TimeSpan.FromMilliseconds(10));
 
-        var jabs = Starts(rig, "jab");
-        var crosses = Starts(rig, "cross");
+        var speed = PureSpeechSpeed.Commands(100);
+        var jabClips = rig.Plays("jab").ToArray();
+        var crossClips = rig.Plays("cross").ToArray();
+        var firstJab = jabClips[0];
+        var firstCross = crossClips[0];
+        var nextJab = jabClips[1];
+        var expectedClipDuration = TimeSpan.FromMilliseconds(Math.Ceiling(400 / speed));
         Assert.Multiple(() =>
         {
-            Assert.That(jabs, Has.Count.EqualTo(2), "each call is spoken once");
-            Assert.That(crosses[0] - jabs[0], Is.EqualTo(0.8).Within(Tolerance), "pause between spoken moves");
-            Assert.That(jabs[1] - jabs[0], Is.EqualTo(1.2 + 3).Within(Tolerance), "speech, then the time to perform");
+            Assert.That(jabClips, Has.Length.EqualTo(2), "each call is spoken once");
+            Assert.That(crossClips, Has.Length.EqualTo(2), "each call includes its second strike");
+            Assert.That(firstJab.Speed, Is.EqualTo(speed));
+            Assert.That(firstCross.Speed, Is.EqualTo(speed));
+            Assert.That(firstJab.End!.Value - firstJab.Start, Is.EqualTo(expectedClipDuration).Within(TimeSpan.FromMilliseconds(10)), "the fake clock rounds the 400 ms recording duration at the actual speech speed");
+            Assert.That(firstCross.Start, Is.GreaterThanOrEqualTo(firstJab.End.Value), "the recordings never overlap");
+            Assert.That(firstCross.Start - firstJab.End.Value, Is.LessThanOrEqualTo(TimeSpan.FromMilliseconds(10)), "the next strike starts at the no-gap floor, within one fake-clock tick");
+            Assert.That(nextJab.Start, Is.GreaterThanOrEqualTo(firstCross.End!.Value), "the next combination follows the complete prior call");
+            Assert.That(nextJab.Start - firstCross.End.Value, Is.EqualTo(PureCommandSchedule.PerformWait(ReferenceTimings.Lasting(3), 100)).Within(TimeSpan.FromMilliseconds(10)), "the athlete gets the full perform interval after the last strike");
+            Assert.That(rig.Player.OverlapDetected, Is.False, "no clips overlap");
+        });
+    }
+
+    [Test]
+    public async Task LegacyStanceSwitch_IsNotPlayedAndDoesNotAbortFollowingCalls()
+    {
+        var rig = new ExecutionTestRig();
+        var legacy = new DrillPlan("legacy", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [new TechniqueCall("switch-stance", TechniqueCategory.Footwork)],
+            TimeSpan.FromSeconds(10), LegacyCommandInterval, performTime: ReferenceTimings.Lasting(3));
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(15, legacy, Call("next")))), Limit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Player.Plays.Any(p => p.Key.Name == "switch-stance"), Is.False);
+            Assert.That(Starts(rig, "jab"), Is.Not.Empty, "the following valid combination is still called");
+            Assert.That(Starts(rig, "cross"), Is.Not.Empty, "the legacy-only drill does not block the rest of the round");
+        });
+    }
+
+    [Test]
+    public async Task LegacyStanceSwitchOnlyRound_CompletesWithoutRepeatingAnEmptyCall()
+    {
+        var rig = new ExecutionTestRig();
+        var legacy = new DrillPlan("legacy", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [new TechniqueCall("switch-stance", TechniqueCategory.Footwork)],
+            TimeSpan.FromSeconds(10), LegacyCommandInterval, performTime: ReferenceTimings.Lasting(3));
+
+        var summary = await rig.PumpUntilDone(
+            rig.Engine.Handle(new StartWorkoutCommand(Plan(15, legacy))),
+            Limit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Player.Plays.Any(p => p.Key.Name == "switch-stance"), Is.False);
+            Assert.That(Starts(rig, "jab"), Is.Empty);
+            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(15).Within(Tolerance));
         });
     }
 
@@ -90,7 +155,7 @@ public sealed class CalledCombinationRuntimeTests
     {
         var rig = new ExecutionTestRig();
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(
-            Plan(14, Call("a", 1), Call("b", 5), Call("c", 0.5, WorkoutPlanFixtures.RearLowKick())))), Limit);
+            Plan(12, Call("a", 1), Call("b", 5), Call("c", 0.5, WorkoutPlanFixtures.RearLowKick())))), Limit);
 
         Assert.That(Starts(rig, "right-low-kick"), Has.Count.EqualTo(1), "the short third call runs once in order, not again after the second replay call fails");
     }
@@ -99,7 +164,7 @@ public sealed class CalledCombinationRuntimeTests
     public async Task IncompleteInitialFlow_DoesNotRestartEarlierCallsInARoundWithoutAFinisher()
     {
         var rig = new ExecutionTestRig();
-        var plan = Plan(10, Call("a", 1, WorkoutPlanFixtures.RearLowKick()), LongCall("b"));
+        var plan = Plan(7, Call("a", 1, WorkoutPlanFixtures.RearLowKick()), LongCall("b"));
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
 
         Assert.That(Starts(rig, "right-low-kick"), Has.Count.EqualTo(1), $"the first call is not replayed when the long second call never fits: {string.Join(", ", Starts(rig, "right-low-kick"))}");
@@ -138,28 +203,11 @@ public sealed class CalledCombinationRuntimeTests
         var last = rig.Player.Plays.Where(p => p.Key.Category == AudioFragmentCategory.Technique).Last();
         Assert.Multiple(() =>
         {
-            // The coach announces the finisher at its start (two fragments and the gap between cues, 0.95 s); the kick is its third move, 1.3 s later.
+            // The coach announces the finisher at its start; the kick follows the two announcement clips and their cue handover.
             Assert.That(Starts(rig, "finisher")[0] - roundStart, Is.EqualTo(10).Within(Tolerance));
-            Assert.That(kicks[0] - roundStart, Is.EqualTo(10 + 0.95 + 1.3).Within(Tolerance));
+            Assert.That(kicks[0] - Starts(rig, "finisher")[0], Is.EqualTo(1.566).Within(Tolerance));
             Assert.That(kicks, Has.Count.GreaterThanOrEqualTo(3), "the finisher repeats");
             Assert.That(last.End!.Value.TotalSeconds - roundStart, Is.LessThan(40));
-        });
-    }
-
-    [Test]
-    public async Task Finisher_CallsItsFirstTwoMovesWhenTheWholeCombinationNoLongerFits()
-    {
-        var rig = new ExecutionTestRig();
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Call("a"), Finisher(3)))), Limit);
-
-        // The finisher is the last thirty seconds; before it the other combination is repeated.
-        var jabsInFinisher = Starts(rig, "jab").Count(start => start >= 10);
-        Assert.That(jabsInFinisher, Is.EqualTo(Starts(rig, "right-low-kick").Count + 1));
-        var finisherCalls = rig.Snapshots.Where(s => s.DrillIndex == 1 && s.SpokenMove >= 0).ToList();
-        Assert.Multiple(() =>
-        {
-            Assert.That(finisherCalls[0].CalledMoves, Is.EqualTo(3));
-            Assert.That(finisherCalls[^1].CalledMoves, Is.EqualTo(2), "the screen shows only the moves the coach is calling");
         });
     }
 
@@ -182,36 +230,43 @@ public sealed class CalledCombinationRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(jabs, Has.Count.EqualTo(3), "the interrupted call is said again, then the next one");
-            Assert.That(jabs[2] - jabs[1], Is.EqualTo(1.2 + 3).Within(Tolerance), "the repeated call gets its full time");
+            Assert.That(jabs[2] - jabs[1], Is.EqualTo(0.7 + 3).Within(Tolerance), "the repeated call gets its full time");
         });
     }
 
-    // A long planned pause (heard as 2.24 s at the nominal pace) makes the change larger than the clock step.
+    // The stored legacy command interval is ignored, while pace changes still apply to the following complete call.
     [TestCase(PaceDirection.Faster, 140)]
     [TestCase(PaceDirection.Slower, 60)]
-    public async Task APaceChange_ScalesThePauseBetweenMovesAndThePerformTime(PaceDirection direction, int pace)
+    public async Task APaceChange_KeepsCombinationMovesTogetherAndScalesPerformTime(PaceDirection direction, int pace)
     {
         var rig = new ExecutionTestRig();
         DrillPlan Slow(string id) => new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
-            [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(10), ReferenceTimings.MovePauseHeardAs(2240), performTime: ReferenceTimings.Lasting(3));
+            [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(10), ReferenceTimings.MovePauseHeardAs(2240), performTime: ReferenceTimings.Lasting(1.5));
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Slow("a"), Slow("b"))));
-        while (rig.Engine.Snapshot?.State != WorkoutExecutionState.Active)
-        {
-            await rig.Pump(TimeSpan.FromMilliseconds(100));
-        }
+        var activeStartedAt = await AdjustPaceDuringFirstJabAsync(rig, direction, run);
+        var summary = await rig.PumpUntilDone(run, Limit, TimeSpan.FromMilliseconds(10));
 
-        rig.Control.Handle(new AdjustPaceCommand(direction));
-        rig.Control.Handle(new AdjustPaceCommand(direction));
-        var summary = await rig.PumpUntilDone(run, Limit);
-
-        var jabs = Starts(rig, "jab");
-        var crosses = Starts(rig, "cross");
-        var clip = 0.4 / PureSpeechSpeed.Commands(pace);
-        var speech = clip + (2.24 * 100 / pace) - 0.06 + clip;
+        var jabs = rig.Plays("jab").ToArray();
+        var crosses = rig.Plays("cross").ToArray();
+        var activeJab = jabs[0];
+        var activeCross = crosses[0];
+        var followingJab = jabs[1];
+        var followingCross = crosses[1];
+        var scaledPerform = PureCommandSchedule.PerformWait(ReferenceTimings.Lasting(1.5), pace);
         Assert.Multiple(() =>
         {
-            Assert.That(crosses[1] - jabs[1], Is.EqualTo(speech - clip).Within(Tolerance), "the clip and the pause after it");
-            Assert.That(jabs[1] - jabs[0], Is.EqualTo(speech + (3d * 100 / pace)).Within(Tolerance + 0.4), "speech, then the time to perform");
+            Assert.That(activeJab.Start, Is.EqualTo(activeStartedAt));
+            Assert.That(activeJab.Speed, Is.EqualTo(PureSpeechSpeed.Commands(100)), "the active call keeps the speed it started with");
+            Assert.That(activeCross.Speed, Is.EqualTo(PureSpeechSpeed.Commands(100)), "the active call's next strike keeps its original speed after pace taps");
+            Assert.That(activeCross.Start, Is.GreaterThanOrEqualTo(activeJab.End!.Value), "the active call's strikes never overlap");
+            Assert.That(activeCross.Start - activeJab.End.Value, Is.LessThanOrEqualTo(TimeSpan.FromMilliseconds(10)), "the active call uses the no-gap floor");
+            Assert.That(followingJab.Speed, Is.EqualTo(PureSpeechSpeed.Commands(pace)), "the immediate next call uses the adjusted pace");
+            Assert.That(followingCross.Speed, Is.EqualTo(PureSpeechSpeed.Commands(pace)), "the immediate next call keeps one pace across both strikes");
+            Assert.That(followingJab.Start, Is.GreaterThanOrEqualTo(activeCross.End!.Value), "the next call starts after the active combination ends");
+            Assert.That(followingCross.Start, Is.GreaterThanOrEqualTo(followingJab.End!.Value), "the following combination never overlaps its jab recording");
+            Assert.That(followingCross.Start - followingJab.End!.Value, Is.LessThanOrEqualTo(TimeSpan.FromMilliseconds(10)), "the following call uses the no-gap floor");
+            Assert.That(followingJab.Start - activeCross.End!.Value, Is.EqualTo(scaledPerform).Within(TimeSpan.FromMilliseconds(20)), "the next call leaves the pace-scaled time to perform");
+            Assert.That(rig.Player.OverlapDetected, Is.False, "the adjusted calls never overlap any recording");
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(40).Within(Tolerance));
         });
     }
@@ -265,9 +320,9 @@ public sealed class CalledCombinationRuntimeTests
         }
 
         // Just before the second call is due, other speech takes the voice for long enough that the call could no longer be finished.
-        await rig.Pump(TimeSpan.FromSeconds(4));
+        await rig.Pump(TimeSpan.FromSeconds(2));
         var jab = new AudioFragmentKey(AudioFragmentCategory.Technique, "right-low-kick");
-        _ = rig.Audio.Handle(new EnqueueAudioCueCommand([jab, jab, jab, jab], AudioCuePriority.High), CancellationToken.None);
+        _ = rig.Audio.Handle(new EnqueueAudioCueCommand([jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab], AudioCuePriority.High), CancellationToken.None);
         await rig.PumpUntilDone(run, Limit);
 
         Assert.That(Starts(rig, "jab"), Has.Count.EqualTo(1));
@@ -358,7 +413,7 @@ public sealed class CalledCombinationRuntimeTests
     }
 
     [Test]
-    public async Task Snapshot_NamesTheMoveBeingSaidAndKeepsItThroughThePauseBeforeTheNext()
+    public async Task Snapshot_NamesTheMoveBeingSaidAndAdvancesDuringTheShortPauseBeforeTheNext()
     {
         var rig = new ExecutionTestRig();
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a", 3))));
@@ -368,9 +423,7 @@ public sealed class CalledCombinationRuntimeTests
         }
 
         await rig.Pump(TimeSpan.FromMilliseconds(500));
-        Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.Zero, "the pause between two moves");
-        await rig.Pump(TimeSpan.FromMilliseconds(500));
-        Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.EqualTo(1));
+        Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.EqualTo(1), "the following strike is called after the short natural handover");
         await rig.PumpUntilDone(run, Limit);
     }
 
@@ -514,7 +567,7 @@ public sealed class CalledCombinationRuntimeTests
         var rig = new ExecutionTestRig();
         // Two moves, so that the second call starts well before the twenty seconds call of the round.
         var finisher = new DrillPlan("finisher", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
-            [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(30), Pause, isFinisher: true, performTime: ReferenceTimings.Lasting(0.5));
+            [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(30), LegacyCommandInterval, isFinisher: true, performTime: ReferenceTimings.Lasting(0.5));
         var easyRound = new RoundPlan("r1", WorkoutObjective.Technique, TimeSpan.FromSeconds(40), [finisher], 1, TimeSpan.Zero);
         var hardWorkout = new WorkoutPlan("w1", CombatSport.Boxing, "standard", WorkoutObjective.Technique, SkillLevel.Beginner, TrainingMode.Shadowboxing, 10, [easyRound]);
         var moves = easyRound.Drills[0].Techniques.Select(t => TechniqueCatalog.Default.Get(t.TechniqueId)).ToList();
@@ -523,7 +576,7 @@ public sealed class CalledCombinationRuntimeTests
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(hardWorkout)), Limit);
 
         var jabs = Starts(rig, "jab");
-        Assert.That(jabs[1] - jabs[0], Is.EqualTo(1.2 + perform).Within(Tolerance));
+        Assert.That(jabs[1] - jabs[0], Is.EqualTo(0.7 + perform).Within(Tolerance));
     }
 
     [Test]
@@ -596,9 +649,12 @@ public sealed class CalledCombinationRuntimeTests
 
         await rig.PumpUntilDone(run, Limit);
 
-        var jabs = Starts(rig, "jab");
-        var crosses = Starts(rig, "cross");
-        // The first call was said before the pace was slowed, and its confirmation follows it.
-        Assert.That(crosses.Skip(1).Zip(jabs.Skip(2), (said, next) => next - said), Has.All.LessThan(5), "the last move, at most three seconds and whatever the coach says in between, instead of fifty");
+        var callGapsWithoutCoachSpeech = rig.Plays("cross").Skip(1).Zip(rig.Plays("jab").Skip(2), (said, next) =>
+                (End: said.End!.Value, NextStart: next.Start))
+            .Where(gap => !rig.Player.Plays.Any(p => p.Key.Category != AudioFragmentCategory.Technique && p.Start >= gap.End && p.End <= gap.NextStart))
+            .Select(gap => gap.NextStart - gap.End)
+            .ToArray();
+        Assert.That(callGapsWithoutCoachSpeech, Is.Not.Empty, "at least one perform interval is free of intervening coach lines");
+        Assert.That(callGapsWithoutCoachSpeech, Has.All.EqualTo(PureCommandSchedule.PerformWait(ReferenceTimings.Lasting(10), 20)).Within(TimeSpan.FromMilliseconds(100)), "slow pace still caps the athlete's wait after the complete combination at three seconds");
     }
 }

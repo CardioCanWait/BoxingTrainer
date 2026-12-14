@@ -7,8 +7,8 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Workouts;
 /// (<see cref="DrillExecutionMode"/>), its duration and timing intentions. Timing is expressed as intentions
 /// (command spacing, repeat cadence) rather than audio timestamps so the runtime can apply Slower/Faster pace changes
 /// to future scheduling. A <see cref="DrillExecutionMode.CalledCombination"/> drill additionally carries the time left to perform the combination after
-/// it was spoken; its <see cref="CommandInterval"/> is the pause between the spoken moves and its <see cref="Duration"/> the planned slot (the engine
-/// measures the real speech). The drill never counts repetitions. Immutable and validated; compared structurally.
+/// it was spoken; its <see cref="CommandInterval"/> is retained for saved-plan compatibility while playback speaks the moves without an added pause, and its
+/// <see cref="Duration"/> is the planned slot (the engine measures the real speech). The drill never counts repetitions. Immutable and validated; compared structurally.
 /// </summary>
 public sealed record DrillPlan : IEquatable<DrillPlan>
 {
@@ -18,7 +18,7 @@ public sealed record DrillPlan : IEquatable<DrillPlan>
     /// <param name="executionMode">How the coach delivers the drill.</param>
     /// <param name="techniques">Ordered, non-empty technique sequence (snapshot is taken).</param>
     /// <param name="duration">Time allotted to the whole drill.</param>
-    /// <param name="commandInterval">Intended spacing between announced techniques (not larger than the duration).</param>
+    /// <param name="commandInterval">Intended spacing between announced techniques (not larger than the duration); retained but not inserted between strikes in called combinations.</param>
     /// <param name="repeatInterval">Cadence at which the coach repeats the combination; required for coach-paced repetition and forbidden otherwise.</param>
     /// <param name="isFinisher">Whether this is a short high-effort finisher.</param>
     /// <param name="performTime">Time left to perform the combination after it was spoken; required for called combinations and forbidden otherwise.</param>

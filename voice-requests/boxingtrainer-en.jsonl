@@ -34,15 +34,12 @@
 {"id": "technique.step-forward", "text": "Step forward", "output": "voices/en-us-coach/technique/step-forward.mp3"}
 {"id": "technique.pivot", "text": "Pivot", "output": "voices/en-us-coach/technique/pivot.mp3"}
 {"id": "technique.sidestep", "text": "Sidestep", "output": "voices/en-us-coach/technique/sidestep.mp3"}
-{"id": "technique.switch-stance", "text": "Switch stance", "output": "voices/en-us-coach/technique/switch-stance.mp3"}
 {"id": "technique.sprawl", "text": "Sprawls", "output": "voices/en-us-coach/technique/sprawl.mp3"}
 {"id": "technique.pushup", "text": "Push-ups", "output": "voices/en-us-coach/technique/pushup.mp3"}
 {"id": "technique.squat-jump", "text": "Squat jumps", "output": "voices/en-us-coach/technique/squat-jump.mp3"}
 {"id": "technique.mountain-climber", "text": "Mountain climbers", "output": "voices/en-us-coach/technique/mountain-climber.mp3"}
 {"id": "technique.burpee", "text": "Burpees", "output": "voices/en-us-coach/technique/burpee.mp3"}
 {"id": "instruction.keep-guard-up", "text": "Hands up!", "output": "voices/en-us-coach/instruction/keep-guard-up.mp3"}
-{"id": "instruction.reset-stance", "text": "Reset your stance", "output": "voices/en-us-coach/instruction/reset-stance.mp3"}
-{"id": "instruction.switch-stance", "text": "Switch stance", "output": "voices/en-us-coach/instruction/switch-stance.mp3"}
 {"id": "instruction.combine", "text": "Combine", "output": "voices/en-us-coach/instruction/combine.mp3"}
 {"id": "instruction.breathe", "text": "Breathe", "output": "voices/en-us-coach/instruction/breathe.mp3"}
 {"id": "instruction.move-around", "text": "Keep moving", "output": "voices/en-us-coach/instruction/move-around.mp3"}

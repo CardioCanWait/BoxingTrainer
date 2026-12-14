@@ -11,8 +11,6 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 /// </summary>
 public sealed class VoiceSampleService(AudioInstructionService audio, VoiceCueStyleService style, ActiveWorkoutRegistry workouts)
 {
-    private static readonly TimeSpan MovePause = TimeSpan.FromMilliseconds(540);
-
     /// <summary>Plays the sample; the task completes when it has been spoken or was not played.</summary>
     public async Task Handle(PlayVoiceSampleCommand command, CancellationToken ct = default)
     {
@@ -24,6 +22,6 @@ public sealed class VoiceSampleService(AudioInstructionService audio, VoiceCueSt
 
         audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
         var sample = PureVoiceSample.Fragments(style.Handle(new GetVoiceCueStyleQuery()));
-        await audio.Handle(new EnqueueAudioCueCommand(sample, FragmentGap: MovePause), ct).ConfigureAwait(false);
+        await audio.Handle(new EnqueueAudioCueCommand(sample, FragmentGap: TimeSpan.Zero), ct).ConfigureAwait(false);
     }
 }

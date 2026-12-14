@@ -79,9 +79,13 @@ public sealed class CoachLineRuntimeTests
     public async Task CalledRound_EncouragesBetweenCalls()
     {
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 120)]));
-        string[] cheers = ["good", "keep-guard-up", "move-around", "stay-sharp", "breathe", "keep-going", "reset-stance"];
+        string[] cheers = ["good", "keep-guard-up", "move-around", "stay-sharp", "breathe", "keep-going"];
 
-        Assert.That(rig.Player.Plays.Count(p => cheers.Contains(p.Key.Name)), Is.InRange(2, 6));
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Player.Plays.Count(p => cheers.Contains(p.Key.Name)), Is.InRange(2, 6));
+            Assert.That(rig.Player.Plays.Any(p => p.Key.Name == "reset-stance"), Is.False);
+        });
     }
 
     [Test]
@@ -201,7 +205,7 @@ public sealed class CoachLineRuntimeTests
     [Test]
     public async Task SlowEncouragement_NeverDelaysTheFinisher()
     {
-        var slow = new[] { "good", "keep-going", "stay-sharp", "keep-guard-up", "move-around", "breathe", "reset-stance" }.ToDictionary(n => n, _ => 6000);
+        var slow = new[] { "good", "keep-going", "stay-sharp", "keep-guard-up", "move-around", "breathe" }.ToDictionary(n => n, _ => 6000);
         var rig = new ExecutionTestRig(slow);
         var plan = WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 40, 0, Call("a"), Call("f", finisher: true))]);
 

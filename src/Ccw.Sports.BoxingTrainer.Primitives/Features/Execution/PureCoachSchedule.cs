@@ -97,7 +97,6 @@ public static class PureCoachSchedule
             PureAudioVocabulary.ForInstruction(AudioInstructionCue.KeepGuardUp),
             PureAudioVocabulary.ForInstruction(AudioInstructionCue.MoveAround),
             PureAudioVocabulary.ForInstruction(AudioInstructionCue.Breathe),
-            PureAudioVocabulary.ForInstruction(AudioInstructionCue.ResetStance),
         ];
         return (gap, phrases[random.NextInt(phrases.Length)]);
     }

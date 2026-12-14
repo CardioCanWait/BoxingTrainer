@@ -37,12 +37,12 @@ public sealed class PureSpokenTechniquesTests
             Names(TechniqueCueStyle.Names, FighterStance.Southpaw, "jab", "cross", "lead-hook", "lead-uppercut"),
             Is.EqualTo(new[] { "technique.jab", "technique.cross", "technique.hook", "technique.right-uppercut" }));
 
-    [TestCase(FighterStance.Orthodox, "technique.right-hook")]
-    [TestCase(FighterStance.Southpaw, "technique.left-hook")]
-    public void Names_LeadAfterStanceSwitch_IsOnTheOtherSide(FighterStance stance, string expected) =>
+    [TestCase(FighterStance.Orthodox, "technique.left-hook")]
+    [TestCase(FighterStance.Southpaw, "technique.right-hook")]
+    public void Names_LeadAfterFootwork_RemainsOnTheOriginalSide(FighterStance stance, string expected) =>
         Assert.That(
-            Names(TechniqueCueStyle.Names, stance, "switch-stance", "lead-hook"),
-            Is.EqualTo(new[] { "technique.switch-stance", expected }));
+            Names(TechniqueCueStyle.Names, stance, "sidestep", "lead-hook"),
+            Is.EqualTo(new[] { "technique.sidestep", expected }));
 
     [Test]
     public void SidedKeys_AreALeftAndARightClipPerFamily() =>
@@ -97,13 +97,9 @@ public sealed class PureSpokenTechniquesTests
         Assert.That(Names(TechniqueCueStyle.Names, "slip", "step-back", "lead-hook"), Is.EqualTo(new[] { "technique.slip", "technique.step-back", "technique.left-hook" }));
 
     [Test]
-    public void Names_SwitchStanceFlipsTrackedSide()
+    public void Names_SidestepDoesNotChangeTrackedSide()
     {
-        // After the jab (lead) and a stance switch the jab hand is the rear one, so the tracked side becomes rear:
-        // a lead-hook is then on the opposite side -> bare.
-        Assert.That(Names(TechniqueCueStyle.Names, "jab", "switch-stance", "lead-hook"), Is.EqualTo(new[] { "technique.jab", "technique.switch-stance", "technique.hook" }));
-        // Tracked becomes rear; a rear-hook is the same side -> explicit.
-        Assert.That(Names(TechniqueCueStyle.Names, "jab", "switch-stance", "rear-hook"), Is.EqualTo(new[] { "technique.jab", "technique.switch-stance", "technique.left-hook" }));
+        Assert.That(Names(TechniqueCueStyle.Names, "jab", "sidestep", "lead-hook"), Is.EqualTo(new[] { "technique.jab", "technique.sidestep", "technique.left-hook" }));
     }
 
     [Test]
@@ -137,13 +133,13 @@ public sealed class PureSpokenTechniquesTests
         Assert.That(Names(TechniqueCueStyle.Names), Is.Empty);
 
     [Test]
-    public void Resolve_UnknownTechniqueId_PassesThroughAndDoesNotChangeSide()
+    public void Resolve_UnknownTechniqueId_IsSkippedAndDoesNotChangeSide()
     {
         var calls = new[] { new TechniqueCall("mystery-move", TechniqueCategory.Footwork), Call("lead-hook") };
 
         var keys = PureSpokenTechniques.Resolve(calls, TechniqueCueStyle.Names, FighterStance.Orthodox, TechniqueCatalog.Default).Select(k => k.Value).ToArray();
 
-        Assert.That(keys, Is.EqualTo(new[] { "technique.mystery-move", "technique.left-hook" }));
+        Assert.That(keys, Is.EqualTo(new[] { "technique.left-hook" }));
     }
 
     [Test]

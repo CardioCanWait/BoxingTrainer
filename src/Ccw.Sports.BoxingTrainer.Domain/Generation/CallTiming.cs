@@ -4,13 +4,11 @@ using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 namespace Ccw.Sports.BoxingTrainer.Domain.Generation;
 
 /// <summary>
-/// Timing of a called combination. The time to perform starts when the coach stops speaking and is made of recalling the combination (a base plus a bit per
+/// Timing estimates for a called combination. The time to perform starts after the last strike and is made of recalling the combination (a base plus a bit per
 /// move), throwing every move out and back to guard (slower for lower skill levels) and a reset that gets shorter with intensity; a repeat of a combination
-/// the athlete already knows needs only a short recall. The pause between spoken moves is longest for beginners so a call can be followed. The called round
-/// generator uses these values to build drills, and the execution engine honours them. All results are whole multiples of 100 ms. Pure and deterministic.
-/// The values are coaching estimates, not measurements. The pause between moves and the time to perform are reference timings: the normal pace of a workout
-/// runs <see cref="NominalSpeedUp"/> times faster than them (<see cref="AtNominalPace"/>), which the engine applies while running and the generator while
-/// planning how many calls a round holds.
+/// the athlete already knows needs only a short recall. Planned speech assumes 400 ms per strike and no added pause between strikes. The called round generator
+/// uses these estimates to build drills. All results are whole multiples of 100 ms. Pure and deterministic. The values are coaching estimates, not measurements;
+/// perform time is a reference timing that the normal workout pace scales by <see cref="NominalSpeedUp"/> through <see cref="AtNominalPace"/>.
 /// </summary>
 public static class CallTiming
 {
@@ -24,7 +22,7 @@ public static class CallTiming
     public static TimeSpan AtNominalPace(TimeSpan reference) =>
         TimeSpan.FromMilliseconds(Math.Round(reference.TotalMilliseconds / NominalSpeedUp, MidpointRounding.AwayFromZero));
 
-    /// <summary>Pause between two spoken moves of one combination.</summary>
+    /// <summary>Legacy spacing stored in <see cref="DrillPlan.CommandInterval"/> for saved-plan compatibility; playback does not insert it between strikes.</summary>
     public static TimeSpan MovePause(SkillLevel skill) => TimeSpan.FromMilliseconds(skill switch
     {
         SkillLevel.Beginner => 450,
@@ -33,13 +31,13 @@ public static class CallTiming
     });
 
     /// <summary>
-    /// Speech length assumed while planning: 0.4 s per move plus the pauses at the normal pace, rounded to 100 ms. It is deliberately shorter than real voice
+    /// Speech length assumed while planning: 0.4 s per move with no added inter-strike pause, rounded to 100 ms. It is deliberately shorter than real voice
     /// clips so that a planned round holds spare calls; the engine starts only those that can still be finished.
     /// </summary>
-    public static TimeSpan PlannedSpeech(int moves, SkillLevel skill)
+    public static TimeSpan PlannedSpeech(int moves)
     {
         Guard.InRange(moves, 1, int.MaxValue, nameof(moves));
-        var milliseconds = (PlannedSpeechPerMoveMs * moves) + (AtNominalPace(MovePause(skill)).TotalMilliseconds * (moves - 1));
+        var milliseconds = PlannedSpeechPerMoveMs * moves;
         return TimeSpan.FromMilliseconds(Math.Round(milliseconds / 100d, MidpointRounding.AwayFromZero) * 100d);
     }
 

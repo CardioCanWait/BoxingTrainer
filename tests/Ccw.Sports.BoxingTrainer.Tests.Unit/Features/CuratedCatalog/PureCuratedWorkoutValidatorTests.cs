@@ -111,6 +111,20 @@ public sealed class PureCuratedWorkoutValidatorTests
     }
 
     [Test]
+    public void Validate_RejectsRemovedStanceSwitchFromLegacyWorkout()
+    {
+        var drill = new DrillPlan("legacy", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [new TechniqueCall("switch-stance", TechniqueCategory.Footwork)], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450),
+            performTime: TimeSpan.FromSeconds(4));
+        var plan = WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", drills: [drill])]);
+        var bytes = CuratedCatalogFixtures.WorkoutBytes(plan);
+
+        var result = PureCuratedWorkoutValidator.Validate(CuratedCatalogFixtures.EntryFor(bytes), bytes);
+
+        Assert.That(result.Failure, Is.EqualTo(CuratedWorkoutFailure.UnsupportedTechnique));
+    }
+
+    [Test]
     public void Validate_RejectsUnsupportedTechniqueInCoolDown()
     {
         var round = WorkoutPlanFixtures.Round("r1", drills: WorkoutPlanFixtures.CalledDrill("r1-call"));

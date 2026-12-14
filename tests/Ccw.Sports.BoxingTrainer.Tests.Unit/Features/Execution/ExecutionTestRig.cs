@@ -179,11 +179,12 @@ internal sealed class ExecutionTestRig
     }
 
     /// <summary>Pumps until <paramref name="task"/> completes, at most <paramref name="limit"/> of virtual time.</summary>
-    public async Task<T> PumpUntilDone<T>(Task<T> task, TimeSpan limit)
+    public async Task<T> PumpUntilDone<T>(Task<T> task, TimeSpan limit, TimeSpan? stepSize = null)
     {
-        for (var done = TimeSpan.Zero; !task.IsCompleted && done < limit; done += TimeSpan.FromMilliseconds(100))
+        var step = stepSize ?? TimeSpan.FromMilliseconds(100);
+        for (var done = TimeSpan.Zero; !task.IsCompleted && done < limit; done += step)
         {
-            await Pump(TimeSpan.FromMilliseconds(100), settleBeforeFirstStep: done == TimeSpan.Zero);
+            await Pump(step, step, settleBeforeFirstStep: done == TimeSpan.Zero);
         }
 
         return await task.WaitAsync(TimeSpan.FromSeconds(5));
