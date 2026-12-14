@@ -19,7 +19,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// <summary>
 /// One execution of a <see cref="WorkoutPlan"/>. It walks the blocks of the plan on a <see cref="TrainingClock"/>: the
 /// round length is fixed on that clock, drills run inside it, spoken commands go through <see cref="AudioInstructionService"/>
-/// one cue at a time, and the exercise countdown of a drill with an opening announcement starts only when that announcement
+/// one cue at a time with the user's saved added pause between commands, and the exercise countdown of a drill with an opening announcement starts only when that announcement
 /// has finished. A called combination is spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
 /// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
 /// a whole call fits; while a call is being said the snapshot names the move. Every line is spoken in the tone <see cref="PureCoachTone"/> gives it for the part of the training that is running. Exercises of thirty or twenty seconds are announced and counted down. A round exercise is started only when it gets all its time, and the calls of a round leave room for the exercises still to come. Every warm-up and cool-down exercise has a fixed slot of its own length in the block: its announcement is spoken inside it and its time calls count to the end of the slot, so the block lasts exactly its planned length. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
@@ -80,6 +80,7 @@ internal sealed class WorkoutRun
     private readonly FighterStance _stance;
     private readonly Action _workoutOver;
     private readonly WarmUpExplanation _explanation;
+    private readonly TimeSpan _commandSpacing;
     private const int PartsPerExercise = 2;
     private static readonly TimeSpan BeforeFirstPart = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan BetweenParts = TimeSpan.FromSeconds(3);
@@ -121,6 +122,7 @@ internal sealed class WorkoutRun
         Action<WorkoutExecutionSnapshot> publish,
         Action workoutOver,
         bool explainWarmUp,
+        TimeSpan commandSpacing,
         Func<CancellationToken, Task<int>>? startingPace,
         CancellationToken cancellationToken)
     {
@@ -128,6 +130,7 @@ internal sealed class WorkoutRun
         _workoutOver = workoutOver;
         _cueStyle = cueStyle;
         _stance = stance;
+        _commandSpacing = commandSpacing;
         _explanation = WarmUpExplanation.For(plan, explainWarmUp, cueStyle, stance);
         _plan = plan;
         _historyEntryId = resumeFrom?.HistoryEntryId ?? Guid.NewGuid().ToString("N");
@@ -1174,7 +1177,7 @@ internal sealed class WorkoutRun
             return true;
         }
 
-        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), TimeSpan.Zero, PureSpeechSpeed.Commands(Now().Pace)) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
+        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), _commandSpacing, PureSpeechSpeed.Commands(Now().Pace)) is not { } speech || !Fits(speech, drill.PerformTime!.Value, callsEnd)))
         {
             return false;
         }
@@ -1216,7 +1219,7 @@ internal sealed class WorkoutRun
 
             var words = Toned(cues.Units[0]);
             var pace = Now().Pace;
-            var estimate = await EstimateAsync(words, TimeSpan.Zero, PureSpeechSpeed.Commands(pace));
+            var estimate = await EstimateAsync(words, _commandSpacing, PureSpeechSpeed.Commands(pace));
             if (estimate is not { } speech)
             {
                 return called;
@@ -1232,7 +1235,7 @@ internal sealed class WorkoutRun
             // While the call waited its turn other speech may have used up the time, and the user may have changed the pace or switched between names and numbers:
             // all of it is checked again as it starts, and a dropped call is re-decided.
             var allowed = perform;
-            var (result, pausedMeanwhile) = await SpeakCallAsync(words, TimeSpan.Zero, PureSpeechSpeed.Commands(pace), () => CueStyle == style && Now().Pace == pace && Fits(speech, allowed, deadline));
+            var (result, pausedMeanwhile) = await SpeakCallAsync(words, _commandSpacing, PureSpeechSpeed.Commands(pace), () => CueStyle == style && Now().Pace == pace && Fits(speech, allowed, deadline));
             if (result.Outcome == AudioCueOutcome.Dropped || (result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
             {
                 continue;
@@ -1510,7 +1513,7 @@ internal sealed class WorkoutRun
             var maxDelay = PureCommandSchedule.ScaledInterval(cues.UnitInterval, pace);
             // A command still waiting for the voice when the user switches between names and numbers is dropped and queued again in the new style.
             var rejected = false;
-            var cue = Enqueue(unit, AudioCuePriority.Normal, maxDelay > TimeSpan.Zero ? maxDelay : null, startCondition: () =>
+            var cue = Enqueue(unit, AudioCuePriority.Normal, maxDelay > TimeSpan.Zero ? maxDelay : null, _commandSpacing, startCondition: () =>
             {
                 var current = CueStyle == style;
                 if (!current)
@@ -1570,6 +1573,7 @@ internal sealed class WorkoutRun
                 }
 
                 due = PureCommandSchedule.NextDue(lastStart, cueEnd ?? lastStart, interval, _pacePercent);
+                due += _commandSpacing;
             }
 
             // Asked of the command itself: the style may have been switched back since, and a command dropped as late was not rejected for its style.

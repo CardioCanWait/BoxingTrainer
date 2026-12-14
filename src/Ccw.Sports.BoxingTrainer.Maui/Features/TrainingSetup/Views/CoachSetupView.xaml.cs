@@ -2,7 +2,7 @@ using Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.Views;
 
-/// <summary>The coach choices used by the setup tour and the training settings page; its binding context is a <see cref="CoachSetupViewModel"/>.</summary>
+/// <summary>The coach choices used by the setup tour and training settings; the settings page can opt into showing the command pause control while onboarding keeps its focused voice choices.</summary>
 public partial class CoachSetupView : ContentView
 {
     /// <summary>Creates the view.</summary>

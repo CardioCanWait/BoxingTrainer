@@ -1,5 +1,6 @@
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
@@ -43,7 +44,8 @@ public sealed class CoachSetupViewModelTests
         manifests.ListVoicesAsync(Arg.Any<CancellationToken>()).Returns(_ => new ValueTask<IReadOnlyList<VoicePackInfo>>(ListAsync()));
         var style = new VoiceCueStyleService(_settings);
         return new CoachSetupViewModel(
-            style, new VoiceSelectionService(_settings, manifests), new VoiceSampleService(_rig.Audio, style, _rig.Registry), _navigation, Substitute.For<IAppLogger>());
+            style, new VoiceSelectionService(_settings, manifests), new VoiceSampleService(_rig.Audio, style, _rig.Registry, new CommandSpacingService(_settings)),
+            new CommandSpacingViewModel(new CommandSpacingService(_settings), Substitute.For<IAppLogger>()), _navigation, Substitute.For<IAppLogger>());
     }
 
     [Test]

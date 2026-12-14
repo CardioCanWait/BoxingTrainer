@@ -56,11 +56,19 @@ internal sealed class ExecutionTestRig
     /// <summary>Creates the rig with a voice pack that records every line in every tone, so a play shows the tone the engine asked for.</summary>
     public static ExecutionTestRig WithEveryTone() => new(null, null, new Dictionary<string, int>(), [], everyTone: true);
 
+    /// <summary>Creates a rig whose workout engine uses a saved pause between spoken commands.</summary>
+    public static ExecutionTestRig WithCommandSpacing(int milliseconds)
+    {
+        var spacing = new CommandSpacingService(new InMemorySettings());
+        spacing.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands.SaveCommandSpacingCommand(milliseconds));
+        return new(null, null, new Dictionary<string, int>(), [], commandSpacing: spacing);
+    }
+
     /// <summary>Creates the rig with the warm-up explanation, switched on unless <paramref name="explanation"/> says otherwise.</summary>
     public static ExecutionTestRig WithWarmUpExplanation(IReadOnlyDictionary<string, int>? milliseconds = null, WarmUpExplanationService? explanation = null, string? missing = null, FighterStanceService? stance = null, bool everyTone = false) =>
         new(null, stance, milliseconds ?? new Dictionary<string, int>(), missing is null ? [] : [missing], everyTone, explanation ?? new(new InMemorySettings()));
 
-    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack, bool everyTone = false, WarmUpExplanationService? explanation = null, AudioFragmentKey[]? recorded = null)
+    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack, bool everyTone = false, WarmUpExplanationService? explanation = null, AudioFragmentKey[]? recorded = null, CommandSpacingService? commandSpacing = null)
     {
         Clock = new VirtualAudioClock();
         var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds, everyTone, recorded ?? []);
@@ -73,7 +81,7 @@ internal sealed class ExecutionTestRig
         TaskLifecycle = new RecordingAppTaskRemovalPort();
         Registry = new ActiveWorkoutRegistry(TaskLifecycle);
         var registry = Registry;
-        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws, explanation);
+        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws, explanation, commandSpacing: commandSpacing);
         Control = new WorkoutControlService(registry);
         CueStyles = new WorkoutCueStyleService(registry, voiceCueStyle);
         Recovery = new WorkoutRecoveryService(Checkpoints);

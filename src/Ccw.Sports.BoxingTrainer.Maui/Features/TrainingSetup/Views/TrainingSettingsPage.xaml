@@ -21,7 +21,6 @@
                     <views:StancePickerView BindingContext="{Binding Stance}" />
                 </VerticalStackLayout>
             </Border>
-            <views:CoachSetupView BindingContext="{Binding Coach}" />
             <Border Style="{StaticResource CompactCard}" BindingContext="{Binding WarmUpExplanation}" x:DataType="vm:WarmUpExplanationViewModel">
                 <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingSm}">
@@ -36,6 +35,7 @@
                     <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" />
                 </VerticalStackLayout>
             </Border>
+            <views:CoachSetupView BindingContext="{Binding Coach}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

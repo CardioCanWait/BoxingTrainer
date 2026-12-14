@@ -100,6 +100,7 @@ public static class CompositionExtensions
         services.TryAddSingleton<FighterStanceService>();
         services.TryAddSingleton<WarmUpDrawService>();
         services.TryAddSingleton<WarmUpExplanationService>();
+        services.TryAddSingleton<CommandSpacingService>();
         services.TryAddSingleton<VoiceSelectionService>();
         services.TryAddSingleton<VoiceSampleService>();
         services.TryAddSingleton<ActiveWorkoutRegistry>();

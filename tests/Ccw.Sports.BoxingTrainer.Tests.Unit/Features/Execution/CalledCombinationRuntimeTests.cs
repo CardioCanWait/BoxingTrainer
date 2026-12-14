@@ -13,8 +13,8 @@ using NUnit.Framework;
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 
 /// <summary>
-/// How the engine plays called combinations on a virtual clock: every test clip lasts 400 ms and commands use the app's 1.3x nominal speech speed. Strikes have no
-/// added fragment gap; they begin as soon as the preceding recording ends, while the full perform interval starts after the last strike.
+/// How the engine plays called combinations on a virtual clock: every test clip lasts 400 ms and commands use the app's 1.3x nominal speech speed. By default strikes have no
+/// added fragment gap; the saved pause setting can insert one, while the full perform interval starts after the last strike.
 /// </summary>
 [TestFixture]
 public sealed class CalledCombinationRuntimeTests
@@ -84,6 +84,34 @@ public sealed class CalledCombinationRuntimeTests
             Assert.That(nextJab.Start - firstCross.End.Value, Is.EqualTo(PureCommandSchedule.PerformWait(ReferenceTimings.Lasting(3), 100)).Within(TimeSpan.FromMilliseconds(10)), "the athlete gets the full perform interval after the last strike");
             Assert.That(rig.Player.OverlapDetected, Is.False, "no clips overlap");
         });
+    }
+
+    [Test]
+    public async Task SavedCommandSpacing_IsHeardBetweenStrikes()
+    {
+        var rig = ExecutionTestRig.WithCommandSpacing(250);
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(9, Call("a", techniques: [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()])))), Limit, TimeSpan.FromMilliseconds(10));
+
+        var jab = rig.Plays("jab").First();
+        var cross = rig.Plays("cross").First();
+
+        Assert.That(cross.Start - jab.End!.Value, Is.EqualTo(TimeSpan.FromMilliseconds(250)).Within(TimeSpan.FromMilliseconds(30)), "the requested pause is added after the first command finishes");
+    }
+
+    [Test]
+    public async Task SavedCommandSpacing_AddsToTheIntervalBetweenIndividualCommands()
+    {
+        var rig = ExecutionTestRig.WithCommandSpacing(250);
+        var drill = new DrillPlan("individual", WorkoutObjective.Technique, DrillExecutionMode.IndividualCommands,
+            [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(6), TimeSpan.FromSeconds(1));
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(8, drill))), Limit, TimeSpan.FromMilliseconds(10));
+
+        var jab = rig.Plays("jab").Last();
+        var cross = rig.Plays("cross").Last();
+        var interval = PureCommandSchedule.ScaledInterval(TimeSpan.FromSeconds(1), 100);
+        var duration = TimeSpan.FromMilliseconds(Math.Ceiling(400 / PureSpeechSpeed.Commands(100)));
+        var expectedWait = interval + TimeSpan.FromMilliseconds(250) - duration;
+        Assert.That(cross.Start - jab.End!.Value, Is.EqualTo(expectedWait).Within(TimeSpan.FromMilliseconds(30)), "the saved pause adds to the planned command interval");
     }
 
     [Test]
