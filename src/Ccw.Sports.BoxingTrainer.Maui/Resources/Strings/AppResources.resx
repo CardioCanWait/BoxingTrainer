@@ -1368,7 +1368,7 @@
   </data>
   <data name="CoachCommandPauseLabel" xml:space="preserve">
     <value>Pause between commands</value>
-    <comment>Settings label for the minimum added silence between consecutively spoken workout commands. ccw-localization-max-chars: 48</comment>
+    <comment>Settings label for the additional pause inserted between spoken workout commands. ccw-localization-max-chars: 48</comment>
   </data>
   <data name="CoachCommandPauseFormat" xml:space="preserve">
     <value>{0} ms</value>

@@ -11,11 +11,22 @@ using CommunityToolkit.Mvvm.Input;
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 
 /// <summary>Loads and saves the command pause slider through <see cref="CommandSpacingService"/> and restores the stored value if saving fails.</summary>
-public partial class CommandSpacingViewModel(CommandSpacingService spacing, IAppLogger logger) : ObservableObject
+public partial class CommandSpacingViewModel : ObservableObject
 {
     private const string LogCategory = "CommandSpacing";
-    private int _pauseMilliseconds = spacing.Handle(new GetCommandSpacingQuery());
-    private double _sliderPosition = spacing.Handle(new GetCommandSpacingQuery());
+    private readonly CommandSpacingService _spacing;
+    private readonly IAppLogger _logger;
+    private int _pauseMilliseconds;
+    private double _sliderPosition;
+
+    /// <summary>Loads the saved pause once and uses the same service for subsequent slider changes.</summary>
+    public CommandSpacingViewModel(CommandSpacingService spacing, IAppLogger logger)
+    {
+        _spacing = spacing;
+        _logger = logger;
+        _pauseMilliseconds = spacing.Handle(new GetCommandSpacingQuery());
+        _sliderPosition = _pauseMilliseconds;
+    }
 
     [ObservableProperty]
     private bool hasSaveFailed;
@@ -38,16 +49,16 @@ public partial class CommandSpacingViewModel(CommandSpacingService spacing, IApp
                 return;
             }
 
-            logger.Info(LogCategory, $"UserAction: SetPauseMilliseconds {normalized}");
+            _logger.Info(LogCategory, $"UserAction: SetPauseMilliseconds {normalized}");
             HasSaveFailed = false;
             try
             {
-                _pauseMilliseconds = spacing.Handle(new SaveCommandSpacingCommand(normalized));
-                NotifyValueChanged();
+                _pauseMilliseconds = _spacing.Handle(new SaveCommandSpacingCommand(normalized));
+                NotifySelectionChanged();
             }
             catch (Exception exception)
             {
-                logger.Error(LogCategory, "Saving the coach command spacing failed.", exception);
+                _logger.Error(LogCategory, "Saving the coach command spacing failed.", exception);
                 HasSaveFailed = true;
                 _sliderPosition = _pauseMilliseconds;
                 NotifyValueChanged();
@@ -72,7 +83,7 @@ public partial class CommandSpacingViewModel(CommandSpacingService spacing, IApp
     private void Load()
     {
         HasSaveFailed = false;
-        _pauseMilliseconds = spacing.Handle(new GetCommandSpacingQuery());
+        _pauseMilliseconds = _spacing.Handle(new GetCommandSpacingQuery());
         _sliderPosition = _pauseMilliseconds;
         NotifyValueChanged();
     }
@@ -86,5 +97,11 @@ public partial class CommandSpacingViewModel(CommandSpacingService spacing, IApp
         OnPropertyChanged(nameof(PauseMilliseconds));
         OnPropertyChanged(nameof(PauseDescription));
         OnPropertyChanged(nameof(SliderPosition));
+    }
+
+    private void NotifySelectionChanged()
+    {
+        OnPropertyChanged(nameof(PauseMilliseconds));
+        OnPropertyChanged(nameof(PauseDescription));
     }
 }

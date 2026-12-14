@@ -112,7 +112,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 return null;
             }
 
-            total += AtSpeed(timing, query.SpeechSpeed).Duration + delay;
+            total += DurationAtSpeed(timing, query.SpeechSpeed) + delay;
             if (position > 0)
             {
                 total += query.FragmentGap;
@@ -122,14 +122,9 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
         return total;
     }
 
-    /// <summary>
-    /// The length and edge silences of a recording as they are heard when it is played that much faster, in the whole milliseconds a timing holds: the length is
-    /// rounded up and the silences down, so a wait counted with them is never too short.
-    /// </summary>
-    private static AudioFragmentTiming AtSpeed(AudioFragmentTiming timing, double speed) => new(
-        TimeSpan.FromMilliseconds(Math.Ceiling(timing.Duration.TotalMilliseconds / speed)),
-        TimeSpan.FromMilliseconds(Math.Floor(timing.LeadingSilence.TotalMilliseconds / speed)),
-        TimeSpan.FromMilliseconds(Math.Floor(timing.TrailingSilence.TotalMilliseconds / speed)));
+    /// <summary>Returns the duration of a recording at the selected speech speed, rounded up so an estimate is never short.</summary>
+    private static TimeSpan DurationAtSpeed(AudioFragmentTiming timing, double speed) =>
+        TimeSpan.FromMilliseconds(Math.Ceiling(timing.Duration.TotalMilliseconds / speed));
 
     /// <summary>The fragments, each with the wording to speak next; a fragment no voice can speak is left as it is.</summary>
     public async Task<IReadOnlyList<AudioFragmentKey>> Handle(ChooseTakesQuery query, CancellationToken cancellationToken)

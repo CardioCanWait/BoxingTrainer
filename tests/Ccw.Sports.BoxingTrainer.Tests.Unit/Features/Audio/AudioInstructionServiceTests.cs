@@ -95,7 +95,7 @@ public sealed class AudioInstructionServiceTests
     }
 
     [Test]
-    public async Task ASpedUpCue_IsPlayedFaster_AndTheSilenceInItsRecordingsShrinksWithIt()
+    public async Task ASpedUpCue_IsPlayedFaster_AndTheAddedFragmentPauseRemainsFixed()
     {
         var task = _service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")], FragmentGap: Ms(450), SpeechSpeed: 2), CancellationToken.None);
         for (var i = 0; i < 20 && !task.IsCompleted; i++)
@@ -106,7 +106,7 @@ public sealed class AudioInstructionServiceTests
 
         Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
         Assert.That(_player.Plays.Select(p => p.Speed), Is.EqualTo(new[] { 2d, 2d }));
-        // The jab takes 200 ms; of the 450 ms to be heard the recordings now hold 75 and the player takes 60.
+        // The jab takes 200 ms, followed by the full 450 ms added pause.
         Assert.That(_player.Plays[1].Start, Is.EqualTo(Ms(650)).Within(Ms(100)));
     }
 
@@ -141,7 +141,7 @@ public sealed class AudioInstructionServiceTests
     }
 
     [Test]
-    public async Task Estimate_CoversTheTakeWithTheLeastSilence()
+    public async Task Estimate_UsesTheLongestTakeAndAddsTheRequestedPause()
     {
         var long_ = new AudioFragmentKey(AudioFragmentCategory.Technique, "cross", take: 1);
         var quiet = new AudioFragmentKey(AudioFragmentCategory.Technique, "cross", take: 2);
