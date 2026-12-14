@@ -1316,4 +1316,12 @@
     <value>Избранное недоступно. Попробуйте снова.</value>
     <comment>Shown on History when saved favorites are unavailable. ccw-localization-max-chars: 48</comment>
   </data>
+  <data name="CoachCommandPauseLabel" xml:space="preserve">
+    <value>Пауза между командами</value>
+    <comment>Settings label for the minimum added silence between consecutively spoken workout commands. ccw-localization-max-chars: 48</comment>
+  </data>
+  <data name="CoachCommandPauseFormat" xml:space="preserve">
+    <value>{0} мс</value>
+    <comment>Pause value in milliseconds shown beside the slider; {0} is the localized numeric duration. ccw-localization-max-chars: 24</comment>
+  </data>
 </root>

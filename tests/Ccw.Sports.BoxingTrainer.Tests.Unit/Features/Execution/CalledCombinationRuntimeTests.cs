@@ -13,8 +13,8 @@ using NUnit.Framework;
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 
 /// <summary>
-/// How the engine plays called combinations on a virtual clock: every test clip lasts 400 ms and commands use the app's 1.3x nominal speech speed. Strikes have no
-/// added fragment gap; they begin as soon as the preceding recording ends, while the full perform interval starts after the last strike.
+/// How the engine plays called combinations on a virtual clock: every test clip lasts 400 ms and commands use the app's 1.3x nominal speech speed. By default strikes have no
+/// added fragment gap; the saved pause setting can insert one, while the full perform interval starts after the last strike.
 /// </summary>
 [TestFixture]
 public sealed class CalledCombinationRuntimeTests
@@ -84,6 +84,19 @@ public sealed class CalledCombinationRuntimeTests
             Assert.That(nextJab.Start - firstCross.End.Value, Is.EqualTo(PureCommandSchedule.PerformWait(ReferenceTimings.Lasting(3), 100)).Within(TimeSpan.FromMilliseconds(10)), "the athlete gets the full perform interval after the last strike");
             Assert.That(rig.Player.OverlapDetected, Is.False, "no clips overlap");
         });
+    }
+
+    [Test]
+    public async Task SavedCommandSpacing_IsHeardBetweenStrikes()
+    {
+        var rig = ExecutionTestRig.WithCommandSpacing(250);
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(9, Call("a", techniques: [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()])))), Limit, TimeSpan.FromMilliseconds(10));
+
+        var jab = rig.Plays("jab").First();
+        var cross = rig.Plays("cross").First();
+
+        var softwareWait = TimeSpan.FromMilliseconds(250) - PureMovePause.PlayerHandOver;
+        Assert.That(cross.Start - jab.End!.Value, Is.EqualTo(softwareWait).Within(TimeSpan.FromMilliseconds(30)), "the audio scheduler subtracts the measured player handover from the requested audible pause");
     }
 
     [Test]

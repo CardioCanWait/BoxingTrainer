@@ -12,7 +12,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 
 /// <summary>
 /// The coach choices shared by the setup tour and the training settings page: whether moves are called by name or by punch number (saved at once through
-/// <see cref="VoiceCueStyleService"/>), the coach voice (<see cref="VoiceSelectionService"/>), a short sample of both (<see cref="VoiceSampleService"/>) and the
+/// <see cref="VoiceCueStyleService"/>), the coach voice (<see cref="VoiceSelectionService"/>), a short sample of both (<see cref="VoiceSampleService"/>), the saved pause between commands (<see cref="CommandSpacingViewModel"/>) and the
 /// punch guide pop-up opened through <see cref="IAppNavigationService"/>. Voice picks are saved one after another so the latest wins, and voices that cannot
 /// be loaded can be loaded again.
 /// </summary>
@@ -20,10 +20,14 @@ public partial class CoachSetupViewModel(
     VoiceCueStyleService style,
     VoiceSelectionService voices,
     VoiceSampleService samples,
+    CommandSpacingViewModel commandSpacing,
     IAppNavigationService navigation,
     IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "CoachSetup";
+
+    /// <summary>The saved pause between spoken commands, shown with the voice options.</summary>
+    public CommandSpacingViewModel CommandSpacing { get; } = commandSpacing;
 
     private TechniqueCueStyle _cueStyle = style.Handle(new GetVoiceCueStyleQuery());
     private string _savedVoiceId = string.Empty;
@@ -39,6 +43,9 @@ public partial class CoachSetupViewModel(
 
     [ObservableProperty]
     private bool hasLoadFailed;
+
+    [ObservableProperty]
+    private bool showCommandSpacing;
 
     /// <summary>Whether moves are called by name; setting it to <see langword="true"/> chooses names.</summary>
     public bool IsNames
@@ -75,6 +82,7 @@ public partial class CoachSetupViewModel(
         HasSaveFailed = false;
         HasLoadFailed = false;
         Show(style.Handle(new GetVoiceCueStyleQuery()));
+        CommandSpacing.LoadCommand.Execute(null);
         try
         {
             VoiceChoices choices;

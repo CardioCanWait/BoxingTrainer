@@ -42,6 +42,7 @@ public sealed class OnboardingTests
         var style = new VoiceCueStyleService(settings);
         var coach = new CoachSetupViewModel(
             style, new VoiceSelectionService(settings, Substitute.For<IAudioManifestPort>()), new VoiceSampleService(rig.Audio, style, rig.Registry),
+            new CommandSpacingViewModel(new CommandSpacingService(settings), Substitute.For<IAppLogger>()),
             Substitute.For<IAppNavigationService>(), Substitute.For<IAppLogger>());
         var sports = new SportChoiceViewModel(new UserPreferencesService(preferences ?? new InMemoryUserPreferencesPort()), new WorkoutTexts(), Substitute.For<IAppLogger>());
         var stance = new StanceChoiceViewModel(new FighterStanceService(settings), Substitute.For<IAppLogger>());

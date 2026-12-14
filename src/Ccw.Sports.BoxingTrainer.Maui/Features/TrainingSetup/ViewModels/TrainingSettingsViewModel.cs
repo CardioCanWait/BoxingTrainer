@@ -3,21 +3,29 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 
-/// <summary>View model of the training settings page: the sport choice, the stance choice, the coach choices and the warm-up explanation switch, loaded together when the page opens.</summary>
-public partial class TrainingSettingsViewModel(SportChoiceViewModel sports, StanceChoiceViewModel stance, CoachSetupViewModel coach, WarmUpExplanationViewModel warmUpExplanation)
-    : ObservableObject
+/// <summary>View model of Training Settings: loads sports, stance, coach voice and pause controls, and the workout explanation switch when the page opens.</summary>
+public partial class TrainingSettingsViewModel : ObservableObject
 {
+    public TrainingSettingsViewModel(SportChoiceViewModel sports, StanceChoiceViewModel stance, CoachSetupViewModel coach, WarmUpExplanationViewModel warmUpExplanation)
+    {
+        Sports = sports;
+        Stance = stance;
+        Coach = coach;
+        Coach.ShowCommandSpacing = true;
+        WarmUpExplanation = warmUpExplanation;
+    }
+
     /// <summary>The combat sports choice.</summary>
-    public SportChoiceViewModel Sports { get; } = sports;
+    public SportChoiceViewModel Sports { get; }
 
     /// <summary>The stance choice.</summary>
-    public StanceChoiceViewModel Stance { get; } = stance;
+    public StanceChoiceViewModel Stance { get; }
 
     /// <summary>The coach choices.</summary>
-    public CoachSetupViewModel Coach { get; } = coach;
+    public CoachSetupViewModel Coach { get; }
 
     /// <summary>The warm-up explanation switch.</summary>
-    public WarmUpExplanationViewModel WarmUpExplanation { get; } = warmUpExplanation;
+    public WarmUpExplanationViewModel WarmUpExplanation { get; }
 
     [RelayCommand]
     private Task LoadAsync()

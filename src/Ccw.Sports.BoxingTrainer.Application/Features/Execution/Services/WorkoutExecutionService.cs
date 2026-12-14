@@ -17,7 +17,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 
 /// <summary>
 /// Starts a workout run: from the beginning (at the pace the post-workout answers have settled on, from <see cref="FeedbackAdaptationService"/>; normal when the head provides none), or from a checkpoint to continue an interrupted workout (the run then begins paused
-/// so nothing is spoken before the user is ready). The technique cue style (names or numbers, from <see cref="VoiceCueStyleService"/>; names when the head provides none) is read when the run starts and can be switched while it runs through <see cref="WorkoutCueStyleService"/>. The user's stance (from <see cref="FighterStanceService"/>; orthodox when the head provides none) is read when the run starts and kept for the whole run. Whether the warm-up explains the workout (<see cref="WarmUpExplanationService"/>; never when the head provides none) is read at the start too. A run that is completed or stopped for good moves <see cref="WarmUpDrawService"/> on, so the next workout gets another warm-up. While a run lasts it holds the platform's <see cref="IAudioSessionPort"/> session, when the head provides one, so speech continues with the screen locked. The run itself (training clock, spoken commands through
+/// so nothing is spoken before the user is ready). The technique cue style (names or numbers, from <see cref="VoiceCueStyleService"/>; names when the head provides none) is read when the run starts and can be switched while it runs through <see cref="WorkoutCueStyleService"/>. The user's stance (from <see cref="FighterStanceService"/>; orthodox when the head provides none) is read when the run starts and kept for the whole run. Whether the warm-up explains the workout (<see cref="WarmUpExplanationService"/>; never when the head provides none) and the minimum pause between spoken commands (<see cref="CommandSpacingService"/>; zero when the head provides none) are read at the start too. A run that is completed or stopped for good moves <see cref="WarmUpDrawService"/> on, so the next workout gets another warm-up. While a run lasts it holds the platform's <see cref="IAudioSessionPort"/> session, when the head provides one, so speech continues with the screen locked. The run itself (training clock, spoken commands through
 /// <see cref="AudioInstructionService"/>, state machine, history recording, checkpointing) is an internal object registered in the
 /// <see cref="ActiveWorkoutRegistry"/>; the live controls (pause, resume, pace, skip, the two-step stop) live in
 /// <see cref="WorkoutControlService"/> and checkpoint lookup in <see cref="WorkoutRecoveryService"/>. The registry listens for explicit task removal when its optional
@@ -36,7 +36,8 @@ public sealed class WorkoutExecutionService(
     FighterStanceService? fighterStance = null,
     WarmUpDrawService? warmUpDraw = null,
     WarmUpExplanationService? warmUpExplanation = null,
-    FeedbackAdaptationService? adaptation = null)
+    FeedbackAdaptationService? adaptation = null,
+    CommandSpacingService? commandSpacing = null)
 {
     /// <summary>Raised after every state or position change of the run (see <see cref="ActiveWorkoutRegistry.SnapshotChanged"/>).</summary>
     public event EventHandler<WorkoutExecutionSnapshot>? SnapshotChanged
@@ -65,7 +66,7 @@ public sealed class WorkoutExecutionService(
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Plan);
         ValidateResume(command);
-        return registry.Begin(publish => new WorkoutRun(command.Plan, command.ResumeFrom, audio, history, checkpoints, audioSession, timeProvider, voiceCueStyle?.Handle(new GetVoiceCueStyleQuery()) ?? TechniqueCueStyle.Names, fighterStance?.Handle(new GetFighterStanceQuery()) ?? FighterStance.Orthodox, publish, () => warmUpDraw?.Handle(new AdvanceWarmUpDrawCommand()), warmUpExplanation?.Handle(new GetWarmUpExplanationQuery()) ?? false, adaptation is null ? null : StartingPaceAsync, cancellationToken));
+        return registry.Begin(publish => new WorkoutRun(command.Plan, command.ResumeFrom, audio, history, checkpoints, audioSession, timeProvider, voiceCueStyle?.Handle(new GetVoiceCueStyleQuery()) ?? TechniqueCueStyle.Names, fighterStance?.Handle(new GetFighterStanceQuery()) ?? FighterStance.Orthodox, publish, () => warmUpDraw?.Handle(new AdvanceWarmUpDrawCommand()), warmUpExplanation?.Handle(new GetWarmUpExplanationQuery()) ?? false, TimeSpan.FromMilliseconds(commandSpacing?.Handle(new GetCommandSpacingQuery()) ?? 0), adaptation is null ? null : StartingPaceAsync, cancellationToken));
     }
 
     private async Task<int> StartingPaceAsync(CancellationToken cancellationToken) =>

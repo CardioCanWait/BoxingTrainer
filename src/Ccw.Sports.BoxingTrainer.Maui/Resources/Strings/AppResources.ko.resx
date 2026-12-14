@@ -1316,4 +1316,12 @@
     <value>즐겨찾기를 이용할 수 없습니다. 다시 시도하세요.</value>
     <comment>Shown on History when saved favorites are unavailable. ccw-localization-max-chars: 48</comment>
   </data>
+  <data name="CoachCommandPauseLabel" xml:space="preserve">
+    <value>명령 사이 간격</value>
+    <comment>Settings label for the minimum added silence between consecutively spoken workout commands. ccw-localization-max-chars: 48</comment>
+  </data>
+  <data name="CoachCommandPauseFormat" xml:space="preserve">
+    <value>{0}ms</value>
+    <comment>Pause value in milliseconds shown beside the slider; {0} is the localized numeric duration. ccw-localization-max-chars: 24</comment>
+  </data>
 </root>
