@@ -16,8 +16,8 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 /// fetches from <see cref="IAudioManifestPort"/> the manifest of the voice chosen in <see cref="VoiceSelectionService"/> and that of the default voice (the first
 /// available one, also used when the head provides no selection). A fragment is spoken by the chosen voice when it has the line in the tone asked for, otherwise by the
 /// default voice; a cue with a line neither of them has is reported as unspeakable and nothing plays. When a line has several takes, one is picked at random for each
-/// use, never the take played last. The gap asked between the fragments of a cue is the silence to be heard: the silence at the edges of the two recordings counts
-/// towards it (<see cref="PureMovePause"/>), and the next recording is announced to the player while the one before it plays, so a short gap is not held up. Time
+/// use, never the take played last. The gap asked between the fragments of a cue is an additional delay after each preceding fragment, and the next recording is
+/// announced to the player while the one before it plays, so a short gap is not held up. Time
 /// comes from <see cref="TimeProvider"/> so tests drive it with a virtual clock. Every recording that plays to its end is timed, and the typical extra
 /// time the player takes (<see cref="PureClipDelay"/>) is part of every speech length estimate. State lives in the instance; register it
 /// as a singleton so every caller shares one queue. Each Handle(<see cref="EnqueueAudioCueCommand"/>) task completes
@@ -104,22 +104,19 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
         var voice = await VoiceAsync(cancellationToken);
         var delay = TypicalClipDelay();
         var total = TimeSpan.Zero;
-        AudioFragmentTiming? before = null;
-        foreach (var fragment in query.Fragments)
+        for (var position = 0; position < query.Fragments.Count; position++)
         {
+            var fragment = query.Fragments[position];
             if (voice.Speaking(fragment) is not { } manifest || !manifest.TryGetTiming(fragment, out var timing))
             {
                 return null;
             }
 
             total += AtSpeed(timing, query.SpeechSpeed).Duration + delay;
-            var edges = AtSpeed(LeastSilence(manifest, fragment, timing), query.SpeechSpeed);
-            if (before is not null)
+            if (position > 0)
             {
-                total += PureMovePause.Wait(query.FragmentGap, before, edges);
+                total += query.FragmentGap;
             }
-
-            before = edges;
         }
 
         return total;
@@ -133,26 +130,6 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
         TimeSpan.FromMilliseconds(Math.Ceiling(timing.Duration.TotalMilliseconds / speed)),
         TimeSpan.FromMilliseconds(Math.Floor(timing.LeadingSilence.TotalMilliseconds / speed)),
         TimeSpan.FromMilliseconds(Math.Floor(timing.TrailingSilence.TotalMilliseconds / speed)));
-
-    /// <summary>
-    /// The timing to count waits with: the least silence any wording that may be chosen holds at each edge. A wording with less silence is waited for longer, so the
-    /// estimate stays long enough whichever is played; <paramref name="longest"/> already gives the longest duration.
-    /// </summary>
-    private static AudioFragmentTiming LeastSilence(AudioManifest manifest, AudioFragmentKey fragment, AudioFragmentTiming longest)
-    {
-        var leading = longest.LeadingSilence;
-        var trailing = longest.TrailingSilence;
-        foreach (var take in manifest.Takes(fragment))
-        {
-            if (manifest.TryGetTiming(take, out var timing))
-            {
-                leading = timing.LeadingSilence < leading ? timing.LeadingSilence : leading;
-                trailing = timing.TrailingSilence < trailing ? timing.TrailingSilence : trailing;
-            }
-        }
-
-        return new AudioFragmentTiming(longest.Duration, leading, trailing);
-    }
 
     /// <summary>The fragments, each with the wording to speak next; a fragment no voice can speak is left as it is.</summary>
     public async Task<IReadOnlyList<AudioFragmentKey>> Handle(ChooseTakesQuery query, CancellationToken cancellationToken)
@@ -405,11 +382,10 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
             }
 
             var next = Resolve(voice, cue.Command.Fragments[0]);
-            AudioFragmentTiming? before = null;
             for (var position = 0; position < cue.Command.Fragments.Count; position++)
             {
                 var (manifest, fragment, timing) = next;
-                if (before is not null && PureMovePause.Wait(cue.Command.FragmentGap, AtSpeed(before, cue.Command.SpeechSpeed), AtSpeed(timing, cue.Command.SpeechSpeed)) is var wait && wait > TimeSpan.Zero)
+                if (position > 0 && cue.Command.FragmentGap is var wait && wait > TimeSpan.Zero)
                 {
                     await Task.Delay(wait, timeProvider, cue.PlaybackToken);
                 }
@@ -437,7 +413,6 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
 
                 // Reached only when the recording played to its end: a cut-off, interrupted or failed one says nothing about the delay.
                 MeasureClipDelay(manifest, fragment, cue.Command.SpeechSpeed, timeProvider.GetElapsedTime(started));
-                before = timing;
             }
 
             return AudioCueResult.Of(AudioCueOutcome.Played);

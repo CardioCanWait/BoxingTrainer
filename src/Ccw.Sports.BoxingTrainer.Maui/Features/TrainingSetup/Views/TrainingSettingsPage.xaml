@@ -35,7 +35,7 @@
                     <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" />
                 </VerticalStackLayout>
             </Border>
-            <views:CoachSetupView ShowCommandSpacing="True" BindingContext="{Binding Coach}" />
+            <views:CoachSetupView BindingContext="{Binding Coach}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

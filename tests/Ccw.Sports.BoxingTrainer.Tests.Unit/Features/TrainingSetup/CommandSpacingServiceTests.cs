@@ -2,6 +2,7 @@ using Ccw.Foundation.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
 using NUnit.Framework;
 
@@ -27,5 +28,16 @@ public sealed class CommandSpacingServiceTests
 
         Assert.That(service.Handle(new SaveCommandSpacingCommand(input)), Is.EqualTo(expected));
         Assert.That(service.Handle(new GetCommandSpacingQuery()), Is.EqualTo(expected));
+    }
+
+    [TestCase(25, 50)]
+    [TestCase(75, 100)]
+    [TestCase(1200, 1000)]
+    public void Read_NormalizesLegacyOrCorruptStoredValues(int stored, int expected)
+    {
+        var settings = new InMemorySettings();
+        settings.Values[CommandSpacingSettingsKeys.PauseMilliseconds] = stored;
+
+        Assert.That(new CommandSpacingService(settings).Handle(new GetCommandSpacingQuery()), Is.EqualTo(expected));
     }
 }

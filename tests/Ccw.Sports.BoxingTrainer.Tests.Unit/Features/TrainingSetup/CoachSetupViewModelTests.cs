@@ -44,7 +44,7 @@ public sealed class CoachSetupViewModelTests
         manifests.ListVoicesAsync(Arg.Any<CancellationToken>()).Returns(_ => new ValueTask<IReadOnlyList<VoicePackInfo>>(ListAsync()));
         var style = new VoiceCueStyleService(_settings);
         return new CoachSetupViewModel(
-            style, new VoiceSelectionService(_settings, manifests), new VoiceSampleService(_rig.Audio, style, _rig.Registry),
+            style, new VoiceSelectionService(_settings, manifests), new VoiceSampleService(_rig.Audio, style, _rig.Registry, new CommandSpacingService(_settings)),
             new CommandSpacingViewModel(new CommandSpacingService(_settings), Substitute.For<IAppLogger>()), _navigation, Substitute.For<IAppLogger>());
     }
 

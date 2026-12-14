@@ -78,7 +78,7 @@ public sealed class AudioInstructionServiceTests
         }
 
         Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
-        Assert.That(_player.Plays.Select(p => p.Start), Is.EqualTo(new[] { Ms(0), Ms(640) }).Within(Ms(100)), "450 ms heard, of which the recordings hold 150 and the player takes 60");
+        Assert.That(_player.Plays.Select(p => p.Start), Is.EqualTo(new[] { Ms(0), Ms(850) }).Within(Ms(100)), "450 ms is added after the first fragment finishes");
     }
 
     [Test]
@@ -107,7 +107,7 @@ public sealed class AudioInstructionServiceTests
         Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
         Assert.That(_player.Plays.Select(p => p.Speed), Is.EqualTo(new[] { 2d, 2d }));
         // The jab takes 200 ms; of the 450 ms to be heard the recordings now hold 75 and the player takes 60.
-        Assert.That(_player.Plays[1].Start, Is.EqualTo(Ms(515)).Within(Ms(100)));
+        Assert.That(_player.Plays[1].Start, Is.EqualTo(Ms(650)).Within(Ms(100)));
     }
 
     [Test]
@@ -115,8 +115,8 @@ public sealed class AudioInstructionServiceTests
     {
         var estimate = await _service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross")], Ms(450), SpeechSpeed: 2), CancellationToken.None);
 
-        // Half of 400 and 500, the wait (450 - 75 - 60) and 350 assumed delay each.
-        Assert.That(estimate, Is.EqualTo(Ms(200 + 250 + 315 + 700)));
+        // Half of 400 and 500, the additional 450 ms pause and 350 assumed delay each.
+        Assert.That(estimate, Is.EqualTo(Ms(200 + 250 + 450 + 700)));
     }
 
     [TestCase(0)]
@@ -157,8 +157,8 @@ public sealed class AudioInstructionServiceTests
 
         var estimate = await service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross")], Ms(1000)), CancellationToken.None);
 
-        // 400 + 600 (the longest take) + the full wait of the take without silence (1000 - 60) + 350 assumed delay each.
-        Assert.That(estimate, Is.EqualTo(Ms(400 + 600 + 940 + 700)));
+        // 400 + 600 (the longest take) + the additional 1000 ms pause + 350 assumed delay each.
+        Assert.That(estimate, Is.EqualTo(Ms(400 + 600 + 1000 + 700)));
     }
 
     [Test]
@@ -237,7 +237,7 @@ public sealed class AudioInstructionServiceTests
 
     [Test]
     public async Task EstimateCue_BeforeAnythingWasMeasured_AddsRecordingLengthsGapsAndTheAssumedDelayOfEachRecording() =>
-        Assert.That(await _service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross"), Technique("jab")], Ms(450)), CancellationToken.None), Is.EqualTo(Ms(2830)));
+        Assert.That(await _service.Handle(new EstimateCueQuery([Technique("jab"), Technique("cross"), Technique("jab")], Ms(450)), CancellationToken.None), Is.EqualTo(Ms(3250)));
 
     [Test]
     public async Task EstimateCue_AfterThreeRecordings_AllowsTheirMeasuredDelay()

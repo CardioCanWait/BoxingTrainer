@@ -2,6 +2,8 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
@@ -87,7 +89,7 @@ public sealed class VoiceSelectionTests
         var style = new VoiceCueStyleService(new InMemorySettings());
         style.Handle(new SaveVoiceCueStyleCommand(cueStyle));
         var rig = new ExecutionTestRig();
-        var sample = new VoiceSampleService(rig.Audio, style, rig.Registry);
+        var sample = new VoiceSampleService(rig.Audio, style, rig.Registry, new CommandSpacingService(new InMemorySettings()));
 
         var playing = sample.Handle(new PlayVoiceSampleCommand());
         await rig.Pump(TimeSpan.FromSeconds(3));
@@ -97,10 +99,28 @@ public sealed class VoiceSelectionTests
     }
 
     [Test]
+    public async Task Sample_UsesTheSavedCommandSpacing()
+    {
+        var settings = new InMemorySettings();
+        var spacing = new CommandSpacingService(settings);
+        spacing.Handle(new SaveCommandSpacingCommand(250));
+        var rig = new ExecutionTestRig();
+        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry, spacing);
+
+        var playing = sample.Handle(new PlayVoiceSampleCommand());
+        await rig.Pump(TimeSpan.FromSeconds(3));
+        await playing;
+
+        var jab = rig.Plays("jab").First();
+        var cross = rig.Plays("cross").First();
+        Assert.That(cross.Start - jab.End!.Value, Is.EqualTo(TimeSpan.FromMilliseconds(250)).Within(TimeSpan.FromMilliseconds(30)));
+    }
+
+    [Test]
     public async Task Sample_IsNotPlayedWhileAWorkoutRuns()
     {
         var rig = new ExecutionTestRig();
-        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry);
+        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry, new CommandSpacingService(new InMemorySettings()));
         using var cancel = new CancellationTokenSource();
         var run = rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout(
             [WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d", DrillExecutionMode.TimedSelfPacedRepetition, 20))])), cancel.Token);
@@ -117,7 +137,7 @@ public sealed class VoiceSelectionTests
     public async Task Sample_DoesNotCutOffTheClosingAnnouncement()
     {
         var rig = new ExecutionTestRig();
-        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry);
+        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry, new CommandSpacingService(new InMemorySettings()));
         var run = rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout(
             [WorkoutPlanFixtures.Round("r1", 5, 0, WorkoutPlanFixtures.Drill("d", DrillExecutionMode.TimedSelfPacedRepetition, 5))])));
         for (var i = 0; i < 600 && rig.Engine.Snapshot?.State != WorkoutExecutionState.Completed; i++)

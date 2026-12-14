@@ -1573,10 +1573,7 @@ internal sealed class WorkoutRun
                 }
 
                 due = PureCommandSchedule.NextDue(lastStart, cueEnd ?? lastStart, interval, _pacePercent);
-                if (cueEnd is { } endedAt && endedAt + _commandSpacing > due)
-                {
-                    due = endedAt + _commandSpacing;
-                }
+                due += _commandSpacing;
             }
 
             // Asked of the command itself: the style may have been switched back since, and a command dropped as late was not rejected for its style.

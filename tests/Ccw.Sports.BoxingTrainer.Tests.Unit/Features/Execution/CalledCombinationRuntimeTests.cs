@@ -95,8 +95,23 @@ public sealed class CalledCombinationRuntimeTests
         var jab = rig.Plays("jab").First();
         var cross = rig.Plays("cross").First();
 
-        var softwareWait = TimeSpan.FromMilliseconds(250) - PureMovePause.PlayerHandOver;
-        Assert.That(cross.Start - jab.End!.Value, Is.EqualTo(softwareWait).Within(TimeSpan.FromMilliseconds(30)), "the audio scheduler subtracts the measured player handover from the requested audible pause");
+        Assert.That(cross.Start - jab.End!.Value, Is.EqualTo(TimeSpan.FromMilliseconds(250)).Within(TimeSpan.FromMilliseconds(30)), "the requested pause is added after the first command finishes");
+    }
+
+    [Test]
+    public async Task SavedCommandSpacing_AddsToTheIntervalBetweenIndividualCommands()
+    {
+        var rig = ExecutionTestRig.WithCommandSpacing(250);
+        var drill = new DrillPlan("individual", WorkoutObjective.Technique, DrillExecutionMode.IndividualCommands,
+            [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(6), TimeSpan.FromSeconds(1));
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(8, drill))), Limit, TimeSpan.FromMilliseconds(10));
+
+        var jab = rig.Plays("jab").Last();
+        var cross = rig.Plays("cross").Last();
+        var interval = PureCommandSchedule.ScaledInterval(TimeSpan.FromSeconds(1), 100);
+        var duration = TimeSpan.FromMilliseconds(Math.Ceiling(400 / PureSpeechSpeed.Commands(100)));
+        var expectedWait = interval + TimeSpan.FromMilliseconds(250) - duration;
+        Assert.That(cross.Start - jab.End!.Value, Is.EqualTo(expectedWait).Within(TimeSpan.FromMilliseconds(30)), "the saved pause adds to the planned command interval");
     }
 
     [Test]

@@ -15,16 +15,23 @@ public partial class CommandSpacingViewModel(CommandSpacingService spacing, IApp
 {
     private const string LogCategory = "CommandSpacing";
     private int _pauseMilliseconds = spacing.Handle(new GetCommandSpacingQuery());
+    private double _sliderPosition = spacing.Handle(new GetCommandSpacingQuery());
 
     [ObservableProperty]
     private bool hasSaveFailed;
 
-    /// <summary>The selected pause in milliseconds, snapped to the supported 50 ms increments.</summary>
-    public double PauseMilliseconds
+    /// <summary>The smooth slider position, snapped back to the saved step after dragging ends.</summary>
+    public double SliderPosition
     {
-        get => _pauseMilliseconds;
+        get => _sliderPosition;
         set
         {
+            if (Math.Abs(value - _sliderPosition) > double.Epsilon)
+            {
+                _sliderPosition = value;
+                OnPropertyChanged();
+            }
+
             var normalized = PureCommandSpacing.NormalizeMilliseconds((int)Math.Round(value, MidpointRounding.AwayFromZero));
             if (normalized == _pauseMilliseconds)
             {
@@ -42,10 +49,20 @@ public partial class CommandSpacingViewModel(CommandSpacingService spacing, IApp
             {
                 logger.Error(LogCategory, "Saving the coach command spacing failed.", exception);
                 HasSaveFailed = true;
+                _sliderPosition = _pauseMilliseconds;
                 NotifyValueChanged();
             }
         }
     }
+
+    /// <summary>The selected pause in milliseconds, rounded to the supported increments.</summary>
+    public int PauseMilliseconds => _pauseMilliseconds;
+
+    /// <summary>Smallest supported pause.</summary>
+    public int MinimumMilliseconds => PureCommandSpacing.MinimumMilliseconds;
+
+    /// <summary>Largest supported pause.</summary>
+    public int MaximumMilliseconds => PureCommandSpacing.MaximumMilliseconds;
 
     /// <summary>Localized pause value shown beside the slider.</summary>
     public string PauseDescription => string.Format(CultureInfo.CurrentCulture, AppResources.CoachCommandPauseFormat, _pauseMilliseconds);
@@ -56,12 +73,18 @@ public partial class CommandSpacingViewModel(CommandSpacingService spacing, IApp
     {
         HasSaveFailed = false;
         _pauseMilliseconds = spacing.Handle(new GetCommandSpacingQuery());
+        _sliderPosition = _pauseMilliseconds;
         NotifyValueChanged();
     }
+
+    /// <summary>Snaps the slider thumb to the last successfully saved step.</summary>
+    [RelayCommand]
+    private void Snap() => SliderPosition = _pauseMilliseconds;
 
     private void NotifyValueChanged()
     {
         OnPropertyChanged(nameof(PauseMilliseconds));
         OnPropertyChanged(nameof(PauseDescription));
+        OnPropertyChanged(nameof(SliderPosition));
     }
 }
