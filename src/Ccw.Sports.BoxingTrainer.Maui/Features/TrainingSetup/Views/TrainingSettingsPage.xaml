@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels"
              xmlns:views="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.Views"
@@ -28,7 +29,7 @@
                             <Label Text="{x:Static res:AppResources.WarmUpExplanationSwitch}" Style="{StaticResource FormSectionHeading}" />
                             <Label Text="{x:Static res:AppResources.WarmUpExplanationHint}" Style="{StaticResource CaptionText}" />
                         </VerticalStackLayout>
-                        <Switch Grid.Column="1" VerticalOptions="Center" IsToggled="{Binding IsOn, Mode=TwoWay}"
+                        <Switch usage:UsageTelemetry.Exclusion="Toggle events also fire for programmatic updates from saved settings." Grid.Column="1" VerticalOptions="Center" IsToggled="{Binding IsOn, Mode=TwoWay}"
                                 SemanticProperties.Description="{x:Static res:AppResources.WarmUpExplanationSwitch}"
                                 SemanticProperties.Hint="{x:Static res:AppResources.WarmUpExplanationHint}" />
                     </Grid>

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Favorites.ViewModels"
              xmlns:ui="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout"
@@ -10,7 +11,7 @@
     <Grid>
         <VerticalStackLayout IsVisible="{Binding HasFailed}" Spacing="{StaticResource SpacingMd}" Margin="{StaticResource EmptyStateMargin}" VerticalOptions="Center">
             <Label Text="{x:Static res:AppResources.HomeLoadFailed}" Style="{StaticResource EmptyStateText}" />
-            <Button Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
+            <Button usage:UsageTelemetry.ActionId="favorites_page.retry" Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
         </VerticalStackLayout>
         <Label IsVisible="{Binding IsEmpty}" Text="{x:Static res:AppResources.FavoritesEmpty}" Style="{StaticResource EmptyStateText}" />
         <CollectionView ItemsSource="{Binding Rows}" SelectionMode="None">
@@ -18,13 +19,13 @@
                 <DataTemplate x:DataType="ui:WorkoutRow">
                     <Border Style="{StaticResource ListItemCard}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FavoritesViewModel}}, Path=OpenCommand, x:DataType=vm:FavoritesViewModel}"
+                            <TapGestureRecognizer usage:UsageTelemetry.ActionId="favorites_page.open_workout" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FavoritesViewModel}}, Path=OpenCommand, x:DataType=vm:FavoritesViewModel}"
                                                   CommandParameter="{Binding .}" />
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}">
                             <Label Text="{Binding Title}" Style="{StaticResource RowTitle}" />
                             <Label Grid.Row="1" Text="{Binding Subtitle}" Style="{StaticResource RowSubtitle}" />
-                            <Button Grid.RowSpan="2" Grid.Column="1" Text="{x:Static res:AppResources.FavoriteRemoveButton}" Style="{StaticResource InlineAccentButton}"
+                            <Button usage:UsageTelemetry.ActionId="favorites_page.remove_favorite" Grid.RowSpan="2" Grid.Column="1" Text="{x:Static res:AppResources.FavoriteRemoveButton}" Style="{StaticResource InlineAccentButton}"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FavoritesViewModel}}, Path=RemoveCommand, x:DataType=vm:FavoritesViewModel}"
                                     CommandParameter="{Binding .}" />
                         </Grid>

@@ -3,6 +3,7 @@
   x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Privacy.Views.PrivacyChoicesPage"
   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+  xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
   xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
   Shell.NavBarIsVisible="False">
 
@@ -23,14 +24,14 @@
           Style="{StaticResource LinkText}"
           SemanticProperties.Hint="{x:Static res:AppResources.PrivacyPolicyPromptLink}">
           <Label.GestureRecognizers>
-            <TapGestureRecognizer Tapped="OnPolicyLinkTapped" />
+            <TapGestureRecognizer usage:UsageTelemetry.ActionId="privacy_choices_page.policy_link" Tapped="OnPolicyLinkTapped" />
           </Label.GestureRecognizers>
         </Label>
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingMd}" MinimumHeightRequest="{StaticResource ControlHeightCompact}">
           <Label
             Text="{x:Static res:AppResources.PrivacySettingsAdsPersonalization}"
             Style="{StaticResource SwitchLabel}" />
-          <Switch
+          <Switch usage:UsageTelemetry.Exclusion="Toggle events also fire for programmatic updates from saved settings."
             x:Name="AdsSwitch"
             Grid.Column="1"
             VerticalOptions="Center"
@@ -40,16 +41,16 @@
           <Label
             Text="{x:Static res:AppResources.PrivacyPolicyPromptCrashReports}"
             Style="{StaticResource SwitchLabel}" />
-          <Switch
+          <Switch usage:UsageTelemetry.Exclusion="Toggle events also fire for programmatic updates from saved settings."
             x:Name="CrashReportsSwitch"
             Grid.Column="1"
             VerticalOptions="Center"
             SemanticProperties.Description="{x:Static res:AppResources.PrivacyPolicyPromptCrashReports}" />
         </Grid>
-        <Button
+        <Button usage:UsageTelemetry.ActionId="privacy_choices_page.save"
           Text="{x:Static res:AppResources.SaveSettingsButton}"
           Clicked="OnSaveClicked" />
-        <Button
+        <Button usage:UsageTelemetry.ActionId="privacy_choices_page.cancel"
           Text="{x:Static res:AppResources.CancelButton}"
           Style="{StaticResource GhostButton}"
           Clicked="OnCancelClicked" />

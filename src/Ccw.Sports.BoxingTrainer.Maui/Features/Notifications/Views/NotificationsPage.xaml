@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Notifications.ViewModels"
              x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Notifications.Views.NotificationsPage"
@@ -18,7 +19,7 @@
                     </DataTrigger>
                 </Label.Triggers>
             </Label>
-            <Button Text="{x:Static res:AppResources.OpenNotificationSettings}"
+            <Button usage:UsageTelemetry.ActionId="notifications_page.open_system_settings" Text="{x:Static res:AppResources.OpenNotificationSettings}"
                     IsVisible="{Binding IsSettingsButtonVisible}"
                     Clicked="OnOpenNotificationSettingsClicked" />
             <Label Text="{x:Static res:AppResources.NotificationRulesEmptyState}"
@@ -27,7 +28,7 @@
             <Border Style="{StaticResource ListRow}">
                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}" RowSpacing="{StaticResource SpacingSm}">
                     <Label Text="{x:Static res:AppResources.SampleNotificationRuleLabel}" Style="{StaticResource RowTitle}" />
-                    <Switch Grid.Column="1" Grid.RowSpan="2" IsToggled="{Binding IsSampleRuleEnabled, Mode=OneWay}" Toggled="OnSampleRuleToggled" />
+                    <Switch usage:UsageTelemetry.Exclusion="Toggle events also fire for programmatic updates from saved settings." Grid.Column="1" Grid.RowSpan="2" IsToggled="{Binding IsSampleRuleEnabled, Mode=OneWay}" Toggled="OnSampleRuleToggled" />
                     <Label Grid.Row="1" Text="{x:Static res:AppResources.SampleNotificationRuleDescription}" Style="{StaticResource RowSubtitle}" />
                 </Grid>
             </Border>

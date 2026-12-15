@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Summary.ViewModels"
              xmlns:ui="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout"
@@ -8,6 +9,9 @@
              x:DataType="vm:WorkoutSummaryViewModel"
              Title="{x:Static res:AppResources.SummaryTitle}">
     <ScrollView>
+        <ScrollView.Behaviors>
+            <usage:ScrollDepthBehavior x:Name="SummaryScrollDepthBehavior" />
+        </ScrollView.Behaviors>
         <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpacingMd}">
 
             <!-- Goal: the objective of the workout and one plain sentence saying what it means -->

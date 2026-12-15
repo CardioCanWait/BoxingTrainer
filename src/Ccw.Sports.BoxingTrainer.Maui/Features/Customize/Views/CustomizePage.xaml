@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels"
              x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views.CustomizePage"
@@ -17,7 +18,7 @@
                         <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeObjectiveLabel}" Style="{StaticResource FormSectionHeading}" />
                         <Border Grid.Column="2" Style="{StaticResource DropdownField}">
                             <Grid ColumnDefinitions="*,Auto">
-                                <Picker ItemsSource="{Binding ObjectiveNames}" SelectedIndex="{Binding ObjectiveIndex, Mode=TwoWay}"
+                                <Picker usage:UsageTelemetry.Exclusion="Picker selection events also fire for programmatic initialization." ItemsSource="{Binding ObjectiveNames}" SelectedIndex="{Binding ObjectiveIndex, Mode=TwoWay}"
                                         SemanticProperties.Description="{x:Static res:AppResources.CustomizeObjectiveLabel}" />
                                 <Label Grid.Column="1" Text="{StaticResource IconExpand}" Style="{StaticResource IconLabel}" InputTransparent="True" />
                             </Grid>
@@ -32,11 +33,11 @@
                             <Label Text="{StaticResource IconRounds}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
                             <VerticalStackLayout Grid.Column="1" Spacing="0">
                                 <Label Text="{x:Static res:AppResources.CustomizeRoundsLabel}" Style="{StaticResource FieldLabel}" />
-                                <Slider Minimum="{Binding RoundsMinimum, Mode=OneTime}" Maximum="{Binding RoundsMaximum, Mode=OneTime}" Value="{Binding Rounds, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundsText}" />
+                                <Slider usage:UsageTelemetry.Exclusion="Slider values change continuously and programmatically; the settled value is not reported." Minimum="{Binding RoundsMinimum, Mode=OneTime}" Maximum="{Binding RoundsMaximum, Mode=OneTime}" Value="{Binding Rounds, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundsText}" />
                             </VerticalStackLayout>
                             <Border Grid.Column="2" Style="{StaticResource ValueBadge}">
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding EditRoundsCommand}" />
+                                    <TapGestureRecognizer usage:UsageTelemetry.ActionId="customize_page.edit_rounds" Command="{Binding EditRoundsCommand}" />
                                 </Border.GestureRecognizers>
                                 <Label Text="{Binding RoundsValueText}" Style="{StaticResource ValueBadgeText}" />
                             </Border>
@@ -46,11 +47,11 @@
                             <Label Text="{StaticResource IconTimer}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
                             <VerticalStackLayout Grid.Column="1" Spacing="0">
                                 <Label Text="{x:Static res:AppResources.CustomizeRoundLengthLabel}" Style="{StaticResource FieldLabel}" />
-                                <Slider Minimum="{Binding RoundSecondsMinimum, Mode=OneTime}" Maximum="{Binding RoundSecondsMaximum, Mode=OneTime}" Value="{Binding RoundSeconds, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundLengthText}" />
+                                <Slider usage:UsageTelemetry.Exclusion="Slider values change continuously and programmatically; the settled value is not reported." Minimum="{Binding RoundSecondsMinimum, Mode=OneTime}" Maximum="{Binding RoundSecondsMaximum, Mode=OneTime}" Value="{Binding RoundSeconds, Mode=TwoWay}" SemanticProperties.Description="{Binding RoundLengthText}" />
                             </VerticalStackLayout>
                             <Border Grid.Column="2" Style="{StaticResource ValueBadge}">
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding EditRoundLengthCommand}" />
+                                    <TapGestureRecognizer usage:UsageTelemetry.ActionId="customize_page.edit_round_length" Command="{Binding EditRoundLengthCommand}" />
                                 </Border.GestureRecognizers>
                                 <Label Text="{Binding RoundLengthValueText}" Style="{StaticResource ValueBadgeText}" />
                             </Border>
@@ -60,11 +61,11 @@
                             <Label Text="{StaticResource IconRest}" Style="{StaticResource IconLabel}" VerticalOptions="Center" />
                             <VerticalStackLayout Grid.Column="1" Spacing="0">
                                 <Label Text="{x:Static res:AppResources.CustomizeRestLabel}" Style="{StaticResource FieldLabel}" />
-                                <Slider Minimum="{Binding RestSecondsMinimum, Mode=OneTime}" Maximum="{Binding RestSecondsMaximum, Mode=OneTime}" Value="{Binding RestSeconds, Mode=TwoWay}" SemanticProperties.Description="{Binding RestText}" />
+                                <Slider usage:UsageTelemetry.Exclusion="Slider values change continuously and programmatically; the settled value is not reported." Minimum="{Binding RestSecondsMinimum, Mode=OneTime}" Maximum="{Binding RestSecondsMaximum, Mode=OneTime}" Value="{Binding RestSeconds, Mode=TwoWay}" SemanticProperties.Description="{Binding RestText}" />
                             </VerticalStackLayout>
                             <Border Grid.Column="2" Style="{StaticResource ValueBadge}">
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding EditRestCommand}" />
+                                    <TapGestureRecognizer usage:UsageTelemetry.ActionId="customize_page.edit_rest" Command="{Binding EditRestCommand}" />
                                 </Border.GestureRecognizers>
                                 <Label Text="{Binding RestValueText}" Style="{StaticResource ValueBadgeText}" />
                             </Border>
@@ -105,7 +106,7 @@
                                         <Label Text="{x:Static res:AppResources.CustomizeIncludeKicks}" Style="{StaticResource OptionTileLabel}" />
                                     </VerticalStackLayout>
                                 </Border>
-                                <CheckBox IsChecked="{Binding IncludeKicks, Mode=TwoWay}"
+                                <CheckBox usage:UsageTelemetry.Exclusion="Check events also fire for programmatic updates from saved settings." IsChecked="{Binding IncludeKicks, Mode=TwoWay}"
                                           Style="{StaticResource OptionTileCheckBox}"
                                           SemanticProperties.Description="{x:Static res:AppResources.CustomizeIncludeKicks}" />
                             </Grid>
@@ -134,7 +135,7 @@
                                         <Label Text="{x:Static res:AppResources.CustomizeIncludeKnees}" Style="{StaticResource OptionTileLabel}" />
                                     </VerticalStackLayout>
                                 </Border>
-                                <CheckBox IsChecked="{Binding IncludeKnees, Mode=TwoWay}"
+                                <CheckBox usage:UsageTelemetry.Exclusion="Check events also fire for programmatic updates from saved settings." IsChecked="{Binding IncludeKnees, Mode=TwoWay}"
                                           Style="{StaticResource OptionTileCheckBox}"
                                           SemanticProperties.Description="{x:Static res:AppResources.CustomizeIncludeKnees}" />
                             </Grid>
@@ -163,7 +164,7 @@
                                         <Label Text="{x:Static res:AppResources.CustomizeIncludeElbows}" Style="{StaticResource OptionTileLabel}" />
                                     </VerticalStackLayout>
                                 </Border>
-                                <CheckBox IsChecked="{Binding IncludeElbows, Mode=TwoWay}"
+                                <CheckBox usage:UsageTelemetry.Exclusion="Check events also fire for programmatic updates from saved settings." IsChecked="{Binding IncludeElbows, Mode=TwoWay}"
                                           Style="{StaticResource OptionTileCheckBox}"
                                           SemanticProperties.Description="{x:Static res:AppResources.CustomizeIncludeElbows}" />
                             </Grid>
@@ -192,7 +193,7 @@
                                         <Label Text="{x:Static res:AppResources.CustomizeIncludeDefense}" Style="{StaticResource OptionTileLabel}" />
                                     </VerticalStackLayout>
                                 </Border>
-                                <CheckBox IsChecked="{Binding IncludeDefense, Mode=TwoWay}"
+                                <CheckBox usage:UsageTelemetry.Exclusion="Check events also fire for programmatic updates from saved settings." IsChecked="{Binding IncludeDefense, Mode=TwoWay}"
                                           Style="{StaticResource OptionTileCheckBox}"
                                           SemanticProperties.Description="{x:Static res:AppResources.CustomizeIncludeDefense}" />
                             </Grid>
@@ -215,7 +216,7 @@
                     </Grid>
                 </Border>
                 <Grid>
-                    <Button Command="{Binding StartCommand}" SemanticProperties.Description="{x:Static res:AppResources.CustomizeStartButton}" />
+                    <Button usage:UsageTelemetry.ActionId="customize_page.start" Command="{Binding StartCommand}" SemanticProperties.Description="{x:Static res:AppResources.CustomizeStartButton}" />
                     <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
                         <Label Text="{StaticResource IconPlay}" Style="{StaticResource ButtonIconInline}" />
                         <Label Text="{x:Static res:AppResources.CustomizeStartButton}" Style="{StaticResource ButtonOverlayLabel}" />

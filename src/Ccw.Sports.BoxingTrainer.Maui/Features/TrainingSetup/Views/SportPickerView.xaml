@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels"
              xmlns:ui="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout"
@@ -23,7 +24,7 @@
                             </Border.Triggers>
                             <Label Text="{Binding Name}" Style="{StaticResource SportTileLabel}" AutomationProperties.IsInAccessibleTree="False" />
                         </Border>
-                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                        <CheckBox usage:UsageTelemetry.Exclusion="Check events also fire for programmatic updates from saved settings." IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                   CheckedChanged="OnSportCheckedChanged"
                                   Style="{StaticResource OptionTileCheckBox}"
                                   SemanticProperties.Description="{Binding Name}" />
@@ -31,7 +32,7 @@
                 </DataTemplate>
             </BindableLayout.ItemTemplate>
         </VerticalStackLayout>
-        <Button IsVisible="{Binding HasLoadFailed}" Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
+        <Button usage:UsageTelemetry.ActionId="sport_picker.retry" IsVisible="{Binding HasLoadFailed}" Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
         <Label x:Name="PickHint" Text="{x:Static res:AppResources.SportsPickHint}" Style="{StaticResource CaptionText}" />
         <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" />
     </VerticalStackLayout>

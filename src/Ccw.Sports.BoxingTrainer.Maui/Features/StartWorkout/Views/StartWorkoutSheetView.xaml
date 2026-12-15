@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels"
@@ -22,16 +23,16 @@
                 <!-- The optional blocks: shown only when the workout has them; the choice is remembered -->
                 <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasWarmUp}">
                     <Label Text="{x:Static res:AppResources.SheetWarmUpSwitch}" VerticalOptions="Center" />
-                    <Switch Grid.Column="1" IsToggled="{Binding IncludeWarmUp}" SemanticProperties.Description="{x:Static res:AppResources.SheetWarmUpSwitch}" />
+                    <Switch usage:UsageTelemetry.Exclusion="Toggle events also fire for programmatic updates from saved settings." Grid.Column="1" IsToggled="{Binding IncludeWarmUp}" SemanticProperties.Description="{x:Static res:AppResources.SheetWarmUpSwitch}" />
                 </Grid>
                 <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasCoolDown}">
                     <Label Text="{x:Static res:AppResources.SheetCoolDownSwitch}" VerticalOptions="Center" />
-                    <Switch Grid.Column="1" IsToggled="{Binding IncludeCoolDown}" SemanticProperties.Description="{x:Static res:AppResources.SheetCoolDownSwitch}" />
+                    <Switch usage:UsageTelemetry.Exclusion="Toggle events also fire for programmatic updates from saved settings." Grid.Column="1" IsToggled="{Binding IncludeCoolDown}" SemanticProperties.Description="{x:Static res:AppResources.SheetCoolDownSwitch}" />
                 </Grid>
 
                 <!-- Start: the primary action, as everywhere else in the app -->
                 <Grid>
-                    <Button Command="{Binding StartCommand}" SemanticProperties.Description="{x:Static res:AppResources.HomeStartButton}" />
+                    <Button usage:UsageTelemetry.ActionId="start_workout_sheet.start" Command="{Binding StartCommand}" SemanticProperties.Description="{x:Static res:AppResources.HomeStartButton}" />
                     <Grid Style="{StaticResource WrappingButtonContent}" ColumnDefinitions="Auto,*">
                         <Label Text="{StaticResource IconPlay}" Style="{StaticResource ButtonIconInline}" />
                         <Label Grid.Column="1" Text="{x:Static res:AppResources.HomeStartButton}" Style="{StaticResource ButtonOverlayLabel}" />
@@ -40,7 +41,7 @@
 
                 <!-- Customize: opens the customization screen prefilled from this workout -->
                 <Grid>
-                    <Button Command="{Binding CustomizeCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.CustomizeTitle}" />
+                    <Button usage:UsageTelemetry.ActionId="start_workout_sheet.customize" Command="{Binding CustomizeCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.CustomizeTitle}" />
                     <Grid Style="{StaticResource WrappingButtonContent}" ColumnDefinitions="Auto,*">
                         <Label Text="{StaticResource IconTune}" Style="{StaticResource ButtonIconInline}" />
                         <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeTitle}" Style="{StaticResource ButtonOverlayLabel}" />
@@ -49,7 +50,7 @@
 
                 <!-- See Summary: the read-only text summary of the whole workout -->
                 <Grid>
-                    <Button Command="{Binding SummaryCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.SheetSummaryButton}" />
+                    <Button usage:UsageTelemetry.ActionId="start_workout_sheet.summary" Command="{Binding SummaryCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.SheetSummaryButton}" />
                     <Grid Style="{StaticResource WrappingButtonContent}" ColumnDefinitions="Auto,*">
                         <Label Text="{StaticResource IconTemplates}" Style="{StaticResource ButtonIconInline}" />
                         <Label Grid.Column="1" Text="{x:Static res:AppResources.SheetSummaryButton}" Style="{StaticResource ButtonOverlayLabel}" />

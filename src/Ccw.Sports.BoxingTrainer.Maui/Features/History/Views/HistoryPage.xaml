@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.History.ViewModels"
              xmlns:ui="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout"
@@ -10,7 +11,7 @@
     <Grid RowDefinitions="Auto,*">
         <VerticalStackLayout Grid.RowSpan="2" IsVisible="{Binding HasFailed}" Spacing="{StaticResource SpacingMd}" Margin="{StaticResource EmptyStateMargin}" VerticalOptions="Center">
             <Label Text="{x:Static res:AppResources.HomeLoadFailed}" Style="{StaticResource EmptyStateText}" />
-            <Button Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
+            <Button usage:UsageTelemetry.ActionId="history_page.retry" Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
         </VerticalStackLayout>
         <Label Grid.Row="0" IsVisible="{Binding HasFavoriteFailed}" Text="{x:Static res:AppResources.HistoryFavoriteFailed}" Style="{StaticResource ErrorText}" Margin="{StaticResource PagePadding}" />
         <Label Grid.RowSpan="2" IsVisible="{Binding IsEmpty}" Text="{x:Static res:AppResources.HistoryEmpty}" Style="{StaticResource EmptyStateText}" />
@@ -22,7 +23,7 @@
                             <Label Text="{Binding Title}" Style="{StaticResource RowTitle}" />
                             <Label Grid.Row="1" Text="{Binding Detail}" Style="{StaticResource RowSubtitle}" />
                             <Label Grid.RowSpan="2" Grid.Column="1" Text="{Binding Status}" Style="{StaticResource RowMeta}" VerticalOptions="Center" />
-                            <Button Grid.RowSpan="2" Grid.Column="2" Text="{Binding FavoriteGlyph}" Style="{StaticResource InlineAccentButton}"
+                            <Button usage:UsageTelemetry.ActionId="history_page.toggle_favorite" Grid.RowSpan="2" Grid.Column="2" Text="{Binding FavoriteGlyph}" Style="{StaticResource InlineAccentButton}"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=ToggleFavoriteCommand, x:DataType=vm:HistoryViewModel}"
                                     CommandParameter="{Binding .}" MinimumWidthRequest="48" MinimumHeightRequest="48"
                                     IsVisible="{Binding HasPlan}"

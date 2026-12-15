@@ -3,6 +3,7 @@
   x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.AppUpdate.Views.UpdateBadgeView"
   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+  xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
   xmlns:state="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.UiServices.AppUpdate"
   xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
   x:DataType="state:AppUpdateState"
@@ -37,7 +38,7 @@
         AutomationProperties.IsInAccessibleTree="False" />
     </Border>
     <Grid.GestureRecognizers>
-      <TapGestureRecognizer Tapped="OnTapped" />
+      <TapGestureRecognizer usage:UsageTelemetry.ActionId="update_badge.open_update" Tapped="OnTapped" />
     </Grid.GestureRecognizers>
   </Grid>
 </ContentView>
