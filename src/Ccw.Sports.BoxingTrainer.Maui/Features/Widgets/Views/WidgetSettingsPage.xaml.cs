@@ -30,6 +30,19 @@ public partial class WidgetSettingsPage : ContentPage
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
     }
 
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        WidgetScrollDepthBehavior.BeginVisit();
+        WidgetScrollDepthBehavior.IsContentReady = true;
+    }
+
+    protected override void OnDisappearing()
+    {
+        WidgetScrollDepthBehavior.EndVisit();
+        base.OnDisappearing();
+    }
+
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName != nameof(WidgetSettingsViewModel.BackgroundColorHex))

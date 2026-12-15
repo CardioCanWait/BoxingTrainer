@@ -70,6 +70,8 @@
 	<string>Your permission helps us show relevant ads and measure their performance. You can use the app without allowing tracking.</string>
 	<key>FirebaseDataCollectionDefaultEnabled</key>
 	<false/>
+	<key>FirebaseAutomaticScreenReportingEnabled</key>
+	<false/>
 	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
 	<false/>
 	<key>FirebaseCrashlyticsCollectionEnabled</key>
