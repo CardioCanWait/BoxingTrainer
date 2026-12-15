@@ -77,6 +77,18 @@ public sealed partial class UsageTelemetryDeclarationTests
     }
 
     [Test]
+    public void ShellTabs_HaveDistinctLogicalRoutes()
+    {
+        var shell = XDocument.Load(Path.Combine(MauiRoot(), "AppShell.xaml"));
+        var routes = shell.Descendants()
+            .Where(element => element.Name.LocalName == "ShellContent")
+            .Select(content => content.Attributes().First(attribute => attribute.Name.LocalName == "Route").Value)
+            .ToArray();
+
+        Assert.That(routes, Is.Unique.And.All.Not.Empty, "Shell screen tracking reports the route, so every tab needs its own logical route name.");
+    }
+
+    [Test]
     public void ScrollDepthSurfaces_DriveTheirVisitAndReadinessFromThePage()
     {
         var pages = Directory.GetFiles(MauiRoot(), "*.xaml", SearchOption.AllDirectories)
@@ -93,6 +105,7 @@ public sealed partial class UsageTelemetryDeclarationTests
                 Assert.Multiple(() =>
                 {
                     Assert.That(code, Does.Contain(name + ".BeginVisit()"), $"{page} begins a visit when it appears.");
+                    Assert.That(code.IndexOf(name + ".BeginVisit()", StringComparison.Ordinal), Is.LessThan(code.IndexOf(name + ".IsContentReady =", StringComparison.Ordinal)), $"{page} begins the visit before it marks the content ready.");
                     Assert.That(code, Does.Contain(name + ".EndVisit()"), $"{page} ends the visit when it disappears.");
                     Assert.That(code, Does.Contain(name + ".IsContentReady ="), $"{page} says when its content is ready.");
                 });

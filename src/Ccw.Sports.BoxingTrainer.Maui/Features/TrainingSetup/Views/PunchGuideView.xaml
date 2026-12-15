@@ -17,6 +17,9 @@
     <VerticalStackLayout Spacing="{StaticResource SpacingMd}" Padding="20">
         <Label Text="{x:Static res:AppResources.VoiceCuesPunchGuideHeading}" Style="{StaticResource FormSectionHeading}" SemanticProperties.HeadingLevel="Level2" />
         <ScrollView x:Name="CardsScroll">
+            <ScrollView.Behaviors>
+                <usage:ScrollDepthBehavior x:Name="GuideScrollDepthBehavior" />
+            </ScrollView.Behaviors>
             <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
                 <VerticalStackLayout Spacing="{StaticResource SpacingSm}" BindableLayout.ItemsSource="{Binding PunchGuide}">
                     <BindableLayout.ItemTemplate>
