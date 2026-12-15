@@ -9,6 +9,9 @@
              Title="{x:Static res:AppResources.CustomizeTitle}">
     <Grid RowDefinitions="*,Auto">
         <ScrollView>
+            <ScrollView.Behaviors>
+                <usage:ScrollDepthBehavior x:Name="CustomizeScrollDepthBehavior" />
+            </ScrollView.Behaviors>
             <VerticalStackLayout Padding="{StaticResource PagePadding}" Spacing="{StaticResource SpacingMd}">
 
                 <!-- Objective: unboxed icon, label and a dropdown on one line -->
