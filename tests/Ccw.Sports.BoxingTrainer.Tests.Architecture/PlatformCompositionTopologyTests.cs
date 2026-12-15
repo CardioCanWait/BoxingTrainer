@@ -150,33 +150,18 @@ public sealed class PlatformCompositionTopologyTests
     }
 
     [Test]
-    public void AndroidLifecycle_ServiceLookupsUseNullSafeResolver()
+    public void AndroidLifecycle_ServiceLookupsAreNullSafe()
     {
         var mainActivity = ReadSource("Maui/Platforms/Android/MainActivity.cs");
         var notifications = ReadSource("Maui.Android/Features/Notifications/AndroidNotificationLifecycle.cs");
 
         Assert.Multiple(() =>
         {
-            Assert.That(mainActivity, Does.Contain("AndroidServiceLookup.GetService<"));
+            Assert.That(mainActivity, Does.Contain("?.Services?.GetService<"));
             Assert.That(mainActivity, Does.Not.Contain("?.Services.GetService<"));
             Assert.That(notifications, Does.Contain("?.Services?.GetService<"));
             Assert.That(notifications, Does.Not.Contain("?.Services.GetService<"));
         });
-    }
-
-    [Test]
-    public void AndroidServiceLookup_ReturnsNullWhenProviderIsUnavailable()
-    {
-        Assert.That(AndroidServiceLookup.GetService<object>(null), Is.Null);
-    }
-
-    [Test]
-    public void AndroidServiceLookup_ReturnsRegisteredService()
-    {
-        var expected = new object();
-        using var provider = new ServiceCollection().AddSingleton(expected).BuildServiceProvider();
-
-        Assert.That(AndroidServiceLookup.GetService<object>(provider), Is.SameAs(expected));
     }
 
     private static XDocument ReadProject(string suffix)

@@ -135,14 +135,14 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     public GoalCard CreateProposalCard(WorkoutPlan plan, int position)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return new GoalCard(ProposalTitle(plan), FocusDescription(plan.Objective), SportSummary(plan), GoalImage(plan.Objective), plan, position);
+        return new GoalCard(ObjectiveName(plan.Objective), FocusDescription(plan.Objective), SportSummary(plan), GoalImage(plan.Objective), plan, position);
     }
 
     /// <summary>Builds the localized hero card for a curated workout or template proposal.</summary>
     public WorkoutCard CreateProposalHeroCard(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return new WorkoutCard(ProposalTitle(plan), SportSummary(plan), plan);
+        return new WorkoutCard(ObjectiveName(plan.Objective), SportSummary(plan), plan);
     }
 
     /// <summary>Shared description for a focus wherever it appears, including Home goals and Workouts.</summary>
@@ -182,11 +182,6 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
             e.Status == WorkoutCompletionStatus.Completed ? AppResources.HistoryStatusCompleted : AppResources.HistoryStatusEndedEarly,
             e.Plan,
             e.Plan is null ? null : PureFavoriteMatch.FavoriteIdFor(favorites, e.Plan)))];
-    }
-
-    private string ProposalTitle(WorkoutPlan plan)
-    {
-        return ObjectiveName(plan.Objective);
     }
 
     private static string Name(string techniqueId, bool leadIsLeft) => techniqueId switch

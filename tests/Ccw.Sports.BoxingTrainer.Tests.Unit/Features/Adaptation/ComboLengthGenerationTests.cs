@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
@@ -22,7 +23,7 @@ public sealed class ComboLengthGenerationTests
             foreach (var template in PureWorkoutTemplateCatalog.All)
             {
                 var preferences = new UserPreferences([sport], TrainingMode.HeavyBag);
-                var request = PureWorkoutTemplateCatalog.ToRequest(template, preferences, 7);
+                var request = PureCustomWorkoutRequest.ToRequest(PureWorkoutTemplateCatalog.ToOptions(template, preferences), 7);
                 var limit = template.Objective switch
                 {
                     WorkoutObjective.HighIntensityIntervalTraining => 3,
@@ -45,9 +46,9 @@ public sealed class ComboLengthGenerationTests
     {
         var planner = new WorkoutPlanner();
         var preferences = UserPreferences.Default;
-        var technique = PureWorkoutTemplateCatalog.ForFocus(WorkoutObjective.Technique)!;
+        var technique = PureWorkoutTemplateCatalog.All.Single(template => template.Objective == WorkoutObjective.Technique);
         int Total(int step) => Enumerable.Range(0, 100)
-            .Sum(seed => Longest(planner.Plan(PureWorkoutTemplateCatalog.ToRequest(technique, preferences, seed).WithComboLengthStep(step))));
+            .Sum(seed => Longest(planner.Plan(PureCustomWorkoutRequest.ToRequest(PureWorkoutTemplateCatalog.ToOptions(technique, preferences), seed).WithComboLengthStep(step))));
 
         Assert.That(Total(-1), Is.LessThan(Total(0)));
         Assert.That(Total(1), Is.GreaterThan(Total(0)));
@@ -57,5 +58,5 @@ public sealed class ComboLengthGenerationTests
     [TestCase(2)]
     public void AStepOfMoreThanOnePunchIsRejected(int step) =>
         Assert.Throws<DomainValidationException>(() =>
-            PureWorkoutTemplateCatalog.ToRequest(PureWorkoutTemplateCatalog.All[0], UserPreferences.Default, 1).WithComboLengthStep(step));
+            PureCustomWorkoutRequest.ToRequest(PureWorkoutTemplateCatalog.ToOptions(PureWorkoutTemplateCatalog.All[0], UserPreferences.Default), 1).WithComboLengthStep(step));
 }

@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
 using Ccw.Sports.BoxingTrainer.Domain.Validation;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
@@ -239,7 +240,7 @@ public sealed class PlanningPolicyTests
             foreach (var sport in Enum.GetValues<CombatSport>())
             {
                 var preferences = new UserPreferences([sport], TrainingMode.HeavyBag);
-                var plan = new WorkoutPlanner().Plan(PureWorkoutTemplateCatalog.ToRequest(template, preferences, seed: 4));
+                var plan = new WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(PureWorkoutTemplateCatalog.ToOptions(template, preferences), 4));
                 var drills = new[] { plan.WarmUp }.Concat(plan.Rounds).Append(plan.CoolDown).Where(r => r is not null).SelectMany(r => r!.Drills);
 
                 Assert.That(drills.Where(d => d.ExecutionMode != DrillExecutionMode.CalledCombination || d.IsFinisher).Select(d => d.Duration),

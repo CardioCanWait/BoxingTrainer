@@ -30,9 +30,6 @@ public sealed class ActiveWorkoutCoordinator(
     /// <summary>Live view of the current (or last) run; null before the first start.</summary>
     public WorkoutExecutionSnapshot? Snapshot => engine.Snapshot;
 
-    /// <summary>Whether the current workout run is still executing.</summary>
-    public bool IsRunning => engine.IsRunning;
-
     /// <summary>The history entry associated with a workout that is currently executing.</summary>
     public string? ActiveHistoryEntryId => engine.ActiveHistoryEntryId;
 

@@ -159,7 +159,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         WorkoutCheckpoint? recoveredCheckpoint = null;
         if (plan is null)
         {
-            var recovery = await RecoverStoredPlanAsync();
+            var recovery = await ResolveWorkoutAsync(null);
             plan = recovery.Plan;
             recoveredCheckpoint = recovery.Checkpoint;
             if (plan is null)
@@ -186,7 +186,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         try
         {
             var recovery = recoveredCheckpoint is null
-                ? await OfferRecoveryAsync(plan)
+                ? await ResolveWorkoutAsync(plan)
                 : (Plan: plan, Checkpoint: recoveredCheckpoint);
             if (recovery.Plan is null)
             {
@@ -296,57 +296,20 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Offers a matching or recoverable saved plan; declining discards it and keeps the selected plan. When its exact snapshot is unavailable, the selected
-    /// plan starts and the stale checkpoint is discarded. A storage failure leaves the checkpoint intact so recovery can be retried. Legacy execution plans are discarded without asking.
+    /// Offers a matching or recoverable saved plan; declining discards it and keeps <paramref name="pendingPlan"/> (the selected plan, or none when the page was
+    /// opened without one). When the checkpoint's exact snapshot is unavailable, <paramref name="pendingPlan"/> starts and the stale checkpoint is discarded; with
+    /// no selected plan a checkpoint that names no history entry is left alone. A storage failure leaves the checkpoint intact so recovery can be retried.
+    /// Legacy execution plans are discarded without asking.
     /// </summary>
-    private async Task<(WorkoutPlan? Plan, WorkoutCheckpoint? Checkpoint)> RecoverStoredPlanAsync()
+    private async Task<(WorkoutPlan? Plan, WorkoutCheckpoint? Checkpoint)> ResolveWorkoutAsync(WorkoutPlan? pendingPlan)
     {
-        WorkoutCheckpoint? checkpoint = null;
         try
         {
-            checkpoint = await _workout.PendingCheckpointAsync(CancellationToken.None);
+            var checkpoint = await _workout.PendingCheckpointAsync(CancellationToken.None);
             var entries = await ReconcileProvisionalHistoryAsync(checkpoint);
-            if (checkpoint?.HistoryEntryId is not { } historyEntryId)
+            if (checkpoint is null || (pendingPlan is null && checkpoint.HistoryEntryId is null))
             {
-                return (null, null);
-            }
-
-            var plan = entries.FirstOrDefault(entry => entry.Id == historyEntryId)?.Plan;
-            if (plan is null || plan.Id != checkpoint.WorkoutPlanId || PureWorkoutStyle.HasLegacyExecutionStyle(plan))
-            {
-                await AbandonCheckpointAsync(checkpoint);
-                return (null, null);
-            }
-
-            var dialog = _texts.RecoverDialog;
-            var recoveryMessage = RecoveryMessage(dialog.Message, plan);
-            if (await _alerts.ConfirmAsync(dialog.Title, recoveryMessage, dialog.Continue, dialog.StartOver))
-            {
-                return (plan, checkpoint);
-            }
-
-            await AbandonCheckpointAsync(checkpoint);
-            return (null, null);
-        }
-        catch (Exception exception) when (exception is UserDataStoreException or DomainValidationException)
-        {
-            _logger.Error(LogCategory, "Workout recovery could not be checked; retaining the checkpoint so it can be retried.", exception);
-            HasFailed = true;
-
-            return (null, null);
-        }
-    }
-
-    private async Task<(WorkoutPlan? Plan, WorkoutCheckpoint? Checkpoint)> OfferRecoveryAsync(WorkoutPlan plan)
-    {
-        WorkoutCheckpoint? checkpoint = null;
-        try
-        {
-            checkpoint = await _workout.PendingCheckpointAsync(CancellationToken.None);
-            var entries = await ReconcileProvisionalHistoryAsync(checkpoint);
-            if (checkpoint is null)
-            {
-                return (plan, null);
+                return (pendingPlan, null);
             }
 
             var candidate = checkpoint.HistoryEntryId is { } historyEntryId
@@ -356,24 +319,23 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             {
                 _logger.Error(LogCategory, "A workout checkpoint exists, but its exact plan snapshot is unavailable; starting the selected workout instead.", null);
                 await AbandonCheckpointAsync(checkpoint);
-                return (plan, null);
+                return (pendingPlan, null);
             }
 
             if (PureWorkoutStyle.HasLegacyExecutionStyle(candidate))
             {
                 await AbandonCheckpointAsync(checkpoint);
-                return (plan, null);
+                return (pendingPlan, null);
             }
 
             var dialog = _texts.RecoverDialog;
-            var recoveryMessage = RecoveryMessage(dialog.Message, candidate);
-            if (await _alerts.ConfirmAsync(dialog.Title, recoveryMessage, dialog.Continue, dialog.StartOver))
+            if (await _alerts.ConfirmAsync(dialog.Title, RecoveryMessage(dialog.Message, candidate), dialog.Continue, dialog.StartOver))
             {
                 return (candidate, checkpoint);
             }
 
             await AbandonCheckpointAsync(checkpoint);
-            return (plan, null);
+            return (pendingPlan, null);
         }
         catch (Exception exception) when (exception is UserDataStoreException or DomainValidationException)
         {

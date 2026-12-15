@@ -130,7 +130,8 @@ public partial class CatalogViewModel(
         var selectionVersion = ++_selectionVersion;
         var loadVersion = ++_loadVersion;
         HasFailed = false;
-        Sections = CreateSections(option.Sport, PureWorkoutTemplateCatalog.All, [], []);
+        var templates = catalog.Handle(new GetTemplateCatalogQuery());
+        Sections = CreateSections(option.Sport, templates, [], []);
         logger.Info(LogCategory, $"UserAction: SelectSport {option.Sport}");
         foreach (var offered in SportOptions) offered.IsSelected = offered.Sport == option.Sport;
         if (canGenerate)
@@ -142,11 +143,11 @@ public partial class CatalogViewModel(
         await save;
         if (selectionVersion == _selectionVersion && (!canGenerate || !HasSaveFailed) && _pickedSport == option.Sport)
         {
-            await LoadSectionsAsync(option.Sport, PureWorkoutTemplateCatalog.All, loadVersion);
+            await LoadSectionsAsync(option.Sport, templates, loadVersion);
         }
         else if (selectionVersion == _selectionVersion && canGenerate && HasSaveFailed)
         {
-            await LoadSectionsAsync(_savedSport, PureWorkoutTemplateCatalog.All, loadVersion);
+            await LoadSectionsAsync(_savedSport, templates, loadVersion);
         }
     }
 
