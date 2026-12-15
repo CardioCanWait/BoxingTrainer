@@ -87,11 +87,6 @@ public partial class HistoryViewModel(WorkoutHistoryService history, FavoriteWor
             else
             {
                 var saved = await favorites.Handle(new SaveFavoriteWorkoutCommand(plan), CancellationToken.None);
-                if (saved.Plan != plan)
-                {
-                    throw new InvalidOperationException("The favorite store returned a different plan snapshot.");
-                }
-
                 UpdateFavoriteForMatchingRows(plan, saved.Id);
             }
 

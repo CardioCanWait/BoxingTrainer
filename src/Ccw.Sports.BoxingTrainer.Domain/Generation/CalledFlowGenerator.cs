@@ -76,6 +76,7 @@ public sealed class CalledFlowGenerator
     private readonly List<ImmutableArray<TechniqueDefinition>> _history = [];
     private ImmutableArray<TechniqueDefinition> _current = [];
     private ProgressionStages? _currentFamily;
+    private int _currentStageIndex;
     private int _stageCallsRemaining;
 
     /// <summary>Creates the flow of one round for the given options.</summary>
@@ -100,6 +101,7 @@ public sealed class CalledFlowGenerator
         Guard.InRange(maxLength, 2, int.MaxValue, nameof(maxLength));
         ImmutableArray<TechniqueDefinition>? fallback = null;
         ProgressionStages? fallbackFamily = null;
+        var fallbackStage = 0;
         for (var attempt = 0; attempt < Attempts; attempt++)
         {
             if (_stageCallsRemaining > 0)
@@ -110,11 +112,13 @@ public sealed class CalledFlowGenerator
 
             var extending = !_current.IsEmpty && _current.Length < maxLength;
             var family = extending ? _currentFamily : null;
+            var stage = _currentStageIndex + 1;
             var candidate = extending ? Extend(random, maxLength) : null;
 
             if (!extending)
             {
                 (family, candidate) = SelectStart(random, maxLength);
+                stage = 0;
             }
 
             // If no legal extension exists, start a new combination instead.
@@ -122,22 +126,24 @@ public sealed class CalledFlowGenerator
             {
                 extending = false;
                 (family, candidate) = SelectStart(random, maxLength);
+                stage = 0;
             }
 
-            if (candidate is not { } combination || !IsSound(combination, maxLength, family?.Source))
+            if (candidate is not { } combination || !IsSound(combination, maxLength, authoredStage: family is not null))
             {
                 continue;
             }
 
             fallback = combination;
             fallbackFamily = family;
+            fallbackStage = stage;
             if (extending || !_history.TakeLast(RecentCalls).Any(h => h.SequenceEqual(combination)))
             {
-                return StartStage(combination, random, family);
+                return StartStage(combination, random, family, stage);
             }
         }
 
-        return StartStage(fallback ?? throw new DomainValidationException($"The available techniques allow no combination under {_options.Matrix.Ruleset} at {_options.Skill}."), random, fallbackFamily);
+        return StartStage(fallback ?? throw new DomainValidationException($"The available techniques allow no combination under {_options.Matrix.Ruleset} at {_options.Skill}."), random, fallbackFamily, fallbackStage);
     }
 
     /// <summary>A combination that contains <paramref name="required"/>, used to place the techniques the athlete asked for.</summary>
@@ -165,18 +171,19 @@ public sealed class CalledFlowGenerator
             var combination = seed.SetItem(random.NextInt(seed.Length), required);
             if (IsSound(combination, maxLength))
             {
-                return StartStage(combination, random, null);
+                return StartStage(combination, random, null, 0);
             }
         }
 
         return null;
     }
 
-    private ImmutableArray<TechniqueDefinition> StartStage(ImmutableArray<TechniqueDefinition> combination, GenerationRandom random, ProgressionStages? family)
+    private ImmutableArray<TechniqueDefinition> StartStage(ImmutableArray<TechniqueDefinition> combination, GenerationRandom random, ProgressionStages? family, int stageIndex)
     {
         _stageCallsRemaining = RepetitionsForStage(combination.Length, random) - 1;
         _current = combination;
         _currentFamily = family;
+        _currentStageIndex = stageIndex;
         return Record(combination);
     }
 
@@ -225,23 +232,13 @@ public sealed class CalledFlowGenerator
 
     private ImmutableArray<TechniqueDefinition>? Extend(GenerationRandom random, int maxLength)
     {
-        var previous = _current[^1];
         if (_currentFamily is { } family)
         {
-            var currentStage = -1;
-            for (var index = 0; index < family.ActiveStageCount; index++)
-            {
-                if (family.Stages[index].SequenceEqual(_current))
-                {
-                    currentStage = index;
-                    break;
-                }
-            }
-
-            var nextStage = currentStage + 1;
-            return currentStage >= 0 && nextStage < family.ActiveStageCount ? family.Stages[nextStage] : null;
+            var nextStage = _currentStageIndex + 1;
+            return nextStage < family.ActiveStageCount ? family.Stages[nextStage] : null;
         }
 
+        var previous = _current[^1];
         var candidates = _pool.Where(t => _options.Matrix.IsValid(previous.Id, t.Id) && IsSound(_current.Add(t), maxLength)).ToList();
         return WeightedPicker.TryPick(random, candidates, t => Weight(t, previous, null), out var picked) ? _current.Add(picked) : null;
     }
@@ -330,12 +327,12 @@ public sealed class CalledFlowGenerator
 
         var definitions = family.Techniques.Select(_options.Matrix.Get).ToArray();
         var stages = family.StageLengths.Select(length => definitions.Take(length).ToImmutableArray()).ToImmutableArray();
-        return stages.All(stage => IsSound(stage, definitions.Length, family))
+        return stages.All(stage => IsSound(stage, definitions.Length, authoredStage: true))
             ? new ProgressionStages(family, stages, stages.Length)
             : null;
     }
 
-    private bool IsSound(ImmutableArray<TechniqueDefinition> combination, int maxLength, ProgressionFamily? sourceFamily = null)
+    private bool IsSound(ImmutableArray<TechniqueDefinition> combination, int maxLength, bool authoredStage = false)
     {
         if (combination.Length < 2 || combination.Length > maxLength)
         {
@@ -343,12 +340,8 @@ public sealed class CalledFlowGenerator
         }
 
         var committedRun = 0;
-        var sourceStage = sourceFamily is not null && IsProgressionFamilyStage(combination, sourceFamily);
-        var committedCap = _options.Skill switch { SkillLevel.Beginner => 2, SkillLevel.Intermediate => 2, _ => 3 };
-        if (sourceStage)
-        {
-            committedCap = Math.Max(committedCap, combination.Length);
-        }
+        // An authored progression stage keeps its own committed run, repeats and defences; only free-form combinations are capped.
+        var committedCap = authoredStage ? combination.Length : _options.Skill switch { SkillLevel.Beginner => 2, SkillLevel.Intermediate => 2, _ => 3 };
 
         for (var i = 0; i < combination.Length; i++)
         {
@@ -366,25 +359,13 @@ public sealed class CalledFlowGenerator
             }
         }
 
-        var repeatedMoveLimit = sourceStage ? SourceStageRepeatLimit(combination, sourceFamily!) : 2;
-        var defenseLimit = sourceStage ? SourceStageDefenseLimit(combination, sourceFamily!) : 1;
         return combination.Count(t => t.IsStrike) >= 2
-            && combination.GroupBy(t => t.Id).All(g => g.Count() <= repeatedMoveLimit)
-            && combination.Count(t => t.Category == TechniqueCategory.Defense) <= defenseLimit
+            && (authoredStage || combination.GroupBy(t => t.Id).All(g => g.Count() <= 2))
+            && (authoredStage || combination.Count(t => t.Category == TechniqueCategory.Defense) <= 1)
             && combination.Count(t => t.Category is TechniqueCategory.Kick or TechniqueCategory.Knee) <= 2;
     }
 
     private bool IsValidFinalMove(TechniqueDefinition move) => _options.Objective != WorkoutObjective.SpeedAndPower
         || (move.Cadence == TechniqueCadence.Committed && move.Id != "jab"
             && !(move.Category == TechniqueCategory.Kick && move.TargetLevel == TargetLevel.High));
-
-    private static bool IsProgressionFamilyStage(ImmutableArray<TechniqueDefinition> combination, ProgressionFamily family) =>
-        family.StageLengths.Contains(combination.Length)
-        && family.Techniques.Take(combination.Length).SequenceEqual(combination.Select(technique => technique.Id));
-
-    private static int SourceStageRepeatLimit(ImmutableArray<TechniqueDefinition> combination, ProgressionFamily family) =>
-        family.Techniques.Take(combination.Length).GroupBy(id => id, StringComparer.Ordinal).Max(group => group.Count());
-
-    private static int SourceStageDefenseLimit(ImmutableArray<TechniqueDefinition> combination, ProgressionFamily family) =>
-        family.Techniques.Take(combination.Length).Count(id => Defences.Contains(id));
 }

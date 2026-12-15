@@ -31,14 +31,7 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
     }
 
     /// <summary>The localized one-sentence explanation of what a training goal means.</summary>
-    public string GoalExplanation(WorkoutObjective goal) => goal switch
-    {
-        WorkoutObjective.Technique => AppResources.FocusTechniqueDescription,
-        WorkoutObjective.SpeedAndPower => AppResources.FocusSpeedAndPowerDescription,
-        WorkoutObjective.AerobicConditioning => AppResources.FocusAerobicDescription,
-        WorkoutObjective.HighIntensityIntervalTraining => AppResources.FocusHighIntensityDescription,
-        _ => throw new ArgumentOutOfRangeException(nameof(goal), goal, "Unknown objective."),
-    };
+    public string GoalExplanation(WorkoutObjective goal) => workoutTexts.FocusDescription(goal);
 
     /// <summary>The localized name of a technique (see <see cref="WorkoutTexts.TechniqueName"/>).</summary>
     public string TechniqueName(string techniqueId) => workoutTexts.TechniqueName(techniqueId);

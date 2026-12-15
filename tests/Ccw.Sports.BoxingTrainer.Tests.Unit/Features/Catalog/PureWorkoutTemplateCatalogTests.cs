@@ -40,7 +40,7 @@ public sealed class PureWorkoutTemplateCatalogTests
         var template = PureWorkoutTemplateCatalog.Find(templateId)!;
         var preferences = new UserPreferences([sport], mode);
 
-        var plan = new WorkoutPlanner().Plan(PureWorkoutTemplateCatalog.ToRequest(template, preferences, 7), PureWorkoutTemplateCatalog.PlanId(template, preferences, 7));
+        var plan = new WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(PureWorkoutTemplateCatalog.ToOptions(template, preferences), 7), PureWorkoutTemplateCatalog.PlanId(template, preferences, 7));
         var report = new WorkoutValidator().Validate(plan);
 
         Assert.That(report.IsValid, Is.True, string.Join("; ", report.Issues.Select(i => i.ToString())));
@@ -55,7 +55,7 @@ public sealed class PureWorkoutTemplateCatalogTests
         var template = PureWorkoutTemplateCatalog.Find("technique-basics")!;
         var preferences = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, excludedTechniqueIds: ["lead-hook"]);
 
-        var request = PureWorkoutTemplateCatalog.ToRequest(template, preferences, 1);
+        var request = PureCustomWorkoutRequest.ToRequest(PureWorkoutTemplateCatalog.ToOptions(template, preferences), 1);
 
         Assert.That(request.Emphasis.IsAllowed("lead-hook"), Is.False);
     }
@@ -71,7 +71,7 @@ public sealed class PureWorkoutTemplateCatalogTests
         var preferences = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag);
 
         var plan = new WorkoutPlanner().Plan(
-            PureWorkoutTemplateCatalog.ToRequest(template, preferences, 17),
+            PureCustomWorkoutRequest.ToRequest(PureWorkoutTemplateCatalog.ToOptions(template, preferences), 17),
             PureWorkoutTemplateCatalog.PlanId(template, preferences, 17));
 
         Assert.That(plan.Objective, Is.EqualTo(objective));

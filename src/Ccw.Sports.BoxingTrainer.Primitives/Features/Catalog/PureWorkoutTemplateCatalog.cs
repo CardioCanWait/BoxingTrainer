@@ -25,16 +25,6 @@ public static class PureWorkoutTemplateCatalog
     public static WorkoutTemplate? Find(string? id) =>
         All.FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.Ordinal));
 
-    /// <summary>The generation recipe for a focus, or <see langword="null"/> when the focus has no recipe.</summary>
-    public static WorkoutTemplate? ForFocus(WorkoutObjective focus) =>
-        All.FirstOrDefault(template => template.Objective == focus);
-
-    /// <summary>
-    /// Builds the planner request from the shared focus defaults and the user's sport, equipment, warm-up, cooldown and technique exclusions.
-    /// </summary>
-    public static WorkoutPlanRequest ToRequest(WorkoutTemplate template, UserPreferences preferences, int seed)
-        => PureCustomWorkoutRequest.ToRequest(ToOptions(template, preferences), seed);
-
     /// <summary>Returns the shared focus defaults and user selections used by both customization and generated catalog workouts.</summary>
     public static CustomWorkoutOptions ToOptions(WorkoutTemplate template, UserPreferences preferences)
     {
