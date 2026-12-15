@@ -35,7 +35,7 @@ public sealed class ActiveWorkoutViewModelTests
         _rig = new ExecutionTestRig();
         _navigation = Substitute.For<IAppNavigationService>();
         _launcher = new WorkoutLaunchService(_navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>());
-        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry));
+        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry), _rig.SettingsRefresh);
         _alerts = Substitute.For<IAlertDisplay>();
         _sut = new ActiveWorkoutViewModel(coordinator, new WorkoutHistoryService(_rig.History), _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
     }
@@ -213,6 +213,63 @@ public sealed class ActiveWorkoutViewModelTests
         _sut.PauseOrResumeCommand.Execute(null);
         Assert.That(_sut.IsPaused, Is.False);
         Assert.That(_sut.Headline, Is.EqualTo("Round 1 of 2"));
+        await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+    }
+
+    [Test]
+    public async Task TheCogwheel_PausesTheWorkoutAndOpensSettings_AndReturningResumesIt()
+    {
+        var load = await StartAsync();
+
+        await _sut.OpenSettingsCommand.ExecuteAsync(null);
+
+        Assert.That(_sut.IsPaused, Is.True);
+        await _navigation.Received(1).NavigateToTrainingSettingsAsync();
+
+        _sut.ResumeAfterSettingsCommand.Execute(null);
+
+        Assert.That(_sut.IsPaused, Is.False);
+        Assert.That(_sut.Headline, Is.EqualTo("Round 1 of 2"));
+        await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+    }
+
+    [Test]
+    public async Task TheCogwheel_LeavesAWorkoutThatWasPausedByTheUserPaused()
+    {
+        var load = await StartAsync();
+        _sut.PauseOrResumeCommand.Execute(null);
+
+        await _sut.OpenSettingsCommand.ExecuteAsync(null);
+        _sut.ResumeAfterSettingsCommand.Execute(null);
+
+        Assert.That(_sut.IsPaused, Is.True, "only a pause the cogwheel made is undone");
+        _sut.PauseOrResumeCommand.Execute(null);
+        await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+    }
+
+    [Test]
+    public async Task ReturningToTheWorkoutWithoutOpeningSettings_DoesNotResumeAUserPause()
+    {
+        var load = await StartAsync();
+        _sut.PauseOrResumeCommand.Execute(null);
+
+        _sut.ResumeAfterSettingsCommand.Execute(null);
+
+        Assert.That(_sut.IsPaused, Is.True);
+        _sut.PauseOrResumeCommand.Execute(null);
+        await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+    }
+
+    [Test]
+    public async Task TheCogwheel_IgnoresASecondTapWhileSettingsAreOpen()
+    {
+        var load = await StartAsync();
+
+        await _sut.OpenSettingsCommand.ExecuteAsync(null);
+        await _sut.OpenSettingsCommand.ExecuteAsync(null);
+
+        await _navigation.Received(1).NavigateToTrainingSettingsAsync();
+        _sut.ResumeAfterSettingsCommand.Execute(null);
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
 

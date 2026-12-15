@@ -60,6 +60,21 @@
                                 SemanticProperties.Hint="{Binding PauseDescription}" />
                         <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" />
                     </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="{StaticResource SpacingXs}" BindingContext="{Binding VoiceSpeed}" x:DataType="vm:VoiceSpeedViewModel">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingSm}">
+                            <Label Text="{x:Static res:AppResources.CoachVoiceSpeedLabel}" Style="{StaticResource CaptionText}"
+                                   SemanticProperties.HeadingLevel="Level3" />
+                            <Label Grid.Column="1" Text="{Binding SpeedDescription}" Style="{StaticResource CaptionText}"
+                                   SemanticProperties.Description="{x:Static res:AppResources.CoachVoiceSpeedLabel}" />
+                        </Grid>
+                        <Slider usage:UsageTelemetry.Exclusion="Slider values change continuously and programmatically; the settled value is not reported." Minimum="{Binding MinimumPercent, Mode=OneTime}"
+                                Maximum="{Binding MaximumPercent, Mode=OneTime}"
+                                Value="{Binding SliderPosition, Mode=TwoWay}"
+                                DragCompletedCommand="{Binding SnapCommand}"
+                                SemanticProperties.Description="{x:Static res:AppResources.CoachVoiceSpeedLabel}"
+                                SemanticProperties.Hint="{Binding SpeedDescription}" />
+                        <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" />
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
                 <Grid>
                     <Button usage:UsageTelemetry.ActionId="coach_setup.play_sample" Command="{Binding PlaySampleCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.CoachPlaySample}" />

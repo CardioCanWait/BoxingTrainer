@@ -38,7 +38,7 @@
         <!-- Below the title bar: the instruction mode switch (caption plus button) on the left, the workout's title on its own full-width row so large fonts never cut it off. -->
         <VerticalStackLayout Grid.Row="0" Spacing="{StaticResource SpacingSm}">
             <!-- The pace shares the switch's row, at the top, so it is always in view: below the timer and the combination it fell off the screen. -->
-            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingMd}">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}">
                 <!-- A caption names what the switch is; the button below shows the mode the coach uses now and one tap changes it. -->
                 <VerticalStackLayout IsVisible="{Binding CanSwitchCueStyle}" Spacing="{StaticResource SpacingXs}" HorizontalOptions="Start">
                     <Label Text="{x:Static res:AppResources.WorkoutCueStyleCaption}" Style="{StaticResource CaptionText}" AutomationProperties.IsInAccessibleTree="False" />
@@ -56,6 +56,10 @@
                     </DataTrigger>
                 </Label.Triggers>
             </Label>
+            <!-- The cogwheel opens the training settings; the workout is paused meanwhile and resumes when the user comes back. -->
+            <Button usage:UsageTelemetry.ActionId="active_workout_page.open_settings" Grid.Column="2" Text="{StaticResource IconSettings}" Command="{Binding OpenSettingsCommand}"
+                    IsVisible="{Binding ShowControls}" Style="{StaticResource WorkoutSettingsButton}"
+                    SemanticProperties.Description="{x:Static res:AppResources.TrainingSettingsTitle}" />
             </Grid>
             <Label Text="{Binding WorkoutTitle}" Style="{StaticResource WorkoutTitleText}" />
         </VerticalStackLayout>

@@ -28,4 +28,5 @@
     <x:String x:Key="IconRounds">&#xe53b;</x:String>
     <x:String x:Key="IconRest">&#xf4bb;</x:String>
     <x:String x:Key="IconBlock">&#xf08c;</x:String>
+    <x:String x:Key="IconSettings">&#xe8b8;</x:String>
 </ResourceDictionary>

@@ -1324,4 +1324,12 @@
     <value>{0} ms</value>
     <comment>Pause value in milliseconds shown beside the slider; {0} is the localized numeric duration. ccw-localization-max-chars: 24</comment>
   </data>
+  <data name="CoachVoiceSpeedLabel" xml:space="preserve">
+    <value>Velocità della voce</value>
+    <comment>Settings label for the slider that sets how fast the coach speaks workout commands; the slider sits under the pause between commands. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="CoachVoiceSpeedFormat" xml:space="preserve">
+    <value>{0}%</value>
+    <comment>Voice speed shown beside the slider as a percentage of the usual speed; {0} is the localized whole number, for example 120. ccw-localization-max-chars: 12</comment>
+  </data>
 </root>
