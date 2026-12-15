@@ -64,11 +64,15 @@ internal sealed class ExecutionTestRig
         return new(null, null, new Dictionary<string, int>(), [], commandSpacing: spacing);
     }
 
+    /// <summary>Creates a rig whose engine reads the saved pause and voice speed from <paramref name="spacing"/> and <paramref name="voiceSpeed"/> and whose <see cref="SettingsRefresh"/> applies later changes.</summary>
+    public static ExecutionTestRig WithVoiceSettings(CommandSpacingService spacing, VoiceSpeedService voiceSpeed) =>
+        new(null, null, new Dictionary<string, int>(), [], commandSpacing: spacing, voiceSpeed: voiceSpeed);
+
     /// <summary>Creates the rig with the warm-up explanation, switched on unless <paramref name="explanation"/> says otherwise.</summary>
     public static ExecutionTestRig WithWarmUpExplanation(IReadOnlyDictionary<string, int>? milliseconds = null, WarmUpExplanationService? explanation = null, string? missing = null, FighterStanceService? stance = null, bool everyTone = false) =>
         new(null, stance, milliseconds ?? new Dictionary<string, int>(), missing is null ? [] : [missing], everyTone, explanation ?? new(new InMemorySettings()));
 
-    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack, bool everyTone = false, WarmUpExplanationService? explanation = null, AudioFragmentKey[]? recorded = null, CommandSpacingService? commandSpacing = null)
+    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack, bool everyTone = false, WarmUpExplanationService? explanation = null, AudioFragmentKey[]? recorded = null, CommandSpacingService? commandSpacing = null, VoiceSpeedService? voiceSpeed = null)
     {
         Clock = new VirtualAudioClock();
         var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds, everyTone, recorded ?? []);
@@ -81,9 +85,10 @@ internal sealed class ExecutionTestRig
         TaskLifecycle = new RecordingAppTaskRemovalPort();
         Registry = new ActiveWorkoutRegistry(TaskLifecycle);
         var registry = Registry;
-        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws, explanation, commandSpacing: commandSpacing);
+        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws, explanation, commandSpacing: commandSpacing, voiceSpeed: voiceSpeed);
         Control = new WorkoutControlService(registry);
         CueStyles = new WorkoutCueStyleService(registry, voiceCueStyle);
+        SettingsRefresh = new WorkoutSettingsRefreshService(registry, commandSpacing, voiceSpeed, voiceCueStyle);
         Recovery = new WorkoutRecoveryService(Checkpoints);
         Engine.SnapshotChanged += (_, s) => Snapshots.Add(s);
     }
@@ -116,6 +121,9 @@ internal sealed class ExecutionTestRig
     private int _failingLookups;
 
     public VirtualAudioClock Clock { get; }
+
+    /// <summary>Applies saved coach settings to the running workout.</summary>
+    public WorkoutSettingsRefreshService SettingsRefresh { get; }
 
     /// <summary>Makes the next voice pack lookup throw.</summary>
     public void FailNextVoicePackLookup() => Interlocked.Exchange(ref _failingLookups, 1);

@@ -21,6 +21,7 @@ public partial class ActiveWorkoutPage : ContentPage
         // The workout is read from a distance with no touching, so the screen must not time out while it is open.
         DeviceDisplay.Current.KeepScreenOn = true;
         await _viewModel.LoadCommand.ExecuteAsync(null);
+        _viewModel.ResumeAfterSettingsCommand.Execute(null);
     }
 
     protected override void OnDisappearing()

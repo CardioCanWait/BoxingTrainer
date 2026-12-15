@@ -18,7 +18,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels;
 /// <summary>
 /// View model of the active workout screen. It starts the plan handed over through <see cref="WorkoutLaunchService"/> on the execution engine (through
 /// <see cref="ActiveWorkoutCoordinator"/>), shows what the engine reports (status headline, countdown, current combination, pace) and forwards the large
-/// Pause/Resume, Slower, Faster, Skip and names-or-numbers buttons, and on leaving opens the feedback survey for a workout that was really taken. The countdown is read live from the engine several times a second, and also whenever the engine reports a
+/// Pause/Resume, Slower, Faster, Skip and names-or-numbers buttons and the settings cogwheel (which pauses the workout while the training settings are open and resumes it, with the changed settings applied, when the workout screen returns), and on leaving opens the feedback survey for a workout that was really taken. The countdown is read live from the engine several times a second, and also whenever the engine reports a
 /// change, so state changes appear at once. Values are always assigned on the thread that created the view model (the UI thread in the app).
 /// </summary>
 public partial class ActiveWorkoutViewModel : ObservableObject
@@ -40,6 +40,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private IReadOnlyList<WorkoutBlock> _blocks = [];
     private bool _started;
     private bool _ending;
+    private bool _settingsOpen;
+    private bool _pausedForSettings;
 
     [ObservableProperty]
     private string workoutTitle = string.Empty;
@@ -436,6 +438,54 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     {
         _logger.Info(LogCategory, IsPaused ? "UserAction: Resume" : "UserAction: Pause");
         _ = IsPaused ? _workout.Resume() : _workout.Pause();
+        Refresh();
+    }
+
+    /// <summary>
+    /// The cogwheel: pauses a running workout (one the user paused already stays paused) and opens the training settings. <see cref="ResumeAfterSettingsCommand"/> carries on
+    /// when the workout screen is shown again.
+    /// </summary>
+    [RelayCommand]
+    private async Task OpenSettingsAsync()
+    {
+        if (_settingsOpen || !ShowControls)
+        {
+            return;
+        }
+
+        _logger.Info(LogCategory, "UserAction: OpenSettings");
+        _settingsOpen = true;
+        _pausedForSettings = !IsPaused && _workout.Pause();
+        Refresh();
+        try
+        {
+            await _navigation.NavigateToTrainingSettingsAsync();
+        }
+        catch
+        {
+            ResumeAfterSettings();
+            throw;
+        }
+    }
+
+    /// <summary>After the settings were open: applies the saved coach settings to the workout and resumes it when the cogwheel paused it. Does nothing when settings are not open.</summary>
+    [RelayCommand]
+    private void ResumeAfterSettings()
+    {
+        if (!_settingsOpen)
+        {
+            return;
+        }
+
+        _settingsOpen = false;
+        _ = _workout.RefreshSettings();
+        if (_pausedForSettings)
+        {
+            _pausedForSettings = false;
+            _logger.Info(LogCategory, "Resume after settings");
+            _ = _workout.Resume();
+        }
+
         Refresh();
     }
 

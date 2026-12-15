@@ -592,6 +592,18 @@
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
 
+    <!-- Icon-only button on the workout screen (the settings cogwheel): a glyph from the icon font with a touch-sized, transparent hit area. -->
+    <Style x:Key="WorkoutSettingsButton" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource FontIcons}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeIcon}" />
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="Background" Value="{StaticResource TransparentBrush}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinimumWidthRequest" Value="{StaticResource TouchTarget}" />
+        <Setter Property="MinimumHeightRequest" Value="{StaticResource TouchTarget}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
     <!-- Text drawn over an inline accent button, next to its icon. -->
     <Style x:Key="InlineButtonLabel" TargetType="Label">
         <Setter Property="FontFamily" Value="{StaticResource FontSemiBold}" />

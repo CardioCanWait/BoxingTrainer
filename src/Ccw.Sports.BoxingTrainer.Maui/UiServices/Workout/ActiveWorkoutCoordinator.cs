@@ -18,7 +18,8 @@ public sealed class ActiveWorkoutCoordinator(
     WorkoutExecutionService engine,
     WorkoutControlService controls,
     WorkoutRecoveryService recovery,
-    WorkoutCueStyleService cueStyles)
+    WorkoutCueStyleService cueStyles,
+    WorkoutSettingsRefreshService? settingsRefresh = null)
 {
     /// <summary>Raised after every state or position change of the run, from whichever thread caused it.</summary>
     public event EventHandler<WorkoutExecutionSnapshot>? SnapshotChanged
@@ -54,6 +55,9 @@ public sealed class ActiveWorkoutCoordinator(
 
     /// <summary>Switches between calling punches by name and by number, from the next command, and returns the new style.</summary>
     public TechniqueCueStyle ToggleCueStyle() => cueStyles.Handle(new ToggleCueStyleCommand());
+
+    /// <summary>Applies the coach settings saved meanwhile (pause between commands, voice speed, names or numbers) to the run, from its next command; false when no run is under way.</summary>
+    public bool RefreshSettings() => settingsRefresh?.Handle(new RefreshWorkoutSettingsCommand()) ?? false;
 
     /// <summary>First step of ending early: pauses and flags the stop as awaiting confirmation.</summary>
     public bool RequestStop() => controls.Handle(new RequestStopCommand());

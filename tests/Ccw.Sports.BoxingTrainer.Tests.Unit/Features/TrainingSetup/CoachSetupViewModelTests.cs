@@ -45,7 +45,8 @@ public sealed class CoachSetupViewModelTests
         var style = new VoiceCueStyleService(_settings);
         return new CoachSetupViewModel(
             style, new VoiceSelectionService(_settings, manifests), new VoiceSampleService(_rig.Audio, style, _rig.Registry, new CommandSpacingService(_settings)),
-            new CommandSpacingViewModel(new CommandSpacingService(_settings), Substitute.For<IAppLogger>()), _navigation, Substitute.For<IAppLogger>());
+            new CommandSpacingViewModel(new CommandSpacingService(_settings), Substitute.For<IAppLogger>()),
+            new VoiceSpeedViewModel(new VoiceSpeedService(_settings), Substitute.For<IAppLogger>()), _navigation, Substitute.For<IAppLogger>());
     }
 
     [Test]

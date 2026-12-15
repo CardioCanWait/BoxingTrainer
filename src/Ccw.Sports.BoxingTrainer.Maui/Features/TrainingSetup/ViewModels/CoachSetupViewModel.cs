@@ -12,7 +12,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 
 /// <summary>
 /// The coach choices shared by the setup tour and the training settings page: whether moves are called by name or by punch number (saved at once through
-/// <see cref="VoiceCueStyleService"/>), the coach voice (<see cref="VoiceSelectionService"/>), a short sample of both (<see cref="VoiceSampleService"/>), the saved pause between commands (<see cref="CommandSpacingViewModel"/>) and the
+/// <see cref="VoiceCueStyleService"/>), the coach voice (<see cref="VoiceSelectionService"/>), a short sample of both (<see cref="VoiceSampleService"/>), the saved pause between commands (<see cref="CommandSpacingViewModel"/>), the saved voice speed (<see cref="VoiceSpeedViewModel"/>) and the
 /// punch guide pop-up opened through <see cref="IAppNavigationService"/>. Voice picks are saved one after another so the latest wins, and voices that cannot
 /// be loaded can be loaded again.
 /// </summary>
@@ -21,6 +21,7 @@ public partial class CoachSetupViewModel(
     VoiceSelectionService voices,
     VoiceSampleService samples,
     CommandSpacingViewModel commandSpacing,
+    VoiceSpeedViewModel voiceSpeed,
     IAppNavigationService navigation,
     IAppLogger logger) : ObservableObject
 {
@@ -28,6 +29,9 @@ public partial class CoachSetupViewModel(
 
     /// <summary>The saved pause between spoken commands, shown with the voice options.</summary>
     public CommandSpacingViewModel CommandSpacing { get; } = commandSpacing;
+
+    /// <summary>The saved speed of spoken commands, shown under the pause between them.</summary>
+    public VoiceSpeedViewModel VoiceSpeed { get; } = voiceSpeed;
 
     private TechniqueCueStyle _cueStyle = style.Handle(new GetVoiceCueStyleQuery());
     private string _savedVoiceId = string.Empty;
@@ -83,6 +87,7 @@ public partial class CoachSetupViewModel(
         HasLoadFailed = false;
         Show(style.Handle(new GetVoiceCueStyleQuery()));
         CommandSpacing.LoadCommand.Execute(null);
+        VoiceSpeed.LoadCommand.Execute(null);
         try
         {
             VoiceChoices choices;
