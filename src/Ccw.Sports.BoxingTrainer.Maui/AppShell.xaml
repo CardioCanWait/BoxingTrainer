@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
        xmlns:local="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
        xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
        xmlns:update="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.AppUpdate.Views"
@@ -44,7 +45,7 @@
                        Text="{x:Static res:AppResources.WidgetsLink}"
                        Style="{StaticResource NavRowLabel}" />
                 <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding OpenWidgetsCommand}" />
+                    <TapGestureRecognizer usage:UsageTelemetry.ActionId="app_shell.open_widgets" Command="{Binding OpenWidgetsCommand}" />
                 </Grid.GestureRecognizers>
             </Grid>
             <BoxView Style="{StaticResource FormSeparator}" Margin="24,8" />
@@ -54,7 +55,7 @@
                        Text="{x:Static res:AppResources.TrainingSettingsTitle}"
                        Style="{StaticResource NavRowLabel}" />
                 <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding OpenTrainingSettingsCommand}" />
+                    <TapGestureRecognizer usage:UsageTelemetry.ActionId="app_shell.open_training_settings" Command="{Binding OpenTrainingSettingsCommand}" />
                 </Grid.GestureRecognizers>
             </Grid>
             <BoxView Style="{StaticResource FormSeparator}" Margin="24,8" />
@@ -70,7 +71,7 @@
                        VerticalOptions="Center"
                        AutomationProperties.IsInAccessibleTree="False" />
                 <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding OpenLanguagePickerCommand}" />
+                    <TapGestureRecognizer usage:UsageTelemetry.ActionId="app_shell.open_language_picker" Command="{Binding OpenLanguagePickerCommand}" />
                 </Grid.GestureRecognizers>
             </Grid>
             <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
@@ -79,7 +80,7 @@
                        Text="{x:Static res:AppResources.NotificationsLink}"
                        Style="{StaticResource NavRowLabel}" />
                 <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding OpenNotificationsCommand}" />
+                    <TapGestureRecognizer usage:UsageTelemetry.ActionId="app_shell.open_notifications" Command="{Binding OpenNotificationsCommand}" />
                 </Grid.GestureRecognizers>
             </Grid>
             <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
@@ -88,7 +89,7 @@
                        Text="{x:Static res:AppResources.WhatsNewLink}"
                        Style="{StaticResource NavRowLabel}" />
                 <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding OpenWhatsNewCommand}" />
+                    <TapGestureRecognizer usage:UsageTelemetry.ActionId="app_shell.open_whats_new" Command="{Binding OpenWhatsNewCommand}" />
                 </Grid.GestureRecognizers>
             </Grid>
             <Grid Style="{StaticResource NavRow}" ColumnDefinitions="48,*">
@@ -97,7 +98,7 @@
                        Text="{x:Static res:AppResources.AboutAndPrivacyLink}"
                        Style="{StaticResource NavRowLabel}" />
                 <Grid.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding OpenAboutAndPrivacyCommand}" />
+                    <TapGestureRecognizer usage:UsageTelemetry.ActionId="app_shell.open_about_and_privacy" Command="{Binding OpenAboutAndPrivacyCommand}" />
                 </Grid.GestureRecognizers>
             </Grid>
         </VerticalStackLayout>
@@ -105,7 +106,7 @@
 
     <!-- Bottom tabs: the app's primary destinations. -->
     <TabBar>
-        <ShellContent
+        <ShellContent usage:UsageTelemetry.Exclusion="Destination views are reported by Shell screen tracking."
             Title="{x:Static res:AppResources.HomeTitle}"
             ContentTemplate="{DataTemplate homeViews:HomePage}"
             Route="{x:Static local:AppShell.HomeRoute}">
@@ -113,7 +114,7 @@
                 <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconHome}" Size="{StaticResource FontSizeIcon}" />
             </ShellContent.Icon>
         </ShellContent>
-        <ShellContent
+        <ShellContent usage:UsageTelemetry.Exclusion="Destination views are reported by Shell screen tracking."
             Title="{x:Static res:AppResources.TabWorkouts}"
             ContentTemplate="{DataTemplate catalogViews:CatalogPage}"
             Route="CatalogTab">
@@ -121,7 +122,7 @@
                 <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconTemplates}" Size="{StaticResource FontSizeIcon}" />
             </ShellContent.Icon>
         </ShellContent>
-        <ShellContent
+        <ShellContent usage:UsageTelemetry.Exclusion="Destination views are reported by Shell screen tracking."
             Title="{x:Static res:AppResources.TabFavorites}"
             ContentTemplate="{DataTemplate favoritesViews:FavoritesPage}"
             Route="FavoritesTab">
@@ -129,7 +130,7 @@
                 <FontImageSource FontFamily="{StaticResource FontIcons}" Glyph="{StaticResource IconStar}" Size="{StaticResource FontSizeIcon}" />
             </ShellContent.Icon>
         </ShellContent>
-        <ShellContent
+        <ShellContent usage:UsageTelemetry.Exclusion="Destination views are reported by Shell screen tracking."
             Title="{x:Static res:AppResources.TabHistory}"
             ContentTemplate="{DataTemplate historyViews:HistoryPage}"
             Route="HistoryTab">

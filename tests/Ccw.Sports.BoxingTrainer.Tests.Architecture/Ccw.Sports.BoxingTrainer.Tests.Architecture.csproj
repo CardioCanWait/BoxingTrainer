@@ -16,9 +16,9 @@
     <ProjectReference Include="..\..\src\Ccw.Sports.BoxingTrainer.Maui\Ccw.Sports.BoxingTrainer.Maui.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CardioCanWait.Foundation" Version="1.50.1126" />
-    <PackageReference Include="CardioCanWait.ArchiTools.NUnit" Version="0.4.18116" />
-    <PackageReference Include="CardioCanWait.ArchiTools.Maui.NUnit" Version="0.4.18116" />
+    <PackageReference Include="CardioCanWait.Foundation" Version="1.83.15126" />
+    <PackageReference Include="CardioCanWait.ArchiTools.NUnit" Version="0.16.15126" />
+    <PackageReference Include="CardioCanWait.ArchiTools.Maui.NUnit" Version="0.16.15126" />
     <PackageReference Include="NUnit" Version="4.5.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="6.1.0" PrivateAssets="all" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.3.0" PrivateAssets="all" />

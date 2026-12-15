@@ -1,10 +1,19 @@
 # Test plan
 
-Manual verification for Android startup and notification lifecycle behavior.
+Manual verification for Android startup, notification lifecycle and usage telemetry behavior.
 
 ## Android startup and notifications
 
 - [ ] On the resolved physical Android phone, force-stop and cold-start the Debug app; confirm it reaches its main screen.
 - [ ] In the app menu, open Notifications, grant Android notification permission if prompted, and enable the sample rule. Send the app to the background and reopen it to trigger the sample alert; tap the alert and confirm the app opens its notification route.
+
+## Usage telemetry
+
+- [ ] Validate Firebase delivery with a telemetry-enabled Dev build. In GA4, check the event-scoped fields `action_id`, `ui_screen`, `can_scroll` and `depth_percent` alongside the built-in screen class. Do not send test traffic to the production property.
+- [ ] With analytics allowed, switch between Home, Workouts, Favorites and History and open About & Privacy, Workout Summary and Widgets. Confirm each shows a distinct logical `screen_view` name (the Shell route), never a native renderer or activity name.
+- [ ] Tap a few controls (Start on Home, a workout card, a favorite star, Pause and Skip during a workout, Save on the privacy page) and confirm one `ui_action` per activation with IDs such as `home_page.start_recommended`, `catalog_page.toggle_favorite`, `active_workout_page.pause_or_resume`. Confirm no workout names, titles or user text appear. Switches, checkboxes, radio buttons, sliders and pickers emit no action event by design.
+- [ ] Scroll About & Privacy, the Workout Summary, the Widgets page and Customize (and open the punch guide from Coach settings and scroll its cards) to the bottom, drag back up and scroll down again. Confirm each `ui_scroll_depth` milestone (25, 50, 75, 100) appears at most once per opening, `ui_scroll_available` reports `can_scroll=true` when the content overflows and waits for the release notes or summary to load, and reopening the page starts a new visit. On Customize, open and close a value picker (rounds, length or rest) while scrolled: it must not end the visit or repeat a milestone; leaving the page ends it. A page that fits the screen reports `can_scroll=false` and never 100.
+- [ ] Decline or withdraw analytics consent, then repeat navigation, taps and scrolling. Confirm none of the new events are collected and every control keeps working.
+- [ ] On Huawei builds the shared Sentry backend receives only event counts and the screen name of `screen_view`; `action_id`, `ui_screen`, `can_scroll` and `depth_percent` are not on its parameter allowlist, so do not expect action or scroll detail there.
 
 The physical-device checks exercise normal startup and notification launch. The architecture suite separately verifies the null-provider fallback and registered-service lookup.

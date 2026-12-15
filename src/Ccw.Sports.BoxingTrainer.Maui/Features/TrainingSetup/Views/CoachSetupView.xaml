@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels"
              x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.Views.CoachSetupView"
@@ -12,7 +13,7 @@
                     <Label Text="{x:Static res:AppResources.CoachModeHeading}" Style="{StaticResource FormSectionHeading}" SemanticProperties.HeadingLevel="Level2" />
                     <!-- Text and icon are drawn over the button: Android tints a button's own icon. -->
                     <Grid Grid.Column="1">
-                        <Button Command="{Binding OpenGuideCommand}" Style="{StaticResource InlineAccentButton}"
+                        <Button usage:UsageTelemetry.ActionId="coach_setup.open_punch_guide" Command="{Binding OpenGuideCommand}" Style="{StaticResource InlineAccentButton}"
                                 SemanticProperties.Description="{x:Static res:AppResources.PunchGuideButton}" />
                         <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}" Padding="{StaticResource InlineButtonContentPadding}">
                             <Label Text="{StaticResource IconInfo}" Style="{StaticResource IconLabelAccent}" />
@@ -21,10 +22,10 @@
                     </Grid>
                 </Grid>
                 <VerticalStackLayout Spacing="{StaticResource SpacingSm}" RadioButtonGroup.GroupName="CueStyle">
-                    <RadioButton Style="{StaticResource SegmentPillRadio}" Content="{x:Static res:AppResources.CoachModeNames}"
+                    <RadioButton usage:UsageTelemetry.Exclusion="Selection events also fire for programmatic updates from saved settings." Style="{StaticResource SegmentPillRadio}" Content="{x:Static res:AppResources.CoachModeNames}"
                                  IsChecked="{Binding IsNames, Mode=TwoWay}"
                                  SemanticProperties.Description="{x:Static res:AppResources.CoachModeNames}" />
-                    <RadioButton Style="{StaticResource SegmentPillRadio}" Content="{x:Static res:AppResources.CoachModeNumbers}"
+                    <RadioButton usage:UsageTelemetry.Exclusion="Selection events also fire for programmatic updates from saved settings." Style="{StaticResource SegmentPillRadio}" Content="{x:Static res:AppResources.CoachModeNumbers}"
                                  IsChecked="{Binding IsNumbers, Mode=TwoWay}"
                                  SemanticProperties.Description="{x:Static res:AppResources.CoachModeNumbers}" />
                 </VerticalStackLayout>
@@ -33,11 +34,11 @@
         <Border Style="{StaticResource CompactCard}">
             <VerticalStackLayout Spacing="{StaticResource SpacingMd}">
                 <Label Text="{x:Static res:AppResources.CoachVoiceHeading}" Style="{StaticResource FormSectionHeading}" SemanticProperties.HeadingLevel="Level2" />
-                <Button IsVisible="{Binding HasLoadFailed}" Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
+                <Button usage:UsageTelemetry.ActionId="coach_setup.retry" IsVisible="{Binding HasLoadFailed}" Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
                 <VerticalStackLayout Spacing="{StaticResource SpacingSm}" BindableLayout.ItemsSource="{Binding VoiceOptions}" RadioButtonGroup.GroupName="CoachVoice">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:VoiceOption">
-                            <RadioButton Style="{StaticResource SegmentPillRadio}" Content="{Binding Name}"
+                            <RadioButton usage:UsageTelemetry.Exclusion="Selection events also fire for programmatic updates from saved settings." Style="{StaticResource SegmentPillRadio}" Content="{Binding Name}"
                                          IsChecked="{Binding IsSelected, Mode=TwoWay}" CheckedChanged="OnVoiceCheckedChanged"
                                          SemanticProperties.Description="{Binding Name}" />
                         </DataTemplate>
@@ -51,7 +52,7 @@
                             <Label Grid.Column="1" Text="{Binding PauseDescription}" Style="{StaticResource CaptionText}"
                                    SemanticProperties.Description="{x:Static res:AppResources.CoachCommandPauseLabel}" />
                         </Grid>
-                        <Slider Minimum="{Binding MinimumMilliseconds, Mode=OneTime}"
+                        <Slider usage:UsageTelemetry.Exclusion="Slider values change continuously and programmatically; the settled value is not reported." Minimum="{Binding MinimumMilliseconds, Mode=OneTime}"
                                 Maximum="{Binding MaximumMilliseconds, Mode=OneTime}"
                                 Value="{Binding SliderPosition, Mode=TwoWay}"
                                 DragCompletedCommand="{Binding SnapCommand}"
@@ -61,7 +62,7 @@
                     </VerticalStackLayout>
                 </VerticalStackLayout>
                 <Grid>
-                    <Button Command="{Binding PlaySampleCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.CoachPlaySample}" />
+                    <Button usage:UsageTelemetry.ActionId="coach_setup.play_sample" Command="{Binding PlaySampleCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.CoachPlaySample}" />
                     <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
                         <Label Text="{StaticResource IconPlay}" Style="{StaticResource ButtonIconInline}" />
                         <Label Text="{x:Static res:AppResources.CoachPlaySample}" Style="{StaticResource ButtonOverlayLabel}" />

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <toolkit:Popup xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels"
@@ -16,6 +17,9 @@
     <VerticalStackLayout Spacing="{StaticResource SpacingMd}" Padding="20">
         <Label Text="{x:Static res:AppResources.VoiceCuesPunchGuideHeading}" Style="{StaticResource FormSectionHeading}" SemanticProperties.HeadingLevel="Level2" />
         <ScrollView x:Name="CardsScroll">
+            <ScrollView.Behaviors>
+                <usage:ScrollDepthBehavior x:Name="GuideScrollDepthBehavior" />
+            </ScrollView.Behaviors>
             <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
                 <VerticalStackLayout Spacing="{StaticResource SpacingSm}" BindableLayout.ItemsSource="{Binding PunchGuide}">
                     <BindableLayout.ItemTemplate>
@@ -39,7 +43,7 @@
             </VerticalStackLayout>
         </ScrollView>
         <Grid>
-            <Button Command="{Binding CloseCommand}" SemanticProperties.Description="{x:Static res:AppResources.PunchGuideClose}" />
+            <Button usage:UsageTelemetry.ActionId="punch_guide.close" Command="{Binding CloseCommand}" SemanticProperties.Description="{x:Static res:AppResources.PunchGuideClose}" />
             <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
                 <Label Text="{x:Static res:AppResources.PunchGuideClose}" Style="{StaticResource ButtonOverlayLabel}" />
             </HorizontalStackLayout>

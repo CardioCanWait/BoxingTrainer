@@ -3,14 +3,18 @@
   x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Widgets.Views.WidgetSettingsPage"
   xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
   xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+  xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
   xmlns:viewmodels="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Widgets.ViewModels"
   xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
   x:DataType="viewmodels:WidgetSettingsViewModel"
   Title="{x:Static res:AppResources.WidgetSettingsTitle}">
 
   <ScrollView>
+    <ScrollView.Behaviors>
+        <usage:ScrollDepthBehavior x:Name="WidgetScrollDepthBehavior" />
+    </ScrollView.Behaviors>
     <VerticalStackLayout Padding="16" Spacing="16">
-      <Button
+      <Button usage:UsageTelemetry.ActionId="widget_settings_page.show_instructions"
         Text="{x:Static res:AppResources.AddWidgetButton}"
         Command="{Binding ShowInstructionsCommand}" />
 
@@ -29,7 +33,7 @@
                   <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                     <Label Text="{Binding Name}" Style="{StaticResource RowTitle}" />
                     <Label Text="{Binding Description}" Style="{StaticResource CaptionText}" />
-                    <Button
+                    <Button usage:UsageTelemetry.ActionId="widget_settings_page.add_from_gallery"
                       Text="{x:Static res:AppResources.AddWidgetButton}"
                       Style="{StaticResource CompactButton}"
                       Command="{Binding Source={RelativeSource AncestorType={x:Type viewmodels:WidgetSettingsViewModel}}, Path=AddFromGalleryCommand, x:DataType=viewmodels:WidgetSettingsViewModel}"
@@ -47,7 +51,7 @@
         <VerticalStackLayout Spacing="6">
           <Label Text="{x:Static res:AppResources.AutoRefreshLabel}" Style="{StaticResource FormSectionHeading}" />
           <Label Text="{Binding RefreshIntervalMinutes, StringFormat={x:Static res:AppResources.RefreshIntervalFormat}}" Style="{StaticResource CaptionText}" />
-          <Slider
+          <Slider usage:UsageTelemetry.Exclusion="Slider values change continuously and programmatically; the settled value is not reported."
             Minimum="5"
             Maximum="720"
             Value="{Binding RefreshIntervalMinutes, Mode=TwoWay}" />
@@ -59,7 +63,7 @@
           <Label Text="{x:Static res:AppResources.AppearanceLabel}" Style="{StaticResource FormSectionHeading}" />
 
           <!-- Apple: system look or one opaque custom colour. -->
-          <Picker
+          <Picker usage:UsageTelemetry.Exclusion="Picker selection events also fire for programmatic initialization."
             IsVisible="{Binding IsApple}"
             Title="{x:Static res:AppResources.AppearanceLabel}"
             SemanticProperties.Description="{x:Static res:AppResources.AppearanceLabel}"
@@ -102,13 +106,13 @@
 
           <VerticalStackLayout Spacing="6" IsVisible="{Binding IsAndroidAppearance}">
             <Label Text="{Binding Transparency, StringFormat={x:Static res:AppResources.TransparencyFormat}}" Style="{StaticResource CaptionText}" />
-            <Slider
+            <Slider usage:UsageTelemetry.Exclusion="Slider values change continuously and programmatically; the settled value is not reported."
               Minimum="0"
               Maximum="1"
               Value="{Binding Transparency, Mode=TwoWay}" />
           </VerticalStackLayout>
 
-          <Button
+          <Button usage:UsageTelemetry.ActionId="widget_settings_page.save"
             Text="{x:Static res:AppResources.SaveSettingsButton}"
             Command="{Binding SaveCommand}" />
         </VerticalStackLayout>

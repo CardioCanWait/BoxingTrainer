@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Survey.ViewModels"
              x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.Survey.Views.WorkoutSurveyPage"
@@ -17,11 +18,11 @@
         <DataTemplate x:Key="QuestionTemplate" x:DataType="vm:SurveyQuestion">
             <VerticalStackLayout Spacing="0">
                 <Label Text="{Binding Text}" Style="{StaticResource SurveyQuestion}" />
-                <Slider Minimum="0" Maximum="{Binding MaximumPosition}" Value="{Binding SliderPosition, Mode=TwoWay}" DragCompletedCommand="{Binding SnapCommand}" SemanticProperties.Description="{Binding Text}" />
+                <Slider usage:UsageTelemetry.Exclusion="Slider values change continuously and programmatically; the settled value is not reported." Minimum="0" Maximum="{Binding MaximumPosition}" Value="{Binding SliderPosition, Mode=TwoWay}" DragCompletedCommand="{Binding SnapCommand}" SemanticProperties.Description="{Binding Text}" />
                 <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
                     <Label Grid.Column="0" Text="{Binding Choices[0].Label}" HorizontalTextAlignment="Start" Style="{StaticResource SurveyAnswerLabel}">
                         <Label.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding Choices[0].SelectCommand}" />
+                            <TapGestureRecognizer usage:UsageTelemetry.ActionId="workout_survey_page.choose_answer_1" Command="{Binding Choices[0].SelectCommand}" />
                         </Label.GestureRecognizers>
                         <Label.Triggers>
                             <DataTrigger TargetType="Label" Binding="{Binding Choices[0].IsSelected}" Value="True">
@@ -31,7 +32,7 @@
                     </Label>
                     <Label Grid.Column="1" Text="{Binding Choices[1].Label}" HorizontalTextAlignment="Center" Style="{StaticResource SurveyAnswerLabel}">
                         <Label.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding Choices[1].SelectCommand}" />
+                            <TapGestureRecognizer usage:UsageTelemetry.ActionId="workout_survey_page.choose_answer_2" Command="{Binding Choices[1].SelectCommand}" />
                         </Label.GestureRecognizers>
                         <Label.Triggers>
                             <DataTrigger TargetType="Label" Binding="{Binding Choices[1].IsSelected}" Value="True">
@@ -41,7 +42,7 @@
                     </Label>
                     <Label Grid.Column="2" Text="{Binding Choices[2].Label}" HorizontalTextAlignment="End" Style="{StaticResource SurveyAnswerLabel}">
                         <Label.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding Choices[2].SelectCommand}" />
+                            <TapGestureRecognizer usage:UsageTelemetry.ActionId="workout_survey_page.choose_answer_3" Command="{Binding Choices[2].SelectCommand}" />
                         </Label.GestureRecognizers>
                         <Label.Triggers>
                             <DataTrigger TargetType="Label" Binding="{Binding Choices[2].IsSelected}" Value="True">
@@ -60,7 +61,7 @@
 
             <Label Text="{x:Static res:AppResources.SurveyFailed}" IsVisible="{Binding HasFailed}" Style="{StaticResource ErrorText}" />
 
-            <Button Text="{x:Static res:AppResources.SurveySubmitButton}" Command="{Binding SubmitCommand}" Style="{StaticResource LargeButton}" />
+            <Button usage:UsageTelemetry.ActionId="workout_survey_page.submit" Text="{x:Static res:AppResources.SurveySubmitButton}" Command="{Binding SubmitCommand}" Style="{StaticResource LargeButton}" />
             <Label Text="{Binding NextWorkoutText}" Style="{StaticResource CaptionText}" HorizontalTextAlignment="Center" Margin="0,-8,0,0" />
         </VerticalStackLayout>
     </ScrollView>

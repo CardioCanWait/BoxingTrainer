@@ -26,7 +26,17 @@ public partial class AboutPrivacyPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        AboutScrollDepthBehavior.BeginVisit();
         _viewModel.ResetCommand.Execute(null);
         await _viewModel.LoadCommand.ExecuteAsync(null);
+        // The release notes are part of the reading surface, so measuring starts once they are loaded.
+        AboutScrollDepthBehavior.IsContentReady = true;
+    }
+
+    /// <inheritdoc />
+    protected override void OnDisappearing()
+    {
+        AboutScrollDepthBehavior.EndVisit();
+        base.OnDisappearing();
     }
 }

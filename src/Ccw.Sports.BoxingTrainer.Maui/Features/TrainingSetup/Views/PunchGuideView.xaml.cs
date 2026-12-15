@@ -17,6 +17,13 @@ public partial class PunchGuideView : Popup
         BindingContext = viewModel;
         closer.Attach(() => CloseAsync());
         SheetPopupHost.ShowScreenBehind(this);
+        // A pop-up has no page lifecycle: its visit lasts from opening to closing, and its cards are static, so they are ready at once.
+        Opened += (_, _) =>
+        {
+            GuideScrollDepthBehavior.BeginVisit();
+            GuideScrollDepthBehavior.IsContentReady = true;
+        };
+        Closed += (_, _) => GuideScrollDepthBehavior.EndVisit();
         // A page that was not measured yet reports no height; the cards are then left to size themselves.
         if (screenHeight > 0)
         {

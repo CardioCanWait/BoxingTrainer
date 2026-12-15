@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels"
              xmlns:views="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.Views"
@@ -41,7 +42,7 @@
                 <!-- A caption names what the switch is; the button below shows the mode the coach uses now and one tap changes it. -->
                 <VerticalStackLayout IsVisible="{Binding CanSwitchCueStyle}" Spacing="{StaticResource SpacingXs}" HorizontalOptions="Start">
                     <Label Text="{x:Static res:AppResources.WorkoutCueStyleCaption}" Style="{StaticResource CaptionText}" AutomationProperties.IsInAccessibleTree="False" />
-                    <Button Text="{Binding CueStyleText}" Command="{Binding ToggleCueStyleCommand}"
+                    <Button usage:UsageTelemetry.ActionId="active_workout_page.toggle_cue_style" Text="{Binding CueStyleText}" Command="{Binding ToggleCueStyleCommand}"
                             Style="{StaticResource CueStyleButton}"
                             SemanticProperties.Hint="{x:Static res:AppResources.WorkoutCueStyleDescription}" />
                 </VerticalStackLayout>
@@ -97,13 +98,13 @@
         </ScrollView>
 
         <Grid Grid.Row="4" RowSpacing="{StaticResource SpacingSm}" ColumnSpacing="{StaticResource SpacingSm}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" IsVisible="{Binding ShowControls}">
-            <Button Grid.Row="0" Grid.ColumnSpan="2" Text="{Binding PauseResumeText}" Command="{Binding PauseOrResumeCommand}" Style="{StaticResource LargeButton}" />
-            <Button Grid.Row="1" Grid.Column="0" Text="{x:Static res:AppResources.ActiveWorkoutSlowerButton}" Command="{Binding SlowerCommand}" IsEnabled="{Binding CanAdjustPace}" Style="{StaticResource PaceSlowerButton}" />
-            <Button Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutFasterButton}" Command="{Binding FasterCommand}" IsEnabled="{Binding CanAdjustPace}" Style="{StaticResource PaceFasterButton}" />
-            <Button Grid.Row="2" Grid.Column="0" Text="{Binding SkipText}" Command="{Binding SkipCommand}" IsEnabled="{Binding CanSkip}" Style="{StaticResource SecondaryButton}" />
-            <Button Grid.Row="2" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutEndButton}" Command="{Binding EndCommand}" Style="{StaticResource DangerButton}" />
+            <Button usage:UsageTelemetry.ActionId="active_workout_page.pause_or_resume" Grid.Row="0" Grid.ColumnSpan="2" Text="{Binding PauseResumeText}" Command="{Binding PauseOrResumeCommand}" Style="{StaticResource LargeButton}" />
+            <Button usage:UsageTelemetry.ActionId="active_workout_page.slower" Grid.Row="1" Grid.Column="0" Text="{x:Static res:AppResources.ActiveWorkoutSlowerButton}" Command="{Binding SlowerCommand}" IsEnabled="{Binding CanAdjustPace}" Style="{StaticResource PaceSlowerButton}" />
+            <Button usage:UsageTelemetry.ActionId="active_workout_page.faster" Grid.Row="1" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutFasterButton}" Command="{Binding FasterCommand}" IsEnabled="{Binding CanAdjustPace}" Style="{StaticResource PaceFasterButton}" />
+            <Button usage:UsageTelemetry.ActionId="active_workout_page.skip" Grid.Row="2" Grid.Column="0" Text="{Binding SkipText}" Command="{Binding SkipCommand}" IsEnabled="{Binding CanSkip}" Style="{StaticResource SecondaryButton}" />
+            <Button usage:UsageTelemetry.ActionId="active_workout_page.end" Grid.Row="2" Grid.Column="1" Text="{x:Static res:AppResources.ActiveWorkoutEndButton}" Command="{Binding EndCommand}" Style="{StaticResource DangerButton}" />
         </Grid>
 
-        <Button Grid.Row="4" Text="{x:Static res:AppResources.ActiveWorkoutDoneButton}" Command="{Binding CloseCommand}" IsVisible="{Binding IsFinished}" Style="{StaticResource LargeButton}" />
+        <Button usage:UsageTelemetry.ActionId="active_workout_page.done" Grid.Row="4" Text="{x:Static res:AppResources.ActiveWorkoutDoneButton}" Command="{Binding CloseCommand}" IsVisible="{Binding IsFinished}" Style="{StaticResource LargeButton}" />
     </Grid>
 </ContentPage>

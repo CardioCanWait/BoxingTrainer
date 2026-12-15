@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Catalog.ViewModels"
              xmlns:ui="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout"
@@ -18,7 +19,7 @@
                         RadioButtonGroup.GroupName="TemplateSport" Direction="Row" Margin="{StaticResource SportSwitchMargin}">
                 <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="ui:SportOption">
-                        <RadioButton Style="{StaticResource SegmentPillRadio}" Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                        <RadioButton usage:UsageTelemetry.Exclusion="Selection events also fire for programmatic updates from saved settings." Style="{StaticResource SegmentPillRadio}" Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                      CheckedChanged="OnSportCheckedChanged" FlexLayout.Basis="0" FlexLayout.Grow="1" Margin="{StaticResource SportSegmentMargin}"
                                      SemanticProperties.Description="{Binding Name}"
                                      SemanticProperties.Hint="{x:Static res:AppResources.CatalogSportSwitchDescription}" />
@@ -43,11 +44,11 @@
                                                 SemanticProperties.Hint="{x:Static res:AppResources.CatalogWorkoutOpenHint}">
                                             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource SpacingMd}">
                                                 <Grid.GestureRecognizers>
-                                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatalogViewModel}}, Path=OpenWorkoutCommand, x:DataType=vm:CatalogViewModel}" CommandParameter="{Binding .}" />
+                                                    <TapGestureRecognizer usage:UsageTelemetry.ActionId="catalog_page.open_workout" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatalogViewModel}}, Path=OpenWorkoutCommand, x:DataType=vm:CatalogViewModel}" CommandParameter="{Binding .}" />
                                                 </Grid.GestureRecognizers>
                                                 <Label Text="{Binding Title}" Style="{StaticResource RowTitle}" />
                                                 <Label Grid.Row="1" Text="{Binding Subtitle}" Style="{StaticResource RowSubtitle}" />
-                                                <Button Grid.RowSpan="2" Grid.Column="1" Text="{Binding FavoriteGlyph}" Style="{StaticResource InlineAccentButton}"
+                                                <Button usage:UsageTelemetry.ActionId="catalog_page.toggle_favorite" Grid.RowSpan="2" Grid.Column="1" Text="{Binding FavoriteGlyph}" Style="{StaticResource InlineAccentButton}"
                                                         Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatalogViewModel}}, Path=ToggleFavoriteCommand, x:DataType=vm:CatalogViewModel}"
                                                         CommandParameter="{Binding .}" MinimumWidthRequest="48" MinimumHeightRequest="48"
                                                         SemanticProperties.Description="{Binding FavoriteAccessibilityName}" />
@@ -56,7 +57,7 @@
                                     </DataTemplate>
                                 </BindableLayout.ItemTemplate>
                             </VerticalStackLayout>
-                            <Button Text="{x:Static res:AppResources.GenerateNewWorkout}" IsVisible="{Binding CanGenerate}" Style="{StaticResource SecondaryButton}"
+                            <Button usage:UsageTelemetry.ActionId="catalog_page.generate_workout" Text="{x:Static res:AppResources.GenerateNewWorkout}" IsVisible="{Binding CanGenerate}" Style="{StaticResource SecondaryButton}"
                                     Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatalogViewModel}}, Path=GenerateCommand, x:DataType=vm:CatalogViewModel}"
                                     CommandParameter="{Binding .}" HorizontalOptions="Start" />
                         </VerticalStackLayout>

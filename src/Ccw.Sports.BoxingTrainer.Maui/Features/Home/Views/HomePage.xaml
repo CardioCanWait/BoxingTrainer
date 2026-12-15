@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:wk="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout"
              xmlns:views="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.Home.Views"
@@ -18,7 +19,7 @@
                     Margin="{StaticResource PagePadding}"
                     SemanticProperties.Description="{Binding CardTitle}">
                 <Border.GestureRecognizers>
-                    <TapGestureRecognizer Command="{Binding OpenSheetCommand}" />
+                    <TapGestureRecognizer usage:UsageTelemetry.ActionId="home_page.open_recommended_sheet" Command="{Binding OpenSheetCommand}" />
                 </Border.GestureRecognizers>
                 <Grid MinimumHeightRequest="{StaticResource HeroImageHeight}">
                 <Image Source="boxing_hero.jpg" Style="{StaticResource HeroImage}" />
@@ -38,7 +39,7 @@
                             </Grid>
                         </VerticalStackLayout>
                         <Grid Grid.Column="1" WidthRequest="136" VerticalOptions="Center">
-                            <Button Command="{Binding StartRecommendedCommand}"
+                            <Button usage:UsageTelemetry.ActionId="home_page.start_recommended" Command="{Binding StartRecommendedCommand}"
                                     SemanticProperties.Description="{x:Static res:AppResources.HomeStartButton}" />
                             <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
                                 <Label Text="{StaticResource IconPlay}" Style="{StaticResource ButtonIconInline}" />
@@ -52,7 +53,7 @@
 
             <VerticalStackLayout Padding="20,0,20,16" Spacing="{StaticResource SpacingMd}">
                 <Grid>
-                    <Button Command="{Binding OpenCustomizeCommand}"
+                    <Button usage:UsageTelemetry.ActionId="home_page.create_custom" Command="{Binding OpenCustomizeCommand}"
                             Style="{StaticResource SecondaryButton}"
                             SemanticProperties.Description="{x:Static res:AppResources.HomeCreateCustomButton}" />
                     <HorizontalStackLayout Style="{StaticResource ButtonOverlayContent}">
@@ -63,7 +64,7 @@
 
                 <VerticalStackLayout IsVisible="{Binding HasFailed}" Spacing="{StaticResource SpacingMd}">
                     <Label Text="{x:Static res:AppResources.HomeLoadFailed}" HorizontalTextAlignment="Center" />
-                    <Button Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
+                    <Button usage:UsageTelemetry.ActionId="home_page.retry" Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
                 </VerticalStackLayout>
             </VerticalStackLayout>
 
@@ -78,7 +79,7 @@
                             <Border Style="{StaticResource HeroCard}" Grid.Row="{Binding Row}" Grid.Column="{Binding Column}"
                                     SemanticProperties.Description="{Binding Title}">
                                 <Border.GestureRecognizers>
-                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=OpenGoalCommand, x:DataType=vm:HomeViewModel}"
+                                    <TapGestureRecognizer usage:UsageTelemetry.ActionId="home_page.open_goal" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=OpenGoalCommand, x:DataType=vm:HomeViewModel}"
                                                           CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
                                 <Grid RowDefinitions="88,*">

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:usage="clr-namespace:Ccw.Foundation.Maui.Telemetry;assembly=Ccw.Foundation.Maui.Telemetry"
              xmlns:res="clr-namespace:Ccw.Sports.BoxingTrainer.Maui"
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels"
              xmlns:setup="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.Views"
@@ -9,7 +10,7 @@
              SafeAreaEdges="Container">
     <!-- Skip stays at the top and Back / Next at the bottom; only the page between them scrolls. -->
     <Grid RowDefinitions="Auto,*,Auto" Padding="{StaticResource PagePadding}" RowSpacing="{StaticResource SpacingMd}">
-        <Button Text="{x:Static res:AppResources.OnboardingSkip}" Command="{Binding SkipCommand}" Style="{StaticResource InlineAccentButton}" HorizontalOptions="End" />
+        <Button usage:UsageTelemetry.ActionId="onboarding_page.skip" Text="{x:Static res:AppResources.OnboardingSkip}" Command="{Binding SkipCommand}" Style="{StaticResource InlineAccentButton}" HorizontalOptions="End" />
         <ScrollView x:Name="PageScroll" Grid.Row="1">
             <Grid>
                 <VerticalStackLayout IsVisible="{Binding IsWelcomePage}" Spacing="{StaticResource SpacingLg}">
@@ -52,8 +53,8 @@
         </ScrollView>
         <!-- The gap belongs to the Back button, so the forward button fills the row evenly while Back is hidden. -->
         <Grid Grid.Row="2" ColumnDefinitions="Auto,*">
-            <Button IsVisible="{Binding CanGoBack}" Text="{x:Static res:AppResources.OnboardingBack}" Command="{Binding BackCommand}" Style="{StaticResource SecondaryButton}" Margin="{StaticResource LeadingButtonMargin}" />
-            <Button Grid.Column="1" Text="{Binding NextText}" Command="{Binding NextCommand}" />
+            <Button usage:UsageTelemetry.ActionId="onboarding_page.back" IsVisible="{Binding CanGoBack}" Text="{x:Static res:AppResources.OnboardingBack}" Command="{Binding BackCommand}" Style="{StaticResource SecondaryButton}" Margin="{StaticResource LeadingButtonMargin}" />
+            <Button usage:UsageTelemetry.ActionId="onboarding_page.next" Grid.Column="1" Text="{Binding NextText}" Command="{Binding NextCommand}" />
         </Grid>
     </Grid>
 </ContentPage>

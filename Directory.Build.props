@@ -78,7 +78,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="CardioCanWait.ArchiTools.Analyzers" Version="0.4.18116" PrivateAssets="all" />
+    <PackageReference Include="CardioCanWait.ArchiTools.Analyzers" Version="0.16.15126" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>

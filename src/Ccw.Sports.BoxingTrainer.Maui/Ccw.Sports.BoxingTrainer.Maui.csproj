@@ -121,10 +121,10 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Maui" Version="13.0.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-    <PackageReference Include="CardioCanWait.Foundation" Version="1.50.1126" />
-    <PackageReference Include="CardioCanWait.Foundation.Language" Version="1.50.1126" />
-    <PackageReference Include="CardioCanWait.Foundation.Ads.AdMob" Version="1.50.1126" />
-    <PackageReference Include="CardioCanWait.Foundation.WhatsNew" Version="1.50.1126" />
+    <PackageReference Include="CardioCanWait.Foundation" Version="1.83.15126" />
+    <PackageReference Include="CardioCanWait.Foundation.Language" Version="1.83.15126" />
+    <PackageReference Include="CardioCanWait.Foundation.Ads.AdMob" Version="1.83.15126" />
+    <PackageReference Include="CardioCanWait.Foundation.WhatsNew" Version="1.83.15126" />
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
     <PackageReference Include="Shiny.Hosting.Maui" Version="6.3.0" />
   </ItemGroup>
@@ -146,16 +146,16 @@
        agents). Release builds, which include the Dev and Prod distribution tracks, never reference it. The package registers
        itself through Foundation, so no app code is needed. -->
   <ItemGroup Condition="'$(Configuration)' == 'Debug'">
-    <PackageReference Include="CardioCanWait.Foundation.DevTooling" Version="1.50.1126" />
+    <PackageReference Include="CardioCanWait.Foundation.DevTooling" Version="1.83.15126" />
   </ItemGroup>
   <!-- Debug-only App Check debug provider: lets Debug builds (and the iOS simulator, which has no App Attest) get tokens that are registered as debug tokens in the
        Firebase console. The packages select the provider themselves, so no app code is needed; Release builds, including Dev and Prod tracks, attest with Play Integrity
        or App Attest. -->
   <ItemGroup Condition="'$(Configuration)' == 'Debug' And '$(TargetFramework)' == 'net10.0-android' And ('$(CcwStoreFlavor)' == 'Google' Or '$(CcwStoreFlavor)' == 'Samsung')">
-    <PackageReference Include="CardioCanWait.Foundation.AppCheck.Firebase.Android.Debug" Version="1.50.1126" />
+    <PackageReference Include="CardioCanWait.Foundation.AppCheck.Firebase.Android.Debug" Version="1.83.15126" />
   </ItemGroup>
   <ItemGroup Condition="'$(Configuration)' == 'Debug' And '$(TargetFramework)' == 'net10.0-ios' And '$(CcwStoreFlavor)' == 'Apple'">
-    <PackageReference Include="CardioCanWait.Foundation.AppCheck.Firebase.iOS.Debug" Version="1.50.1126" />
+    <PackageReference Include="CardioCanWait.Foundation.AppCheck.Firebase.iOS.Debug" Version="1.83.15126" />
   </ItemGroup>
   <!-- Per-environment Firebase app configuration (BXT-35). The Firebase projects are selected by CcwEnvironment: Dev uses
        boxingtrainer-dev, Prod uses boxingtrainer-prod (see firebase/environments.md). GoogleServicesJson stays on the Android head
