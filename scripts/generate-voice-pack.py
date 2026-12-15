@@ -26,7 +26,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TTS = Path.home() / ".agents" / "skills" / "openrouter-tts" / "scripts" / "openrouter_tts.py"
 SILENCE = "silencedetect=noise=-50dB:d=0.02"
-LEAD_SECONDS, TAIL_SECONDS = 0.03, 0.08
+LEAD_SECONDS, TAIL_SECONDS = 0.01, 0.03
+BLIP_SECONDS = 0.06
 TONES = ("normal", "energetic", "relaxing")
 # Everything that shapes the generated speech: a change in any of them records the line again.
 REQUEST_FIELDS = ("request_input", "model", "voice", "locale", "responseFormat")
@@ -203,6 +204,14 @@ def measure(path: Path) -> tuple[float, float, float]:
     starts = [max(0.0, float(v)) for v in re.findall(r"silence_start: (-?[\d.]+)", log)]
     ends = [float(v) for v in re.findall(r"silence_end: ([\d.]+)", log)]
     silences = list(zip(starts, ends + [duration] * (len(starts) - len(ends))))
+    # A click or breath shorter than BLIP_SECONDS between two silences is not speech: count the silence through it.
+    merged = []
+    for begin, end in silences:
+        if merged and begin - merged[-1][1] < BLIP_SECONDS:
+            merged[-1] = (merged[-1][0], end)
+        else:
+            merged.append((begin, end))
+    silences = merged
     leading = silences[0][1] if silences and silences[0][0] <= 0.001 else 0.0
     trailing = duration - silences[-1][0] if silences and silences[-1][1] >= duration - 0.05 else 0.0
     return duration, leading, trailing

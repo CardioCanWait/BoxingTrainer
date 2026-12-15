@@ -14,289 +14,289 @@
       "key": "duration.1-minute",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1047,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 82,
-      "sha256": "556365d56e64bb0f0f9b510e48b73fb51e67f0ff670ffc6fb0452ec5ce8ab55c"
+      "durationMs": 977,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 89,
+      "sha256": "df2e90eb3656806e46e4870ab4fcb0064aa4543e9a1147abcffdd1dc5ea33b75"
     },
     {
       "key": "duration.10-seconds",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1099,
-      "leadingSilenceMs": 26,
-      "trailingSilenceMs": 80,
-      "sha256": "8bff80b13876655b295a636ed0232b3a25f94af7e0cf770c1e07d33ca57cc2df"
+      "durationMs": 1029,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "fa0af475d6cac6c77521bd52ecfb3d6a75cde254859a66991a22df7b11485ed8"
     },
     {
       "key": "duration.15-seconds",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1453,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "91642501b787c45422572f1d4bdaf73f24430c3a086ee2e4129d91942b04cd4e"
+      "durationMs": 1383,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "c8542fd960c63bbc74b6b18d263a20db92e664e69d22c69acb26688a331bda8a"
     },
     {
       "key": "duration.2-minutes",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 975,
-      "leadingSilenceMs": 25,
-      "trailingSilenceMs": 80,
-      "sha256": "f094f6e1c932d58cf7112fddfbf2a835f9b7eaec9b83977489e9c687e8991bd9"
+      "durationMs": 905,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "291f1acd6cefdad2d119fe6effa8ee82ad60b841afe7b833186a97a2815eb6eb"
     },
     {
       "key": "duration.20-seconds",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1169,
-      "leadingSilenceMs": 28,
-      "trailingSilenceMs": 80,
-      "sha256": "3b2b894d4b9753ecbdde8bf0f4a393cfa9bcaca72d0404c265d51e2dc004e2f3"
+      "durationMs": 1099,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "10f14de0f6cb62636f7976773cacb1fb8f8d8ebef4035a97b2c273d5b4e0507c"
     },
     {
       "key": "duration.20-seconds",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1150,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "e8adbd1d88d28e37b5c0d6ba9ba374ccb96d79b512ad5b549d92e657595b5419"
+      "durationMs": 997,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "f6f47411a3c93de64d7cbaa2be83de9dfa54e445bcdc799b86cc66fd16ca3ab3"
     },
     {
       "key": "duration.3-minutes",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1151,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "0a0067128c43edcb1f0f2675b05295e7ec3d5d034fbc12ace8cc577f6271443b"
+      "durationMs": 1081,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "6f2750d2141ce73ab2630afb508f4086cbeb48a1ec3d4ef41fd21d00d0f478ce"
     },
     {
       "key": "duration.30-seconds",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1279,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 80,
-      "sha256": "33a2e6e27aa3b7c96b5a7023d10d94f6868bbb8216286a1ceaeab188c2c8ef8d"
+      "durationMs": 1209,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "6b371243b64ebf650fd55fc681008534ce8415a0d60df196370d835a35520787"
     },
     {
       "key": "duration.30-seconds",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1008,
-      "leadingSilenceMs": 28,
-      "trailingSilenceMs": 80,
-      "sha256": "20db257431e8569f892ef6dc0adf30785a35470e89ff43a060d190b172c60b66"
+      "durationMs": 938,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "9335d164b093e4fc5fab034991f387ecad7d8933d65ee31f940b06e6d1a24bbb"
     },
     {
       "key": "duration.30-seconds",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1350,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 161,
-      "sha256": "45055eabe04083575ba1183bbc59b84f3969bda82451a55897de5b1fedd98a7d"
+      "durationMs": 1141,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "b6d8a99d5100d0692c017a75c260e14e64e25f3a81e7fd29058983ccc96fa53f"
     },
     {
       "key": "duration.45-seconds",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1522,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 80,
-      "sha256": "880c1f567c6eb2d3040d64bc1db271a6f3ee14236010a6181e34779f1ddf54b1"
+      "durationMs": 1452,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 29,
+      "sha256": "64fb5bba1aefb7a30811c67ebb215672120b4b91e551dc5de054583caa2586d7"
     },
     {
       "key": "duration.5-minutes",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1071,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 91,
-      "sha256": "5febd82469112147e229d6697e0a7f7f4d921b9b65d9cc3e4e8d4baef0856f7a"
+      "durationMs": 1001,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 41,
+      "sha256": "cd87280f852ccfc5d706f50ddde4ebd03a34503617c07ba39c3908c53b0cfbf7"
     },
     {
       "key": "duration.5-seconds",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1139,
-      "leadingSilenceMs": 27,
-      "trailingSilenceMs": 82,
-      "sha256": "3dac2aa87b30e7a9dec8d62cd0bde79ac5cfbfbcbaef1bc74752aada75365b56"
+      "durationMs": 1069,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 32,
+      "sha256": "cf67b2a6e5ab05eaaac40de9d45b86adcbf1bbfc6492409e959db0828e4ad141"
     },
     {
       "key": "duration.90-seconds",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1356,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "965bdc1dc6b7eab8c4fb8c521c3b49bacd257cb4a7c9c4f9b12b27f884ac8f0c"
+      "durationMs": 1286,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 32,
+      "sha256": "1d0dda8a9ee83a003d3619480858c60fbd893bb549f130b4e0c112372e48bb64"
     },
     {
       "key": "feedback.good",
       "tone": "normal",
       "take": 1,
-      "durationMs": 2172,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "8441144b871193921f6b452f96f177b73a9835a525f6550f083d15b46f4ca1ec"
+      "durationMs": 2051,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "340d37cfd3e784341217b18a5baf6b4cdecc7d78e88d2ee6f1ab73072cb1425c"
     },
     {
       "key": "feedback.good",
       "tone": "normal",
       "take": 2,
-      "durationMs": 1412,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "7a3867b8dc295fd77cf0deaa649750103ace12346e242c026381d4c9e259c8d4"
+      "durationMs": 1275,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "dbddf6375f1709663d9ddca189de3f88fba369c56c2cb8a72ae723d11d05a9a9"
     },
     {
       "key": "feedback.good",
       "tone": "normal",
       "take": 3,
-      "durationMs": 2128,
-      "leadingSilenceMs": 40,
-      "trailingSilenceMs": 80,
-      "sha256": "e88963a41f38f1573d53da156d0c33ee36885d2761aa8ebeef6317e2f2689ed2"
+      "durationMs": 1988,
+      "leadingSilenceMs": 20,
+      "trailingSilenceMs": 30,
+      "sha256": "db813c73ca928df58197453f077f645674cab04d9c8eed8c92813b1572d678fd"
     },
     {
       "key": "feedback.good",
       "tone": "normal",
       "take": 4,
-      "durationMs": 1992,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "f84f7318d6d5b5640f972335b64214843afa3dce2253bf02070ab4b4cf2bcfd2"
+      "durationMs": 1922,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "6174f05ec55c901b5b93d2f351dd060a0ab68842f5e1771dff74a428e76a222a"
     },
     {
       "key": "feedback.keep-going",
       "tone": "normal",
       "take": 1,
-      "durationMs": 887,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "1c10be8fdb8a9b6aeaaec030cc67c725c0dda03460fc9fb2ceb0b009c255ffe7"
+      "durationMs": 817,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 32,
+      "sha256": "cbcd7bf32e85ac3ffc012266fa65f092ee30aa929a2ea60b8afba1203716fdc8"
     },
     {
       "key": "feedback.slowing-down",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1908,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 81,
-      "sha256": "8047e47c732ff1349974f94d2c2f46c4a7c523c5216b762cc0eaaa407423ac90"
+      "durationMs": 1837,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "84c96cd6e9c18a8ea699fc2183df91f683d89d25cb2512e8db4f9738d44c35a0"
     },
     {
       "key": "feedback.slowing-down",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 2232,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "2389079f650b1df5cf34949f29be811a36492a0a34f3010e92687c546cc5e9b8"
+      "durationMs": 2162,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "b95882afbfc758ef916abcb11a0ebe5df7a97a31c2bd26318ccfdb35ddbea81c"
     },
     {
       "key": "feedback.speeding-up",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1047,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "653712c5323bd151ad18a59c4a055b1e7815bcebdbf1ea2b0ebfe26fc9405f60"
+      "durationMs": 934,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "c45a673d8454ce77500d811ff7243d434f2748c4e5cc0da83c9e0422ec6028f3"
     },
     {
       "key": "feedback.speeding-up",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1071,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "0daf67ed6034cc769521419178ff921c0836ce98fc21ce4dd93fc8ce3c03361d"
+      "durationMs": 1001,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "835ea5da41e64656bc1e16137d8e3a1921f07b5b35d3ac475148f18e10271b20"
     },
     {
       "key": "feedback.stay-sharp",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1252,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "f6659cc67242d95f605214ac1b904161d58cbcde37c39141e75d027ef3d20862"
+      "durationMs": 1147,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "f170d17f9363d7c6df7abd694df158e609ab996cab1b13bad2b4aa120a482852"
     },
     {
       "key": "feedback.well-done",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1156,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "5514f3314cfe3c31cb19692a9bf71980b9a4f0b69811db9e4ec05d22d40fd1dd"
+      "durationMs": 1086,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "7eab5b63f0049f513fd41f86bf422f521a5c3525471bbeb8ecf9f2915fe692d2"
     },
     {
       "key": "instruction.breathe",
       "tone": "normal",
       "take": 1,
-      "durationMs": 947,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "c181ee1c3d8d3016ce9d59f6119c7e913041f25102225011eced8844c73b47be"
+      "durationMs": 877,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "05313315ad8abd2a72923aa6a0d5d40a1494dd0b0c2ca53c54bf092f92ce0278"
     },
     {
       "key": "instruction.breathe",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 951,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "312e94b1150e46379dce73dae2d1e328259b37c2ebda2226463e1c2f43d15f2e"
+      "durationMs": 881,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "bb15110dc7c577c082198fa209f0614f50bc309b7d4474d36756d95b0ddfedca"
     },
     {
       "key": "instruction.combine",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 992,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "99ab412cbf28fed23a527da683f44e292a915beba65fb27951d9adbf120a38fe"
+      "durationMs": 922,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "f544e095edd05c9d3ad62f8fbec8803f17cd74ada13f4bb5878d6e5eb3a5950f"
     },
     {
       "key": "instruction.keep-guard-up",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 876,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "88c8718e0b558b8fe4a726c57a48b071b6343e14f67df7ff9444adb4e1e8fead"
+      "durationMs": 806,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "b527518957df6c1774bdc9aee1edd667b0d956be7aba50bb38d9bba44bfe4f2c"
     },
     {
       "key": "instruction.move-around",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1049,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "13d5d9a7fdcf52060c01c99591c5c775871d47f603b06b69300bfbbfaf63c9a9"
+      "durationMs": 979,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "d7c48c82d478b09d3075d1d2586588532b4b6bfedaefc8da73191a9bc960c62d"
     },
     {
       "key": "technique.arm-circles",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1080,
-      "leadingSilenceMs": 28,
-      "trailingSilenceMs": 80,
-      "sha256": "7c81d95aced6e2fa8f9e1b53509743ed462bb9aa270d94144b95d3f7bcf4a5a1"
+      "durationMs": 1010,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "c36a2331a83f3133b7f96e16790e285ff99e300fa0da11e3ed30a81e2fadd671"
     },
     {
       "key": "technique.arm-swings",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1142,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "c4980b6f616ad2d8d2a8b28b9d77b79b9b870c5d27741d96198657e0367883d8"
+      "durationMs": 1072,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "744a5540173e6372cd58f1125456e68c8d748236870328d0eea8a4537404fe4a"
     },
     {
       "key": "technique.block-body",
@@ -305,331 +305,331 @@
       "durationMs": 1271,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "bd4b0061a3075e55f0ae07a43a9c420503b503ad534a67369789025eb80ca6e4"
+      "sha256": "1369d5a51bbbd65117695e6b6ce6a7b18207fca1896deaf62900b23fbc5df560"
     },
     {
       "key": "technique.block-high",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1474,
+      "durationMs": 1414,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 90,
-      "sha256": "ee2913b491b9b1d3e13738191a07887753f559c66967813adab1447521d49e4f"
+      "trailingSilenceMs": 30,
+      "sha256": "1e8a970d18f1193cf0eaffabc2ed2b89b31287025bb35ea9cc70b42f43a41030"
     },
     {
       "key": "technique.body-cross",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1338,
-      "leadingSilenceMs": 40,
-      "trailingSilenceMs": 90,
-      "sha256": "8b625d6d72aca42e60b4ec2132e76e497d7c4f1820eb2bead902215f989e3bf0"
+      "durationMs": 1182,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "7a1016346496c60ee100282cd4714f7c0083451ff5dbac84c72695fe73b4534b"
     },
     {
       "key": "technique.body-hook",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1247,
-      "leadingSilenceMs": 40,
-      "trailingSilenceMs": 90,
-      "sha256": "fb3d424b32c83deb41e38bd4c296ce69d18cba4e5407c68016970b04933a5621"
+      "durationMs": 1157,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "7b081e07d0117a46bdb2a053a9045d3c8f1739edda8393b460beaf3881a156bf"
     },
     {
       "key": "technique.body-jab",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1335,
+      "durationMs": 1240,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 90,
-      "sha256": "495557b6b1f7da2de0212e336b9b9111ab0c51f4d470f7ff4b97bc4c3a6a664a"
+      "trailingSilenceMs": 32,
+      "sha256": "b16077672761162331fe2c9f3c6c7cd5c72da2732c57ae0da004764892a47214"
     },
     {
       "key": "technique.bodyweight-squats",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1632,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 101,
-      "sha256": "2b3856f0c7a291a917f1269732458bee2335d857b7437f3360d244db234a2004"
+      "durationMs": 1541,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "2c91368ac3540ae5099acaea3e47d8574d8ab32039de9bd0b497c28e5bdea92d"
     },
     {
       "key": "technique.burpee",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1133,
-      "leadingSilenceMs": 33,
-      "trailingSilenceMs": 81,
-      "sha256": "e4fefac6ea1c8db48f7821e93d58a17dfe901da8e65c6bc23b361513fe9c67b4"
+      "durationMs": 1011,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "f30f4c2794ce6ae16788160995a1d6bb843cd42d0cfd38658cd7bdb30d8a9448"
     },
     {
       "key": "technique.butt-kicks",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1008,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "49c77f6b742e369e7ce2978c1f4ba78153459753a93d054c7d60586d091357f3"
+      "durationMs": 938,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "a10b65ce04da5201b813eaebc12398fecced9cb738d0f7f67db74e42722ad4c7"
     },
     {
       "key": "technique.butterfly-stretch",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1603,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "6fd91d350348e2b3eb331ff0e91a89e27865f516920ac1320c8ad86fb2d00eee"
+      "durationMs": 1440,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 36,
+      "sha256": "77d303730359dd32e21d4e064b73386e19cfc52fc7a939f6e93f8400899cdcff"
     },
     {
       "key": "technique.cat-cow",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1644,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "9df8b27fed6929bbba7e89b455f842cc2eb874ec34a51f9d9527c119a49bc794"
+      "durationMs": 1508,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 53,
+      "sha256": "5402f8e954af298296e50ea64c0879e71f503a08e67071f5df2f1f75ad9ca016"
     },
     {
       "key": "technique.check-kick",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1089,
-      "leadingSilenceMs": 32,
-      "trailingSilenceMs": 113,
-      "sha256": "a4c0addfc7cc105099c3f9efaa124240f1d51a0470929d7d05680eda96b3eaf5"
+      "durationMs": 985,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "c2126575f92549d10aa03e649f01e3cc3608ddb3990e9968b6c4223b46cf15b2"
     },
     {
       "key": "technique.chest-stretch",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1230,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "a78fae4f33a72823c515320014fe31cb866ce924ad49cab8910afd6bc0d4d93d"
+      "durationMs": 1160,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "230dedeee116210785ff82924b7266f37331ee05b64f2a08dc10b59d6b024665"
     },
     {
       "key": "technique.childs-pose",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1598,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "cceac681a61396aa2ba131855e0854e2b60ab00d0f4308ba8fa3c1576502759b"
+      "durationMs": 1378,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "e00d3626e4c9ed47a37cd86e4345da97f7db8b4156475c5e34c0bdf9f1168aa8"
     },
     {
       "key": "technique.cobra-stretch",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1303,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "2b7191c5ce4e9b047ec5286459b1d4052c604d7ece333a06752736783b5e45e3"
+      "durationMs": 1233,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "76a3b6cc9307173fc8474f86b31b9af2cf0c19576221dcb03bc2851808fea650"
     },
     {
       "key": "technique.cross",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 700,
-      "leadingSilenceMs": 28,
+      "durationMs": 682,
+      "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "b9046d33f923bfaa4cc1608af3c65baa620beb367f57e74b7130e4e6adbe8c8d"
+      "sha256": "618f4fb994f7f3d885c0c6b437e986cf9c34a5899a36d685b8656c757f619327"
     },
     {
       "key": "technique.deep-breathing",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1442,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "01573b688d64592770a26b61942d3f9716f05f94036f619e5d817738af5cb464"
+      "durationMs": 1372,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "c2eda78ea9148f08389af7f7cf730a976a5b1fc15d30e1f6ea3db68fd8aacc03"
     },
     {
       "key": "technique.downward-elbow",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1656,
+      "durationMs": 1591,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 95,
-      "sha256": "a64d22bf43ec45a7dae5bdac17e24fae214d103f7fb712a7590294ae9da9f401"
+      "trailingSilenceMs": 31,
+      "sha256": "eb34f7c61fce80450886963a2fb9be5397e957d60cb650408d252fc550dcd0ab"
     },
     {
       "key": "technique.duck",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 880,
-      "leadingSilenceMs": 25,
+      "durationMs": 796,
+      "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "7b67efe5e91a3f0b17c436552f49260d80c8aa117b374af9e033daf5d4b55723"
+      "sha256": "f2a4e9951584b05ad19a4915ec1e0a8d35f62e8050bbf11067c4d6a6dad25842"
     },
     {
       "key": "technique.elbow",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1056,
+      "durationMs": 887,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 90,
-      "sha256": "b7b53426a1b87faa590d8879576c8bfa6a3de0d5fb4f31d21bba1a23c20928cd"
+      "trailingSilenceMs": 31,
+      "sha256": "806d8fa50b8cb6b37d31d52cdf36a7f3a7901c919e6b1f850cb519f9d44a3d3a"
     },
     {
       "key": "technique.evade-low-kick",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1255,
+      "durationMs": 1224,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 61,
-      "sha256": "7faab602a37deb0f83ce5a8591475933867b7b26cd59134d1dd499b6abdd54e6"
+      "trailingSilenceMs": 30,
+      "sha256": "fdb6539c5b998295a86ec7c0de92f2077b2b8ecaa4a520b301803d30a8e6cc90"
     },
     {
       "key": "technique.forward-lunges",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1302,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "9602ca4472980697062d5e43090b4b01b601b8b20a3e0db90d761cbf647ec616"
+      "durationMs": 1210,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "ea9083ed3dfd6ef33abefa5a4dd5a5b25e836f749e5278328b38a605754db5a6"
     },
     {
       "key": "technique.high-kick",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1103,
+      "durationMs": 1053,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 80,
-      "sha256": "4f4bb50b4fcc9aae60ed2705dbb5205c72eeb7490ce08e7950207c4fd66984d5"
+      "trailingSilenceMs": 30,
+      "sha256": "1104a663b2d41126936cfbee0e8d9d79f3aff1d7adee2657bbd9850db1bce524"
     },
     {
       "key": "technique.high-knees",
       "tone": "normal",
       "take": 1,
-      "durationMs": 977,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 83,
-      "sha256": "70d0bfd86c329ec9c8a68a531aaa06066cee48370c228dc51c154fd391b6296b"
+      "durationMs": 907,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 33,
+      "sha256": "f9c77953ea5d6663c8793ef43446a62e88c9c2c93ba13cb207b87128284e23ac"
     },
     {
       "key": "technique.hip-circles",
       "tone": "normal",
       "take": 1,
-      "durationMs": 975,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 80,
-      "sha256": "0078d27b183b6c389970019397227850071c3d4f4810897f0a502eed1389d0c6"
+      "durationMs": 905,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "810b1686f2a679a8f1cbef9408f7fe5926613cc25aeb498bc38c1ad69d178e03"
     },
     {
       "key": "technique.hook",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 561,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 44,
-      "sha256": "fe706f7db68d89115aec3c63d3c5826c91a4ddf92778f3d59b7c7db7c4a5f6fc"
+      "durationMs": 527,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 32,
+      "sha256": "1427b8a22f723a8b8f400a33caed209f2cdfb0693f5eea11a2ceb3183765fcdc"
     },
     {
       "key": "technique.imaginary-jump-rope",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1738,
-      "leadingSilenceMs": 27,
-      "trailingSilenceMs": 81,
-      "sha256": "ecec4fb4d21956148e9ac85c801f389335d7fbd389ec9a696a0af69b98b2b86c"
+      "durationMs": 1643,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "d9d180e9a957ef2fc525f031c942789a40ccd1203198b218e37341c8575dd5bc"
     },
     {
       "key": "technique.inchworms",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1056,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "4d0d1b2e344370a8c744fb339bc9447b44fea92242c1e08e27eeb19b63f0d874"
+      "durationMs": 986,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "0e9c5fac10cf070943f7853ace5060c9a9d79c744048917c3002bb5c4f456df8"
     },
     {
       "key": "technique.jab",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 620,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 25,
-      "sha256": "b678e685a027738d713e34b28429e94b5e5d90c989f170e125a2a7828bfa5164"
+      "durationMs": 547,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "94bfd412adb9284b5360a4287ecf9d99d91a1690952e504bce286c64f8e1c5a2"
     },
     {
       "key": "technique.jumping-jacks",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1190,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 80,
-      "sha256": "13b57988126010cb7dae022afac0ed8e9545a0dca1ac7703e9f116de9d63a099"
+      "durationMs": 1120,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "8ee17bc08e562ae1cd2fc31154e1925489169eb1858e3ace22a55ccc9ff85774"
     },
     {
       "key": "technique.knee",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 872,
+      "durationMs": 793,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 40,
-      "sha256": "0d972cdf017fd508f50e7f9d41872d3624a0bc8f920e0830c88cfd8317b4322d"
+      "trailingSilenceMs": 43,
+      "sha256": "163828d2ca6f0984fe2cbdfc16d996186bc3e8bd24cbddd29a9ed70767a5115b"
     },
     {
       "key": "technique.knee-circles",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1142,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "04babb4cf873721238ab53b2a5a389d2555c149ec82bba434fe4860bf0ea8d8b"
+      "durationMs": 1072,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "11d1824f1815224da32b61700e6292fc1d0c9efc793acd7063032264253dcaf5"
     },
     {
       "key": "technique.knees-to-chest",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1570,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 84,
-      "sha256": "60862ba8cf8e94324004ae0f7e8f97c7982ddc33b3a11411993d5616d962d097"
+      "durationMs": 1420,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 43,
+      "sha256": "0d382a58135bd571377d2d50326d38d6fde3a3441daf74ca70f3ff9d2632ac48"
     },
     {
       "key": "technique.lean-back",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1262,
+      "durationMs": 1214,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 78,
-      "sha256": "d15679f9bcccfc7d4ca6c8dac31fc5f26f5827df2f4e9b0f4def190b8ee5c30c"
+      "trailingSilenceMs": 41,
+      "sha256": "649c1c526d710b292bf6e95dd008f822b696055e168c1d05734d67a66968a0d9"
     },
     {
       "key": "technique.left-body-hook",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1343,
+      "durationMs": 1283,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 90,
-      "sha256": "7ca4543b2aff3976c419a59c77f05a23c8bed72e808187a23171aec19e9e2648"
+      "trailingSilenceMs": 30,
+      "sha256": "f747752f99e174d899f98b3e90feb42125c7f0c5c867bb226a3f2769dc5f58d1"
     },
     {
       "key": "technique.left-elbow",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1370,
+      "durationMs": 1309,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 91,
-      "sha256": "613dcff2e3b8bdc5e482ebefdb0edaede36145299acbea3fcd32b7b193223e3b"
+      "trailingSilenceMs": 30,
+      "sha256": "514a5ad62265c88c6b41233edef02cf5cd8613d54cfae662c70e1b07f7190110"
     },
     {
       "key": "technique.left-high-kick",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1299,
-      "leadingSilenceMs": 30,
+      "durationMs": 1279,
+      "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "0b19b0d8aa60ee3b5b970d1e753003c62881424aa7e8fe5e6f6cf759dfe7e591"
+      "sha256": "c4ba27a9d9be4d47beb13c129c610bc6efd4571556be5c47c0e97e20dad483a9"
     },
     {
       "key": "technique.left-hook",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 885,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 104,
-      "sha256": "cf317f05cdd9724bcdc66d7741863d7d6bc1bb0082014a1d30200ee3bb479c88"
+      "durationMs": 790,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "60f7247e6fd1866f16d8aac5dc2a0d7eb51b545a26d2969d2a7545fa0f57db2e"
     },
     {
       "key": "technique.left-knee",
@@ -637,224 +637,224 @@
       "take": 1,
       "durationMs": 1146,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 27,
-      "sha256": "cfc5c98e44190d60f72a7e38a8e38c729d3409ed39add22b79da02435bc571d2"
+      "trailingSilenceMs": 29,
+      "sha256": "f4f83cb4a63f9bbeee1b1e9cb8c92dc6f3533702693fdd7c21ae75d7ee1306c9"
     },
     {
       "key": "technique.left-low-kick",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1588,
-      "leadingSilenceMs": 48,
-      "trailingSilenceMs": 106,
-      "sha256": "4d455752e26fffeea21a95e6f55d6703c2b601d8d98f0c31237cb71a02f53745"
+      "durationMs": 1288,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "1462b6ccf9b3653b8a26c7694d5dbecfb6f46a863aac44ff573f2d30468dfd15"
     },
     {
       "key": "technique.left-middle-kick",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1601,
+      "durationMs": 1541,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 90,
-      "sha256": "e674ae3aa14e5d50a945d74d71f8abeaa08b3bf56099d96f0b11a023371e9199"
+      "trailingSilenceMs": 34,
+      "sha256": "142053a7b644098aab1f789f5dd2235ff36c0467679843d7aaeec028302e2ace"
     },
     {
       "key": "technique.left-teep",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1454,
+      "durationMs": 1394,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 90,
-      "sha256": "d7a42dad0cd6c7cbed2c0de4781ef9b4f3247d579e238989c3f9ad8898150ecb"
+      "trailingSilenceMs": 30,
+      "sha256": "33b3b7c09eb1e65ddc5a0111df88df3c2b8bdff74c7ff7d9369a89d614dec7bf"
     },
     {
       "key": "technique.left-uppercut",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1308,
+      "durationMs": 1213,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 125,
-      "sha256": "2b1111082b4f1d79155bbe0c69abd7e16a894c818845009de91cab995e614ddf"
+      "trailingSilenceMs": 64,
+      "sha256": "7a4ae23d9e2131be985236c6bfadf7d919757f06b1c647c36412fc7f8f49cebe"
     },
     {
       "key": "technique.light-bounce",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1086,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "8c7ad6c0bb08f4f0252a50690fb203573a1aa3b25fbdddbaedba60210fffa85c"
+      "durationMs": 1016,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "c0c9836dbc9cbf94ae0118b611a9bfe60b0b38e482705819050b094085e0ef54"
     },
     {
       "key": "technique.low-kick",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1085,
+      "durationMs": 1023,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 91,
-      "sha256": "8008ea747dc704e13033a67e17c9b08cdd470b17263a12547144ef9efa10c019"
+      "trailingSilenceMs": 30,
+      "sha256": "153a30e02a64a1463d6dce36d58cb244e5647ab05bfd2ca34209d353c62724bb"
     },
     {
       "key": "technique.march-high-knees",
       "tone": "normal",
       "take": 1,
-      "durationMs": 2209,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 80,
-      "sha256": "6e01d53b91eecd1bae7d6f5808fbfd6130d952b7936e4f6ed6a2021278c13d8c"
+      "durationMs": 2139,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "55d0025515ed2d45df05714d46eef3825afac553042924c13c06d869c299cc97"
     },
     {
       "key": "technique.middle-kick",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1099,
+      "durationMs": 1039,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 90,
-      "sha256": "9017a9ca3e504a53c72778f07ca4dc84abc726791ffedf02ae39832a0cc615a4"
+      "trailingSilenceMs": 30,
+      "sha256": "8d433c32d7a150ab844d48fdb25a7e55e1086e4ce918cc943d46432ba7b1a6a0"
     },
     {
       "key": "technique.mountain-climber",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1440,
-      "leadingSilenceMs": 33,
+      "durationMs": 1358,
+      "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "a4211d0ac8de48ba02b9d597b1095a8259c6d19bf4cf740e0af774c45805a351"
+      "sha256": "e5ac92a18061290f79783844e0c30a3e67473d6f7e3738d209728c17168002da"
     },
     {
       "key": "technique.neck-rolls",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1161,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "816fa16ee3a8582d7aa8faaba0e3ef4c8d0b568784ec944ba7075ee3661588fc"
+      "durationMs": 1022,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "6855e29f0a3b49e2f6d09e136a6a28ec5e643f58f85b681061a21304d1c2704f"
     },
     {
       "key": "technique.number-1",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 608,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "19ae0e400c709644a9abb74fdb36d2b729b65f9837a21352d319224dbb245a5f"
+      "durationMs": 538,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "8a9d08b15091dccb5d283d0b949ae9ea16ec3c3ba5fadd2007da4eef94267636"
     },
     {
       "key": "technique.number-2",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 669,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 81,
-      "sha256": "03cb74a17f3a9938dd79d146e3ea65c4af82a5e9ae0f5aa60c6e5e2be6ba54f6"
+      "durationMs": 554,
+      "leadingSilenceMs": 24,
+      "trailingSilenceMs": 40,
+      "sha256": "bde4b5cde24846f20753b9a1a66c5df90a089a5c8a465097ed69fca8c3efebf7"
     },
     {
       "key": "technique.number-3",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 675,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 80,
-      "sha256": "fbf9bd7d357061ff151d66ca723fccc171fe02b8432c13519e177f9088a3ea13"
+      "durationMs": 604,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 36,
+      "sha256": "9d79b9fb3c4c6d2c2d5ef32761cb3bbc6048ba00aa8a9f1c6d33d2416548e735"
     },
     {
       "key": "technique.number-4",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 736,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 80,
-      "sha256": "fafedbe6206028211f5a52aed67eb510872c43eac04f94b35758e9ba42ff1271"
+      "durationMs": 665,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "125713043e20c9d361a55ce1495b676d99b6e8e0d7d192d10795bd450665ff99"
     },
     {
       "key": "technique.number-5",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 779,
-      "leadingSilenceMs": 34,
-      "trailingSilenceMs": 55,
-      "sha256": "2607498f5215206429a71d96e16fbf49f91d5e760ae0de7b66eebe5bbd55e71a"
+      "durationMs": 730,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "84c3226841ea51ef95311a0c6f012386349981cd92d7279d8bfa36b2217be545"
     },
     {
       "key": "technique.number-6",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 799,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 70,
-      "sha256": "af3339936cfee72c9e7973ad2c2c1402cd9df51470ecb5a9e6a0997e54f4debb"
+      "durationMs": 739,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "cde71f188d12fee584360dda111c26c50af6e3e48959284bdd6030a68f69041c"
     },
     {
       "key": "technique.parry",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 969,
+      "durationMs": 907,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 92,
-      "sha256": "2a2059c776550be10afcfb95118df096e3951c47c371f5385a1fa2622ab60792"
+      "trailingSilenceMs": 30,
+      "sha256": "e0289cd20f02283adf820131e69d213c76475d5aa258620adcfa79f71fce61a3"
     },
     {
       "key": "technique.pivot",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 931,
+      "durationMs": 871,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 90,
-      "sha256": "d306dec57b92c691688386efd0c5c1417ca03eca96181e1c601a22cf34f8b048"
+      "trailingSilenceMs": 30,
+      "sha256": "12515660ecaeb3f1655d2db6658d25a0e8df6e995d1b67006a38719f0026d6fa"
     },
     {
       "key": "technique.plank",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 767,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "5b224f9f990860b78186b8ec8eec8ecc2fc8f039cb2d208027910a1d29e4b174"
+      "durationMs": 652,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "e07d20c8590db599a6a69560404b8f1656fef5252db2848f07cdae3922c06751"
     },
     {
       "key": "technique.pushup",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1141,
-      "leadingSilenceMs": 40,
-      "trailingSilenceMs": 91,
-      "sha256": "bbe04dda7bc5d4b684851373324b6c64e26a00a571269ac55096c38f2a5a91c3"
+      "durationMs": 943,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 34,
+      "sha256": "b005c82187145e446d3d7bc2914ed54528e4ddd0315606c344073eab09674bed"
     },
     {
       "key": "technique.right-body-hook",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1477,
-      "leadingSilenceMs": 40,
-      "trailingSilenceMs": 96,
-      "sha256": "a46538b7665981f90d56e30e906fc861a665d1d49f0d7b7da7debc2d584dfe1e"
+      "durationMs": 1381,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "2b8b87fc3ad918772df39d2fb37df2a78c54580a70b16927818229fb809bb57a"
     },
     {
       "key": "technique.right-elbow",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1451,
-      "leadingSilenceMs": 50,
-      "trailingSilenceMs": 90,
-      "sha256": "65f077f52f2519dabec31dd8a709d76407a2ee2c2fd8f19717cf87e2476a8096"
+      "durationMs": 1289,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "718c78507befc9c45700e4e210a8147ab87f83d6ea06acc18a2c273694f55c1b"
     },
     {
       "key": "technique.right-high-kick",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1304,
+      "durationMs": 1244,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 90,
-      "sha256": "75f18372fb70f6737b5ee01dd03103d7bc7dc1b965191e8e19d7df817837ccd8"
+      "trailingSilenceMs": 30,
+      "sha256": "22f533a7a2a3611d3f7a452632f3d7a1f15ab5b5e0d512228d6b15c1ff9fe8b2"
     },
     {
       "key": "technique.right-hook",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 956,
+      "durationMs": 953,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 33,
-      "sha256": "9f694f9feba74e13a859d85ef2e74199837eea4cf28f181dbd2501dd9a69d1d7"
+      "trailingSilenceMs": 30,
+      "sha256": "50c1a2d13031f38904beecaa9d28947f82203e9029f096d532c0c68609697cd0"
     },
     {
       "key": "technique.right-knee",
@@ -863,7 +863,7 @@
       "durationMs": 1200,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "2937255329c3cb11f9dcb37fa4baa7b2bd46aa7f1af9fd95524401dd12c37b46"
+      "sha256": "e46f656af6859b141fc50ca81459cc1c0a302e8e173cc60e7e074a9c086133be"
     },
     {
       "key": "technique.right-low-kick",
@@ -872,16 +872,16 @@
       "durationMs": 1382,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "9cad0b21dc25b969401d7eaf13cb05e0a2eca8fb349b0b8741f8f2c2b02a1e71"
+      "sha256": "d798188b986931bcc2be3abb43e272c98fdaa599c26ece1e2d655debfdd9c79a"
     },
     {
       "key": "technique.right-middle-kick",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1422,
+      "durationMs": 1372,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 80,
-      "sha256": "4ac64dabc625ccc109f44641e1a73ac5b9058d683ddedbb3b4f4a5eae92901fb"
+      "trailingSilenceMs": 30,
+      "sha256": "c2a1976f2d3cb3127ea9db40e7e7ca30f4ff8e693d9c0cdc094b6f87d26dc520"
     },
     {
       "key": "technique.right-teep",
@@ -889,17 +889,17 @@
       "take": 1,
       "durationMs": 1436,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 0,
-      "sha256": "7180577f6ed5912975e29af47e7a1c87470e10e7d01359bc4c21d4bb54d925f2"
+      "trailingSilenceMs": 61,
+      "sha256": "89bcb3c55c28b7533f6ff177b6606564dbb804619edd33e637cd8cabf42f2888"
     },
     {
       "key": "technique.right-uppercut",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1328,
+      "durationMs": 1265,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 93,
-      "sha256": "a4ce114c2eef188dff11459963c8e5ff5687060d3d93a3ad64bccade540646c0"
+      "trailingSilenceMs": 30,
+      "sha256": "759a6c3d736899df8bcdb9566122f65a69442b8e9394ac855d499525bdb95a0c"
     },
     {
       "key": "technique.roll",
@@ -907,89 +907,89 @@
       "take": 1,
       "durationMs": 961,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 0,
-      "sha256": "a98abfe1391c36ef9ff2137612f201da89d9c920b24d9d0306a960c33819d958"
+      "trailingSilenceMs": 41,
+      "sha256": "4b7f3e2fdee4250f92b46cd6e95504a11897e0ed11c11ac2e18bcb8ff0feb14c"
     },
     {
       "key": "technique.shoulder-rolls",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1290,
-      "leadingSilenceMs": 32,
-      "trailingSilenceMs": 80,
-      "sha256": "56795a088caf6d4fd1dfd1bbe6a3b0de05e0f593c062d9e5ad5590e6d5ad3f8f"
+      "durationMs": 1220,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "f49efb84a451fc751a8bcc42b87d06527c61f645f55231be8744d91634640f2b"
     },
     {
       "key": "technique.side-bends",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1118,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "5f97b59ae251e039ea1237790c769b6b943f0c1cbc1b70fa35288157a1ad8c8e"
+      "durationMs": 1048,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "e3cb6fde0c4b3d11d1412152f8bf4235309355a3f250786d0a90d18418cf6109"
     },
     {
       "key": "technique.side-lunges",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1314,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 139,
-      "sha256": "378e837d18b814e6d257a83d4447487906686a8c7032b4b9f67afa61d3df7b76"
+      "durationMs": 1185,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "f83dc88390ef3c32744100eb53afac0f971f0d200d134a4f9be783403e50ee07"
     },
     {
       "key": "technique.side-shuffles",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1323,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "934e3525d46169cbcc9d3e224b858638dee6533c6c90e5b679f33ba9193f0e2e"
+      "durationMs": 1132,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "3377fae80ab1554847dfb7086e7359ef7071d3c278ee28ec32f130faefd63f4d"
     },
     {
       "key": "technique.sidestep",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1344,
+      "durationMs": 1284,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 90,
-      "sha256": "790df11c857c60755d53b014f8f73f0b13caacf7cc7ab3f631f24996c5d4f74e"
+      "trailingSilenceMs": 30,
+      "sha256": "03247e5720a85b32287e192796791ed4d813676d1c8deab5ef78f777ed88de63"
     },
     {
       "key": "technique.slip",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 921,
-      "leadingSilenceMs": 22,
+      "durationMs": 835,
+      "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "9458c95148a30af303a2edfa9611a2b10ab109a7da4a2cb1c57b43dd35496baf"
+      "sha256": "5df78a1fef9ddd4379fceba69ce307efd97bda64a29b73f7e59b09507c5db383"
     },
     {
       "key": "technique.sprawl",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1376,
+      "durationMs": 1316,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 90,
-      "sha256": "a45996bc0c9d09ad2fb5ec16aa536a496e6979f0b68a573b384951ced5d73b99"
+      "trailingSilenceMs": 30,
+      "sha256": "057f18ba49ecbbe8d7971856d94e6b9500fc753bf1b9264e574c6ed44c943aa8"
     },
     {
       "key": "technique.squat-jump",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1545,
+      "durationMs": 1495,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 80,
-      "sha256": "a4ef3bb013544155b4f0c53f22bf00226e689fec1e13f6aecb135f493e8b04db"
+      "trailingSilenceMs": 30,
+      "sha256": "f68b434521f3832d139deb6b2b5468a45900e5d54fb39d55275c30fb3ca89aad"
     },
     {
       "key": "technique.standing-forward-fold",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1543,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "15c4fa107d990bea3fabce6574d673a9a434c295720580b6349ba439011c2624"
+      "durationMs": 1473,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 115,
+      "sha256": "2b268721c3f9ef92a0cb32327d4a740f5947ecdc6575c269cbf4e7d5f829747f"
     },
     {
       "key": "technique.step-back",
@@ -997,1061 +997,1061 @@
       "take": 1,
       "durationMs": 1332,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 0,
-      "sha256": "6a78e419bb333903197349db8240e4fba5242bbe58dd270ff17d216f210af395"
+      "trailingSilenceMs": 46,
+      "sha256": "aae7c0982ea8020e1d73e90d82352d511b205af6824ae420c1b0b47bb4b64e75"
     },
     {
       "key": "technique.step-forward",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1577,
+      "durationMs": 1493,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 66,
-      "sha256": "089cc8e689d28fc33c825d6e2245889fd0cec2df68b8b22cc115259333594dd2"
+      "trailingSilenceMs": 101,
+      "sha256": "989bb71ff7887c8f219f91f613083898c36ed934fb4913f1764268a1392a011f"
     },
     {
       "key": "technique.switch-kick",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1298,
-      "leadingSilenceMs": 43,
+      "durationMs": 1265,
+      "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "89b178ef5d3a93b8adf5cab28081d3730f09ee6c929ba04ce3adcc78fe1ed7b1"
+      "sha256": "e9068a2ff335cd4bc760cf77f796446732151e794d96550d5924da639ba244a3"
     },
     {
       "key": "technique.teep",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1132,
-      "leadingSilenceMs": 0,
-      "trailingSilenceMs": 97,
-      "sha256": "df3bd7c349f4762bc41e1d3b6856707d03db35c789a40095853c8a512eadef03"
+      "durationMs": 1065,
+      "leadingSilenceMs": 154,
+      "trailingSilenceMs": 30,
+      "sha256": "a6053f37948c0cab848e5c476de8d1b147c380a2cb83666745c2d5f8d81430c1"
     },
     {
       "key": "technique.torso-twists",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1321,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "067f91d3ac611dd0c80d4de06e0854b1d0aadd24f48d2ef0e6013ebd705aac8b"
+      "durationMs": 1251,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "7a3aa2ba7f25c7dffdcbd009d18171651673e6bb0e418926043176612f1e2f74"
     },
     {
       "key": "technique.upper-back-stretch",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1577,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "92d812bbc824742f881929fff965bdd14d3cbdad4365903d6e2481e3bea05d46"
+      "durationMs": 1507,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "70c9d6d25ce7b1c221e64a678b80dee42a0920b040e33ec581eda07fa549b074"
     },
     {
       "key": "technique.uppercut",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1044,
-      "leadingSilenceMs": 46,
-      "trailingSilenceMs": 90,
-      "sha256": "2e161b4cfeaa64cd484cd2ccb03183d0ec8767d6ea309b926326d185fbc390b4"
+      "durationMs": 714,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 32,
+      "sha256": "eb9e2603c187e7c6089c8bcaf9328fbda1e31f86387df7fca4cb746827e7fa04"
     },
     {
       "key": "technique.wide-leg-fold",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1804,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "340904297a1cefec943b7dbde562900774e37855aa957461259a694cb0a57e70"
+      "durationMs": 1734,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "2738b9f983f7f6e5c6c7fbaedb2ebdbbdfae460a32f18e4ec0cc7727f042b10e"
     },
     {
       "key": "technique.wrist-circles",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1245,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "d2e58f9547a34b1fdbc21657dd2b0ddc25152a60a2efea3b5db63b9222c0447e"
+      "durationMs": 1121,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "3ddd9a05a086529bc18c1741ed42422313a94d5c77838cda71ab53265afbd7bb"
     },
     {
       "key": "transition.almost-there",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1135,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "e9a5ab251f96f12fe583a85499bf503d4c56f8749e324a2a8bcd66fccb19c590"
+      "durationMs": 1065,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "00f736a909e7b3919b14d415d807cf293435c9bedab41a0931c8f1b6e3f947d2"
     },
     {
       "key": "transition.almost-there",
       "tone": "normal",
       "take": 2,
-      "durationMs": 1028,
+      "durationMs": 958,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "c19635ab0a2fe27216908e2d08d078ad0da24dd0015b5489499891072f39aab8"
+    },
+    {
+      "key": "transition.almost-there",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 981,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "c7d2f67fc31455cdf47be27b414dee40e98eaa1c8e499144dfbb7850c92d7fea"
+    },
+    {
+      "key": "transition.explain-calls",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 4438,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 29,
+      "sha256": "b7db5e7001edefde3ff3d180bc2c66d26c2a4d3d116281b69fb7fa2c76cf5a10"
+    },
+    {
+      "key": "transition.explain-calls",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 3625,
+      "leadingSilenceMs": 24,
+      "trailingSilenceMs": 30,
+      "sha256": "59bbd193ac65da183de1b285a73cb838f7a11c071a1cd4bb00f16fd15ac22433"
+    },
+    {
+      "key": "transition.explain-calls",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 4198,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "24e3def7c92574899e6171768b0e281f67e0fd6870b8766fa159c01dd4a19144"
+    },
+    {
+      "key": "transition.explain-focus",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 7732,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "e56ad6b2954447c70f18e30cc0f73e3d18290ba76e9758780f29541a34b313aa"
+    },
+    {
+      "key": "transition.explain-focus",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 7942,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "842fbae397f5c7ff272744f8f7e1922c00c3cb4bf0d0501e0bd00f61a90e732f"
+    },
+    {
+      "key": "transition.explain-focus",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 7204,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 32,
+      "sha256": "bc21efea9f938f02cd6257cc9f613ed569f6e72589ebd9632eb81bb016ccc542"
+    },
+    {
+      "key": "transition.explain-head",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 4189,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "a68c22042fa31f792145a4cb996453d62d015962918f83488007b097489d35c0"
+    },
+    {
+      "key": "transition.explain-head",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 4399,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "22e5f80de2c82c91f432e714289ae885a3e765fb6007e8818f56d877fdb5a5b6"
+    },
+    {
+      "key": "transition.explain-head",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 4609,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 40,
+      "sha256": "e0ad08bf1de79fec3a4f69c2a88d4fefda90fbd92e8d954f777261e911c68cff"
+    },
+    {
+      "key": "transition.explain-left-handed",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 4605,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "82d12c9be64a402ea4d703b9fc2bfbe15f69b433d67c9436788feee4d3f6f0b4"
+    },
+    {
+      "key": "transition.explain-left-handed",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 4102,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 48,
+      "sha256": "384706adb6bc1693ed8f22d4882534e65e4ef3419345a9d9379f940574f9eac4"
+    },
+    {
+      "key": "transition.explain-left-handed",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 4791,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 32,
+      "sha256": "5f94bfecbefc289a5b382b9e7e8cfffd42f35f6e0689e4430e33497bbadd7e6f"
+    },
+    {
+      "key": "transition.explain-moving",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 7493,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 36,
+      "sha256": "b892c640af13187c5e485774a4a4d15be3363353cb132e130a9fdc36a18c044b"
+    },
+    {
+      "key": "transition.explain-moving",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 6820,
       "leadingSilenceMs": 28,
-      "trailingSilenceMs": 81,
-      "sha256": "92a23d0bf645d36d4b04b3ced2d4bba494e8f196fd2afd1be028cf27f623de4c"
-    },
-    {
-      "key": "transition.almost-there",
-      "tone": "normal",
-      "take": 3,
-      "durationMs": 1099,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "c2d03caf26e0b1f46fbfedbadbbd4abdd62528595c470d814cf4c47a11198254"
-    },
-    {
-      "key": "transition.explain-calls",
-      "tone": "normal",
-      "take": 1,
-      "durationMs": 4508,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "c8b083b97a62a19afc07775e8385fda2cfea2a3e9f990b981b342d01b3b5f3a5"
-    },
-    {
-      "key": "transition.explain-calls",
-      "tone": "normal",
-      "take": 2,
-      "durationMs": 3695,
-      "leadingSilenceMs": 44,
-      "trailingSilenceMs": 80,
-      "sha256": "9b38d7c1de826d9331c2a005b77738c22166ee6429981cbd70391a44f9c5b4e1"
-    },
-    {
-      "key": "transition.explain-calls",
-      "tone": "normal",
-      "take": 3,
-      "durationMs": 4268,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "a9ea807cb41f8bdfaa017b568673e1f2e9b73bdfe7cc9878c7929a40120dd136"
-    },
-    {
-      "key": "transition.explain-focus",
-      "tone": "normal",
-      "take": 1,
-      "durationMs": 7802,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "284a141ca571fb9c2103930bfb91145a762aa2e8646fee4cb0adbc75c4b597f3"
-    },
-    {
-      "key": "transition.explain-focus",
-      "tone": "normal",
-      "take": 2,
-      "durationMs": 8012,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "6253b9f60f7a0d02ab69c2379d071dd8eef35593009d0c8c1a28a38fd5642166"
-    },
-    {
-      "key": "transition.explain-focus",
-      "tone": "normal",
-      "take": 3,
-      "durationMs": 7274,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 82,
-      "sha256": "bea7ccc3ddb852b84b4159f9e78aaa0e11079d20ff3fee79368d76d41e50dce8"
-    },
-    {
-      "key": "transition.explain-head",
-      "tone": "normal",
-      "take": 1,
-      "durationMs": 4429,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "dcba707dba4fe00ec92d153325d1bb60c4f0bff53f89372294006f07ce41ea6e"
-    },
-    {
-      "key": "transition.explain-head",
-      "tone": "normal",
-      "take": 2,
-      "durationMs": 4497,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "859be3874872fb10c6441790f2a776502a6655f3ff0608fd5107870f4f96143c"
-    },
-    {
-      "key": "transition.explain-head",
-      "tone": "normal",
-      "take": 3,
-      "durationMs": 4679,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 90,
-      "sha256": "f326f08d490c7c6a072f463dcd9608d926cd92aa79ea4c7e63434de67ed9c79c"
-    },
-    {
-      "key": "transition.explain-left-handed",
-      "tone": "normal",
-      "take": 1,
-      "durationMs": 4675,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "e9b3eef2c4a081694aecd45920f291f56e1d0cfa13c5f3d4f10e61d640172b61"
-    },
-    {
-      "key": "transition.explain-left-handed",
-      "tone": "normal",
-      "take": 2,
-      "durationMs": 4172,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 97,
-      "sha256": "896c5ff00140bd03b56e064e94c0de6ed583aaa3f6427ff5a43d94335ab3b542"
-    },
-    {
-      "key": "transition.explain-left-handed",
-      "tone": "normal",
-      "take": 3,
-      "durationMs": 4861,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "e394ce700c6d6445356e2aacee2effcddb7fae46115cd1bbbf1c5ab2e27e1aff"
-    },
-    {
-      "key": "transition.explain-moving",
-      "tone": "normal",
-      "take": 1,
-      "durationMs": 7563,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 86,
-      "sha256": "bb87dc25fdd7f415a69557b45dffdb9358aff87a252b01ebb747a6339bdb8c1e"
-    },
-    {
-      "key": "transition.explain-moving",
-      "tone": "normal",
-      "take": 2,
-      "durationMs": 6936,
-      "leadingSilenceMs": 48,
-      "trailingSilenceMs": 81,
-      "sha256": "7bfcfd7db644fa875e52e523f24828c810bf626e80e1594131d2e7234d919e95"
+      "trailingSilenceMs": 32,
+      "sha256": "b8bbb94a6ebdb3f8a513ec6bf27ad1c57d808ccdd287adc2a2ce2c4a02e1b76c"
     },
     {
       "key": "transition.explain-moving",
       "tone": "normal",
       "take": 3,
-      "durationMs": 6556,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "92d737d1268432f0bba381f2b247c032b836b8744a3252974958c391ca5f5308"
+      "durationMs": 6486,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "44eab30923c2f257cb5570a5c999c730d0a7f15e0d48dc04eaee250f3d54a5d7"
     },
     {
       "key": "transition.explain-numbers",
       "tone": "normal",
       "take": 1,
-      "durationMs": 14975,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 90,
-      "sha256": "6f5de37974e232a91920ebc293d70e7eee20974ace3c43adf74a9a21dd4516fc"
+      "durationMs": 14905,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 40,
+      "sha256": "423c307d0a36925e87187685736e9653b113e05641d027a97cb1135b7d6767f0"
     },
     {
       "key": "transition.explain-numbers",
       "tone": "normal",
       "take": 2,
-      "durationMs": 15044,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 96,
-      "sha256": "a8e100e31add12ef91def594d0b84b4922fa3e6ef313134e5eeb5154efc81307"
+      "durationMs": 14974,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 46,
+      "sha256": "2b2da8faace3cbfa232c72813c06b511c1aeb4cc546ca26058a6a6f459194cf7"
     },
     {
       "key": "transition.explain-numbers",
       "tone": "normal",
       "take": 3,
-      "durationMs": 14987,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 82,
-      "sha256": "c600f60bb3bb727082e0b48e2e1f72d434b55a34b2c3d218e071416610d97773"
+      "durationMs": 14917,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 32,
+      "sha256": "04cdc66c989d93fe4e7c833f41f2db34947a67a84afcb7ef89e672f119c99b5a"
     },
     {
       "key": "transition.explain-pace",
       "tone": "normal",
       "take": 1,
-      "durationMs": 6357,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "dff3d08b58c1c3827fe1f9bf4231864782e3880391356226eda69fd7a3d04759"
+      "durationMs": 6287,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "56ecebd31109d21523ade08700602faca07ce79ba75662a81956a52319a1b230"
     },
     {
       "key": "transition.explain-pace",
       "tone": "normal",
       "take": 2,
-      "durationMs": 6793,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "0745e1c8a9801bac05bde6c38314b3aba5dcc6b236e3f7f6a24a2064608e829a"
+      "durationMs": 6723,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "955a288715845c2dfdbd9fe4e7b7e1788eef6a33a13dc89d4602b11c33a89bb3"
     },
     {
       "key": "transition.explain-pace",
       "tone": "normal",
       "take": 3,
-      "durationMs": 6998,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "5eb66b96c198016e2143e6d69d14c08855d0747466f206fd997315791fea0781"
+      "durationMs": 6928,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "f4da5fb956e55d798ee2943029b8f04a394aaea457be511e11082d753c9ae1ff"
     },
     {
       "key": "transition.explain-sides",
       "tone": "normal",
       "take": 1,
-      "durationMs": 4648,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "a7e950cea11962153ab9c40d55c4edd46aff05a2508970a838875e72287fc4b4"
+      "durationMs": 4578,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "aad41b091841d3cecc0f6a7eb7f4a40b7ea891b8ae52e4ae9dbee6716bcfb49a"
     },
     {
       "key": "transition.explain-sides",
       "tone": "normal",
       "take": 2,
-      "durationMs": 4634,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "a23b1f80b02abf3613797ce7c110c03f731ff4315c54b221acf1a86e09a7e884"
+      "durationMs": 4564,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "69544b1b61f1c60d5cad316f0ad25fae7915bb93c6fb2635eeb258eb5848ab62"
     },
     {
       "key": "transition.explain-sides",
       "tone": "normal",
       "take": 3,
-      "durationMs": 4525,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "6e567af7075eba4b66ced10c557bdd081fb88753ff916bba505e2af9fa74bade"
+      "durationMs": 4455,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "2a86cccba524b27b8c4001878d8e08f933a280e70ad7e9411298ff1fd0435a43"
     },
     {
       "key": "transition.explain-technique",
       "tone": "normal",
       "take": 1,
-      "durationMs": 5826,
-      "leadingSilenceMs": 27,
-      "trailingSilenceMs": 80,
-      "sha256": "cf54f890224b7634ba4e6265b73a81fbfb2cd4662b9024aa64e26ee1a27c3ddc"
+      "durationMs": 5756,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "7d9eb0070f6b71be8eb2ac06e1431a6e32b784532df51c34ca3312b03da07e53"
     },
     {
       "key": "transition.explain-technique",
       "tone": "normal",
       "take": 2,
-      "durationMs": 7433,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "b6ffe742a6f995742c55d9fa631f7905a015dc0c4e3a181893886a1e869973ef"
+      "durationMs": 7363,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "956b56dce7012cc720737a477bfa316dfc92a4e0b3267be312def0a97c51e941"
     },
     {
       "key": "transition.explain-technique",
       "tone": "normal",
       "take": 3,
-      "durationMs": 6994,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "f11987c11d2997acb5950a43b30dbaf805c433d009037e693e82b7806c3a712b"
+      "durationMs": 6924,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "d499cccf307f466d4333b322d16528b978abffc3095d842976e021547af6f590"
     },
     {
       "key": "transition.explain-where",
       "tone": "normal",
       "take": 1,
-      "durationMs": 9021,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "361601969985b515c5d31d73acaf6037ff4374dc5235e39ae7c60017d7a05569"
+      "durationMs": 8951,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "2a6241807c93308f4c4c7f17d80c1d2e0ea438b57b8ee9e3f3d2567ee4e20c9e"
     },
     {
       "key": "transition.explain-where",
       "tone": "normal",
       "take": 2,
-      "durationMs": 9008,
-      "leadingSilenceMs": 100,
-      "trailingSilenceMs": 80,
-      "sha256": "ac5a88afa12a1bf516a557e292553b53b42d2981daa89a4583a872e3a4244f48"
+      "durationMs": 8868,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "a753c3c10f4326432c0f7813fdde8267e6b0b80bb6b696421c778d0166eb0ccf"
     },
     {
       "key": "transition.explain-where",
       "tone": "normal",
       "take": 3,
-      "durationMs": 9156,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "0d8988e5965edb62650e7aeba0ef10578bcedecc499fba192298da270f0c3d3d"
+      "durationMs": 9028,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "d6b21cb6cd69032c39253f0c50174df3c0ef9736bbb0cd3996ff0cf76e434adc"
     },
     {
       "key": "transition.finisher",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 862,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "7a8579cfa70c62ec5acf71d9b0d5ca9ad1e47b15fab7518d7bb662b149e8d7cf"
+      "durationMs": 792,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "bb980cefac9750b362259540c126322cbbcfffcb94cececc340af76631db27f5"
     },
     {
       "key": "transition.finisher",
       "tone": "energetic",
       "take": 2,
-      "durationMs": 1828,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "779836edf259178f581189a60fa4bc8b120ee958cd6f6a3f280f4bc3dab07f45"
+      "durationMs": 1758,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "557a4897bb5e4c0a7f7d4414ad21d82887da8abdb1cdf83d1300b4cee0e47455"
     },
     {
       "key": "transition.finisher",
       "tone": "energetic",
       "take": 3,
-      "durationMs": 1260,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "3bd93f45c4a739e0e81e84e449fe6077def8f405bb7ec89d809f4f150608bd0a"
+      "durationMs": 1158,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "8eae859d8f4cc6b7be19f5bcc1a4c64152ec8b308690491d5a798e23dc5f980d"
     },
     {
       "key": "transition.get-ready",
       "tone": "normal",
       "take": 1,
-      "durationMs": 987,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "6d83bb75d1bcdeff7d66e89b86c1249d200facb22b37e9705d04101d45618312"
+      "durationMs": 872,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "655560747c02be26f9b49aba9258dc95b124c74d908aa8cf33b698d9c5674c7e"
     },
     {
       "key": "transition.last-round",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1151,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "b0c0bb35226b9a9bb861a7edb4f0d4aec90e96f80f80ce23327e120e01c50a50"
+      "durationMs": 1081,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "8311d6cb94c88cd341f74b24778a7987fba1ac33485c33a5947c011f213bc6c8"
     },
     {
       "key": "transition.last-round",
       "tone": "normal",
       "take": 2,
-      "durationMs": 2032,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 83,
-      "sha256": "f21c1c98da4da4daf3bc496cf85c6cca6eb2dfabebcec3cf3027229729a252f0"
+      "durationMs": 1962,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 33,
+      "sha256": "3bc42964e66f7210d4c643606419f82aea64190751496b8559a7e1dbd626c694"
     },
     {
       "key": "transition.last-round",
       "tone": "normal",
       "take": 3,
-      "durationMs": 1222,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "35db5febfb3279e34b39ae018bd3bbb385a573aeb99e002b45ba9fdb2138c24a"
+      "durationMs": 1152,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "5ff80b4d5b7678ec0c758adf10d1e3040275999b3fa0dc31da4ac8355298a3fc"
     },
     {
       "key": "transition.last-round-coming",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1538,
-      "leadingSilenceMs": 32,
-      "trailingSilenceMs": 80,
-      "sha256": "26a4f1cba3bf92d53a42f41f7b73102e09e0528a04312bb46a6f5e5523262f61"
+      "durationMs": 1468,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "f785b85def927e58bf3d37c107f68882fe81a79b64f133e3e5e120b0f9993085"
     },
     {
       "key": "transition.last-round-coming",
       "tone": "normal",
       "take": 2,
-      "durationMs": 1671,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "8a850110abab0034355f74aeaebb42676a4afd7fc9f8acb5ce7b3a38af61b948"
+      "durationMs": 1601,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "e1d735f0cd46fbf94e39298d9068a0b99bb30d23ffb2603a404cd11314642b8f"
     },
     {
       "key": "transition.last-round-coming",
       "tone": "normal",
       "take": 3,
-      "durationMs": 1859,
-      "leadingSilenceMs": 33,
-      "trailingSilenceMs": 80,
-      "sha256": "909c4599b34d6d30f66a2d926241e5ee22fee3f2f032ee9817c47d8cdf1d4bd4"
+      "durationMs": 1789,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "93d5282771932aa50eae223f0957b111d685e88c4226b19d83ff7c0c6323b986"
     },
     {
       "key": "transition.next-round",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1702,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 116,
-      "sha256": "a9b753efdf14aad0698cbbc4c2cf84564b6afae2e5565ef7da35ff22c56aa2ab"
+      "durationMs": 1632,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 66,
+      "sha256": "3d17e2ce31eff393212da7da91a0424bc531d75f5807ae97b6ba59d19fdaf4f4"
     },
     {
       "key": "transition.next-round",
       "tone": "normal",
       "take": 2,
-      "durationMs": 2109,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "1682a6d982ecc586fbd7ae2587b3815f1719610be98845ebdcf8e7aaa1885dd9"
+      "durationMs": 2039,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "4556f79efd0891446b71e73e7f4957c5cf2cb0b49fb27f66065f6d64ccc9e1a8"
     },
     {
       "key": "transition.next-round",
       "tone": "normal",
       "take": 3,
-      "durationMs": 1563,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "38ecbdd5d8087fc27efdc1cb4106f4ea72b62ca2ec8f115664b2649078251704"
+      "durationMs": 1493,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "b5866fbaf6b4d503588446794e1d6f533336fa397697832f1f184da60734bc5d"
     },
     {
       "key": "transition.one-minute-left",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1251,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "8ca32d73a7e8cbcb5906d3d0c220207771c39cf3194b39dd50b98d1ea98d5cbf"
+      "durationMs": 1181,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "016c6a36b1797f4397a6605250b4369b046f8d5677d489395f042cbef5ca9132"
     },
     {
       "key": "transition.one-minute-left",
       "tone": "normal",
       "take": 2,
-      "durationMs": 1082,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 84,
-      "sha256": "e07694a64f1bb17e896b62b659725cdde6f1a718a61cebebb383c600f70f54bb"
+      "durationMs": 1012,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 34,
+      "sha256": "91b75f77ea9a1f53a96905ba6de0ebfa7d0aad8920c648f84150a3c56f8ea0d5"
     },
     {
       "key": "transition.one-minute-left",
       "tone": "normal",
       "take": 3,
-      "durationMs": 1593,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "9d43e47ab3269bec291214e70208e5ae315ea533b099d564ffe585bd693b366b"
+      "durationMs": 1523,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "45038695bff0bb18586ffab495f0246d27a0a49b2b88e47735c43aac3f64d2a1"
     },
     {
       "key": "transition.rest-start",
       "tone": "normal",
       "take": 1,
-      "durationMs": 761,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "64968279c72866906a88e729c5488accc9ed4cff20fda1b7b743ce1be62504b2"
+      "durationMs": 691,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "5a88979624b2f084a8918f314d6db0586c6839bd89349c3fedbc7f3697b21aea"
     },
     {
       "key": "transition.rest-start",
       "tone": "normal",
       "take": 2,
-      "durationMs": 961,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "9a941effa2e3a314a453acc82d339fa73227d3360b3a658429a1b835ff14b850"
+      "durationMs": 891,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "cae8bc9d9bf0ef6d3179aa42618ba50a1e17c8c62f109ed618ca368e483727a6"
     },
     {
       "key": "transition.rest-start",
       "tone": "normal",
       "take": 3,
-      "durationMs": 1265,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "7fe9776db6f0b41519bec1e58baddb5ee997a02ef174497e47963dc6807bc1fe"
+      "durationMs": 1156,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "5dc274bf50c979428c777fbdac8dbb18a4245047cd543c829c48e22f31f50d94"
     },
     {
       "key": "transition.round-end",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1511,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "e6d96f67ee9063ce775785c7eddf8aea4a8b7679f7d0590b6b4e1e4d4b5aab0d"
+      "durationMs": 1341,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "9c4d0ae0dd9fda02fcd26e46004058f190dac1ae8dacf6dea825f801abcfa8b0"
     },
     {
       "key": "transition.round-end",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1756,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "61bd4590bc5ef8d228b3b999bc9f323d47ff9d1eba348a70410141c1658f0aeb"
+      "durationMs": 1643,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 66,
+      "sha256": "aaa68012f044ac95d15d4272fbc945127bd9099c356b3825441144978aa961d8"
     },
     {
       "key": "transition.round-middle-go",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1059,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "e81c5662a81c69c45c4e5d318e899e52bab34b6290db55b522309ece7eb616fb"
+      "durationMs": 989,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "f7b6746333ee0a3cc946ddb917a04a8052b1e0e29fa3a02264bd8b391260e508"
     },
     {
       "key": "transition.round-middle-next",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1123,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 82,
-      "sha256": "205676c5c0c450801544f31bfb1c03efce04a880f1e1a092c56ba7766e75d5c2"
+      "durationMs": 1053,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "64f4de72543844c65d9e708ef5c52895adc7f5ab7eb04860cce7ae485074031e"
     },
     {
       "key": "transition.round-number-10",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1094,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "37dd885dad6484a8608250c949c57cbd2d74dad95f3c56ff513f07855f18a79b"
+      "durationMs": 1024,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "c63cefd61b2ac1d00139e6a92e6c7d468a930d19126ded5dd4c2708cc7c6e4ab"
     },
     {
       "key": "transition.round-number-11",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1144,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "488b9aeb6b7e8ab4b570f8fa95a6eedd99a6936adc0fa82c8a8c951beac0a75a"
+      "durationMs": 1074,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "c3221813f58f9874f7145130a3933a47057a0b30b5fd92b13170e77f3e8b0d05"
     },
     {
       "key": "transition.round-number-12",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1418,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "8952cb2ec8cec981555fcd5512a07e17e30878fe8a285f2ca5b6cccea8fb80ad"
+      "durationMs": 1298,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "36d6ec52e63285b1ddfbe9c118adc51bf903eee98798918a198a9d4757b8e00b"
     },
     {
       "key": "transition.round-number-13",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1701,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "f78991d4b73fe2275114dba1bd948ada6ea8e2f718d2d577d66da49f3b665964"
+      "durationMs": 1631,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "6e728754ef3ffd871e68797a74800fc9069fbc91080152e431fa7bad6bd0c950"
     },
     {
       "key": "transition.round-number-14",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1573,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 86,
-      "sha256": "6709c5e7e39ebb56da51ea53f09d811fa101f090ebb0238e26cabd9fd22f3b5b"
+      "durationMs": 1503,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 36,
+      "sha256": "d9fb1cf476e1236298a1742a7bbb6ad28f0cc985879af40b752207783272f55f"
     },
     {
       "key": "transition.round-number-15",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1428,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 84,
-      "sha256": "3dca8c88d06437f7b644622f9cc2d08f035a52d8709d2a278fdada82daabe835"
+      "durationMs": 1358,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 34,
+      "sha256": "2e5e79c4ca62a715f2c69be7b8f09018880820f00dfc6fa8d8b37b5c3ed67dbd"
     },
     {
       "key": "transition.round-number-16",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1390,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 89,
-      "sha256": "e4b14004fed8e0ae2d7471b1e9bea80a1d80c2867fce26cb183ce07c6661a583"
+      "durationMs": 1320,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 39,
+      "sha256": "730ef9c4e414c3df4d5af3d6d37bf9cc6d059a2e138d993a3462bf14551c9a47"
     },
     {
       "key": "transition.round-number-17",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1495,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "e57b1d0a5dbb5cde2e3649b909b6033fa985edecaa4b76b9969e1a076b21e123"
+      "durationMs": 1425,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "f6aae2dd2eca1affbadcfd0e22dda02127dc0e3bc2f41ba8cd019d38200c82ce"
     },
     {
       "key": "transition.round-number-18",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1478,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "599b363e97359c02950012cf8a135d49f85c27b586d7dab45327010170b9985f"
+      "durationMs": 1408,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "a7757eb55d1ff42c3ced7557bc5a4d3acc571edeac85deacdbbb45a0fe567448"
     },
     {
       "key": "transition.round-number-19",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1583,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 85,
-      "sha256": "e8be03925afdf1af06d7755c608e1523fd254df0142962ab96bb51f98144fc9c"
+      "durationMs": 1513,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 35,
+      "sha256": "285db10a5e18faf3f4e0e73b94caa19393c578fb5ff94e8a10c56217eb9cdcd1"
     },
     {
       "key": "transition.round-number-2",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1113,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "57bb5a44bf15ed8c0ced06ae66cbc9f5152175c73e25262f28e3a7a8ed865a42"
+      "durationMs": 1043,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "856fe5e994c50ea1ed712cbdd5f7d9301643da3acb6c9167bd5d2bc9184d8788"
     },
     {
       "key": "transition.round-number-3",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1148,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "9d18ee0f112244c8c1f614bb6ddf776349201948d3aff1f3d97b9883772d3445"
+      "durationMs": 1078,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "0b33bde2a96ed30c0691651225a2f558c4e6ddd2f149d39536b6c244c55f535e"
     },
     {
       "key": "transition.round-number-4",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1242,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "01bb9806fa45784a372e529181ff4e344458ea0810af66cde0a2b87cfb238804"
+      "durationMs": 1172,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "fea8229f5663b3d53074e4292d77f4f9382c9305e32e654116ff01b9a4908a9b"
     },
     {
       "key": "transition.round-number-5",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1309,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "c293e4d0859a3609467fa4adc0440c75cd06c1a45a231ebea9c1776590738b86"
+      "durationMs": 1239,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 68,
+      "sha256": "fd881f90825054108f8912b1d9727db3be628113fa4d5a2092bed0245cedd919"
     },
     {
       "key": "transition.round-number-6",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1278,
-      "leadingSilenceMs": 32,
-      "trailingSilenceMs": 82,
-      "sha256": "3f778ebc17730e0dd74e421ee8fe54779c356dfd6856bdb48e9a156e56728961"
+      "durationMs": 1155,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 32,
+      "sha256": "0b85a346f8cfb69d69ef7f3f9463abfa30530fc5fd92116f88d15550a880a02c"
     },
     {
       "key": "transition.round-number-7",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1343,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "16d09aac165a49a725b9b454314f3db436ba7a968ac95435b920f0cda8a2eabf"
+      "durationMs": 1273,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "c5430d68c2127f94aef80cc0d1e5717c2078706070f8b33df94f5ca7a92f1f33"
     },
     {
       "key": "transition.round-number-8",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1111,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 82,
-      "sha256": "055d0d509f42cf37ee23b855de1824641d465eac13fad42860031bea7c34df7b"
+      "durationMs": 1041,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "c72e8ad1beb4fbba3016f427fecb84ff2ee977fc86a07b9adb620b4af3f88557"
     },
     {
       "key": "transition.round-number-9",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1287,
-      "leadingSilenceMs": 32,
-      "trailingSilenceMs": 80,
-      "sha256": "2b6a22429c74bf561f619141a0ab735843ab79bddad79915a130955fc7446313"
+      "durationMs": 1217,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "eb892c2ef0840064b84243f12cbe1e8c8542227d189f0df86ec87b447e19db15"
     },
     {
       "key": "transition.round-start",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 732,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "9b121d15b26e369257533c58f8b211709a708c46691b2ae0a501bdbc88a93ed0"
+      "durationMs": 634,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "ad8ac70783fcfd3a6a719a63d97d8288b7c55766c2fbbf3bd386c652009734c1"
     },
     {
       "key": "transition.round-start",
       "tone": "energetic",
       "take": 2,
-      "durationMs": 1046,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "521db89e3c6fa528a17bd88d83a96336a4e4531accd6c94f249dd0ed68e9465c"
+      "durationMs": 975,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "4eb0af8be6acfa80e0a7ae6bbc6716a5e2e4113c612f69d8c795ee97fd8f649f"
     },
     {
       "key": "transition.round-start",
       "tone": "energetic",
       "take": 3,
-      "durationMs": 1317,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 88,
-      "sha256": "b42fc05657c2f20a344b1455600ec8ca0eea02a43e5fb68a91f6dbae301755cd"
+      "durationMs": 1247,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 38,
+      "sha256": "be84f06c99d1ddc4d0f0409b85a31f39c0f801efe883b66e05ea1696c6134e5f"
     },
     {
       "key": "transition.round-start",
       "tone": "energetic",
       "take": 4,
-      "durationMs": 1304,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 83,
-      "sha256": "7106095ff61e81c874e1ae9b866908a5800b4f3aebc662d3c9ddf4142a1545be"
+      "durationMs": 1234,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 33,
+      "sha256": "8ffea0e9f676aac071dfe79b0983bc9095c52f0f7249cbcde8f47540f6988010"
     },
     {
       "key": "transition.ten-seconds-left",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1406,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "1ca976ce5e3076b4de81a3f582a434d1a6bfa89de4c2aee8c12f15c4b93fe5a3"
+      "durationMs": 1095,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "86db0ea64c5f274cf62d1ee4d2f8e0099b96e2afa0d3bf6bbed8d4ddf74c175d"
     },
     {
       "key": "transition.ten-seconds-left",
       "tone": "energetic",
       "take": 2,
-      "durationMs": 1718,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "6f9bad12917615dc81d1fc995e713931d537608c495521902c1864bd9e24a3b4"
+      "durationMs": 1648,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "90afd86eda08cb84f76ffab2496243e3c9e4a3e5aed70d0ac0a32b4bcccd3db7"
     },
     {
       "key": "transition.ten-seconds-left",
       "tone": "energetic",
       "take": 3,
-      "durationMs": 1397,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "6d2fa8836a542d861bab79f0d8273dd330615cfda4e2f2558888b3c8b911c909"
+      "durationMs": 1327,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "a1001408f3fdf921eb728854b110fa6f7deab10f2752183e3175728fa3397365"
     },
     {
       "key": "transition.ten-seconds-left",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1248,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "fb9c25cf38a2df176d0144807e26880f7921f59783e1fde036d90ab561277c5c"
+      "durationMs": 1178,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "4941f361d13c3dc5c880802ca112eb13984832903316c11800846db24883ea2b"
     },
     {
       "key": "transition.ten-seconds-left",
       "tone": "normal",
       "take": 2,
-      "durationMs": 1731,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "d1a4ec99ef2c2d7a4b9daa82412db0c3e0afe3bcadee1ace56356b77bc57669e"
+      "durationMs": 1661,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "8556f5907c093dd0cb1fedd1e9b431afe061900449c7c9d63335bc62cd8678fd"
     },
     {
       "key": "transition.ten-seconds-left",
       "tone": "normal",
       "take": 3,
-      "durationMs": 1260,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "4f636e46c63cf8d9ff47a8e474feb62d35b934aa02e1b0bfd2f415661588e672"
+      "durationMs": 1190,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "206263d021b2a88617b74a92bc811b5a44721b55fe14884913b20d79c3272dda"
     },
     {
       "key": "transition.ten-seconds-left",
       "tone": "relaxing",
       "take": 1,
-      "durationMs": 1430,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 81,
-      "sha256": "4925cb2e7ff26b25892154aff073f7e2a504d56f25e4dbf8c126dca3c2ce4b87"
+      "durationMs": 1326,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "71c44d2abf97317386cfc8f48f8790c2df97b9a2b9da85b77feda113190232ca"
     },
     {
       "key": "transition.ten-seconds-left",
       "tone": "relaxing",
       "take": 2,
-      "durationMs": 1694,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "466cfde486147a39fc6aa5a4f5e31f8e5147ee9d1a020beb69204668615b16a6"
+      "durationMs": 1624,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "698a96927c09aeab670632d80aab2ebd42f846e1a17daa75a299724d5a4e9c1f"
     },
     {
       "key": "transition.ten-seconds-left",
       "tone": "relaxing",
       "take": 3,
-      "durationMs": 1819,
-      "leadingSilenceMs": 28,
-      "trailingSilenceMs": 80,
-      "sha256": "d5e545186f1462252a0693222f00541463ff64257109eb142f35dcc79c861b10"
+      "durationMs": 1749,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "ac483185fa213bb3f6b8d042c51f827c691dcbf6e0c4a7240bbe462b7eecb7e4"
     },
     {
       "key": "transition.thirty-seconds-left",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1321,
-      "leadingSilenceMs": 34,
-      "trailingSilenceMs": 80,
-      "sha256": "e2a7154b3131f5a67351e34cf12becff16791f17c36e3f946438459e037d8085"
+      "durationMs": 1251,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "27292f41671d0e16fe914ca2be2d86c24484908a06fbc762122f1444c9d0f4c3"
     },
     {
       "key": "transition.thirty-seconds-left",
       "tone": "normal",
       "take": 2,
-      "durationMs": 1328,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 84,
-      "sha256": "eab7150692ba02b30c3d46e78ed216cde450572bfd6833958177f63ee164c119"
+      "durationMs": 1258,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 34,
+      "sha256": "46e429e6ee75eb7bca8ca1961e72fbcc8c247dcef65a0f1809933ca37bbe8d1d"
     },
     {
       "key": "transition.thirty-seconds-left",
       "tone": "normal",
       "take": 3,
-      "durationMs": 1387,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "80ac46d678a5a2dfc08c4ebbdf126350183939220a539c8fc0900eaa41bba6c8"
+      "durationMs": 1317,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "f4803ee9acb7fd9befaa95b34e4eb820d4798b583af6fc55bb16a02bf3ba5987"
     },
     {
       "key": "transition.thirty-seconds-start",
       "tone": "energetic",
       "take": 1,
-      "durationMs": 1211,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 82,
-      "sha256": "81a57a9f5eaf2a2322ea603cf3d804adf1d4745290770ac1b91d82a9159dcdf6"
+      "durationMs": 1052,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "dfbf5542c741895808c0aa9d3243245d45bd16d8827c86ad86ebc5c2cc5e9dc1"
     },
     {
       "key": "transition.thirty-seconds-start",
       "tone": "energetic",
       "take": 2,
-      "durationMs": 982,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "063606a7d16e8aea8e348e5e37bc3626c0c4717d9f0184266b210e56dfbeddf2"
+      "durationMs": 912,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "60c22cce237d5385ca284dbfddba82985048bd087a5de4dbc1a727678b22bbb0"
     },
     {
       "key": "transition.thirty-seconds-start",
       "tone": "energetic",
-      "take": 3,
-      "durationMs": 1771,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 87,
-      "sha256": "8080fd180f1438deddd49dc61790506d878e9e4e7fdaf423c7d0049b43976b60"
-    },
-    {
-      "key": "transition.thirty-seconds-start",
-      "tone": "normal",
-      "take": 1,
-      "durationMs": 1184,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "e107431754706b8edaa2583e215e09da8c67136ba8e50da89ce223974f683e9d"
-    },
-    {
-      "key": "transition.thirty-seconds-start",
-      "tone": "normal",
-      "take": 2,
-      "durationMs": 929,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 80,
-      "sha256": "2da95be98053bff8b92b1836c6525191acdf5566d3de14dc1ecf0406ab3506ec"
-    },
-    {
-      "key": "transition.thirty-seconds-start",
-      "tone": "normal",
       "take": 3,
       "durationMs": 1701,
-      "leadingSilenceMs": 35,
-      "trailingSilenceMs": 81,
-      "sha256": "67e0eff43c341dba05e71ceb90b9e78e75ec844649b26f81abc50827f9f5f6c1"
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 37,
+      "sha256": "f7af0bd5f850c40745bf069b19e221ed8a8896509579e2896e638ea25b21802f"
     },
     {
       "key": "transition.thirty-seconds-start",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 1114,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 33,
+      "sha256": "87883d5d3cedc56e371054f61d7f911f5fc88697a72c80a088d7da2e81696c6a"
+    },
+    {
+      "key": "transition.thirty-seconds-start",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 859,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "b215af83379769c9e55033725d8df3e2898c50e4a4304f323e5097b16e1eb00a"
+    },
+    {
+      "key": "transition.thirty-seconds-start",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 1601,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "e68c715ee770912520e59ff440d4c73d22fc906ff6ee38529c7f5d9fa32a952e"
+    },
+    {
+      "key": "transition.thirty-seconds-start",
+      "tone": "relaxing",
+      "take": 1,
+      "durationMs": 1190,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "8a71ac5ab57435f5412273adbdacb5ab5b94bd45f512e0a54e701d35ad93ff42"
+    },
+    {
+      "key": "transition.thirty-seconds-start",
+      "tone": "relaxing",
+      "take": 2,
+      "durationMs": 929,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "cb686d69591322ee782bfd6b0c92735bd7448c89642cf6e6a415cda01c29b97d"
+    },
+    {
+      "key": "transition.thirty-seconds-start",
+      "tone": "relaxing",
+      "take": 3,
+      "durationMs": 1951,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 33,
+      "sha256": "e5347dbcc187567b38f8f155f48b898807819cf114394451a3feca3afb75bb25"
+    },
+    {
+      "key": "transition.twenty-seconds-left",
+      "tone": "normal",
+      "take": 1,
+      "durationMs": 989,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 44,
+      "sha256": "ab06415eafcb336f934248b6fa14cb846b58881566030b3803882a3882dc6ec8"
+    },
+    {
+      "key": "transition.twenty-seconds-left",
+      "tone": "normal",
+      "take": 2,
+      "durationMs": 1559,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "c9c653f0ba0d6ea1e1e6be32ccddeed241686b6846654ff6eee1a8ece7993f39"
+    },
+    {
+      "key": "transition.twenty-seconds-left",
+      "tone": "normal",
+      "take": 3,
+      "durationMs": 964,
+      "leadingSilenceMs": 28,
+      "trailingSilenceMs": 45,
+      "sha256": "db7367171eba8c2ad7026146b1c2725d4ee6428f246fafa5e0b6bd173fde5a38"
+    },
+    {
+      "key": "transition.twenty-seconds-left",
       "tone": "relaxing",
       "take": 1,
       "durationMs": 1260,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "412c28b90c0c5ba83b9eeea1aabd4f6b211c3a8ec6043aaa62269023bef9a82c"
-    },
-    {
-      "key": "transition.thirty-seconds-start",
-      "tone": "relaxing",
-      "take": 2,
-      "durationMs": 999,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "34b2435c38a61ea20d2467b05b3e82a857db7336cdb4a0bd0a466fdd97dcdac7"
-    },
-    {
-      "key": "transition.thirty-seconds-start",
-      "tone": "relaxing",
-      "take": 3,
-      "durationMs": 2021,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 83,
-      "sha256": "1ce3b43b9ea002bf76f4a98dbbac27bc834e73e8bf6ee9b1674f1ce62903895c"
-    },
-    {
-      "key": "transition.twenty-seconds-left",
-      "tone": "normal",
-      "take": 1,
-      "durationMs": 1115,
-      "leadingSilenceMs": 28,
-      "trailingSilenceMs": 80,
-      "sha256": "071ded138d04e8e76a68f0f1ed5e006438c69389780b855999dea8d2bb121d3c"
-    },
-    {
-      "key": "transition.twenty-seconds-left",
-      "tone": "normal",
-      "take": 2,
-      "durationMs": 1629,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "9541646bdb4a38e0c1e221a0a5a39195b9f37589ca4e7015599448d68cb4a869"
-    },
-    {
-      "key": "transition.twenty-seconds-left",
-      "tone": "normal",
-      "take": 3,
-      "durationMs": 1034,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 95,
-      "sha256": "ba4bc2140a38cb78065f0aefc13af88dcf7a3315abf11ea48a30ec6272a19ed7"
-    },
-    {
-      "key": "transition.twenty-seconds-left",
-      "tone": "relaxing",
-      "take": 1,
-      "durationMs": 1330,
-      "leadingSilenceMs": 26,
-      "trailingSilenceMs": 87,
-      "sha256": "73287faefe7b0d5ca21832cef5a42b2af99b2eb616db0dda2a5c6e0eb07386ca"
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "c37121d090a7ef275480b654ce3bd6969295d3d411035998c4ba918c28f41b69"
     },
     {
       "key": "transition.twenty-seconds-left",
       "tone": "relaxing",
       "take": 2,
-      "durationMs": 1756,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "ac34dcd7af80da963a27b53b0600c64e5f9b1510da5dfa70ba35dc15aae21bc9"
+      "durationMs": 1686,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "d3aa924dd028f9bd8f96edd660510891c984ccbc9eb8c4aad5fb485f676a3d9a"
     },
     {
       "key": "transition.twenty-seconds-left",
       "tone": "relaxing",
       "take": 3,
-      "durationMs": 1535,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 80,
-      "sha256": "39185163d8cfd3578c47717653ff6bea2fc97bb497cb253a082775d6b57e560b"
+      "durationMs": 1335,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 31,
+      "sha256": "4659aedcaa9ec20785f59200d6f3aebabebc3baa881577d18ab35154a7bcbed8"
     },
     {
       "key": "transition.two-minutes-left",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1190,
-      "leadingSilenceMs": 31,
-      "trailingSilenceMs": 82,
-      "sha256": "a8318fcb08c2a5980fc63b11b3257aaf5fae8cd4aee8faec12f485c4617a9856"
+      "durationMs": 1120,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 32,
+      "sha256": "a044146fc7f39bedb310d7116b078a7871bebe2e29c6b5641bf32338039da3e5"
     },
     {
       "key": "transition.two-minutes-left",
       "tone": "normal",
       "take": 2,
-      "durationMs": 1728,
-      "leadingSilenceMs": 29,
-      "trailingSilenceMs": 80,
-      "sha256": "7926570b650d284859dbe268512055751a67004d17d977b226e14cbe997b06af"
+      "durationMs": 1658,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "adce91f81123a237565a9df8f5923be9cec9f0c6b3366e01a5eef5606c66dc3b"
     },
     {
       "key": "transition.two-minutes-left",
       "tone": "normal",
       "take": 3,
-      "durationMs": 1391,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 82,
-      "sha256": "e09c25648927f5bc02c114ad14a44999088d3c3b7c189f3ee031a36ba8e6fa7d"
+      "durationMs": 1321,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "c574cc834d3772a60c6ffc2c5e50d144b4dbae76da46861294eae1d74b661bca"
     },
     {
       "key": "transition.workout-complete",
       "tone": "normal",
       "take": 1,
-      "durationMs": 1414,
-      "leadingSilenceMs": 30,
-      "trailingSilenceMs": 80,
-      "sha256": "9be02102b018fac6b95e7c1ad08971c789c4426d862787028476b0630cdba5f2"
+      "durationMs": 1344,
+      "leadingSilenceMs": 0,
+      "trailingSilenceMs": 30,
+      "sha256": "fea0c76cc0001c1bb0b41dd02ba91efbf38fb0c576e0d231feda7dad0850eca3"
     }
   ]
 }
