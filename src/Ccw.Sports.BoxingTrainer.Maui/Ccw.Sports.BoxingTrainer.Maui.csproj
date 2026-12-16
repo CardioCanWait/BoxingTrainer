@@ -77,14 +77,10 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)'=='Release|net10.0-android'">
     <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
-    <AndroidLinkTool>r8</AndroidLinkTool>
-    <AndroidEnableProguard>true</AndroidEnableProguard>
-    <!-- Google Play DEX obfuscation requirement (STRK-28, from Feb 2027: at least 25% for apps with more than 10 MB of DEX).
-         On .NET 10 the SDK default is 'disabled', so it must be set explicitly. 'private-members' keeps the public Java API that the
-         .NET bindings use, and renames only private members; the mapping file is produced next to the build output. -->
-    <AndroidR8ObfuscationMode>private-members</AndroidR8ObfuscationMode>
     <AndroidNativeDebugSymbolLevel>full</AndroidNativeDebugSymbolLevel>
   </PropertyGroup>
+  <!-- Android Release R8 policy (STRK-28): shared, versioned file copied from the Starter Kit; sets r8, proguard, private-members obfuscation. -->
+  <Import Project="../../build/Ccw.AndroidR8Policy.props" Condition="'$(TargetFramework)' == 'net10.0-android'" />
   <!-- ═══ END ARCHITECTURE TEST COMPATIBILITY ═══ -->
 
   <!-- EmbeddedResource for localization -->
