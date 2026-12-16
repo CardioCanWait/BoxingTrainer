@@ -1,3 +1,4 @@
+using System.Runtime.ExceptionServices;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Queries;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
@@ -19,19 +20,30 @@ public sealed class WorkoutHistoryService(IWorkoutHistoryPort store)
         store.AppendAsync(command.Entry, ct);
 
     /// <summary>Finalizes interrupted provisional entries so a restarted workout appears in history; a currently running session remains provisional.</summary>
-    /// <exception cref="UserDataStoreException">The history cannot be read or updated.</exception>
+    /// <exception cref="UserDataStoreException">The history cannot be read, or an entry cannot be updated (every entry is still attempted; the first failure is thrown afterwards).</exception>
     public async Task Handle(ReconcileProvisionalWorkoutHistoryCommand command, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(command);
         var activeEntryId = command.ActiveHistoryEntryId;
         var entries = await store.ListAsync(ct).ConfigureAwait(false);
+        ExceptionDispatchInfo? firstFailure = null;
         foreach (var entry in entries.Where(entry => !entry.IsFinalized && entry.Id != activeEntryId))
         {
             var checkpointMatches = activeEntryId is null && command.Checkpoint?.HistoryEntryId == entry.Id;
             var checkpoint = checkpointMatches ? command.Checkpoint : null;
             var finalized = EndedEarly(entry, checkpoint, checkpoint is not null && checkpoint.TrainingElapsed > TimeSpan.Zero ? checkpoint.TrainingElapsed : entry.Duration);
-            await store.AppendAsync(finalized, ct).ConfigureAwait(false);
+            try
+            {
+                await store.AppendAsync(finalized, ct).ConfigureAwait(false);
+            }
+            catch (UserDataStoreException exception)
+            {
+                // One unwritable entry must not leave the remaining orphans provisional; the first failure is reported once all were attempted.
+                firstFailure ??= ExceptionDispatchInfo.Capture(exception);
+            }
         }
+
+        firstFailure?.Throw();
     }
 
     /// <summary>Finalizes the provisional entry of an abandoned checkpoint as ended early, with the checkpoint's elapsed training time (at least one millisecond so the entry stays valid); a missing or already final entry changes nothing.</summary>
