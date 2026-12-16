@@ -68,6 +68,7 @@ public sealed class CalledFlowGenerator
 
     private readonly GenerationOptions _options;
     private readonly bool _firstRound;
+    private readonly bool _hasUsableHandOpener;
     private readonly ImmutableArray<TechniqueDefinition> _pool;
     private readonly ImmutableArray<ProgressionStages> _eligibleProgressionFamilies;
     private readonly List<ImmutableArray<TechniqueDefinition>> _history = [];
@@ -84,6 +85,7 @@ public sealed class CalledFlowGenerator
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _firstRound = firstRound;
         _pool = [.. options.Matrix.Techniques.Where(IsCallable)];
+        _hasUsableHandOpener = _pool.Any(technique => technique.Category == TechniqueCategory.Punch && technique.Range != TechniqueRange.Close);
         _eligibleProgressionFamilies = [.. ProgressionFamilies.Select(ValidateFamily).Where(family => family is not null).Select(family => family!)];
     }
 
@@ -394,10 +396,9 @@ public sealed class CalledFlowGenerator
 
     private bool IsAllowedOpener(TechniqueDefinition technique)
     {
-        var handOpenerAvailable = _pool.Any(candidate => candidate.Category == TechniqueCategory.Punch);
         return technique.Range != TechniqueRange.Close
             && !(_firstRound && technique.Category == TechniqueCategory.Kick && technique.TargetLevel == TargetLevel.High)
-            && (!_firstRound || !handOpenerAvailable || technique.Category == TechniqueCategory.Punch);
+            && (!_firstRound || !_hasUsableHandOpener || technique.Category == TechniqueCategory.Punch);
     }
 
     private bool IsValidFinalMove(TechniqueDefinition move) => _options.Objective != WorkoutObjective.SpeedAndPower
