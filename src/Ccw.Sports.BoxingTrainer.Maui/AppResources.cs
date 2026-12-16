@@ -203,6 +203,9 @@ public static class AppResources
     public static string ObjectiveSpeed => Get(nameof(ObjectiveSpeed));
     public static string ObjectiveAerobic => Get(nameof(ObjectiveAerobic));
     public static string ObjectiveHighIntensity => Get(nameof(ObjectiveHighIntensity));
+    public static string WorkoutNameBoxingCombinations => Get(nameof(WorkoutNameBoxingCombinations));
+    public static string WorkoutNameKickboxingTransitions => Get(nameof(WorkoutNameKickboxingTransitions));
+    public static string WorkoutNameMuayThaiTransitions => Get(nameof(WorkoutNameMuayThaiTransitions));
     public static string ActiveWorkoutTitle => Get(nameof(ActiveWorkoutTitle));
 
     // ═══ Workouts, favorites and history ═══

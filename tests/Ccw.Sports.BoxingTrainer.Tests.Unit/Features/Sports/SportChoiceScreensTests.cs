@@ -239,6 +239,30 @@ public sealed class SportChoiceScreensTests
     }
 
     [Test]
+    public void AuthoredRows_UseTheirLocalizedWorkoutNames()
+    {
+        var texts = new WorkoutTexts();
+        var plans = new[]
+        {
+            NamedWorkout("boxing-bag-combination-progressions", CombatSport.Boxing),
+            NamedWorkout("kickboxing-bag-transition-progressions", CombatSport.Kickboxing),
+            NamedWorkout("muay-thai-bag-strike-transitions", CombatSport.MuayThai),
+        };
+
+        var rows = texts.CreateRows(plans, []);
+
+        Assert.That(rows.Select(row => row.Title), Is.EqualTo(new[]
+        {
+            AppResources.WorkoutNameBoxingCombinations,
+            AppResources.WorkoutNameKickboxingTransitions,
+            AppResources.WorkoutNameMuayThaiTransitions,
+        }));
+    }
+
+    private static WorkoutPlan NamedWorkout(string id, CombatSport sport) =>
+        new(id, sport, "standard", WorkoutObjective.Technique, SkillLevel.Advanced, TrainingMode.HeavyBag, 4, [Round("r1")]);
+
+    [Test]
     public void Popup_SummaryWithTheSport_StillFollowsTheWarmUpSwitch()
     {
         var plan = Workout(warmUp: Round("w", 120, 30));

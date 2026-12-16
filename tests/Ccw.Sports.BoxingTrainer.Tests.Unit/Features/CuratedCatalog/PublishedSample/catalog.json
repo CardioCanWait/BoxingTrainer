@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 19,
+  "catalogVersion": 20,
   "workouts": [
     {
       "id": "boxing-aerobic",
@@ -8,6 +8,13 @@
       "path": "workouts/boxing-aerobic-v2.json",
       "sha256": "fe275503c76c035755062cb9d8862441c811b03d38c1f76ba6e27c0b2471f3d9",
       "sizeBytes": 173902
+    },
+    {
+      "id": "boxing-bag-combination-progressions",
+      "version": 4,
+      "path": "workouts/boxing-bag-combination-progressions-v4.json",
+      "sha256": "03052c5de918cf2725639a023a396b8cfeb596c7be15f8d290566bf65dc7a350",
+      "sizeBytes": 205541
     },
     {
       "id": "boxing-beginner",
@@ -38,6 +45,13 @@
       "sizeBytes": 115007
     },
     {
+      "id": "kickboxing-bag-transition-progressions",
+      "version": 4,
+      "path": "workouts/kickboxing-bag-transition-progressions-v4.json",
+      "sha256": "aafeb18ed707dd726b10562075c09d0ee01c1d94f7548fd101efe2270bbc5b2c",
+      "sizeBytes": 197128
+    },
+    {
       "id": "kickboxing-beginner",
       "version": 10,
       "path": "workouts/kickboxing-beginner-v10.json",
@@ -64,6 +78,13 @@
       "path": "workouts/muay-thai-aerobic-v2.json",
       "sha256": "19ff2197cb26e8898a16861907b883d6975340c1a880904ccf8390ff7e7aa684",
       "sizeBytes": 173915
+    },
+    {
+      "id": "muay-thai-bag-strike-transitions",
+      "version": 5,
+      "path": "workouts/muay-thai-bag-strike-transitions-v5.json",
+      "sha256": "25217b4df7a0e8ab3a34620b02452c50dbacaa84ccd0367fb7751fb22cfc38c5",
+      "sizeBytes": 207722
     },
     {
       "id": "muay-thai-beginner",
