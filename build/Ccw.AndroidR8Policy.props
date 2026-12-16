@@ -1,0 +1,31 @@
+<Project>
+  <!--
+    Ccw Android Release R8 policy, version 1 (STRK-28, proven on Crypto Fear/Greed Tracker under CFGT-27).
+
+    Why: Google Play (from 15 Feb 2027) requires at least 25% DEX obfuscation, optimization and shrinking for uploads with
+    more than 10 MB of DEX. On .NET 10 the SDK default for AndroidR8ObfuscationMode is 'disabled', so it is set explicitly.
+
+    Scope: Release|net10.0-android only. Debug and non-Android target frameworks are unaffected.
+
+    Requirements: global.json pins workloadVersion 10.0.405.1 (.NET Android 36.1.135). 36.1.118 supports the property but
+    R8 stripped bound Java fields at runtime (Firebase ConsentStatus.DENIED); 36.1.135 preserves them.
+
+    How an app overrides: set the property in the app csproj AFTER importing this file (or pass -p:Name=Value on the CLI),
+    for example <AndroidR8ObfuscationMode>disabled</AndroidR8ObfuscationMode>. App-specific keep rules belong in
+    Platforms/Android/proguard-*.cfg registered as <ProguardConfiguration Include="..." />, never in this file.
+
+    Verify the effective policy (after restore) with: dotnet msbuild <app>.csproj -p:Configuration=Release
+    -p:TargetFramework=net10.0-android -getProperty:CcwAndroidR8PolicyVersion -getProperty:AndroidR8ObfuscationMode
+    -getProperty:AndroidLinkTool (expected 1 / private-members / r8). Bump CcwAndroidR8PolicyVersion whenever a value below changes.
+  -->
+  <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)'=='Release|net10.0-android'">
+    <CcwAndroidR8PolicyVersion>1</CcwAndroidR8PolicyVersion>
+    <AndroidLinkTool>r8</AndroidLinkTool>
+    <AndroidEnableProguard>true</AndroidEnableProguard>
+    <!-- 'private-members' renames private members only and keeps the public Java API that the .NET bindings use. -->
+    <AndroidR8ObfuscationMode>private-members</AndroidR8ObfuscationMode>
+    <!-- The SDK packages Java resources separately. Keep R8's dex output free of module-info.class, which otherwise turns
+         the parent javac output into a Java module. -->
+    <AndroidR8ExtraArguments>$(AndroidR8ExtraArguments) --no-data-resources</AndroidR8ExtraArguments>
+  </PropertyGroup>
+</Project>

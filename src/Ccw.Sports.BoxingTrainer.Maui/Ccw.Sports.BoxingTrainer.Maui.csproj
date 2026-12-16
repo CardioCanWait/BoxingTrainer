@@ -77,10 +77,10 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)'=='Release|net10.0-android'">
     <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
-    <AndroidLinkTool>r8</AndroidLinkTool>
-    <AndroidEnableProguard>true</AndroidEnableProguard>
     <AndroidNativeDebugSymbolLevel>full</AndroidNativeDebugSymbolLevel>
   </PropertyGroup>
+  <!-- Android Release R8 policy (STRK-28): shared, versioned file copied from the Starter Kit; sets r8, proguard, private-members obfuscation. -->
+  <Import Project="../../build/Ccw.AndroidR8Policy.props" Condition="'$(TargetFramework)' == 'net10.0-android'" />
   <!-- ═══ END ARCHITECTURE TEST COMPATIBILITY ═══ -->
 
   <!-- EmbeddedResource for localization -->
