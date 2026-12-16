@@ -165,7 +165,7 @@ public sealed class CalledFlowGenerator
         ArgumentNullException.ThrowIfNull(required);
         for (var attempt = 0; attempt < Attempts; attempt++)
         {
-            if (Seed(random, 2 + random.NextInt(Math.Min(3, maxLength - 1))) is not { } seed)
+            if (Seed(random, 2 + random.NextInt(Math.Min(2, maxLength - 1))) is not { } seed)
             {
                 continue;
             }

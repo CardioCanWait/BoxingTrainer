@@ -126,7 +126,7 @@ public sealed class WorkoutPlanner
 
     /// <summary>The moves of a family a combination may be built around: allowed by the ruleset and level, not excluded and not changing the stance.</summary>
     private static List<TechniqueDefinition> Callable(WorkoutPlanRequest request, TransitionMatrix matrix, TechniqueCategory category) =>
-        [.. matrix.Techniques.Where(t => t.Category == category && t.StanceEffect != StanceEffect.Changes && request.Emphasis.IsAllowed(t.Id))];
+        [.. matrix.Techniques.Where(t => t.Category == category && t.Id != "step-back" && t.StanceEffect != StanceEffect.Changes && request.Emphasis.IsAllowed(t.Id))];
 
     /// <summary>
     /// Shares the families still missing among the rounds left, so they do not all crowd into the first one, and picks the move that stands for each of them.
