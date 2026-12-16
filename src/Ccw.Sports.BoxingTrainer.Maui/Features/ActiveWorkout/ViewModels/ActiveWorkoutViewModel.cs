@@ -4,6 +4,9 @@ using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
@@ -35,6 +38,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private readonly TimeProvider _time;
     private readonly IAppNavigationService _navigation;
     private readonly IAlertDisplay _alerts;
+    private readonly WarmUpExplanationService? _warmUpExplanation;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
     private WorkoutPlan? _plan;
     private IReadOnlyList<WorkoutBlock> _blocks = [];
@@ -42,6 +46,14 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private bool _ending;
     private bool _settingsOpen;
     private bool _pausedForSettings;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
+    private bool warmUpExplanationEnabled = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
+    private bool isWarmUp;
 
     [ObservableProperty]
     private string workoutTitle = string.Empty;
@@ -87,16 +99,19 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowControls))]
     [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
+    [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
     private bool isFinished;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowControls))]
     [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
+    [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
     private bool hasFailed;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowControls))]
     [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
+    [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
     private bool hasWorkout;
 
     [ObservableProperty]
@@ -122,7 +137,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private string skipText = string.Empty;
 
     /// <summary>Creates the view model.</summary>
-    public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutHistoryService history, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, IAppNavigationService navigation, IAlertDisplay alerts, IAppLogger logger, TimeProvider time)
+    public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutHistoryService history, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, IAppNavigationService navigation, IAlertDisplay alerts, IAppLogger logger, TimeProvider time, WarmUpExplanationService? warmUpExplanation = null)
     {
         _workout = workout;
         _history = history;
@@ -133,6 +148,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         _alerts = alerts;
         _logger = logger;
         _time = time;
+        _warmUpExplanation = warmUpExplanation;
+        WarmUpExplanationEnabled = warmUpExplanation?.Handle(new GetWarmUpExplanationQuery()) ?? true;
     }
 
     /// <summary>True while the live controls (pause, pace, skip, end) are offered: a workout is loaded and has not ended or failed.</summary>
@@ -140,6 +157,9 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
     /// <summary>Whether the button that switches between names and numbers is offered: a run is under way and the live controls are shown.</summary>
     public bool CanSwitchCueStyle => ShowControls && IsRunUnderWay;
+
+    /// <summary>Whether the explanation preference can be changed during the warm-up phase.</summary>
+    public bool ShowWarmUpExplanation => ShowControls && IsWarmUp;
 
     /// <summary>The summary of the finished run; null while it runs.</summary>
     public WorkoutRunSummary? Summary { get; private set; }
@@ -269,6 +289,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
         var live = snapshot.State is WorkoutExecutionState.Active or WorkoutExecutionState.Resting;
         Headline = _texts.Headline(snapshot, _plan);
+        IsWarmUp = snapshot.BlockKind == WorkoutBlockKind.WarmUp && snapshot.State is WorkoutExecutionState.Active or WorkoutExecutionState.Paused;
         Detail = _texts.Detail(snapshot, _plan);
         ClockText = snapshot.State == WorkoutExecutionState.Preparing
             ? string.Empty
@@ -448,6 +469,18 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         _logger.Info(LogCategory, "UserAction: ToggleCueStyle");
         _ = _workout.ToggleCueStyle();
         Refresh();
+    }
+
+    partial void OnWarmUpExplanationEnabledChanged(bool value)
+    {
+        if (!ShowWarmUpExplanation || _warmUpExplanation is null)
+        {
+            return;
+        }
+
+        _logger.Info(LogCategory, "UserAction: ToggleWarmUpExplanation");
+        _warmUpExplanation.Handle(new SaveWarmUpExplanationCommand(value));
+        _workout.RefreshSettings();
     }
 
     [RelayCommand]

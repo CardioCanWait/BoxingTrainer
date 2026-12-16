@@ -62,6 +62,13 @@
                     SemanticProperties.Description="{x:Static res:AppResources.TrainingSettingsTitle}" />
             </Grid>
             <Label Text="{Binding WorkoutTitle}" Style="{StaticResource WorkoutTitleText}" />
+            <Grid IsVisible="{Binding ShowWarmUpExplanation}" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingSm}">
+                <Label Text="{x:Static res:AppResources.WarmUpExplanationSwitch}" Style="{StaticResource CaptionText}" VerticalOptions="Center" />
+                <Switch usage:UsageTelemetry.Exclusion="Toggle events also fire for programmatic updates from saved settings." Grid.Column="1"
+                        IsToggled="{Binding WarmUpExplanationEnabled, Mode=TwoWay}"
+                        SemanticProperties.Description="{x:Static res:AppResources.WarmUpExplanationSwitch}"
+                        SemanticProperties.Hint="{x:Static res:AppResources.WarmUpExplanationHint}" />
+            </Grid>
         </VerticalStackLayout>
 
         <Label Grid.Row="1" Text="{Binding Headline}" Style="{StaticResource WorkoutHeadline}" />
