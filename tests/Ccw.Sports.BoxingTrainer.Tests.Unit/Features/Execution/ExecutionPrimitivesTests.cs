@@ -155,7 +155,7 @@ public sealed class ExecutionPrimitivesTests
     }
 
     [Test]
-    public void CuePlan_CalledCombinationUsesOneUnitWithoutAnArtificialFragmentGap()
+    public void CuePlan_CalledCombinationUsesOneUnitWithoutAnAddedPause()
     {
         var drill = new DrillPlan("called", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
             [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450),
@@ -167,7 +167,6 @@ public sealed class ExecutionPrimitivesTests
         {
             Assert.That(plan.Units, Has.Count.EqualTo(1));
             Assert.That(plan.Units[0].Select(key => key.Name), Is.EqualTo(new[] { "jab", "cross" }));
-            Assert.That(plan.FragmentGap, Is.EqualTo(TimeSpan.Zero));
             Assert.That(plan.UnitInterval, Is.EqualTo(TimeSpan.Zero));
         });
     }
@@ -219,7 +218,6 @@ public sealed class ExecutionPrimitivesTests
             Assert.That(plan.Intro, Is.Empty);
             Assert.That(plan.Units, Is.Empty);
             Assert.That(plan.UnitInterval, Is.EqualTo(TimeSpan.Zero));
-            Assert.That(plan.FragmentGap, Is.EqualTo(TimeSpan.Zero));
         });
     }
 

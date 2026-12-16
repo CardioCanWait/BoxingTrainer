@@ -1,5 +1,6 @@
 using Ccw.Sports.BoxingTrainer.Maui.Features.Customize.ViewModels;
 using CommunityToolkit.Maui.Extensions;
+using CommunityToolkit.Maui.Views;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Customize.Views;
 
@@ -33,13 +34,13 @@ public partial class CustomizePage : ContentPage
     }
 
     /// <summary>
-    /// Ends the scroll-depth visit when the user really leaves the screen. Opening the value picker also navigates away from it, to the toolkit's popup page, which belongs to another assembly than the app's own pages,
-    /// so only a destination inside this app ends the visit and the 100% milestone cannot be reported twice.
+    /// Ends the scroll-depth visit when the user really leaves the screen. Opening the value picker also navigates away from it, to the toolkit's popup page, which belongs to the toolkit's assembly,
+    /// so every other destination (including none, as on modal or root teardown) ends the visit and the 100% milestone cannot be reported twice.
     /// </summary>
     protected override void OnNavigatedFrom(NavigatedFromEventArgs args)
     {
         base.OnNavigatedFrom(args);
-        if (args.DestinationPage?.GetType().Assembly == typeof(CustomizePage).Assembly)
+        if (args.DestinationPage?.GetType().Assembly != typeof(Popup).Assembly)
         {
             CustomizeScrollDepthBehavior.EndVisit();
         }

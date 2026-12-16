@@ -9,8 +9,7 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 /// <param name="Intro">Opening announcement (techniques and, when a phrase exists, the drill length); empty when the drill starts with its first command. The exercise countdown starts only after it has been spoken.</param>
 /// <param name="Units">Cues spoken in turn and then cyclically (one technique, or the whole combination); empty when the coach stays silent after the intro.</param>
 /// <param name="UnitInterval">Planned start-to-start gap between consecutive units; unused for called combinations.</param>
-/// <param name="FragmentGap">Silence between the spoken moves of a unit.</param>
-public sealed record DrillCuePlan(IReadOnlyList<AudioFragmentKey> Intro, IReadOnlyList<IReadOnlyList<AudioFragmentKey>> Units, TimeSpan UnitInterval, TimeSpan FragmentGap = default)
+public sealed record DrillCuePlan(IReadOnlyList<AudioFragmentKey> Intro, IReadOnlyList<IReadOnlyList<AudioFragmentKey>> Units, TimeSpan UnitInterval)
 {
     /// <summary>The unit for the zero-based <paramref name="index"/>, wrapping around the list; null when there are no units.</summary>
     public IReadOnlyList<AudioFragmentKey>? UnitAt(int index) => Units.Count == 0 ? null : Units[index % Units.Count];

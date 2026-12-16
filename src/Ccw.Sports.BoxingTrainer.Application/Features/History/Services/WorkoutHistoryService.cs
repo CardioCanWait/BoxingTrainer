@@ -29,21 +29,30 @@ public sealed class WorkoutHistoryService(IWorkoutHistoryPort store)
         {
             var checkpointMatches = activeEntryId is null && command.Checkpoint?.HistoryEntryId == entry.Id;
             var checkpoint = checkpointMatches ? command.Checkpoint : null;
-            var finalized = new WorkoutHistoryEntry(
-                entry.Id,
-                checkpoint?.SavedAt ?? entry.CompletedAt,
-                entry.Sport,
-                entry.Objective,
-                checkpoint is not null && checkpoint.TrainingElapsed > TimeSpan.Zero ? checkpoint.TrainingElapsed : entry.Duration,
-                WorkoutCompletionStatus.EndedEarly,
-                checkpoint?.PaceAdjustments ?? entry.PaceAdjustments,
-                entry.WorkoutPlanId,
-                checkpoint?.PacePercent ?? entry.FinalPacePercent,
-                entry.Plan,
-                entry.UnreadablePlanJson,
-                isFinalized: true);
+            var finalized = EndedEarly(entry, checkpoint, checkpoint is not null && checkpoint.TrainingElapsed > TimeSpan.Zero ? checkpoint.TrainingElapsed : entry.Duration);
             await store.AppendAsync(finalized, ct).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>Finalizes the provisional entry of an abandoned checkpoint as ended early, with the checkpoint's elapsed training time (at least one millisecond so the entry stays valid); a missing or already final entry changes nothing.</summary>
+    /// <exception cref="UserDataStoreException">The history cannot be read or updated.</exception>
+    public async Task Handle(FinalizeAbandonedCheckpointHistoryCommand command, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var checkpoint = command.Checkpoint;
+        if (checkpoint.HistoryEntryId is not { } entryId)
+        {
+            return;
+        }
+
+        var entry = (await store.ListAsync(ct).ConfigureAwait(false)).FirstOrDefault(candidate => candidate.Id == entryId);
+        if (entry is null || entry.IsFinalized)
+        {
+            return;
+        }
+
+        var elapsed = checkpoint.TrainingElapsed > TimeSpan.Zero ? checkpoint.TrainingElapsed : TimeSpan.FromMilliseconds(1);
+        await store.AppendAsync(EndedEarly(entry, checkpoint, elapsed), ct).ConfigureAwait(false);
     }
 
     /// <summary>Returns finalized sessions newest first by default, filtering provisional entries before applying the optional limit.</summary>
@@ -60,4 +69,18 @@ public sealed class WorkoutHistoryService(IWorkoutHistoryPort store)
         var visible = query.IncludeProvisional ? all : all.Where(entry => entry.IsFinalized).ToList();
         return query.Limit is { } limit && limit < visible.Count ? visible.Take(limit).ToList() : visible;
     }
+
+    private static WorkoutHistoryEntry EndedEarly(WorkoutHistoryEntry entry, WorkoutCheckpoint? checkpoint, TimeSpan duration) => new(
+        entry.Id,
+        checkpoint?.SavedAt ?? entry.CompletedAt,
+        entry.Sport,
+        entry.Objective,
+        duration,
+        WorkoutCompletionStatus.EndedEarly,
+        checkpoint?.PaceAdjustments ?? entry.PaceAdjustments,
+        entry.WorkoutPlanId,
+        checkpoint?.PacePercent ?? entry.FinalPacePercent,
+        entry.Plan,
+        entry.UnreadablePlanJson,
+        isFinalized: true);
 }
