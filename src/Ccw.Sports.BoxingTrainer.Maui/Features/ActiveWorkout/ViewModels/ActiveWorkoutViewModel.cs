@@ -348,70 +348,23 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         }
     }
 
-    private async Task FinalizeCheckpointHistoryAsync(WorkoutCheckpoint checkpoint)
-    {
-        if (checkpoint.HistoryEntryId is not { } entryId)
-        {
-            return;
-        }
-
-        var entry = (await _history.Handle(new GetWorkoutHistoryQuery(IncludeProvisional: true))).FirstOrDefault(candidate => candidate.Id == entryId);
-        if (entry is null || entry.IsFinalized)
-        {
-            return;
-        }
-
-        var ended = new WorkoutHistoryEntry(
-            entry.Id,
-            checkpoint.SavedAt,
-            entry.Sport,
-            entry.Objective,
-            checkpoint.TrainingElapsed > TimeSpan.Zero ? checkpoint.TrainingElapsed : TimeSpan.FromMilliseconds(1),
-            WorkoutCompletionStatus.EndedEarly,
-            checkpoint.PaceAdjustments,
-            entry.WorkoutPlanId,
-            checkpoint.PacePercent,
-            entry.Plan,
-            entry.UnreadablePlanJson,
-            isFinalized: true);
-        await _history.Handle(new RecordWorkoutCommand(ended), CancellationToken.None);
-    }
-
     private async Task<IReadOnlyList<WorkoutHistoryEntry>> ReconcileProvisionalHistoryAsync(WorkoutCheckpoint? activeCheckpoint)
     {
-        var entries = await _history.Handle(new GetWorkoutHistoryQuery(IncludeProvisional: true), CancellationToken.None);
-        var activeEntryId = activeCheckpoint?.HistoryEntryId;
-        foreach (var entry in entries.Where(entry => !entry.IsFinalized && entry.Id != activeEntryId))
+        try
         {
-            try
-            {
-                var ended = new WorkoutHistoryEntry(
-                    entry.Id,
-                    entry.CompletedAt,
-                    entry.Sport,
-                    entry.Objective,
-                    entry.Duration,
-                    WorkoutCompletionStatus.EndedEarly,
-                    entry.PaceAdjustments,
-                    entry.WorkoutPlanId,
-                    entry.FinalPacePercent,
-                    entry.Plan,
-                    entry.UnreadablePlanJson,
-                    isFinalized: true);
-                await _history.Handle(new RecordWorkoutCommand(ended), CancellationToken.None);
-            }
-            catch (Exception exception) when (exception is UserDataStoreException or DomainValidationException)
-            {
-                _logger.Error(LogCategory, "An orphaned workout history entry could not be finalized.", exception);
-            }
+            await _history.Handle(new ReconcileProvisionalWorkoutHistoryCommand(null, activeCheckpoint?.HistoryEntryId), CancellationToken.None);
+        }
+        catch (Exception exception) when (exception is UserDataStoreException or DomainValidationException)
+        {
+            _logger.Error(LogCategory, "An orphaned workout history entry could not be finalized.", exception);
         }
 
-        return entries;
+        return await _history.Handle(new GetWorkoutHistoryQuery(IncludeProvisional: true), CancellationToken.None);
     }
 
     private async Task AbandonCheckpointAsync(WorkoutCheckpoint checkpoint)
     {
-        await FinalizeCheckpointHistoryAsync(checkpoint);
+        await _history.Handle(new FinalizeAbandonedCheckpointHistoryCommand(checkpoint), CancellationToken.None);
         await _workout.DiscardCheckpointAsync(CancellationToken.None);
     }
 

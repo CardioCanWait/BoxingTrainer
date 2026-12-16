@@ -5,69 +5,22 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Maui;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
-using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 
-/// <summary>Loads and saves the command pause slider through <see cref="CommandSpacingService"/> and restores the stored value if saving fails.</summary>
-public partial class CommandSpacingViewModel : ObservableObject
+/// <summary>Loads and saves the command pause slider through <see cref="CommandSpacingService"/> (stepped-slider behavior from <see cref="SteppedSliderSettingViewModel"/>) and restores the stored value if saving fails.</summary>
+public sealed partial class CommandSpacingViewModel(CommandSpacingService spacing, IAppLogger logger) : SteppedSliderSettingViewModel(
+    () => spacing.Handle(new GetCommandSpacingQuery()),
+    PureCommandSpacing.NormalizeMilliseconds,
+    milliseconds => spacing.Handle(new SaveCommandSpacingCommand(milliseconds)),
+    logger,
+    "CommandSpacing",
+    "SetPauseMilliseconds",
+    "Saving the coach command spacing failed.")
 {
-    private const string LogCategory = "CommandSpacing";
-    private readonly CommandSpacingService _spacing;
-    private readonly IAppLogger _logger;
-    private int _pauseMilliseconds;
-    private double _sliderPosition;
-
-    /// <summary>Loads the saved pause once and uses the same service for subsequent slider changes.</summary>
-    public CommandSpacingViewModel(CommandSpacingService spacing, IAppLogger logger)
-    {
-        _spacing = spacing;
-        _logger = logger;
-        _pauseMilliseconds = spacing.Handle(new GetCommandSpacingQuery());
-        _sliderPosition = _pauseMilliseconds;
-    }
-
-    [ObservableProperty]
-    private bool hasSaveFailed;
-
-    /// <summary>The smooth slider position, snapped back to the saved step after dragging ends.</summary>
-    public double SliderPosition
-    {
-        get => _sliderPosition;
-        set
-        {
-            if (Math.Abs(value - _sliderPosition) > double.Epsilon)
-            {
-                _sliderPosition = value;
-                OnPropertyChanged();
-            }
-
-            var normalized = PureCommandSpacing.NormalizeMilliseconds((int)Math.Round(value, MidpointRounding.AwayFromZero));
-            if (normalized == _pauseMilliseconds)
-            {
-                return;
-            }
-
-            _logger.Info(LogCategory, $"UserAction: SetPauseMilliseconds {normalized}");
-            HasSaveFailed = false;
-            try
-            {
-                _pauseMilliseconds = _spacing.Handle(new SaveCommandSpacingCommand(normalized));
-                NotifySelectionChanged();
-            }
-            catch (Exception exception)
-            {
-                _logger.Error(LogCategory, "Saving the coach command spacing failed.", exception);
-                HasSaveFailed = true;
-                _sliderPosition = _pauseMilliseconds;
-                NotifyValueChanged();
-            }
-        }
-    }
-
     /// <summary>The selected pause in milliseconds, rounded to the supported increments.</summary>
-    public int PauseMilliseconds => _pauseMilliseconds;
+    public int PauseMilliseconds => Value;
 
     /// <summary>Smallest supported pause.</summary>
     public int MinimumMilliseconds => PureCommandSpacing.MinimumMilliseconds;
@@ -76,30 +29,18 @@ public partial class CommandSpacingViewModel : ObservableObject
     public int MaximumMilliseconds => PureCommandSpacing.MaximumMilliseconds;
 
     /// <summary>Localized pause value shown beside the slider.</summary>
-    public string PauseDescription => string.Format(CultureInfo.CurrentCulture, AppResources.CoachCommandPauseFormat, _pauseMilliseconds);
+    public string PauseDescription => string.Format(CultureInfo.CurrentCulture, AppResources.CoachCommandPauseFormat, Value);
 
     /// <summary>Reloads the saved value when the settings page opens.</summary>
     [RelayCommand]
-    private void Load()
-    {
-        HasSaveFailed = false;
-        _pauseMilliseconds = _spacing.Handle(new GetCommandSpacingQuery());
-        _sliderPosition = _pauseMilliseconds;
-        NotifyValueChanged();
-    }
+    private void Load() => Reload();
 
     /// <summary>Snaps the slider thumb to the last successfully saved step.</summary>
     [RelayCommand]
-    private void Snap() => SliderPosition = _pauseMilliseconds;
+    private void Snap() => SnapToSaved();
 
-    private void NotifyValueChanged()
-    {
-        OnPropertyChanged(nameof(PauseMilliseconds));
-        OnPropertyChanged(nameof(PauseDescription));
-        OnPropertyChanged(nameof(SliderPosition));
-    }
-
-    private void NotifySelectionChanged()
+    /// <inheritdoc />
+    protected override void NotifyValueProperties()
     {
         OnPropertyChanged(nameof(PauseMilliseconds));
         OnPropertyChanged(nameof(PauseDescription));

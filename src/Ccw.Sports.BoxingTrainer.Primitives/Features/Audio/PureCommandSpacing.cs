@@ -1,3 +1,5 @@
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
+
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
 /// <summary>Defines the saved coach-command pause range and snaps user values to its supported 50 ms steps.</summary>
@@ -15,8 +17,6 @@ public static class PureCommandSpacing
     /// <summary>Returns a value in range, rounded to the closest supported slider step.</summary>
     public static int NormalizeMilliseconds(int milliseconds)
     {
-        var bounded = Math.Clamp(milliseconds, MinimumMilliseconds, MaximumMilliseconds);
-        var steps = (int)Math.Round(bounded / (double)StepMilliseconds, MidpointRounding.AwayFromZero);
-        return Math.Clamp(steps * StepMilliseconds, MinimumMilliseconds, MaximumMilliseconds);
+        return PureCustomWorkoutRequest.Snap(milliseconds, MinimumMilliseconds, MaximumMilliseconds, StepMilliseconds);
     }
 }
