@@ -385,6 +385,46 @@ public sealed class CalledGenerationTests
         });
     }
 
+    [TestCaseSource(nameof(Levels))]
+    public void Flow_NeverCallsStepBackOrOpensAtCloseRange(SportRuleset ruleset, SkillLevel skill)
+    {
+        for (var seed = 0; seed < 10; seed++)
+        {
+            var options = Options(ruleset, skill, seed);
+            var calls = Calls(options, 30, 7);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(calls.SelectMany(call => call), Does.Not.Contain("step-back"), $"{ruleset}@{skill}, seed {seed}");
+                foreach (var call in calls)
+                {
+                    Assert.That(Catalog.Get(call[0]).Range, Is.Not.EqualTo(TechniqueRange.Close), $"{ruleset}@{skill}, seed {seed}, {string.Join(' ', call)}");
+                }
+            });
+        }
+    }
+
+    [Test]
+    public void Round_FirstRoundStartsWithHandsAndAvoidsHighKickOpeners()
+    {
+        var options = Options(SportRuleset.KickboxingK1, SkillLevel.Advanced, seed: 53);
+        var round = new CalledRoundGenerator(options).Generate("intro", TimeSpan.FromSeconds(180), TimeSpan.Zero,
+            firstOfSeveral: true, firstRound: true);
+        var calls = round.Drills.Where(drill => !drill.IsFinisher)
+            .Select(drill => drill.Techniques.Select(technique => Catalog.Get(technique.TechniqueId)).ToArray())
+            .DistinctBy(call => string.Join(' ', call.Select(technique => technique.Id)))
+            .ToArray();
+        var jabOrCrossOpeners = calls.Count(call => call[0].Id is "jab" or "cross");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(calls, Is.Not.Empty);
+            Assert.That(calls.All(call => call[0].Category == TechniqueCategory.Punch), Is.True);
+            Assert.That(calls.All(call => call[0].Category != TechniqueCategory.Kick || call[0].TargetLevel != TargetLevel.High), Is.True);
+            Assert.That(jabOrCrossOpeners, Is.GreaterThan(calls.Length / 2));
+        });
+    }
+
     private static RoundPlan Round(GenerationOptions options, bool first = false, int seconds = 180) =>
         new CalledRoundGenerator(options).Generate("r1", TimeSpan.FromSeconds(seconds), TimeSpan.FromSeconds(60), first);
 
