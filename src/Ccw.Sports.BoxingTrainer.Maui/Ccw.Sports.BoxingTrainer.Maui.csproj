@@ -79,6 +79,10 @@
     <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
     <AndroidLinkTool>r8</AndroidLinkTool>
     <AndroidEnableProguard>true</AndroidEnableProguard>
+    <!-- Google Play DEX obfuscation requirement (STRK-28, from Feb 2027: at least 25% for apps with more than 10 MB of DEX).
+         On .NET 10 the SDK default is 'disabled', so it must be set explicitly. 'private-members' keeps the public Java API that the
+         .NET bindings use, and renames only private members; the mapping file is produced next to the build output. -->
+    <AndroidR8ObfuscationMode>private-members</AndroidR8ObfuscationMode>
     <AndroidNativeDebugSymbolLevel>full</AndroidNativeDebugSymbolLevel>
   </PropertyGroup>
   <!-- ═══ END ARCHITECTURE TEST COMPATIBILITY ═══ -->
