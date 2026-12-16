@@ -8,7 +8,7 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Generation;
 /// Generates the flow of combinations a coach calls one after another. Each combination is repeated for several calls before one move is added to extend it;
 /// when it reaches the requested length or cannot be extended legally, a new two-move combination starts. Every call uses valid transitions, has at least two
 /// strikes and never repeats a move three times in a row. Free-form calls repeat a move at most twice; validated source-family stages may use their authored non-consecutive repeats. Source families may start at three moves or skip a defense-ending stage to add its counter, and only validated source-backed counter sequences may contain two defences. Every call holds
-/// at most two kicks or knees, keeps pivot and step-back moves as supported in-combination footwork and limits committed moves in a row. A fresh combination avoids
+/// at most two kicks or knees, keeps pivot as supported in-combination footwork and limits committed moves in a row. A fresh combination avoids
 /// the recent call history when possible. Most starts use validated owner-supplied families; a smaller share remains weighted free-form generation, so
 /// emphasis can surface other callable techniques. Selection favours the baseline weights scaled by the user's emphasis,
 /// alternating sides and opening with the jab. Excluded techniques never appear. One instance serves one round; <see cref="CalledRoundGenerator"/> owns it.
@@ -21,7 +21,6 @@ public sealed class CalledFlowGenerator
     private const int FreeFormStartDenominator = 5;
 
     private static readonly string[] Defences = ["slip", "duck", "roll", "parry", "check-kick", "evade-low-kick"];
-    private const string Retreat = "step-back";
 
     /// <summary>A source-backed sequence and the cue lengths at which its trainee practices each stage.</summary>
     private sealed record ProgressionFamily(string[] Techniques, int[] StageLengths);
@@ -42,7 +41,6 @@ public sealed class CalledFlowGenerator
         Family("jab", "switch-kick", "cross", "lead-hook", "rear-middle-kick"),
         Family("jab", "cross", "rear-low-kick", "cross", "lead-hook", "lead-uppercut", "rear-high-kick"),
         Family("jab", "lead-body-hook", "rear-uppercut", "lead-hook", "rear-low-kick", "rear-high-kick"),
-        Family("lead-uppercut", "body-cross", "lead-hook", "lead-body-hook", "rear-high-kick"),
         StagedFamily([2, 3, 5, 6], "jab", "cross", "lead-hook", "slip", "lead-body-hook", "rear-low-kick"),
         Family("jab", "cross", "lead-teep", "cross", "rear-low-kick"),
         Family("jab", "cross", "lead-hook", "rear-low-kick", "lead-knee"),
@@ -57,9 +55,7 @@ public sealed class CalledFlowGenerator
         StagedFamily([3, 4, 6], "slip", "cross", "lead-hook", "cross", "roll", "lead-hook"),
         Family("jab", "body-cross", "lead-hook", "rear-uppercut", "lead-hook", "cross"),
         Family("jab", "jab", "body-cross", "lead-hook", "rear-hook", "lead-uppercut"),
-        Family("lead-uppercut", "cross", "lead-hook", "lead-body-hook", "rear-uppercut", "lead-hook"),
         Family("jab", "cross", "lead-hook", "pivot", "cross", "lead-hook", "cross"),
-        Family("jab", "cross", "step-back", "cross", "lead-hook", "body-cross", "lead-hook"),
         Family("jab", "lead-hook", "lead-body-hook", "cross", "lead-uppercut", "cross"),
         Family("jab", "cross", "lead-hook", "cross", "lead-uppercut", "cross", "lead-hook"),
     ];
@@ -71,6 +67,8 @@ public sealed class CalledFlowGenerator
         new(techniques, stageLengths);
 
     private readonly GenerationOptions _options;
+    private readonly bool _firstRound;
+    private readonly bool _hasUsableHandOpener;
     private readonly ImmutableArray<TechniqueDefinition> _pool;
     private readonly ImmutableArray<ProgressionStages> _eligibleProgressionFamilies;
     private readonly List<ImmutableArray<TechniqueDefinition>> _history = [];
@@ -79,11 +77,15 @@ public sealed class CalledFlowGenerator
     private int _currentStageIndex;
     private int _stageCallsRemaining;
 
-    /// <summary>Creates the flow of one round for the given options.</summary>
-    public CalledFlowGenerator(GenerationOptions options)
+    /// <summary>Creates the flow of one round for the given options, applying first-round hand-opening rules when requested.</summary>
+    /// <param name="options">Generation configuration and legal technique matrix.</param>
+    /// <param name="firstRound">Whether this is the introductory round, whose combinations open with a hand strike.</param>
+    public CalledFlowGenerator(GenerationOptions options, bool firstRound = false)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
+        _firstRound = firstRound;
         _pool = [.. options.Matrix.Techniques.Where(IsCallable)];
+        _hasUsableHandOpener = _pool.Any(technique => technique.Category == TechniqueCategory.Punch && technique.Range != TechniqueRange.Close);
         _eligibleProgressionFamilies = [.. ProgressionFamilies.Select(ValidateFamily).Where(family => family is not null).Select(family => family!)];
     }
 
@@ -163,7 +165,7 @@ public sealed class CalledFlowGenerator
         ArgumentNullException.ThrowIfNull(required);
         for (var attempt = 0; attempt < Attempts; attempt++)
         {
-            if (Seed(random, 2 + random.NextInt(Math.Min(3, maxLength - 1))) is not { } seed)
+            if (Seed(random, 2 + random.NextInt(Math.Min(2, maxLength - 1))) is not { } seed)
             {
                 continue;
             }
@@ -204,7 +206,8 @@ public sealed class CalledFlowGenerator
         _options.Emphasis.IsAllowed(technique.Id)
         && technique.Category is not (TechniqueCategory.Conditioning or TechniqueCategory.WarmUp or TechniqueCategory.CoolDown)
         && technique.StanceEffect != StanceEffect.Changes
-        && (technique.IsStrike || Defences.Contains(technique.Id) || technique.Id is Retreat or "pivot"
+        && technique.Id != "step-back"
+        && (technique.IsStrike || Defences.Contains(technique.Id) || technique.Id is "pivot"
             || _options.Emphasis.Get(technique.Id) == TechniqueEmphasis.Mandatory);
 
     private ImmutableArray<TechniqueDefinition>? Seed(GenerationRandom random, int length)
@@ -225,7 +228,8 @@ public sealed class CalledFlowGenerator
 
     private TechniqueDefinition? Pick(GenerationRandom random, TechniqueDefinition? previous, TechniqueDefinition? following)
     {
-        var candidates = _pool.Where(t => (previous is null || _options.Matrix.IsValid(previous.Id, t.Id))
+        var candidates = _pool.Where(t => (previous is not null || IsAllowedOpener(t))
+            && (previous is null || _options.Matrix.IsValid(previous.Id, t.Id))
             && (following is null || _options.Matrix.IsValid(t.Id, following.Id))).ToList();
         return WeightedPicker.TryPick(random, candidates, t => Weight(t, previous, following), out var picked) ? picked : null;
     }
@@ -291,7 +295,11 @@ public sealed class CalledFlowGenerator
         }
 
         // Combinations should usually open from range: with the jab, or else the cross.
-        if (previous is null && technique.Category == TechniqueCategory.Punch)
+        if (_firstRound && previous is null && technique.Category == TechniqueCategory.Punch)
+        {
+            weight = technique.Id switch { "jab" => weight * 8, "cross" => weight * 4, _ => weight / 3 };
+        }
+        else if (previous is null && technique.Category == TechniqueCategory.Punch)
         {
             weight = technique.Id switch { "jab" => weight * 4, "cross" => weight, _ => weight / 3 };
         }
@@ -339,30 +347,58 @@ public sealed class CalledFlowGenerator
             return false;
         }
 
+        return HasValidMoves(combination, authoredStage)
+            && HasValidOpener(combination)
+            && combination.Count(t => t.IsStrike) >= 2
+            && (authoredStage || combination.GroupBy(t => t.Id).All(g => g.Count() <= 2))
+            && (authoredStage || combination.Count(t => t.Category == TechniqueCategory.Defense) <= 1)
+            && combination.Count(t => t.Category is TechniqueCategory.Kick or TechniqueCategory.Knee) <= 2;
+    }
+
+    private bool HasValidMoves(ImmutableArray<TechniqueDefinition> combination, bool authoredStage)
+    {
         var committedRun = 0;
         // An authored progression stage keeps its own committed run, repeats and defences; only free-form combinations are capped.
         var committedCap = authoredStage ? combination.Length : _options.Skill switch { SkillLevel.Beginner => 2, SkillLevel.Intermediate => 2, _ => 3 };
 
-        for (var i = 0; i < combination.Length; i++)
+        for (var index = 0; index < combination.Length; index++)
         {
-            var move = combination[i];
-            var last = i == combination.Length - 1;
+            var move = combination[index];
             committedRun = move.Cadence == TechniqueCadence.Committed ? committedRun + 1 : 0;
             if (committedRun > committedCap
-                || (i > 0 && !_options.Matrix.IsValid(combination[i - 1].Id, move.Id))
-                || (i > 1 && combination[i - 1].Id == move.Id && combination[i - 2].Id == move.Id)
-                || (last && move.Category == TechniqueCategory.Defense)
-                || (last && !IsValidFinalMove(move))
-                || (!last && move.Category == TechniqueCategory.Footwork && move.Id is not ("pivot" or "step-back")))
+                || !IsTransitionValid(combination, index)
+                || IsInvalidEndingOrFootwork(combination, index))
             {
                 return false;
             }
         }
 
-        return combination.Count(t => t.IsStrike) >= 2
-            && (authoredStage || combination.GroupBy(t => t.Id).All(g => g.Count() <= 2))
-            && (authoredStage || combination.Count(t => t.Category == TechniqueCategory.Defense) <= 1)
-            && combination.Count(t => t.Category is TechniqueCategory.Kick or TechniqueCategory.Knee) <= 2;
+        return true;
+    }
+
+    private bool IsTransitionValid(ImmutableArray<TechniqueDefinition> combination, int index) =>
+        (index == 0 || _options.Matrix.IsValid(combination[index - 1].Id, combination[index].Id))
+        && (index < 2 || combination[index - 1].Id != combination[index].Id || combination[index - 2].Id != combination[index].Id);
+
+    private bool IsInvalidEndingOrFootwork(ImmutableArray<TechniqueDefinition> combination, int index)
+    {
+        var move = combination[index];
+        var last = index == combination.Length - 1;
+        return last && (move.Category == TechniqueCategory.Defense || !IsValidFinalMove(move))
+            || !last && move.Category == TechniqueCategory.Footwork && move.Id != "pivot";
+    }
+
+    private bool HasValidOpener(ImmutableArray<TechniqueDefinition> combination)
+    {
+        var opener = combination[0];
+        return IsAllowedOpener(opener) && combination.All(move => move.Id != "step-back");
+    }
+
+    private bool IsAllowedOpener(TechniqueDefinition technique)
+    {
+        return technique.Range != TechniqueRange.Close
+            && !(_firstRound && technique.Category == TechniqueCategory.Kick && technique.TargetLevel == TargetLevel.High)
+            && (!_firstRound || !_hasUsableHandOpener || technique.Category == TechniqueCategory.Punch);
     }
 
     private bool IsValidFinalMove(TechniqueDefinition move) => _options.Objective != WorkoutObjective.SpeedAndPower
