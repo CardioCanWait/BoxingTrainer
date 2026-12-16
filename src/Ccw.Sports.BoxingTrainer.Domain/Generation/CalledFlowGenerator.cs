@@ -56,7 +56,6 @@ public sealed class CalledFlowGenerator
         StagedFamily([3, 4, 6], "slip", "cross", "lead-hook", "cross", "roll", "lead-hook"),
         Family("jab", "body-cross", "lead-hook", "rear-uppercut", "lead-hook", "cross"),
         Family("jab", "jab", "body-cross", "lead-hook", "rear-hook", "lead-uppercut"),
-        Family("lead-uppercut", "cross", "lead-hook", "lead-body-hook", "rear-uppercut", "lead-hook"),
         Family("jab", "cross", "lead-hook", "pivot", "cross", "lead-hook", "cross"),
         Family("jab", "lead-hook", "lead-body-hook", "cross", "lead-uppercut", "cross"),
         Family("jab", "cross", "lead-hook", "cross", "lead-uppercut", "cross", "lead-hook"),
@@ -81,7 +80,7 @@ public sealed class CalledFlowGenerator
     /// <summary>Creates the flow of one round for the given options, applying first-round hand-opening rules when requested.</summary>
     /// <param name="options">Generation configuration and legal technique matrix.</param>
     /// <param name="firstRound">Whether this is the introductory round, whose combinations open with a hand strike.</param>
-    public CalledFlowGenerator(GenerationOptions options, bool firstRound = false)
+    public CalledFlowGenerator(GenerationOptions options, bool firstRound = true)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _firstRound = firstRound;
@@ -294,9 +293,13 @@ public sealed class CalledFlowGenerator
         }
 
         // Combinations should usually open from range: with the jab, or else the cross.
-        if (previous is null && technique.Category == TechniqueCategory.Punch)
+        if (_firstRound && previous is null && technique.Category == TechniqueCategory.Punch)
         {
             weight = technique.Id switch { "jab" => weight * 8, "cross" => weight * 4, _ => weight / 3 };
+        }
+        else if (previous is null && technique.Category == TechniqueCategory.Punch)
+        {
+            weight = technique.Id switch { "jab" => weight * 4, "cross" => weight, _ => weight / 3 };
         }
 
         foreach (var neighbour in new[] { previous, following })
@@ -386,9 +389,10 @@ public sealed class CalledFlowGenerator
     private bool HasValidOpener(ImmutableArray<TechniqueDefinition> combination)
     {
         var opener = combination[0];
-        return opener.Id is not ("lead-uppercut" or "rear-uppercut" or "lead-knee" or "rear-knee")
-            && !(opener.Category == TechniqueCategory.Kick && opener.TargetLevel == TargetLevel.High)
-            && (!_firstRound || opener.Category == TechniqueCategory.Punch)
+        var handOpenerAvailable = _pool.Any(technique => technique.Category == TechniqueCategory.Punch);
+        return opener.Range != TechniqueRange.Close
+            && !(_firstRound && opener.Category == TechniqueCategory.Kick && opener.TargetLevel == TargetLevel.High)
+            && (!_firstRound || !handOpenerAvailable || opener.Category == TechniqueCategory.Punch)
             && combination.All(move => move.Id != "step-back");
     }
 

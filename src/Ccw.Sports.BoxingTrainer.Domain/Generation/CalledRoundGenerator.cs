@@ -45,7 +45,10 @@ public sealed class CalledRoundGenerator
         var random = _options.CreateRandom("called:" + roundId);
         var flow = new CalledFlowGenerator(_options, firstRound);
 
-        var mandatory = _options.Emphasis.MandatoryIds.Select(_options.Matrix.Get).ToList();
+        var mandatory = _options.Emphasis.MandatoryIds
+            .Where(id => id != "step-back")
+            .Select(_options.Matrix.Get)
+            .ToList();
         var required = new Queue<TechniqueDefinition>(mandatory.Where(t => t.Category != TechniqueCategory.Conditioning));
         var exercises = Exercises(random, flowTime, mandatory);
         var wishes = new List<TechniqueDefinition>(preferred ?? []);
