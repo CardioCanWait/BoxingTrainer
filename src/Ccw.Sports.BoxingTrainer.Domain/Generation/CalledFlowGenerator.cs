@@ -41,7 +41,6 @@ public sealed class CalledFlowGenerator
         Family("jab", "switch-kick", "cross", "lead-hook", "rear-middle-kick"),
         Family("jab", "cross", "rear-low-kick", "cross", "lead-hook", "lead-uppercut", "rear-high-kick"),
         Family("jab", "lead-body-hook", "rear-uppercut", "lead-hook", "rear-low-kick", "rear-high-kick"),
-        Family("lead-uppercut", "body-cross", "lead-hook", "lead-body-hook", "rear-high-kick"),
         StagedFamily([2, 3, 5, 6], "jab", "cross", "lead-hook", "slip", "lead-body-hook", "rear-low-kick"),
         Family("jab", "cross", "lead-teep", "cross", "rear-low-kick"),
         Family("jab", "cross", "lead-hook", "rear-low-kick", "lead-knee"),
@@ -80,7 +79,7 @@ public sealed class CalledFlowGenerator
     /// <summary>Creates the flow of one round for the given options, applying first-round hand-opening rules when requested.</summary>
     /// <param name="options">Generation configuration and legal technique matrix.</param>
     /// <param name="firstRound">Whether this is the introductory round, whose combinations open with a hand strike.</param>
-    public CalledFlowGenerator(GenerationOptions options, bool firstRound = true)
+    public CalledFlowGenerator(GenerationOptions options, bool firstRound = false)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
         _firstRound = firstRound;
@@ -227,7 +226,8 @@ public sealed class CalledFlowGenerator
 
     private TechniqueDefinition? Pick(GenerationRandom random, TechniqueDefinition? previous, TechniqueDefinition? following)
     {
-        var candidates = _pool.Where(t => (previous is null || _options.Matrix.IsValid(previous.Id, t.Id))
+        var candidates = _pool.Where(t => (previous is not null || IsAllowedOpener(t))
+            && (previous is null || _options.Matrix.IsValid(previous.Id, t.Id))
             && (following is null || _options.Matrix.IsValid(t.Id, following.Id))).ToList();
         return WeightedPicker.TryPick(random, candidates, t => Weight(t, previous, following), out var picked) ? picked : null;
     }
@@ -389,11 +389,15 @@ public sealed class CalledFlowGenerator
     private bool HasValidOpener(ImmutableArray<TechniqueDefinition> combination)
     {
         var opener = combination[0];
-        var handOpenerAvailable = _pool.Any(technique => technique.Category == TechniqueCategory.Punch);
-        return opener.Range != TechniqueRange.Close
-            && !(_firstRound && opener.Category == TechniqueCategory.Kick && opener.TargetLevel == TargetLevel.High)
-            && (!_firstRound || !handOpenerAvailable || opener.Category == TechniqueCategory.Punch)
-            && combination.All(move => move.Id != "step-back");
+        return IsAllowedOpener(opener) && combination.All(move => move.Id != "step-back");
+    }
+
+    private bool IsAllowedOpener(TechniqueDefinition technique)
+    {
+        var handOpenerAvailable = _pool.Any(candidate => candidate.Category == TechniqueCategory.Punch);
+        return technique.Range != TechniqueRange.Close
+            && !(_firstRound && technique.Category == TechniqueCategory.Kick && technique.TargetLevel == TargetLevel.High)
+            && (!_firstRound || !handOpenerAvailable || technique.Category == TechniqueCategory.Punch);
     }
 
     private bool IsValidFinalMove(TechniqueDefinition move) => _options.Objective != WorkoutObjective.SpeedAndPower

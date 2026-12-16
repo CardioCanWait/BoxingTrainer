@@ -33,7 +33,7 @@ public sealed class CalledRoundGenerator
     /// <param name="restAfter">Rest following the round.</param>
     /// <param name="firstOfSeveral">Whether this is the first of several rounds, which calls shorter combinations.</param>
     /// <exception cref="DomainValidationException">No combination is possible, or the round is too short for the mandatory techniques.</exception>
-    public RoundPlan Generate(string roundId, TimeSpan duration, TimeSpan restAfter, bool firstOfSeveral, IReadOnlyList<TechniqueDefinition>? preferred = null, bool firstRound = true)
+    public RoundPlan Generate(string roundId, TimeSpan duration, TimeSpan restAfter, bool firstOfSeveral, IReadOnlyList<TechniqueDefinition>? preferred = null, bool firstRound = false)
     {
         Guard.NotBlank(roundId, nameof(roundId));
         Guard.Positive(duration, nameof(duration));
