@@ -1335,14 +1335,14 @@
 
   <data name="WorkoutNameBoxingCombinations" xml:space="preserve">
     <value>복싱 콤비네이션 진행</value>
-    
+    <comment>Name of the authored boxing workout in the Workouts list, describing progressive combinations. ccw-localization-max-chars: 55</comment>
   </data>
   <data name="WorkoutNameKickboxingTransitions" xml:space="preserve">
     <value>킥복싱 전환</value>
-    
+    <comment>Name of the authored kickboxing workout in the Workouts list, describing transitions between combinations. ccw-localization-max-chars: 55</comment>
   </data>
   <data name="WorkoutNameMuayThaiTransitions" xml:space="preserve">
     <value>무에타이 타격 전환</value>
-    
+    <comment>Name of the authored Muay Thai workout in the Workouts list, describing strike transitions. ccw-localization-max-chars: 55</comment>
   </data>
 </root>

@@ -253,9 +253,9 @@ public sealed class SportChoiceScreensTests
 
         Assert.That(rows.Select(row => row.Title), Is.EqualTo(new[]
         {
-            AppResources.WorkoutNameBoxingCombinations,
-            AppResources.WorkoutNameKickboxingTransitions,
-            AppResources.WorkoutNameMuayThaiTransitions,
+            "Boxing Combo Progressions",
+            "Kickboxing Transitions",
+            "Muay Thai Strike Transitions",
         }));
     }
 

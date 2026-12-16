@@ -1335,14 +1335,14 @@
 
   <data name="WorkoutNameBoxingCombinations" xml:space="preserve">
     <value>Tổ hợp đòn boxing theo cấp độ</value>
-    
+    <comment>Name of the authored boxing workout in the Workouts list, describing progressive combinations. ccw-localization-max-chars: 55</comment>
   </data>
   <data name="WorkoutNameKickboxingTransitions" xml:space="preserve">
     <value>Chuyển đòn kickboxing</value>
-    
+    <comment>Name of the authored kickboxing workout in the Workouts list, describing transitions between combinations. ccw-localization-max-chars: 55</comment>
   </data>
   <data name="WorkoutNameMuayThaiTransitions" xml:space="preserve">
     <value>Chuyển đòn Muay Thái</value>
-    
+    <comment>Name of the authored Muay Thai workout in the Workouts list, describing strike transitions. ccw-localization-max-chars: 55</comment>
   </data>
 </root>
