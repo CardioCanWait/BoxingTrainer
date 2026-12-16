@@ -1332,4 +1332,17 @@
     <value>{0} %</value>
     <comment>Voice speed shown beside the slider as a percentage of the usual speed; {0} is the localized whole number, for example 120. ccw-localization-max-chars: 12</comment>
   </data>
+
+  <data name="WorkoutNameBoxingCombinations" xml:space="preserve">
+    <value>Progresiones de combinaciones de boxeo</value>
+    <comment>Name of the authored boxing workout in the Workouts list, describing progressive combinations. ccw-localization-max-chars: 55</comment>
+  </data>
+  <data name="WorkoutNameKickboxingTransitions" xml:space="preserve">
+    <value>Transiciones de kickboxing</value>
+    <comment>Name of the authored kickboxing workout in the Workouts list, describing transitions between combinations. ccw-localization-max-chars: 55</comment>
+  </data>
+  <data name="WorkoutNameMuayThaiTransitions" xml:space="preserve">
+    <value>Transiciones de golpes de Muay Thai</value>
+    <comment>Name of the authored Muay Thai workout in the Workouts list, describing strike transitions. ccw-localization-max-chars: 55</comment>
+  </data>
 </root>

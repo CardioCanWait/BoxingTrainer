@@ -33,6 +33,19 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         _ => throw new ArgumentOutOfRangeException(nameof(objective), objective, "Unknown objective."),
     };
 
+    /// <summary>Returns the localized title for a named authored workout, or its focus name when it has no authored title.</summary>
+    public string AuthoredWorkoutName(WorkoutPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        return plan.Id switch
+        {
+            "boxing-bag-combination-progressions" => AppResources.WorkoutNameBoxingCombinations,
+            "kickboxing-bag-transition-progressions" => AppResources.WorkoutNameKickboxingTransitions,
+            "muay-thai-bag-strike-transitions" => AppResources.WorkoutNameMuayThaiTransitions,
+            _ => ObjectiveName(plan.Objective),
+        };
+    }
+
     /// <summary>
     /// The localized summary line of a plan, for example "4 rounds · 15 min". The length is that of the plan as it would run, so a stored warm-up or cool-down with
     /// strikes counts with its replacement (<see cref="PureCalmBlocks"/>).
@@ -160,7 +173,7 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     {
         ArgumentNullException.ThrowIfNull(plans);
         ArgumentNullException.ThrowIfNull(favorites);
-        return [.. plans.Select(p => new WorkoutRow(ObjectiveName(p.Objective), SportSummary(p), p, PureFavoriteMatch.FavoriteIdFor(favorites, p)))];
+        return [.. plans.Select(p => new WorkoutRow(AuthoredWorkoutName(p), SportSummary(p), p, PureFavoriteMatch.FavoriteIdFor(favorites, p)))];
     }
 
     /// <summary>Builds list rows for saved favorites, titled by the favorite's own name when it has one.</summary>
