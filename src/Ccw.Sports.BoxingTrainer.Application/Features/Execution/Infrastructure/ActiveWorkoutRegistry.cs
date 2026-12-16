@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 
@@ -42,6 +43,18 @@ public sealed class ActiveWorkoutRegistry
             lock (_gate)
             {
                 return _task is { IsCompleted: false };
+            }
+        }
+    }
+
+    /// <summary>Whether an external audio sample may use the shared queue: no run is active, or the current run is paused.</summary>
+    public bool AllowsExternalAudio
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _task is not { IsCompleted: false } || _run?.Snapshot().State == WorkoutExecutionState.Paused;
             }
         }
     }

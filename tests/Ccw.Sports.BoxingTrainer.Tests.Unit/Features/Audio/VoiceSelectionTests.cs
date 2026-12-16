@@ -134,6 +134,29 @@ public sealed class VoiceSelectionTests
     }
 
     [Test]
+    public async Task Sample_PlaysWhilePausedAndIsStoppedBeforeTheWorkoutResumesAudio()
+    {
+        var rig = new ExecutionTestRig();
+        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry, new CommandSpacingService(new InMemorySettings()));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout(
+            [WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d", DrillExecutionMode.TimedSelfPacedRepetition, 20))])));
+        await rig.Pump(TimeSpan.FromSeconds(1));
+        Assert.That(rig.Control.Handle(new PauseWorkoutCommand()), Is.True);
+
+        var samplePlayback = sample.Handle(new PlayVoiceSampleCommand());
+        await rig.Pump(TimeSpan.FromMilliseconds(100));
+        Assert.That(rig.Control.Handle(new ResumeWorkoutCommand()), Is.True);
+        await samplePlayback;
+        await rig.PumpUntilDone(run, TimeSpan.FromMinutes(1));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Plays("jab").Any(play => play.Cancelled), Is.True, "resume cancels the paused-screen sample");
+            Assert.That(rig.Player.OverlapDetected, Is.False, "the sample never overlaps a workout cue");
+        });
+    }
+
+    [Test]
     public async Task Sample_DoesNotCutOffTheClosingAnnouncement()
     {
         var rig = new ExecutionTestRig();

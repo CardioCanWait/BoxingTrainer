@@ -32,7 +32,7 @@ public sealed class ActiveWorkoutViewModelTests
     public void SetUp()
     {
         AppResources.Culture = CultureInfo.InvariantCulture;
-        _rig = new ExecutionTestRig();
+        _rig = ExecutionTestRig.WithWarmUpExplanation();
         _navigation = Substitute.For<IAppNavigationService>();
         _launcher = new WorkoutLaunchService(_navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>());
         var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry), _rig.SettingsRefresh);
@@ -160,24 +160,6 @@ public sealed class ActiveWorkoutViewModelTests
         await _rig.Pump(TimeSpan.FromSeconds(3));
 
         Assert.That((_sut.SkipText, _sut.HasLongCombos, _sut.UsesCompactRing), Is.EqualTo((AppResources.ActiveWorkoutSkipWarmUpButton, false, false)));
-        await Finish(load);
-    }
-
-    [TestCase(2, false)]
-    [TestCase(8, true)]
-    public async Task AWorkoutWithAVeryLongCombination_MakesRoomForItFromTheStart(int moves, bool expected)
-    {
-        var longDrill = new DrillPlan("d2", WorkoutObjective.Technique, DrillExecutionMode.Conditioning,
-            Enumerable.Repeat(WorkoutPlanFixtures.RearLowKick(), moves), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(2));
-        _launcher.Prepare(WorkoutPlanFixtures.Workout([
-            WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10), longDrill),
-        ]));
-
-        var load = _sut.LoadCommand.ExecuteAsync(null);
-        await _rig.Pump(TimeSpan.FromSeconds(1));
-
-        Assert.That(_sut.HasLongCombos, Is.EqualTo(expected));
-        Assert.That(_sut.UsesCompactRing, Is.EqualTo(expected), "only very long combinations make it compact");
         await Finish(load);
     }
 

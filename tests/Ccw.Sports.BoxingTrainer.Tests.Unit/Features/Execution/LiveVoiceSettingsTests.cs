@@ -46,6 +46,24 @@ public sealed class LiveVoiceSettingsTests
     }
 
     [Test]
+    public async Task DefaultVoiceSpeed_IsAppliedToCommandsAndOtherCues()
+    {
+        var spacing = new CommandSpacingService(new InMemorySettings());
+        var speed = new VoiceSpeedService(new InMemorySettings());
+        var rig = ExecutionTestRig.WithVoiceSettings(spacing, speed);
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(Call("a")))), Limit, TimeSpan.FromMilliseconds(10));
+
+        var otherCue = rig.Player.Plays.First(play => play.Key.Name == "get-ready");
+        Assert.Multiple(() =>
+        {
+            Assert.That(speed.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries.GetVoiceSpeedQuery()), Is.EqualTo(110));
+            Assert.That(rig.Plays("jab").First().Speed, Is.EqualTo(PureSpeechSpeed.Commands(100, 110)));
+            Assert.That(otherCue.Speed, Is.EqualTo(PureSpeechSpeed.OtherCues(110)));
+        });
+    }
+
+    [Test]
     public async Task NoSavedVoiceSpeed_KeepsTheUsualSpeed()
     {
         var rig = new ExecutionTestRig();

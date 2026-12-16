@@ -34,8 +34,8 @@ public sealed class VoiceSpeedViewModelTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(sut.SpeedPercent, Is.EqualTo(PureVoiceSpeed.MinimumPercent));
-            Assert.That(sut.SliderPosition, Is.EqualTo(PureVoiceSpeed.MinimumPercent));
+            Assert.That(sut.SpeedPercent, Is.EqualTo(PureVoiceSpeed.DefaultPercent));
+            Assert.That(sut.SliderPosition, Is.EqualTo(PureVoiceSpeed.DefaultPercent));
         });
     }
 

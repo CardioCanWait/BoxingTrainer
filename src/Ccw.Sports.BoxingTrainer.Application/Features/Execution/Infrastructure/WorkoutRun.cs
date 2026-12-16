@@ -312,6 +312,8 @@ internal sealed class WorkoutRun
 
             _stopRequested = false;
             _pausedByStopRequest = false;
+            // A voice sample can play on the shared queue while this run is paused in settings. Stop it before the run can enqueue its next cue.
+            _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
             snapshot = BuildSnapshot();
         }
 
@@ -1487,7 +1489,8 @@ internal sealed class WorkoutRun
         return PureCoachTone.Apply(fragments, moment);
     }
 
-    private Task<TimeSpan?> EstimateAsync(IReadOnlyList<AudioFragmentKey> words, TimeSpan gap, double speed = 1) => _audio.Handle(new EstimateCueQuery(words, gap, speed), _ct);
+    private Task<TimeSpan?> EstimateAsync(IReadOnlyList<AudioFragmentKey> words, TimeSpan gap, double? speed = null) =>
+        _audio.Handle(new EstimateCueQuery(words, gap, speed ?? PureSpeechSpeed.OtherCues(VoiceSpeedPercent)), _ct);
 
     /// <summary>Whether speech of the given length, followed by the time to perform at the current pace, ends before <paramref name="deadline"/>.</summary>
     private bool Fits(TimeSpan speech, TimeSpan perform, TimeSpan deadline)

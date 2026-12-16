@@ -46,6 +46,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private bool _ending;
     private bool _settingsOpen;
     private bool _pausedForSettings;
+    private bool _syncingWarmUpExplanation;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
@@ -177,6 +178,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         }
 
         _started = true;
+        SyncWarmUpExplanationPreference();
         var plan = _launcher.Pending;
         WorkoutCheckpoint? recoveredCheckpoint = null;
         if (plan is null)
@@ -452,6 +454,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         }
 
         _settingsOpen = false;
+        SyncWarmUpExplanationPreference();
         _ = _workout.RefreshSettings();
         if (_pausedForSettings)
         {
@@ -473,7 +476,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
     partial void OnWarmUpExplanationEnabledChanged(bool value)
     {
-        if (!ShowWarmUpExplanation || _warmUpExplanation is null)
+        if (_syncingWarmUpExplanation || !ShowWarmUpExplanation || _warmUpExplanation is null)
         {
             return;
         }
@@ -481,6 +484,30 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         _logger.Info(LogCategory, "UserAction: ToggleWarmUpExplanation");
         _warmUpExplanation.Handle(new SaveWarmUpExplanationCommand(value));
         _workout.RefreshSettings();
+    }
+
+    private void SyncWarmUpExplanationPreference()
+    {
+        if (_warmUpExplanation is null)
+        {
+            return;
+        }
+
+        var saved = _warmUpExplanation.Handle(new GetWarmUpExplanationQuery());
+        if (WarmUpExplanationEnabled == saved)
+        {
+            return;
+        }
+
+        _syncingWarmUpExplanation = true;
+        try
+        {
+            WarmUpExplanationEnabled = saved;
+        }
+        finally
+        {
+            _syncingWarmUpExplanation = false;
+        }
     }
 
     [RelayCommand]
