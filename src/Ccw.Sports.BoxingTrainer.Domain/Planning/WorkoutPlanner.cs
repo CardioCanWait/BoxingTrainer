@@ -156,7 +156,7 @@ public sealed class WorkoutPlanner
         var options = new GenerationOptions(matrix, objective, intensity, request.Seed, request.Emphasis, request.TrainingMode, request.AllowConditioning, request.ComboLengthStep);
         var preferred = missing.Count == 0 ? null : Preferred(request, matrix, roundIndex, missing);
         var round = new CalledRoundGenerator(options).Generate(
-            $"r{roundIndex + 1}", request.RoundDuration, rest, firstOfSeveral: roundIndex == 0 && request.RoundCount > 1, preferred);
+            $"r{roundIndex + 1}", request.RoundDuration, rest, firstOfSeveral: roundIndex == 0 && request.RoundCount > 1, preferred, firstRound: roundIndex == 0);
         var called = round.Drills.SelectMany(drill => drill.Techniques).Select(t => t.Category).ToHashSet();
         missing.RemoveAll(called.Contains);
         return round;
