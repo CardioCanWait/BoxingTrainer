@@ -1,3 +1,5 @@
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
+
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
 /// <summary>
@@ -18,8 +20,6 @@ public static class PureVoiceSpeed
     /// <summary>Returns a value in range, rounded to the closest supported slider step.</summary>
     public static int NormalizePercent(int percent)
     {
-        var bounded = Math.Clamp(percent, MinimumPercent, MaximumPercent);
-        var steps = (int)Math.Round((bounded - MinimumPercent) / (double)StepPercent, MidpointRounding.AwayFromZero);
-        return Math.Clamp(MinimumPercent + (steps * StepPercent), MinimumPercent, MaximumPercent);
+        return PureCustomWorkoutRequest.Snap(percent, MinimumPercent, MaximumPercent, StepPercent);
     }
 }
