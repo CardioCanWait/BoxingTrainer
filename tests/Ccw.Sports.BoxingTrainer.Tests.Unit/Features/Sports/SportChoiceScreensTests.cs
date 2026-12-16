@@ -239,7 +239,7 @@ public sealed class SportChoiceScreensTests
     }
 
     [Test]
-    public void AuthoredRows_UseTheirLocalizedWorkoutNames()
+    public void WorkoutRows_UseAuthoredNamesAndFallBackToTheFocusName()
     {
         var texts = new WorkoutTexts();
         var plans = new[]
@@ -247,6 +247,7 @@ public sealed class SportChoiceScreensTests
             NamedWorkout("boxing-bag-combination-progressions", CombatSport.Boxing),
             NamedWorkout("kickboxing-bag-transition-progressions", CombatSport.Kickboxing),
             NamedWorkout("muay-thai-bag-strike-transitions", CombatSport.MuayThai),
+            NamedWorkout("generated-technique", CombatSport.Boxing),
         };
 
         var rows = texts.CreateRows(plans, []);
@@ -256,6 +257,7 @@ public sealed class SportChoiceScreensTests
             "Boxing Combo Progressions",
             "Kickboxing Transitions",
             "Muay Thai Strike Transitions",
+            "Technique",
         }));
     }
 

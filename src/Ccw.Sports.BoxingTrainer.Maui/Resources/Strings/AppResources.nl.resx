@@ -1342,7 +1342,7 @@
     <comment>Name of the authored kickboxing workout in the Workouts list, describing transitions between combinations. ccw-localization-max-chars: 55</comment>
   </data>
   <data name="WorkoutNameMuayThaiTransitions" xml:space="preserve">
-    <value>Muay Thai-slagcombinaties</value>
+    <value>Muay Thai-slagovergangen</value>
     <comment>Name of the authored Muay Thai workout in the Workouts list, describing strike transitions. ccw-localization-max-chars: 55</comment>
   </data>
 </root>
