@@ -223,6 +223,18 @@ internal sealed class WorkoutRun
         }
     }
 
+    /// <summary>Changes whether the remaining warm-up explanation is spoken.</summary>
+    public void SetWarmUpExplanation(bool enabled)
+    {
+        lock (_gate)
+        {
+            if (_blockKind == WorkoutBlockKind.WarmUp)
+            {
+                _explanation.SetEnabled(enabled);
+            }
+        }
+    }
+
     private double CommandSpeed(int pace) => PureSpeechSpeed.Commands(pace, VoiceSpeedPercent);
 
     /// <summary>Changes how techniques are called; the command being spoken finishes as it started.</summary>
@@ -1843,13 +1855,13 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Queues a cue unless the workout is paused, in which case it is reported as cancelled without reaching the audio scheduler.</summary>
-    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay, TimeSpan fragmentGap = default, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null, double speed = 1)
+    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay, TimeSpan fragmentGap = default, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null, double? speed = null)
     {
         lock (_gate)
         {
             return _state == WorkoutExecutionState.Paused
                 ? Task.FromResult(AudioCueResult.Of(AudioCueOutcome.Cancelled))
-                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay, fragmentGap, startCondition, fragmentStarted, speed), _ct);
+                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay, fragmentGap, startCondition, fragmentStarted, speed ?? PureSpeechSpeed.OtherCues(VoiceSpeedPercent)), _ct);
         }
     }
 
@@ -1914,7 +1926,7 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Speaks a cue once, waiting first for a pending resume, and reports whether a pause happened while it was queued or spoken.</summary>
-    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null, Func<int, WorkoutExecutionSnapshot?>? fragmentStarted = null, double speed = 1)
+    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null, Func<int, WorkoutExecutionSnapshot?>? fragmentStarted = null, double? speed = null)
     {
         _ct.ThrowIfCancellationRequested();
         await GateAsync();

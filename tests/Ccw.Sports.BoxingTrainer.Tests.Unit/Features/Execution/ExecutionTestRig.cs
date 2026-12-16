@@ -85,10 +85,16 @@ internal sealed class ExecutionTestRig
         TaskLifecycle = new RecordingAppTaskRemovalPort();
         Registry = new ActiveWorkoutRegistry(TaskLifecycle);
         var registry = Registry;
-        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws, explanation, commandSpacing: commandSpacing, voiceSpeed: voiceSpeed);
+        var effectiveVoiceSpeed = voiceSpeed ?? new VoiceSpeedService(new InMemorySettings());
+        if (voiceSpeed is null)
+        {
+            effectiveVoiceSpeed.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands.SaveVoiceSpeedCommand(PureVoiceSpeed.MinimumPercent));
+        }
+
+        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws, explanation, commandSpacing: commandSpacing, voiceSpeed: effectiveVoiceSpeed);
         Control = new WorkoutControlService(registry);
         CueStyles = new WorkoutCueStyleService(registry, voiceCueStyle);
-        SettingsRefresh = new WorkoutSettingsRefreshService(registry, commandSpacing, voiceSpeed, voiceCueStyle);
+        SettingsRefresh = new WorkoutSettingsRefreshService(registry, commandSpacing, effectiveVoiceSpeed, voiceCueStyle, explanation);
         Recovery = new WorkoutRecoveryService(Checkpoints);
         Engine.SnapshotChanged += (_, s) => Snapshots.Add(s);
     }

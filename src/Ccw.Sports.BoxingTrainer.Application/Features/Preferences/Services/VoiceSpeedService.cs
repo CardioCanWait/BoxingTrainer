@@ -10,7 +10,7 @@ public sealed class VoiceSpeedService(ISettings settings)
 {
     /// <summary>Returns the saved speed in percent, or 100 (the usual speed) when the preference has not been set.</summary>
     public int Handle(GetVoiceSpeedQuery query) =>
-        PureVoiceSpeed.NormalizePercent(settings.GetInt(VoiceSpeedSettingsKeys.SpeedPercent, PureVoiceSpeed.MinimumPercent));
+        PureVoiceSpeed.NormalizePercent(settings.GetInt(VoiceSpeedSettingsKeys.SpeedPercent, PureVoiceSpeed.DefaultPercent));
 
     /// <summary>Stores and returns the speed after clamping and snapping it to the training-settings slider.</summary>
     public int Handle(SaveVoiceSpeedCommand command)

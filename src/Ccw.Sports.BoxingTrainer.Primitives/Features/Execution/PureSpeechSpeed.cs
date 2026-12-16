@@ -19,6 +19,13 @@ public static class PureSpeechSpeed
     /// <summary>The fastest commands are ever played once the user's voice speed is applied.</summary>
     public const double FastestWithVoiceSpeed = 2.0;
 
+    /// <summary>The speed of non-command speech at the minimum voice setting.</summary>
+    public const double MinimumOtherCueSpeed = 1.0;
+
+    /// <summary>Returns the setting's speed for other cues, ten percentage points below command speed and never below normal playback.</summary>
+    public static double OtherCues(int voiceSpeedPercent) =>
+        Math.Max(MinimumOtherCueSpeed, (PureVoiceSpeed.NormalizePercent(voiceSpeedPercent) - 10) / 100.0);
+
     private const double AddedPerFasterStep = 0.05;
 
     /// <summary>The playback speed of commands at the given pace.</summary>

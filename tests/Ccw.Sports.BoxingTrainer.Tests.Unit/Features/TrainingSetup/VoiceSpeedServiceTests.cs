@@ -12,12 +12,12 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.TrainingSetup;
 public sealed class VoiceSpeedServiceTests
 {
     [Test]
-    public void MissingPreference_DefaultsToTheUsualSpeed() =>
-        Assert.That(new VoiceSpeedService(new InMemorySettings()).Handle(new GetVoiceSpeedQuery()), Is.EqualTo(100));
+    public void MissingPreference_DefaultsToTenPercentFaster() =>
+        Assert.That(new VoiceSpeedService(new InMemorySettings()).Handle(new GetVoiceSpeedQuery()), Is.EqualTo(110));
 
     [TestCase(123, 125)]
     [TestCase(50, 100)]
-    [TestCase(400, 150)]
+    [TestCase(400, 135)]
     public void Save_NormalizesAndPersistsTheValue(int input, int expected)
     {
         var service = new VoiceSpeedService(new InMemorySettings());
@@ -28,7 +28,7 @@ public sealed class VoiceSpeedServiceTests
 
     [TestCase(30, 100)]
     [TestCase(133, 135)]
-    [TestCase(900, 150)]
+    [TestCase(900, 135)]
     public void Read_NormalizesLegacyOrCorruptStoredValues(int stored, int expected)
     {
         var settings = new InMemorySettings();

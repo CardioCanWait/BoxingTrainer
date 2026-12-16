@@ -3,6 +3,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
+using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 
@@ -11,7 +12,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 /// <summary>
 /// Lets the user hear the chosen voice and style before training: it speaks <see cref="PureVoiceSample"/> through <see cref="AudioInstructionService"/>,
 /// replacing a sample still playing. It reads the saved spacing from <see cref="CommandSpacingService"/> so its two example commands use the same gap as a workout, and the saved speed from <see cref="VoiceSpeedService"/>.
-/// A running workout (see <see cref="ActiveWorkoutRegistry.IsRunning"/>) shares that queue until its closing announcement has ended, so no sample is played until then.
+/// It can play while a workout is paused in its settings screen; an actively running workout keeps ownership of the audio queue.
 /// </summary>
 public sealed class VoiceSampleService(AudioInstructionService audio, VoiceCueStyleService style, ActiveWorkoutRegistry workouts, CommandSpacingService commandSpacing, VoiceSpeedService? voiceSpeed = null)
 {
@@ -19,7 +20,7 @@ public sealed class VoiceSampleService(AudioInstructionService audio, VoiceCueSt
     public async Task Handle(PlayVoiceSampleCommand command, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(command);
-        if (workouts.IsRunning)
+        if (workouts.IsRunning && workouts.Snapshot?.State != WorkoutExecutionState.Paused)
         {
             return;
         }
@@ -27,7 +28,7 @@ public sealed class VoiceSampleService(AudioInstructionService audio, VoiceCueSt
         audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
         var sample = PureVoiceSample.Fragments(style.Handle(new GetVoiceCueStyleQuery()));
         var spacing = commandSpacing.Handle(new GetCommandSpacingQuery());
-        var speed = PureSpeechSpeed.Commands(PurePaceLadder.NominalPercent, voiceSpeed?.Handle(new GetVoiceSpeedQuery()) ?? PureVoiceSpeed.MinimumPercent);
+        var speed = PureSpeechSpeed.Commands(PurePaceLadder.NominalPercent, voiceSpeed?.Handle(new GetVoiceSpeedQuery()) ?? PureVoiceSpeed.DefaultPercent);
         await audio.Handle(new EnqueueAudioCueCommand(sample, FragmentGap: TimeSpan.FromMilliseconds(spacing), SpeechSpeed: speed), ct).ConfigureAwait(false);
     }
 }
