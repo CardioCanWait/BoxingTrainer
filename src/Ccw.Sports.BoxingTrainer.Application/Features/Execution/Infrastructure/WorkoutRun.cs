@@ -24,7 +24,8 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
 /// a whole call fits; while a call is being said the snapshot names the move. Every line is spoken in the tone <see cref="PureCoachTone"/> gives it for the part of the training that is running. Exercises of thirty or twenty seconds are announced and counted down. A round exercise is started only when it gets all its time, and the calls of a round leave room for the exercises still to come. Every warm-up and cool-down exercise has a fixed slot of its own length in the block: its announcement is spoken inside it and its time calls count to the end of the slot, so the block lasts exactly its planned length. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
 /// start just ahead of them) and encouragement between calls; an exercise leaves out a countdown call that the round makes itself before the exercise is over. While the explanation switch is on, a warm-up exercise of a workout that calls combinations carries up to two parts of the talk about how the workout works (<see cref="WarmUpExplanation"/>) and ends with "almost there" instead of its time calls. Every rest is announced, with rotating wordings. A series of Slower or Faster taps is confirmed out loud once. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
-/// and wakes on every state change so it can re-evaluate. Every state change goes through
+/// Disabling explanation cancels its current part; re-enabling takes effect at the next warm-up exercise. The configured coach voice speed scales commands with
+/// pace, while other spoken cues use ten percentage points less with a 100% minimum. Waiting code wakes on every state change so it can re-evaluate. Every state change goes through
 /// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
 /// all mutable state is guarded by one lock.
 /// </summary>
@@ -202,7 +203,7 @@ internal sealed class WorkoutRun
         }
     }
 
-    /// <summary>The speed of spoken commands in percent of the usual speed, from the next command on.</summary>
+    /// <summary>The configured coach voice speed in percent; commands also apply pace scaling, and other cues use ten points less with a 100% minimum.</summary>
     public int VoiceSpeedPercent
     {
         get
@@ -214,7 +215,7 @@ internal sealed class WorkoutRun
         }
     }
 
-    /// <summary>Changes the extra silence between spoken commands and the speed they are spoken at; the command being spoken finishes as it started.</summary>
+    /// <summary>Changes command spacing and configured coach voice speed. Commands also apply pace scaling; other cues use ten points less with a 100% minimum. The spoken command finishes as it started.</summary>
     public void SetVoiceSettings(TimeSpan commandSpacing, int voiceSpeedPercent)
     {
         lock (_gate)
@@ -224,7 +225,7 @@ internal sealed class WorkoutRun
         }
     }
 
-    /// <summary>Changes whether the remaining warm-up explanation is spoken.</summary>
+    /// <summary>Changes whether the warm-up explanation is spoken. Disabling cancels its current part; re-enabling takes effect at the next warm-up exercise.</summary>
     public void SetWarmUpExplanation(bool enabled)
     {
         lock (_gate)
@@ -1775,8 +1776,8 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>
-    /// Tells up to two parts of the explanation in the quiet of an exercise, each only when it can be said whole before the exercise is nearly over. True when at
-    /// least one was told.
+    /// Tells up to two parts of the explanation in the quiet of an exercise, each only when it can be said whole before the exercise is nearly over. If disabled
+    /// during an exercise, remaining parts are skipped for that exercise and resume at the next warm-up exercise when enabled again. True when at least one was told.
     /// </summary>
     private async Task<bool> ExplainAsync(TimeSpan announced, TimeSpan drillEnd)
     {

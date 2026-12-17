@@ -31,7 +31,7 @@ public sealed class ActiveWorkoutWarmUpExplanationTests
     private ExecutionTestRig _rig = null!;
     private WorkoutLaunchService _launcher = null!;
     private IAppNavigationService _navigation = null!;
-    private WarmUpExplanationService _warmUpExplanation = null!;
+    private WarmUpExplanationService? _warmUpExplanation;
     private IAppLogger _logger = null!;
     private ActiveWorkoutViewModel _sut = null!;
 
@@ -44,7 +44,7 @@ public sealed class ActiveWorkoutWarmUpExplanationTests
         BuildHost(_warmUpExplanation);
     }
 
-    private void BuildHost(WarmUpExplanationService explanation)
+    private void BuildHost(WarmUpExplanationService? explanation)
     {
         _warmUpExplanation = explanation;
         _rig = ExecutionTestRig.WithWarmUpExplanation(explanation: explanation);
@@ -82,6 +82,21 @@ public sealed class ActiveWorkoutWarmUpExplanationTests
     }
 
     [Test]
+    public async Task Toggle_IsHiddenWhenWarmUpPreferenceServiceIsUnavailable()
+    {
+        BuildHost(null);
+        _launcher.Prepare(WorkoutPlanFixtures.Workout(
+            [WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.CalledDrill("r1-d"))],
+            warmUp: WorkoutPlanFixtures.Round("w", 20, 0, WorkoutPlanFixtures.CalledDrill("w-d"))));
+
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(3));
+
+        Assert.That(_sut.ShowWarmUpExplanation, Is.False);
+        await Finish(load);
+    }
+
+    [Test]
     public async Task ReturningFromTrainingSettings_ResyncsSavedPreferenceAndPersistsWarmUpChange()
     {
         _launcher.Prepare(WorkoutPlanFixtures.Workout(
@@ -91,13 +106,13 @@ public sealed class ActiveWorkoutWarmUpExplanationTests
         var load = _sut.LoadCommand.ExecuteAsync(null);
         await _rig.Pump(TimeSpan.FromSeconds(3));
         await _sut.OpenSettingsCommand.ExecuteAsync(null);
-        _warmUpExplanation.Handle(new SaveWarmUpExplanationCommand(false));
+        _warmUpExplanation!.Handle(new SaveWarmUpExplanationCommand(false));
         _sut.ResumeAfterSettingsCommand.Execute(null);
         Assert.That(_sut.WarmUpExplanationEnabled, Is.False);
 
         _sut.WarmUpExplanationEnabled = true;
 
-        Assert.That(_warmUpExplanation.Handle(new GetWarmUpExplanationQuery()), Is.True);
+        Assert.That(_warmUpExplanation!.Handle(new GetWarmUpExplanationQuery()), Is.True);
         await Finish(load);
     }
 

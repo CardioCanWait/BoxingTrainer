@@ -168,7 +168,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     public bool CanOpenSettings => ShowControls && IsRunUnderWay;
 
     /// <summary>Whether the explanation preference can be changed during the warm-up phase.</summary>
-    public bool ShowWarmUpExplanation => ShowControls && IsWarmUp;
+    public bool ShowWarmUpExplanation => ShowControls && IsWarmUp && _warmUpExplanation is not null;
 
     /// <summary>The summary of the finished run; null while it runs.</summary>
     public WorkoutRunSummary? Summary { get; private set; }
