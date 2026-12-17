@@ -4,6 +4,9 @@ using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
@@ -18,7 +21,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels;
 /// <summary>
 /// View model of the active workout screen. It starts the plan handed over through <see cref="WorkoutLaunchService"/> on the execution engine (through
 /// <see cref="ActiveWorkoutCoordinator"/>), shows what the engine reports (status headline, countdown, current combination, pace) and forwards the large
-/// Pause/Resume, Slower, Faster, Skip and names-or-numbers buttons and the settings cogwheel (which pauses the workout while the training settings are open and resumes it, with the changed settings applied, when the workout screen returns), and on leaving opens the feedback survey for a workout that was really taken. The countdown is read live from the engine several times a second, and also whenever the engine reports a
+/// Pause/Resume, Slower, Faster, Skip and names-or-numbers buttons and the settings cogwheel (which pauses the workout while the training settings are open and resumes it, with the changed settings applied, when the workout screen returns, and remains available on a finished summary page). During warm-up it exposes the saved explanation preference for the current run. On leaving it opens the feedback survey for a workout that was really taken. The countdown is read live from the engine several times a second, and also whenever the engine reports a
 /// change, so state changes appear at once. Values are always assigned on the thread that created the view model (the UI thread in the app).
 /// </summary>
 public partial class ActiveWorkoutViewModel : ObservableObject
@@ -35,6 +38,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private readonly TimeProvider _time;
     private readonly IAppNavigationService _navigation;
     private readonly IAlertDisplay _alerts;
+    private readonly WarmUpExplanationService? _warmUpExplanation;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
     private WorkoutPlan? _plan;
     private IReadOnlyList<WorkoutBlock> _blocks = [];
@@ -42,6 +46,15 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private bool _ending;
     private bool _settingsOpen;
     private bool _pausedForSettings;
+    private bool _syncingWarmUpExplanation;
+    private bool _savedWarmUpExplanation;
+
+    [ObservableProperty]
+    private bool warmUpExplanationEnabled = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
+    private bool isWarmUp;
 
     [ObservableProperty]
     private string workoutTitle = string.Empty;
@@ -87,16 +100,22 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowControls))]
     [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
+    [NotifyPropertyChangedFor(nameof(CanOpenSettings))]
+    [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
     private bool isFinished;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowControls))]
     [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
+    [NotifyPropertyChangedFor(nameof(CanOpenSettings))]
+    [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
     private bool hasFailed;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowControls))]
     [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
+    [NotifyPropertyChangedFor(nameof(CanOpenSettings))]
+    [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
     private bool hasWorkout;
 
     [ObservableProperty]
@@ -108,6 +127,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     /// <summary>Whether the engine is running the workout, as opposed to not started yet or ended.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
+    [NotifyPropertyChangedFor(nameof(CanOpenSettings))]
     private bool isRunUnderWay;
 
     /// <summary>The label of that button: the way the coach is calling punches now.</summary>
@@ -122,7 +142,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private string skipText = string.Empty;
 
     /// <summary>Creates the view model.</summary>
-    public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutHistoryService history, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, IAppNavigationService navigation, IAlertDisplay alerts, IAppLogger logger, TimeProvider time)
+    public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutHistoryService history, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, IAppNavigationService navigation, IAlertDisplay alerts, IAppLogger logger, TimeProvider time, WarmUpExplanationService? warmUpExplanation = null)
     {
         _workout = workout;
         _history = history;
@@ -133,6 +153,9 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         _alerts = alerts;
         _logger = logger;
         _time = time;
+        _warmUpExplanation = warmUpExplanation;
+        _savedWarmUpExplanation = warmUpExplanation?.Handle(new GetWarmUpExplanationQuery()) ?? true;
+        WarmUpExplanationEnabled = _savedWarmUpExplanation;
     }
 
     /// <summary>True while the live controls (pause, pace, skip, end) are offered: a workout is loaded and has not ended or failed.</summary>
@@ -140,6 +163,12 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
     /// <summary>Whether the button that switches between names and numbers is offered: a run is under way and the live controls are shown.</summary>
     public bool CanSwitchCueStyle => ShowControls && IsRunUnderWay;
+
+    /// <summary>Whether settings can open during a run or from its completed workout page, without interrupting the closing announcement.</summary>
+    public bool CanOpenSettings => (ShowControls && IsRunUnderWay) || IsFinished;
+
+    /// <summary>Whether the explanation preference can be changed during the warm-up phase.</summary>
+    public bool ShowWarmUpExplanation => ShowControls && IsWarmUp && _warmUpExplanation is not null;
 
     /// <summary>The summary of the finished run; null while it runs.</summary>
     public WorkoutRunSummary? Summary { get; private set; }
@@ -157,6 +186,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         }
 
         _started = true;
+        SyncWarmUpExplanationPreference();
         var plan = _launcher.Pending;
         WorkoutCheckpoint? recoveredCheckpoint = null;
         if (plan is null)
@@ -269,6 +299,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
         var live = snapshot.State is WorkoutExecutionState.Active or WorkoutExecutionState.Resting;
         Headline = _texts.Headline(snapshot, _plan);
+        var effectiveState = snapshot.State == WorkoutExecutionState.Paused ? snapshot.PausedFrom : snapshot.State;
+        IsWarmUp = snapshot.BlockKind == WorkoutBlockKind.WarmUp && effectiveState == WorkoutExecutionState.Active;
         Detail = _texts.Detail(snapshot, _plan);
         ClockText = snapshot.State == WorkoutExecutionState.Preparing
             ? string.Empty
@@ -401,7 +433,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenSettingsAsync()
     {
-        if (_settingsOpen || !ShowControls)
+        if (_settingsOpen || !CanOpenSettings)
         {
             return;
         }
@@ -431,6 +463,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         }
 
         _settingsOpen = false;
+        SyncWarmUpExplanationPreference();
         _ = _workout.RefreshSettings();
         if (_pausedForSettings)
         {
@@ -448,6 +481,63 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         _logger.Info(LogCategory, "UserAction: ToggleCueStyle");
         _ = _workout.ToggleCueStyle();
         Refresh();
+    }
+
+    partial void OnWarmUpExplanationEnabledChanged(bool value)
+    {
+        if (_syncingWarmUpExplanation || !ShowWarmUpExplanation || _warmUpExplanation is null)
+        {
+            return;
+        }
+
+        _logger.Info(LogCategory, "UserAction: ToggleWarmUpExplanation");
+        try
+        {
+            _warmUpExplanation.Handle(new SaveWarmUpExplanationCommand(value));
+            _savedWarmUpExplanation = value;
+        }
+        catch (Exception exception)
+        {
+            _logger.Error(LogCategory, "Saving the warm-up explanation choice failed.", exception);
+            _syncingWarmUpExplanation = true;
+            try
+            {
+                WarmUpExplanationEnabled = _savedWarmUpExplanation;
+            }
+            finally
+            {
+                _syncingWarmUpExplanation = false;
+            }
+
+            return;
+        }
+
+        _workout.RefreshSettings();
+    }
+
+    private void SyncWarmUpExplanationPreference()
+    {
+        if (_warmUpExplanation is null)
+        {
+            return;
+        }
+
+        var saved = _warmUpExplanation.Handle(new GetWarmUpExplanationQuery());
+        _savedWarmUpExplanation = saved;
+        if (WarmUpExplanationEnabled == saved)
+        {
+            return;
+        }
+
+        _syncingWarmUpExplanation = true;
+        try
+        {
+            WarmUpExplanationEnabled = saved;
+        }
+        finally
+        {
+            _syncingWarmUpExplanation = false;
+        }
     }
 
     [RelayCommand]

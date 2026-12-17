@@ -28,14 +28,14 @@ public sealed class VoiceSpeedViewModelTests
     }
 
     [Test]
-    public void Default_IsTheUsualSpeed()
+    public void Default_UsesConfiguredDefaultSpeed()
     {
         var sut = Open(new InMemorySettings());
 
         Assert.Multiple(() =>
         {
-            Assert.That(sut.SpeedPercent, Is.EqualTo(PureVoiceSpeed.MinimumPercent));
-            Assert.That(sut.SliderPosition, Is.EqualTo(PureVoiceSpeed.MinimumPercent));
+            Assert.That(sut.SpeedPercent, Is.EqualTo(PureVoiceSpeed.DefaultPercent));
+            Assert.That(sut.SliderPosition, Is.EqualTo(PureVoiceSpeed.DefaultPercent));
         });
     }
 

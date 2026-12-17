@@ -23,10 +23,11 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// has finished. A called combination is spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
 /// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
 /// a whole call fits; while a call is being said the snapshot names the move. Every line is spoken in the tone <see cref="PureCoachTone"/> gives it for the part of the training that is running. Exercises of thirty or twenty seconds are announced and counted down. A round exercise is started only when it gets all its time, and the calls of a round leave room for the exercises still to come. Every warm-up and cool-down exercise has a fixed slot of its own length in the block: its announcement is spoken inside it and its time calls count to the end of the slot, so the block lasts exactly its planned length. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
-/// start just ahead of them) and encouragement between calls; an exercise leaves out a countdown call that the round makes itself before the exercise is over. While the explanation switch is on, a warm-up exercise of a workout that calls combinations carries up to two parts of the talk about how the workout works (<see cref="WarmUpExplanation"/>) and ends with "almost there" instead of its time calls. Every rest is announced, with rotating wordings. A series of Slower or Faster taps is confirmed out loud once. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>
-/// and wakes on every state change so it can re-evaluate. Every state change goes through
+/// start just ahead of them) and encouragement between calls; an exercise leaves out a countdown call that the round makes itself before the exercise is over. While the explanation switch is on, a warm-up exercise of a workout that calls combinations carries up to two parts of the talk about how the workout works (<see cref="WarmUpExplanation"/>) and ends with "almost there" instead of its time calls. Every rest is announced, with rotating wordings. A series of Slower or Faster taps is confirmed out loud once. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>.
+/// Disabling explanation cancels its current part; re-enabling takes effect at the next warm-up exercise. The configured coach voice speed scales commands with
+/// pace, while other spoken cues use ten percentage points less with a 100% minimum. Waiting code wakes on every state change so it can re-evaluate. Every state change goes through
 /// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
-/// all mutable state is guarded by one lock.
+/// run state is guarded by the run lock, and the warm-up explanation cursor guards its own state.
 /// </summary>
 internal sealed class WorkoutRun
 {
@@ -80,6 +81,7 @@ internal sealed class WorkoutRun
     private readonly FighterStance _stance;
     private readonly Action _workoutOver;
     private readonly WarmUpExplanation _explanation;
+    private CancellationTokenSource? _warmUpExplanationPlayback;
     private TimeSpan _commandSpacing;
     private int _voiceSpeedPercent;
     private const int PartsPerExercise = 2;
@@ -201,7 +203,7 @@ internal sealed class WorkoutRun
         }
     }
 
-    /// <summary>The speed of spoken commands in percent of the usual speed, from the next command on.</summary>
+    /// <summary>The configured coach voice speed in percent; commands also apply pace scaling, and other cues use ten points less with a 100% minimum.</summary>
     public int VoiceSpeedPercent
     {
         get
@@ -213,13 +215,27 @@ internal sealed class WorkoutRun
         }
     }
 
-    /// <summary>Changes the extra silence between spoken commands and the speed they are spoken at; the command being spoken finishes as it started.</summary>
+    /// <summary>Changes command spacing and configured coach voice speed. Commands also apply pace scaling; other cues use ten points less with a 100% minimum. The spoken command finishes as it started.</summary>
     public void SetVoiceSettings(TimeSpan commandSpacing, int voiceSpeedPercent)
     {
         lock (_gate)
         {
             _commandSpacing = commandSpacing;
             _voiceSpeedPercent = voiceSpeedPercent;
+        }
+    }
+
+    /// <summary>Changes whether the warm-up explanation is spoken. Disabling cancels its current part; re-enabling takes effect at the next warm-up exercise.</summary>
+    public void SetWarmUpExplanation(bool enabled)
+    {
+        lock (_gate)
+        {
+            _explanation.SetEnabled(enabled);
+            SignalWake();
+            if (!enabled)
+            {
+                _warmUpExplanationPlayback?.Cancel();
+            }
         }
     }
 
@@ -505,6 +521,8 @@ internal sealed class WorkoutRun
             _clock.Start();
         }
 
+        // A voice sample can play on the shared queue while this run is paused in settings. Cancel it before waking the run's continuations.
+        _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
         _resumed.TrySetResult();
         SignalWake();
         return true;
@@ -1246,7 +1264,7 @@ internal sealed class WorkoutRun
         var called = false;
         while (!IsSkipRequested())
         {
-            await GateAsync();
+            await GateAsync(_ct);
             await HoldForImminentMarkAsync();
             // Built for every call, so a switch between names and numbers applies to the next one.
             var style = CueStyle;
@@ -1475,7 +1493,8 @@ internal sealed class WorkoutRun
         return PureCoachTone.Apply(fragments, moment);
     }
 
-    private Task<TimeSpan?> EstimateAsync(IReadOnlyList<AudioFragmentKey> words, TimeSpan gap, double speed = 1) => _audio.Handle(new EstimateCueQuery(words, gap, speed), _ct);
+    private Task<TimeSpan?> EstimateAsync(IReadOnlyList<AudioFragmentKey> words, TimeSpan gap, double? speed = null) =>
+        _audio.Handle(new EstimateCueQuery(words, gap, speed ?? PureSpeechSpeed.OtherCues(VoiceSpeedPercent)), _ct);
 
     /// <summary>Whether speech of the given length, followed by the time to perform at the current pace, ends before <paramref name="deadline"/>.</summary>
     private bool Fits(TimeSpan speech, TimeSpan perform, TimeSpan deadline)
@@ -1757,14 +1776,14 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>
-    /// Tells up to two parts of the explanation in the quiet of an exercise, each only when it can be said whole before the exercise is nearly over. True when at
-    /// least one was told.
+    /// Tells up to two parts of the explanation in the quiet of an exercise, each only when it can be said whole before the exercise is nearly over. If disabled
+    /// during an exercise, remaining parts are skipped for that exercise and resume at the next warm-up exercise when enabled again. True when at least one was told.
     /// </summary>
     private async Task<bool> ExplainAsync(TimeSpan announced, TimeSpan drillEnd)
     {
         var told = 0;
         var at = announced + BeforeFirstPart;
-        while (told < PartsPerExercise && _explanation.Next is { } part)
+        while (_explanation.IsEnabled && told < PartsPerExercise && _explanation.Next is { } part)
         {
             // The wording is chosen first, so the length checked is the length of what is spoken.
             var words = await _audio.Handle(new ChooseTakesQuery(Toned([part])), _ct);
@@ -1782,7 +1801,39 @@ internal sealed class WorkoutRun
             }
 
             await WaitUntilAsync(at);
-            if (!await SpeakWholeAsync(words, latestStart))
+            if (!_explanation.IsEnabled)
+            {
+                break;
+            }
+
+            using var playback = CancellationTokenSource.CreateLinkedTokenSource(_ct);
+            lock (_gate)
+            {
+                if (!_explanation.IsEnabled)
+                {
+                    break;
+                }
+
+                _warmUpExplanationPlayback = playback;
+            }
+
+            bool spoke;
+            try
+            {
+                spoke = await SpeakWholeAsync(words, latestStart, playback.Token);
+            }
+            finally
+            {
+                lock (_gate)
+                {
+                    if (ReferenceEquals(_warmUpExplanationPlayback, playback))
+                    {
+                        _warmUpExplanationPlayback = null;
+                    }
+                }
+            }
+
+            if (!spoke)
             {
                 break;
             }
@@ -1796,14 +1847,30 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Speaks a cue that has to start by <paramref name="latestStart"/>, again after a pause cut it off; true when it was said to its end.</summary>
-    private async Task<bool> SpeakWholeAsync(IReadOnlyList<AudioFragmentKey> words, TimeSpan latestStart)
+    private async Task<bool> SpeakWholeAsync(IReadOnlyList<AudioFragmentKey> words, TimeSpan latestStart, CancellationToken cancellationToken)
     {
-        while (Elapsed <= latestStart && !IsSkipRequested())
+        while (_explanation.IsEnabled && Elapsed <= latestStart && !IsSkipRequested())
         {
-            var (result, pausedMeanwhile) = await SpeakOnceAsync(words, AudioCuePriority.Normal, default, () => Elapsed <= latestStart && !IsSkipRequested());
+            (AudioCueResult Result, bool PausedMeanwhile) spoken;
+            try
+            {
+                spoken = await SpeakOnceAsync(words, AudioCuePriority.Normal, default,
+                    () => _explanation.IsEnabled && Elapsed <= latestStart && !IsSkipRequested(), cancellationToken: cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested && !_ct.IsCancellationRequested)
+            {
+                return false;
+            }
+
+            var (result, pausedMeanwhile) = spoken;
             if (result.Outcome == AudioCueOutcome.Played)
             {
                 return true;
+            }
+
+            if (cancellationToken.IsCancellationRequested || !_explanation.IsEnabled)
+            {
+                return false;
             }
 
             if (!(result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
@@ -1843,13 +1910,13 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Queues a cue unless the workout is paused, in which case it is reported as cancelled without reaching the audio scheduler.</summary>
-    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay, TimeSpan fragmentGap = default, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null, double speed = 1)
+    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay, TimeSpan fragmentGap = default, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null, double? speed = null, CancellationToken? cancellationToken = null)
     {
         lock (_gate)
         {
             return _state == WorkoutExecutionState.Paused
                 ? Task.FromResult(AudioCueResult.Of(AudioCueOutcome.Cancelled))
-                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay, fragmentGap, startCondition, fragmentStarted, speed), _ct);
+                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay, fragmentGap, startCondition, fragmentStarted, speed ?? PureSpeechSpeed.OtherCues(VoiceSpeedPercent)), cancellationToken ?? _ct);
         }
     }
 
@@ -1914,10 +1981,12 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Speaks a cue once, waiting first for a pending resume, and reports whether a pause happened while it was queued or spoken.</summary>
-    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null, Func<int, WorkoutExecutionSnapshot?>? fragmentStarted = null, double speed = 1)
+    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null, Func<int, WorkoutExecutionSnapshot?>? fragmentStarted = null, double? speed = null, CancellationToken? cancellationToken = null)
     {
         _ct.ThrowIfCancellationRequested();
-        await GateAsync();
+        var cueCancellation = cancellationToken ?? _ct;
+        cueCancellation.ThrowIfCancellationRequested();
+        await GateAsync(cueCancellation);
         var pausesBefore = 0;
         Task<AudioCueResult> cue = null!;
         var enqueueInProgress = fragmentStarted is not null;
@@ -1956,7 +2025,7 @@ internal sealed class WorkoutRun
             try
             {
                 pausesBefore = _pauseCount;
-                cue = Enqueue(fragments, priority, null, fragmentGap, startCondition, callback, speed);
+                cue = Enqueue(fragments, priority, null, fragmentGap, startCondition, callback, speed, cueCancellation);
             }
             finally
             {
@@ -1988,11 +2057,11 @@ internal sealed class WorkoutRun
         }
     }
 
-    private Task GateAsync()
+    private Task GateAsync(CancellationToken cancellationToken)
     {
         lock (_gate)
         {
-            return _state == WorkoutExecutionState.Paused ? _resumed.Task.WaitAsync(_ct) : Task.CompletedTask;
+            return _state == WorkoutExecutionState.Paused ? _resumed.Task.WaitAsync(cancellationToken) : Task.CompletedTask;
         }
     }
 
@@ -2015,7 +2084,7 @@ internal sealed class WorkoutRun
     private async Task WaitStepAsync(TimeSpan? target, Task? alsoWaitFor)
     {
         _ct.ThrowIfCancellationRequested();
-        await GateAsync();
+        await GateAsync(_ct);
         Task wake;
         TimeSpan remaining = Timeout.InfiniteTimeSpan;
         lock (_gate)

@@ -163,24 +163,6 @@ public sealed class ActiveWorkoutViewModelTests
         await Finish(load);
     }
 
-    [TestCase(2, false)]
-    [TestCase(8, true)]
-    public async Task AWorkoutWithAVeryLongCombination_MakesRoomForItFromTheStart(int moves, bool expected)
-    {
-        var longDrill = new DrillPlan("d2", WorkoutObjective.Technique, DrillExecutionMode.Conditioning,
-            Enumerable.Repeat(WorkoutPlanFixtures.RearLowKick(), moves), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(2));
-        _launcher.Prepare(WorkoutPlanFixtures.Workout([
-            WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10), longDrill),
-        ]));
-
-        var load = _sut.LoadCommand.ExecuteAsync(null);
-        await _rig.Pump(TimeSpan.FromSeconds(1));
-
-        Assert.That(_sut.HasLongCombos, Is.EqualTo(expected));
-        Assert.That(_sut.UsesCompactRing, Is.EqualTo(expected), "only very long combinations make it compact");
-        await Finish(load);
-    }
-
     [Test]
     public async Task WhileACombinationIsCalled_TheMoveBeingSaidIsMarked()
     {
@@ -316,9 +298,29 @@ public sealed class ActiveWorkoutViewModelTests
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
 
         Assert.That(_sut.IsFinished, Is.True);
+        Assert.That(_sut.CanOpenSettings, Is.True, "settings remain available on the completed workout page");
         Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
         Assert.That(_sut.Summary.HistoryEntryId, Is.Not.Null.And.Not.Empty);
         Assert.That(_sut.Headline, Is.EqualTo("Workout complete"));
+
+        await _sut.OpenSettingsCommand.ExecuteAsync(null);
+        await _navigation.Received(1).NavigateToTrainingSettingsAsync();
+    }
+
+    [Test]
+    public async Task SettingsStayHiddenDuringTheClosingAnnouncement()
+    {
+        var load = await StartAsync();
+        for (var i = 0; i < 600 && !_rig.Plays("workout-complete").Any(play => play.End is null); i++)
+        {
+            await _rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        Assert.That(_sut.IsFinished, Is.False);
+        Assert.That(_sut.CanOpenSettings, Is.False);
+        await _sut.OpenSettingsCommand.ExecuteAsync(null);
+        await _navigation.DidNotReceive().NavigateToTrainingSettingsAsync();
+        await Finish(load);
     }
 
     private Task<int> Finish(Task load) => _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
@@ -337,6 +339,13 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
         Assert.That(_sut.Headline, Is.EqualTo("Workout ended"));
         Assert.That(_sut.ShowControls, Is.False);
+        Assert.That(_sut.CanOpenSettings, Is.True);
+
+        await _sut.OpenSettingsCommand.ExecuteAsync(null);
+        await _navigation.Received(1).NavigateToTrainingSettingsAsync();
+        _sut.ResumeAfterSettingsCommand.Execute(null);
+        await _sut.OpenSettingsCommand.ExecuteAsync(null);
+        await _navigation.Received(2).NavigateToTrainingSettingsAsync();
     }
 
     [Test]

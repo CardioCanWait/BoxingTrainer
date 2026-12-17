@@ -7,7 +7,8 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 
 /// <summary>
 /// The use case behind the warm-up explanation switch: loads and saves it in the app settings under <see cref="WarmUpSettingsKeys.Explanation"/>; it is on until
-/// the user switches it off. <see cref="Execution.Services.WorkoutExecutionService"/> reads it when a workout starts, so a change applies from the next workout.
+/// the user switches it off. <see cref="Execution.Services.WorkoutExecutionService"/> reads it when a workout starts, and
+/// <see cref="Execution.Services.WorkoutSettingsRefreshService"/> applies changes to a live warm-up when the user returns from settings.
 /// </summary>
 public sealed class WarmUpExplanationService(ISettings settings)
 {
