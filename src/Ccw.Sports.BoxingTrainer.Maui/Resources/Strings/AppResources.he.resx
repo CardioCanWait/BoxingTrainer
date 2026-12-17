@@ -1306,7 +1306,7 @@
   </data>
   <data name="WarmUpExplanationSwitch" xml:space="preserve">
     <value>הסבר על מבנה האימון</value>
-    <comment>Label of a settings switch: whether the coach explains how a workout works. ccw-localization-max-chars: 32</comment>
+    <comment>Compact label for a switch in workout settings and on the active workout warm-up screen: whether the coach explains how the workout works. Keep within 32 characters. ccw-localization-max-chars: 32</comment>
   </data>
   <data name="WarmUpExplanationHint" xml:space="preserve">
     <value>המאמן מסביר זאת בזמן החימום.</value>
