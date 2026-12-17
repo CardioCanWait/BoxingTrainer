@@ -21,6 +21,11 @@ public sealed class LiveVoiceSettingsTests
 
     private static WorkoutPlan Plan(params DrillPlan[] drills) => WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 12, 0, drills)]);
 
+    private static WorkoutPlan TwoRoundPlan() => WorkoutPlanFixtures.Workout([
+        WorkoutPlanFixtures.Round("r1", 12, 0, Call("a")),
+        WorkoutPlanFixtures.Round("r2", 12, 0, Call("b")),
+    ]);
+
     private static (ExecutionTestRig Rig, CommandSpacingService Spacing, VoiceSpeedService Speed) Open(int voiceSpeed)
     {
         var spacing = new CommandSpacingService(new InMemorySettings());
@@ -64,7 +69,30 @@ public sealed class LiveVoiceSettingsTests
     }
 
     [Test]
-    public async Task NoSavedVoiceSpeed_KeepsTheUsualSpeed()
+    public async Task OtherCuesUseTenPointsBelowVoiceSpeed_AndRefreshForTheNextRound()
+    {
+        var (rig, spacing, speed) = Open(130);
+        var run = rig.Engine.Handle(new StartWorkoutCommand(TwoRoundPlan()));
+        while (!rig.Plays("jab").Any())
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10));
+        }
+
+        speed.Handle(new SaveVoiceSpeedCommand(135));
+        var applied = rig.SettingsRefresh.Handle(new RefreshWorkoutSettingsCommand());
+        await rig.PumpUntilDone(run, Limit, TimeSpan.FromMilliseconds(10));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(applied, Is.True);
+            Assert.That(rig.Plays("round-start").Single().Speed, Is.EqualTo(PureSpeechSpeed.OtherCues(130)));
+            Assert.That(rig.Plays("last-round").Single().Speed, Is.EqualTo(PureSpeechSpeed.OtherCues(135)));
+            Assert.That(rig.Plays("jab").First().Speed, Is.EqualTo(PureSpeechSpeed.Commands(100, 130)));
+        });
+    }
+
+    [Test]
+    public async Task TestRigExplicitMinimumSpeed_KeepsCommandsAtNormalSpeed()
     {
         var rig = new ExecutionTestRig();
 
@@ -83,7 +111,7 @@ public sealed class LiveVoiceSettingsTests
             await rig.Pump(TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10));
         }
 
-        speed.Handle(new SaveVoiceSpeedCommand(150));
+        speed.Handle(new SaveVoiceSpeedCommand(135));
         spacing.Handle(new SaveCommandSpacingCommand(300));
         var applied = rig.SettingsRefresh.Handle(new RefreshWorkoutSettingsCommand());
         await rig.PumpUntilDone(run, Limit, TimeSpan.FromMilliseconds(10));
@@ -93,7 +121,7 @@ public sealed class LiveVoiceSettingsTests
         {
             Assert.That(applied, Is.True);
             Assert.That(jabs[0].Speed, Is.EqualTo(PureSpeechSpeed.Commands(100)), "the command being spoken keeps the speed it started with");
-            Assert.That(jabs[^1].Speed, Is.EqualTo(PureSpeechSpeed.Commands(100, 150)), "later commands use the new speed");
+            Assert.That(jabs[^1].Speed, Is.EqualTo(PureSpeechSpeed.Commands(100, 135)), "later commands use the new speed");
             Assert.That(jabs, Has.Length.GreaterThan(1));
         });
     }

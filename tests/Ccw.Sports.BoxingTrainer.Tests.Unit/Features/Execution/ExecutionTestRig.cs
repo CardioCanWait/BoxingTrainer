@@ -65,20 +65,21 @@ internal sealed class ExecutionTestRig
     }
 
     /// <summary>Creates a rig whose engine reads the saved pause and voice speed from <paramref name="spacing"/> and <paramref name="voiceSpeed"/> and whose <see cref="SettingsRefresh"/> applies later changes.</summary>
-    public static ExecutionTestRig WithVoiceSettings(CommandSpacingService spacing, VoiceSpeedService voiceSpeed) =>
-        new(null, null, new Dictionary<string, int>(), [], commandSpacing: spacing, voiceSpeed: voiceSpeed);
+    public static ExecutionTestRig WithVoiceSettings(CommandSpacingService spacing, VoiceSpeedService voiceSpeed, InMemorySettings? voiceSettings = null) =>
+        new(null, null, new Dictionary<string, int>(), [], commandSpacing: spacing, voiceSpeed: voiceSpeed, voiceSettings: voiceSettings);
 
     /// <summary>Creates the rig with the warm-up explanation, switched on unless <paramref name="explanation"/> says otherwise.</summary>
     public static ExecutionTestRig WithWarmUpExplanation(IReadOnlyDictionary<string, int>? milliseconds = null, WarmUpExplanationService? explanation = null, string? missing = null, FighterStanceService? stance = null, bool everyTone = false) =>
         new(null, stance, milliseconds ?? new Dictionary<string, int>(), missing is null ? [] : [missing], everyTone, explanation ?? new(new InMemorySettings()));
 
-    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack, bool everyTone = false, WarmUpExplanationService? explanation = null, AudioFragmentKey[]? recorded = null, CommandSpacingService? commandSpacing = null, VoiceSpeedService? voiceSpeed = null)
+    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack, bool everyTone = false, WarmUpExplanationService? explanation = null, AudioFragmentKey[]? recorded = null, CommandSpacingService? commandSpacing = null, VoiceSpeedService? voiceSpeed = null, InMemorySettings? voiceSettings = null)
     {
         Clock = new VirtualAudioClock();
         var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds, everyTone, recorded ?? []);
         Player = new MockAudioPlayer(manifest, Clock);
         var manifests = Manifests(manifest);
-        Audio = new AudioInstructionService(Player, manifests, Clock);
+        Voices = voiceSettings is null ? null : new VoiceSelectionService(voiceSettings, manifests);
+        Audio = new AudioInstructionService(Player, manifests, Clock, Voices);
         History = new FailableHistoryPort();
         Checkpoints = new InMemoryCheckpointPort();
         AudioSession = new RecordingAudioSession();
@@ -102,6 +103,8 @@ internal sealed class ExecutionTestRig
     private IAudioManifestPort Manifests(AudioManifest manifest)
     {
         var manifests = Substitute.For<IAudioManifestPort>();
+        manifests.ListVoicesAsync(Arg.Any<CancellationToken>()).Returns(_ => ValueTask.FromResult<IReadOnlyList<VoicePackInfo>>(
+            [new VoicePackInfo(manifest.VoiceId, "Test voice", "en-US")]));
         manifests.GetManifestAsync(Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(_ => Interlocked.Exchange(ref _failingLookups, 0) == 0
             ? ValueTask.FromResult(manifest)
             : throw new InvalidOperationException("voice pack unreadable"));
@@ -152,6 +155,8 @@ internal sealed class ExecutionTestRig
     public WorkoutRecoveryService Recovery { get; }
 
     public MockAudioPlayer Player { get; }
+
+    public VoiceSelectionService? Voices { get; }
 
     public AudioInstructionService Audio { get; }
 

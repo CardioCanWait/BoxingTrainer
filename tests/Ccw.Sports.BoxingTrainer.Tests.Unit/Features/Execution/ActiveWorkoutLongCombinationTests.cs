@@ -28,7 +28,7 @@ public sealed class ActiveWorkoutLongCombinationTests
     public void SetUp()
     {
         AppResources.Culture = CultureInfo.InvariantCulture;
-        _rig = ExecutionTestRig.WithWarmUpExplanation();
+        _rig = new ExecutionTestRig();
         var navigation = Substitute.For<IAppNavigationService>();
         _launcher = new WorkoutLaunchService(navigation, new UserPreferencesService(new InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>());
         var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry), _rig.SettingsRefresh);

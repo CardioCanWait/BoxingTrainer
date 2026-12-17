@@ -36,6 +36,18 @@ internal sealed class WarmUpExplanation
         }
     }
 
+    /// <summary>Whether remaining explanation parts may be spoken.</summary>
+    public bool IsEnabled
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _enabled;
+            }
+        }
+    }
+
     /// <summary>Enables or suppresses explanation playback while preserving the current position.</summary>
     public void SetEnabled(bool enabled)
     {

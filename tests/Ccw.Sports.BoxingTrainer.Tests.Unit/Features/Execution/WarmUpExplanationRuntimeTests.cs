@@ -182,6 +182,89 @@ public sealed class WarmUpExplanationRuntimeTests
     }
 
     [Test]
+    public async Task DisablingDuringAnExplanation_CancelsTheCurrentPartAndSuppressesRemainingParts()
+    {
+        var explanation = new WarmUpExplanationService(new InMemorySettings());
+        var rig = ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 4000 }, explanation: explanation);
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(2)));
+        await rig.PumpUntilCue(Parts[0], run, TimeSpan.FromSeconds(10));
+
+        explanation.Handle(new SaveWarmUpExplanationCommand(false));
+        rig.SettingsRefresh.Handle(new RefreshWorkoutSettingsCommand());
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Plays(Parts[0]).Single().Cancelled, Is.True);
+            Assert.That(Told(rig), Is.EqualTo(new[] { Parts[0] }));
+            Assert.That(TimeCallsInTheWarmUp(rig), Is.Not.Empty);
+        });
+    }
+
+    [Test]
+    public async Task DisablingDuringSettingsPause_DoesNotReplayAnInterruptedPartAfterResume()
+    {
+        var explanation = new WarmUpExplanationService(new InMemorySettings());
+        var rig = ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 4000 }, explanation: explanation);
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(2)));
+        await rig.PumpUntilCue(Parts[0], run, TimeSpan.FromSeconds(10));
+
+        rig.Control.Handle(new PauseWorkoutCommand());
+        explanation.Handle(new SaveWarmUpExplanationCommand(false));
+        rig.SettingsRefresh.Handle(new RefreshWorkoutSettingsCommand());
+        rig.Control.Handle(new ResumeWorkoutCommand());
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(rig.Plays(Parts[0]).Single().Cancelled, Is.True);
+        Assert.That(Told(rig), Is.EqualTo(new[] { Parts[0] }));
+    }
+
+    [Test]
+    public async Task DisablingAndReEnabling_ResumesFromTheNextUntoldPart()
+    {
+        var explanation = new WarmUpExplanationService(new InMemorySettings());
+        var rig = ExecutionTestRig.WithWarmUpExplanation(explanation: explanation);
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(3)));
+        await rig.PumpUntilCue(Parts[0], run, TimeSpan.FromSeconds(10));
+        while (rig.Plays(Parts[0]).First().End is null)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(50));
+        }
+
+        await ExecutionTestRig.Settle();
+        await rig.Pump(TimeSpan.FromMilliseconds(100));
+        explanation.Handle(new SaveWarmUpExplanationCommand(false));
+        rig.SettingsRefresh.Handle(new RefreshWorkoutSettingsCommand());
+        while (rig.Plays("thirty-seconds-start").Count() < 2)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(50));
+        }
+
+        explanation.Handle(new SaveWarmUpExplanationCommand(true));
+        rig.SettingsRefresh.Handle(new RefreshWorkoutSettingsCommand());
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(Told(rig), Is.EqualTo(Parts.Take(5)));
+    }
+
+    [Test]
+    public async Task SettingOffDuringTheLeadIn_IsAppliedWhenWarmUpBegins()
+    {
+        var explanation = new WarmUpExplanationService(new InMemorySettings());
+        var rig = ExecutionTestRig.WithWarmUpExplanation(explanation: explanation);
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(2)));
+        await rig.PumpUntilCue("get-ready", run, TimeSpan.FromSeconds(10));
+        Assert.That(rig.Control.Handle(new PauseWorkoutCommand()), Is.True);
+
+        explanation.Handle(new SaveWarmUpExplanationCommand(false));
+        rig.SettingsRefresh.Handle(new RefreshWorkoutSettingsCommand());
+        rig.Control.Handle(new ResumeWorkoutCommand());
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.That(Told(rig), Is.Empty);
+    }
+
+    [Test]
     public async Task APartThatEndsLate_DelaysNeitherAlmostThereNorTheNextExercise()
     {
         var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 22000 }), Plan(2));

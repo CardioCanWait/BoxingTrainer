@@ -9,6 +9,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
@@ -21,6 +22,23 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Audio;
 [TestFixture]
 public sealed class VoiceSelectionTests
 {
+    private ExecutionTestRig _sampleRig = null!;
+    private VoiceSpeedService _sampleVoiceSpeed = null!;
+    private CommandSpacingService _sampleSpacing = null!;
+    private VoiceSampleService _pausedSample = null!;
+
+    [SetUp]
+    public void SetUpPausedSample()
+    {
+        var settings = new InMemorySettings();
+        settings.Values[VoiceCueSettingsKeys.Voice] = "test-voice";
+        _sampleVoiceSpeed = new VoiceSpeedService(settings);
+        _sampleVoiceSpeed.Handle(new SaveVoiceSpeedCommand(135));
+        _sampleSpacing = new CommandSpacingService(settings);
+        _sampleRig = ExecutionTestRig.WithVoiceSettings(_sampleSpacing, _sampleVoiceSpeed, settings);
+        _pausedSample = new VoiceSampleService(_sampleRig.Audio, new VoiceCueStyleService(new InMemorySettings()), _sampleRig.Registry, _sampleSpacing, _sampleVoiceSpeed);
+    }
+
     private static IAudioManifestPort TwoVoices()
     {
         var manifests = Substitute.For<IAudioManifestPort>();
@@ -136,23 +154,31 @@ public sealed class VoiceSelectionTests
     [Test]
     public async Task Sample_PlaysWhilePausedAndIsStoppedBeforeTheWorkoutResumesAudio()
     {
-        var rig = new ExecutionTestRig();
-        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry, new CommandSpacingService(new InMemorySettings()));
-        var run = rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout(
+        var run = _sampleRig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout(
             [WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d", DrillExecutionMode.TimedSelfPacedRepetition, 20))])));
-        await rig.Pump(TimeSpan.FromSeconds(1));
-        Assert.That(rig.Control.Handle(new PauseWorkoutCommand()), Is.True);
+        await _sampleRig.Pump(TimeSpan.FromSeconds(1));
+        Assert.That(_sampleRig.Control.Handle(new PauseWorkoutCommand()), Is.True);
 
-        var samplePlayback = sample.Handle(new PlayVoiceSampleCommand());
-        await rig.Pump(TimeSpan.FromMilliseconds(100));
-        Assert.That(rig.Control.Handle(new ResumeWorkoutCommand()), Is.True);
+        var sampleStart = _sampleRig.Player.Plays.Count;
+        var samplePlayback = _pausedSample.Handle(new PlayVoiceSampleCommand());
+        for (var i = 0; i < 50 && _sampleRig.Player.Plays.Count == sampleStart; i++)
+        {
+            await _sampleRig.Pump(TimeSpan.FromMilliseconds(10));
+        }
+
+        var selectedVoicePlayback = _sampleRig.Player.Plays.Skip(sampleStart).ToArray();
+        Assert.That(_sampleRig.Control.Handle(new ResumeWorkoutCommand()), Is.True);
         await samplePlayback;
-        await rig.PumpUntilDone(run, TimeSpan.FromMinutes(1));
+        await _sampleRig.PumpUntilDone(run, TimeSpan.FromMinutes(1));
 
         Assert.Multiple(() =>
         {
-            Assert.That(rig.Plays("jab").Any(play => play.Cancelled), Is.True, "resume cancels the paused-screen sample");
-            Assert.That(rig.Player.OverlapDetected, Is.False, "the sample never overlaps a workout cue");
+            Assert.That(_sampleRig.Voices?.SelectedVoiceId, Is.EqualTo("test-voice"));
+            Assert.That(selectedVoicePlayback, Is.Not.Empty);
+            Assert.That(selectedVoicePlayback.All(play => play.VoiceId == "test-voice" && play.Speed == PureSpeechSpeed.Commands(100, 135)), Is.True,
+                "the sample uses the saved voice and speed while the run is paused");
+            Assert.That(_sampleRig.Plays("jab").Any(play => play.Cancelled), Is.True, "resume cancels the paused-screen sample");
+            Assert.That(_sampleRig.Player.OverlapDetected, Is.False, "the sample never overlaps a workout cue");
         });
     }
 

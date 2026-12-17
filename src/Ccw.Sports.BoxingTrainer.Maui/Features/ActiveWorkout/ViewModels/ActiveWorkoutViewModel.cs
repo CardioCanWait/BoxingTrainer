@@ -47,9 +47,9 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private bool _settingsOpen;
     private bool _pausedForSettings;
     private bool _syncingWarmUpExplanation;
+    private bool _savedWarmUpExplanation;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
     private bool warmUpExplanationEnabled = true;
 
     [ObservableProperty]
@@ -150,7 +150,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         _logger = logger;
         _time = time;
         _warmUpExplanation = warmUpExplanation;
-        WarmUpExplanationEnabled = warmUpExplanation?.Handle(new GetWarmUpExplanationQuery()) ?? true;
+        _savedWarmUpExplanation = warmUpExplanation?.Handle(new GetWarmUpExplanationQuery()) ?? true;
+        WarmUpExplanationEnabled = _savedWarmUpExplanation;
     }
 
     /// <summary>True while the live controls (pause, pace, skip, end) are offered: a workout is loaded and has not ended or failed.</summary>
@@ -291,7 +292,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
         var live = snapshot.State is WorkoutExecutionState.Active or WorkoutExecutionState.Resting;
         Headline = _texts.Headline(snapshot, _plan);
-        IsWarmUp = snapshot.BlockKind == WorkoutBlockKind.WarmUp && snapshot.State is WorkoutExecutionState.Active or WorkoutExecutionState.Paused;
+        var effectiveState = snapshot.State == WorkoutExecutionState.Paused ? snapshot.PausedFrom : snapshot.State;
+        IsWarmUp = snapshot.BlockKind == WorkoutBlockKind.WarmUp && effectiveState == WorkoutExecutionState.Active;
         Detail = _texts.Detail(snapshot, _plan);
         ClockText = snapshot.State == WorkoutExecutionState.Preparing
             ? string.Empty
@@ -482,7 +484,27 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         }
 
         _logger.Info(LogCategory, "UserAction: ToggleWarmUpExplanation");
-        _warmUpExplanation.Handle(new SaveWarmUpExplanationCommand(value));
+        try
+        {
+            _warmUpExplanation.Handle(new SaveWarmUpExplanationCommand(value));
+            _savedWarmUpExplanation = value;
+        }
+        catch (Exception exception)
+        {
+            _logger.Error(LogCategory, "Saving the warm-up explanation choice failed.", exception);
+            _syncingWarmUpExplanation = true;
+            try
+            {
+                WarmUpExplanationEnabled = _savedWarmUpExplanation;
+            }
+            finally
+            {
+                _syncingWarmUpExplanation = false;
+            }
+
+            return;
+        }
+
         _workout.RefreshSettings();
     }
 
@@ -494,6 +516,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         }
 
         var saved = _warmUpExplanation.Handle(new GetWarmUpExplanationQuery());
+        _savedWarmUpExplanation = saved;
         if (WarmUpExplanationEnabled == saved)
         {
             return;

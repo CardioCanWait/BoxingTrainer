@@ -80,6 +80,7 @@ internal sealed class WorkoutRun
     private readonly FighterStance _stance;
     private readonly Action _workoutOver;
     private readonly WarmUpExplanation _explanation;
+    private CancellationTokenSource? _warmUpExplanationPlayback;
     private TimeSpan _commandSpacing;
     private int _voiceSpeedPercent;
     private const int PartsPerExercise = 2;
@@ -228,9 +229,11 @@ internal sealed class WorkoutRun
     {
         lock (_gate)
         {
-            if (_blockKind == WorkoutBlockKind.WarmUp)
+            _explanation.SetEnabled(enabled);
+            SignalWake();
+            if (!enabled)
             {
-                _explanation.SetEnabled(enabled);
+                _warmUpExplanationPlayback?.Cancel();
             }
         }
     }
@@ -312,8 +315,6 @@ internal sealed class WorkoutRun
 
             _stopRequested = false;
             _pausedByStopRequest = false;
-            // A voice sample can play on the shared queue while this run is paused in settings. Stop it before the run can enqueue its next cue.
-            _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
             snapshot = BuildSnapshot();
         }
 
@@ -519,6 +520,8 @@ internal sealed class WorkoutRun
             _clock.Start();
         }
 
+        // A voice sample can play on the shared queue while this run is paused in settings. Cancel it before waking the run's continuations.
+        _audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
         _resumed.TrySetResult();
         SignalWake();
         return true;
@@ -1260,7 +1263,7 @@ internal sealed class WorkoutRun
         var called = false;
         while (!IsSkipRequested())
         {
-            await GateAsync();
+            await GateAsync(_ct);
             await HoldForImminentMarkAsync();
             // Built for every call, so a switch between names and numbers applies to the next one.
             var style = CueStyle;
@@ -1779,7 +1782,7 @@ internal sealed class WorkoutRun
     {
         var told = 0;
         var at = announced + BeforeFirstPart;
-        while (told < PartsPerExercise && _explanation.Next is { } part)
+        while (_explanation.IsEnabled && told < PartsPerExercise && _explanation.Next is { } part)
         {
             // The wording is chosen first, so the length checked is the length of what is spoken.
             var words = await _audio.Handle(new ChooseTakesQuery(Toned([part])), _ct);
@@ -1797,7 +1800,39 @@ internal sealed class WorkoutRun
             }
 
             await WaitUntilAsync(at);
-            if (!await SpeakWholeAsync(words, latestStart))
+            if (!_explanation.IsEnabled)
+            {
+                break;
+            }
+
+            using var playback = CancellationTokenSource.CreateLinkedTokenSource(_ct);
+            lock (_gate)
+            {
+                if (!_explanation.IsEnabled)
+                {
+                    break;
+                }
+
+                _warmUpExplanationPlayback = playback;
+            }
+
+            bool spoke;
+            try
+            {
+                spoke = await SpeakWholeAsync(words, latestStart, playback.Token);
+            }
+            finally
+            {
+                lock (_gate)
+                {
+                    if (ReferenceEquals(_warmUpExplanationPlayback, playback))
+                    {
+                        _warmUpExplanationPlayback = null;
+                    }
+                }
+            }
+
+            if (!spoke)
             {
                 break;
             }
@@ -1811,14 +1846,30 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Speaks a cue that has to start by <paramref name="latestStart"/>, again after a pause cut it off; true when it was said to its end.</summary>
-    private async Task<bool> SpeakWholeAsync(IReadOnlyList<AudioFragmentKey> words, TimeSpan latestStart)
+    private async Task<bool> SpeakWholeAsync(IReadOnlyList<AudioFragmentKey> words, TimeSpan latestStart, CancellationToken cancellationToken)
     {
-        while (Elapsed <= latestStart && !IsSkipRequested())
+        while (_explanation.IsEnabled && Elapsed <= latestStart && !IsSkipRequested())
         {
-            var (result, pausedMeanwhile) = await SpeakOnceAsync(words, AudioCuePriority.Normal, default, () => Elapsed <= latestStart && !IsSkipRequested());
+            (AudioCueResult Result, bool PausedMeanwhile) spoken;
+            try
+            {
+                spoken = await SpeakOnceAsync(words, AudioCuePriority.Normal, default,
+                    () => _explanation.IsEnabled && Elapsed <= latestStart && !IsSkipRequested(), cancellationToken: cancellationToken);
+            }
+            catch (OperationCanceledException) when (!_ct.IsCancellationRequested && !_explanation.IsEnabled)
+            {
+                return false;
+            }
+
+            var (result, pausedMeanwhile) = spoken;
             if (result.Outcome == AudioCueOutcome.Played)
             {
                 return true;
+            }
+
+            if (cancellationToken.IsCancellationRequested || !_explanation.IsEnabled)
+            {
+                return false;
             }
 
             if (!(result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
@@ -1858,13 +1909,13 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Queues a cue unless the workout is paused, in which case it is reported as cancelled without reaching the audio scheduler.</summary>
-    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay, TimeSpan fragmentGap = default, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null, double? speed = null)
+    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay, TimeSpan fragmentGap = default, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null, double? speed = null, CancellationToken? cancellationToken = null)
     {
         lock (_gate)
         {
             return _state == WorkoutExecutionState.Paused
                 ? Task.FromResult(AudioCueResult.Of(AudioCueOutcome.Cancelled))
-                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay, fragmentGap, startCondition, fragmentStarted, speed ?? PureSpeechSpeed.OtherCues(VoiceSpeedPercent)), _ct);
+                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay, fragmentGap, startCondition, fragmentStarted, speed ?? PureSpeechSpeed.OtherCues(VoiceSpeedPercent)), cancellationToken ?? _ct);
         }
     }
 
@@ -1929,10 +1980,12 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Speaks a cue once, waiting first for a pending resume, and reports whether a pause happened while it was queued or spoken.</summary>
-    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null, Func<int, WorkoutExecutionSnapshot?>? fragmentStarted = null, double? speed = null)
+    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null, Func<int, WorkoutExecutionSnapshot?>? fragmentStarted = null, double? speed = null, CancellationToken? cancellationToken = null)
     {
         _ct.ThrowIfCancellationRequested();
-        await GateAsync();
+        var cueCancellation = cancellationToken ?? _ct;
+        cueCancellation.ThrowIfCancellationRequested();
+        await GateAsync(cueCancellation);
         var pausesBefore = 0;
         Task<AudioCueResult> cue = null!;
         var enqueueInProgress = fragmentStarted is not null;
@@ -1971,7 +2024,7 @@ internal sealed class WorkoutRun
             try
             {
                 pausesBefore = _pauseCount;
-                cue = Enqueue(fragments, priority, null, fragmentGap, startCondition, callback, speed);
+                cue = Enqueue(fragments, priority, null, fragmentGap, startCondition, callback, speed, cueCancellation);
             }
             finally
             {
@@ -2003,11 +2056,11 @@ internal sealed class WorkoutRun
         }
     }
 
-    private Task GateAsync()
+    private Task GateAsync(CancellationToken cancellationToken)
     {
         lock (_gate)
         {
-            return _state == WorkoutExecutionState.Paused ? _resumed.Task.WaitAsync(_ct) : Task.CompletedTask;
+            return _state == WorkoutExecutionState.Paused ? _resumed.Task.WaitAsync(cancellationToken) : Task.CompletedTask;
         }
     }
 
@@ -2030,7 +2083,7 @@ internal sealed class WorkoutRun
     private async Task WaitStepAsync(TimeSpan? target, Task? alsoWaitFor)
     {
         _ct.ThrowIfCancellationRequested();
-        await GateAsync();
+        await GateAsync(_ct);
         Task wake;
         TimeSpan remaining = Timeout.InfiniteTimeSpan;
         lock (_gate)
