@@ -298,9 +298,13 @@ public sealed class ActiveWorkoutViewModelTests
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
 
         Assert.That(_sut.IsFinished, Is.True);
+        Assert.That(_sut.CanOpenSettings, Is.True, "settings remain available on the completed workout page");
         Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
         Assert.That(_sut.Summary.HistoryEntryId, Is.Not.Null.And.Not.Empty);
         Assert.That(_sut.Headline, Is.EqualTo("Workout complete"));
+
+        await _sut.OpenSettingsCommand.ExecuteAsync(null);
+        await _navigation.Received(1).NavigateToTrainingSettingsAsync();
     }
 
     private Task<int> Finish(Task load) => _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);

@@ -164,8 +164,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     /// <summary>Whether the button that switches between names and numbers is offered: a run is under way and the live controls are shown.</summary>
     public bool CanSwitchCueStyle => ShowControls && IsRunUnderWay;
 
-    /// <summary>Whether settings can open without hiding a workout that has not started yet or cutting off its closing announcement.</summary>
-    public bool CanOpenSettings => ShowControls && IsRunUnderWay;
+    /// <summary>Whether settings can open during a run or from its completed workout page, without interrupting the closing announcement.</summary>
+    public bool CanOpenSettings => (ShowControls && IsRunUnderWay) || IsFinished;
 
     /// <summary>Whether the explanation preference can be changed during the warm-up phase.</summary>
     public bool ShowWarmUpExplanation => ShowControls && IsWarmUp && _warmUpExplanation is not null;

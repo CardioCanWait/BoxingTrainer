@@ -76,9 +76,9 @@ public sealed class ActiveWorkoutWarmUpExplanationTests
 
         Assert.That(_sut.ShowWarmUpExplanation, Is.False);
         await Finish(load);
-        Assert.That(_sut.CanOpenSettings, Is.False, "settings are hidden during the closing announcement");
+        Assert.That(_sut.CanOpenSettings, Is.True, "settings remain available after the workout ends");
         await _sut.OpenSettingsCommand.ExecuteAsync(null);
-        _ = _navigation.DidNotReceive().NavigateToTrainingSettingsAsync();
+        await _navigation.Received(1).NavigateToTrainingSettingsAsync();
     }
 
     [Test]
