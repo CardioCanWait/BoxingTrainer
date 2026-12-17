@@ -307,6 +307,22 @@ public sealed class ActiveWorkoutViewModelTests
         await _navigation.Received(1).NavigateToTrainingSettingsAsync();
     }
 
+    [Test]
+    public async Task SettingsStayHiddenDuringTheClosingAnnouncement()
+    {
+        var load = await StartAsync();
+        for (var i = 0; i < 600 && !_rig.Plays("workout-complete").Any(play => play.End is null); i++)
+        {
+            await _rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        Assert.That(_sut.IsFinished, Is.False);
+        Assert.That(_sut.CanOpenSettings, Is.False);
+        await _sut.OpenSettingsCommand.ExecuteAsync(null);
+        _ = _navigation.DidNotReceive().NavigateToTrainingSettingsAsync();
+        await Finish(load);
+    }
+
     private Task<int> Finish(Task load) => _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
 
     [Test]
@@ -323,6 +339,13 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
         Assert.That(_sut.Headline, Is.EqualTo("Workout ended"));
         Assert.That(_sut.ShowControls, Is.False);
+        Assert.That(_sut.CanOpenSettings, Is.True);
+
+        await _sut.OpenSettingsCommand.ExecuteAsync(null);
+        await _navigation.Received(1).NavigateToTrainingSettingsAsync();
+        _sut.ResumeAfterSettingsCommand.Execute(null);
+        await _sut.OpenSettingsCommand.ExecuteAsync(null);
+        await _navigation.Received(2).NavigateToTrainingSettingsAsync();
     }
 
     [Test]

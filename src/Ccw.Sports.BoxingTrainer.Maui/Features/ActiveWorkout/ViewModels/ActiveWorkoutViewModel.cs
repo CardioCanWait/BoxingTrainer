@@ -21,7 +21,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels;
 /// <summary>
 /// View model of the active workout screen. It starts the plan handed over through <see cref="WorkoutLaunchService"/> on the execution engine (through
 /// <see cref="ActiveWorkoutCoordinator"/>), shows what the engine reports (status headline, countdown, current combination, pace) and forwards the large
-/// Pause/Resume, Slower, Faster, Skip and names-or-numbers buttons and the settings cogwheel (which pauses the workout while the training settings are open and resumes it, with the changed settings applied, when the workout screen returns), and on leaving opens the feedback survey for a workout that was really taken. The countdown is read live from the engine several times a second, and also whenever the engine reports a
+/// Pause/Resume, Slower, Faster, Skip and names-or-numbers buttons and the settings cogwheel (which pauses the workout while the training settings are open and resumes it, with the changed settings applied, when the workout screen returns, and remains available on a finished summary page). During warm-up it exposes the saved explanation preference for the current run. On leaving it opens the feedback survey for a workout that was really taken. The countdown is read live from the engine several times a second, and also whenever the engine reports a
 /// change, so state changes appear at once. Values are always assigned on the thread that created the view model (the UI thread in the app).
 /// </summary>
 public partial class ActiveWorkoutViewModel : ObservableObject
