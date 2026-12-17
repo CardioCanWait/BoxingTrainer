@@ -319,7 +319,7 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.IsFinished, Is.False);
         Assert.That(_sut.CanOpenSettings, Is.False);
         await _sut.OpenSettingsCommand.ExecuteAsync(null);
-        _ = _navigation.DidNotReceive().NavigateToTrainingSettingsAsync();
+        await _navigation.DidNotReceive().NavigateToTrainingSettingsAsync();
         await Finish(load);
     }
 

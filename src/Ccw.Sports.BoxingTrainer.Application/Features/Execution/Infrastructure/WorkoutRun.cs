@@ -27,7 +27,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// Disabling explanation cancels its current part; re-enabling takes effect at the next warm-up exercise. The configured coach voice speed scales commands with
 /// pace, while other spoken cues use ten percentage points less with a 100% minimum. Waiting code wakes on every state change so it can re-evaluate. Every state change goes through
 /// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
-/// all mutable state is guarded by one lock.
+/// run state is guarded by the run lock, and the warm-up explanation cursor guards its own state.
 /// </summary>
 internal sealed class WorkoutRun
 {
