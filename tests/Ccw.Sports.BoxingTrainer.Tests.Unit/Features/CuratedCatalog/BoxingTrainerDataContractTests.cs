@@ -105,6 +105,27 @@ public sealed class BoxingTrainerDataContractTests
     }
 
     [Test]
+    public async Task ReplacementBoxingBeginner_RemainsAvailableOfflineAfterSync()
+    {
+        var source = SourceFromSample();
+        var service = new CuratedCatalogService(source, new InMemoryCuratedCache());
+
+        var sync = await service.Handle(new SyncCuratedCatalogCommand());
+        source.Online = false;
+        var offlineSync = await service.Handle(new SyncCuratedCatalogCommand());
+        var workouts = await service.Handle(new GetCuratedWorkoutsQuery());
+        var beginner = workouts.Single(workout => workout.Plan.Id == "boxing-beginner");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sync.Problems, Is.Empty);
+            Assert.That(offlineSync.Outcome, Is.EqualTo(CuratedCatalogSyncOutcome.Offline));
+            Assert.That(beginner.Version, Is.EqualTo(10));
+            Assert.That(beginner.Plan.Rounds, Is.Not.Empty);
+        });
+    }
+
+    [Test]
     public async Task EveryPublishedCall_PreservesLegacyOrCurrentSlotTiming()
     {
         var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());

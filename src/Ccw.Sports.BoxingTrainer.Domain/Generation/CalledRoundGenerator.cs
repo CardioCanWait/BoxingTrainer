@@ -46,7 +46,6 @@ public sealed class CalledRoundGenerator
         var flow = new CalledFlowGenerator(_options, firstRound);
 
         var mandatory = _options.Emphasis.MandatoryIds
-            .Where(id => id != "step-back")
             .Select(_options.Matrix.Get)
             .ToList();
         var required = new Queue<TechniqueDefinition>(mandatory.Where(t => t.Category != TechniqueCategory.Conditioning));

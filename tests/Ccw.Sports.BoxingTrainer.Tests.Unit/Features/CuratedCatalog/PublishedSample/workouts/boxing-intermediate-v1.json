@@ -464,12 +464,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "middle"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -499,12 +493,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "middle"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -2924,12 +2912,6 @@
                 "category": "punch",
                 "limb": "leadHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -2959,12 +2941,6 @@
                 "category": "punch",
                 "limb": "leadHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },

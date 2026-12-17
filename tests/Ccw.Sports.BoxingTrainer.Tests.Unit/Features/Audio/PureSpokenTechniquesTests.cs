@@ -94,7 +94,7 @@ public sealed class PureSpokenTechniquesTests
 
     [Test]
     public void Names_DefenceBeforeFirstSidedTechnique_StillExplicit() =>
-        Assert.That(Names(TechniqueCueStyle.Names, "slip", "step-back", "lead-hook"), Is.EqualTo(new[] { "technique.slip", "technique.step-back", "technique.left-hook" }));
+        Assert.That(Names(TechniqueCueStyle.Names, "slip", "lead-hook"), Is.EqualTo(new[] { "technique.slip", "technique.left-hook" }));
 
     [Test]
     public void Names_SidestepDoesNotChangeTrackedSide()

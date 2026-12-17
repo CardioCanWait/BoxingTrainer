@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 20,
+  "catalogVersion": 21,
   "workouts": [
     {
       "id": "boxing-aerobic",
-      "version": 2,
-      "path": "workouts/boxing-aerobic-v2.json",
-      "sha256": "fe275503c76c035755062cb9d8862441c811b03d38c1f76ba6e27c0b2471f3d9",
-      "sizeBytes": 173902
+      "version": 3,
+      "path": "workouts/boxing-aerobic-v3.json",
+      "sha256": "6d4bce2d162a6c992d41848ecfe991bd2c3e68fe22ccdc2c2341d2749de2d951",
+      "sizeBytes": 167530
     },
     {
       "id": "boxing-bag-combination-progressions",
@@ -18,10 +18,10 @@
     },
     {
       "id": "boxing-beginner",
-      "version": 9,
-      "path": "workouts/boxing-beginner-v9.json",
-      "sha256": "2430b38e29c0fc00ccc86f8854ee02886010603dddca0b6d428c6405fc00f2a6",
-      "sizeBytes": 167376
+      "version": 10,
+      "path": "workouts/boxing-beginner-v10.json",
+      "sha256": "9f2d7fd0eef69a0fba951fcfce33e44e0a8738d40973040ae8d515197388f0ae",
+      "sizeBytes": 163659
     },
     {
       "id": "boxing-hiit",
@@ -53,10 +53,10 @@
     },
     {
       "id": "kickboxing-beginner",
-      "version": 10,
-      "path": "workouts/kickboxing-beginner-v10.json",
-      "sha256": "01a7b4ec0bfd7f8f268649ae385dc713cddea18889818eb2a4cbe09d983c2ea5",
-      "sizeBytes": 166306
+      "version": 11,
+      "path": "workouts/kickboxing-beginner-v11.json",
+      "sha256": "4adcbb803e8f259db710499056e055a95a85ffb0eee5463060c5475d04e40a50",
+      "sizeBytes": 165594
     },
     {
       "id": "kickboxing-hiit",
@@ -67,10 +67,10 @@
     },
     {
       "id": "kickboxing-intermediate",
-      "version": 9,
-      "path": "workouts/kickboxing-intermediate-v9.json",
-      "sha256": "7bf828605ff34dcb172fc3584aa7712f57c2a090010ec8d100075ff5506c52e6",
-      "sizeBytes": 173706
+      "version": 10,
+      "path": "workouts/kickboxing-intermediate-v10.json",
+      "sha256": "ffd4d1c3c8cccfff54bbc86edf568219e045dd2d04fc53b299cec7523fe54954",
+      "sizeBytes": 170520
     },
     {
       "id": "muay-thai-aerobic",

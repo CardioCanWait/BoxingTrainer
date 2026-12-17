@@ -206,7 +206,6 @@ public sealed class CalledFlowGenerator
         _options.Emphasis.IsAllowed(technique.Id)
         && technique.Category is not (TechniqueCategory.Conditioning or TechniqueCategory.WarmUp or TechniqueCategory.CoolDown)
         && technique.StanceEffect != StanceEffect.Changes
-        && technique.Id != "step-back"
         && (technique.IsStrike || Defences.Contains(technique.Id) || technique.Id is "pivot"
             || _options.Emphasis.Get(technique.Id) == TechniqueEmphasis.Mandatory);
 
@@ -295,13 +294,10 @@ public sealed class CalledFlowGenerator
         }
 
         // Combinations should usually open from range: with the jab, or else the cross.
-        if (_firstRound && previous is null && technique.Category == TechniqueCategory.Punch)
+        if (previous is null && technique.Category == TechniqueCategory.Punch)
         {
-            weight = technique.Id switch { "jab" => weight * 8, "cross" => weight * 4, _ => weight / 3 };
-        }
-        else if (previous is null && technique.Category == TechniqueCategory.Punch)
-        {
-            weight = technique.Id switch { "jab" => weight * 4, "cross" => weight, _ => weight / 3 };
+            var (jabMultiplier, crossMultiplier) = _firstRound ? (8, 4) : (4, 1);
+            weight = technique.Id switch { "jab" => weight * jabMultiplier, "cross" => weight * crossMultiplier, _ => weight / 3 };
         }
 
         foreach (var neighbour in new[] { previous, following })
@@ -391,7 +387,7 @@ public sealed class CalledFlowGenerator
     private bool HasValidOpener(ImmutableArray<TechniqueDefinition> combination)
     {
         var opener = combination[0];
-        return IsAllowedOpener(opener) && combination.All(move => move.Id != "step-back");
+        return IsAllowedOpener(opener);
     }
 
     private bool IsAllowedOpener(TechniqueDefinition technique)

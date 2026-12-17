@@ -15,7 +15,6 @@ public sealed class SequenceValidatorTests
     [TestCase("jab,cross,rear-low-kick")]
     [TestCase("jab,cross,switch-kick")]
     [TestCase("jab,cross,lead-hook,slip,cross")]
-    [TestCase("jab,cross,lead-hook,rear-low-kick,step-back,lead-teep")]
     [TestCase("jab,cross,lead-hook,rear-elbow,slip,cross,rear-knee")]
     public void Validate_AcceptsRealisticMuayThaiCombinations(string sequence)
     {
