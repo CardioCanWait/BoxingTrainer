@@ -28,7 +28,7 @@ public sealed class VoiceSpeedViewModelTests
     }
 
     [Test]
-    public void Default_IsTheUsualSpeed()
+    public void Default_UsesConfiguredDefaultSpeed()
     {
         var sut = Open(new InMemorySettings());
 

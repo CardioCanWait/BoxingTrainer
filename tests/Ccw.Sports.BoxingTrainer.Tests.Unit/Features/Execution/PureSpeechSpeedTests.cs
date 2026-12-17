@@ -31,10 +31,12 @@ public sealed class PureSpeechSpeedTests
         Assert.That(PureSpeechSpeed.Commands(160, PureVoiceSpeed.MinimumPercent), Is.EqualTo(PureSpeechSpeed.Commands(160)));
 
     [TestCase(100, 1.0)]
+    [TestCase(105, 1.0)]
     [TestCase(110, 1.0)]
     [TestCase(120, 1.1)]
     [TestCase(130, 1.2)]
     [TestCase(135, 1.25)]
+    [TestCase(150, 1.25)]
     public void OtherCueSpeed_IsTenPointsBelowVoiceSpeedAndNeverBelowNormal(int speed, double expected) =>
         Assert.That(PureSpeechSpeed.OtherCues(speed), Is.EqualTo(expected));
 
