@@ -64,15 +64,21 @@ public sealed class ActiveWorkoutWarmUpExplanationTests
             [WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.CalledDrill("r1-d"))],
             warmUp: WorkoutPlanFixtures.Round("w", 20, 0, WorkoutPlanFixtures.CalledDrill("w-d"))));
 
+        Assert.That(_sut.CanOpenSettings, Is.False, "settings remain hidden until the run starts");
+        await _sut.OpenSettingsCommand.ExecuteAsync(null);
+        _ = _navigation.DidNotReceive().NavigateToTrainingSettingsAsync();
         var load = _sut.LoadCommand.ExecuteAsync(null);
         await _rig.Pump(TimeSpan.FromSeconds(3));
-        Assert.That((_sut.ShowWarmUpExplanation, _sut.WarmUpExplanationEnabled), Is.EqualTo((true, true)));
+        Assert.That((_sut.ShowWarmUpExplanation, _sut.WarmUpExplanationEnabled, _sut.CanOpenSettings), Is.EqualTo((true, true, true)));
 
         _sut.SkipCommand.Execute(null);
         await _rig.Pump(TimeSpan.FromMilliseconds(500));
 
         Assert.That(_sut.ShowWarmUpExplanation, Is.False);
         await Finish(load);
+        Assert.That(_sut.CanOpenSettings, Is.False, "settings are hidden during the closing announcement");
+        await _sut.OpenSettingsCommand.ExecuteAsync(null);
+        _ = _navigation.DidNotReceive().NavigateToTrainingSettingsAsync();
     }
 
     [Test]

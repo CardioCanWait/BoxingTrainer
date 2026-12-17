@@ -220,6 +220,31 @@ public sealed class WarmUpExplanationRuntimeTests
     }
 
     [Test]
+    public async Task DisablingAndImmediatelyReEnablingDuringSettingsPause_DoesNotInterruptTheWorkout()
+    {
+        var explanation = new WarmUpExplanationService(new InMemorySettings());
+        var rig = ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 4000 }, explanation: explanation);
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(2)));
+        await rig.PumpUntilCue(Parts[0], run, TimeSpan.FromSeconds(10));
+
+        Assert.That(rig.Control.Handle(new PauseWorkoutCommand()), Is.True);
+        explanation.Handle(new SaveWarmUpExplanationCommand(false));
+        rig.SettingsRefresh.Handle(new RefreshWorkoutSettingsCommand());
+        explanation.Handle(new SaveWarmUpExplanationCommand(true));
+        rig.SettingsRefresh.Handle(new RefreshWorkoutSettingsCommand());
+        rig.Control.Handle(new ResumeWorkoutCommand());
+
+        await rig.PumpUntilDone(run, Limit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Engine.Snapshot?.State, Is.EqualTo(WorkoutExecutionState.Completed));
+            Assert.That(Told(rig), Is.Not.Empty);
+            Assert.That(rig.Player.OverlapDetected, Is.False);
+        });
+    }
+
+    [Test]
     public async Task DisablingAndReEnabling_ResumesFromTheNextUntoldPart()
     {
         var explanation = new WarmUpExplanationService(new InMemorySettings());

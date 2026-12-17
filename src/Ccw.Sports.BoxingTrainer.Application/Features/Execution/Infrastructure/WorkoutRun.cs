@@ -1856,7 +1856,7 @@ internal sealed class WorkoutRun
                 spoken = await SpeakOnceAsync(words, AudioCuePriority.Normal, default,
                     () => _explanation.IsEnabled && Elapsed <= latestStart && !IsSkipRequested(), cancellationToken: cancellationToken);
             }
-            catch (OperationCanceledException) when (!_ct.IsCancellationRequested && !_explanation.IsEnabled)
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested && !_ct.IsCancellationRequested)
             {
                 return false;
             }

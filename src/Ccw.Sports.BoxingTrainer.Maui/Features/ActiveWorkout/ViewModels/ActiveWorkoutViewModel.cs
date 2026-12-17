@@ -100,18 +100,21 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowControls))]
     [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
+    [NotifyPropertyChangedFor(nameof(CanOpenSettings))]
     [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
     private bool isFinished;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowControls))]
     [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
+    [NotifyPropertyChangedFor(nameof(CanOpenSettings))]
     [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
     private bool hasFailed;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowControls))]
     [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
+    [NotifyPropertyChangedFor(nameof(CanOpenSettings))]
     [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
     private bool hasWorkout;
 
@@ -124,6 +127,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     /// <summary>Whether the engine is running the workout, as opposed to not started yet or ended.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
+    [NotifyPropertyChangedFor(nameof(CanOpenSettings))]
     private bool isRunUnderWay;
 
     /// <summary>The label of that button: the way the coach is calling punches now.</summary>
@@ -159,6 +163,9 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
     /// <summary>Whether the button that switches between names and numbers is offered: a run is under way and the live controls are shown.</summary>
     public bool CanSwitchCueStyle => ShowControls && IsRunUnderWay;
+
+    /// <summary>Whether settings can open without hiding a workout that has not started yet or cutting off its closing announcement.</summary>
+    public bool CanOpenSettings => ShowControls && IsRunUnderWay;
 
     /// <summary>Whether the explanation preference can be changed during the warm-up phase.</summary>
     public bool ShowWarmUpExplanation => ShowControls && IsWarmUp;
@@ -426,7 +433,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenSettingsAsync()
     {
-        if (_settingsOpen || !ShowControls)
+        if (_settingsOpen || !CanOpenSettings)
         {
             return;
         }

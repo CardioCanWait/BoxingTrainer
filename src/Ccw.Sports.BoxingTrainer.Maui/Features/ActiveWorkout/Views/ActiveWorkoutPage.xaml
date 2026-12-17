@@ -58,7 +58,7 @@
             </Label>
             <!-- The cogwheel opens the training settings; the workout is paused meanwhile and resumes when the user comes back. -->
             <Button usage:UsageTelemetry.ActionId="active_workout_page.open_settings" Grid.Column="2" Text="{StaticResource IconSettings}" Command="{Binding OpenSettingsCommand}"
-                    IsVisible="{Binding ShowControls}" Style="{StaticResource WorkoutSettingsButton}"
+                    IsVisible="{Binding CanOpenSettings}" Style="{StaticResource WorkoutSettingsButton}"
                     SemanticProperties.Description="{x:Static res:AppResources.TrainingSettingsTitle}" />
             </Grid>
             <Label Text="{Binding WorkoutTitle}" Style="{StaticResource WorkoutTitleText}" />
