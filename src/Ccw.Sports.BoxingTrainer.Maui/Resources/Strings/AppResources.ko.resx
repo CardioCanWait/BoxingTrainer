@@ -926,7 +926,7 @@
   </data>
   <data name="TechniqueLowKickEvade" xml:space="preserve">
     <value>로킥 피하기</value>
-    <comment>Technique shown in workout combination lists and spoken by the coach: a short step-slide back to evade an incoming low kick, distinct from checking the kick with the shin and from generic step-back footwork. Use an established local kickboxing or Muay Thai term or a concise clear equivalent. ccw-localization-max-chars: 32</comment>
+    <comment>Technique shown in workout combination lists and spoken by the coach: a short step-slide back to evade an incoming low kick, distinct from checking the kick with the shin and from generic backward footwork. Use an established local kickboxing or Muay Thai term or a concise clear equivalent. ccw-localization-max-chars: 32</comment>
   </data>
   <data name="TechniqueStepForward" xml:space="preserve">
     <value>전진 스텝</value>

@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.UserData;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
@@ -116,6 +117,24 @@ public sealed class UserDataJsonTests
         Assert.That(restored.Plan, Is.EqualTo(plan));
         Assert.That(PureWorkoutPlanJson.Deserialize(PureWorkoutPlanJson.Serialize(restored.Plan!)), Is.EqualTo(plan));
         Assert.That(PureWorkoutHistoryJson.Deserialize(HistoryV1).Single().Plan, Is.Null);
+    }
+
+    [Test]
+    public void History_OldSnapshotWithRemovedTechnique_IsPreservedAndUsesUnknownTechniqueHandling()
+    {
+        var oldPlanJson = PureWorkoutPlanJson.Serialize(WorkoutPlanFixtures.CalledWorkout())
+            .Replace("\"id\": \"jab\"", "\"id\": \"step-back\"", StringComparison.Ordinal);
+        Assert.That(oldPlanJson, Does.Contain("\"id\": \"step-back\""));
+        var history = "{\"schemaVersion\":1,\"entries\":[{\"id\":\"h1\",\"completedAtMs\":1794398400000,\"sport\":\"boxing\",\"objective\":\"technique\",\"durationMs\":60000,\"status\":\"completed\",\"workoutPlanId\":\"w1\",\"paceAdjustments\":[],\"plan\":" + oldPlanJson + "}]}";
+        var restored = PureWorkoutHistoryJson.Deserialize(history).Single();
+        var issues = new SequenceValidator(TransitionMatrix.Create(TechniqueCatalog.Default, SportRuleset.Boxing))
+            .Validate(restored.Plan!.Rounds[0].Drills[0].Techniques.Select(call => call.TechniqueId), TechniqueCatalog.Default).Issues;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(restored.Plan!.Rounds[0].Drills[0].Techniques[0].TechniqueId, Is.EqualTo("step-back"));
+            Assert.That(issues, Does.Contain(new SequenceIssue(0, "step-back", SequenceIssueKind.UnknownTechnique)));
+        });
     }
 
     [Test]
