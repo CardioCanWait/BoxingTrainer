@@ -78,6 +78,26 @@ public sealed class WorkoutSummaryTextsTests
     }
 
     [Test]
+    public void Create_ShowsCalledCombinationProgressionAndCountsOnlyAdjacentRepeats()
+    {
+        var first = CalledDrill("first");
+        var repeated = CalledDrill("repeated");
+        var longer = new DrillPlan("longer", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [Jab(), Cross(), new TechniqueCall("lead-hook", TechniqueCategory.Punch, StanceLimb.LeadHand)],
+            TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
+        var repeatAgain = CalledDrill("repeat-again");
+
+        var drills = Create(Workout([Round("r1", 180, 60, first, repeated, longer, repeatAgain)]))
+            .Blocks.Single().Drills;
+
+        Assert.That(drills.Select(drill => drill.Techniques).ToArray(), Is.EqualTo(new[]
+        {
+            "Jab – Cross", "Jab – Cross – Left hook", "Jab – Cross",
+        }));
+        Assert.That(drills.Select(drill => drill.Description).ToArray(), Is.EqualTo(new[] { "×2", string.Empty, string.Empty }));
+    }
+
+    [Test]
     public void Create_LegacyRemovedTechniquesAreHiddenAndEmptyCallsAreNotCounted()
     {
         var removed = new TechniqueCall("switch-stance", TechniqueCategory.Footwork);
@@ -91,8 +111,8 @@ public sealed class WorkoutSummaryTextsTests
         Assert.Multiple(() =>
         {
             Assert.That(drills, Has.Count.EqualTo(2));
-            Assert.That(drills[0].Description, Is.EqualTo("Called combinations: 1"));
-            Assert.That(drills[0].Techniques, Is.Empty);
+            Assert.That(drills[0].Description, Is.Empty);
+            Assert.That(drills[0].Techniques, Is.EqualTo("Jab – Cross"));
             Assert.That(drills[1].Techniques, Is.EqualTo("Jab – Cross"));
             Assert.That(drills.Any(drill => drill.Techniques.Contains("switch-stance", StringComparison.Ordinal)), Is.False);
         });

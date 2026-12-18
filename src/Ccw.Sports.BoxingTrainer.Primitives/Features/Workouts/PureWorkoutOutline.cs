@@ -5,7 +5,8 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 /// <summary>
 /// Builds the <see cref="WorkoutOutline"/> behind the workout summary: the order, rests and drills the engine will run, taken from <see cref="PureWorkoutTimeline"/>
-/// so the summary can never disagree with the workout that actually starts. Pure and deterministic; it reads the plan only and never starts anything.
+/// so the summary can never disagree with the workout that actually starts. Consecutive identical non-finisher called combinations are compressed with a repetition
+/// count while preserving order. Pure and deterministic; it reads the plan only and never starts anything.
 /// </summary>
 public static class PureWorkoutOutline
 {
@@ -21,12 +22,45 @@ public static class PureWorkoutOutline
                 block.Round.Focus,
                 block.Round.Duration,
                 block.Round.Intervals,
-                block.Round.Drills.Select(ToDrill).ToArray(),
+                ToDrills(block.Round.Drills),
                 block.RestAfter))
             .ToArray();
         return new WorkoutOutline(plan.Objective, plan.TrainingMode, plan.Intensity, plan.Rounds.Length, plan.TotalDuration, blocks);
     }
 
+    private static IReadOnlyList<OutlineDrill> ToDrills(IReadOnlyList<DrillPlan> drills)
+    {
+        var result = new List<OutlineDrill>(drills.Count);
+        foreach (var drill in drills)
+        {
+            var current = ToDrill(drill);
+            if (result.Count > 0 && IsRepeatableCall(current) && Matches(result[^1], current))
+            {
+                var previous = result[^1];
+                result[^1] = previous with
+                {
+                    Duration = previous.Duration + current.Duration,
+                    RepetitionCount = previous.RepetitionCount + 1,
+                };
+            }
+            else
+            {
+                result.Add(current);
+            }
+        }
+
+        return result;
+    }
+
     private static OutlineDrill ToDrill(DrillPlan drill) =>
         new(drill.ExecutionMode, drill.Techniques.ToArray(), drill.Duration, drill.CommandInterval, drill.RepeatInterval, drill.IsFinisher);
+
+    private static bool IsRepeatableCall(OutlineDrill drill) =>
+        drill.Mode == DrillExecutionMode.CalledCombination && !drill.IsFinisher;
+
+    private static bool Matches(OutlineDrill previous, OutlineDrill current) =>
+        IsRepeatableCall(previous)
+        && previous.Mode == current.Mode
+        && previous.CommandInterval == current.CommandInterval
+        && previous.Techniques.SequenceEqual(current.Techniques);
 }
