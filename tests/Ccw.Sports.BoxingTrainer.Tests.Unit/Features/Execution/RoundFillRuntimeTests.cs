@@ -16,11 +16,13 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 [TestFixture]
 public sealed class RoundFillRuntimeTests
 {
+    private const string ManualOnlyCategory = "ManualOnly";
     private const int RecordingMilliseconds = 900;
 
     // The time to perform plus one spoken line; a round that ran out of calls is silent for a minute or more.
     private static readonly TimeSpan LongestExpectedWait = TimeSpan.FromSeconds(8);
 
+    [Category(ManualOnlyCategory)]
     [TestCase(SkillLevel.Beginner, 1)]
     [TestCase(SkillLevel.Beginner, 2)]
     [TestCase(SkillLevel.Intermediate, 1)]

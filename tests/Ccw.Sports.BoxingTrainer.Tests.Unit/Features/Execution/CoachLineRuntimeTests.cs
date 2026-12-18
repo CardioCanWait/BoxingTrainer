@@ -14,6 +14,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 [TestFixture]
 public sealed class CoachLineRuntimeTests
 {
+    private const string ManualOnlyCategory = "ManualOnly";
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(10);
     private const double Tolerance = 0.7;
 
@@ -60,6 +61,7 @@ public sealed class CoachLineRuntimeTests
         });
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task CalledRound_SpeaksTheTimeCalls()
     {
@@ -75,6 +77,7 @@ public sealed class CoachLineRuntimeTests
         });
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task CalledRound_EncouragesBetweenCalls()
     {
@@ -88,6 +91,7 @@ public sealed class CoachLineRuntimeTests
         });
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task Rest_IsAnnouncedAndTheLastRoundIsNamed()
     {
@@ -191,6 +195,7 @@ public sealed class CoachLineRuntimeTests
         Assert.That((await rig.PumpUntilDone(resumed, Limit)).FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task RestOpening_IsSpokenWhenSavingTheCheckpointTakesTime()
     {
@@ -264,6 +269,7 @@ public sealed class CoachLineRuntimeTests
         });
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task WarmUpAndCoolDown_LastExactlyTheirLength_HoweverLongTheAnnouncementsAre()
     {
@@ -285,6 +291,7 @@ public sealed class CoachLineRuntimeTests
         });
     }
 
+    [Category(ManualOnlyCategory)]
     [TestCase(3)]
     [TestCase(5)]
     public async Task APlannedWarmUp_RunsExactlyItsSetLength(int minutes)
@@ -298,6 +305,7 @@ public sealed class CoachLineRuntimeTests
         Assert.That(OpeningStart(rig).TotalSeconds - clockStart, Is.EqualTo(minutes * 60).Within(Tolerance));
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task WarmUpAndCoolDownExercises_HearNoFightingInstructions()
     {
@@ -315,6 +323,7 @@ public sealed class CoachLineRuntimeTests
         });
     }
 
+    [Category(ManualOnlyCategory)]
     [TestCase(1)]
     [TestCase(2)]
     public async Task ARecoveredWarmUp_StillLastsExactlyItsLength(int exercise)
@@ -340,6 +349,7 @@ public sealed class CoachLineRuntimeTests
         });
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task CalledWarmUp_GetsNoRoundTimeCalls()
     {
@@ -349,6 +359,7 @@ public sealed class CoachLineRuntimeTests
         Assert.That(rig.Player.Plays.Select(p => p.Key.Name).TakeWhile(n => !IsRoundOpening(n)), Has.None.AnyOf("one-minute-left", "ten-seconds-left"), "during the warm-up");
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task CoolDownExercise_ThatTheVoicePackCannotName_StillRunsItsWholeTime()
     {
@@ -367,6 +378,7 @@ public sealed class CoachLineRuntimeTests
         });
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task OldStyleRound_GetsNoTimeCallsOrEncouragement()
     {

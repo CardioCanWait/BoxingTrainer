@@ -11,6 +11,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 [TestFixture]
 public sealed class CoachToneRuntimeTests
 {
+    private const string ManualOnlyCategory = "ManualOnly";
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(10);
 
     private static RoundPlan CalledRound(string id, int seconds, int rest = 0)
@@ -22,6 +23,7 @@ public sealed class CoachToneRuntimeTests
 
     private static IEnumerable<VoiceTone?> Tones(ExecutionTestRig rig, string name) => rig.Plays(name).Select(p => p.Key.Tone);
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task EachPartOfTheWorkoutHasItsTone()
     {

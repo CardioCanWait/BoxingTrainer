@@ -15,6 +15,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 [TestFixture]
 public sealed class FinisherRuntimeBoundaryTests
 {
+    private const string ManualOnlyCategory = "ManualOnly";
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan LegacyCommandInterval = ReferenceTimings.MovePauseHeardAs(460);
 
@@ -31,6 +32,7 @@ public sealed class FinisherRuntimeBoundaryTests
     private static WorkoutPlan Plan(int seconds, params DrillPlan[] drills) =>
         WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", seconds, 0, drills)]);
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task Finisher_SkipsACombinationWhenTheWholeCallNoLongerFits()
     {

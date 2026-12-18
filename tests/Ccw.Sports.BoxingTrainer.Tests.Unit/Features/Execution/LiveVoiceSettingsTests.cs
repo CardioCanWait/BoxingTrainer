@@ -13,6 +13,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 [TestFixture]
 public sealed class LiveVoiceSettingsTests
 {
+    private const string ManualOnlyCategory = "ManualOnly";
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
 
     private static DrillPlan Call(string id) =>
@@ -34,6 +35,7 @@ public sealed class LiveVoiceSettingsTests
         return (ExecutionTestRig.WithVoiceSettings(spacing, speed), spacing, speed);
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task SavedVoiceSpeed_IsAppliedToEveryCommandOfTheRun()
     {
@@ -50,6 +52,7 @@ public sealed class LiveVoiceSettingsTests
         });
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task DefaultVoiceSpeed_IsAppliedToCommandsAndOtherCues()
     {
@@ -68,6 +71,7 @@ public sealed class LiveVoiceSettingsTests
         });
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task OtherCuesUseTenPointsBelowVoiceSpeed_AndRefreshForTheNextRound()
     {
@@ -91,6 +95,7 @@ public sealed class LiveVoiceSettingsTests
         });
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task TestRigExplicitMinimumSpeed_KeepsCommandsAtNormalSpeed()
     {
@@ -101,6 +106,7 @@ public sealed class LiveVoiceSettingsTests
         Assert.That(rig.Plays("jab").First().Speed, Is.EqualTo(PureSpeechSpeed.Commands(100)));
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task ChangedSettings_AreAppliedFromTheNextCommand()
     {

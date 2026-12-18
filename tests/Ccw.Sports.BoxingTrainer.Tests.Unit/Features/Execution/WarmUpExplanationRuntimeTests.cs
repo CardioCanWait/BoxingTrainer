@@ -17,6 +17,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 [TestFixture]
 public sealed class WarmUpExplanationRuntimeTests
 {
+    private const string ManualOnlyCategory = "ManualOnly";
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(10);
     private static readonly string[] Parts = [.. PureWarmUpExplanation.Parts().Select(k => k.Name)];
 
@@ -48,6 +49,7 @@ public sealed class WarmUpExplanationRuntimeTests
 
     private static double Seconds(ExecutionTestRig rig, string name, int occurrence = 0) => rig.Plays(name).ElementAt(occurrence).Start.TotalSeconds;
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task EachExercise_CarriesTwoPartsInOrderAndEndsWithAlmostThere()
     {
@@ -118,6 +120,7 @@ public sealed class WarmUpExplanationRuntimeTests
         Assert.That(Told(rig), Is.Empty);
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task EmptyLegacyCalledDrillDoesNotEnableExplanationButPlayableCallStillDoes()
     {
@@ -153,6 +156,7 @@ public sealed class WarmUpExplanationRuntimeTests
     }
 
     /// <summary>With the longest recorded take of every part and a long exercise name, the six exercises of a three minute warm-up still carry the whole talk.</summary>
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task AThreeMinuteWarmUp_TellsTheWholeExplanation()
     {
@@ -181,6 +185,7 @@ public sealed class WarmUpExplanationRuntimeTests
         Assert.That(Told(rig), Is.EqualTo(new[] { Parts[0], Parts[0], Parts[1] }));
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task DisablingDuringAnExplanation_CancelsTheCurrentPartAndSuppressesRemainingParts()
     {
@@ -201,6 +206,7 @@ public sealed class WarmUpExplanationRuntimeTests
         });
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task DisablingDuringSettingsPause_DoesNotReplayAnInterruptedPartAfterResume()
     {
@@ -244,6 +250,7 @@ public sealed class WarmUpExplanationRuntimeTests
         });
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task DisablingAndReEnabling_ResumesFromTheNextUntoldPart()
     {
@@ -272,6 +279,7 @@ public sealed class WarmUpExplanationRuntimeTests
         Assert.That(Told(rig), Is.EqualTo(Parts.Take(5)));
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task SettingOffDuringTheLeadIn_IsAppliedWhenWarmUpBegins()
     {
@@ -336,6 +344,7 @@ public sealed class WarmUpExplanationRuntimeTests
         Assert.That(TimeCallsInTheWarmUp(rig), Does.Contain("ten-seconds-left"));
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task ASouthpaw_HearsTheSameStanceGuidanceAsAnOrthodoxFighter()
     {

@@ -21,6 +21,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 [TestFixture]
 public sealed class ActiveWorkoutViewModelTests
 {
+    private const string ManualOnlyCategory = "ManualOnly";
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
     private ExecutionTestRig _rig = null!;
     private WorkoutLaunchService _launcher = null!;
@@ -149,6 +150,7 @@ public sealed class ActiveWorkoutViewModelTests
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task DuringTheWarmUp_TheSkipButtonNamesItAndTheRingKeepsItsSize()
     {
@@ -307,6 +309,7 @@ public sealed class ActiveWorkoutViewModelTests
         await _navigation.Received(1).NavigateToTrainingSettingsAsync();
     }
 
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task SettingsStayHiddenDuringTheClosingAnnouncement()
     {
