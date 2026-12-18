@@ -106,13 +106,14 @@ public sealed class WorkoutSummaryTextsTests
             [removed], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(3));
         var mixedSequence = new DrillPlan("legacy-sequence", WorkoutObjective.Technique, DrillExecutionMode.ContinuousSequence,
             [Jab(), removed, Cross()], TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(2));
-        var drills = Create(Workout([Round("r1", 180, 60, CalledDrill("valid-call"), emptyCall, CalledDrill("valid-call-again"), mixedSequence)]))
+        var drills = Create(Workout([Round("r1", 180, 60, CalledDrill("valid-call"), CalledDrill("valid-call-again"), emptyCall,
+            CalledDrill("valid-call-third"), CalledDrill("valid-call-fourth"), mixedSequence)]))
             .Blocks.Single().Drills;
 
         Assert.Multiple(() =>
         {
             Assert.That(drills, Has.Count.EqualTo(2));
-            Assert.That(drills[0].Description, Is.EqualTo("×2"));
+            Assert.That(drills[0].Description, Is.EqualTo("×4"));
             Assert.That(drills[0].Techniques, Is.EqualTo("Jab – Cross"));
             Assert.That(drills[1].Techniques, Is.EqualTo("Jab – Cross"));
             Assert.That(drills.Any(drill => drill.Techniques.Contains("switch-stance", StringComparison.Ordinal)), Is.False);

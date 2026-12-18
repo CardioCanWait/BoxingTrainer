@@ -28,7 +28,10 @@ public static class PureWorkoutOutline
         return new WorkoutOutline(plan.Objective, plan.TrainingMode, plan.Intensity, plan.Rounds.Length, plan.TotalDuration, blocks);
     }
 
-    /// <summary>Compresses adjacent identical non-finisher called combinations while retaining order and combined duration.</summary>
+    /// <summary>
+    /// Compresses adjacent identical non-finisher called combinations while retaining order and combined duration. The first run's cadence fields are retained,
+    /// since cadence is not displayed for called combinations in the summary.
+    /// </summary>
     /// <param name="drills">Ordered outline drills to compress.</param>
     /// <returns>A new ordered list in which repeated adjacent combinations carry a repetition count.</returns>
     public static IReadOnlyList<OutlineDrill> CompressAdjacentCalls(IReadOnlyList<OutlineDrill> drills)
@@ -44,7 +47,7 @@ public static class PureWorkoutOutline
                 result[^1] = previous with
                 {
                     Duration = previous.Duration + current.Duration,
-                    RepetitionCount = previous.RepetitionCount + 1,
+                    RepetitionCount = previous.RepetitionCount + current.RepetitionCount,
                 };
             }
             else
