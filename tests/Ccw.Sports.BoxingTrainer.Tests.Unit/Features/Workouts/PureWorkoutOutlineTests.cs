@@ -127,6 +127,33 @@ public sealed class PureWorkoutOutlineTests
     }
 
     [Test]
+    public void Create_CompressesAnExactRepeatedCombinationProgressionByPosition()
+    {
+        var jab = CalledDrill("jab", [Jab()]);
+        var doubleJab = CalledDrill("double-jab", [Jab(), Jab()]);
+        var jabCross = CalledDrill("jab-cross", [Jab(), Jab(), Cross()]);
+        var round = Round("r1", 180, 0,
+            jab,
+            doubleJab,
+            jabCross,
+            CalledDrill("jab-again", [Jab()]),
+            CalledDrill("double-jab-again", [Jab(), Jab()]),
+            CalledDrill("jab-cross-again", [Jab(), Jab(), Cross()]));
+
+        var drills = PureWorkoutOutline.Create(Workout([round])).Blocks.Single().Drills;
+
+        Assert.That(drills.Select(drill => drill.Techniques.Select(technique => technique.TechniqueId).ToArray()), Is.EqualTo(new[]
+        {
+            new[] { "jab" }, new[] { "jab", "jab" }, new[] { "jab", "jab", "cross" },
+        }));
+        Assert.That(drills.Select(drill => drill.RepetitionCount).ToArray(), Is.EqualTo(new[] { 2, 2, 2 }));
+        Assert.That(drills.Select(drill => drill.Duration).ToArray(), Is.EqualTo(new[]
+        {
+            TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20),
+        }));
+    }
+
+    [Test]
     public void Create_DoesNotCompressFinishersOrCallsAcrossRounds()
     {
         var first = CalledDrill("first");
@@ -148,4 +175,8 @@ public sealed class PureWorkoutOutlineTests
     private static DrillPlan CalledDrill(string id, TimeSpan? commandInterval = null) =>
         new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, [Jab(), Cross()],
             TimeSpan.FromSeconds(10), commandInterval ?? TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
+
+    private static DrillPlan CalledDrill(string id, IReadOnlyList<TechniqueCall> techniques) =>
+        new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, techniques,
+            TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
 }

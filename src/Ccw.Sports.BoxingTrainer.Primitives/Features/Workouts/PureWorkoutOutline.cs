@@ -5,8 +5,8 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 /// <summary>
 /// Builds the <see cref="WorkoutOutline"/> behind the workout summary: the order, rests and drills the engine will run, taken from <see cref="PureWorkoutTimeline"/>
-/// so the summary can never disagree with the workout that actually starts. Consecutive identical non-finisher called combinations are compressed with a repetition
-/// count while preserving order. Pure and deterministic; it reads the plan only and never starts anything.
+/// so the summary can never disagree with the workout that actually starts. Repeated contiguous cycles of non-finisher called combinations are compressed with per-combination
+/// repetition counts while preserving order. Pure and deterministic; it reads the plan only and never starts anything.
 /// </summary>
 public static class PureWorkoutOutline
 {
@@ -29,26 +29,75 @@ public static class PureWorkoutOutline
     }
 
     /// <summary>
-    /// Compresses adjacent identical non-finisher called combinations while retaining order and combined duration. The first run's cadence fields are retained,
-    /// since cadence is not displayed for called combinations in the summary.
+    /// Compresses adjacent identical calls and exact repeated contiguous cycles of non-finisher called combinations while retaining order and combined duration. The first
+    /// call's cadence fields are retained, since cadence is not displayed for called combinations in the summary. Other drill modes and finishers split cycles.
     /// </summary>
     /// <param name="drills">Ordered outline drills to compress.</param>
-    /// <returns>A new ordered list in which repeated adjacent combinations carry a repetition count.</returns>
-    public static IReadOnlyList<OutlineDrill> CompressAdjacentCalls(IReadOnlyList<OutlineDrill> drills)
+    /// <returns>A new ordered list in which repeated combinations and exact repeated cycles carry per-combination repetition counts.</returns>
+    public static IReadOnlyList<OutlineDrill> CompressRepeatedCalls(IReadOnlyList<OutlineDrill> drills)
     {
         ArgumentNullException.ThrowIfNull(drills);
-        var result = new List<OutlineDrill>(drills.Count);
-        foreach (var drill in drills)
+        var adjacentCompressed = CompressAdjacentMatches(drills);
+        var result = new List<OutlineDrill>(adjacentCompressed.Count);
+        var index = 0;
+        while (index < adjacentCompressed.Count)
         {
-            var current = drill;
+            if (!IsRepeatableCall(adjacentCompressed[index]))
+            {
+                result.Add(adjacentCompressed[index++]);
+                continue;
+            }
+
+            var runEnd = index + 1;
+            while (runEnd < adjacentCompressed.Count && IsRepeatableCall(adjacentCompressed[runEnd]))
+            {
+                runEnd++;
+            }
+
+            while (index < runEnd)
+            {
+                var (cycleLength, repeatCount) = FindRepeatedCycle(adjacentCompressed, index, runEnd);
+                if (repeatCount == 1)
+                {
+                    result.Add(adjacentCompressed[index++]);
+                    continue;
+                }
+
+                for (var offset = 0; offset < cycleLength; offset++)
+                {
+                    var combined = adjacentCompressed[index + offset];
+                    for (var repeat = 1; repeat < repeatCount; repeat++)
+                    {
+                        combined = Combine(combined, adjacentCompressed[index + repeat * cycleLength + offset]);
+                    }
+
+                    result.Add(combined);
+                }
+
+                index += cycleLength * repeatCount;
+            }
+        }
+
+        return result;
+    }
+
+    private static IReadOnlyList<OutlineDrill> ToDrills(IReadOnlyList<DrillPlan> drills) =>
+        CompressRepeatedCalls(drills.Select(ToDrill).ToArray());
+
+    private static OutlineDrill ToDrill(DrillPlan drill) =>
+        new(drill.ExecutionMode, drill.Techniques.ToArray(), drill.Duration, drill.CommandInterval, drill.RepeatInterval, drill.IsFinisher);
+
+    private static bool IsRepeatableCall(OutlineDrill drill) =>
+        drill.Mode == DrillExecutionMode.CalledCombination && !drill.IsFinisher;
+
+    private static IReadOnlyList<OutlineDrill> CompressAdjacentMatches(IReadOnlyList<OutlineDrill> drills)
+    {
+        var result = new List<OutlineDrill>(drills.Count);
+        foreach (var current in drills)
+        {
             if (result.Count > 0 && IsRepeatableCall(current) && Matches(result[^1], current))
             {
-                var previous = result[^1];
-                result[^1] = previous with
-                {
-                    Duration = previous.Duration + current.Duration,
-                    RepetitionCount = previous.RepetitionCount + current.RepetitionCount,
-                };
+                result[^1] = Combine(result[^1], current);
             }
             else
             {
@@ -59,14 +108,53 @@ public static class PureWorkoutOutline
         return result;
     }
 
-    private static IReadOnlyList<OutlineDrill> ToDrills(IReadOnlyList<DrillPlan> drills) =>
-        CompressAdjacentCalls(drills.Select(ToDrill).ToArray());
+    private static (int CycleLength, int RepeatCount) FindRepeatedCycle(IReadOnlyList<OutlineDrill> drills, int start, int end)
+    {
+        var remaining = end - start;
+        var bestLength = 0;
+        var bestRepeatCount = 1;
+        for (var cycleLength = 1; cycleLength * 2 <= remaining; cycleLength++)
+        {
+            var repeatCount = 1;
+            while (start + cycleLength * (repeatCount + 1) <= end
+                && CycleMatches(drills, start, cycleLength, repeatCount))
+            {
+                repeatCount++;
+            }
 
-    private static OutlineDrill ToDrill(DrillPlan drill) =>
-        new(drill.ExecutionMode, drill.Techniques.ToArray(), drill.Duration, drill.CommandInterval, drill.RepeatInterval, drill.IsFinisher);
+            var repeatedLength = cycleLength * repeatCount;
+            var bestRepeatedLength = bestLength * bestRepeatCount;
+            if (repeatCount > 1
+                && (repeatedLength > bestRepeatedLength || (repeatedLength == bestRepeatedLength && cycleLength < bestLength)))
+            {
+                bestLength = cycleLength;
+                bestRepeatCount = repeatCount;
+            }
+        }
 
-    private static bool IsRepeatableCall(OutlineDrill drill) =>
-        drill.Mode == DrillExecutionMode.CalledCombination && !drill.IsFinisher;
+        return bestLength == 0 ? (1, 1) : (bestLength, bestRepeatCount);
+    }
+
+    private static bool CycleMatches(IReadOnlyList<OutlineDrill> drills, int start, int cycleLength, int repeatIndex)
+    {
+        var repeatStart = start + cycleLength * repeatIndex;
+        for (var offset = 0; offset < cycleLength; offset++)
+        {
+            if (!Matches(drills[start + offset], drills[repeatStart + offset]))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static OutlineDrill Combine(OutlineDrill first, OutlineDrill next) =>
+        first with
+        {
+            Duration = first.Duration + next.Duration,
+            RepetitionCount = first.RepetitionCount + next.RepetitionCount,
+        };
 
     private static bool Matches(OutlineDrill previous, OutlineDrill current) =>
         IsRepeatableCall(previous)
