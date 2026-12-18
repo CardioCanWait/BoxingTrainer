@@ -53,19 +53,4 @@ public sealed class PureCoachScheduleTests
         });
     }
 
-    [Test]
-    public void Encouragement_IsDeterministicSpacedAndUsesExistingRecordings()
-    {
-        var first = new GenerationRandom(7);
-        var again = new GenerationRandom(7);
-        var picks = Enumerable.Range(0, 20).Select(_ => PureCoachSchedule.NextEncouragement(first)).ToList();
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(picks, Is.EqualTo(Enumerable.Range(0, 20).Select(_ => PureCoachSchedule.NextEncouragement(again)).ToList()));
-            Assert.That(picks.Select(p => p.Gap), Has.All.InRange(S(20), S(28)));
-            Assert.That(picks.Select(p => p.Phrase.Category), Has.All.AnyOf(AudioFragmentCategory.Instruction, AudioFragmentCategory.Feedback));
-            Assert.That(picks.Select(p => p.Phrase).Distinct().Count(), Is.GreaterThan(3));
-        });
-    }
 }

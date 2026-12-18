@@ -9,6 +9,9 @@ namespace Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 /// </summary>
 public interface IAudioSessionPort
 {
+    /// <summary>Whether the platform currently reports music or other audio from another app as active.</summary>
+    bool IsExternalAudioPlaying => false;
+
     /// <summary>Starts keeping the app alive for audio. Completes when the platform confirmed it.</summary>
     Task BeginAsync(CancellationToken cancellationToken);
 

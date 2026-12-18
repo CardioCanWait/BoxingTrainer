@@ -992,15 +992,6 @@
       "sha256": "2b268721c3f9ef92a0cb32327d4a740f5947ecdc6575c269cbf4e7d5f829747f"
     },
     {
-      "key": "technique.step-forward",
-      "tone": "energetic",
-      "take": 1,
-      "durationMs": 1493,
-      "leadingSilenceMs": 0,
-      "trailingSilenceMs": 101,
-      "sha256": "989bb71ff7887c8f219f91f613083898c36ed934fb4913f1764268a1392a011f"
-    },
-    {
       "key": "technique.switch-kick",
       "tone": "energetic",
       "take": 1,

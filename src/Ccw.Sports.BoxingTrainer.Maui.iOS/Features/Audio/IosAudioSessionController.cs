@@ -16,6 +16,9 @@ namespace Ccw.Sports.BoxingTrainer.Maui.iOS.Features.Audio;
 /// </summary>
 public sealed class IosAudioSessionController : IAudioSessionPort, IDisposable
 {
+    /// <inheritdoc />
+    public bool IsExternalAudioPlaying => AVAudioSession.SharedInstance().OtherAudioPlaying;
+
     private static readonly TimeSpan Linger = TimeSpan.FromMilliseconds(1500);
 
     private readonly object _gate = new();

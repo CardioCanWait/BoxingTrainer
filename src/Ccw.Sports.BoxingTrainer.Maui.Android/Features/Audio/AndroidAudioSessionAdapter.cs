@@ -12,6 +12,9 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 public sealed class AndroidAudioSessionAdapter : IAudioSessionPort
 {
     /// <inheritdoc />
+    public bool IsExternalAudioPlaying => global::Android.App.Application.Context.GetSystemService(global::Android.Content.Context.AudioService) is global::Android.Media.AudioManager manager && manager.IsMusicActive;
+
+    /// <inheritdoc />
     public Task BeginAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

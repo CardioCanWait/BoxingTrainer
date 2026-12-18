@@ -57,7 +57,6 @@
     "technique.slip": "coach-cues",
     "technique.sprawl": "coach-cues",
     "technique.squat-jump": "coach-cues",
-    "technique.step-forward": "coach-cues",
     "technique.switch-kick": "coach-cues",
     "technique.teep": "coach-cues",
     "technique.uppercut": "coach-cues"
@@ -260,9 +259,6 @@
     ],
     "technique.squat-jump": [
       "Squat jumps!"
-    ],
-    "technique.step-forward": [
-      "Step forward!"
     ],
     "technique.switch-kick": [
       "Switch kick!"

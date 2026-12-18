@@ -82,7 +82,6 @@ internal static class DefaultTechniqueVocabulary
         Defense(list, "evade-low-kick", [TechniqueCategory.Kick], [TargetLevel.Low], 30, Intermediate, KickSports);
 
         // Footwork.
-        Move(list, "step-forward", 40, Beginner, true, StanceEffect.None);
         Move(list, "pivot", 30, Intermediate, false, StanceEffect.None);
         Move(list, "sidestep", 30, Intermediate, false, StanceEffect.None);
 

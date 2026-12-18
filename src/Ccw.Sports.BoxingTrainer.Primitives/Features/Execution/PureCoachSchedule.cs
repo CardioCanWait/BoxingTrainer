@@ -23,13 +23,12 @@ public enum UpcomingBlock
 }
 
 /// <summary>
-/// When the coach speaks besides calling combinations: the time calls of a round, the announcements of a rest and the encouragement between calls. Times are
+/// When the coach speaks besides calling combinations: the time calls of a round and the announcements of a rest. Times are
 /// offsets from the start of the segment; the execution engine speaks them on its training clock. Pure and deterministic.
 /// </summary>
 public static class PureCoachSchedule
 {
     private const int MinimumGapSeconds = 20;
-    private const int MaximumGapSeconds = 28;
 
     private static readonly TimeSpan Earliest = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan BreatheAt = TimeSpan.FromSeconds(12);
@@ -82,23 +81,6 @@ public static class PureCoachSchedule
         }
 
         return [.. marks.OrderBy(m => m.Offset)];
-    }
-
-    /// <summary>The next encouragement: how long to wait after the previous one and which existing phrase to say.</summary>
-    public static (TimeSpan Gap, AudioFragmentKey Phrase) NextEncouragement(GenerationRandom random)
-    {
-        ArgumentNullException.ThrowIfNull(random);
-        var gap = TimeSpan.FromSeconds(random.NextInt(MinimumGapSeconds, MaximumGapSeconds));
-        AudioFragmentKey[] phrases =
-        [
-            PureAudioVocabulary.ForFeedback(AudioFeedbackCue.Good),
-            PureAudioVocabulary.ForFeedback(AudioFeedbackCue.KeepGoing),
-            PureAudioVocabulary.ForFeedback(AudioFeedbackCue.StaySharp),
-            PureAudioVocabulary.ForInstruction(AudioInstructionCue.KeepGuardUp),
-            PureAudioVocabulary.ForInstruction(AudioInstructionCue.MoveAround),
-            PureAudioVocabulary.ForInstruction(AudioInstructionCue.Breathe),
-        ];
-        return (gap, phrases[random.NextInt(phrases.Length)]);
     }
 
     /// <summary>

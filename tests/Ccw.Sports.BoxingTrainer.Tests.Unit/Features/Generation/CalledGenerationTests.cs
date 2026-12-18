@@ -81,7 +81,7 @@ public sealed class CalledGenerationTests
     [Test]
     public void Flow_SeedsFromOwnerSuppliedProgressionFamilies()
     {
-        var sourceProgression = new[] { "jab", "cross", "lead-teep", "cross", "rear-low-kick" };
+        var sourceProgression = new[] { "lead-teep", "jab", "cross", "rear-low-kick" };
         var found = Enumerable.Range(0, 40).Any(seed =>
         {
             var calls = Calls(Options(SportRuleset.KickboxingK1, SkillLevel.Intermediate, seed), 30, 5);
@@ -285,7 +285,7 @@ public sealed class CalledGenerationTests
         yield return new TestCaseData(SportRuleset.KickboxingK1, new[]
         {
             new[] { "jab", "cross", "lead-hook", "rear-low-kick", "cross", "lead-uppercut", "rear-high-kick" },
-            new[] { "jab", "cross", "lead-teep", "cross", "rear-low-kick" },
+            new[] { "lead-teep", "jab", "cross", "rear-low-kick" },
         }).SetName("AdvancedK1_ProgressionsRemainReachable");
         yield return new TestCaseData(SportRuleset.MuayThai, new[]
         {
@@ -363,6 +363,23 @@ public sealed class CalledGenerationTests
 
         Assert.That(required.Select(technique => technique.Id), Does.Contain("rear-elbow"));
         Assert.That(flow.Next(random, 6), Is.EqualTo(required));
+    }
+
+    [Test]
+    public void Flow_FrontKickMayOpenButNeverFollowsHandStrikes()
+    {
+        foreach (var ruleset in new[] { SportRuleset.KickboxingK1, SportRuleset.MuayThai })
+        {
+            var options = Options(ruleset, SkillLevel.Intermediate, seed: 183);
+            var flow = new CalledFlowGenerator(options);
+            var random = options.CreateRandom("front-kick-placement");
+            for (var call = 0; call < 300; call++)
+            {
+                var combination = flow.Next(random, 7);
+                var kick = Array.FindIndex(combination.ToArray(), technique => technique.Id is "lead-teep" or "rear-teep");
+                Assert.That(kick < 0 || !combination.Take(kick).Any(technique => technique.Category == TechniqueCategory.Punch), Is.True);
+            }
+        }
     }
 
     private static IEnumerable<TestCaseData> LowKickRulesets() =>

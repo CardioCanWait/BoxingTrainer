@@ -42,7 +42,6 @@ public sealed class CalledFlowGenerator
         Family("jab", "cross", "rear-low-kick", "cross", "lead-hook", "lead-uppercut", "rear-high-kick"),
         Family("jab", "lead-body-hook", "rear-uppercut", "lead-hook", "rear-low-kick", "rear-high-kick"),
         StagedFamily([2, 3, 5, 6], "jab", "cross", "lead-hook", "slip", "lead-body-hook", "rear-low-kick"),
-        Family("jab", "cross", "lead-teep", "cross", "rear-low-kick"),
         Family("jab", "cross", "lead-hook", "rear-low-kick", "lead-knee"),
         Family("jab", "cross", "lead-elbow", "rear-elbow", "rear-knee"),
         Family("jab", "lead-hook", "lead-elbow", "rear-elbow", "lead-knee"),
@@ -51,6 +50,7 @@ public sealed class CalledFlowGenerator
         Family("jab", "body-cross", "lead-elbow", "rear-elbow", "lead-knee", "rear-knee"),
         Family("jab", "cross", "lead-uppercut", "rear-elbow", "lead-hook", "rear-low-kick"),
         Family("jab", "cross", "lead-hook", "rear-uppercut", "cross"),
+        Family("lead-teep", "jab", "cross", "rear-low-kick"),
         Family("jab", "cross", "lead-hook", "lead-body-hook", "cross"),
         StagedFamily([3, 4, 6], "slip", "cross", "lead-hook", "cross", "roll", "lead-hook"),
         Family("jab", "body-cross", "lead-hook", "rear-uppercut", "lead-hook", "cross"),
@@ -344,12 +344,31 @@ public sealed class CalledFlowGenerator
         }
 
         return HasValidMoves(combination, authoredStage)
+            && HasRealisticFrontKickPlacement(combination)
             && HasValidOpener(combination)
             && combination.Count(t => t.IsStrike) >= 2
             && (authoredStage || combination.GroupBy(t => t.Id).All(g => g.Count() <= 2))
             && (authoredStage || combination.Count(t => t.Category == TechniqueCategory.Defense) <= 1)
             && combination.Count(t => t.Category is TechniqueCategory.Kick or TechniqueCategory.Knee) <= 2;
     }
+
+    /// <summary>Allows a teep to open a combination, but prevents it from following hand strikes that have closed distance.</summary>
+    private static bool HasRealisticFrontKickPlacement(ImmutableArray<TechniqueDefinition> combination)
+    {
+        for (var index = 0; index < combination.Length; index++)
+        {
+            if (IsFrontKick(combination[index])
+                && combination.Take(index).Any(technique => technique.Category == TechniqueCategory.Punch))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>Identifies the two stance-relative teep techniques used as long-range front kicks.</summary>
+    private static bool IsFrontKick(TechniqueDefinition technique) => technique.Id is "lead-teep" or "rear-teep";
 
     private bool HasValidMoves(ImmutableArray<TechniqueDefinition> combination, bool authoredStage)
     {
