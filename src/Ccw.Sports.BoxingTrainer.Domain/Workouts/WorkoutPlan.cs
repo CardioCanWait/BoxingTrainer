@@ -40,7 +40,8 @@ public sealed record WorkoutPlan : IEquatable<WorkoutPlan>
         string? templateId = null,
         string? generatorVersion = null,
         string? ruleSetVersion = null,
-        int? randomSeed = null)
+        int? randomSeed = null,
+        DateTimeOffset? generatedAtUtc = null)
     {
         Id = Guard.NotBlank(id, nameof(id));
         Sport = Guard.Defined(sport, nameof(sport));
@@ -56,6 +57,7 @@ public sealed record WorkoutPlan : IEquatable<WorkoutPlan>
         GeneratorVersion = OptionalNotBlank(generatorVersion, nameof(generatorVersion));
         RuleSetVersion = OptionalNotBlank(ruleSetVersion, nameof(ruleSetVersion));
         RandomSeed = randomSeed;
+        GeneratedAtUtc = generatedAtUtc?.ToUniversalTime();
 
         var ids = Sequence().Select(round => round.Id).ToList();
         var duplicate = ids.GroupBy(x => x, StringComparer.Ordinal).FirstOrDefault(g => g.Count() > 1);
@@ -114,6 +116,9 @@ public sealed record WorkoutPlan : IEquatable<WorkoutPlan>
     /// <summary>Generation seed, if any.</summary>
     public int? RandomSeed { get; }
 
+    /// <summary>UTC instant when the source workout template was generated, if the source records provenance.</summary>
+    public DateTimeOffset? GeneratedAtUtc { get; }
+
     /// <summary>
     /// Displayed duration: warm-up, rounds and cooldown in order, each followed by its <see cref="RoundPlan.RestAfter"/>
     /// except the last block (no trailing rest).
@@ -144,7 +149,7 @@ public sealed record WorkoutPlan : IEquatable<WorkoutPlan>
         && Objective == other.Objective && SkillLevel == other.SkillLevel && TrainingMode == other.TrainingMode
         && Intensity == other.Intensity && Equals(WarmUp, other.WarmUp) && Equals(CoolDown, other.CoolDown)
         && TemplateId == other.TemplateId && GeneratorVersion == other.GeneratorVersion
-        && RuleSetVersion == other.RuleSetVersion && RandomSeed == other.RandomSeed
+        && RuleSetVersion == other.RuleSetVersion && RandomSeed == other.RandomSeed && GeneratedAtUtc == other.GeneratedAtUtc
         && ImmutableLists.SequenceEqual(Rounds, other.Rounds);
 
     /// <inheritdoc />
@@ -164,6 +169,7 @@ public sealed record WorkoutPlan : IEquatable<WorkoutPlan>
         hash.Add(GeneratorVersion);
         hash.Add(RuleSetVersion);
         hash.Add(RandomSeed);
+        hash.Add(GeneratedAtUtc);
         hash.Add(ImmutableLists.Hash(Rounds));
         return hash.ToHashCode();
     }

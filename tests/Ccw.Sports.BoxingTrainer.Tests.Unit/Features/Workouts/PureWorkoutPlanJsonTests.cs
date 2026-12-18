@@ -139,7 +139,7 @@ public sealed class PureWorkoutPlanJsonTests
             [WorkoutPlanFixtures.Drill("a", DrillExecutionMode.CoachPacedRepetition, 60), WorkoutPlanFixtures.Drill("b", DrillExecutionMode.Conditioning, 60)],
             9, TimeSpan.FromMilliseconds(45_500), new IntervalSchedule(TimeSpan.FromMilliseconds(20_250), TimeSpan.FromSeconds(10), 5));
         var plan = new WorkoutPlan("w1", CombatSport.Kickboxing, "k-1", WorkoutObjective.AerobicConditioning, SkillLevel.Advanced, TrainingMode.HeavyBag, 10,
-            [main], warmUp, coolDown, "tpl", "gen-1", "rules-3", -7);
+            [main], warmUp, coolDown, "tpl", "gen-1", "rules-3", -7, DateTimeOffset.Parse("2026-12-18T20:13:13Z"));
 
         var restored = PureWorkoutPlanJson.Deserialize(PureWorkoutPlanJson.Serialize(plan));
 

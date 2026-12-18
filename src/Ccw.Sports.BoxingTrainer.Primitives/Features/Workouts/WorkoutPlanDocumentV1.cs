@@ -36,6 +36,8 @@ internal sealed class WorkoutDtoV1
 
     public int? RandomSeed { get; set; }
 
+    public DateTimeOffset? GeneratedAtUtc { get; set; }
+
     public RoundDtoV1? WarmUp { get; set; }
 
     public List<RoundDtoV1>? Rounds { get; set; }

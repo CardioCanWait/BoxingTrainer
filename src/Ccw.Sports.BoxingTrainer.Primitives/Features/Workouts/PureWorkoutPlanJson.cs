@@ -42,6 +42,7 @@ public static class PureWorkoutPlanJson
                 GeneratorVersion = plan.GeneratorVersion,
                 RuleSetVersion = plan.RuleSetVersion,
                 RandomSeed = plan.RandomSeed,
+                GeneratedAtUtc = plan.GeneratedAtUtc,
                 WarmUp = plan.WarmUp is null ? null : ToDto(plan.WarmUp),
                 Rounds = plan.Rounds.Select(ToDto).ToList(),
                 CoolDown = plan.CoolDown is null ? null : ToDto(plan.CoolDown),
@@ -170,7 +171,8 @@ public static class PureWorkoutPlanJson
             templateId: w.TemplateId,
             generatorVersion: w.GeneratorVersion,
             ruleSetVersion: w.RuleSetVersion,
-            randomSeed: w.RandomSeed);
+            randomSeed: w.RandomSeed,
+            generatedAtUtc: w.GeneratedAtUtc);
     }
 
     private static RoundPlan FromDto(RoundDtoV1? r) => FromDtoCore(r ?? throw Missing("round"));
