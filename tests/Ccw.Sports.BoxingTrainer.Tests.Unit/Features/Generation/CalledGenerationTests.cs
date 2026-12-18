@@ -379,9 +379,16 @@ public sealed class CalledGenerationTests
                 for (var call = 0; call < 300; call++)
                 {
                     var combination = flow.Next(random, 7);
-                    var kick = Array.FindIndex(combination.ToArray(), technique => technique.IsFrontKick);
-                    Assert.That(kick < 0 || !combination.Take(kick).Any(technique => technique.Category is TechniqueCategory.Punch or TechniqueCategory.Elbow or TechniqueCategory.Knee), Is.True);
-                    if (kick == 0) observedOpeners++;
+                    for (var index = 0; index < combination.Length; index++)
+                    {
+                        if (!combination[index].IsFrontKick)
+                        {
+                            continue;
+                        }
+
+                        Assert.That(combination.Take(index).Any(technique => technique.Category is TechniqueCategory.Punch or TechniqueCategory.Elbow or TechniqueCategory.Knee), Is.False);
+                        if (index == 0) observedOpeners++;
+                    }
                 }
             }
         }
