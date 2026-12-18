@@ -140,7 +140,7 @@ public static class PureWorkoutOutline
         var repeatStart = start + cycleLength * repeatIndex;
         for (var offset = 0; offset < cycleLength; offset++)
         {
-            if (!Matches(drills[start + offset], drills[repeatStart + offset]))
+            if (!MatchesCycleStage(drills[start + offset], drills[repeatStart + offset]))
             {
                 return false;
             }
@@ -149,6 +149,14 @@ public static class PureWorkoutOutline
         return true;
     }
 
+    private static bool MatchesCycleStage(OutlineDrill first, OutlineDrill next) =>
+        first.RepetitionCount == 1
+        && next.RepetitionCount == 1
+        && first.Duration == next.Duration
+        && first.CommandInterval == next.CommandInterval
+        && first.RepeatInterval == next.RepeatInterval
+        && Matches(first, next);
+
     private static OutlineDrill Combine(OutlineDrill first, OutlineDrill next) =>
         first with
         {
@@ -156,9 +164,23 @@ public static class PureWorkoutOutline
             RepetitionCount = first.RepetitionCount + next.RepetitionCount,
         };
 
-    private static bool Matches(OutlineDrill previous, OutlineDrill current) =>
-        IsRepeatableCall(previous)
-        && previous.Mode == current.Mode
-        && previous.Techniques.Select(technique => technique.TechniqueId)
-            .SequenceEqual(current.Techniques.Select(technique => technique.TechniqueId), StringComparer.Ordinal);
+    private static bool Matches(OutlineDrill previous, OutlineDrill current)
+    {
+        if (!IsRepeatableCall(previous)
+            || previous.Mode != current.Mode
+            || previous.Techniques.Count != current.Techniques.Count)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < previous.Techniques.Count; index++)
+        {
+            if (!StringComparer.Ordinal.Equals(previous.Techniques[index].TechniqueId, current.Techniques[index].TechniqueId))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }
