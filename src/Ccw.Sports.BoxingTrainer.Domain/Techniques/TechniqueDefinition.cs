@@ -48,7 +48,8 @@ public sealed class TechniqueDefinition
         bool repeatable,
         IEnumerable<CombatSport> sports,
         IEnumerable<TechniqueCategory>? defendsAgainst = null,
-        IEnumerable<TargetLevel>? defendsLevels = null)
+        IEnumerable<TargetLevel>? defendsLevels = null,
+        bool isFrontKick = false)
     {
         Id = Guard.NotBlank(id, nameof(id));
         Category = Guard.Defined(category, nameof(category));
@@ -61,6 +62,7 @@ public sealed class TechniqueDefinition
         Cadence = Guard.Defined(cadence, nameof(cadence));
         StanceEffect = Guard.Defined(stanceEffect, nameof(stanceEffect));
         Repeatable = repeatable;
+        IsFrontKick = isFrontKick;
 
         if (sports is null)
         {
@@ -98,6 +100,9 @@ public sealed class TechniqueDefinition
 
     /// <summary>Technique family.</summary>
     public TechniqueCategory Category { get; }
+
+    /// <summary>Whether this technique is a long-range front kick that may open a combination.</summary>
+    public bool IsFrontKick { get; }
 
     /// <summary>Stance-relative limb.</summary>
     public StanceLimb Limb { get; }
@@ -170,6 +175,8 @@ public sealed class TechniqueDefinition
             throw new DomainValidationException($"Technique '{Id}' is not a defence and must not declare defence coverage.");
         }
 
+        ValidateFrontKickConsistency();
+
         if (isDefense && DefendsAgainst.Any(c => c is not (TechniqueCategory.Punch or TechniqueCategory.Kick or TechniqueCategory.Knee or TechniqueCategory.Elbow)))
         {
             throw new DomainValidationException($"Defence '{Id}' may only answer strike categories.");
@@ -216,6 +223,14 @@ public sealed class TechniqueDefinition
         if (StanceEffect != StanceEffect.None && Category is not (TechniqueCategory.Footwork or TechniqueCategory.Kick))
         {
             throw new DomainValidationException($"Technique '{Id}' cannot alter the stance.");
+        }
+    }
+
+    private void ValidateFrontKickConsistency()
+    {
+        if (IsFrontKick && (Category != TechniqueCategory.Kick || !UsesLeg || Range != TechniqueRange.Long))
+        {
+            throw new DomainValidationException($"Front-kick technique '{Id}' must be a long-range leg kick.");
         }
     }
 }

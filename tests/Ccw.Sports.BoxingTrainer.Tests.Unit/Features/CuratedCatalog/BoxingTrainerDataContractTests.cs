@@ -196,10 +196,10 @@ public sealed class BoxingTrainerDataContractTests
                 var techniques = drill.Techniques.Select(call => TechniqueCatalog.Default.Get(call.TechniqueId)).ToArray();
                 for (var index = 0; index < techniques.Length; index++)
                 {
-                    if (techniques[index].Id is "lead-teep" or "rear-teep")
+                    if (techniques[index].IsFrontKick)
                     {
-                        Assert.That(techniques.Take(index).Any(technique => technique.Category == TechniqueCategory.Punch), Is.False,
-                            $"{workout.Plan.Id}/{drill.Id} has a front kick after a hand strike");
+                        Assert.That(techniques.Take(index).Any(technique => technique.Category is TechniqueCategory.Punch or TechniqueCategory.Elbow or TechniqueCategory.Knee), Is.False,
+                            $"{workout.Plan.Id}/{drill.Id} has a front kick after a close-range strike");
                     }
                 }
             }
@@ -208,14 +208,22 @@ public sealed class BoxingTrainerDataContractTests
 
     private static int LegacyCatalogVersion(string workoutId) => workoutId switch
     {
+        "boxing-aerobic" => 3,
+        "boxing-bag-combination-progressions" => 4,
+        "boxing-beginner" => 10,
+        "boxing-hiit" => 6,
         "boxing-intermediate" => 11,
+        "kickboxing-advanced" => 13,
+        "kickboxing-bag-transition-progressions" => 4,
         "kickboxing-beginner" => 11,
         "kickboxing-hiit" => 7,
         "kickboxing-intermediate" => 10,
         "muay-thai-aerobic" => 2,
         "muay-thai-bag-strike-transitions" => 5,
         "muay-thai-beginner" => 10,
-        _ => int.MaxValue,
+        "muay-thai-hiit" => 6,
+        "muay-thai-intermediate" => 14,
+        _ => 0,
     };
 
     private static void AssertWorkoutCallContract(WorkoutPlan plan)

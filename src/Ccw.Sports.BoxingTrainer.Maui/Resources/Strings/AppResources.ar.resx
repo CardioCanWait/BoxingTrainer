@@ -1337,4 +1337,7 @@
     <value>انتقالات ضربات المواي تاي</value>
     <comment>Name of the authored Muay Thai workout in the Workouts list, describing strike transitions. ccw-localization-max-chars: 55</comment>
   </data>
+  <data name="WorkoutGeneratedAtFormat" xml:space="preserve">
+    <value>وقت الإنشاء: {0}</value>
+  </data>
 </root>

@@ -101,7 +101,7 @@ internal sealed class WorkoutRun
     private static readonly TimeSpan MarkLateness = TimeSpan.FromSeconds(4);
     private static readonly TimeSpan MarkClearance = TimeSpan.FromSeconds(6);
 
-    private readonly GenerationRandom _encouragement;
+    private readonly GenerationRandom _calmHintRandom;
     private readonly GenerationRandom _roundCueRandom;
     private PendingMark? _pendingMark;
     private IReadOnlyList<PendingMark> _segmentMarks = [];
@@ -136,7 +136,7 @@ internal sealed class WorkoutRun
         _explanation = WarmUpExplanation.For(plan, explainWarmUp, cueStyle, stance);
         _plan = plan;
         _historyEntryId = resumeFrom?.HistoryEntryId ?? Guid.NewGuid().ToString("N");
-        _encouragement = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
+        _calmHintRandom = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
         _roundCueRandom = new GenerationRandom(unchecked((int)time.GetUtcNow().Ticks)).Fork("round-cues");
         _resume = resumeFrom;
         _audio = audio;
@@ -1666,8 +1666,8 @@ internal sealed class WorkoutRun
         return speech + (drill.Duration - offsetInDrill);
     }
 
-    /// <summary>Optional halfway cue in warm-up or cool-down, suppressed during explanations and external playback.</summary>
-    private AudioFragmentKey? HalfwayEncouragement()
+    /// <summary>Optional calm hint during warm-up or cool-down, suppressed during external playback.</summary>
+    private AudioFragmentKey? HalfwayCalmHint()
     {
         WorkoutBlockKind? kind;
         lock (_gate)
@@ -1676,13 +1676,13 @@ internal sealed class WorkoutRun
         }
 
         if (kind is not (WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown)
-            || _session?.IsExternalAudioPlaying != false
-            || (kind == WorkoutBlockKind.WarmUp && _explanation.IsEnabled))
+            // A missing session does not provide evidence that external audio is off, so suppress the optional hint.
+            || _session?.IsExternalAudioPlaying != false)
         {
             return null;
         }
 
-        return PureCoachSchedule.CalmEncouragement(_encouragement, kind == WorkoutBlockKind.CoolDown);
+        return PureCoachSchedule.CalmHint(_calmHintRandom, kind == WorkoutBlockKind.CoolDown);
     }
 
     /// <summary>
@@ -1718,7 +1718,7 @@ internal sealed class WorkoutRun
                 return;
             }
 
-            var phrase = line is { } coachLine ? await ResolveAsync(coachLine) : HalfwayEncouragement();
+            var phrase = line is { } coachLine ? await ResolveAsync(coachLine) : HalfwayCalmHint();
             if (phrase is not null)
             {
                 await SpeakBoundedAsync(Toned([phrase]), AudioCuePriority.High, drillEnd, at + MarkLateness);

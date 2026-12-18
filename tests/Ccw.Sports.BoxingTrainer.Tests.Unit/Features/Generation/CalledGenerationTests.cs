@@ -366,20 +366,27 @@ public sealed class CalledGenerationTests
     }
 
     [Test]
-    public void Flow_FrontKickMayOpenButNeverFollowsHandStrikes()
+    public void Flow_FrontKickMayOpenButNeverFollowsCloseRangeStrikes()
     {
+        var observedOpeners = 0;
         foreach (var ruleset in new[] { SportRuleset.KickboxingK1, SportRuleset.MuayThai })
         {
-            var options = Options(ruleset, SkillLevel.Intermediate, seed: 183);
-            var flow = new CalledFlowGenerator(options);
-            var random = options.CreateRandom("front-kick-placement");
-            for (var call = 0; call < 300; call++)
+            foreach (var seed in new[] { 183, 41, 97, 202 })
             {
-                var combination = flow.Next(random, 7);
-                var kick = Array.FindIndex(combination.ToArray(), technique => technique.Id is "lead-teep" or "rear-teep");
-                Assert.That(kick < 0 || !combination.Take(kick).Any(technique => technique.Category == TechniqueCategory.Punch), Is.True);
+                var options = Options(ruleset, SkillLevel.Intermediate, seed: seed);
+                var flow = new CalledFlowGenerator(options);
+                var random = options.CreateRandom("front-kick-placement");
+                for (var call = 0; call < 300; call++)
+                {
+                    var combination = flow.Next(random, 7);
+                    var kick = Array.FindIndex(combination.ToArray(), technique => technique.IsFrontKick);
+                    Assert.That(kick < 0 || !combination.Take(kick).Any(technique => technique.Category is TechniqueCategory.Punch or TechniqueCategory.Elbow or TechniqueCategory.Knee), Is.True);
+                    if (kick == 0) observedOpeners++;
+                }
             }
         }
+
+        Assert.That(observedOpeners, Is.GreaterThan(0), "front-kick openers remain available in generated combinations");
     }
 
     private static IEnumerable<TestCaseData> LowKickRulesets() =>

@@ -39,7 +39,7 @@ public sealed class PureCoachScheduleTests
     public void Rest_AnnouncesLastRound() =>
         Assert.That(Describe(PureCoachSchedule.RestMarks(S(60), UpcomingBlock.LastRound)), Is.EqualTo(new[]
         {
-            "0:Rest", "12:Breathe", "30:ThirtySecondsLeft", "40:LastRoundComing", "50:TenSecondsLeft",
+            "0:Rest", "30:ThirtySecondsLeft", "40:LastRoundComing", "50:TenSecondsLeft",
         }));
 
     [Test]
@@ -47,7 +47,7 @@ public sealed class PureCoachScheduleTests
     {
         Assert.Multiple(() =>
         {
-            Assert.That(Describe(PureCoachSchedule.RestMarks(S(20), UpcomingBlock.Round)), Is.EqualTo(new[] { "0:Rest", "12:Breathe" }));
+            Assert.That(Describe(PureCoachSchedule.RestMarks(S(20), UpcomingBlock.Round)), Is.EqualTo(new[] { "0:Rest" }));
             Assert.That(Describe(PureCoachSchedule.RestMarks(S(30), UpcomingBlock.Round)), Is.EqualTo(new[] { "0:Rest", "10:NextRound", "20:TenSecondsLeft" }));
             Assert.That(Describe(PureCoachSchedule.RestMarks(S(60), UpcomingBlock.Other)), Has.None.Contains("NextRound").And.None.Contains("LastRoundComing"));
         });

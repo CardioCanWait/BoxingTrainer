@@ -4,7 +4,6 @@ using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System.Globalization;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.Summary.ViewModels;
 
@@ -34,6 +33,7 @@ public partial class WorkoutSummaryViewModel(WorkoutSummaryTexts texts, IAppLogg
     private string overview = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasGeneratedAtUtc))]
     private string generatedAtUtc = string.Empty;
 
     /// <summary>Whether template generation provenance is available for this workout summary.</summary>
@@ -61,8 +61,7 @@ public partial class WorkoutSummaryViewModel(WorkoutSummaryTexts texts, IAppLogg
         GoalLine = view.GoalLine;
         GoalExplanation = view.GoalExplanation;
         Overview = view.Overview;
-        GeneratedAtUtc = plan.GeneratedAtUtc?.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture) ?? string.Empty;
-        OnPropertyChanged(nameof(HasGeneratedAtUtc));
+        GeneratedAtUtc = texts.WorkoutGeneratedAt(plan.GeneratedAtUtc) ?? string.Empty;
         Blocks = view.Blocks;
         HasSummary = true;
     }

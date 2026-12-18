@@ -20,7 +20,7 @@
                     <Label Text="{Binding GoalLine}" Style="{StaticResource FormSectionHeading}" />
                     <Label Text="{Binding GoalExplanation}" />
                     <Label Text="{Binding Overview}" Style="{StaticResource CaptionText}" />
-                    <Label Text="{Binding GeneratedAtUtc}" IsVisible="{Binding HasGeneratedAtUtc}" Style="{StaticResource CaptionText}" />
+                    <Label Text="{Binding GeneratedAtUtc}" IsVisible="{Binding HasGeneratedAtUtc}" FontSize="{StaticResource FontSizeMicro}" Style="{StaticResource CaptionText}" />
                 </VerticalStackLayout>
             </Border>
 

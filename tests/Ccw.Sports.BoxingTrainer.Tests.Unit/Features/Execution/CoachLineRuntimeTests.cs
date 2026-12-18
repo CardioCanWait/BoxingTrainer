@@ -77,7 +77,6 @@ public sealed class CoachLineRuntimeTests
         });
     }
 
-    [Category(ManualOnlyCategory)]
     [Test]
     public async Task CalledRound_DoesNotAddEncouragementBetweenCalls()
     {
@@ -335,6 +334,18 @@ public sealed class CoachLineRuntimeTests
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
 
         Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.AnyOf("breathe", "good", "keep-going", "stay-sharp"));
+    }
+
+    [Test]
+    public async Task WarmUpAndCoolDown_AllowCalmHintsWhenExternalAudioIsInactive()
+    {
+        RoundPlan Block(string id) => WorkoutPlanFixtures.Round(id, 120, 0, Exercise($"{id}-1"), Exercise($"{id}-2"));
+        var rig = new ExecutionTestRig();
+        var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40, 0)], warmUp: Block("w"), coolDown: Block("c"));
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
+
+        Assert.That(rig.Player.Plays.Any(play => play.Key.Name is "breathe" or "good" or "keep-going"), Is.True);
     }
 
     [Category(ManualOnlyCategory)]

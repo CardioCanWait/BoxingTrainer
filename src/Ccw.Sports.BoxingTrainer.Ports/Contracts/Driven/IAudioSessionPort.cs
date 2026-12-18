@@ -9,7 +9,11 @@ namespace Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 /// </summary>
 public interface IAudioSessionPort
 {
-    /// <summary>Whether the platform currently reports music or other audio from another app as active.</summary>
+    /// <summary>
+    /// Whether the platform currently reports music or other audio from another app as active. This is a best-effort system signal: it can miss some
+    /// playback sources and may include this app's playback on platforms that expose only system-wide activity. Optional calm workout hints are suppressed
+    /// whenever this property is true or no session is available.
+    /// </summary>
     bool IsExternalAudioPlaying => false;
 
     /// <summary>Starts keeping the app alive for audio. Completes when the platform confirmed it.</summary>

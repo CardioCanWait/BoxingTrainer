@@ -63,6 +63,7 @@ public sealed class WarmUpExplanationRuntimeTests
             Assert.That(rig.Plays("almost-there").Count(), Is.EqualTo(3));
             Assert.That(Seconds(rig, "almost-there") - Seconds(rig, "jumping-jacks"), Is.EqualTo(25).Within(0.5), "five seconds before the exercise time ends");
             Assert.That(TimeCallsInTheWarmUp(rig), Is.Empty);
+            Assert.That(rig.Player.Plays.Any(play => play.Key.Name is "breathe" or "good" or "keep-going" or "stay-sharp"), Is.False);
             Assert.That(rig.Player.OverlapDetected, Is.False);
         });
     }
@@ -117,7 +118,11 @@ public sealed class WarmUpExplanationRuntimeTests
     {
         var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(), Plan(1, WorkoutPlanFixtures.Drill("r1-d", seconds: 20)));
 
-        Assert.That(Told(rig), Is.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(Told(rig), Is.Empty);
+            Assert.That(rig.Player.Plays.Any(play => play.Key.Name is "breathe" or "good" or "keep-going" or "stay-sharp"), Is.True);
+        });
     }
 
     [Category(ManualOnlyCategory)]

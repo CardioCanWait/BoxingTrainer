@@ -1337,4 +1337,7 @@
     <value>Muay Thai -lyöntisiirtymät</value>
     <comment>Name of the authored Muay Thai workout in the Workouts list, describing strike transitions. ccw-localization-max-chars: 55</comment>
   </data>
+  <data name="WorkoutGeneratedAtFormat" xml:space="preserve">
+    <value>Luotu: {0}</value>
+  </data>
 </root>

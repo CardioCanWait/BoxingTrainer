@@ -7,7 +7,8 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 /// Android implementation of <see cref="IAudioSessionPort"/>: a session is the <see cref="AudioPlaybackService"/> foreground service.
 /// Starting a foreground service is only allowed
 /// while the app is visible, so the workout engine must begin the session when the user starts a workout and not later from the background; the system
-/// refusal is reported as <see cref="InvalidOperationException"/>.
+/// refusal is reported as <see cref="InvalidOperationException"/>. Android's <see cref="global::Android.Media.AudioManager.IsMusicActive"/> is a best-effort
+/// system-wide signal and cannot reliably distinguish this app's playback from other audio sources.
 /// </summary>
 public sealed class AndroidAudioSessionAdapter : IAudioSessionPort
 {

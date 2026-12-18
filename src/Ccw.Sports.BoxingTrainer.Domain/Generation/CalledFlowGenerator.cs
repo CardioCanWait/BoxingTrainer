@@ -357,8 +357,8 @@ public sealed class CalledFlowGenerator
     {
         for (var index = 0; index < combination.Length; index++)
         {
-            if (IsFrontKick(combination[index])
-                && combination.Take(index).Any(technique => technique.Category == TechniqueCategory.Punch))
+            if (combination[index].IsFrontKick
+                && combination.Take(index).Any(technique => technique.Category is TechniqueCategory.Punch or TechniqueCategory.Elbow or TechniqueCategory.Knee))
             {
                 return false;
             }
@@ -366,9 +366,6 @@ public sealed class CalledFlowGenerator
 
         return true;
     }
-
-    /// <summary>Identifies the two stance-relative teep techniques used as long-range front kicks.</summary>
-    private static bool IsFrontKick(TechniqueDefinition technique) => technique.Id is "lead-teep" or "rear-teep";
 
     private bool HasValidMoves(ImmutableArray<TechniqueDefinition> combination, bool authoredStage)
     {

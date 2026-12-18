@@ -381,6 +381,7 @@ public static class AppResources
     public static string TechniqueDeepBreathing => Get(nameof(TechniqueDeepBreathing));
     public static string SummaryTitle => Get(nameof(SummaryTitle));
     public static string SummaryGoalFormat => Get(nameof(SummaryGoalFormat));
+    public static string WorkoutGeneratedAtFormat => Get(nameof(WorkoutGeneratedAtFormat));
     public static string SummaryRoundFormat => Get(nameof(SummaryRoundFormat));
     public static string SummaryFocusFormat => Get(nameof(SummaryFocusFormat));
     public static string SummaryRestFormat => Get(nameof(SummaryRestFormat));

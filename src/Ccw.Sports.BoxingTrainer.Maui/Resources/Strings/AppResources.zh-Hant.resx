@@ -1337,4 +1337,7 @@
     <value>泰拳打擊銜接訓練</value>
     <comment>Name of the authored Muay Thai workout in the Workouts list, describing strike transitions. ccw-localization-max-chars: 55</comment>
   </data>
+  <data name="WorkoutGeneratedAtFormat" xml:space="preserve">
+    <value>建立時間: {0}</value>
+  </data>
 </root>
