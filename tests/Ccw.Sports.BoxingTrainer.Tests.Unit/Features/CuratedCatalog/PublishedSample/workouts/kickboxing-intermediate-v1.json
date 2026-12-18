@@ -1870,6 +1870,12 @@
                 "category": "knee",
                 "limb": "leadLeg",
                 "targetLevel": "middle"
+              },
+              {
+                "id": "step-back",
+                "category": "footwork",
+                "limb": "none",
+                "targetLevel": "none"
               }
             ]
           },
@@ -1899,6 +1905,12 @@
                 "category": "knee",
                 "limb": "leadLeg",
                 "targetLevel": "middle"
+              },
+              {
+                "id": "step-back",
+                "category": "footwork",
+                "limb": "none",
+                "targetLevel": "none"
               }
             ]
           },
@@ -1951,6 +1963,12 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
+              },
+              {
+                "id": "step-back",
+                "category": "footwork",
+                "limb": "none",
+                "targetLevel": "none"
               }
             ]
           },

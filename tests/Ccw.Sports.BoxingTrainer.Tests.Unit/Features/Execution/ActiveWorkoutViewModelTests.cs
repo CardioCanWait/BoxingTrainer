@@ -17,17 +17,16 @@ using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 
-/// <summary>The active workout screen's view model driving the real execution engine on a virtual clock: what it shows and what its buttons do.</summary>
-[TestFixture]
-public sealed class ActiveWorkoutViewModelTests
+/// <summary>Shared virtual-clock wiring for active-workout screen tests; it connects the view model to the execution engine, navigation and prompt fakes.</summary>
+public abstract class ActiveWorkoutViewModelTestBase
 {
-    private const string ManualOnlyCategory = "ManualOnly";
-    private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
-    private ExecutionTestRig _rig = null!;
-    private WorkoutLaunchService _launcher = null!;
-    private IAppNavigationService _navigation = null!;
-    private IAlertDisplay _alerts = null!;
-    private ActiveWorkoutViewModel _sut = null!;
+    private protected const string ManualOnlyCategory = "ManualOnly";
+    private protected static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
+    private protected ExecutionTestRig _rig = null!;
+    private protected WorkoutLaunchService _launcher = null!;
+    private protected IAppNavigationService _navigation = null!;
+    private protected IAlertDisplay _alerts = null!;
+    private protected ActiveWorkoutViewModel _sut = null!;
 
     [SetUp]
     public void SetUp()
@@ -44,16 +43,43 @@ public sealed class ActiveWorkoutViewModelTests
     [TearDown]
     public void TearDown() => AppResources.Culture = null;
 
-    private static readonly WorkoutPlan Plan = TwoRoundPlan();
+    private protected static readonly WorkoutPlan Plan = TwoRoundPlan();
 
-    private static WorkoutPlan TwoRoundPlan() => WorkoutPlanFixtures.Workout([
+    private protected static WorkoutPlan TwoRoundPlan() => WorkoutPlanFixtures.Workout([
         WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 10), WorkoutPlanFixtures.Drill("d2", DrillExecutionMode.Conditioning, 10)),
         WorkoutPlanFixtures.Round("r2", 10, 0, WorkoutPlanFixtures.Drill("d3", DrillExecutionMode.Conditioning, 10)),
     ]);
 
-    private static WorkoutPlan DifferentPlan() => new("w2", CombatSport.Boxing, "boxing-standard", WorkoutObjective.Technique, SkillLevel.Beginner,
+    private protected static WorkoutPlan DifferentPlan() => new("w2", CombatSport.Boxing, "boxing-standard", WorkoutObjective.Technique, SkillLevel.Beginner,
         TrainingMode.Shadowboxing, 4, [WorkoutPlanFixtures.Round("other", 10, 0, WorkoutPlanFixtures.Drill("other-d", DrillExecutionMode.Conditioning, 10))]);
 
+    private protected async Task<Task> StartAsync()
+    {
+        _launcher.Prepare(Plan);
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(3));
+        return load;
+    }
+
+    private protected Task<int> Finish(Task load) => _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+
+    private protected async Task LeaveACheckpointAsync(WorkoutPlan? plan = null)
+    {
+        using var cts = new CancellationTokenSource();
+        var first = _rig.Engine.Handle(new StartWorkoutCommand(plan ?? Plan), cts.Token);
+        await _rig.Pump(TimeSpan.FromSeconds(3));
+        await cts.CancelAsync();
+        await _rig.PumpUntilDone(first, Limit);
+        Assert.That(await _rig.Recovery.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Execution.Queries.GetPendingCheckpointQuery()), Is.Not.Null);
+    }
+
+
+}
+
+/// <summary>Tests the active-workout view model's display behavior through the shared virtual-clock harness.</summary>
+[TestFixture]
+public sealed class ActiveWorkoutViewModelDisplayTests : ActiveWorkoutViewModelTestBase
+{
     [Test]
     public async Task ACheckpointOfAnOldStyleWorkout_IsDiscardedWithoutAsking()
     {
@@ -69,7 +95,6 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.Headline, Is.Not.EqualTo("Paused"));
         await Finish(load);
     }
-
     [Test]
     public async Task TheCueStyleButton_SwitchesWhatTheCoachAndTheScreenCall()
     {
@@ -89,7 +114,6 @@ public sealed class ActiveWorkoutViewModelTests
         await Finish(load);
         Assert.That(_sut.CanSwitchCueStyle, Is.False);
     }
-
     [Test]
     public async Task TheCueStyleButton_LeavesWithTheOtherControlsWhenTheWorkoutFails()
     {
@@ -105,7 +129,6 @@ public sealed class ActiveWorkoutViewModelTests
         _sut.HasFailed = false;
         await Finish(load);
     }
-
     [Test]
     public async Task FailedInitialSnapshotWrite_StopsRefreshLoopBeforeANewerRun()
     {
@@ -117,15 +140,6 @@ public sealed class ActiveWorkoutViewModelTests
         _rig.Clock.Advance(TimeSpan.FromSeconds(1));
         Assert.That(_rig.Clock.ScheduledTimerCount, Is.Zero);
     }
-
-    private async Task<Task> StartAsync()
-    {
-        _launcher.Prepare(Plan);
-        var load = _sut.LoadCommand.ExecuteAsync(null);
-        await _rig.Pump(TimeSpan.FromSeconds(3));
-        return load;
-    }
-
     [Test]
     public async Task WithoutAPendingWorkout_ShowsTheNoWorkoutMessage()
     {
@@ -133,7 +147,6 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.Headline, Is.EqualTo(AppResources.ActiveWorkoutNoWorkout));
         Assert.That(_sut.IsFinished, Is.False);
     }
-
     [Test]
     public async Task WhileTraining_ShowsRoundDrillCountdownComboAndPace()
     {
@@ -149,7 +162,6 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.CanAdjustPace && _sut.CanSkip, Is.True);
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
-
     [Category(ManualOnlyCategory)]
     [Test]
     public async Task DuringTheWarmUp_TheSkipButtonNamesItAndTheRingKeepsItsSize()
@@ -164,7 +176,6 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That((_sut.SkipText, _sut.HasLongCombos, _sut.UsesCompactRing), Is.EqualTo((AppResources.ActiveWorkoutSkipWarmUpButton, false, false)));
         await Finish(load);
     }
-
     [Test]
     public async Task WhileACombinationIsCalled_TheMoveBeingSaidIsMarked()
     {
@@ -182,7 +193,13 @@ public sealed class ActiveWorkoutViewModelTests
         await _sut.EndCommand.ExecuteAsync(null);
         await Finish(load);
     }
+}
 
+
+/// <summary>Tests the active-workout view model's control behavior through the shared virtual-clock harness.</summary>
+[TestFixture]
+public sealed class ActiveWorkoutViewModelControlTests : ActiveWorkoutViewModelTestBase
+{
     [Test]
     public async Task PauseOrResume_TogglesThePausedState()
     {
@@ -199,7 +216,6 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.Headline, Is.EqualTo("Round 1 of 2"));
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
-
     [Test]
     public async Task TheCogwheel_PausesTheWorkoutAndOpensSettings_AndReturningResumesIt()
     {
@@ -216,7 +232,6 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.Headline, Is.EqualTo("Round 1 of 2"));
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
-
     [Test]
     public async Task TheCogwheel_LeavesAWorkoutThatWasPausedByTheUserPaused()
     {
@@ -230,7 +245,6 @@ public sealed class ActiveWorkoutViewModelTests
         _sut.PauseOrResumeCommand.Execute(null);
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
-
     [Test]
     public async Task ReturningToTheWorkoutWithoutOpeningSettings_DoesNotResumeAUserPause()
     {
@@ -243,7 +257,6 @@ public sealed class ActiveWorkoutViewModelTests
         _sut.PauseOrResumeCommand.Execute(null);
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
-
     [Test]
     public async Task TheCogwheel_IgnoresASecondTapWhileSettingsAreOpen()
     {
@@ -256,7 +269,6 @@ public sealed class ActiveWorkoutViewModelTests
         _sut.ResumeAfterSettingsCommand.Execute(null);
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
-
     [Test]
     public async Task FasterAndSlower_ChangeThePaceShown()
     {
@@ -271,7 +283,6 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.PaceTone, Is.EqualTo(PaceTone.Slower));
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
-
     [Test]
     public async Task Skip_EndsTheRoundThenTheRest()
     {
@@ -292,7 +303,6 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.SkipText, Is.EqualTo(AppResources.ActiveWorkoutSkipRoundButton));
         await Finish(load);
     }
-
     [Test]
     public async Task WhenTheWorkoutEnds_IsFinishedAndTheSummaryIsAvailable()
     {
@@ -308,7 +318,6 @@ public sealed class ActiveWorkoutViewModelTests
         await _sut.OpenSettingsCommand.ExecuteAsync(null);
         await _navigation.Received(1).NavigateToTrainingSettingsAsync();
     }
-
     [Category(ManualOnlyCategory)]
     [Test]
     public async Task SettingsStayHiddenDuringTheClosingAnnouncement()
@@ -325,9 +334,13 @@ public sealed class ActiveWorkoutViewModelTests
         await _navigation.DidNotReceive().NavigateToTrainingSettingsAsync();
         await Finish(load);
     }
+}
 
-    private Task<int> Finish(Task load) => _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
 
+/// <summary>Tests the active-workout view model's recovery behavior through the shared virtual-clock harness.</summary>
+[TestFixture]
+public sealed class ActiveWorkoutViewModelRecoveryTests : ActiveWorkoutViewModelTestBase
+{
     [Test]
     public async Task End_AsksFirst_AndWhenConfirmedEndsTheWorkoutAsInterrupted()
     {
@@ -350,7 +363,6 @@ public sealed class ActiveWorkoutViewModelTests
         await _sut.OpenSettingsCommand.ExecuteAsync(null);
         await _navigation.Received(2).NavigateToTrainingSettingsAsync();
     }
-
     [Test]
     public async Task End_WhenDeclined_CarriesOnWithTheWorkout()
     {
@@ -365,17 +377,6 @@ public sealed class ActiveWorkoutViewModelTests
         await Finish(load);
         Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
     }
-
-    private async Task LeaveACheckpointAsync(WorkoutPlan? plan = null)
-    {
-        using var cts = new CancellationTokenSource();
-        var first = _rig.Engine.Handle(new StartWorkoutCommand(plan ?? Plan), cts.Token);
-        await _rig.Pump(TimeSpan.FromSeconds(3));
-        await cts.CancelAsync();
-        await _rig.PumpUntilDone(first, Limit);
-        Assert.That(await _rig.Recovery.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Execution.Queries.GetPendingCheckpointQuery()), Is.Not.Null);
-    }
-
     [Test]
     public async Task AnInterruptedWorkoutOfThisPlan_IsOfferedAndContinuedPaused()
     {
@@ -390,7 +391,6 @@ public sealed class ActiveWorkoutViewModelTests
         await Finish(load);
         Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
     }
-
     [Test]
     public async Task AfterProcessRecreation_RecoveryUsesTheExactPlanSnapshotFromStartedHistory()
     {
@@ -406,7 +406,6 @@ public sealed class ActiveWorkoutViewModelTests
         await Finish(load);
         Assert.That(_sut.Summary!.WorkoutPlanId, Is.EqualTo(Plan.Id));
     }
-
     [Test]
     public async Task StartingAnotherWorkoutWithAnOlderCheckpointWithoutHistoryLink_DiscardsTheStaleCheckpointAndStartsSelectedPlan()
     {
@@ -424,7 +423,6 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.Summary!.WorkoutPlanId, Is.EqualTo(selected.Id));
         Assert.That(await _rig.Recovery.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Execution.Queries.GetPendingCheckpointQuery()), Is.Null);
     }
-
     [Test]
     public async Task RecoveryDialogNamesTheStoredWorkoutWhenItDiffersFromTheSelectedWorkout()
     {
@@ -440,7 +438,6 @@ public sealed class ActiveWorkoutViewModelTests
         await Finish(load);
         Assert.That(_sut.Summary!.WorkoutPlanId, Is.EqualTo(Plan.Id));
     }
-
     [Test]
     public async Task DecliningTheOffer_DiscardsTheCheckpointAndStartsOver()
     {
@@ -452,7 +449,6 @@ public sealed class ActiveWorkoutViewModelTests
         Assert.That(_sut.Headline, Is.EqualTo("Round 1 of 2"));
         await Finish(load);
     }
-
     [Test]
     public async Task AfterTheWorkoutEnded_DoneOpensTheSurveyForTheRecordedSession()
     {
@@ -463,7 +459,6 @@ public sealed class ActiveWorkoutViewModelTests
 
         await _navigation.Received(1).NavigateToSurveyAsync(_sut.Summary!.HistoryEntryId!);
     }
-
     // The plan lasts 30 seconds, so half of it is reached at the 15th second of the first round.
     [TestCase(5, false)]
     [TestCase(18, true)]
@@ -482,7 +477,6 @@ public sealed class ActiveWorkoutViewModelTests
         await _navigation.Received(asks ? 1 : 0).NavigateToSurveyAsync(_sut.Summary.HistoryEntryId!);
         await _navigation.Received(asks ? 0 : 1).NavigateBackAsync();
     }
-
     [Test]
     public async Task AfterTheWorkoutEnded_EndJustLeavesWithoutAsking()
     {
