@@ -256,7 +256,8 @@ public sealed class BoxingTrainerDataContractTests
     {
         var definitions = drill.Techniques.Select(call => TechniqueCatalog.Default.Get(call.TechniqueId)).ToArray();
         var signature = string.Join('|', drill.Techniques.Select(call => call.TechniqueId));
-        var perform = CallTiming.Perform(definitions, skill, round.RelativeDifficulty, drill.IsFinisher || signature == previous);
+        var interruption = definitions.Length == 1 && definitions[0].IsFrontKick;
+        var perform = CallTiming.Perform(definitions, skill, round.RelativeDifficulty, !interruption && (drill.IsFinisher || signature == previous));
         if (round.Focus == WorkoutObjective.SpeedAndPower && !drill.IsFinisher)
         {
             perform += TimeSpan.FromSeconds(3);
@@ -274,7 +275,7 @@ public sealed class BoxingTrainerDataContractTests
             ? TimeSpan.FromSeconds(30)
             : CallTiming.PlannedSpeech(definitions.Length) + CallTiming.AtNominalPace(perform);
         Assert.That(drill.Duration, Is.AnyOf(legacyDuration, currentDuration), $"{workoutId}/{drill.Id} keeps a valid authored slot time");
-        return signature;
+        return interruption ? previous ?? string.Empty : signature;
     }
 
     [Test]

@@ -6,7 +6,7 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Generation;
 
 /// <summary>
 /// Builds a round of called combinations: a flow from <see cref="CalledFlowGenerator"/>, each call with its move pause and time to perform from
-/// <see cref="CallTiming"/> (a consecutive repeat uses the shorter memorised recall), followed by a thirty second finisher that repeats one short combination already called (three different punches when there is such a
+/// <see cref="CallTiming"/> (a consecutive repeat uses the shorter memorised recall), optional standalone front-kick interruptions between combinations, and a thirty second finisher that repeats one short combination already called (three different punches when there is such a
 /// call). Every weapon and defence the ruleset and level allow may appear from the first round; the first of several rounds only keeps combinations one move
 /// shorter. The first round constrains every combination to open with a hand strike. Techniques marked mandatory are placed first, then the preferred ones the caller passes in, which are dropped quietly when they do not fit. Conditioning objectives add a twenty second exercise in each full minute of the flow when conditioning
 /// is allowed. The planned slots fill the round using a deliberately short speech estimate, so the plan holds a few spare calls; the execution engine only starts
@@ -18,6 +18,7 @@ public sealed class CalledRoundGenerator
     private static readonly TimeSpan ShortestRoundWithFinisher = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan ExerciseLength = TimeSpan.FromSeconds(20);
     private static readonly TimeSpan ExerciseEvery = TimeSpan.FromSeconds(60);
+    private const int FrontKickInterruptionDenominator = 5;
 
     private readonly GenerationOptions _options;
 
@@ -44,6 +45,9 @@ public sealed class CalledRoundGenerator
         var flowTime = hasFinisher ? duration - FinisherLength : duration;
         var random = _options.CreateRandom("called:" + roundId);
         var flow = new CalledFlowGenerator(_options, firstRound);
+        var frontKickInterruptions = _options.Matrix.Techniques
+            .Where(technique => technique.IsFrontKick && _options.Emphasis.IsAllowed(technique.Id))
+            .ToArray();
 
         var mandatory = _options.Emphasis.MandatoryIds
             .Select(_options.Matrix.Get)
@@ -137,17 +141,19 @@ public sealed class CalledRoundGenerator
             pendingCombination = null;
             previousCall = combination;
             planned += slot;
+
+            planned += TryAddFrontKickInterruption(frontKickInterruptions, random, drills, roundId, planned,
+                flowTime, exercises.Count, nextExerciseAt) ?? TimeSpan.Zero;
         }
 
-        if (required.Count > 0 || called.Count == 0)
+        if (IsIncomplete(required, called))
         {
             throw new DomainValidationException($"Round '{roundId}' of {duration} is too short for its combinations.");
         }
 
         if (hasFinisher)
         {
-            var finisher = ChooseFinisher(random, called);
-            drills.Add(Call($"{roundId}-finisher", finisher, FinisherLength, CallTiming.Perform(finisher, _options.Skill, _options.Intensity, memorised: true), isFinisher: true));
+            AddFinisher(drills, roundId, random, called);
         }
 
         return new RoundPlan(roundId, _options.Objective, duration, drills.ToImmutable(), _options.Intensity, restAfter);
@@ -155,6 +161,45 @@ public sealed class CalledRoundGenerator
 
     private DrillPlan Call(string id, ImmutableArray<TechniqueDefinition> combination, TimeSpan duration, TimeSpan perform, bool isFinisher) =>
         Call(_options, id, combination, duration, perform, isFinisher);
+
+    private void AddFinisher(ImmutableArray<DrillPlan>.Builder drills, string roundId, GenerationRandom random,
+        List<ImmutableArray<TechniqueDefinition>> called)
+    {
+        var finisher = ChooseFinisher(random, called);
+        drills.Add(Call($"{roundId}-finisher", finisher, FinisherLength,
+            CallTiming.Perform(finisher, _options.Skill, _options.Intensity, memorised: true), isFinisher: true));
+    }
+
+    private static bool IsIncomplete(Queue<TechniqueDefinition> required, List<ImmutableArray<TechniqueDefinition>> called) =>
+        required.Count > 0 || called.Count == 0;
+
+    private TimeSpan? TryAddFrontKickInterruption(IReadOnlyList<TechniqueDefinition> candidates, GenerationRandom random,
+        ImmutableArray<DrillPlan>.Builder drills, string roundId, TimeSpan planned, TimeSpan flowTime,
+        int remainingExercises, TimeSpan nextExerciseAt)
+    {
+        if (candidates.Count == 0 || random.NextInt(FrontKickInterruptionDenominator) != 0)
+        {
+            return null;
+        }
+
+        var interruption = candidates[random.NextInt(candidates.Count)];
+        var moves = ImmutableArray.Create(interruption);
+        var perform = CallTiming.Perform(moves, _options.Skill, _options.Intensity, memorised: false);
+        var slot = CallTiming.PlannedSpeech(moves.Length) + CallTiming.AtNominalPace(perform);
+        var boundary = flowTime - ExerciseLength * remainingExercises;
+        if (remainingExercises > 0 && nextExerciseAt < boundary)
+        {
+            boundary = nextExerciseAt;
+        }
+
+        if (planned + slot > boundary)
+        {
+            return null;
+        }
+
+        drills.Add(Call($"{roundId}-d{drills.Count + 1}", moves, slot, perform, isFinisher: false));
+        return slot;
+    }
 
     private bool FitsBeforeRequiredTechniques(ImmutableArray<TechniqueDefinition> repeat, Queue<TechniqueDefinition> required, TimeSpan planned, TimeSpan flowTime, int remainingExercises)
     {
