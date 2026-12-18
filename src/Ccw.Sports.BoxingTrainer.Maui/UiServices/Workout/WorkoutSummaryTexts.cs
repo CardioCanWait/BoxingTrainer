@@ -16,6 +16,7 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
 {
     private const string Separator = " · ";
     private const string TechniqueSeparator = " – ";
+    private const string RepetitionSeparator = " ";
 
     /// <summary>Builds the page texts for an outline.</summary>
     public WorkoutSummaryView Create(WorkoutOutline outline)
@@ -63,25 +64,13 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
         _ => Format(AppResources.SummaryRoundFormat, block.RoundNumber ?? 0),
     };
 
-    /// <summary>One entry per drill, except that the called combinations of a block are one entry giving their number: listing every call would bury the workout.</summary>
+    /// <summary>Creates one readable entry per visible drill while preserving combination boundaries from the original sequence.</summary>
     private IReadOnlyList<SummaryDrillView> CreateDrills(IReadOnlyList<OutlineDrill> drills)
     {
-        static bool IsCall(OutlineDrill drill) => drill.Mode == DrillExecutionMode.CalledCombination && !drill.IsFinisher;
-        var usableDrills = drills.Where(HasKnownTechniques).ToArray();
-        var calls = usableDrills.Count(IsCall);
         var views = new List<SummaryDrillView>();
-        var counted = false;
-        foreach (var drill in usableDrills)
+        foreach (var drill in drills.Where(HasKnownTechniques))
         {
-            if (!IsCall(drill))
-            {
-                views.Add(CreateDrill(drill));
-            }
-            else if (!counted)
-            {
-                views.Add(new SummaryDrillView(string.Empty, Format(AppResources.SummaryCalledCombinations, calls), null));
-                counted = true;
-            }
+            views.Add(CreateDrill(drill));
         }
 
         return views;
@@ -99,6 +88,7 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
             DrillExecutionMode.CoachPacedRepetition => Format(AppResources.SummaryDrillCoachPaced, SecondsText(drill.RepeatInterval ?? drill.CommandInterval)),
             DrillExecutionMode.TimedSelfPacedRepetition => Format(AppResources.SummaryDrillSelfPaced, PureActiveWorkoutDisplay.FormatClock(drill.Duration)),
             DrillExecutionMode.Conditioning => Format(AppResources.SummaryDrillConditioning, PureActiveWorkoutDisplay.FormatClock(drill.Duration)),
+            DrillExecutionMode.CalledCombination when !drill.IsFinisher => string.Empty,
             DrillExecutionMode.CalledCombination => Format(AppResources.SummaryDrillRepeated, PureActiveWorkoutDisplay.FormatClock(drill.Duration)),
             _ => throw new ArgumentOutOfRangeException(nameof(drill), drill.Mode, "Unknown drill mode."),
         };
@@ -107,6 +97,11 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
             .Select(technique => technique.TechniqueId)
             .ToArray();
         var techniques = string.Join(TechniqueSeparator, workoutTexts.TechniqueNames(techniqueIds));
+        if (drill.Mode == DrillExecutionMode.CalledCombination && !drill.IsFinisher && drill.RepetitionCount > 1)
+        {
+            techniques = string.Concat(techniques, RepetitionSeparator, Format(AppResources.SummaryRepetitionCount, drill.RepetitionCount));
+        }
+
         return new SummaryDrillView(techniques, description, drill.IsFinisher ? AppResources.SummaryFinisher : null);
     }
 

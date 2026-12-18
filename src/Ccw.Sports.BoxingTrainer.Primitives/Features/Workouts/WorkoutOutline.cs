@@ -38,17 +38,22 @@ public sealed record OutlineBlock(
     IReadOnlyList<OutlineDrill> Drills,
     TimeSpan RestAfter);
 
-/// <summary>One drill of an outline block.</summary>
+/// <summary>
+/// One drill of an outline block. Consecutive identical, non-finisher called combinations are represented once, with
+/// <see cref="RepetitionCount"/> and summed duration, so the summary can show the authored progression compactly.
+/// </summary>
 /// <param name="Mode">How the coach delivers the drill.</param>
 /// <param name="Techniques">Ordered technique sequence.</param>
 /// <param name="Duration">Time allotted to the drill.</param>
 /// <param name="CommandInterval">Intended spacing between announced techniques.</param>
 /// <param name="RepeatInterval">Coach repeat cadence; set only for coach-paced repetition.</param>
 /// <param name="IsFinisher">Whether the drill is a short high-effort finisher.</param>
+/// <param name="RepetitionCount">Number of consecutive matching calls represented by this drill.</param>
 public sealed record OutlineDrill(
     DrillExecutionMode Mode,
     IReadOnlyList<TechniqueCall> Techniques,
     TimeSpan Duration,
     TimeSpan CommandInterval,
     TimeSpan? RepeatInterval,
-    bool IsFinisher);
+    bool IsFinisher,
+    int RepetitionCount = 1);

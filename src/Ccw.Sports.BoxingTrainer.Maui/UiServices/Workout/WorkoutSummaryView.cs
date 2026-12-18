@@ -25,14 +25,17 @@ public sealed record SummaryBlockView(string Title, string? Focus, string? Inter
     public bool HasRest => Rest is not null;
 }
 
-/// <summary>One drill as shown on the summary page: the combination, how the coach delivers it and an optional finisher label.</summary>
-/// <param name="Techniques">The localized technique names in order, for example "Jab – Cross – Lead hook".</param>
+/// <summary>One drill as shown on the summary page: the combination with any repeat count, delivery description and optional finisher label.</summary>
+/// <param name="Techniques">The localized technique names in order, optionally followed by a repeat count, for example "Jab – Cross ×3".</param>
 /// <param name="Description">How the coach delivers the drill, with its cadence or length.</param>
 /// <param name="FinisherLabel">"Finisher" for an all-out last drill; otherwise <see langword="null"/>.</param>
 public sealed record SummaryDrillView(string Techniques, string Description, string? FinisherLabel)
 {
-    /// <summary>Whether there are technique names to show; the entry counting a round's called combinations has none.</summary>
+    /// <summary>Whether any technique names remain to display in the summary row.</summary>
     public bool HasTechniques => Techniques.Length > 0;
+
+    /// <summary>Whether the summary should show a delivery or repetition description under the technique sequence.</summary>
+    public bool HasDescription => Description.Length > 0;
 
     /// <summary>Whether the finisher label is shown.</summary>
     public bool IsFinisher => FinisherLabel is not null;

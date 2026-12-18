@@ -101,4 +101,179 @@ public sealed class PureWorkoutOutlineTests
         Assert.That(block.Drills.Single().IsFinisher, Is.True);
         Assert.That(block.Intervals, Is.EqualTo(intervals));
     }
+
+    [Test]
+    public void Create_CompressesAdjacentIdenticalCalledCombinationsWithoutReordering()
+    {
+        var first = CalledDrill("first");
+        var repeated = CalledDrill("repeated", TimeSpan.FromMilliseconds(900));
+        var different = new DrillPlan("different", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [Jab(), Cross(), new TechniqueCall("lead-hook", TechniqueCategory.Punch, StanceLimb.LeadHand)],
+            TimeSpan.FromSeconds(8), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(3));
+        var firstAgain = CalledDrill("first-again");
+        var round = Round("r1", 180, 0, first, repeated, different, firstAgain);
+
+        var drills = PureWorkoutOutline.Create(Workout([round])).Blocks.Single().Drills;
+
+        Assert.That(drills.Select(drill => drill.Techniques.Select(technique => technique.TechniqueId).ToArray()), Is.EqualTo(new[]
+        {
+            new[] { "jab", "cross" }, new[] { "jab", "cross", "lead-hook" }, new[] { "jab", "cross" },
+        }));
+        Assert.That(drills.Select(drill => drill.RepetitionCount).ToArray(), Is.EqualTo(new[] { 2, 1, 1 }));
+        Assert.That(drills.Select(drill => drill.Duration).ToArray(), Is.EqualTo(new[]
+        {
+            TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(8), TimeSpan.FromSeconds(10),
+        }));
+    }
+
+    [Test]
+    public void Create_CompressesAnExactRepeatedCombinationProgressionByPosition()
+    {
+        var jab = CalledDrill("jab", [Jab()]);
+        var doubleJab = CalledDrill("double-jab", [Jab(), Jab()]);
+        var jabCross = CalledDrill("jab-cross", [Jab(), Jab(), Cross()]);
+        var round = Round("r1", 180, 0,
+            jab,
+            doubleJab,
+            jabCross,
+            CalledDrill("jab-again", [Jab()]),
+            CalledDrill("double-jab-again", [Jab(), Jab()]),
+            CalledDrill("jab-cross-again", [Jab(), Jab(), Cross()]));
+
+        var drills = PureWorkoutOutline.Create(Workout([round])).Blocks.Single().Drills;
+
+        Assert.That(drills.Select(drill => drill.Techniques.Select(technique => technique.TechniqueId).ToArray()), Is.EqualTo(new[]
+        {
+            new[] { "jab" }, new[] { "jab", "jab" }, new[] { "jab", "jab", "cross" },
+        }));
+        Assert.That(drills.Select(drill => drill.RepetitionCount).ToArray(), Is.EqualTo(new[] { 2, 2, 2 }));
+        Assert.That(drills.Select(drill => drill.Duration).ToArray(), Is.EqualTo(new[]
+        {
+            TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20),
+        }));
+    }
+
+    [TestCase(new[] { "jab", "cross", "jab", "jab", "cross", "cross" }, new[] { 1, 1, 2, 2 })]
+    [TestCase(new[] { "jab", "jab", "cross", "jab", "cross" }, new[] { 2, 1, 1, 1 })]
+    public void CompressRepeatedCalls_DoesNotMergeCyclesWithUnequalAdjacentCounts(string[] sequence, int[] expectedCounts)
+    {
+        var planDrills = sequence.Select((technique, index) => CalledDrill($"call-{index}", [TechniqueFor(technique)])).ToArray();
+        var compressed = PureWorkoutOutline.Create(Workout([Round("r1", 180, 0, planDrills)])).Blocks.Single().Drills;
+
+        Assert.That(compressed.Select(drill => drill.RepetitionCount), Is.EqualTo(expectedCounts));
+        Assert.That(compressed.SelectMany(drill => Enumerable.Repeat(drill.Techniques.Single().TechniqueId, drill.RepetitionCount)), Is.EqualTo(sequence));
+    }
+
+    [TestCase(12, 450)]
+    [TestCase(10, 600)]
+    public void CompressRepeatedCalls_DoesNotMergeCyclesWithDifferentTimingOrCadence(int thirdDurationSeconds, int thirdCommandIntervalMilliseconds)
+    {
+        var round = Round("r1", 180, 0,
+            CalledDrill("jab-1", [Jab()]),
+            CalledDrill("cross-1", [Cross()]),
+            CalledDrill("jab-2", [Jab()], TimeSpan.FromSeconds(thirdDurationSeconds), TimeSpan.FromMilliseconds(thirdCommandIntervalMilliseconds)),
+            CalledDrill("cross-2", [Cross()]));
+
+        var drills = PureWorkoutOutline.Create(Workout([round])).Blocks.Single().Drills;
+
+        Assert.That(drills.Select(drill => drill.RepetitionCount), Is.EqualTo(new[] { 1, 1, 1, 1 }));
+        Assert.That(drills.Select(drill => drill.Techniques.Single().TechniqueId), Is.EqualTo(new[] { "jab", "cross", "jab", "cross" }));
+    }
+
+    [Test]
+    public void Create_CompressesAProgressionRepeatedThreeTimes()
+    {
+        var jab = CalledDrill("jab", [Jab()]);
+        var doubleJab = CalledDrill("double-jab", [Jab(), Jab()]);
+        var jabCross = CalledDrill("jab-cross", [Jab(), Jab(), Cross()]);
+        var round = Round("r1", 180, 0,
+            jab, doubleJab, jabCross,
+            CalledDrill("jab-again", [Jab()]),
+            CalledDrill("double-jab-again", [Jab(), Jab()]),
+            CalledDrill("jab-cross-again", [Jab(), Jab(), Cross()]),
+            CalledDrill("jab-third", [Jab()]),
+            CalledDrill("double-jab-third", [Jab(), Jab()]),
+            CalledDrill("jab-cross-third", [Jab(), Jab(), Cross()]));
+
+        var drills = PureWorkoutOutline.Create(Workout([round])).Blocks.Single().Drills;
+
+        Assert.That(drills.Select(drill => drill.RepetitionCount), Is.EqualTo(new[] { 3, 3, 3 }));
+    }
+
+    [Test]
+    public void Create_LeavesPartialTrailingProgressionInAuthoredOrder()
+    {
+        var round = Round("r1", 180, 0,
+            CalledDrill("jab", [Jab()]),
+            CalledDrill("double-jab", [Jab(), Jab()]),
+            CalledDrill("jab-cross", [Jab(), Jab(), Cross()]),
+            CalledDrill("jab-again", [Jab()]),
+            CalledDrill("double-jab-again", [Jab(), Jab()]));
+
+        var drills = PureWorkoutOutline.Create(Workout([round])).Blocks.Single().Drills;
+
+        Assert.That(drills.Select(drill => drill.RepetitionCount), Is.EqualTo(new[] { 1, 1, 1, 1, 1 }));
+        Assert.That(drills.Select(drill => drill.Techniques.Select(technique => technique.TechniqueId).ToArray()), Is.EqualTo(new[]
+        {
+            new[] { "jab" }, new[] { "jab", "jab" }, new[] { "jab", "jab", "cross" }, new[] { "jab" }, new[] { "jab", "jab" },
+        }));
+    }
+
+    [Test]
+    public void Create_DoesNotCompressProgressionAcrossNonCalledDrillsOrFinishers()
+    {
+        var firstJab = CalledDrill("jab", [Jab()]);
+        var firstCross = CalledDrill("cross", [Cross()]);
+        var individual = Drill("individual", DrillExecutionMode.IndividualCommands);
+        var finisher = new DrillPlan("finisher", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [Jab()], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), isFinisher: true,
+            performTime: TimeSpan.FromSeconds(4));
+        var round = Round("r1", 180, 0,
+            firstJab,
+            firstCross,
+            individual,
+            CalledDrill("jab-again", [Jab()]),
+            CalledDrill("cross-again", [Cross()]),
+            finisher,
+            CalledDrill("jab-after-finisher", [Jab()]),
+            CalledDrill("cross-after-finisher", [Cross()]));
+
+        var drills = PureWorkoutOutline.Create(Workout([round])).Blocks.Single().Drills;
+
+        Assert.That(drills.Select(drill => drill.RepetitionCount), Is.EqualTo(new[] { 1, 1, 1, 1, 1, 1, 1, 1 }));
+    }
+
+    [Test]
+    public void Create_DoesNotCompressFinishersOrCallsAcrossRounds()
+    {
+        var first = CalledDrill("first");
+        var repeated = CalledDrill("repeated");
+        var finisher = new DrillPlan("finisher", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [Jab(), Cross()], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), isFinisher: true,
+            performTime: TimeSpan.FromSeconds(4));
+
+        var outline = PureWorkoutOutline.Create(Workout([
+            Round("r1", 180, 60, first),
+            Round("r2", 180, 0, repeated, finisher),
+        ]));
+
+        var rounds = outline.Blocks.Where(block => block.Kind == WorkoutBlockKind.Round).ToArray();
+        Assert.That(rounds[0].Drills.Select(drill => drill.RepetitionCount).ToArray(), Is.EqualTo(new[] { 1 }));
+        Assert.That(rounds[1].Drills.Select(drill => drill.RepetitionCount).ToArray(), Is.EqualTo(new[] { 1, 1 }));
+    }
+
+    private static TechniqueCall TechniqueFor(string techniqueId) => techniqueId switch
+    {
+        "jab" => Jab(),
+        "cross" => Cross(),
+        _ => throw new ArgumentOutOfRangeException(nameof(techniqueId), techniqueId, "Unknown test technique."),
+    };
+
+    private static DrillPlan CalledDrill(string id, TimeSpan? commandInterval = null) =>
+        new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, [Jab(), Cross()],
+            TimeSpan.FromSeconds(10), commandInterval ?? TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
+
+    private static DrillPlan CalledDrill(string id, IReadOnlyList<TechniqueCall> techniques, TimeSpan? duration = null, TimeSpan? commandInterval = null) =>
+        new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, techniques,
+            duration ?? TimeSpan.FromSeconds(10), commandInterval ?? TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
 }

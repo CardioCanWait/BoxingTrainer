@@ -78,22 +78,93 @@ public sealed class WorkoutSummaryTextsTests
     }
 
     [Test]
-    public void Create_LegacyRemovedTechniquesAreHiddenAndEmptyCallsAreNotCounted()
+    public void Create_ShowsCalledCombinationProgressionAndCountsOnlyAdjacentRepeats()
+    {
+        var first = CalledDrill("first");
+        var repeated = CalledDrill("repeated");
+        var longer = new DrillPlan("longer", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [Jab(), Cross(), new TechniqueCall("lead-hook", TechniqueCategory.Punch, StanceLimb.LeadHand)],
+            TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
+        var repeatAgain = CalledDrill("repeat-again");
+
+        var drills = Create(Workout([Round("r1", 180, 60, first, repeated, longer, repeatAgain)]))
+            .Blocks.Single().Drills;
+
+        Assert.That(drills.Select(drill => drill.Techniques).ToArray(), Is.EqualTo(new[]
+        {
+            "Jab – Cross ×2", "Jab – Cross – Left hook", "Jab – Cross",
+        }));
+        Assert.That(drills.Select(drill => drill.Description).ToArray(), Is.EqualTo(new[] { string.Empty, string.Empty, string.Empty }));
+        Assert.That(drills.Select(drill => drill.HasDescription).ToArray(), Is.EqualTo(new[] { false, false, false }));
+    }
+
+    [Test]
+    public void Create_ShowsRepeatedInterleavedCycleInPositionOrder()
+    {
+        static DrillPlan Call(string id, IReadOnlyList<TechniqueCall> techniques) =>
+            new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, techniques,
+                TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
+
+        var calls = new[]
+        {
+            Call("jab-1", [Jab()]),
+            Call("cross-1", [Cross()]),
+            Call("jab-2", [Jab()]),
+            Call("cross-2", [Cross()]),
+        };
+
+        var drills = Create(Workout([Round("r1", 180, 60, calls)])).Blocks.Single().Drills;
+
+        Assert.That(drills.Select(drill => drill.Techniques), Is.EqualTo(new[] { "Jab ×2", "Cross ×2" }));
+    }
+
+    [Test]
+    public void Create_ShowsThreeStageProgressionWithFiveCallsEach()
+    {
+        static DrillPlan Call(string id, IReadOnlyList<TechniqueCall> techniques) =>
+            new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, techniques,
+                TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
+
+        var jabCrossHook = new[] { Jab(), Cross(), new TechniqueCall("lead-hook", TechniqueCategory.Punch, StanceLimb.LeadHand) };
+        var jabCrossHookLowKick = jabCrossHook.Append(new TechniqueCall("rear-low-kick", TechniqueCategory.Kick, StanceLimb.RearLeg, TargetLevel.Low)).ToArray();
+        var jabCrossHookLowKickUppercut = jabCrossHookLowKick.Append(new TechniqueCall("rear-uppercut", TechniqueCategory.Punch, StanceLimb.RearHand)).ToArray();
+        var calls = Enumerable.Range(0, 5).Select(index => Call($"jab-cross-hook-{index}", jabCrossHook))
+            .Concat(Enumerable.Range(0, 5).Select(index => Call($"low-kick-{index}", jabCrossHookLowKick)))
+            .Concat(Enumerable.Range(0, 5).Select(index => Call($"uppercut-{index}", jabCrossHookLowKickUppercut)))
+            .ToArray();
+
+        var drills = Create(Workout([Round("r1", 180, 60, calls)])).Blocks.Single().Drills;
+
+        Assert.That(drills.Select(drill => drill.Techniques).ToArray(), Is.EqualTo(new[]
+        {
+            "Jab – Cross – Left hook ×5",
+            "Jab – Cross – Left hook – Right low kick ×5",
+            "Jab – Cross – Left hook – Right low kick – Right uppercut ×5",
+        }));
+    }
+
+    [Test]
+    public void Create_HidesLegacyCallsWithoutMergingAcrossTheirBoundary()
     {
         var removed = new TechniqueCall("switch-stance", TechniqueCategory.Footwork);
         var emptyCall = new DrillPlan("legacy-call", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
             [removed], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(3));
         var mixedSequence = new DrillPlan("legacy-sequence", WorkoutObjective.Technique, DrillExecutionMode.ContinuousSequence,
             [Jab(), removed, Cross()], TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(2));
-        var drills = Create(Workout([Round("r1", 180, 60, CalledDrill("valid-call"), emptyCall, mixedSequence)]))
+        var drills = Create(Workout([Round("r1", 180, 60, CalledDrill("valid-call"), CalledDrill("valid-call-again"), emptyCall,
+            CalledDrill("valid-call-third"), CalledDrill("valid-call-fourth"), mixedSequence)]))
             .Blocks.Single().Drills;
 
         Assert.Multiple(() =>
         {
-            Assert.That(drills, Has.Count.EqualTo(2));
-            Assert.That(drills[0].Description, Is.EqualTo("Called combinations: 1"));
-            Assert.That(drills[0].Techniques, Is.Empty);
-            Assert.That(drills[1].Techniques, Is.EqualTo("Jab – Cross"));
+            Assert.That(drills, Has.Count.EqualTo(3));
+            Assert.That(drills[0].Description, Is.Empty);
+            Assert.That(drills.Select(drill => drill.Techniques).ToArray(), Is.EqualTo(new[]
+            {
+                "Jab – Cross ×2",
+                "Jab – Cross ×2",
+                "Jab – Cross",
+            }));
             Assert.That(drills.Any(drill => drill.Techniques.Contains("switch-stance", StringComparison.Ordinal)), Is.False);
         });
     }

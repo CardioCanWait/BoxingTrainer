@@ -48,4 +48,23 @@ public sealed class AppResourcesLocalizationTests
 
         Assert.That(AppResources.MainPageHeading, Is.EqualTo("Drillio - Boxing Trainer"));
     }
+
+    [Test]
+    public void SummaryCalledCombinationMarker_IsInvariantAcrossLocales()
+    {
+        var originalCulture = AppResources.Culture;
+        try
+        {
+            AppResources.Culture = CultureInfo.GetCultureInfo("pl");
+            var polish = AppResources.SummaryRepetitionCount;
+            AppResources.Culture = CultureInfo.GetCultureInfo("ja");
+
+            Assert.That(polish, Is.EqualTo("×{0}"));
+            Assert.That(AppResources.SummaryRepetitionCount, Is.EqualTo(polish));
+        }
+        finally
+        {
+            AppResources.Culture = originalCulture;
+        }
+    }
 }
