@@ -52,11 +52,19 @@ public sealed class AppResourcesLocalizationTests
     [Test]
     public void SummaryCalledCombinationMarker_IsInvariantAcrossLocales()
     {
-        AppResources.Culture = CultureInfo.GetCultureInfo("pl");
-        var polish = AppResources.SummaryRepetitionCount;
-        AppResources.Culture = CultureInfo.GetCultureInfo("ja");
+        var originalCulture = AppResources.Culture;
+        try
+        {
+            AppResources.Culture = CultureInfo.GetCultureInfo("pl");
+            var polish = AppResources.SummaryRepetitionCount;
+            AppResources.Culture = CultureInfo.GetCultureInfo("ja");
 
-        Assert.That(polish, Is.EqualTo("×{0}"));
-        Assert.That(AppResources.SummaryRepetitionCount, Is.EqualTo(polish));
+            Assert.That(polish, Is.EqualTo("×{0}"));
+            Assert.That(AppResources.SummaryRepetitionCount, Is.EqualTo(polish));
+        }
+        finally
+        {
+            AppResources.Culture = originalCulture;
+        }
     }
 }

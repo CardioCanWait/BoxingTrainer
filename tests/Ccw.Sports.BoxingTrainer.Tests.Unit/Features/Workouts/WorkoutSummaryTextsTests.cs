@@ -124,7 +124,7 @@ public sealed class WorkoutSummaryTextsTests
     }
 
     [Test]
-    public void Create_LegacyRemovedTechniquesAreHiddenAndEmptyCallsAreNotCounted()
+    public void Create_HidesLegacyCallsWithoutMergingAcrossTheirBoundary()
     {
         var removed = new TechniqueCall("switch-stance", TechniqueCategory.Footwork);
         var emptyCall = new DrillPlan("legacy-call", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
@@ -137,10 +137,14 @@ public sealed class WorkoutSummaryTextsTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(drills, Has.Count.EqualTo(2));
+            Assert.That(drills, Has.Count.EqualTo(3));
             Assert.That(drills[0].Description, Is.Empty);
-            Assert.That(drills[0].Techniques, Is.EqualTo("Jab – Cross ×4"));
-            Assert.That(drills[1].Techniques, Is.EqualTo("Jab – Cross"));
+            Assert.That(drills.Select(drill => drill.Techniques).ToArray(), Is.EqualTo(new[]
+            {
+                "Jab – Cross ×2",
+                "Jab – Cross ×2",
+                "Jab – Cross",
+            }));
             Assert.That(drills.Any(drill => drill.Techniques.Contains("switch-stance", StringComparison.Ordinal)), Is.False);
         });
     }

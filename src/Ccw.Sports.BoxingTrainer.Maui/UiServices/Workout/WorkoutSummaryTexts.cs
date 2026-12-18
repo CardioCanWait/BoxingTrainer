@@ -64,12 +64,11 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
         _ => Format(AppResources.SummaryRoundFormat, block.RoundNumber ?? 0),
     };
 
-    /// <summary>Creates one readable entry per visible drill, compressing combinations made adjacent when hidden legacy drills are omitted.</summary>
+    /// <summary>Creates one readable entry per visible drill while preserving combination boundaries from the original sequence.</summary>
     private IReadOnlyList<SummaryDrillView> CreateDrills(IReadOnlyList<OutlineDrill> drills)
     {
-        var usableDrills = PureWorkoutOutline.CompressAdjacentCalls(drills.Where(HasKnownTechniques).ToArray());
         var views = new List<SummaryDrillView>();
-        foreach (var drill in usableDrills)
+        foreach (var drill in drills.Where(HasKnownTechniques))
         {
             views.Add(CreateDrill(drill));
         }
