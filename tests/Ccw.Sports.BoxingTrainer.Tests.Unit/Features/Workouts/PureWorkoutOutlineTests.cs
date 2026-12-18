@@ -106,7 +106,7 @@ public sealed class PureWorkoutOutlineTests
     public void Create_CompressesAdjacentIdenticalCalledCombinationsWithoutReordering()
     {
         var first = CalledDrill("first");
-        var repeated = CalledDrill("repeated");
+        var repeated = CalledDrill("repeated", TimeSpan.FromMilliseconds(900));
         var different = new DrillPlan("different", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
             [Jab(), Cross(), new TechniqueCall("lead-hook", TechniqueCategory.Punch, StanceLimb.LeadHand)],
             TimeSpan.FromSeconds(8), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(3));
@@ -145,7 +145,7 @@ public sealed class PureWorkoutOutlineTests
         Assert.That(rounds[1].Drills.Select(drill => drill.RepetitionCount).ToArray(), Is.EqualTo(new[] { 1, 1 }));
     }
 
-    private static DrillPlan CalledDrill(string id) =>
+    private static DrillPlan CalledDrill(string id, TimeSpan? commandInterval = null) =>
         new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, [Jab(), Cross()],
-            TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
+            TimeSpan.FromSeconds(10), commandInterval ?? TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
 }

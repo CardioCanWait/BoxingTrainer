@@ -28,12 +28,16 @@ public static class PureWorkoutOutline
         return new WorkoutOutline(plan.Objective, plan.TrainingMode, plan.Intensity, plan.Rounds.Length, plan.TotalDuration, blocks);
     }
 
-    private static IReadOnlyList<OutlineDrill> ToDrills(IReadOnlyList<DrillPlan> drills)
+    /// <summary>Compresses adjacent identical non-finisher called combinations while retaining order and combined duration.</summary>
+    /// <param name="drills">Ordered outline drills to compress.</param>
+    /// <returns>A new ordered list in which repeated adjacent combinations carry a repetition count.</returns>
+    public static IReadOnlyList<OutlineDrill> CompressAdjacentCalls(IReadOnlyList<OutlineDrill> drills)
     {
+        ArgumentNullException.ThrowIfNull(drills);
         var result = new List<OutlineDrill>(drills.Count);
         foreach (var drill in drills)
         {
-            var current = ToDrill(drill);
+            var current = drill;
             if (result.Count > 0 && IsRepeatableCall(current) && Matches(result[^1], current))
             {
                 var previous = result[^1];
@@ -52,6 +56,9 @@ public static class PureWorkoutOutline
         return result;
     }
 
+    private static IReadOnlyList<OutlineDrill> ToDrills(IReadOnlyList<DrillPlan> drills) =>
+        CompressAdjacentCalls(drills.Select(ToDrill).ToArray());
+
     private static OutlineDrill ToDrill(DrillPlan drill) =>
         new(drill.ExecutionMode, drill.Techniques.ToArray(), drill.Duration, drill.CommandInterval, drill.RepeatInterval, drill.IsFinisher);
 
@@ -61,6 +68,5 @@ public static class PureWorkoutOutline
     private static bool Matches(OutlineDrill previous, OutlineDrill current) =>
         IsRepeatableCall(previous)
         && previous.Mode == current.Mode
-        && previous.CommandInterval == current.CommandInterval
         && previous.Techniques.SequenceEqual(current.Techniques);
 }

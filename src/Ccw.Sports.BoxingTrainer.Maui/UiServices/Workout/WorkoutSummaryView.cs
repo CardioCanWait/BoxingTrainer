@@ -34,6 +34,9 @@ public sealed record SummaryDrillView(string Techniques, string Description, str
     /// <summary>Whether there are technique names to show; the entry counting a round's called combinations has none.</summary>
     public bool HasTechniques => Techniques.Length > 0;
 
+    /// <summary>Whether the summary should show a delivery or repetition description under the technique sequence.</summary>
+    public bool HasDescription => Description.Length > 0;
+
     /// <summary>Whether the finisher label is shown.</summary>
     public bool IsFinisher => FinisherLabel is not null;
 }

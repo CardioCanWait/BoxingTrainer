@@ -38,7 +38,7 @@
                                             <VerticalStackLayout Spacing="2">
                                                 <Label Text="{Binding FinisherLabel}" IsVisible="{Binding IsFinisher}" Style="{StaticResource CaptionText}" />
                                                 <Label Text="{Binding Techniques}" IsVisible="{Binding HasTechniques}" />
-                                                <Label Text="{Binding Description}" Style="{StaticResource CaptionText}" />
+                                                <Label Text="{Binding Description}" IsVisible="{Binding HasDescription}" Style="{StaticResource CaptionText}" />
                                             </VerticalStackLayout>
                                         </DataTemplate>
                                     </BindableLayout.ItemTemplate>

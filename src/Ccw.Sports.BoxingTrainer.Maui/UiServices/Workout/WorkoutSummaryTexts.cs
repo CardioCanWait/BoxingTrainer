@@ -63,10 +63,10 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
         _ => Format(AppResources.SummaryRoundFormat, block.RoundNumber ?? 0),
     };
 
-    /// <summary>Creates one readable entry per drill; the outline has already compressed only adjacent identical called combinations.</summary>
+    /// <summary>Creates one readable entry per visible drill, compressing combinations made adjacent when hidden legacy drills are omitted.</summary>
     private IReadOnlyList<SummaryDrillView> CreateDrills(IReadOnlyList<OutlineDrill> drills)
     {
-        var usableDrills = drills.Where(HasKnownTechniques).ToArray();
+        var usableDrills = PureWorkoutOutline.CompressAdjacentCalls(drills.Where(HasKnownTechniques).ToArray());
         var views = new List<SummaryDrillView>();
         foreach (var drill in usableDrills)
         {
@@ -89,7 +89,7 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
             DrillExecutionMode.TimedSelfPacedRepetition => Format(AppResources.SummaryDrillSelfPaced, PureActiveWorkoutDisplay.FormatClock(drill.Duration)),
             DrillExecutionMode.Conditioning => Format(AppResources.SummaryDrillConditioning, PureActiveWorkoutDisplay.FormatClock(drill.Duration)),
             DrillExecutionMode.CalledCombination when !drill.IsFinisher && drill.RepetitionCount > 1 =>
-                $"×{drill.RepetitionCount.ToString(Culture)}",
+                Format(AppResources.SummaryRepetitionCount, drill.RepetitionCount),
             DrillExecutionMode.CalledCombination when !drill.IsFinisher => string.Empty,
             DrillExecutionMode.CalledCombination => Format(AppResources.SummaryDrillRepeated, PureActiveWorkoutDisplay.FormatClock(drill.Duration)),
             _ => throw new ArgumentOutOfRangeException(nameof(drill), drill.Mode, "Unknown drill mode."),

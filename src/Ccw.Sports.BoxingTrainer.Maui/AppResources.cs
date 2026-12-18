@@ -272,7 +272,7 @@ public static class AppResources
     public static string SheetCoolDownSwitch => Get(nameof(SheetCoolDownSwitch));
     public static string ActiveWorkoutSkipWarmUpButton => Get(nameof(ActiveWorkoutSkipWarmUpButton));
     public static string ActiveWorkoutSkipCoolDownButton => Get(nameof(ActiveWorkoutSkipCoolDownButton));
-    public static string SummaryCalledCombinations => Get(nameof(SummaryCalledCombinations));
+    public static string SummaryRepetitionCount => Get(nameof(SummaryRepetitionCount));
     public static string SummaryDrillRepeated => Get(nameof(SummaryDrillRepeated));
     public static string ActiveWorkoutEndButton => Get(nameof(ActiveWorkoutEndButton));
     public static string ActiveWorkoutDoneButton => Get(nameof(ActiveWorkoutDoneButton));

@@ -1040,9 +1040,9 @@
     <value>Soğumayı atla</value>
     <comment>Button on the workout screen, shown only during the cooldown, that ends the whole cooldown and finishes the workout. ccw-localization-max-chars: 32</comment>
   </data>
-  <data name="SummaryCalledCombinations" xml:space="preserve">
-    <value>Sesli verilen kombinasyonlar: {0}</value>
-    <comment>Line in the written workout summary: how many boxing combinations the coach calls out one after another in a round. {0} is that number; keep the placeholder. ccw-localization-max-chars: 40</comment>
+  <data name="SummaryRepetitionCount" xml:space="preserve">
+    <value>×{0}</value>
+    <comment>Repeat marker shown under a named called combination in the workout summary. {0} is the repetition count; preserve the placeholder exactly. ccw-localization-max-chars: 4</comment>
   </data>
   <data name="SummaryDrillRepeated" xml:space="preserve">
     <value>{0} boyunca tekrar</value>
