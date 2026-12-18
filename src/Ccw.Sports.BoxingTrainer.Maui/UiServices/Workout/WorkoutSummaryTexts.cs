@@ -16,6 +16,7 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
 {
     private const string Separator = " · ";
     private const string TechniqueSeparator = " – ";
+    private const string RepetitionSeparator = " ";
 
     /// <summary>Builds the page texts for an outline.</summary>
     public WorkoutSummaryView Create(WorkoutOutline outline)
@@ -88,8 +89,6 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
             DrillExecutionMode.CoachPacedRepetition => Format(AppResources.SummaryDrillCoachPaced, SecondsText(drill.RepeatInterval ?? drill.CommandInterval)),
             DrillExecutionMode.TimedSelfPacedRepetition => Format(AppResources.SummaryDrillSelfPaced, PureActiveWorkoutDisplay.FormatClock(drill.Duration)),
             DrillExecutionMode.Conditioning => Format(AppResources.SummaryDrillConditioning, PureActiveWorkoutDisplay.FormatClock(drill.Duration)),
-            DrillExecutionMode.CalledCombination when !drill.IsFinisher && drill.RepetitionCount > 1 =>
-                Format(AppResources.SummaryRepetitionCount, drill.RepetitionCount),
             DrillExecutionMode.CalledCombination when !drill.IsFinisher => string.Empty,
             DrillExecutionMode.CalledCombination => Format(AppResources.SummaryDrillRepeated, PureActiveWorkoutDisplay.FormatClock(drill.Duration)),
             _ => throw new ArgumentOutOfRangeException(nameof(drill), drill.Mode, "Unknown drill mode."),
@@ -99,6 +98,11 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
             .Select(technique => technique.TechniqueId)
             .ToArray();
         var techniques = string.Join(TechniqueSeparator, workoutTexts.TechniqueNames(techniqueIds));
+        if (drill.Mode == DrillExecutionMode.CalledCombination && !drill.IsFinisher && drill.RepetitionCount > 1)
+        {
+            techniques = string.Concat(techniques, RepetitionSeparator, Format(AppResources.SummaryRepetitionCount, drill.RepetitionCount));
+        }
+
         return new SummaryDrillView(techniques, description, drill.IsFinisher ? AppResources.SummaryFinisher : null);
     }
 

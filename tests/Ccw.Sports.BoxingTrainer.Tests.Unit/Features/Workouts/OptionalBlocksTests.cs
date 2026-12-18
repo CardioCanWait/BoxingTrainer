@@ -255,8 +255,8 @@ public sealed class OptionalBlocksTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(drills.Select(d => d.Description).ToArray(), Is.EqualTo(new[] { "×3", "Repeated for 0:30" }));
-            Assert.That(drills[0].Techniques, Is.EqualTo("Jab – Cross"));
+            Assert.That(drills.Select(d => d.Description).ToArray(), Is.EqualTo(new[] { string.Empty, "Repeated for 0:30" }));
+            Assert.That(drills[0].Techniques, Is.EqualTo("Jab – Cross ×3"));
             Assert.That(drills[1].Techniques, Is.EqualTo("Jab – Cross"));
             Assert.That(drills[1].IsFinisher, Is.True);
         });

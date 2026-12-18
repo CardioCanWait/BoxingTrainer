@@ -92,10 +92,10 @@ public sealed class WorkoutSummaryTextsTests
 
         Assert.That(drills.Select(drill => drill.Techniques).ToArray(), Is.EqualTo(new[]
         {
-            "Jab – Cross", "Jab – Cross – Left hook", "Jab – Cross",
+            "Jab – Cross ×2", "Jab – Cross – Left hook", "Jab – Cross",
         }));
-        Assert.That(drills.Select(drill => drill.Description).ToArray(), Is.EqualTo(new[] { "×2", string.Empty, string.Empty }));
-        Assert.That(drills.Select(drill => drill.HasDescription).ToArray(), Is.EqualTo(new[] { true, false, false }));
+        Assert.That(drills.Select(drill => drill.Description).ToArray(), Is.EqualTo(new[] { string.Empty, string.Empty, string.Empty }));
+        Assert.That(drills.Select(drill => drill.HasDescription).ToArray(), Is.EqualTo(new[] { false, false, false }));
     }
 
     [Test]
@@ -113,8 +113,8 @@ public sealed class WorkoutSummaryTextsTests
         Assert.Multiple(() =>
         {
             Assert.That(drills, Has.Count.EqualTo(2));
-            Assert.That(drills[0].Description, Is.EqualTo("×4"));
-            Assert.That(drills[0].Techniques, Is.EqualTo("Jab – Cross"));
+            Assert.That(drills[0].Description, Is.Empty);
+            Assert.That(drills[0].Techniques, Is.EqualTo("Jab – Cross ×4"));
             Assert.That(drills[1].Techniques, Is.EqualTo("Jab – Cross"));
             Assert.That(drills.Any(drill => drill.Techniques.Contains("switch-stance", StringComparison.Ordinal)), Is.False);
         });

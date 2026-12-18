@@ -71,5 +71,6 @@ public static class PureWorkoutOutline
     private static bool Matches(OutlineDrill previous, OutlineDrill current) =>
         IsRepeatableCall(previous)
         && previous.Mode == current.Mode
-        && previous.Techniques.SequenceEqual(current.Techniques);
+        && previous.Techniques.Select(technique => technique.TechniqueId)
+            .SequenceEqual(current.Techniques.Select(technique => technique.TechniqueId), StringComparer.Ordinal);
 }
