@@ -164,6 +164,22 @@ public sealed class PureWorkoutOutlineTests
         Assert.That(compressed.SelectMany(drill => Enumerable.Repeat(drill.Techniques.Single().TechniqueId, drill.RepetitionCount)), Is.EqualTo(sequence));
     }
 
+    [TestCase(12, 450)]
+    [TestCase(10, 600)]
+    public void CompressRepeatedCalls_DoesNotMergeCyclesWithDifferentTimingOrCadence(int thirdDurationSeconds, int thirdCommandIntervalMilliseconds)
+    {
+        var round = Round("r1", 180, 0,
+            CalledDrill("jab-1", [Jab()]),
+            CalledDrill("cross-1", [Cross()]),
+            CalledDrill("jab-2", [Jab()], TimeSpan.FromSeconds(thirdDurationSeconds), TimeSpan.FromMilliseconds(thirdCommandIntervalMilliseconds)),
+            CalledDrill("cross-2", [Cross()]));
+
+        var drills = PureWorkoutOutline.Create(Workout([round])).Blocks.Single().Drills;
+
+        Assert.That(drills.Select(drill => drill.RepetitionCount), Is.EqualTo(new[] { 1, 1, 1, 1 }));
+        Assert.That(drills.Select(drill => drill.Techniques.Single().TechniqueId), Is.EqualTo(new[] { "jab", "cross", "jab", "cross" }));
+    }
+
     [Test]
     public void Create_CompressesAProgressionRepeatedThreeTimes()
     {
@@ -257,7 +273,7 @@ public sealed class PureWorkoutOutlineTests
         new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, [Jab(), Cross()],
             TimeSpan.FromSeconds(10), commandInterval ?? TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
 
-    private static DrillPlan CalledDrill(string id, IReadOnlyList<TechniqueCall> techniques) =>
+    private static DrillPlan CalledDrill(string id, IReadOnlyList<TechniqueCall> techniques, TimeSpan? duration = null, TimeSpan? commandInterval = null) =>
         new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, techniques,
-            TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
+            duration ?? TimeSpan.FromSeconds(10), commandInterval ?? TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
 }

@@ -99,6 +99,26 @@ public sealed class WorkoutSummaryTextsTests
     }
 
     [Test]
+    public void Create_ShowsRepeatedInterleavedCycleInPositionOrder()
+    {
+        static DrillPlan Call(string id, IReadOnlyList<TechniqueCall> techniques) =>
+            new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, techniques,
+                TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
+
+        var calls = new[]
+        {
+            Call("jab-1", [Jab()]),
+            Call("cross-1", [Cross()]),
+            Call("jab-2", [Jab()]),
+            Call("cross-2", [Cross()]),
+        };
+
+        var drills = Create(Workout([Round("r1", 180, 60, calls)])).Blocks.Single().Drills;
+
+        Assert.That(drills.Select(drill => drill.Techniques), Is.EqualTo(new[] { "Jab ×2", "Cross ×2" }));
+    }
+
+    [Test]
     public void Create_ShowsThreeStageProgressionWithFiveCallsEach()
     {
         static DrillPlan Call(string id, IReadOnlyList<TechniqueCall> techniques) =>
