@@ -25,8 +25,6 @@ public sealed class TransitionRulesTests
     [TestCase("rear-low-kick", "lead-hook")]
     [TestCase("rear-low-kick", "lead-knee")]
     [TestCase("rear-middle-kick", "lead-knee")]
-    [TestCase("rear-low-kick", "step-back")]
-    [TestCase("step-back", "lead-teep")]
     [TestCase("lead-teep", "rear-low-kick")]
     [TestCase("lead-low-kick", "rear-low-kick")]
     [TestCase("rear-knee", "lead-elbow")]
@@ -45,7 +43,6 @@ public sealed class TransitionRulesTests
 
     [TestCase("sprawl", "jab", TransitionRule.ConditioningIsolation)]
     [TestCase("jab", "burpee", TransitionRule.ConditioningIsolation)]
-    [TestCase("step-back", "pushup", TransitionRule.ConditioningIsolation)]
     [TestCase("cross", "cross", TransitionRule.NotRepeatable)]
     [TestCase("pivot", "pivot", TransitionRule.NotRepeatable)]
     [TestCase("rear-low-kick", "lead-teep", TransitionRule.RearToLeadLeg)]
@@ -173,7 +170,7 @@ public sealed class TransitionRulesTests
             }
         }
 
-        foreach (var neutral in new[] { "slip", "block-body", "step-back", "pivot" })
+        foreach (var neutral in new[] { "slip", "block-body", "pivot" })
         {
             foreach (var strike in LongNonPunch.Concat(CloseNonPunch))
             {

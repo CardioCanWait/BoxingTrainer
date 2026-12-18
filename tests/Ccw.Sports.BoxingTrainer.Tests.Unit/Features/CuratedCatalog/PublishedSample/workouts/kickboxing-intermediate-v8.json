@@ -189,12 +189,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -218,12 +212,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -247,12 +235,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -276,12 +258,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               },
               {
                 "id": "cross",
@@ -313,12 +289,6 @@
                 "targetLevel": "high"
               },
               {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
                 "id": "cross",
                 "category": "punch",
                 "limb": "rearHand",
@@ -346,12 +316,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               },
               {
                 "id": "cross",
@@ -383,12 +347,6 @@
                 "targetLevel": "high"
               },
               {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
                 "id": "cross",
                 "category": "punch",
                 "limb": "rearHand",
@@ -416,12 +374,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               },
               {
                 "id": "cross",
@@ -1325,12 +1277,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -1354,12 +1300,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -1383,12 +1323,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -1412,12 +1346,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -1459,12 +1387,6 @@
                 "targetLevel": "high"
               },
               {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
                 "id": "cross",
                 "category": "punch",
                 "limb": "rearHand",
@@ -1494,12 +1416,6 @@
                 "targetLevel": "high"
               },
               {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
                 "id": "cross",
                 "category": "punch",
                 "limb": "rearHand",
@@ -1527,12 +1443,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               },
               {
                 "id": "cross",
@@ -1608,12 +1518,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -1637,12 +1541,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -1666,12 +1564,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -1695,12 +1587,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -1724,12 +1610,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -2213,12 +2093,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -2242,12 +2116,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -2271,12 +2139,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -2300,12 +2162,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -2329,12 +2185,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               },
               {
                 "id": "cross",
@@ -2366,12 +2216,6 @@
                 "targetLevel": "high"
               },
               {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
                 "id": "cross",
                 "category": "punch",
                 "limb": "rearHand",
@@ -2399,12 +2243,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               },
               {
                 "id": "cross",
@@ -2436,12 +2274,6 @@
                 "targetLevel": "high"
               },
               {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
                 "id": "cross",
                 "category": "punch",
                 "limb": "rearHand",
@@ -2469,12 +2301,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               },
               {
                 "id": "cross",
@@ -5039,12 +4865,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -5068,12 +4888,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -5097,12 +4911,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -5126,12 +4934,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },
@@ -5155,12 +4957,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               },
               {
                 "id": "cross",
@@ -5192,12 +4988,6 @@
                 "targetLevel": "high"
               },
               {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
                 "id": "cross",
                 "category": "punch",
                 "limb": "rearHand",
@@ -5227,12 +5017,6 @@
                 "targetLevel": "high"
               },
               {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
                 "id": "cross",
                 "category": "punch",
                 "limb": "rearHand",
@@ -5260,12 +5044,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "step-back",
-                "category": "footwork",
-                "limb": "none",
-                "targetLevel": "none"
               },
               {
                 "id": "cross",

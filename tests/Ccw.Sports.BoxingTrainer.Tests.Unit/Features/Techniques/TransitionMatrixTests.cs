@@ -164,7 +164,6 @@ public sealed class TransitionMatrixTests
             Assert.Throws<DomainValidationException>(() => matrix.Get("rear-low-kick"));
             Assert.Throws<DomainValidationException>(() => matrix.Successors("nope"));
             Assert.Throws<DomainValidationException>(() => matrix.Get(null!));
-            Assert.Throws<DomainValidationException>(() => matrix.Defenses("step-back").ToList());
             Assert.That(matrix.IsValid(null, "jab"), Is.False);
             Assert.That(matrix.IsValid("jab", "nope"), Is.False);
             Assert.That(matrix.Contains(null), Is.False);

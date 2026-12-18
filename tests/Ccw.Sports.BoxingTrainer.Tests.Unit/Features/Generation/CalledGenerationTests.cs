@@ -324,7 +324,7 @@ public sealed class CalledGenerationTests
                     Assert.That(techniques.Count(t => t.Category == TechniqueCategory.Defense), Is.LessThanOrEqualTo(allowedTwoDefenses ? 2 : 1), text);
                     Assert.That(techniques[^1].Category, Is.Not.EqualTo(TechniqueCategory.Defense), text);
                     Assert.That(techniques.SkipLast(1).Where(t => t.Category == TechniqueCategory.Footwork).Select(t => t.Id)
-                        .All(id => id is "pivot" or "step-back"), Is.True, text);
+                        .All(id => id == "pivot"), Is.True, text);
                     Assert.That(techniques.Count(t => t.Category is TechniqueCategory.Kick or TechniqueCategory.Knee), Is.LessThanOrEqualTo(2), text);
                 });
             }
@@ -386,7 +386,7 @@ public sealed class CalledGenerationTests
     }
 
     [TestCaseSource(nameof(Levels))]
-    public void Flow_NeverCallsStepBackOrOpensAtCloseRange(SportRuleset ruleset, SkillLevel skill)
+    public void Flow_OpensAwayFromCloseRange(SportRuleset ruleset, SkillLevel skill)
     {
         for (var seed = 0; seed < 10; seed++)
         {
@@ -395,7 +395,6 @@ public sealed class CalledGenerationTests
 
             Assert.Multiple(() =>
             {
-                Assert.That(calls.SelectMany(call => call), Does.Not.Contain("step-back"), $"{ruleset}@{skill}, seed {seed}");
                 foreach (var call in calls)
                 {
                     Assert.That(Catalog.Get(call[0]).Range, Is.Not.EqualTo(TechniqueRange.Close), $"{ruleset}@{skill}, seed {seed}, {string.Join(' ', call)}");

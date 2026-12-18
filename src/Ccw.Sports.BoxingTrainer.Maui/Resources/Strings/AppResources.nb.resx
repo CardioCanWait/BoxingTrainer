@@ -926,11 +926,7 @@
   </data>
   <data name="TechniqueLowKickEvade" xml:space="preserve">
     <value>Unngå lavt spark</value>
-    <comment>Technique shown in workout combination lists and spoken by the coach: a short step-slide back to evade an incoming low kick, distinct from checking the kick with the shin and from generic step-back footwork. Use an established local kickboxing or Muay Thai term or a concise clear equivalent. ccw-localization-max-chars: 32</comment>
-  </data>
-  <data name="TechniqueStepBack" xml:space="preserve">
-    <value>Steg bakover</value>
-    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Footwork: stepping backward. ccw-localization-max-chars: 28</comment>
+    <comment>Technique shown in workout combination lists and spoken by the coach: a short step-slide back to evade an incoming low kick, distinct from checking the kick with the shin and from generic backward footwork. Use an established local kickboxing or Muay Thai term or a concise clear equivalent. ccw-localization-max-chars: 32</comment>
   </data>
   <data name="TechniqueStepForward" xml:space="preserve">
     <value>Steg fremover</value>

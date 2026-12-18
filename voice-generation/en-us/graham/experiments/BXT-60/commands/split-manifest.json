@@ -6,7 +6,7 @@
   "model": "fish-audio/drama-3",
   "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
   "locale": "en-US",
-  "spokenText": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
+  "spokenText": "Jab! Cross! Hook! Left hook! Right hook! Uppercut! Left uppercut! Right uppercut! Body jab! Body cross! Body hook! Left body hook! Right body hook! Front kick! Left front kick! Right front kick! Low kick! Left low kick! Right low kick! Middle kick! Left middle kick! Right middle kick! High kick! Left high kick! Right high kick! Switch kick! Knee! Left knee! Right knee! Elbow! Left elbow! Right elbow! Downward elbow! Slip! Duck! Roll! Lean back! Parry! Block high! Block body! Check the kick! Slide back! Step forward! Pivot! Sidestep! Switch stance! Sprawls! Push-ups! Squat jumps! Mountain climbers! Burpees!",
   "sourceDurationMs": 62145,
   "sourceSha256": "d0a99c10dba9763cce9592aa6e7bc9b5a5cf9c2f2b259fa1edb10648e9878028",
   "cutBoundariesMs": [
@@ -53,7 +53,6 @@
     48825,
     49512,
     50070,
-    51572,
     52413,
     53667,
     55113,
@@ -1707,74 +1706,6 @@
     },
     {
       "index": 43,
-      "cueKey": "technique.step-back",
-      "spokenText": "Step back!",
-      "file": "43-step-back.mp3",
-      "sourceStartMs": 48825,
-      "sourceEndMs": 50157,
-      "durationMs": 1332,
-      "edgePaddingMs": {
-        "leading": 30,
-        "trailing": 80
-      },
-      "sha256": "6a78e419bb333903197349db8240e4fba5242bbe58dd270ff17d216f210af395",
-      "appCopyMeasurement": {
-        "method": "ffmpeg silencedetect on packaged MP3",
-        "thresholdDb": -42,
-        "minimumSilenceMs": 5,
-        "durationMs": 1332,
-        "leadingSilenceMs": 165,
-        "trailingSilenceMs": 82
-      },
-      "sourceOverride": {
-        "method": "re-split from the continuous take at the corrected speech boundary",
-        "measuredAppCopySilenceMs": {
-          "leading": 165,
-          "trailing": 82,
-          "internal": [
-            {
-              "startMs": 165,
-              "endMs": 170,
-              "durationMs": 5
-            },
-            {
-              "startMs": 370,
-              "endMs": 420,
-              "durationMs": 49
-            },
-            {
-              "startMs": 620,
-              "endMs": 626,
-              "durationMs": 5
-            },
-            {
-              "startMs": 626,
-              "endMs": 747,
-              "durationMs": 121
-            },
-            {
-              "startMs": 1060,
-              "endMs": 1074,
-              "durationMs": 14
-            },
-            {
-              "startMs": 1075,
-              "endMs": 1140,
-              "durationMs": 66
-            },
-            {
-              "startMs": 1211,
-              "endMs": 1241,
-              "durationMs": 29
-            }
-          ]
-        }
-      },
-      "trimStartWithinSplitMs": 0,
-      "trimEndWithinSplitMs": 1332
-    },
-    {
-      "index": 44,
       "cueKey": "technique.step-forward",
       "spokenText": "Step forward!",
       "file": "44-step-forward.mp3",
@@ -1837,7 +1768,7 @@
       "trimEndWithinSplitMs": 1577
     },
     {
-      "index": 45,
+      "index": 44,
       "cueKey": "technique.pivot",
       "spokenText": "Pivot!",
       "file": "45-pivot.mp3",
@@ -1877,7 +1808,7 @@
       }
     },
     {
-      "index": 46,
+      "index": 45,
       "cueKey": "technique.sidestep",
       "spokenText": "Sidestep!",
       "file": "46-sidestep.mp3",
@@ -1917,7 +1848,7 @@
       }
     },
     {
-      "index": 47,
+      "index": 46,
       "cueKey": "technique.switch-stance",
       "spokenText": "Switch stance!",
       "file": "47-switch-stance.mp3",
@@ -1952,7 +1883,7 @@
       }
     },
     {
-      "index": 48,
+      "index": 47,
       "cueKey": "technique.sprawl",
       "spokenText": "Sprawls!",
       "file": "48-sprawl.mp3",
@@ -1981,7 +1912,7 @@
       }
     },
     {
-      "index": 49,
+      "index": 48,
       "cueKey": "technique.pushup",
       "spokenText": "Push-ups!",
       "file": "49-pushup.mp3",
@@ -2016,7 +1947,7 @@
       }
     },
     {
-      "index": 50,
+      "index": 49,
       "cueKey": "technique.squat-jump",
       "spokenText": "Squat jumps!",
       "file": "50-squat-jump.mp3",
@@ -2061,7 +1992,7 @@
       }
     },
     {
-      "index": 51,
+      "index": 50,
       "cueKey": "technique.mountain-climber",
       "spokenText": "Mountain climbers!",
       "file": "51-mountain-climber.mp3",
@@ -2096,7 +2027,7 @@
       }
     },
     {
-      "index": 52,
+      "index": 51,
       "cueKey": "technique.burpee",
       "spokenText": "Burpees!",
       "file": "52-burpee.mp3",
@@ -2152,28 +2083,6 @@
       "replacementSourceFile": "voice-generation/en-us/graham/experiments/BXT-60/shin-block-replacement.mp3",
       "generationId": "gen-tts-1796729288-jF08Go6WB14TyLuc3NuF",
       "outputFile": "41-shin-block.mp3"
-    },
-    {
-      "clipIndices": [
-        42,
-        43,
-        44
-      ],
-      "reason": "Re-aligned Slide back, Step back, and Step forward to the corresponding speech intervals after restoring Block body.",
-      "sourceSegmentsMs": {
-        "42-slide-back": [
-          47641,
-          48825
-        ],
-        "43-step-back": [
-          48825,
-          50157
-        ],
-        "44-step-forward": [
-          50157,
-          51734
-        ]
-      }
     }
   ],
   "sourceInstructions": "Use the same Graham voice as the approved number take. Speak these 52 cues exactly once, in order, as short, decisive boxing workout commands. Give every cue the same energetic emphasis and pace. Leave a brief, consistent, clean pause between each cue so the recording can be split into separate clips. Keep the same tone, identity and recording distance throughout. Do not speak any opening or closing words, and never say the word pause.",

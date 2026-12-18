@@ -30,7 +30,6 @@
 {"id": "technique.block-high", "text": "Block high", "output": "voices/en-us-coach/technique/block-high.mp3"}
 {"id": "technique.block-body", "text": "Block body", "output": "voices/en-us-coach/technique/block-body.mp3"}
 {"id": "technique.check-kick", "text": "Shin block!", "output": "voices/en-us-coach/technique/check-kick.mp3"}
-{"id": "technique.step-back", "text": "Step back", "output": "voices/en-us-coach/technique/step-back.mp3"}
 {"id": "technique.step-forward", "text": "Step forward", "output": "voices/en-us-coach/technique/step-forward.mp3"}
 {"id": "technique.pivot", "text": "Pivot", "output": "voices/en-us-coach/technique/pivot.mp3"}
 {"id": "technique.sidestep", "text": "Sidestep", "output": "voices/en-us-coach/technique/sidestep.mp3"}

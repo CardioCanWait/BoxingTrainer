@@ -83,7 +83,6 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 ### Footwork (4)
 | Key | Spoken text |
 |---|---|
-| technique.step-back | Step back |
 | technique.step-forward | Step forward |
 | technique.pivot | Pivot |
 | technique.sidestep | Sidestep |

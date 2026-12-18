@@ -36,7 +36,6 @@ public sealed class CallTimingTests
     [TestCase("body-cross", 900)]
     [TestCase("rear-uppercut", 850)]
     [TestCase("slip", 800)]
-    [TestCase("step-back", 800)]
     public void Perform_UsesTheTimeOfEachMove(string techniqueId, int moveMilliseconds)
     {
         var perform = CallTiming.Perform([TechniqueCatalog.Default.Get(techniqueId)], SkillLevel.Advanced, 5, memorised: false);
