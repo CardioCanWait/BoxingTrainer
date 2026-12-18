@@ -58,6 +58,7 @@ public sealed class CalledCombinationRuntimeTests
         return activeJab.Start;
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task NextCall_StartsAfterSpeechPlusPerformTime()
     {
@@ -86,6 +87,7 @@ public sealed class CalledCombinationRuntimeTests
         });
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task SavedCommandSpacing_IsHeardBetweenStrikes()
     {
@@ -98,6 +100,7 @@ public sealed class CalledCombinationRuntimeTests
         Assert.That(cross.Start - jab.End!.Value, Is.EqualTo(TimeSpan.FromMilliseconds(250)).Within(TimeSpan.FromMilliseconds(30)), "the requested pause is added after the first command finishes");
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task SavedCommandSpacing_AddsToTheIntervalBetweenIndividualCommands()
     {
@@ -198,6 +201,7 @@ public sealed class CalledCombinationRuntimeTests
         Assert.That(Starts(rig, "right-low-kick"), Has.Count.EqualTo(1), $"the first call is not replayed when the long second call never fits: {string.Join(", ", Starts(rig, "right-low-kick"))}");
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task IncompleteInitialFlow_KeepsConditioningAndFinisherWithoutRestartingEarlierCalls()
     {
@@ -263,6 +267,7 @@ public sealed class CalledCombinationRuntimeTests
     }
 
     // The stored legacy command interval is ignored, while pace changes still apply to the following complete call.
+    [Category("ManualOnly")]
     [TestCase(PaceDirection.Faster, 140)]
     [TestCase(PaceDirection.Slower, 60)]
     public async Task APaceChange_KeepsCombinationMovesTogetherAndScalesPerformTime(PaceDirection direction, int pace)
@@ -518,6 +523,7 @@ public sealed class CalledCombinationRuntimeTests
         new(id, WorkoutObjective.HighIntensityIntervalTraining, DrillExecutionMode.Conditioning,
             [new TechniqueCall("jumping-jacks", TechniqueCategory.Conditioning)], TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20));
 
+    [Category("ManualOnly")]
     [Test]
     public async Task ACallThatWouldEatIntoALaterExercise_GivesWayToIt()
     {
@@ -660,6 +666,7 @@ public sealed class CalledCombinationRuntimeTests
         });
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task HoweverSlowThePace_TheWaitAfterACallIsAtMostThreeSeconds()
     {

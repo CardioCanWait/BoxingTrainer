@@ -1,6 +1,7 @@
-template: maui-app
+template: maui-app-manual-simulations
 variables:
   solution-path: Ccw.Sports.BoxingTrainer.sln
+  manual-test-assembly: tests/Ccw.Sports.BoxingTrainer.Tests.Unit/bin/Release/net10.0/Ccw.Sports.BoxingTrainer.Tests.Unit.dll
   validate-packages-repo: BoxingTrainer
   maui-project-path: src/Ccw.Sports.BoxingTrainer.Maui/Ccw.Sports.BoxingTrainer.Maui.csproj
   android-package-name: com.cardiocanwait.sports.boxingtrainer

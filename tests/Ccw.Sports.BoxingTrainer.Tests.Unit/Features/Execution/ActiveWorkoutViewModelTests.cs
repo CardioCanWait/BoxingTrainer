@@ -149,6 +149,7 @@ public sealed class ActiveWorkoutViewModelTests
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task DuringTheWarmUp_TheSkipButtonNamesItAndTheRingKeepsItsSize()
     {
@@ -307,6 +308,7 @@ public sealed class ActiveWorkoutViewModelTests
         await _navigation.Received(1).NavigateToTrainingSettingsAsync();
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task SettingsStayHiddenDuringTheClosingAnnouncement()
     {

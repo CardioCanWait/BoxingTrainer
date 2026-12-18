@@ -34,6 +34,7 @@ public sealed class LiveVoiceSettingsTests
         return (ExecutionTestRig.WithVoiceSettings(spacing, speed), spacing, speed);
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task SavedVoiceSpeed_IsAppliedToEveryCommandOfTheRun()
     {
@@ -50,6 +51,7 @@ public sealed class LiveVoiceSettingsTests
         });
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task DefaultVoiceSpeed_IsAppliedToCommandsAndOtherCues()
     {
@@ -68,6 +70,7 @@ public sealed class LiveVoiceSettingsTests
         });
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task OtherCuesUseTenPointsBelowVoiceSpeed_AndRefreshForTheNextRound()
     {
@@ -91,6 +94,7 @@ public sealed class LiveVoiceSettingsTests
         });
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task TestRigExplicitMinimumSpeed_KeepsCommandsAtNormalSpeed()
     {
@@ -101,6 +105,7 @@ public sealed class LiveVoiceSettingsTests
         Assert.That(rig.Plays("jab").First().Speed, Is.EqualTo(PureSpeechSpeed.Commands(100)));
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task ChangedSettings_AreAppliedFromTheNextCommand()
     {

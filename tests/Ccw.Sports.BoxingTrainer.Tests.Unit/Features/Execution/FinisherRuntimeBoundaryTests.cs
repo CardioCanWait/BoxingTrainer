@@ -31,6 +31,7 @@ public sealed class FinisherRuntimeBoundaryTests
     private static WorkoutPlan Plan(int seconds, params DrillPlan[] drills) =>
         WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", seconds, 0, drills)]);
 
+    [Category("ManualOnly")]
     [Test]
     public async Task Finisher_SkipsACombinationWhenTheWholeCallNoLongerFits()
     {

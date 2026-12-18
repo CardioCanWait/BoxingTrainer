@@ -81,6 +81,7 @@ public sealed class ActiveWorkoutWarmUpExplanationTests
         await _navigation.Received(1).NavigateToTrainingSettingsAsync();
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task Toggle_IsHiddenWhenWarmUpPreferenceServiceIsUnavailable()
     {
@@ -96,6 +97,7 @@ public sealed class ActiveWorkoutWarmUpExplanationTests
         await Finish(load);
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task ReturningFromTrainingSettings_ResyncsSavedPreferenceAndPersistsWarmUpChange()
     {
@@ -116,6 +118,7 @@ public sealed class ActiveWorkoutWarmUpExplanationTests
         await Finish(load);
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task PausingDuringThePostWarmUpRest_DoesNotShowTheWarmUpToggleAgain()
     {
@@ -138,6 +141,7 @@ public sealed class ActiveWorkoutWarmUpExplanationTests
         await Finish(load);
     }
 
+    [Category("ManualOnly")]
     [Test]
     public async Task FailedWarmUpPreferenceSave_RevertsTheSwitchWithoutCrashing()
     {

@@ -21,6 +21,7 @@ public sealed class RoundFillRuntimeTests
     // The time to perform plus one spoken line; a round that ran out of calls is silent for a minute or more.
     private static readonly TimeSpan LongestExpectedWait = TimeSpan.FromSeconds(8);
 
+    [Category("ManualOnly")]
     [TestCase(SkillLevel.Beginner, 1)]
     [TestCase(SkillLevel.Beginner, 2)]
     [TestCase(SkillLevel.Intermediate, 1)]

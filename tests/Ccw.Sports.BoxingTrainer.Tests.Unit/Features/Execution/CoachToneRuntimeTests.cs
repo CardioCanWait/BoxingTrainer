@@ -22,6 +22,7 @@ public sealed class CoachToneRuntimeTests
 
     private static IEnumerable<VoiceTone?> Tones(ExecutionTestRig rig, string name) => rig.Plays(name).Select(p => p.Key.Tone);
 
+    [Category("ManualOnly")]
     [Test]
     public async Task EachPartOfTheWorkoutHasItsTone()
     {
