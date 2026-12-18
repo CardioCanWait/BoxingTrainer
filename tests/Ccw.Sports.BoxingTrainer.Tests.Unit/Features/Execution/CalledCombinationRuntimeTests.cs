@@ -19,6 +19,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 [TestFixture]
 public sealed class CalledCombinationRuntimeTests
 {
+    private const string ManualOnlyCategory = "ManualOnly";
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
     // Keep an older saved interval in these plans to verify it no longer inserts a pause inside called combinations.
     private static readonly TimeSpan LegacyCommandInterval = ReferenceTimings.MovePauseHeardAs(460);
@@ -58,7 +59,7 @@ public sealed class CalledCombinationRuntimeTests
         return activeJab.Start;
     }
 
-    [Category("ManualOnly")]
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task NextCall_StartsAfterSpeechPlusPerformTime()
     {
@@ -87,7 +88,7 @@ public sealed class CalledCombinationRuntimeTests
         });
     }
 
-    [Category("ManualOnly")]
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task SavedCommandSpacing_IsHeardBetweenStrikes()
     {
@@ -100,7 +101,7 @@ public sealed class CalledCombinationRuntimeTests
         Assert.That(cross.Start - jab.End!.Value, Is.EqualTo(TimeSpan.FromMilliseconds(250)).Within(TimeSpan.FromMilliseconds(30)), "the requested pause is added after the first command finishes");
     }
 
-    [Category("ManualOnly")]
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task SavedCommandSpacing_AddsToTheIntervalBetweenIndividualCommands()
     {
@@ -201,7 +202,7 @@ public sealed class CalledCombinationRuntimeTests
         Assert.That(Starts(rig, "right-low-kick"), Has.Count.EqualTo(1), $"the first call is not replayed when the long second call never fits: {string.Join(", ", Starts(rig, "right-low-kick"))}");
     }
 
-    [Category("ManualOnly")]
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task IncompleteInitialFlow_KeepsConditioningAndFinisherWithoutRestartingEarlierCalls()
     {
@@ -267,7 +268,7 @@ public sealed class CalledCombinationRuntimeTests
     }
 
     // The stored legacy command interval is ignored, while pace changes still apply to the following complete call.
-    [Category("ManualOnly")]
+    [Category(ManualOnlyCategory)]
     [TestCase(PaceDirection.Faster, 140)]
     [TestCase(PaceDirection.Slower, 60)]
     public async Task APaceChange_KeepsCombinationMovesTogetherAndScalesPerformTime(PaceDirection direction, int pace)
@@ -523,7 +524,7 @@ public sealed class CalledCombinationRuntimeTests
         new(id, WorkoutObjective.HighIntensityIntervalTraining, DrillExecutionMode.Conditioning,
             [new TechniqueCall("jumping-jacks", TechniqueCategory.Conditioning)], TimeSpan.FromSeconds(20), TimeSpan.FromSeconds(20));
 
-    [Category("ManualOnly")]
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task ACallThatWouldEatIntoALaterExercise_GivesWayToIt()
     {
@@ -666,7 +667,7 @@ public sealed class CalledCombinationRuntimeTests
         });
     }
 
-    [Category("ManualOnly")]
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task HoweverSlowThePace_TheWaitAfterACallIsAtMostThreeSeconds()
     {

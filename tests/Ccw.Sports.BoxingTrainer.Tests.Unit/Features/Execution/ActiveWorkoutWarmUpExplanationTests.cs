@@ -27,6 +27,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 [TestFixture]
 public sealed class ActiveWorkoutWarmUpExplanationTests
 {
+    private const string ManualOnlyCategory = "ManualOnly";
     private static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
     private ExecutionTestRig _rig = null!;
     private WorkoutLaunchService _launcher = null!;
@@ -81,7 +82,7 @@ public sealed class ActiveWorkoutWarmUpExplanationTests
         await _navigation.Received(1).NavigateToTrainingSettingsAsync();
     }
 
-    [Category("ManualOnly")]
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task Toggle_IsHiddenWhenWarmUpPreferenceServiceIsUnavailable()
     {
@@ -97,7 +98,7 @@ public sealed class ActiveWorkoutWarmUpExplanationTests
         await Finish(load);
     }
 
-    [Category("ManualOnly")]
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task ReturningFromTrainingSettings_ResyncsSavedPreferenceAndPersistsWarmUpChange()
     {
@@ -118,7 +119,7 @@ public sealed class ActiveWorkoutWarmUpExplanationTests
         await Finish(load);
     }
 
-    [Category("ManualOnly")]
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task PausingDuringThePostWarmUpRest_DoesNotShowTheWarmUpToggleAgain()
     {
@@ -141,7 +142,7 @@ public sealed class ActiveWorkoutWarmUpExplanationTests
         await Finish(load);
     }
 
-    [Category("ManualOnly")]
+    [Category(ManualOnlyCategory)]
     [Test]
     public async Task FailedWarmUpPreferenceSave_RevertsTheSwitchWithoutCrashing()
     {
