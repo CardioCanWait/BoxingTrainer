@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 using NUnit.Framework;
@@ -141,11 +142,15 @@ public sealed class PureWorkoutPlanJsonTests
         var plan = new WorkoutPlan("w1", CombatSport.Kickboxing, "k-1", WorkoutObjective.AerobicConditioning, SkillLevel.Advanced, TrainingMode.HeavyBag, 10,
             [main], warmUp, coolDown, "tpl", "gen-1", "rules-3", -7, DateTimeOffset.Parse("2026-12-18T20:13:13Z"));
 
-        var restored = PureWorkoutPlanJson.Deserialize(PureWorkoutPlanJson.Serialize(plan));
+        var json = PureWorkoutPlanJson.Serialize(plan);
+        var restored = PureWorkoutPlanJson.Deserialize(json);
+        using var document = JsonDocument.Parse(json);
+        var generatedAtUtc = document.RootElement.GetProperty("workout").GetProperty("generatedAtUtc").GetDateTimeOffset();
 
         Assert.Multiple(() =>
         {
             Assert.That(restored, Is.EqualTo(plan));
+            Assert.That(generatedAtUtc.Offset, Is.EqualTo(TimeSpan.Zero));
             Assert.That(restored.TotalDuration, Is.EqualTo(plan.TotalDuration));
             Assert.That(PureWorkoutPlanJson.Serialize(restored), Is.EqualTo(PureWorkoutPlanJson.Serialize(plan)));
         });
