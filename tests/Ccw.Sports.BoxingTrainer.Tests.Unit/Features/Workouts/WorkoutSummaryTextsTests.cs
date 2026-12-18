@@ -99,6 +99,31 @@ public sealed class WorkoutSummaryTextsTests
     }
 
     [Test]
+    public void Create_ShowsThreeStageProgressionWithFiveCallsEach()
+    {
+        static DrillPlan Call(string id, IReadOnlyList<TechniqueCall> techniques) =>
+            new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, techniques,
+                TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(4));
+
+        var jabCrossHook = new[] { Jab(), Cross(), new TechniqueCall("lead-hook", TechniqueCategory.Punch, StanceLimb.LeadHand) };
+        var jabCrossHookLowKick = jabCrossHook.Append(new TechniqueCall("rear-low-kick", TechniqueCategory.Kick, StanceLimb.RearLeg, TargetLevel.Low)).ToArray();
+        var jabCrossHookLowKickUppercut = jabCrossHookLowKick.Append(new TechniqueCall("rear-uppercut", TechniqueCategory.Punch, StanceLimb.RearHand)).ToArray();
+        var calls = Enumerable.Range(0, 5).Select(index => Call($"jab-cross-hook-{index}", jabCrossHook))
+            .Concat(Enumerable.Range(0, 5).Select(index => Call($"low-kick-{index}", jabCrossHookLowKick)))
+            .Concat(Enumerable.Range(0, 5).Select(index => Call($"uppercut-{index}", jabCrossHookLowKickUppercut)))
+            .ToArray();
+
+        var drills = Create(Workout([Round("r1", 180, 60, calls)])).Blocks.Single().Drills;
+
+        Assert.That(drills.Select(drill => drill.Techniques).ToArray(), Is.EqualTo(new[]
+        {
+            "Jab – Cross – Left hook ×5",
+            "Jab – Cross – Left hook – Right low kick ×5",
+            "Jab – Cross – Left hook – Right low kick – Right uppercut ×5",
+        }));
+    }
+
+    [Test]
     public void Create_LegacyRemovedTechniquesAreHiddenAndEmptyCallsAreNotCounted()
     {
         var removed = new TechniqueCall("switch-stance", TechniqueCategory.Footwork);
