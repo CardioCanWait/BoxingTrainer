@@ -77,16 +77,15 @@ public sealed class CoachLineRuntimeTests
         });
     }
 
-    [Category(ManualOnlyCategory)]
     [Test]
-    public async Task CalledRound_EncouragesBetweenCalls()
+    public async Task CalledRound_DoesNotAddEncouragementBetweenCalls()
     {
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 120)]));
         string[] cheers = ["good", "keep-guard-up", "move-around", "stay-sharp", "breathe", "keep-going"];
 
         Assert.Multiple(() =>
         {
-            Assert.That(rig.Player.Plays.Count(p => cheers.Contains(p.Key.Name)), Is.InRange(2, 6));
+            Assert.That(rig.Player.Plays.Any(p => cheers.Contains(p.Key.Name)), Is.False);
             Assert.That(rig.Player.Plays.Any(p => p.Key.Name == "reset-stance"), Is.False);
         });
     }
@@ -321,6 +320,32 @@ public sealed class CoachLineRuntimeTests
             Assert.That(coolDown.Count(n => n == "breathe"), Is.EqualTo(7));
             Assert.That(coolDown, Has.None.AnyOf("good", "keep-going"));
         });
+    }
+
+    [Test]
+    public async Task WarmUpAndCoolDown_SuppressOptionalHintsWhenExternalAudioIsPlaying()
+    {
+        RoundPlan Block(string id) => WorkoutPlanFixtures.Round(id, 120, 0,
+            Exercise($"{id}-1"), Exercise($"{id}-2"));
+        var rig = new ExecutionTestRig();
+        rig.AudioSession.IsExternalAudioPlaying = true;
+        var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40, 0)], warmUp: Block("w"), coolDown: Block("c"));
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
+
+        Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.AnyOf("breathe", "good", "keep-going", "stay-sharp"));
+    }
+
+    [Test]
+    public async Task WarmUpAndCoolDown_AllowCalmHintsWhenExternalAudioIsInactive()
+    {
+        RoundPlan Block(string id) => WorkoutPlanFixtures.Round(id, 120, 0, Exercise($"{id}-1"), Exercise($"{id}-2"));
+        var rig = new ExecutionTestRig();
+        var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40, 0)], warmUp: Block("w"), coolDown: Block("c"));
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
+
+        Assert.That(rig.Player.Plays.Any(play => play.Key.Name is "breathe" or "good" or "keep-going"), Is.True);
     }
 
     [Category(ManualOnlyCategory)]

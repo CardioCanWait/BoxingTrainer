@@ -53,8 +53,8 @@ internal static class DefaultTechniqueVocabulary
         Strike(list, "rear-body-hook", TechniqueCategory.Punch, RearHand, TargetLevel.Middle, Mid, 20, Beginner, Committed, false, AllSports);
 
         // Kicks (teeps included). The switch kick swaps the legs only for the duration of the kick.
-        Strike(list, "lead-teep", TechniqueCategory.Kick, LeadLeg, TargetLevel.Middle, Long, 40, Beginner, Quick, true, KickSports);
-        Strike(list, "rear-teep", TechniqueCategory.Kick, RearLeg, TargetLevel.Middle, Long, 30, Beginner, Committed, false, KickSports);
+        Strike(list, "lead-teep", TechniqueCategory.Kick, LeadLeg, TargetLevel.Middle, Long, 40, Beginner, Quick, true, KickSports, isFrontKick: true);
+        Strike(list, "rear-teep", TechniqueCategory.Kick, RearLeg, TargetLevel.Middle, Long, 30, Beginner, Committed, false, KickSports, isFrontKick: true);
         Strike(list, "lead-low-kick", TechniqueCategory.Kick, LeadLeg, TargetLevel.Low, Long, 40, Intermediate, Committed, false, KickSports);
         Strike(list, "rear-low-kick", TechniqueCategory.Kick, RearLeg, TargetLevel.Low, Long, 60, Beginner, Committed, false, KickSports);
         Strike(list, "lead-middle-kick", TechniqueCategory.Kick, LeadLeg, TargetLevel.Middle, Long, 35, Intermediate, Committed, false, KickSports);
@@ -82,7 +82,6 @@ internal static class DefaultTechniqueVocabulary
         Defense(list, "evade-low-kick", [TechniqueCategory.Kick], [TargetLevel.Low], 30, Intermediate, KickSports);
 
         // Footwork.
-        Move(list, "step-forward", 40, Beginner, true, StanceEffect.None);
         Move(list, "pivot", 30, Intermediate, false, StanceEffect.None);
         Move(list, "sidestep", 30, Intermediate, false, StanceEffect.None);
 
@@ -109,8 +108,8 @@ internal static class DefaultTechniqueVocabulary
 
     private static void Strike(List<TechniqueDefinition> list, string id, TechniqueCategory category, StanceLimb limb, TargetLevel level,
         TechniqueRange range, int weight, SkillLevel skill, TechniqueCadence cadence, bool repeatable, CombatSport[] sports,
-        StanceEffect effect = StanceEffect.None) =>
-        list.Add(new TechniqueDefinition(id, category, limb, level, range, weight, Key(id), skill, cadence, effect, repeatable, sports));
+        StanceEffect effect = StanceEffect.None, bool isFrontKick = false) =>
+        list.Add(new TechniqueDefinition(id, category, limb, level, range, weight, Key(id), skill, cadence, effect, repeatable, sports, isFrontKick: isFrontKick));
 
     private static void Defense(List<TechniqueDefinition> list, string id, TechniqueCategory[] against, TargetLevel[] levels,
         int weight, SkillLevel skill, CombatSport[] sports) =>

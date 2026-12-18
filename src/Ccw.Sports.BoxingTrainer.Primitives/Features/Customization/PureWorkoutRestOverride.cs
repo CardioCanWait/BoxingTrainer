@@ -17,7 +17,7 @@ public static class PureWorkoutRestOverride
             .ToList();
         return new WorkoutPlan(
             plan.Id, plan.Sport, plan.RulesetId, plan.Objective, plan.SkillLevel, plan.TrainingMode, plan.Intensity, rounds,
-            plan.WarmUp, plan.CoolDown, plan.TemplateId, plan.GeneratorVersion, plan.RuleSetVersion, plan.RandomSeed);
+            plan.WarmUp, plan.CoolDown, plan.TemplateId, plan.GeneratorVersion, plan.RuleSetVersion, plan.RandomSeed, plan.GeneratedAtUtc);
     }
 
     private static RoundPlan WithRest(RoundPlan round, TimeSpan rest) =>

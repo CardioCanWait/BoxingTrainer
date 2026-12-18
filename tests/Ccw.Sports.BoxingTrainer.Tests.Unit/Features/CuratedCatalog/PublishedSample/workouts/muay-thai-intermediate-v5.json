@@ -1393,6 +1393,12 @@
                 "targetLevel": "middle"
               },
               {
+                "id": "step-back",
+                "category": "footwork",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
                 "id": "switch-kick",
                 "category": "kick",
                 "limb": "leadLeg",
@@ -1450,6 +1456,12 @@
                 "category": "knee",
                 "limb": "rearLeg",
                 "targetLevel": "middle"
+              },
+              {
+                "id": "step-back",
+                "category": "footwork",
+                "limb": "none",
+                "targetLevel": "none"
               },
               {
                 "id": "switch-kick",

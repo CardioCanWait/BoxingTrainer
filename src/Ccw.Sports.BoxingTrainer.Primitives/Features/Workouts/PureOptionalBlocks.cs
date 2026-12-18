@@ -28,7 +28,7 @@ public static class PureOptionalBlocks
         var id = plan.Id + (dropWarmUp ? NoWarmUp : string.Empty) + (dropCoolDown ? NoCoolDown : string.Empty);
         return new WorkoutPlan(
             id, plan.Sport, plan.RulesetId, plan.Objective, plan.SkillLevel, plan.TrainingMode, plan.Intensity, plan.Rounds,
-            dropWarmUp ? null : plan.WarmUp, dropCoolDown ? null : plan.CoolDown, plan.TemplateId, plan.GeneratorVersion, plan.RuleSetVersion, plan.RandomSeed);
+            dropWarmUp ? null : plan.WarmUp, dropCoolDown ? null : plan.CoolDown, plan.TemplateId, plan.GeneratorVersion, plan.RuleSetVersion, plan.RandomSeed, plan.GeneratedAtUtc);
     }
 
     private static string Without(string id, string suffix) => id.EndsWith(suffix, StringComparison.Ordinal) ? id[..^suffix.Length] : id;

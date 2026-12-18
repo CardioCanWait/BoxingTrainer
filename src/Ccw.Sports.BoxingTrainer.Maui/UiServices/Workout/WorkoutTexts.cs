@@ -232,7 +232,6 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         "block-body" => AppResources.TechniqueBlockBody,
         "check-kick" => AppResources.TechniqueCheckKick,
         "evade-low-kick" => AppResources.TechniqueLowKickEvade,
-        "step-forward" => AppResources.TechniqueStepForward,
         "pivot" => AppResources.TechniquePivot,
         "sidestep" => AppResources.TechniqueSidestep,
         "sprawl" => AppResources.TechniqueSprawl,

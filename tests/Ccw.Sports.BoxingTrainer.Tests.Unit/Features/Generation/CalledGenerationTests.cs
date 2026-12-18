@@ -81,7 +81,7 @@ public sealed class CalledGenerationTests
     [Test]
     public void Flow_SeedsFromOwnerSuppliedProgressionFamilies()
     {
-        var sourceProgression = new[] { "jab", "cross", "lead-teep", "cross", "rear-low-kick" };
+        var sourceProgression = new[] { "lead-teep", "jab", "cross", "rear-low-kick" };
         var found = Enumerable.Range(0, 40).Any(seed =>
         {
             var calls = Calls(Options(SportRuleset.KickboxingK1, SkillLevel.Intermediate, seed), 30, 5);
@@ -285,7 +285,7 @@ public sealed class CalledGenerationTests
         yield return new TestCaseData(SportRuleset.KickboxingK1, new[]
         {
             new[] { "jab", "cross", "lead-hook", "rear-low-kick", "cross", "lead-uppercut", "rear-high-kick" },
-            new[] { "jab", "cross", "lead-teep", "cross", "rear-low-kick" },
+            new[] { "lead-teep", "jab", "cross", "rear-low-kick" },
         }).SetName("AdvancedK1_ProgressionsRemainReachable");
         yield return new TestCaseData(SportRuleset.MuayThai, new[]
         {
@@ -365,6 +365,37 @@ public sealed class CalledGenerationTests
         Assert.That(flow.Next(random, 6), Is.EqualTo(required));
     }
 
+    [Test]
+    public void Flow_FrontKickMayOpenButNeverFollowsCloseRangeStrikes()
+    {
+        var observedOpeners = 0;
+        foreach (var ruleset in new[] { SportRuleset.KickboxingK1, SportRuleset.MuayThai })
+        {
+            foreach (var seed in new[] { 183, 41, 97, 202 })
+            {
+                var options = Options(ruleset, SkillLevel.Intermediate, seed: seed);
+                var flow = new CalledFlowGenerator(options);
+                var random = options.CreateRandom("front-kick-placement");
+                for (var call = 0; call < 300; call++)
+                {
+                    var combination = flow.Next(random, 7);
+                    for (var index = 0; index < combination.Length; index++)
+                    {
+                        if (!combination[index].IsFrontKick)
+                        {
+                            continue;
+                        }
+
+                        Assert.That(combination.Take(index).Any(technique => technique.Category is TechniqueCategory.Punch or TechniqueCategory.Elbow or TechniqueCategory.Knee), Is.False);
+                        if (index == 0) observedOpeners++;
+                    }
+                }
+            }
+        }
+
+        Assert.That(observedOpeners, Is.GreaterThan(0), "front-kick openers remain available in generated combinations");
+    }
+
     private static IEnumerable<TestCaseData> LowKickRulesets() =>
     [
         new TestCaseData(SportRuleset.KickboxingK1).SetName("Flow_CanCallLowKickEvasionWhenLowKicksAreAllowed(Kickboxing)"),
@@ -409,7 +440,7 @@ public sealed class CalledGenerationTests
         var options = Options(SportRuleset.KickboxingK1, SkillLevel.Advanced, seed: 53);
         var round = new CalledRoundGenerator(options).Generate("intro", TimeSpan.FromSeconds(180), TimeSpan.Zero,
             firstOfSeveral: true, firstRound: true);
-        var calls = round.Drills.Where(drill => !drill.IsFinisher)
+        var calls = round.Drills.Where(drill => !drill.IsFinisher && !IsStandaloneFrontKick(drill))
             .Select(drill => drill.Techniques.Select(technique => Catalog.Get(technique.TechniqueId)).ToArray())
             .DistinctBy(call => string.Join(' ', call.Select(technique => technique.Id)))
             .ToArray();
@@ -426,6 +457,26 @@ public sealed class CalledGenerationTests
 
     private static RoundPlan Round(GenerationOptions options, bool first = false, int seconds = 180) =>
         new CalledRoundGenerator(options).Generate("r1", TimeSpan.FromSeconds(seconds), TimeSpan.FromSeconds(60), first);
+
+    private static bool IsStandaloneFrontKick(DrillPlan drill) => drill.Techniques.Length == 1
+        && Catalog.Get(drill.Techniques[0].TechniqueId).IsFrontKick;
+
+    [Test]
+    public void Round_CanPlaceStandaloneFrontKickInterruptionsBetweenCombinations()
+    {
+        var rounds = Enumerable.Range(0, 40)
+            .Select(seed => Round(Options(SportRuleset.KickboxingK1, SkillLevel.Intermediate, seed)))
+            .ToArray();
+        var interruptions = rounds.SelectMany(round => round.Drills.Select((drill, index) => (drill, index, round.Drills)))
+            .Where(item => !item.drill.IsFinisher && IsStandaloneFrontKick(item.drill))
+            .ToArray();
+
+        Assert.That(interruptions, Is.Not.Empty, "kickboxing rounds can select separate teep interruptions");
+        Assert.That(interruptions.All(item => item.index > 0 && item.index < item.Drills.Length - 1
+            && !IsStandaloneFrontKick(item.Drills[item.index - 1])
+            && !IsStandaloneFrontKick(item.Drills[item.index + 1])), Is.True,
+            "each teep is a separate drill between combinations");
+    }
 
     [Test]
     public void Round_EndsWithThirtySecondFinisher()
@@ -455,6 +506,12 @@ public sealed class CalledGenerationTests
         var previous = Array.Empty<string>();
         foreach (var drill in Round(options).Drills[..^1])
         {
+            if (IsStandaloneFrontKick(drill))
+            {
+                Assert.That(drill.PerformTime, Is.EqualTo(CallTiming.Perform([Catalog.Get(drill.Techniques[0].TechniqueId)], SkillLevel.Beginner, 5, memorised: false)));
+                continue;
+            }
+
             var techniques = drill.Techniques.Select(t => Catalog.Get(t.TechniqueId)).ToList();
             var ids = techniques.Select(t => t.Id).ToArray();
             var memorised = previous.SequenceEqual(ids);
@@ -502,7 +559,7 @@ public sealed class CalledGenerationTests
     public void SpeedAndPowerCalls_AreShortAndFinishWithACommittedStrikeThatIsNotAJabOrHighKick([Range(0, 29)] int seed)
     {
         var round = Round(Options(SportRuleset.MuayThai, SkillLevel.Advanced, seed, objective: WorkoutObjective.SpeedAndPower), seconds: 120);
-        var calls = round.Drills.Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination)
+        var calls = round.Drills.Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination && !IsStandaloneFrontKick(drill))
             .Select(drill => drill.Techniques.Select(technique => Catalog.Get(technique.TechniqueId)).ToArray()).ToArray();
 
         Assert.That(calls, Has.All.Matches<TechniqueDefinition[]>(call => call.Length is >= 2 and <= 4
@@ -565,6 +622,7 @@ public sealed class CalledGenerationTests
         {
             var round = Round(Options(SportRuleset.KickboxingK1, SkillLevel.Intermediate, seed, objective: WorkoutObjective.AerobicConditioning), seconds: 150);
             var calls = round.Drills.Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination && !drill.IsFinisher)
+                .Where(drill => !IsStandaloneFrontKick(drill))
                 .Select(drill => drill.Techniques.Select(technique => technique.TechniqueId).ToList()).ToList();
             var stages = calls.Aggregate(new List<(List<string> Call, int Repetitions)>(), (result, call) =>
             {
@@ -601,6 +659,11 @@ public sealed class CalledGenerationTests
                 if (drill.ExecutionMode == DrillExecutionMode.Conditioning)
                 {
                     previous = [];
+                    continue;
+                }
+
+                if (IsStandaloneFrontKick(drill))
+                {
                     continue;
                 }
 

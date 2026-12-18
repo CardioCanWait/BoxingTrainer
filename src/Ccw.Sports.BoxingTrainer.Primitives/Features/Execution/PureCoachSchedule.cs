@@ -23,17 +23,12 @@ public enum UpcomingBlock
 }
 
 /// <summary>
-/// When the coach speaks besides calling combinations: the time calls of a round, the announcements of a rest and the encouragement between calls. Times are
+/// When the coach speaks besides calling combinations: the time calls of a round and the announcements of a rest. Times are
 /// offsets from the start of the segment; the execution engine speaks them on its training clock. Pure and deterministic.
 /// </summary>
 public static class PureCoachSchedule
 {
-    private const int MinimumGapSeconds = 20;
-    private const int MaximumGapSeconds = 28;
-
     private static readonly TimeSpan Earliest = TimeSpan.FromSeconds(5);
-    private static readonly TimeSpan BreatheAt = TimeSpan.FromSeconds(12);
-    private static readonly TimeSpan BreatheClearance = TimeSpan.FromSeconds(4);
 
     /// <summary>The time calls of a round of <paramref name="duration"/>, ending in a finisher of <paramref name="finisher"/> when it has one.</summary>
     public static IReadOnlyList<CoachMark> RoundMarks(TimeSpan duration, TimeSpan? finisher)
@@ -76,36 +71,14 @@ public static class PureCoachSchedule
             marks.Add(Before(rest, 10, CoachLine.TenSecondsLeft));
         }
 
-        if (rest >= TimeSpan.FromSeconds(MinimumGapSeconds) && marks.All(m => (m.Offset - BreatheAt).Duration() >= BreatheClearance))
-        {
-            marks.Add(new CoachMark(BreatheAt, [CoachLine.Breathe]));
-        }
-
         return [.. marks.OrderBy(m => m.Offset)];
-    }
-
-    /// <summary>The next encouragement: how long to wait after the previous one and which existing phrase to say.</summary>
-    public static (TimeSpan Gap, AudioFragmentKey Phrase) NextEncouragement(GenerationRandom random)
-    {
-        ArgumentNullException.ThrowIfNull(random);
-        var gap = TimeSpan.FromSeconds(random.NextInt(MinimumGapSeconds, MaximumGapSeconds));
-        AudioFragmentKey[] phrases =
-        [
-            PureAudioVocabulary.ForFeedback(AudioFeedbackCue.Good),
-            PureAudioVocabulary.ForFeedback(AudioFeedbackCue.KeepGoing),
-            PureAudioVocabulary.ForFeedback(AudioFeedbackCue.StaySharp),
-            PureAudioVocabulary.ForInstruction(AudioInstructionCue.KeepGuardUp),
-            PureAudioVocabulary.ForInstruction(AudioInstructionCue.MoveAround),
-            PureAudioVocabulary.ForInstruction(AudioInstructionCue.Breathe),
-        ];
-        return (gap, phrases[random.NextInt(phrases.Length)]);
     }
 
     /// <summary>
     /// What to say halfway through a warm-up or cool-down exercise, which never tells the user to fight: a cool-down only reminds them to breathe, a warm-up
     /// also cheers them on.
     /// </summary>
-    public static AudioFragmentKey CalmEncouragement(GenerationRandom random, bool coolDown)
+    public static AudioFragmentKey CalmHint(GenerationRandom random, bool coolDown)
     {
         ArgumentNullException.ThrowIfNull(random);
         var breathe = PureAudioVocabulary.ForInstruction(AudioInstructionCue.Breathe);

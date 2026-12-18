@@ -297,13 +297,6 @@
       "replacementSha256": "0c1833637b66d1d0cfaebd1d61506cb00a41b3d80964845cec26b4f881da091e"
     },
     {
-      "cueKey": "technique.step-forward",
-      "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/step-forward/1.mp3",
-      "previousSha256": "5cb1bacfb4f638fa7d1e534e6e6e87297f5e576e9a84acfd6999f14020745680",
-      "backupFile": "previous-app-cues/step-forward-1.mp3",
-      "replacementSha256": "472511609fd058385433191239b9ff18e482d921661ad064a9319bfa7d8df9ad"
-    },
-    {
       "cueKey": "technique.pivot",
       "asset": "src/Ccw.Sports.BoxingTrainer.Maui/Resources/Raw/voices/en-us/graham/energetic/technique/pivot/1.mp3",
       "previousSha256": "345f6ff8127714645ea9639e785b6df754c54edf144bb07472ce5cc766aa1383",

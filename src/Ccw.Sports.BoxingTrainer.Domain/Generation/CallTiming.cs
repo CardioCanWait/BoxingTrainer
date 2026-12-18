@@ -69,7 +69,7 @@ public static class CallTiming
         TechniqueCategory.Punch when technique.TargetLevel == TargetLevel.Middle => 900,
         TechniqueCategory.Punch => technique.Id switch { "jab" => 600, "cross" => 750, _ => 850 },
         TechniqueCategory.Kick when technique.Id == "switch-kick" => 1900,
-        TechniqueCategory.Kick => technique.Id.EndsWith("teep", StringComparison.Ordinal) ? 1200 : 1500,
+        TechniqueCategory.Kick => technique.IsFrontKick ? 1200 : 1500,
         TechniqueCategory.Knee => 1200,
         TechniqueCategory.Elbow => 900,
         _ => 800,

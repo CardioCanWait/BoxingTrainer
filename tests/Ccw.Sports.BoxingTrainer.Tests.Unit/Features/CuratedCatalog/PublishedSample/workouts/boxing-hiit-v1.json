@@ -2407,6 +2407,12 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
+              },
+              {
+                "id": "step-back",
+                "category": "footwork",
+                "limb": "none",
+                "targetLevel": "none"
               }
             ]
           },
@@ -2430,6 +2436,12 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
+              },
+              {
+                "id": "step-back",
+                "category": "footwork",
+                "limb": "none",
+                "targetLevel": "none"
               }
             ]
           },
@@ -2453,6 +2465,12 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
+              },
+              {
+                "id": "step-back",
+                "category": "footwork",
+                "limb": "none",
+                "targetLevel": "none"
               }
             ]
           },

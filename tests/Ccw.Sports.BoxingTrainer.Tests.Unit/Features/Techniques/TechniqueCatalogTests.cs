@@ -78,7 +78,7 @@ public sealed class TechniqueCatalogTests
     [Test]
     public void Default_OffersBeginnerTechniquesInEveryCategory()
     {
-        foreach (var category in new[] { TechniqueCategory.Punch, TechniqueCategory.Kick, TechniqueCategory.Defense, TechniqueCategory.Footwork, TechniqueCategory.Conditioning })
+        foreach (var category in new[] { TechniqueCategory.Punch, TechniqueCategory.Kick, TechniqueCategory.Defense, TechniqueCategory.Conditioning })
         {
             Assert.That(Catalog.InCategory(category).Any(d => d.MinimumSkill == SkillLevel.Beginner), Is.True, category.ToString());
         }

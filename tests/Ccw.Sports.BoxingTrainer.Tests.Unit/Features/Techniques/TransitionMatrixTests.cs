@@ -11,6 +11,12 @@ public sealed class TransitionMatrixTests
 
     private static TransitionMatrix Matrix(SportRuleset ruleset, SkillLevel level = SkillLevel.Advanced) => TransitionMatrix.Create(Catalog, ruleset, level);
 
+    [Test]
+    public void TechniqueCatalog_DoesNotContainRemovedStepForward()
+    {
+        Assert.That(Catalog.All.Select(technique => technique.Id), Does.Not.Contain("step-forward"));
+    }
+
     public static IEnumerable<TestCaseData> AllMatrices()
     {
         foreach (var ruleset in SportRuleset.All)

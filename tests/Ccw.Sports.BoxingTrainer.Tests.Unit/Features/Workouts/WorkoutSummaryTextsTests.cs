@@ -305,5 +305,24 @@ public sealed class WorkoutSummaryTextsTests
         Assert.That(viewModel.GoalLine, Is.EqualTo("Goal: Technique"));
         Assert.That(viewModel.Blocks, Has.Count.EqualTo(2));
         Assert.That(viewModel.HasSummary, Is.True);
+        Assert.That(viewModel.HasGeneratedAtUtc, Is.False);
+    }
+
+    [Test]
+    public void ViewModel_LoadFormatsTimestampInUtcAndShowsItsLabel()
+    {
+        var source = Workout();
+        var plan = new WorkoutPlan(source.Id, source.Sport, source.RulesetId, source.Objective, source.SkillLevel, source.TrainingMode, source.Intensity,
+            source.Rounds, source.WarmUp, source.CoolDown, generatedAtUtc: new DateTimeOffset(2026, 12, 18, 22, 30, 0, TimeSpan.FromHours(2)));
+        var viewModel = new WorkoutSummaryViewModel(_texts, Substitute.For<IAppLogger>());
+        ((IQueryAttributable)viewModel).ApplyQueryAttributes(new Dictionary<string, object> { [WorkoutSummaryViewModel.PlanQueryKey] = plan });
+
+        viewModel.LoadCommand.Execute(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(viewModel.HasGeneratedAtUtc, Is.True);
+            Assert.That(viewModel.GeneratedAtUtc, Is.EqualTo("Generated: 2026-12-18 20:30 UTC"));
+        });
     }
 }

@@ -33,6 +33,13 @@ public partial class WorkoutSummaryViewModel(WorkoutSummaryTexts texts, IAppLogg
     private string overview = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasGeneratedAtUtc))]
+    private string generatedAtUtc = string.Empty;
+
+    /// <summary>Whether template generation provenance is available for this workout summary.</summary>
+    public bool HasGeneratedAtUtc => !string.IsNullOrEmpty(GeneratedAtUtc);
+
+    [ObservableProperty]
     private IReadOnlyList<SummaryBlockView> blocks = [];
 
     void IQueryAttributable.ApplyQueryAttributes(IDictionary<string, object> query) =>
@@ -54,6 +61,7 @@ public partial class WorkoutSummaryViewModel(WorkoutSummaryTexts texts, IAppLogg
         GoalLine = view.GoalLine;
         GoalExplanation = view.GoalExplanation;
         Overview = view.Overview;
+        GeneratedAtUtc = texts.WorkoutGeneratedAt(plan.GeneratedAtUtc) ?? string.Empty;
         Blocks = view.Blocks;
         HasSummary = true;
     }

@@ -177,6 +177,55 @@ public sealed class BoxingTrainerDataContractTests
         }
     }
 
+    [Test]
+    public async Task EveryPublishedWorkout_HasUtcGenerationTimeAndRealisticFrontKickPlacement()
+    {
+        var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());
+        await service.Handle(new SyncCuratedCatalogCommand());
+
+        foreach (var workout in await service.Handle(new GetCuratedWorkoutsQuery()))
+        {
+            if (workout.Version > LegacyCatalogVersion(workout.Plan.Id))
+            {
+                Assert.That(workout.Plan.GeneratedAtUtc, Is.Not.Null, $"{workout.Plan.Id} generation timestamp");
+                Assert.That(workout.Plan.GeneratedAtUtc!.Value.Offset, Is.EqualTo(TimeSpan.Zero), $"{workout.Plan.Id} UTC offset");
+            }
+            foreach (var drill in (new[] { workout.Plan.WarmUp }.Concat(workout.Plan.Rounds).Append(workout.Plan.CoolDown)
+                         .Where(block => block is not null).SelectMany(block => block!.Drills)))
+            {
+                var techniques = drill.Techniques.Select(call => TechniqueCatalog.Default.Get(call.TechniqueId)).ToArray();
+                for (var index = 0; index < techniques.Length; index++)
+                {
+                    if (techniques[index].IsFrontKick)
+                    {
+                        Assert.That(techniques.Take(index).Any(technique => technique.Category is TechniqueCategory.Punch or TechniqueCategory.Elbow or TechniqueCategory.Knee), Is.False,
+                            $"{workout.Plan.Id}/{drill.Id} has a front kick after a close-range strike");
+                    }
+                }
+            }
+        }
+    }
+
+    private static int LegacyCatalogVersion(string workoutId) => workoutId switch
+    {
+        "boxing-aerobic" => 3,
+        "boxing-bag-combination-progressions" => 4,
+        "boxing-beginner" => 10,
+        "boxing-hiit" => 6,
+        "boxing-intermediate" => 11,
+        "kickboxing-advanced" => 13,
+        "kickboxing-bag-transition-progressions" => 4,
+        "kickboxing-beginner" => 11,
+        "kickboxing-hiit" => 7,
+        "kickboxing-intermediate" => 10,
+        "muay-thai-aerobic" => 2,
+        "muay-thai-bag-strike-transitions" => 5,
+        "muay-thai-beginner" => 10,
+        "muay-thai-hiit" => 6,
+        "muay-thai-intermediate" => 14,
+        _ => 0,
+    };
+
     private static void AssertWorkoutCallContract(WorkoutPlan plan)
     {
         foreach (var round in plan.Rounds)
@@ -207,7 +256,8 @@ public sealed class BoxingTrainerDataContractTests
     {
         var definitions = drill.Techniques.Select(call => TechniqueCatalog.Default.Get(call.TechniqueId)).ToArray();
         var signature = string.Join('|', drill.Techniques.Select(call => call.TechniqueId));
-        var perform = CallTiming.Perform(definitions, skill, round.RelativeDifficulty, drill.IsFinisher || signature == previous);
+        var interruption = definitions.Length == 1 && definitions[0].IsFrontKick;
+        var perform = CallTiming.Perform(definitions, skill, round.RelativeDifficulty, !interruption && (drill.IsFinisher || signature == previous));
         if (round.Focus == WorkoutObjective.SpeedAndPower && !drill.IsFinisher)
         {
             perform += TimeSpan.FromSeconds(3);
@@ -225,7 +275,7 @@ public sealed class BoxingTrainerDataContractTests
             ? TimeSpan.FromSeconds(30)
             : CallTiming.PlannedSpeech(definitions.Length) + CallTiming.AtNominalPace(perform);
         Assert.That(drill.Duration, Is.AnyOf(legacyDuration, currentDuration), $"{workoutId}/{drill.Id} keeps a valid authored slot time");
-        return signature;
+        return interruption ? previous ?? string.Empty : signature;
     }
 
     [Test]

@@ -51,7 +51,7 @@ public static class PureCalmBlocks
             $"{source}{Mark}{StableSeed(string.Join(',', exercises)):x8}", plan.Sport, plan.RulesetId, plan.Objective, plan.SkillLevel, plan.TrainingMode, plan.Intensity, plan.Rounds,
             warmUp,
             coolDown,
-            plan.TemplateId, plan.GeneratorVersion, plan.RuleSetVersion, plan.RandomSeed);
+            plan.TemplateId, plan.GeneratorVersion, plan.RuleSetVersion, plan.RandomSeed, plan.GeneratedAtUtc);
     }
 
     /// <summary>

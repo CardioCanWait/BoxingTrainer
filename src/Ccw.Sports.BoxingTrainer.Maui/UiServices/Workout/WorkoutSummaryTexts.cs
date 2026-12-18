@@ -37,6 +37,11 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
     /// <summary>The localized name of a technique (see <see cref="WorkoutTexts.TechniqueName"/>).</summary>
     public string TechniqueName(string techniqueId) => workoutTexts.TechniqueName(techniqueId);
 
+    /// <summary>Formats the optional template generation timestamp in the selected UI language.</summary>
+    public string? WorkoutGeneratedAt(DateTimeOffset? generatedAtUtc) => generatedAtUtc is { } timestamp
+        ? Format(AppResources.WorkoutGeneratedAtFormat, timestamp.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture))
+        : null;
+
     private SummaryBlockView CreateBlock(OutlineBlock block, WorkoutObjective goal)
     {
         var title = string.Join(Separator, BlockName(block), PureActiveWorkoutDisplay.FormatClock(block.Duration));

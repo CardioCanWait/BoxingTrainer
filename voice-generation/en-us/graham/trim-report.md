@@ -66,7 +66,6 @@
 | energetic/technique/slip/1 | 921 | 96/0 | 86 | 0 | 835 | 0/0 | 0 |
 | energetic/technique/sprawl/1 | 1376 | 0/90 | 0 | 60 | 1316 | 0/30 | 0 |
 | energetic/technique/squat-jump/1 | 1545 | 0/80 | 0 | 50 | 1495 | 0/30 | 0 |
-| energetic/technique/step-forward/1 | 1577 | 0/114 | 0 | 84 | 1493 | 0/101 | 0 |
 | energetic/technique/switch-kick/1 | 1298 | 43/0 | 33 | 0 | 1265 | 0/0 | 0 |
 | energetic/technique/teep/1 | 1132 | 0/97 | 0 | 67 | 1065 | 154/30 | 0 |
 | energetic/technique/uppercut/1 | 1044 | 215/156 | 205 | 126 | 714 | 0/32 | 0 |

@@ -1705,69 +1705,6 @@
       }
     },
     {
-      "index": 43,
-      "cueKey": "technique.step-forward",
-      "spokenText": "Step forward!",
-      "file": "44-step-forward.mp3",
-      "sourceStartMs": 50157,
-      "sourceEndMs": 51734,
-      "durationMs": 1577,
-      "edgePaddingMs": {
-        "leading": 30,
-        "trailing": 80
-      },
-      "sha256": "089cc8e689d28fc33c825d6e2245889fd0cec2df68b8b22cc115259333594dd2",
-      "appCopyMeasurement": {
-        "method": "ffmpeg silencedetect on packaged MP3",
-        "thresholdDb": -42,
-        "minimumSilenceMs": 5,
-        "durationMs": 1577,
-        "leadingSilenceMs": 81,
-        "trailingSilenceMs": 123
-      },
-      "sourceOverride": {
-        "method": "re-split from the continuous take at the corrected speech boundary",
-        "measuredAppCopySilenceMs": {
-          "leading": 81,
-          "trailing": 123,
-          "internal": [
-            {
-              "startMs": 256,
-              "endMs": 295,
-              "durationMs": 39
-            },
-            {
-              "startMs": 496,
-              "endMs": 530,
-              "durationMs": 35
-            },
-            {
-              "startMs": 581,
-              "endMs": 588,
-              "durationMs": 7
-            },
-            {
-              "startMs": 604,
-              "endMs": 615,
-              "durationMs": 11
-            },
-            {
-              "startMs": 1247,
-              "endMs": 1253,
-              "durationMs": 6
-            },
-            {
-              "startMs": 1253,
-              "endMs": 1451,
-              "durationMs": 197
-            }
-          ]
-        }
-      },
-      "trimStartWithinSplitMs": 0,
-      "trimEndWithinSplitMs": 1577
-    },
-    {
       "index": 44,
       "cueKey": "technique.pivot",
       "spokenText": "Pivot!",
