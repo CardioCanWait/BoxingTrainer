@@ -14,7 +14,7 @@ public interface IAudioSessionPort
     /// playback sources and may include this app's playback on platforms that expose only system-wide activity. Optional calm workout hints are suppressed
     /// whenever this property is true or no session is available.
     /// </summary>
-    bool IsExternalAudioPlaying => false;
+    bool IsExternalAudioPlaying { get; }
 
     /// <summary>Starts keeping the app alive for audio. Completes when the platform confirmed it.</summary>
     Task BeginAsync(CancellationToken cancellationToken);

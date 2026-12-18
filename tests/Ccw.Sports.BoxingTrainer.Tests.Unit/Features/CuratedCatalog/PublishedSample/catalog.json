@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 22,
+  "catalogVersion": 23,
   "workouts": [
     {
       "id": "boxing-aerobic",
@@ -53,45 +53,45 @@
     },
     {
       "id": "kickboxing-beginner",
-      "version": 12,
-      "path": "workouts/kickboxing-beginner-v12.json",
-      "sha256": "370220113672642972738831cce8cb6fa57d8b7a0a52508cf76f4fa7dc88c193",
-      "sizeBytes": 153462
+      "version": 13,
+      "path": "workouts/kickboxing-beginner-v13.json",
+      "sha256": "4dde7663b37d808854b3d0bbb1e90ad18a92c05b59a30c272e01f5519d48dee1",
+      "sizeBytes": 165668
     },
     {
       "id": "kickboxing-hiit",
-      "version": 12,
-      "path": "workouts/kickboxing-hiit-v12.json",
-      "sha256": "dc46ca871568e8b7ebd5ff1f046657baca6a7f06edf02e3808f49a702296dc85",
-      "sizeBytes": 75118
+      "version": 13,
+      "path": "workouts/kickboxing-hiit-v13.json",
+      "sha256": "59793c8872e648530d2ca93453a1e309c5ceab533b8e8939eda5c625f8641090",
+      "sizeBytes": 85750
     },
     {
       "id": "kickboxing-intermediate",
-      "version": 11,
-      "path": "workouts/kickboxing-intermediate-v11.json",
-      "sha256": "0593dc04e3f4df6b1b7dc31f0358dcc52cde28d70dd4b53175e16e6dd2c4193e",
-      "sizeBytes": 153637
+      "version": 12,
+      "path": "workouts/kickboxing-intermediate-v12.json",
+      "sha256": "6586ab21d98abbdce706747f2fb2e05b605a1cf8458ba63ce987724484a331df",
+      "sizeBytes": 170602
     },
     {
       "id": "muay-thai-aerobic",
-      "version": 3,
-      "path": "workouts/muay-thai-aerobic-v3.json",
-      "sha256": "6fb7f289deba52b69633efedb3481eabad08d1baa48b36d305ce1180643117b7",
-      "sizeBytes": 162678
+      "version": 4,
+      "path": "workouts/muay-thai-aerobic-v4.json",
+      "sha256": "6b94d9b85a13156299b0ca145e7c6513528367982c86ad9789741cb9e2ced3ec",
+      "sizeBytes": 173985
     },
     {
       "id": "muay-thai-bag-strike-transitions",
-      "version": 6,
-      "path": "workouts/muay-thai-bag-strike-transitions-v6.json",
-      "sha256": "29e3a7aa643a3687031ae960ad435d4ca46c531eb767328f408131e9b33b34c6",
-      "sizeBytes": 143330
+      "version": 7,
+      "path": "workouts/muay-thai-bag-strike-transitions-v7.json",
+      "sha256": "e919a8641a809a2ade1f762f665ae82c2f44281e8c45aa6bab5d94f706123d9b",
+      "sizeBytes": 207768
     },
     {
       "id": "muay-thai-beginner",
-      "version": 11,
-      "path": "workouts/muay-thai-beginner-v11.json",
-      "sha256": "105ff36a499cc75b00eaf5a6ecfa9bec843fa8f142613572f71e5237c8161222",
-      "sizeBytes": 134368
+      "version": 12,
+      "path": "workouts/muay-thai-beginner-v12.json",
+      "sha256": "0689ea9097c5de352ab9c997cb782bd1c862040de91dac6f37cce4a2023e3f78",
+      "sizeBytes": 157192
     },
     {
       "id": "muay-thai-hiit",
