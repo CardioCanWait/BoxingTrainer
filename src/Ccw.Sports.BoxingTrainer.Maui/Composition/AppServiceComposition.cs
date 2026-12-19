@@ -137,12 +137,22 @@ public static class AppServiceComposition
         {
             var adService = sp.GetRequiredService<IAdService>();
             var supportSlot = new AdSlot("support");
+#if CCW_ADS_ADMOB
+            var workoutCompleteSlot = new AdSlot("workout.complete");
+#endif
             return [
                 new RegisteredAd(
                     new AdPlacement(supportSlot, AdKind.Interstitial),
                     ct => adService.ShowInterstitialOutcomeAsync(supportSlot, ct),
                     () => adService.IsNoAdsMode,
-                    ct => adService.PrepareInterstitialAsync(supportSlot, ct))
+                    ct => adService.PrepareInterstitialAsync(supportSlot, ct)),
+#if CCW_ADS_ADMOB
+                new RegisteredAd(
+                    new AdPlacement(workoutCompleteSlot, AdKind.Interstitial),
+                    ct => adService.ShowInterstitialOutcomeAsync(workoutCompleteSlot, ct),
+                    () => adService.IsNoAdsMode,
+                    ct => adService.PrepareInterstitialAsync(workoutCompleteSlot, ct))
+#endif
             ];
         });
 #endif

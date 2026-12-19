@@ -162,6 +162,36 @@ public sealed class ActiveWorkoutViewModelDisplayTests : ActiveWorkoutViewModelT
         Assert.That(_sut.CanAdjustPace && _sut.CanSkip, Is.True);
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
+
+    [Test]
+    public async Task RestInterval_UsesDedicatedPresentationAndReturnsToWorkoutWhenItEnds()
+    {
+        var plan = WorkoutPlanFixtures.Workout([
+            WorkoutPlanFixtures.Round("r1", 8, 5, WorkoutPlanFixtures.Drill("d1", DrillExecutionMode.Conditioning, 8)),
+            WorkoutPlanFixtures.Round("r2", 8, 0, WorkoutPlanFixtures.Drill("d2", DrillExecutionMode.Conditioning, 8)),
+        ]);
+        _launcher.Prepare(plan);
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+
+        for (var i = 0; i < 20 && !_sut.IsResting; i++)
+        {
+            await _rig.Pump(TimeSpan.FromSeconds(1));
+        }
+
+        Assert.That(_sut.ShowRestScreen, Is.True);
+        Assert.That(_sut.ShowWorkoutScreen, Is.False);
+        Assert.That(_sut.ClockText, Is.Not.Empty);
+
+        for (var i = 0; i < 10 && _sut.IsResting; i++)
+        {
+            await _rig.Pump(TimeSpan.FromSeconds(1));
+        }
+
+        Assert.That(_sut.IsResting, Is.False);
+        Assert.That(_sut.ShowRestScreen, Is.False);
+        Assert.That(_sut.ShowWorkoutScreen, Is.True);
+        await Finish(load);
+    }
     [Category(ManualOnlyCategory)]
     [Test]
     public async Task DuringTheWarmUp_TheSkipButtonNamesItAndTheRingKeepsItsSize()
@@ -395,17 +425,36 @@ public sealed class ActiveWorkoutViewModelRecoveryTests : ActiveWorkoutViewModel
     public async Task AfterProcessRecreation_RecoveryUsesTheExactPlanSnapshotFromStartedHistory()
     {
         await LeaveACheckpointAsync();
+        AcceptRecoveryOffer();
+        RecreateWorkoutViewModel();
+        await ContinueRecoveredWorkoutAsync();
+    }
+
+    private void AcceptRecoveryOffer() =>
         _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+
+    private void RecreateWorkoutViewModel()
+    {
         var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry));
         _sut = new ActiveWorkoutViewModel(coordinator, new WorkoutHistoryService(_rig.History), _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
+    }
 
+    private async Task ContinueRecoveredWorkoutAsync()
+    {
         var load = _sut.LoadCommand.ExecuteAsync(null);
-        await _alerts.Received(1).ConfirmAsync("Continue workout?", Arg.Any<string>(), "Continue", "Start over");
-        Assert.That(_sut.Headline, Is.EqualTo("Paused"));
+        await VerifyRecoveryOfferAsync();
+        AssertRecoveryPaused();
         _sut.PauseOrResumeCommand.Execute(null);
         await Finish(load);
-        Assert.That(_sut.Summary!.WorkoutPlanId, Is.EqualTo(Plan.Id));
+        AssertRecoveredPlan();
     }
+
+    private Task VerifyRecoveryOfferAsync() =>
+        _alerts.Received(1).ConfirmAsync("Continue workout?", Arg.Any<string>(), "Continue", "Start over");
+
+    private void AssertRecoveryPaused() => Assert.That(_sut.Headline, Is.EqualTo("Paused"));
+
+    private void AssertRecoveredPlan() => Assert.That(_sut.Summary!.WorkoutPlanId, Is.EqualTo(Plan.Id));
     [Test]
     public async Task StartingAnotherWorkoutWithAnOlderCheckpointWithoutHistoryLink_DiscardsTheStaleCheckpointAndStartsSelectedPlan()
     {
