@@ -252,7 +252,12 @@ public static class PlatformCompositionExtensions
                 Configuration.AdMobAdIds.AppId,
                 InterstitialUnitIds: new Dictionary<string, string>
                 {
-                    ["support"] = Configuration.AdMobAdIds.Interstitial
+                    ["support"] = Configuration.AdMobAdIds.Interstitial,
+                    ["workout.complete"] = Configuration.AdMobAdIds.WorkoutCompleteInterstitial
+                },
+                BannerUnitIds: new Dictionary<string, string>
+                {
+                    [Configuration.AdMobAdIds.Slots.WorkoutRest] = Configuration.AdMobAdIds.WorkoutRestBanner
                 }));
 #elif CCW_ADS_HUAWEI
         Ccw.Foundation.Ads.Huawei.HuaweiAdsCompositionExtensions.AddHuaweiAds(services,

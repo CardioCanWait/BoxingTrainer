@@ -12,6 +12,7 @@ using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Foundation.Ads;
 using Ccw.Foundation.UserPromptCoordination;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -19,7 +20,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels;
 
 /// <summary>
-/// View model of the active workout screen. It starts the plan handed over through <see cref="WorkoutLaunchService"/> on the execution engine (through
+/// View model of the active workout screen and rest presentation. It starts the plan handed over through <see cref="WorkoutLaunchService"/> on the execution engine (through
 /// <see cref="ActiveWorkoutCoordinator"/>), shows what the engine reports (status headline, countdown, current combination, pace) and forwards the large
 /// Pause/Resume, Slower, Faster, Skip and names-or-numbers buttons and the settings cogwheel (which pauses the workout while the training settings are open and resumes it, with the changed settings applied, when the workout screen returns, and remains available on a finished summary page). During warm-up it exposes the saved explanation preference for the current run. On leaving it opens the feedback survey for a workout that was really taken. The countdown is read live from the engine several times a second, and also whenever the engine reports a
 /// change, so state changes appear at once. Values are always assigned on the thread that created the view model (the UI thread in the app).
@@ -27,6 +28,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels;
 public partial class ActiveWorkoutViewModel : ObservableObject
 {
     private const string LogCategory = "ActiveWorkout";
+    internal const string WorkoutCompletionAdSlot = "workout.complete";
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMilliseconds(250);
 
     private readonly ActiveWorkoutCoordinator _workout;
@@ -39,6 +41,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private readonly IAppNavigationService _navigation;
     private readonly IAlertDisplay _alerts;
     private readonly WarmUpExplanationService? _warmUpExplanation;
+    private readonly IAdRegistry? _adRegistry;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
     private WorkoutPlan? _plan;
     private IReadOnlyList<WorkoutBlock> _blocks = [];
@@ -48,6 +51,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private bool _pausedForSettings;
     private bool _syncingWarmUpExplanation;
     private bool _savedWarmUpExplanation;
+    private Task<bool>? _completionInterstitialPreparation;
 
     [ObservableProperty]
     private bool warmUpExplanationEnabled = true;
@@ -102,6 +106,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
     [NotifyPropertyChangedFor(nameof(CanOpenSettings))]
     [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
+    [NotifyPropertyChangedFor(nameof(ShowRestScreen))]
+    [NotifyPropertyChangedFor(nameof(ShowWorkoutScreen))]
     private bool isFinished;
 
     [ObservableProperty]
@@ -109,6 +115,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
     [NotifyPropertyChangedFor(nameof(CanOpenSettings))]
     [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
+    [NotifyPropertyChangedFor(nameof(ShowRestScreen))]
+    [NotifyPropertyChangedFor(nameof(ShowWorkoutScreen))]
     private bool hasFailed;
 
     [ObservableProperty]
@@ -116,7 +124,14 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanSwitchCueStyle))]
     [NotifyPropertyChangedFor(nameof(CanOpenSettings))]
     [NotifyPropertyChangedFor(nameof(ShowWarmUpExplanation))]
+    [NotifyPropertyChangedFor(nameof(ShowRestScreen))]
+    [NotifyPropertyChangedFor(nameof(ShowWorkoutScreen))]
     private bool hasWorkout;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowRestScreen))]
+    [NotifyPropertyChangedFor(nameof(ShowWorkoutScreen))]
+    private bool isResting;
 
     [ObservableProperty]
     private string pauseResumeText = string.Empty;
@@ -142,7 +157,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private string skipText = string.Empty;
 
     /// <summary>Creates the view model.</summary>
-    public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutHistoryService history, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, IAppNavigationService navigation, IAlertDisplay alerts, IAppLogger logger, TimeProvider time, WarmUpExplanationService? warmUpExplanation = null)
+    public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutHistoryService history, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, IAppNavigationService navigation, IAlertDisplay alerts, IAppLogger logger, TimeProvider time, WarmUpExplanationService? warmUpExplanation = null, IAdRegistry? adRegistry = null)
     {
         _workout = workout;
         _history = history;
@@ -154,12 +169,27 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         _logger = logger;
         _time = time;
         _warmUpExplanation = warmUpExplanation;
+        _adRegistry = adRegistry;
         _savedWarmUpExplanation = warmUpExplanation?.Handle(new GetWarmUpExplanationQuery()) ?? true;
         WarmUpExplanationEnabled = _savedWarmUpExplanation;
     }
 
     /// <summary>True while the live controls (pause, pace, skip, end) are offered: a workout is loaded and has not ended or failed.</summary>
     public bool ShowControls => HasWorkout && !IsFinished && !HasFailed;
+
+    /// <summary>Whether the dedicated rest screen is visible.</summary>
+    public bool ShowRestScreen => IsResting && ShowControls;
+
+    /// <summary>Whether the regular workout or completed-workout presentation is visible.</summary>
+    public bool ShowWorkoutScreen => !ShowRestScreen;
+
+#if CCW_ADS_ADMOB
+    /// <summary>Whether this build has a configured AdMob banner unit for the rest screen.</summary>
+    public bool CanShowRestBanner => true;
+#else
+    /// <summary>This build does not have a configured rest-screen banner unit.</summary>
+    public bool CanShowRestBanner => false;
+#endif
 
     /// <summary>Whether the button that switches between names and numbers is offered: a run is under way and the live controls are shown.</summary>
     public bool CanSwitchCueStyle => ShowControls && IsRunUnderWay;
@@ -239,8 +269,15 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             var checkpoint = recovery.Checkpoint;
             var run = _workout.StartAsync(plan, checkpoint, CancellationToken.None);
             ticker = TickAsync(refresh.Token);
+            _completionInterstitialPreparation = PrepareWorkoutCompletionInterstitialAsync();
             Refresh();
-            Summary = await run;
+            var summary = await run;
+            if (summary.FinalState == WorkoutExecutionState.Completed)
+            {
+                await ShowWorkoutCompletionInterstitialAsync();
+            }
+
+            Summary = summary;
             Refresh();
             IsFinished = true;
             _logger.Info(LogCategory, $"Workout ended: {Summary.FinalState}, recorded: {Summary.HistoryRecorded}");
@@ -300,6 +337,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         var live = snapshot.State is WorkoutExecutionState.Active or WorkoutExecutionState.Resting;
         Headline = _texts.Headline(snapshot, _plan);
         var effectiveState = snapshot.State == WorkoutExecutionState.Paused ? snapshot.PausedFrom : snapshot.State;
+        IsResting = effectiveState == WorkoutExecutionState.Resting;
         IsWarmUp = snapshot.BlockKind == WorkoutBlockKind.WarmUp && effectiveState == WorkoutExecutionState.Active;
         Detail = _texts.Detail(snapshot, _plan);
         ClockText = snapshot.State == WorkoutExecutionState.Preparing
@@ -327,6 +365,47 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             SkipText = _texts.Skip(snapshot.State, snapshot.BlockKind);
         }
         PauseResumeText = _texts.PauseResume(IsPaused);
+    }
+
+    private async Task ShowWorkoutCompletionInterstitialAsync()
+    {
+        if (_adRegistry is null)
+        {
+            return;
+        }
+
+        try
+        {
+            if (_completionInterstitialPreparation is not { IsCompletedSuccessfully: true } preparation || !preparation.Result)
+            {
+                return;
+            }
+
+            // Keep the summary behind the full-screen ad until the provider returns; an arbitrary timeout could expose a late ad over it.
+            await _adRegistry.ShowAsync(WorkoutCompletionAdSlot, AdRequestOrigin.Unsolicited);
+        }
+        catch (Exception exception)
+        {
+            _logger.Error(LogCategory, "The workout completion interstitial could not be shown; continuing to the workout summary.", exception);
+        }
+    }
+
+    private async Task<bool> PrepareWorkoutCompletionInterstitialAsync()
+    {
+        if (_adRegistry is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            return await _adRegistry.PrepareAsync(WorkoutCompletionAdSlot);
+        }
+        catch (Exception exception)
+        {
+            _logger.Error(LogCategory, "The workout completion interstitial could not be prepared.", exception);
+            return false;
+        }
     }
 
     /// <summary>

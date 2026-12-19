@@ -2,6 +2,8 @@
 <resources>
     <!-- Google's published sample ad units (https://developers.google.com/admob/android/test-ads): safe to click, never reported to the real AdMob account. Same values as the Google store flavor. -->
     <string name="ccw_admob_interstitial_unit" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
+    <string name="ccw_admob_workout_complete_interstitial_unit" translatable="false">ca-app-pub-3940256099942544/1033173712</string>
     <string name="ccw_admob_widget_unlock_rewarded_unit" translatable="false">ca-app-pub-3940256099942544/5224354917</string>
     <string name="ccw_admob_widget_settings_banner_unit" translatable="false">ca-app-pub-3940256099942544/9214589741</string>
+    <string name="ccw_admob_workout_rest_banner_unit" translatable="false">ca-app-pub-3940256099942544/9214589741</string>
 </resources>
