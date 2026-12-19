@@ -208,6 +208,29 @@ public sealed class VoicePackCoverageTests
         }
     }
 
+    /// <summary>Recordings are packaged at 48 kbps to keep the package small.</summary>
+    [Test]
+    public void EveryRecording_IsPackagedAtTheLowBitrate()
+    {
+        // Size over length is the bitrate plus container overhead, which weighs more on short clips, so this separates 48 from 96 kbps.
+        const double BetweenTheTwoKilobitsPerSecond = 72;
+
+        Assert.Multiple(() =>
+        {
+            foreach (var voice in Voices().Where(v => v.Records))
+            {
+                using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "src", "VoicePacks", voice.AssetFolder, "audio-manifest.json")));
+                foreach (var fragment in document.RootElement.GetProperty("fragments").EnumerateArray())
+                {
+                    var file = $"{fragment.GetProperty("tone").GetString()}/{fragment.GetProperty("key").GetString()!.Replace('.', '/')}/{fragment.GetProperty("take").GetInt32()}.mp3";
+                    var kilobitsPerSecond = new FileInfo(Path.Combine(AssetRoot(voice), file)).Length * 8.0 / fragment.GetProperty("durationMs").GetInt32();
+
+                    Assert.That(kilobitsPerSecond, Is.LessThan(BetweenTheTwoKilobitsPerSecond), $"{voice.AssetFolder}/{file}");
+                }
+            }
+        });
+    }
+
     /// <summary>What the app can say in each tone, derived from its own vocabulary, so a new technique or line cannot be forgotten in the tone files.</summary>
     [Test]
     public void ToneFiles_CoverEverythingTheAppCanSay()

@@ -17,7 +17,7 @@
       "durationMs": 977,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 89,
-      "sha256": "df2e90eb3656806e46e4870ab4fcb0064aa4543e9a1147abcffdd1dc5ea33b75"
+      "sha256": "fa2d88e594a0ab2b8d2551ba7484c2ca5263bddcd9fe420feb83e298da1c5ca5"
     },
     {
       "key": "duration.10-seconds",
@@ -26,7 +26,7 @@
       "durationMs": 1029,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "fa0af475d6cac6c77521bd52ecfb3d6a75cde254859a66991a22df7b11485ed8"
+      "sha256": "379af0418215671fde10cf1201fa80be434524f3163df8ae6a6357d3e55e1603"
     },
     {
       "key": "duration.15-seconds",
@@ -34,8 +34,8 @@
       "take": 1,
       "durationMs": 1383,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 31,
-      "sha256": "c8542fd960c63bbc74b6b18d263a20db92e664e69d22c69acb26688a331bda8a"
+      "trailingSilenceMs": 30,
+      "sha256": "9b10c04d8014222b7c2c72f4e40c9c538b1d88eaca1ada141e5ada68a22face0"
     },
     {
       "key": "duration.2-minutes",
@@ -43,8 +43,8 @@
       "take": 1,
       "durationMs": 905,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "291f1acd6cefdad2d119fe6effa8ee82ad60b841afe7b833186a97a2815eb6eb"
+      "trailingSilenceMs": 31,
+      "sha256": "f515f8151492750f90208bf2180b34113cb377e11eb1f42e7061f328467c0904"
     },
     {
       "key": "duration.20-seconds",
@@ -53,7 +53,7 @@
       "durationMs": 1099,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "10f14de0f6cb62636f7976773cacb1fb8f8d8ebef4035a97b2c273d5b4e0507c"
+      "sha256": "0938b4feae691ddef95623677cced966746f21f1fb8e54e31f996a5912745867"
     },
     {
       "key": "duration.20-seconds",
@@ -62,7 +62,7 @@
       "durationMs": 997,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "f6f47411a3c93de64d7cbaa2be83de9dfa54e445bcdc799b86cc66fd16ca3ab3"
+      "sha256": "e82216fb1271db7c249791bb4d5b41b9e762523b0a5e99c035b1be9450fb796c"
     },
     {
       "key": "duration.3-minutes",
@@ -71,7 +71,7 @@
       "durationMs": 1081,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "6f2750d2141ce73ab2630afb508f4086cbeb48a1ec3d4ef41fd21d00d0f478ce"
+      "sha256": "50f4cff0126a496974156cca24a79501da9d19ffbac13e5f669dc64f19feef0f"
     },
     {
       "key": "duration.30-seconds",
@@ -79,8 +79,8 @@
       "take": 1,
       "durationMs": 1209,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "6b371243b64ebf650fd55fc681008534ce8415a0d60df196370d835a35520787"
+      "trailingSilenceMs": 25,
+      "sha256": "574c5fb91c22440dd6303176b4c64eb7a5e12c1fc58493797c3c467b7ad2c16c"
     },
     {
       "key": "duration.30-seconds",
@@ -88,8 +88,8 @@
       "take": 1,
       "durationMs": 938,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "9335d164b093e4fc5fab034991f387ecad7d8933d65ee31f940b06e6d1a24bbb"
+      "trailingSilenceMs": 40,
+      "sha256": "b7b3fc4227305296f3d06df6f5ef3633701aa74e66c701b0559f413635756733"
     },
     {
       "key": "duration.30-seconds",
@@ -98,7 +98,7 @@
       "durationMs": 1141,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "b6d8a99d5100d0692c017a75c260e14e64e25f3a81e7fd29058983ccc96fa53f"
+      "sha256": "14b5779a454a71fd980381a36ab034a82da471ebd884face9613bd4219c50473"
     },
     {
       "key": "duration.45-seconds",
@@ -106,8 +106,8 @@
       "take": 1,
       "durationMs": 1452,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 29,
-      "sha256": "64fb5bba1aefb7a30811c67ebb215672120b4b91e551dc5de054583caa2586d7"
+      "trailingSilenceMs": 28,
+      "sha256": "63d82d8830b9fd2913b59992d1e7dc2c9609f8e8da129a395815c3e7be6203d7"
     },
     {
       "key": "duration.5-minutes",
@@ -115,8 +115,8 @@
       "take": 1,
       "durationMs": 1001,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 41,
-      "sha256": "cd87280f852ccfc5d706f50ddde4ebd03a34503617c07ba39c3908c53b0cfbf7"
+      "trailingSilenceMs": 32,
+      "sha256": "7e87632ef39d19366b90253658729ba6b693ac910520189d9394e1303a35f2a1"
     },
     {
       "key": "duration.5-seconds",
@@ -124,8 +124,8 @@
       "take": 1,
       "durationMs": 1069,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 32,
-      "sha256": "cf67b2a6e5ab05eaaac40de9d45b86adcbf1bbfc6492409e959db0828e4ad141"
+      "trailingSilenceMs": 30,
+      "sha256": "d9d7bf5fd21d506e674ee2ca56fd672ae6a9699b54a010e991507845c846ad2b"
     },
     {
       "key": "duration.90-seconds",
@@ -133,8 +133,8 @@
       "take": 1,
       "durationMs": 1286,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 32,
-      "sha256": "1d0dda8a9ee83a003d3619480858c60fbd893bb549f130b4e0c112372e48bb64"
+      "trailingSilenceMs": 30,
+      "sha256": "34ba035cd849190de3cc63ede79d251fd91f7f7d0c8ed9438aff89d842e05635"
     },
     {
       "key": "feedback.good",
@@ -143,7 +143,7 @@
       "durationMs": 2051,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "340d37cfd3e784341217b18a5baf6b4cdecc7d78e88d2ee6f1ab73072cb1425c"
+      "sha256": "78c1ab92933f9ff179b0576e50837ccd7f966f2df589942b2ef9e3ab6f0c5234"
     },
     {
       "key": "feedback.good",
@@ -152,16 +152,16 @@
       "durationMs": 1275,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "dbddf6375f1709663d9ddca189de3f88fba369c56c2cb8a72ae723d11d05a9a9"
+      "sha256": "606e305d65175a6c1051fcb4387e96649e4eadc3cf776663a517fa558334c552"
     },
     {
       "key": "feedback.good",
       "tone": "normal",
       "take": 3,
       "durationMs": 1988,
-      "leadingSilenceMs": 20,
+      "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "db813c73ca928df58197453f077f645674cab04d9c8eed8c92813b1572d678fd"
+      "sha256": "5326a1ad87473591536f8ab277052a66e489bd093a56aca5b0335fb9e398be1e"
     },
     {
       "key": "feedback.good",
@@ -169,8 +169,8 @@
       "take": 4,
       "durationMs": 1922,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 31,
-      "sha256": "6174f05ec55c901b5b93d2f351dd060a0ab68842f5e1771dff74a428e76a222a"
+      "trailingSilenceMs": 30,
+      "sha256": "72c4883147e48c70793cf0f9f1ac68ebf6d6c6fe0d3f67ac3073ae8cf8e8f8b1"
     },
     {
       "key": "feedback.keep-going",
@@ -178,8 +178,8 @@
       "take": 1,
       "durationMs": 817,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 32,
-      "sha256": "cbcd7bf32e85ac3ffc012266fa65f092ee30aa929a2ea60b8afba1203716fdc8"
+      "trailingSilenceMs": 30,
+      "sha256": "a7eadc022369bdb5aa03170b1ffa64e82d061e7a574df75a393541d0d1c7888d"
     },
     {
       "key": "feedback.slowing-down",
@@ -188,7 +188,7 @@
       "durationMs": 1837,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "84c96cd6e9c18a8ea699fc2183df91f683d89d25cb2512e8db4f9738d44c35a0"
+      "sha256": "0382f03e31b8c4534de8fa680abbff73c0f900ab0862b91ca608d94901531ae4"
     },
     {
       "key": "feedback.slowing-down",
@@ -197,7 +197,7 @@
       "durationMs": 2162,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 31,
-      "sha256": "b95882afbfc758ef916abcb11a0ebe5df7a97a31c2bd26318ccfdb35ddbea81c"
+      "sha256": "1eea3270844ddcf4760ccd2f2cf22062fb356c743970827ce640b97cd910a742"
     },
     {
       "key": "feedback.speeding-up",
@@ -206,7 +206,7 @@
       "durationMs": 934,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "c45a673d8454ce77500d811ff7243d434f2748c4e5cc0da83c9e0422ec6028f3"
+      "sha256": "eabfc83b271fb903d259f9b23072a7fd412bf4e8a9b5beb1b8b8501d3b6e1a6a"
     },
     {
       "key": "feedback.speeding-up",
@@ -215,7 +215,7 @@
       "durationMs": 1001,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 31,
-      "sha256": "835ea5da41e64656bc1e16137d8e3a1921f07b5b35d3ac475148f18e10271b20"
+      "sha256": "2c91f13ddc09592da01377c3a8adf3b902e01c092fa9dbc431120966906f0b52"
     },
     {
       "key": "feedback.stay-sharp",
@@ -224,7 +224,7 @@
       "durationMs": 1147,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 31,
-      "sha256": "f170d17f9363d7c6df7abd694df158e609ab996cab1b13bad2b4aa120a482852"
+      "sha256": "9901fcf01364ad4333dbe1253738d34ffcf3919a367c66015af44a5f91d62b91"
     },
     {
       "key": "feedback.well-done",
@@ -233,7 +233,7 @@
       "durationMs": 1086,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "7eab5b63f0049f513fd41f86bf422f521a5c3525471bbeb8ecf9f2915fe692d2"
+      "sha256": "cc48117ae413852ba70b727b5e1206c5b59b09f7286f982e54b2cb83bff8e42e"
     },
     {
       "key": "instruction.breathe",
@@ -242,7 +242,7 @@
       "durationMs": 877,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "05313315ad8abd2a72923aa6a0d5d40a1494dd0b0c2ca53c54bf092f92ce0278"
+      "sha256": "3631bbc599145d787588e8a94887cfb39b072d340a0d215efa4894903696b0d3"
     },
     {
       "key": "instruction.breathe",
@@ -251,7 +251,7 @@
       "durationMs": 881,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 31,
-      "sha256": "bb15110dc7c577c082198fa209f0614f50bc309b7d4474d36756d95b0ddfedca"
+      "sha256": "11ee71c442a23979f77098e496ef6ad255850a09a0f7dea5eb53d05547ed63d9"
     },
     {
       "key": "instruction.combine",
@@ -260,7 +260,7 @@
       "durationMs": 922,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "f544e095edd05c9d3ad62f8fbec8803f17cd74ada13f4bb5878d6e5eb3a5950f"
+      "sha256": "343a80d72379e2a1f1693bce8c282181dcd9eacede272a0b1e6601a35df8eed4"
     },
     {
       "key": "instruction.keep-guard-up",
@@ -269,7 +269,7 @@
       "durationMs": 806,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "b527518957df6c1774bdc9aee1edd667b0d956be7aba50bb38d9bba44bfe4f2c"
+      "sha256": "5c0db10d64029f99c495d0b1c161ff7e99ed170c83e627057e59c38eec61bace"
     },
     {
       "key": "instruction.move-around",
@@ -277,8 +277,8 @@
       "take": 1,
       "durationMs": 979,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 31,
-      "sha256": "d7c48c82d478b09d3075d1d2586588532b4b6bfedaefc8da73191a9bc960c62d"
+      "trailingSilenceMs": 30,
+      "sha256": "f648f583d1ccca80d7136c0473741d7725d763cc723bec4b884ad70f996ea10b"
     },
     {
       "key": "technique.arm-circles",
@@ -287,7 +287,7 @@
       "durationMs": 1010,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "c36a2331a83f3133b7f96e16790e285ff99e300fa0da11e3ed30a81e2fadd671"
+      "sha256": "9dd4b240d732ff9113484961066625c0a8a4c89c4958b059336aa8a27cb8a3d6"
     },
     {
       "key": "technique.arm-swings",
@@ -296,7 +296,7 @@
       "durationMs": 1072,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 31,
-      "sha256": "744a5540173e6372cd58f1125456e68c8d748236870328d0eea8a4537404fe4a"
+      "sha256": "7bff7d8e2b9397515e111a054140e9b5e1b48618fa074c5f23b9ca735c957dca"
     },
     {
       "key": "technique.block-body",
@@ -305,7 +305,7 @@
       "durationMs": 1271,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "1369d5a51bbbd65117695e6b6ce6a7b18207fca1896deaf62900b23fbc5df560"
+      "sha256": "6b06a448006bf60f146da7d6423331bd558661f772ac1b8583a7725e079e3d78"
     },
     {
       "key": "technique.block-high",
@@ -314,7 +314,7 @@
       "durationMs": 1414,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "1e8a970d18f1193cf0eaffabc2ed2b89b31287025bb35ea9cc70b42f43a41030"
+      "sha256": "04c9736064cc3667d860758b8997294f58aa0d806cd0bbf569b3806affa0245d"
     },
     {
       "key": "technique.body-cross",
@@ -323,7 +323,7 @@
       "durationMs": 1182,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "7a1016346496c60ee100282cd4714f7c0083451ff5dbac84c72695fe73b4534b"
+      "sha256": "446d53cb1b7d2b58bead551a827ce86c0cfeabaa08d84a4e4a4ddfb548a7301b"
     },
     {
       "key": "technique.body-hook",
@@ -332,7 +332,7 @@
       "durationMs": 1157,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "7b081e07d0117a46bdb2a053a9045d3c8f1739edda8393b460beaf3881a156bf"
+      "sha256": "1950b845ba169a23381d358d7442370281eda6a91589e26f5bc08d02e6b72f64"
     },
     {
       "key": "technique.body-jab",
@@ -340,8 +340,8 @@
       "take": 1,
       "durationMs": 1240,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 32,
-      "sha256": "b16077672761162331fe2c9f3c6c7cd5c72da2732c57ae0da004764892a47214"
+      "trailingSilenceMs": 30,
+      "sha256": "d9eb5ea2e7f8522fbb8534dcb8e35a7c467819f900e82af055c1683d2e2dee9a"
     },
     {
       "key": "technique.bodyweight-squats",
@@ -350,7 +350,7 @@
       "durationMs": 1541,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "2c91368ac3540ae5099acaea3e47d8574d8ab32039de9bd0b497c28e5bdea92d"
+      "sha256": "dc54e8fe43364cef71be8915c7ca195b917db4b5175b3cff672af95625a167bc"
     },
     {
       "key": "technique.burpee",
@@ -359,7 +359,7 @@
       "durationMs": 1011,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "f30f4c2794ce6ae16788160995a1d6bb843cd42d0cfd38658cd7bdb30d8a9448"
+      "sha256": "8f8c9662077449edd85e291019d9457e48b6a6e0dd9d922a0f68487f65608669"
     },
     {
       "key": "technique.butt-kicks",
@@ -368,7 +368,7 @@
       "durationMs": 938,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "a10b65ce04da5201b813eaebc12398fecced9cb738d0f7f67db74e42722ad4c7"
+      "sha256": "9ae9661b50770aad82fa4c71eb38d15470c4cfcc0a3ffbff312fda0d19c9f83e"
     },
     {
       "key": "technique.butterfly-stretch",
@@ -377,7 +377,7 @@
       "durationMs": 1440,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 36,
-      "sha256": "77d303730359dd32e21d4e064b73386e19cfc52fc7a939f6e93f8400899cdcff"
+      "sha256": "db2bcd62a1d1edfdf4a20adbe3c56365249ef68e7c4a600c25a93c8512ce4b76"
     },
     {
       "key": "technique.cat-cow",
@@ -385,8 +385,8 @@
       "take": 1,
       "durationMs": 1508,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 53,
-      "sha256": "5402f8e954af298296e50ea64c0879e71f503a08e67071f5df2f1f75ad9ca016"
+      "trailingSilenceMs": 63,
+      "sha256": "35f4238c9808dd3299a94b70d0e736381c30622b10ed08419ed15e6ef266058b"
     },
     {
       "key": "technique.check-kick",
@@ -395,7 +395,7 @@
       "durationMs": 985,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "c2126575f92549d10aa03e649f01e3cc3608ddb3990e9968b6c4223b46cf15b2"
+      "sha256": "745311e7450fad1bfc8633775f775b3d123d5a4dc1c88e8829b0a80b5ace0bcc"
     },
     {
       "key": "technique.chest-stretch",
@@ -404,7 +404,7 @@
       "durationMs": 1160,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "230dedeee116210785ff82924b7266f37331ee05b64f2a08dc10b59d6b024665"
+      "sha256": "a4a81f6f62a1d65c99c95e3b6f7e5e337c730a88582259d8831b555e7d8b3e3f"
     },
     {
       "key": "technique.childs-pose",
@@ -413,7 +413,7 @@
       "durationMs": 1378,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "e00d3626e4c9ed47a37cd86e4345da97f7db8b4156475c5e34c0bdf9f1168aa8"
+      "sha256": "f2afdf739de4ed45939dc17da10d88c7d1cc56afcc63f223e2ca15a087b72328"
     },
     {
       "key": "technique.cobra-stretch",
@@ -422,7 +422,7 @@
       "durationMs": 1233,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "76a3b6cc9307173fc8474f86b31b9af2cf0c19576221dcb03bc2851808fea650"
+      "sha256": "2e2b59d555030fc2368fa993094b1f056d92b3571b9b6a1669eef0b7d5ef9752"
     },
     {
       "key": "technique.cross",
@@ -431,7 +431,7 @@
       "durationMs": 682,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "618f4fb994f7f3d885c0c6b437e986cf9c34a5899a36d685b8656c757f619327"
+      "sha256": "3b96c0327a1b4f86d58c202cef2eb1e70e30d520c52967e9c92da114385117e4"
     },
     {
       "key": "technique.deep-breathing",
@@ -440,7 +440,7 @@
       "durationMs": 1372,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "c2eda78ea9148f08389af7f7cf730a976a5b1fc15d30e1f6ea3db68fd8aacc03"
+      "sha256": "b98477930c619ef1a06d91655451cde6247573bd4ba72f0342a80832cdb8246a"
     },
     {
       "key": "technique.downward-elbow",
@@ -448,8 +448,8 @@
       "take": 1,
       "durationMs": 1591,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 31,
-      "sha256": "eb34f7c61fce80450886963a2fb9be5397e957d60cb650408d252fc550dcd0ab"
+      "trailingSilenceMs": 30,
+      "sha256": "56a8bb6c84e9e54c577c0c0f0e7831acefe69390105e9a465e7148add84c85ce"
     },
     {
       "key": "technique.duck",
@@ -458,7 +458,7 @@
       "durationMs": 796,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "f2a4e9951584b05ad19a4915ec1e0a8d35f62e8050bbf11067c4d6a6dad25842"
+      "sha256": "468b1f885fc4957f9a0bd7a92cebabec33011f12f4758217ae5b7f9ea16bae19"
     },
     {
       "key": "technique.elbow",
@@ -467,7 +467,7 @@
       "durationMs": 887,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 31,
-      "sha256": "806d8fa50b8cb6b37d31d52cdf36a7f3a7901c919e6b1f850cb519f9d44a3d3a"
+      "sha256": "cb9e55eacf3bfb0c1aeda2a2e793a20c0923ab9972ef16586283e742cbfefbad"
     },
     {
       "key": "technique.evade-low-kick",
@@ -476,7 +476,7 @@
       "durationMs": 1224,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "fdb6539c5b998295a86ec7c0de92f2077b2b8ecaa4a520b301803d30a8e6cc90"
+      "sha256": "ecc7276ba91a4ed836deffc0a0ce4913b834aa9304bd479583766006f9556644"
     },
     {
       "key": "technique.forward-lunges",
@@ -485,7 +485,7 @@
       "durationMs": 1210,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "ea9083ed3dfd6ef33abefa5a4dd5a5b25e836f749e5278328b38a605754db5a6"
+      "sha256": "fc963dbc8fc3513fd0c333e9529191d2c2e30ed71671fea19f4f15a5df27f298"
     },
     {
       "key": "technique.high-kick",
@@ -494,7 +494,7 @@
       "durationMs": 1053,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "1104a663b2d41126936cfbee0e8d9d79f3aff1d7adee2657bbd9850db1bce524"
+      "sha256": "0604ee719ff4ac35606d47d4f8a7cfab107595374f7d5c9d87eb55ce575a97f8"
     },
     {
       "key": "technique.high-knees",
@@ -502,8 +502,8 @@
       "take": 1,
       "durationMs": 907,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 33,
-      "sha256": "f9c77953ea5d6663c8793ef43446a62e88c9c2c93ba13cb207b87128284e23ac"
+      "trailingSilenceMs": 32,
+      "sha256": "98917df001199cda8ff33faba7f1cf299115bcf0751dab867e10aff0e7686fb0"
     },
     {
       "key": "technique.hip-circles",
@@ -512,7 +512,7 @@
       "durationMs": 905,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "810b1686f2a679a8f1cbef9408f7fe5926613cc25aeb498bc38c1ad69d178e03"
+      "sha256": "9274029cfd515c0e294535dd872542d03f0ff8d96e0beeefe1e8e3ada6d0e078"
     },
     {
       "key": "technique.hook",
@@ -521,7 +521,7 @@
       "durationMs": 527,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 32,
-      "sha256": "1427b8a22f723a8b8f400a33caed209f2cdfb0693f5eea11a2ceb3183765fcdc"
+      "sha256": "5ec5f269cda5ec205167ce131b61a749be48e2e984d136b0203d41de2e67cb26"
     },
     {
       "key": "technique.imaginary-jump-rope",
@@ -529,8 +529,8 @@
       "take": 1,
       "durationMs": 1643,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "d9d180e9a957ef2fc525f031c942789a40ccd1203198b218e37341c8575dd5bc"
+      "trailingSilenceMs": 31,
+      "sha256": "8f83d07379f937d6549c3c8f040e071e51d7576597111a6fed0367c2f01c4c5c"
     },
     {
       "key": "technique.inchworms",
@@ -539,7 +539,7 @@
       "durationMs": 986,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "0e9c5fac10cf070943f7853ace5060c9a9d79c744048917c3002bb5c4f456df8"
+      "sha256": "2e4ee7f0a6d724ea90ce55072f2f65dc4a5e2c186732b84af567d5f6b0d7c8af"
     },
     {
       "key": "technique.jab",
@@ -548,7 +548,7 @@
       "durationMs": 547,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "94bfd412adb9284b5360a4287ecf9d99d91a1690952e504bce286c64f8e1c5a2"
+      "sha256": "8507d33e6345fe5c622a12ef00a04628ca4e8e9cf80dda3a84c0879365b3c405"
     },
     {
       "key": "technique.jumping-jacks",
@@ -556,8 +556,8 @@
       "take": 1,
       "durationMs": 1120,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "8ee17bc08e562ae1cd2fc31154e1925489169eb1858e3ace22a55ccc9ff85774"
+      "trailingSilenceMs": 29,
+      "sha256": "d3de344344cef8eec359bd1a0e362d06371c33bf687206f2ac095fe1355ac6a8"
     },
     {
       "key": "technique.knee",
@@ -566,7 +566,7 @@
       "durationMs": 793,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 43,
-      "sha256": "163828d2ca6f0984fe2cbdfc16d996186bc3e8bd24cbddd29a9ed70767a5115b"
+      "sha256": "62e121d33fd65f80d32f51f5d0b413f01b3b88d885348ab2d82e942b96191a91"
     },
     {
       "key": "technique.knee-circles",
@@ -574,8 +574,8 @@
       "take": 1,
       "durationMs": 1072,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "11d1824f1815224da32b61700e6292fc1d0c9efc793acd7063032264253dcaf5"
+      "trailingSilenceMs": 31,
+      "sha256": "398dcf3cd450ae72f2e244727a3fb301d23e1c23b72f29f604d1ed7eaf3bb4c2"
     },
     {
       "key": "technique.knees-to-chest",
@@ -583,8 +583,8 @@
       "take": 1,
       "durationMs": 1420,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 43,
-      "sha256": "0d382a58135bd571377d2d50326d38d6fde3a3441daf74ca70f3ff9d2632ac48"
+      "trailingSilenceMs": 30,
+      "sha256": "28bebcbbc5d0486957b51c746d875e60f760dd847f3c63d6f6d24edd0e6adaaf"
     },
     {
       "key": "technique.lean-back",
@@ -593,7 +593,7 @@
       "durationMs": 1214,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 41,
-      "sha256": "649c1c526d710b292bf6e95dd008f822b696055e168c1d05734d67a66968a0d9"
+      "sha256": "4fb8467100770bcc05099b96b0d74b959c16ecd8edb2b85e8fe7ff39ae8c0581"
     },
     {
       "key": "technique.left-body-hook",
@@ -602,7 +602,7 @@
       "durationMs": 1283,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "f747752f99e174d899f98b3e90feb42125c7f0c5c867bb226a3f2769dc5f58d1"
+      "sha256": "eff4f295fdab4f8d4fead9ccc6c5f06c9f6d7b7a9845b9eb0f0186ccc50233f7"
     },
     {
       "key": "technique.left-elbow",
@@ -611,7 +611,7 @@
       "durationMs": 1309,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "514a5ad62265c88c6b41233edef02cf5cd8613d54cfae662c70e1b07f7190110"
+      "sha256": "3f3ca7b8c8c7f0af6a6920e8901b6854ec2c190dea7e45731cf48422c2dca512"
     },
     {
       "key": "technique.left-high-kick",
@@ -620,7 +620,7 @@
       "durationMs": 1279,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "c4ba27a9d9be4d47beb13c129c610bc6efd4571556be5c47c0e97e20dad483a9"
+      "sha256": "2c4bf313201048d0f231c22743b50d71ab16685ea654f22978a13e2953e251d3"
     },
     {
       "key": "technique.left-hook",
@@ -629,7 +629,7 @@
       "durationMs": 790,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "60f7247e6fd1866f16d8aac5dc2a0d7eb51b545a26d2969d2a7545fa0f57db2e"
+      "sha256": "01406776e68d40907d4160e5cea61d5a18ead6177a59142e8a290a073d578ab7"
     },
     {
       "key": "technique.left-knee",
@@ -638,7 +638,7 @@
       "durationMs": 1146,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 29,
-      "sha256": "f4f83cb4a63f9bbeee1b1e9cb8c92dc6f3533702693fdd7c21ae75d7ee1306c9"
+      "sha256": "8298da66133dc7933e2392c45b4ad259b6101abb6392b2d17829547e111ac2c3"
     },
     {
       "key": "technique.left-low-kick",
@@ -647,7 +647,7 @@
       "durationMs": 1288,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "1462b6ccf9b3653b8a26c7694d5dbecfb6f46a863aac44ff573f2d30468dfd15"
+      "sha256": "97ce517ddeb066221e1fb968e4ad4137fecd43cdfd5a03f28c8ecf54cd9bc751"
     },
     {
       "key": "technique.left-middle-kick",
@@ -656,7 +656,7 @@
       "durationMs": 1541,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 34,
-      "sha256": "142053a7b644098aab1f789f5dd2235ff36c0467679843d7aaeec028302e2ace"
+      "sha256": "4f6b991d2478cff8572e14dd424586a5270705f68bb3ff5a2875369f505a15b5"
     },
     {
       "key": "technique.left-teep",
@@ -665,7 +665,7 @@
       "durationMs": 1394,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "33b3b7c09eb1e65ddc5a0111df88df3c2b8bdff74c7ff7d9369a89d614dec7bf"
+      "sha256": "8e0896f23599658089e991d28acd1f2760974a4ce8e4e456fbfbb509e290e28b"
     },
     {
       "key": "technique.left-uppercut",
@@ -673,8 +673,8 @@
       "take": 1,
       "durationMs": 1213,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 64,
-      "sha256": "7a4ae23d9e2131be985236c6bfadf7d919757f06b1c647c36412fc7f8f49cebe"
+      "trailingSilenceMs": 60,
+      "sha256": "1cfa0aee10adf94afe0d6e242b386f0f8fe487f4e339cca38da469e7ceb3c989"
     },
     {
       "key": "technique.light-bounce",
@@ -682,8 +682,8 @@
       "take": 1,
       "durationMs": 1016,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "c0c9836dbc9cbf94ae0118b611a9bfe60b0b38e482705819050b094085e0ef54"
+      "trailingSilenceMs": 31,
+      "sha256": "d5e26c776d05d8d486225dbc98ccf82fd9476ae0ab1dba87158a56377c53cb6b"
     },
     {
       "key": "technique.low-kick",
@@ -692,7 +692,7 @@
       "durationMs": 1023,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "153a30e02a64a1463d6dce36d58cb244e5647ab05bfd2ca34209d353c62724bb"
+      "sha256": "ec06e138ee5387257addf528cad2596811a6f978f24d0d69b2fe63703ad5d0da"
     },
     {
       "key": "technique.march-high-knees",
@@ -700,8 +700,8 @@
       "take": 1,
       "durationMs": 2139,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "55d0025515ed2d45df05714d46eef3825afac553042924c13c06d869c299cc97"
+      "trailingSilenceMs": 31,
+      "sha256": "c1d82c35b7393c5b5a53a49137835d3dc81a1c8683e71ed557906f06d14434b3"
     },
     {
       "key": "technique.middle-kick",
@@ -710,7 +710,7 @@
       "durationMs": 1039,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "8d433c32d7a150ab844d48fdb25a7e55e1086e4ce918cc943d46432ba7b1a6a0"
+      "sha256": "6475b145a6cde24942b6e1d6e9f87a17ce842ffc8f952a1e4860ce49f34c0fab"
     },
     {
       "key": "technique.mountain-climber",
@@ -719,7 +719,7 @@
       "durationMs": 1358,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "e5ac92a18061290f79783844e0c30a3e67473d6f7e3738d209728c17168002da"
+      "sha256": "59c7e3c5c4833de90116f9b92ec67b67f7512624da5ad8a4757985b6b4f95115"
     },
     {
       "key": "technique.neck-rolls",
@@ -728,7 +728,7 @@
       "durationMs": 1022,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "6855e29f0a3b49e2f6d09e136a6a28ec5e643f58f85b681061a21304d1c2704f"
+      "sha256": "ad7363b6e82cf38aba348a451e7fcb223f9e5bc889135ff694d877bd7f5776fd"
     },
     {
       "key": "technique.number-1",
@@ -737,16 +737,16 @@
       "durationMs": 538,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "8a9d08b15091dccb5d283d0b949ae9ea16ec3c3ba5fadd2007da4eef94267636"
+      "sha256": "f81b1c7c6826136731f36c1103734e6f297d382c6cdc4215ef22f30072079443"
     },
     {
       "key": "technique.number-2",
       "tone": "energetic",
       "take": 1,
       "durationMs": 554,
-      "leadingSilenceMs": 24,
+      "leadingSilenceMs": 23,
       "trailingSilenceMs": 40,
-      "sha256": "bde4b5cde24846f20753b9a1a66c5df90a089a5c8a465097ed69fca8c3efebf7"
+      "sha256": "939744029d07c2678ed347117ea7b72287dd5b7f7890d00e8928c0646718c44d"
     },
     {
       "key": "technique.number-3",
@@ -755,7 +755,7 @@
       "durationMs": 604,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 36,
-      "sha256": "9d79b9fb3c4c6d2c2d5ef32761cb3bbc6048ba00aa8a9f1c6d33d2416548e735"
+      "sha256": "2bca69e3a6875863bbfd8701702a482654c256d8354c5c4a3041c86367db13fc"
     },
     {
       "key": "technique.number-4",
@@ -764,7 +764,7 @@
       "durationMs": 665,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "125713043e20c9d361a55ce1495b676d99b6e8e0d7d192d10795bd450665ff99"
+      "sha256": "c15c52d9f528fc807f014177d1b3e5643c9aa1fb6a68456416c66bde9a4cb81e"
     },
     {
       "key": "technique.number-5",
@@ -773,7 +773,7 @@
       "durationMs": 730,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "84c3226841ea51ef95311a0c6f012386349981cd92d7279d8bfa36b2217be545"
+      "sha256": "af1e8ad8d0b9bd87b72f6fa9600578fe9140e2fcda3869b1f69c4298c377c225"
     },
     {
       "key": "technique.number-6",
@@ -781,8 +781,8 @@
       "take": 1,
       "durationMs": 739,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "cde71f188d12fee584360dda111c26c50af6e3e48959284bdd6030a68f69041c"
+      "trailingSilenceMs": 29,
+      "sha256": "77fe775699fbf3aa739915caf7445c0efc7005661f670b43240933d5eb964162"
     },
     {
       "key": "technique.parry",
@@ -791,7 +791,7 @@
       "durationMs": 907,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "e0289cd20f02283adf820131e69d213c76475d5aa258620adcfa79f71fce61a3"
+      "sha256": "d61675bdc5ec582dcb9b482b7a4df22f18dd871b74daf00ff0df1bc17149fdfa"
     },
     {
       "key": "technique.pivot",
@@ -799,8 +799,8 @@
       "take": 1,
       "durationMs": 871,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "12515660ecaeb3f1655d2db6658d25a0e8df6e995d1b67006a38719f0026d6fa"
+      "trailingSilenceMs": 31,
+      "sha256": "2cd641e3705f72393bce17a892fd1717a41e4b1179fed6d2d92c499892f8c524"
     },
     {
       "key": "technique.plank",
@@ -809,7 +809,7 @@
       "durationMs": 652,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "e07d20c8590db599a6a69560404b8f1656fef5252db2848f07cdae3922c06751"
+      "sha256": "9af3bbc4abf26d1c847e5f6e9af6ede632ef6b1d467e6068b604f2fd694de456"
     },
     {
       "key": "technique.pushup",
@@ -818,7 +818,7 @@
       "durationMs": 943,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 34,
-      "sha256": "b005c82187145e446d3d7bc2914ed54528e4ddd0315606c344073eab09674bed"
+      "sha256": "e5795d0c7d1cf99b00718fdb796fb4724656677a1e4683884a0ff6e4a263ed3f"
     },
     {
       "key": "technique.right-body-hook",
@@ -827,7 +827,7 @@
       "durationMs": 1381,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "2b8b87fc3ad918772df39d2fb37df2a78c54580a70b16927818229fb809bb57a"
+      "sha256": "504c5a66e6e7800594c4b996e3043c1841467b02b0685cac1aa527ee4e7a7a1c"
     },
     {
       "key": "technique.right-elbow",
@@ -836,7 +836,7 @@
       "durationMs": 1289,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "718c78507befc9c45700e4e210a8147ab87f83d6ea06acc18a2c273694f55c1b"
+      "sha256": "504961bde6cb0010b65fc53bb06f9021a18b86e6ae40fb5a897a999523f91d48"
     },
     {
       "key": "technique.right-high-kick",
@@ -845,7 +845,7 @@
       "durationMs": 1244,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "22f533a7a2a3611d3f7a452632f3d7a1f15ab5b5e0d512228d6b15c1ff9fe8b2"
+      "sha256": "688f740861c49ce38edcf3b1fe0c2df7198f68b2dcf5d496c611b2f038c9623c"
     },
     {
       "key": "technique.right-hook",
@@ -854,7 +854,7 @@
       "durationMs": 953,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "50c1a2d13031f38904beecaa9d28947f82203e9029f096d532c0c68609697cd0"
+      "sha256": "b3ba3ac9c3d906289a5631e55cb2a6167013d3ffa9db9ffbb076769589c20ccd"
     },
     {
       "key": "technique.right-knee",
@@ -863,7 +863,7 @@
       "durationMs": 1200,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "e46f656af6859b141fc50ca81459cc1c0a302e8e173cc60e7e074a9c086133be"
+      "sha256": "317c1bdd83cdab77c2cc6fc71e87c6b4b5d61a728fea0ac2f5a532b15eaffa5e"
     },
     {
       "key": "technique.right-low-kick",
@@ -872,7 +872,7 @@
       "durationMs": 1382,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "d798188b986931bcc2be3abb43e272c98fdaa599c26ece1e2d655debfdd9c79a"
+      "sha256": "9f813d964c6afa0cfc109571cc7130163430a600b44a4cd6892a8930d9e6c2e4"
     },
     {
       "key": "technique.right-middle-kick",
@@ -881,7 +881,7 @@
       "durationMs": 1372,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "c2a1976f2d3cb3127ea9db40e7e7ca30f4ff8e693d9c0cdc094b6f87d26dc520"
+      "sha256": "29e2b7de2c2e87cee68b5c9f3ca44a0f3f2aaa7acb25969def125b49685795f7"
     },
     {
       "key": "technique.right-teep",
@@ -889,8 +889,8 @@
       "take": 1,
       "durationMs": 1436,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 61,
-      "sha256": "89bcb3c55c28b7533f6ff177b6606564dbb804619edd33e637cd8cabf42f2888"
+      "trailingSilenceMs": 63,
+      "sha256": "945263b40fa51d7c840198ec8a2c7a55b8f3ee1a772592f20ac285f17c58688d"
     },
     {
       "key": "technique.right-uppercut",
@@ -899,7 +899,7 @@
       "durationMs": 1265,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "759a6c3d736899df8bcdb9566122f65a69442b8e9394ac855d499525bdb95a0c"
+      "sha256": "79cefeae20f34161fd4345d9579d4f112812580c345dc9aa3a379bca77869a62"
     },
     {
       "key": "technique.roll",
@@ -908,7 +908,7 @@
       "durationMs": 961,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 41,
-      "sha256": "4b7f3e2fdee4250f92b46cd6e95504a11897e0ed11c11ac2e18bcb8ff0feb14c"
+      "sha256": "8b8fd6c3ca3dc1c85031eb84fc93bbf556089df586f4a95ef74a3519f32525ad"
     },
     {
       "key": "technique.shoulder-rolls",
@@ -917,7 +917,7 @@
       "durationMs": 1220,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "f49efb84a451fc751a8bcc42b87d06527c61f645f55231be8744d91634640f2b"
+      "sha256": "dbed5dc8d7782b9a859e2d693b294e84cc25caf3dce2e790c06f9eeb943882db"
     },
     {
       "key": "technique.side-bends",
@@ -926,7 +926,7 @@
       "durationMs": 1048,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "e3cb6fde0c4b3d11d1412152f8bf4235309355a3f250786d0a90d18418cf6109"
+      "sha256": "76bbf44dc79aa528490ecc1a2aee366476f00a7ad4bd0ea463dbe15a22b4dde1"
     },
     {
       "key": "technique.side-lunges",
@@ -934,8 +934,8 @@
       "take": 1,
       "durationMs": 1185,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "f83dc88390ef3c32744100eb53afac0f971f0d200d134a4f9be783403e50ee07"
+      "trailingSilenceMs": 29,
+      "sha256": "1a52159bc28777a7ef961dd3542c6e76cb28903b29486abd9ec70941fa5dd015"
     },
     {
       "key": "technique.side-shuffles",
@@ -944,7 +944,7 @@
       "durationMs": 1132,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "3377fae80ab1554847dfb7086e7359ef7071d3c278ee28ec32f130faefd63f4d"
+      "sha256": "4f82e5c0202b1e23d88e9d3ed24ad88d25dccc7a446e440ab252b96bfa4c9779"
     },
     {
       "key": "technique.sidestep",
@@ -953,7 +953,7 @@
       "durationMs": 1284,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "03247e5720a85b32287e192796791ed4d813676d1c8deab5ef78f777ed88de63"
+      "sha256": "848626d63e110388cd0c59577bddfc38237b4a6b7816f2eaae620a87e4c36d3b"
     },
     {
       "key": "technique.slip",
@@ -962,7 +962,7 @@
       "durationMs": 835,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "5df78a1fef9ddd4379fceba69ce307efd97bda64a29b73f7e59b09507c5db383"
+      "sha256": "11401f072ab051d4d91ae7b38e229fdbc7d4c971446daa1c2aeab049c170396c"
     },
     {
       "key": "technique.sprawl",
@@ -971,7 +971,7 @@
       "durationMs": 1316,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "057f18ba49ecbbe8d7971856d94e6b9500fc753bf1b9264e574c6ed44c943aa8"
+      "sha256": "2fa05625e5757b448dc8827490060f51cc83070566d2053671a1b14c19cad0f7"
     },
     {
       "key": "technique.squat-jump",
@@ -980,7 +980,7 @@
       "durationMs": 1495,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "f68b434521f3832d139deb6b2b5468a45900e5d54fb39d55275c30fb3ca89aad"
+      "sha256": "d09f20127a31ead11e9847ba0181698db3465a0f376aa1f8b5a58622c25a9aec"
     },
     {
       "key": "technique.standing-forward-fold",
@@ -988,8 +988,8 @@
       "take": 1,
       "durationMs": 1473,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 115,
-      "sha256": "2b268721c3f9ef92a0cb32327d4a740f5947ecdc6575c269cbf4e7d5f829747f"
+      "trailingSilenceMs": 116,
+      "sha256": "76b30e4beeadccb9c0f5a6fb81862541b8075e0b1d5c5eaf06823c9715c81574"
     },
     {
       "key": "technique.switch-kick",
@@ -998,7 +998,7 @@
       "durationMs": 1265,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 0,
-      "sha256": "e9068a2ff335cd4bc760cf77f796446732151e794d96550d5924da639ba244a3"
+      "sha256": "54e93a4daac64aa38cecb255ff8002279057be989bc9b9c63cd178c77f13ddae"
     },
     {
       "key": "technique.teep",
@@ -1007,7 +1007,7 @@
       "durationMs": 1065,
       "leadingSilenceMs": 154,
       "trailingSilenceMs": 30,
-      "sha256": "a6053f37948c0cab848e5c476de8d1b147c380a2cb83666745c2d5f8d81430c1"
+      "sha256": "30bbaa2db6b64d2c6c0130862b798c1371ffb53615c3e896855b54f7dc6bde82"
     },
     {
       "key": "technique.torso-twists",
@@ -1016,7 +1016,7 @@
       "durationMs": 1251,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "7a3aa2ba7f25c7dffdcbd009d18171651673e6bb0e418926043176612f1e2f74"
+      "sha256": "6173f86e8cc86f94a3473e741d5b57ff04b7dadf856c89cf665d4f0b6aaa9637"
     },
     {
       "key": "technique.upper-back-stretch",
@@ -1025,7 +1025,7 @@
       "durationMs": 1507,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "70c9d6d25ce7b1c221e64a678b80dee42a0920b040e33ec581eda07fa549b074"
+      "sha256": "c914124daab6962f60cbfc4d5f4ec7be9dfa9a99ca6852ddf53a420159575dad"
     },
     {
       "key": "technique.uppercut",
@@ -1034,7 +1034,7 @@
       "durationMs": 714,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 32,
-      "sha256": "eb9e2603c187e7c6089c8bcaf9328fbda1e31f86387df7fca4cb746827e7fa04"
+      "sha256": "45a642123c99d3ee9177aee46cfab1a9beb767ccac43f5c3141948b1df458578"
     },
     {
       "key": "technique.wide-leg-fold",
@@ -1043,7 +1043,7 @@
       "durationMs": 1734,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "2738b9f983f7f6e5c6c7fbaedb2ebdbbdfae460a32f18e4ec0cc7727f042b10e"
+      "sha256": "784b172187f4ef6b058beb5a90a57e5b6ebae83886e084e919b11ce4bdc47f27"
     },
     {
       "key": "technique.wrist-circles",
@@ -1051,8 +1051,8 @@
       "take": 1,
       "durationMs": 1121,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "3ddd9a05a086529bc18c1741ed42422313a94d5c77838cda71ab53265afbd7bb"
+      "trailingSilenceMs": 31,
+      "sha256": "b55fe8c797d0b58bae082dab8462da5adaa01df53f27436792d94540e4411ec0"
     },
     {
       "key": "transition.almost-there",
@@ -1061,7 +1061,7 @@
       "durationMs": 1065,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "00f736a909e7b3919b14d415d807cf293435c9bedab41a0931c8f1b6e3f947d2"
+      "sha256": "7af987a57f56a3f37835b3332d6d0f6ce98dbed57b381f9f74e263dd18dcc0e5"
     },
     {
       "key": "transition.almost-there",
@@ -1069,8 +1069,8 @@
       "take": 2,
       "durationMs": 958,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 31,
-      "sha256": "c19635ab0a2fe27216908e2d08d078ad0da24dd0015b5489499891072f39aab8"
+      "trailingSilenceMs": 33,
+      "sha256": "4a064d5cb74b62b379fe41eff46609ab3bd23e14e53634976921363703cc36df"
     },
     {
       "key": "transition.almost-there",
@@ -1079,7 +1079,7 @@
       "durationMs": 981,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "c7d2f67fc31455cdf47be27b414dee40e98eaa1c8e499144dfbb7850c92d7fea"
+      "sha256": "b3ead56e8db1cbfd8531340568c8146bb7b5d174cb0769a0b93c1181dc584d4a"
     },
     {
       "key": "transition.explain-calls",
@@ -1088,7 +1088,7 @@
       "durationMs": 4438,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 29,
-      "sha256": "b7db5e7001edefde3ff3d180bc2c66d26c2a4d3d116281b69fb7fa2c76cf5a10"
+      "sha256": "f140c2aaa44399d9df7d6176ff39377fd521fdd95d5e818b45976cdeeb92ccf6"
     },
     {
       "key": "transition.explain-calls",
@@ -1097,7 +1097,7 @@
       "durationMs": 3625,
       "leadingSilenceMs": 24,
       "trailingSilenceMs": 30,
-      "sha256": "59bbd193ac65da183de1b285a73cb838f7a11c071a1cd4bb00f16fd15ac22433"
+      "sha256": "42cf1e252e38f035d68f81d4d846a6f377d65ef96def4ce2b5d082c1f693f24a"
     },
     {
       "key": "transition.explain-calls",
@@ -1106,7 +1106,7 @@
       "durationMs": 4198,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "24e3def7c92574899e6171768b0e281f67e0fd6870b8766fa159c01dd4a19144"
+      "sha256": "11eb8c9ef07541f363b93bfa5bc4c514626fb6d148ea5ce611834e65cd2d49a7"
     },
     {
       "key": "transition.explain-focus",
@@ -1115,7 +1115,7 @@
       "durationMs": 7732,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "e56ad6b2954447c70f18e30cc0f73e3d18290ba76e9758780f29541a34b313aa"
+      "sha256": "f7ba3594c40385995ef89db209eaf93bcd70d263de546c14aa7c16c11f1a2222"
     },
     {
       "key": "transition.explain-focus",
@@ -1124,7 +1124,7 @@
       "durationMs": 7942,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "842fbae397f5c7ff272744f8f7e1922c00c3cb4bf0d0501e0bd00f61a90e732f"
+      "sha256": "c7f90aa792b1d1c6f74666d2339c6f7241182c05599b63ada71404a280c3d146"
     },
     {
       "key": "transition.explain-focus",
@@ -1132,8 +1132,8 @@
       "take": 3,
       "durationMs": 7204,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 32,
-      "sha256": "bc21efea9f938f02cd6257cc9f613ed569f6e72589ebd9632eb81bb016ccc542"
+      "trailingSilenceMs": 31,
+      "sha256": "104fac1e032fb01819ff392bd3a8601bbf6c0a7b3cd28166284559b1a86a63c3"
     },
     {
       "key": "transition.explain-head",
@@ -1142,7 +1142,7 @@
       "durationMs": 4189,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "a68c22042fa31f792145a4cb996453d62d015962918f83488007b097489d35c0"
+      "sha256": "45f048506cf7abdfd4b8522a2a36c8fec273b9d81e308f7b9398f4f2f02f99d2"
     },
     {
       "key": "transition.explain-head",
@@ -1151,7 +1151,7 @@
       "durationMs": 4399,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "22e5f80de2c82c91f432e714289ae885a3e765fb6007e8818f56d877fdb5a5b6"
+      "sha256": "651b84beb98f3bd2821aa9b2b88c8700be8bf969cb6a2d2dc5ff57228fe5942d"
     },
     {
       "key": "transition.explain-head",
@@ -1160,7 +1160,7 @@
       "durationMs": 4609,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 40,
-      "sha256": "e0ad08bf1de79fec3a4f69c2a88d4fefda90fbd92e8d954f777261e911c68cff"
+      "sha256": "2a8d75126a4f21c0212e666efbed9fbf82e1141c08c753dc00d9d232d361dd67"
     },
     {
       "key": "transition.explain-left-handed",
@@ -1169,7 +1169,7 @@
       "durationMs": 4605,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "82d12c9be64a402ea4d703b9fc2bfbe15f69b433d67c9436788feee4d3f6f0b4"
+      "sha256": "b29828353c5a1757fc2240e91ca2500133f94e13e15faa302a77ec071c48f867"
     },
     {
       "key": "transition.explain-left-handed",
@@ -1177,8 +1177,8 @@
       "take": 2,
       "durationMs": 4102,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 48,
-      "sha256": "384706adb6bc1693ed8f22d4882534e65e4ef3419345a9d9379f940574f9eac4"
+      "trailingSilenceMs": 47,
+      "sha256": "a44aaec5d5dc3ac3fdfa835afa4b517cf4c264b526deb7a18189927320a0a6b9"
     },
     {
       "key": "transition.explain-left-handed",
@@ -1186,8 +1186,8 @@
       "take": 3,
       "durationMs": 4791,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 32,
-      "sha256": "5f94bfecbefc289a5b382b9e7e8cfffd42f35f6e0689e4430e33497bbadd7e6f"
+      "trailingSilenceMs": 23,
+      "sha256": "812eb5f6349cfef8f64dde1831e5d691833059235ff77ba234e88511c1956be1"
     },
     {
       "key": "transition.explain-moving",
@@ -1195,8 +1195,8 @@
       "take": 1,
       "durationMs": 7493,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 36,
-      "sha256": "b892c640af13187c5e485774a4a4d15be3363353cb132e130a9fdc36a18c044b"
+      "trailingSilenceMs": 30,
+      "sha256": "6a0ce4576e26472ff212f171a19db8cb5c785fa33e52a9fae62d0103d91d5295"
     },
     {
       "key": "transition.explain-moving",
@@ -1204,8 +1204,8 @@
       "take": 2,
       "durationMs": 6820,
       "leadingSilenceMs": 28,
-      "trailingSilenceMs": 32,
-      "sha256": "b8bbb94a6ebdb3f8a513ec6bf27ad1c57d808ccdd287adc2a2ce2c4a02e1b76c"
+      "trailingSilenceMs": 30,
+      "sha256": "887173c878d2b491b1b611cc6a090815199ec7fe48fbcedc8ee6bb832adf566e"
     },
     {
       "key": "transition.explain-moving",
@@ -1214,7 +1214,7 @@
       "durationMs": 6486,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "44eab30923c2f257cb5570a5c999c730d0a7f15e0d48dc04eaee250f3d54a5d7"
+      "sha256": "f1b12054b79ac1d93dc18c46317677251f7ab0ef83140bbd0c865e54b1d6828e"
     },
     {
       "key": "transition.explain-numbers",
@@ -1222,8 +1222,8 @@
       "take": 1,
       "durationMs": 14905,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 40,
-      "sha256": "423c307d0a36925e87187685736e9653b113e05641d027a97cb1135b7d6767f0"
+      "trailingSilenceMs": 30,
+      "sha256": "a865522794f5b35ec18bb311aca77fb0b69efa7dc0a88664854ec8159c926dcb"
     },
     {
       "key": "transition.explain-numbers",
@@ -1232,7 +1232,7 @@
       "durationMs": 14974,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 46,
-      "sha256": "2b2da8faace3cbfa232c72813c06b511c1aeb4cc546ca26058a6a6f459194cf7"
+      "sha256": "eba13d6e9989a69b2286228553b6329a96d57b509b64d5f7095753a8927965f6"
     },
     {
       "key": "transition.explain-numbers",
@@ -1241,7 +1241,7 @@
       "durationMs": 14917,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 32,
-      "sha256": "04cdc66c989d93fe4e7c833f41f2db34947a67a84afcb7ef89e672f119c99b5a"
+      "sha256": "eb5c4a4b589429bc2531d02f39903b15121cacd164725acfecaf3d011d1479ce"
     },
     {
       "key": "transition.explain-pace",
@@ -1250,7 +1250,7 @@
       "durationMs": 6287,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "56ecebd31109d21523ade08700602faca07ce79ba75662a81956a52319a1b230"
+      "sha256": "b32b32d62244c8a8d5cf29e305a8d3c3fa0b4410a333fc895fb3af6ab264cf7f"
     },
     {
       "key": "transition.explain-pace",
@@ -1259,7 +1259,7 @@
       "durationMs": 6723,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "955a288715845c2dfdbd9fe4e7b7e1788eef6a33a13dc89d4602b11c33a89bb3"
+      "sha256": "b6ac51e6c6d8f6a1ded708b00b3fcd7920c3fa4bcd0129d460cd01e494f3fc7d"
     },
     {
       "key": "transition.explain-pace",
@@ -1268,7 +1268,7 @@
       "durationMs": 6928,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "f4da5fb956e55d798ee2943029b8f04a394aaea457be511e11082d753c9ae1ff"
+      "sha256": "67219e2294ae3e68953052f43944edf4d27168ee7c08754e03ef38e60b6fe4a9"
     },
     {
       "key": "transition.explain-sides",
@@ -1277,7 +1277,7 @@
       "durationMs": 4578,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "aad41b091841d3cecc0f6a7eb7f4a40b7ea891b8ae52e4ae9dbee6716bcfb49a"
+      "sha256": "7ef5effc6b4354e219bc31e88ffc4dd0f5d56b5882681d08f3a6b9acdd19f9da"
     },
     {
       "key": "transition.explain-sides",
@@ -1286,7 +1286,7 @@
       "durationMs": 4564,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "69544b1b61f1c60d5cad316f0ad25fae7915bb93c6fb2635eeb258eb5848ab62"
+      "sha256": "ba4e6162592980483f7a0dcfe5d6dd7891e7fed4312f0ab6bc873dccdc29f2fc"
     },
     {
       "key": "transition.explain-sides",
@@ -1295,7 +1295,7 @@
       "durationMs": 4455,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 31,
-      "sha256": "2a86cccba524b27b8c4001878d8e08f933a280e70ad7e9411298ff1fd0435a43"
+      "sha256": "d0ab6f52bd84dd5448a57af1b1e9d98b111c2bcc34d5c33c569508899369cd09"
     },
     {
       "key": "transition.explain-technique",
@@ -1304,7 +1304,7 @@
       "durationMs": 5756,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "7d9eb0070f6b71be8eb2ac06e1431a6e32b784532df51c34ca3312b03da07e53"
+      "sha256": "e69255182aafe66e4ea1408fb7d3444e66ecd2881859e6db0d647907375bb839"
     },
     {
       "key": "transition.explain-technique",
@@ -1313,7 +1313,7 @@
       "durationMs": 7363,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "956b56dce7012cc720737a477bfa316dfc92a4e0b3267be312def0a97c51e941"
+      "sha256": "323ff4cef97a2272aa9327293fbcbb602ee0169c21ccd2b3fecca5baa955e933"
     },
     {
       "key": "transition.explain-technique",
@@ -1322,7 +1322,7 @@
       "durationMs": 6924,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "d499cccf307f466d4333b322d16528b978abffc3095d842976e021547af6f590"
+      "sha256": "991b9b3e264c55ccc57ade233ce1b2c91e8a94ad9fc9e854cab7bd7ec797626e"
     },
     {
       "key": "transition.explain-where",
@@ -1331,7 +1331,7 @@
       "durationMs": 8951,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "2a6241807c93308f4c4c7f17d80c1d2e0ea438b57b8ee9e3f3d2567ee4e20c9e"
+      "sha256": "1814b24e6003b5ada49aed136ff63530c0e334aacbd692ef17dd9297efb78ead"
     },
     {
       "key": "transition.explain-where",
@@ -1340,7 +1340,7 @@
       "durationMs": 8868,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "a753c3c10f4326432c0f7813fdde8267e6b0b80bb6b696421c778d0166eb0ccf"
+      "sha256": "5f3e573c4f6484a929e3c2712726818be09f415a554b1668e591a1e521d2d22b"
     },
     {
       "key": "transition.explain-where",
@@ -1349,7 +1349,7 @@
       "durationMs": 9028,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "d6b21cb6cd69032c39253f0c50174df3c0ef9736bbb0cd3996ff0cf76e434adc"
+      "sha256": "95d9e42735a62efef83835a4493efb6fa489feb406e232a124634a59851e3146"
     },
     {
       "key": "transition.finisher",
@@ -1358,7 +1358,7 @@
       "durationMs": 792,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "bb980cefac9750b362259540c126322cbbcfffcb94cececc340af76631db27f5"
+      "sha256": "50c372f7dbb4676ba52a67c26ae6fa7a553243959161f2872868aa888b2d43cc"
     },
     {
       "key": "transition.finisher",
@@ -1367,7 +1367,7 @@
       "durationMs": 1758,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "557a4897bb5e4c0a7f7d4414ad21d82887da8abdb1cdf83d1300b4cee0e47455"
+      "sha256": "b2400b43f897edb942dcf2abdf3ed15f22c156644d64a8a87f105de5af71cd8e"
     },
     {
       "key": "transition.finisher",
@@ -1376,7 +1376,7 @@
       "durationMs": 1158,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "8eae859d8f4cc6b7be19f5bcc1a4c64152ec8b308690491d5a798e23dc5f980d"
+      "sha256": "5b721f55c0165e552a3101c2b3ff88477bc20fc975e9c7976e51f1b40b1d222b"
     },
     {
       "key": "transition.get-ready",
@@ -1385,7 +1385,7 @@
       "durationMs": 872,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "655560747c02be26f9b49aba9258dc95b124c74d908aa8cf33b698d9c5674c7e"
+      "sha256": "68bd5c4c9ceb6d13d2a625c963c6541707e856d542f67969eeaa80dca343842b"
     },
     {
       "key": "transition.last-round",
@@ -1394,7 +1394,7 @@
       "durationMs": 1081,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "8311d6cb94c88cd341f74b24778a7987fba1ac33485c33a5947c011f213bc6c8"
+      "sha256": "e2570a019a2dc5efe353940a40a007a71f2885c018d43ca4b41b45e5dc479b27"
     },
     {
       "key": "transition.last-round",
@@ -1402,8 +1402,8 @@
       "take": 2,
       "durationMs": 1962,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 33,
-      "sha256": "3bc42964e66f7210d4c643606419f82aea64190751496b8559a7e1dbd626c694"
+      "trailingSilenceMs": 35,
+      "sha256": "605236ae1a3bdabf0b5bb2152b8fe70baaae58e1f16892a6351afc54c2a88555"
     },
     {
       "key": "transition.last-round",
@@ -1412,7 +1412,7 @@
       "durationMs": 1152,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "5ff80b4d5b7678ec0c758adf10d1e3040275999b3fa0dc31da4ac8355298a3fc"
+      "sha256": "1e192b08e8148dd450a98fb0f5271eba046d40d6d3e6081e20eac44f7113a51e"
     },
     {
       "key": "transition.last-round-coming",
@@ -1421,7 +1421,7 @@
       "durationMs": 1468,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "f785b85def927e58bf3d37c107f68882fe81a79b64f133e3e5e120b0f9993085"
+      "sha256": "1bf756197636128fa7515d4f3e0dc7f91c3c8663ceac4067a7c51f91b360d6fb"
     },
     {
       "key": "transition.last-round-coming",
@@ -1430,7 +1430,7 @@
       "durationMs": 1601,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "e1d735f0cd46fbf94e39298d9068a0b99bb30d23ffb2603a404cd11314642b8f"
+      "sha256": "a5b3cfc8920761706f5904a742f7da502edf3a5ab5fe9986a8928c89698eca12"
     },
     {
       "key": "transition.last-round-coming",
@@ -1438,8 +1438,8 @@
       "take": 3,
       "durationMs": 1789,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "93d5282771932aa50eae223f0957b111d685e88c4226b19d83ff7c0c6323b986"
+      "trailingSilenceMs": 29,
+      "sha256": "3ab56f2f7d32a5abf6c55ab10f2fc42d33009224861372bdafaf87daff9c81bc"
     },
     {
       "key": "transition.next-round",
@@ -1447,8 +1447,8 @@
       "take": 1,
       "durationMs": 1632,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 66,
-      "sha256": "3d17e2ce31eff393212da7da91a0424bc531d75f5807ae97b6ba59d19fdaf4f4"
+      "trailingSilenceMs": 76,
+      "sha256": "1ad1dfa6985f19f1ff18f3304876a1e7141f490da75ffde3fdf7e8309ec41ccd"
     },
     {
       "key": "transition.next-round",
@@ -1457,7 +1457,7 @@
       "durationMs": 2039,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "4556f79efd0891446b71e73e7f4957c5cf2cb0b49fb27f66065f6d64ccc9e1a8"
+      "sha256": "0531b47494a046e926081518a252d8be27561f8aefa10d7eace2d1af3f00eada"
     },
     {
       "key": "transition.next-round",
@@ -1465,8 +1465,8 @@
       "take": 3,
       "durationMs": 1493,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "b5866fbaf6b4d503588446794e1d6f533336fa397697832f1f184da60734bc5d"
+      "trailingSilenceMs": 31,
+      "sha256": "dab92409b23011329dfab78e3d0db84ec41b5a25f1133bf2f6f82eefd4e4c236"
     },
     {
       "key": "transition.one-minute-left",
@@ -1475,7 +1475,7 @@
       "durationMs": 1181,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "016c6a36b1797f4397a6605250b4369b046f8d5677d489395f042cbef5ca9132"
+      "sha256": "da8b4008cafec973ff6292e788f346d8e50c7308d31e64b071f6ceb0e3292883"
     },
     {
       "key": "transition.one-minute-left",
@@ -1484,7 +1484,7 @@
       "durationMs": 1012,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 34,
-      "sha256": "91b75f77ea9a1f53a96905ba6de0ebfa7d0aad8920c648f84150a3c56f8ea0d5"
+      "sha256": "7df24f8895fea3fba5062f5038b48ff25ff8d0c657cbf8f06668298f036f01cd"
     },
     {
       "key": "transition.one-minute-left",
@@ -1493,7 +1493,7 @@
       "durationMs": 1523,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "45038695bff0bb18586ffab495f0246d27a0a49b2b88e47735c43aac3f64d2a1"
+      "sha256": "29e85a5eb7a64744fc48c6539558bf1ecdba9a90761570f1789c849c930f3cff"
     },
     {
       "key": "transition.rest-start",
@@ -1502,7 +1502,7 @@
       "durationMs": 691,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 31,
-      "sha256": "5a88979624b2f084a8918f314d6db0586c6839bd89349c3fedbc7f3697b21aea"
+      "sha256": "442063793c511ea21b4f1a732dfd7f6db67957f1af27e8fe5e80d21e42b30924"
     },
     {
       "key": "transition.rest-start",
@@ -1511,7 +1511,7 @@
       "durationMs": 891,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "cae8bc9d9bf0ef6d3179aa42618ba50a1e17c8c62f109ed618ca368e483727a6"
+      "sha256": "ffaf5a43f97ae020af59b2339879e1cabcabd724bdf37ee30ea4527500ec4ae6"
     },
     {
       "key": "transition.rest-start",
@@ -1519,8 +1519,8 @@
       "take": 3,
       "durationMs": 1156,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 31,
-      "sha256": "5dc274bf50c979428c777fbdac8dbb18a4245047cd543c829c48e22f31f50d94"
+      "trailingSilenceMs": 30,
+      "sha256": "596452efeb88995e1992f4b8176819e0e339c779b5c9441ea03463af3cb5f697"
     },
     {
       "key": "transition.round-end",
@@ -1529,7 +1529,7 @@
       "durationMs": 1341,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "9c4d0ae0dd9fda02fcd26e46004058f190dac1ae8dacf6dea825f801abcfa8b0"
+      "sha256": "c118d1deb93020b8bed872b7af2d1d9f584527e49ef0715022573055c4b3b457"
     },
     {
       "key": "transition.round-end",
@@ -1538,7 +1538,7 @@
       "durationMs": 1643,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 66,
-      "sha256": "aaa68012f044ac95d15d4272fbc945127bd9099c356b3825441144978aa961d8"
+      "sha256": "887bc52c5ecf195e747b561b84c0b29acd9dc7494cac00deb5e1b5d3285a844d"
     },
     {
       "key": "transition.round-middle-go",
@@ -1547,7 +1547,7 @@
       "durationMs": 989,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "f7b6746333ee0a3cc946ddb917a04a8052b1e0e29fa3a02264bd8b391260e508"
+      "sha256": "c534224222c28b82d9574bd8c104ceddec43f175062cd90b17eb2ef9530a12de"
     },
     {
       "key": "transition.round-middle-next",
@@ -1555,8 +1555,8 @@
       "take": 1,
       "durationMs": 1053,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "64f4de72543844c65d9e708ef5c52895adc7f5ab7eb04860cce7ae485074031e"
+      "trailingSilenceMs": 32,
+      "sha256": "84fd447d1cfc655889c62050002d6cf0b5ff16277891f2a43a8c7c1363ca81fd"
     },
     {
       "key": "transition.round-number-10",
@@ -1565,7 +1565,7 @@
       "durationMs": 1024,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "c63cefd61b2ac1d00139e6a92e6c7d468a930d19126ded5dd4c2708cc7c6e4ab"
+      "sha256": "1c1ad87b7a56b01b1e61910f025f29b1e959c4a8809ed7cb77ea0bc7322fcca5"
     },
     {
       "key": "transition.round-number-11",
@@ -1574,7 +1574,7 @@
       "durationMs": 1074,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 31,
-      "sha256": "c3221813f58f9874f7145130a3933a47057a0b30b5fd92b13170e77f3e8b0d05"
+      "sha256": "500337d14b1be209ddf3742655f3ca837eec042a06d935419aa054d1d53571f1"
     },
     {
       "key": "transition.round-number-12",
@@ -1582,8 +1582,8 @@
       "take": 1,
       "durationMs": 1298,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "36d6ec52e63285b1ddfbe9c118adc51bf903eee98798918a198a9d4757b8e00b"
+      "trailingSilenceMs": 31,
+      "sha256": "ea7d024e96d0921c13378e4431d5da016932426e967a029d8491ed578f44e470"
     },
     {
       "key": "transition.round-number-13",
@@ -1592,7 +1592,7 @@
       "durationMs": 1631,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "6e728754ef3ffd871e68797a74800fc9069fbc91080152e431fa7bad6bd0c950"
+      "sha256": "a54ab5daa9872582b38ab7a5feaf3677d5d0d01b5dd93e86e9b59d5cd326d06d"
     },
     {
       "key": "transition.round-number-14",
@@ -1601,7 +1601,7 @@
       "durationMs": 1503,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 36,
-      "sha256": "d9fb1cf476e1236298a1742a7bbb6ad28f0cc985879af40b752207783272f55f"
+      "sha256": "8e848588b1f39f41ab76f75768436d837972d5bd5eccd0fefe74e9232da6a9a7"
     },
     {
       "key": "transition.round-number-15",
@@ -1609,8 +1609,8 @@
       "take": 1,
       "durationMs": 1358,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 34,
-      "sha256": "2e5e79c4ca62a715f2c69be7b8f09018880820f00dfc6fa8d8b37b5c3ed67dbd"
+      "trailingSilenceMs": 30,
+      "sha256": "611765d9183595c8f39502de1296ef1d5179307ed622fe7c1fd6b0be542406e6"
     },
     {
       "key": "transition.round-number-16",
@@ -1619,7 +1619,7 @@
       "durationMs": 1320,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 39,
-      "sha256": "730ef9c4e414c3df4d5af3d6d37bf9cc6d059a2e138d993a3462bf14551c9a47"
+      "sha256": "78ec95048029d18122d16986b9882fe4938b476cc35117ec1f75783b99178ced"
     },
     {
       "key": "transition.round-number-17",
@@ -1628,7 +1628,7 @@
       "durationMs": 1425,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "f6aae2dd2eca1affbadcfd0e22dda02127dc0e3bc2f41ba8cd019d38200c82ce"
+      "sha256": "8e0e8cdc34a223e2f489acfacceedddec9ad4747bec6e771809e6c43791cbd16"
     },
     {
       "key": "transition.round-number-18",
@@ -1637,7 +1637,7 @@
       "durationMs": 1408,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "a7757eb55d1ff42c3ced7557bc5a4d3acc571edeac85deacdbbb45a0fe567448"
+      "sha256": "ae25c86b88fd0602ae2e5c8e3b122357c3d68f39dbbb368c66db6889b3b31ff7"
     },
     {
       "key": "transition.round-number-19",
@@ -1646,7 +1646,7 @@
       "durationMs": 1513,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 35,
-      "sha256": "285db10a5e18faf3f4e0e73b94caa19393c578fb5ff94e8a10c56217eb9cdcd1"
+      "sha256": "d3ac527ada780ff4e559ac0537efbbab7d18c10ec517018eb071fc2a009eec5e"
     },
     {
       "key": "transition.round-number-2",
@@ -1655,7 +1655,7 @@
       "durationMs": 1043,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "856fe5e994c50ea1ed712cbdd5f7d9301643da3acb6c9167bd5d2bc9184d8788"
+      "sha256": "3d1f0ec66b31c8e3b3b0b8acf14c5f2822b6a058bb81b1fd18f45489faedf1a1"
     },
     {
       "key": "transition.round-number-3",
@@ -1664,7 +1664,7 @@
       "durationMs": 1078,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "0b33bde2a96ed30c0691651225a2f558c4e6ddd2f149d39536b6c244c55f535e"
+      "sha256": "5f9d4a6d8ccc3ba713dd219cd948e72c976455bac4da32c62cf5f1fd58dceb3d"
     },
     {
       "key": "transition.round-number-4",
@@ -1673,7 +1673,7 @@
       "durationMs": 1172,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "fea8229f5663b3d53074e4292d77f4f9382c9305e32e654116ff01b9a4908a9b"
+      "sha256": "34d5e1c240b8664548fc5d796b868018d604a3fea183719d4b26ace561c698d3"
     },
     {
       "key": "transition.round-number-5",
@@ -1682,7 +1682,7 @@
       "durationMs": 1239,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 68,
-      "sha256": "fd881f90825054108f8912b1d9727db3be628113fa4d5a2092bed0245cedd919"
+      "sha256": "c5e28804d03f08dec26497bd218878f0f02de011b3c71c13841918e28f12d537"
     },
     {
       "key": "transition.round-number-6",
@@ -1690,8 +1690,8 @@
       "take": 1,
       "durationMs": 1155,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 32,
-      "sha256": "0b85a346f8cfb69d69ef7f3f9463abfa30530fc5fd92116f88d15550a880a02c"
+      "trailingSilenceMs": 30,
+      "sha256": "5507091cd1876acf8ddd57ac2567328d335f30525920fca004fb50219a5cae56"
     },
     {
       "key": "transition.round-number-7",
@@ -1700,7 +1700,7 @@
       "durationMs": 1273,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 31,
-      "sha256": "c5430d68c2127f94aef80cc0d1e5717c2078706070f8b33df94f5ca7a92f1f33"
+      "sha256": "f37805042d619f9d3370db5340002ef6acc1d8636700843096421ba81e817133"
     },
     {
       "key": "transition.round-number-8",
@@ -1709,7 +1709,7 @@
       "durationMs": 1041,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "c72e8ad1beb4fbba3016f427fecb84ff2ee977fc86a07b9adb620b4af3f88557"
+      "sha256": "c191ab4864ce4f9044f143c6b0029a36ffba270907eac0c1a37aabb18cdea608"
     },
     {
       "key": "transition.round-number-9",
@@ -1718,7 +1718,7 @@
       "durationMs": 1217,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "eb892c2ef0840064b84243f12cbe1e8c8542227d189f0df86ec87b447e19db15"
+      "sha256": "21e7fb9667f4287b3bc594e31073dd5e3d4800b10544374a4842530c6f3c0f4a"
     },
     {
       "key": "transition.round-start",
@@ -1727,7 +1727,7 @@
       "durationMs": 634,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "ad8ac70783fcfd3a6a719a63d97d8288b7c55766c2fbbf3bd386c652009734c1"
+      "sha256": "adfb35584fd961613dbe686c1a03068e360d3475ba1684d0451f94687da5fa36"
     },
     {
       "key": "transition.round-start",
@@ -1736,7 +1736,7 @@
       "durationMs": 975,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "4eb0af8be6acfa80e0a7ae6bbc6716a5e2e4113c612f69d8c795ee97fd8f649f"
+      "sha256": "47c8424ffe9f20ab09ce73536493a55420280905a81a5ba524a813398671fdbe"
     },
     {
       "key": "transition.round-start",
@@ -1745,7 +1745,7 @@
       "durationMs": 1247,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 38,
-      "sha256": "be84f06c99d1ddc4d0f0409b85a31f39c0f801efe883b66e05ea1696c6134e5f"
+      "sha256": "8ddeacc22625fa31e11c59f74c65d291c9f228b50488547cf117ae7a3a317200"
     },
     {
       "key": "transition.round-start",
@@ -1753,8 +1753,8 @@
       "take": 4,
       "durationMs": 1234,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 33,
-      "sha256": "8ffea0e9f676aac071dfe79b0983bc9095c52f0f7249cbcde8f47540f6988010"
+      "trailingSilenceMs": 35,
+      "sha256": "1c9c482ae67c38e7b77c8f719c719e923861c94864188945ec8109abbfc8073e"
     },
     {
       "key": "transition.ten-seconds-left",
@@ -1763,7 +1763,7 @@
       "durationMs": 1095,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "86db0ea64c5f274cf62d1ee4d2f8e0099b96e2afa0d3bf6bbed8d4ddf74c175d"
+      "sha256": "9716f0d8c23d8af40237f86eafd4aabcbaa4a75fe78ef9e3cd959bcc4d4c2033"
     },
     {
       "key": "transition.ten-seconds-left",
@@ -1772,7 +1772,7 @@
       "durationMs": 1648,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "90afd86eda08cb84f76ffab2496243e3c9e4a3e5aed70d0ac0a32b4bcccd3db7"
+      "sha256": "0a07642ed13d316f65ef0cd8edd9eaf977cf8116339bda29011e0aa1f45b62eb"
     },
     {
       "key": "transition.ten-seconds-left",
@@ -1781,7 +1781,7 @@
       "durationMs": 1327,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "a1001408f3fdf921eb728854b110fa6f7deab10f2752183e3175728fa3397365"
+      "sha256": "e6333a175966a896206e98388dcbc3e028b5c32c25d776aa0d495c8dff509070"
     },
     {
       "key": "transition.ten-seconds-left",
@@ -1790,7 +1790,7 @@
       "durationMs": 1178,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "4941f361d13c3dc5c880802ca112eb13984832903316c11800846db24883ea2b"
+      "sha256": "0bf01e4943782ae3fbe72aac73dab6f9fc8ca6259062587ae8312ca8aaac2c8d"
     },
     {
       "key": "transition.ten-seconds-left",
@@ -1799,7 +1799,7 @@
       "durationMs": 1661,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "8556f5907c093dd0cb1fedd1e9b431afe061900449c7c9d63335bc62cd8678fd"
+      "sha256": "87bc80a4f691cb5dbc2c73c872f75f195f3315163cd7819e42c736131931e1e7"
     },
     {
       "key": "transition.ten-seconds-left",
@@ -1808,7 +1808,7 @@
       "durationMs": 1190,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "206263d021b2a88617b74a92bc811b5a44721b55fe14884913b20d79c3272dda"
+      "sha256": "e51cea3e472794e68f8a489b55051a31db71c7af3fec38713f994571658c5de2"
     },
     {
       "key": "transition.ten-seconds-left",
@@ -1817,7 +1817,7 @@
       "durationMs": 1326,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 31,
-      "sha256": "71c44d2abf97317386cfc8f48f8790c2df97b9a2b9da85b77feda113190232ca"
+      "sha256": "3b89123b01abd810c733bde6d3592873822097aa07c38cf254be1a3ffee2acd1"
     },
     {
       "key": "transition.ten-seconds-left",
@@ -1826,7 +1826,7 @@
       "durationMs": 1624,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "698a96927c09aeab670632d80aab2ebd42f846e1a17daa75a299724d5a4e9c1f"
+      "sha256": "8f660d41378ec2dcd4d89f58d40f52acb2a71a64e491d52bc1681f43328ac856"
     },
     {
       "key": "transition.ten-seconds-left",
@@ -1835,7 +1835,7 @@
       "durationMs": 1749,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "ac483185fa213bb3f6b8d042c51f827c691dcbf6e0c4a7240bbe462b7eecb7e4"
+      "sha256": "22b1785dfc78f24af43d43c95e95d702bf204a4edf41eb7ef216f03d3956a2ec"
     },
     {
       "key": "transition.thirty-seconds-left",
@@ -1843,8 +1843,8 @@
       "take": 1,
       "durationMs": 1251,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "27292f41671d0e16fe914ca2be2d86c24484908a06fbc762122f1444c9d0f4c3"
+      "trailingSilenceMs": 32,
+      "sha256": "e823042ca1fe9c00ac47ce984f67c3b80ec4baf69a4d976039b0fb30324c5961"
     },
     {
       "key": "transition.thirty-seconds-left",
@@ -1853,7 +1853,7 @@
       "durationMs": 1258,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 34,
-      "sha256": "46e429e6ee75eb7bca8ca1961e72fbcc8c247dcef65a0f1809933ca37bbe8d1d"
+      "sha256": "540eacb2cbc16a627eb32370c942c67e4d42450263e46def4c737f7cb3043a45"
     },
     {
       "key": "transition.thirty-seconds-left",
@@ -1861,8 +1861,8 @@
       "take": 3,
       "durationMs": 1317,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 31,
-      "sha256": "f4803ee9acb7fd9befaa95b34e4eb820d4798b583af6fc55bb16a02bf3ba5987"
+      "trailingSilenceMs": 32,
+      "sha256": "922c8cdb4bf1ade8e238ff3ba4d9753f74f5fc5bd9ac0a6ca64f41044e988d10"
     },
     {
       "key": "transition.thirty-seconds-start",
@@ -1871,7 +1871,7 @@
       "durationMs": 1052,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "dfbf5542c741895808c0aa9d3243245d45bd16d8827c86ad86ebc5c2cc5e9dc1"
+      "sha256": "1322fa1f58e92fc861ac94c54f21e252391647c7c4c835f4739e64347ded53aa"
     },
     {
       "key": "transition.thirty-seconds-start",
@@ -1880,7 +1880,7 @@
       "durationMs": 912,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "60c22cce237d5385ca284dbfddba82985048bd087a5de4dbc1a727678b22bbb0"
+      "sha256": "fbb5ba791dbdfb3ec595301c9b72db5aa2051c6ee6c52fbd76dd38dd10ca3aaa"
     },
     {
       "key": "transition.thirty-seconds-start",
@@ -1888,8 +1888,8 @@
       "take": 3,
       "durationMs": 1701,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 37,
-      "sha256": "f7af0bd5f850c40745bf069b19e221ed8a8896509579e2896e638ea25b21802f"
+      "trailingSilenceMs": 35,
+      "sha256": "82ba7989986a245f3e21ebad293fc30ebca7cb8c2f866cd43245e16497ee7492"
     },
     {
       "key": "transition.thirty-seconds-start",
@@ -1898,7 +1898,7 @@
       "durationMs": 1114,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 33,
-      "sha256": "87883d5d3cedc56e371054f61d7f911f5fc88697a72c80a088d7da2e81696c6a"
+      "sha256": "2586ce3b61545c0a9a98b192f2754c39e4620149c6b0d6264a41a6fd2a4274e2"
     },
     {
       "key": "transition.thirty-seconds-start",
@@ -1907,7 +1907,7 @@
       "durationMs": 859,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "b215af83379769c9e55033725d8df3e2898c50e4a4304f323e5097b16e1eb00a"
+      "sha256": "30373574a993d426770ca32317dfcae12b413f779827754b5c27dd7901b142df"
     },
     {
       "key": "transition.thirty-seconds-start",
@@ -1916,7 +1916,7 @@
       "durationMs": 1601,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 31,
-      "sha256": "e68c715ee770912520e59ff440d4c73d22fc906ff6ee38529c7f5d9fa32a952e"
+      "sha256": "d0fa9f061a74b5571c13ec67b0abc0e5e1fbebf80e1d30f2a8aa7645b20923a8"
     },
     {
       "key": "transition.thirty-seconds-start",
@@ -1925,7 +1925,7 @@
       "durationMs": 1190,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "8a71ac5ab57435f5412273adbdacb5ab5b94bd45f512e0a54e701d35ad93ff42"
+      "sha256": "350cf3b634b17bf9dc68538d22d602188d12bf7ae0f2a8b5645f6afe41fe15ab"
     },
     {
       "key": "transition.thirty-seconds-start",
@@ -1933,8 +1933,8 @@
       "take": 2,
       "durationMs": 929,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "cb686d69591322ee782bfd6b0c92735bd7448c89642cf6e6a415cda01c29b97d"
+      "trailingSilenceMs": 32,
+      "sha256": "fda763626bf3ff6ecfdd2debb18962e1932c14cb9d913e69fc7a67ab5a714027"
     },
     {
       "key": "transition.thirty-seconds-start",
@@ -1943,7 +1943,7 @@
       "durationMs": 1951,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 33,
-      "sha256": "e5347dbcc187567b38f8f155f48b898807819cf114394451a3feca3afb75bb25"
+      "sha256": "8aa45563a4e38e28544329b6cb6e7780b5e2dde38b8f7945132961c9f8d4beb2"
     },
     {
       "key": "transition.twenty-seconds-left",
@@ -1951,8 +1951,8 @@
       "take": 1,
       "durationMs": 989,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 44,
-      "sha256": "ab06415eafcb336f934248b6fa14cb846b58881566030b3803882a3882dc6ec8"
+      "trailingSilenceMs": 30,
+      "sha256": "4fab7174c3883f42e11c44219e82f100b0cc0eb303e215c6b46e594edecc7e28"
     },
     {
       "key": "transition.twenty-seconds-left",
@@ -1960,17 +1960,17 @@
       "take": 2,
       "durationMs": 1559,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "c9c653f0ba0d6ea1e1e6be32ccddeed241686b6846654ff6eee1a8ece7993f39"
+      "trailingSilenceMs": 27,
+      "sha256": "f9e35f23b0b997af8c0dfd6ba79cc1bd4c91972be9af244990961c04c3c8f69d"
     },
     {
       "key": "transition.twenty-seconds-left",
       "tone": "normal",
       "take": 3,
       "durationMs": 964,
-      "leadingSilenceMs": 28,
+      "leadingSilenceMs": 37,
       "trailingSilenceMs": 45,
-      "sha256": "db7367171eba8c2ad7026146b1c2725d4ee6428f246fafa5e0b6bd173fde5a38"
+      "sha256": "5302a35a951086219656629d2e568a5133bf2f6519e69bae9c6b5cce43ebd8bf"
     },
     {
       "key": "transition.twenty-seconds-left",
@@ -1979,7 +1979,7 @@
       "durationMs": 1260,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "c37121d090a7ef275480b654ce3bd6969295d3d411035998c4ba918c28f41b69"
+      "sha256": "931c18f01d86eb28f6c8d6817c43188241160e92e09a5d736996c4966c95a0ad"
     },
     {
       "key": "transition.twenty-seconds-left",
@@ -1988,7 +1988,7 @@
       "durationMs": 1686,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "d3aa924dd028f9bd8f96edd660510891c984ccbc9eb8c4aad5fb485f676a3d9a"
+      "sha256": "03bca31bca6b7f1ec2cf82ac4e1661523d17157af7aee264a68ccbf6bce6e9e1"
     },
     {
       "key": "transition.twenty-seconds-left",
@@ -1996,8 +1996,8 @@
       "take": 3,
       "durationMs": 1335,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 31,
-      "sha256": "4659aedcaa9ec20785f59200d6f3aebabebc3baa881577d18ab35154a7bcbed8"
+      "trailingSilenceMs": 30,
+      "sha256": "dbfcc42eb461a6aaaa894e4e82966eed84c6f2b52608430814cf8c537fe15188"
     },
     {
       "key": "transition.two-minutes-left",
@@ -2006,7 +2006,7 @@
       "durationMs": 1120,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 32,
-      "sha256": "a044146fc7f39bedb310d7116b078a7871bebe2e29c6b5641bf32338039da3e5"
+      "sha256": "4dbd9e3e98923d1f674f5b2e2f9c535bdded69355e4baad341cda1b6bd69a4b3"
     },
     {
       "key": "transition.two-minutes-left",
@@ -2015,7 +2015,7 @@
       "durationMs": 1658,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "adce91f81123a237565a9df8f5923be9cec9f0c6b3366e01a5eef5606c66dc3b"
+      "sha256": "92d3592c4df8e7ac6cc3feff1694192d348355f78881df26a0818a2ccd057421"
     },
     {
       "key": "transition.two-minutes-left",
@@ -2023,8 +2023,8 @@
       "take": 3,
       "durationMs": 1321,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "c574cc834d3772a60c6ffc2c5e50d144b4dbae76da46861294eae1d74b661bca"
+      "trailingSilenceMs": 32,
+      "sha256": "e7ed5fa1d43d870cc46b5f22662e7286835034e1e47bf2023fd275e7ba94f89a"
     },
     {
       "key": "transition.workout-complete",
@@ -2033,7 +2033,7 @@
       "durationMs": 1344,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "fea0c76cc0001c1bb0b41dd02ba91efbf38fb0c576e0d231feda7dad0850eca3"
+      "sha256": "37a9819c08c92386cfa25b4edf5585cdef8060cafc63b5c7cc7bbcc276f27da3"
     }
   ]
 }

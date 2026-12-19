@@ -28,6 +28,9 @@ TTS = Path.home() / ".agents" / "skills" / "openrouter-tts" / "scripts" / "openr
 SILENCE = "silencedetect=noise=-50dB:d=0.02"
 LEAD_SECONDS, TAIL_SECONDS = 0.01, 0.03
 BLIP_SECONDS = 0.06
+# Speech stays clear at this bitrate and it keeps the package small. A packaged file is only encoded when it is missing,
+# so delete the packaged files after changing it.
+BITRATE = "48k"
 TONES = ("normal", "energetic", "relaxing")
 # Everything that shapes the generated speech: a change in any of them records the line again.
 REQUEST_FIELDS = ("request_input", "model", "voice", "locale", "responseFormat")
@@ -225,7 +228,7 @@ def trim(source: Path, target: Path) -> None:
         raise SystemExit(f"{source} holds no audible speech; delete it and run again.")
     target.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(source), "-af", f"atrim={start:.3f}:{end:.3f},asetpts=PTS-STARTPTS",
-                    "-ar", "44100", "-ac", "1", "-b:a", "96k", str(target)], check=True)
+                    "-ar", "44100", "-ac", "1", "-b:a", BITRATE, str(target)], check=True)
 
 
 def main() -> None:
