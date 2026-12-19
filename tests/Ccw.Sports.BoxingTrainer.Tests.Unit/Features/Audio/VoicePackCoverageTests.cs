@@ -208,6 +208,31 @@ public sealed class VoicePackCoverageTests
         }
     }
 
+    /// <summary>The long warm-up explanations are packaged at half the bitrate of the workout cues, to keep the package small.</summary>
+    [Test]
+    public void OnlyTheExplanations_ArePackagedAtTheLowerBitrate()
+    {
+        // Size over length is the bitrate plus a little container overhead, so this separates 48 from 96 kbps.
+        const double BetweenTheTwoKilobitsPerSecond = 72;
+        var explanations = PureWarmUpExplanation.Parts().Select(k => k.Value).ToHashSet();
+
+        Assert.Multiple(() =>
+        {
+            foreach (var voice in Voices().Where(v => v.Records))
+            {
+                using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "src", "VoicePacks", voice.AssetFolder, "audio-manifest.json")));
+                foreach (var fragment in document.RootElement.GetProperty("fragments").EnumerateArray())
+                {
+                    var key = fragment.GetProperty("key").GetString()!;
+                    var file = $"{fragment.GetProperty("tone").GetString()}/{key.Replace('.', '/')}/{fragment.GetProperty("take").GetInt32()}.mp3";
+                    var kilobitsPerSecond = new FileInfo(Path.Combine(AssetRoot(voice), file)).Length * 8.0 / fragment.GetProperty("durationMs").GetInt32();
+
+                    Assert.That(kilobitsPerSecond < BetweenTheTwoKilobitsPerSecond, Is.EqualTo(explanations.Contains(key)), $"{voice.AssetFolder}/{file}");
+                }
+            }
+        });
+    }
+
     /// <summary>What the app can say in each tone, derived from its own vocabulary, so a new technique or line cannot be forgotten in the tone files.</summary>
     [Test]
     public void ToneFiles_CoverEverythingTheAppCanSay()

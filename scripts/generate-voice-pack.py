@@ -28,6 +28,11 @@ TTS = Path.home() / ".agents" / "skills" / "openrouter-tts" / "scripts" / "openr
 SILENCE = "silencedetect=noise=-50dB:d=0.02"
 LEAD_SECONDS, TAIL_SECONDS = 0.01, 0.03
 BLIP_SECONDS = 0.06
+BITRATE, EXPLANATION_BITRATE = "96k", "48k"
+# The warm-up talk (PureWarmUpExplanation in the app): long sentences that stay as clear at half the bitrate, which keeps
+# the package small. A packaged file is only encoded when it is missing, so delete it after changing its bitrate.
+EXPLANATIONS = frozenset(f"transition.explain-{part}" for part in (
+    "calls", "where", "moving", "head", "numbers", "sides", "left-handed", "focus", "technique", "pace"))
 TONES = ("normal", "energetic", "relaxing")
 # Everything that shapes the generated speech: a change in any of them records the line again.
 REQUEST_FIELDS = ("request_input", "model", "voice", "locale", "responseFormat")
@@ -217,7 +222,7 @@ def measure(path: Path) -> tuple[float, float, float]:
     return duration, leading, trailing
 
 
-def trim(source: Path, target: Path) -> None:
+def trim(source: Path, target: Path, bitrate: str) -> None:
     duration, leading, trailing = measure(source)
     start = max(0.0, leading - LEAD_SECONDS)
     end = min(duration, duration - trailing + TAIL_SECONDS)
@@ -225,7 +230,7 @@ def trim(source: Path, target: Path) -> None:
         raise SystemExit(f"{source} holds no audible speech; delete it and run again.")
     target.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(source), "-af", f"atrim={start:.3f}:{end:.3f},asetpts=PTS-STARTPTS",
-                    "-ar", "44100", "-ac", "1", "-b:a", "96k", str(target)], check=True)
+                    "-ar", "44100", "-ac", "1", "-b:a", bitrate, str(target)], check=True)
 
 
 def main() -> None:
@@ -262,7 +267,7 @@ def main() -> None:
     for row in rows:
         target = assets / row["file"]
         if not target.is_file():
-            trim(source / row["file"], target)
+            trim(source / row["file"], target, EXPLANATION_BITRATE if row["key"] in EXPLANATIONS else BITRATE)
         duration, leading, trailing = measure(target)
         fragments.append({"key": row["key"], "tone": row["tone"], "take": row["take"], "durationMs": round(duration * 1000),
                           "leadingSilenceMs": round(leading * 1000), "trailingSilenceMs": round(trailing * 1000),

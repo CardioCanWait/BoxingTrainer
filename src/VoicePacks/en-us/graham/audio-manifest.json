@@ -1088,7 +1088,7 @@
       "durationMs": 4438,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 29,
-      "sha256": "b7db5e7001edefde3ff3d180bc2c66d26c2a4d3d116281b69fb7fa2c76cf5a10"
+      "sha256": "f140c2aaa44399d9df7d6176ff39377fd521fdd95d5e818b45976cdeeb92ccf6"
     },
     {
       "key": "transition.explain-calls",
@@ -1097,7 +1097,7 @@
       "durationMs": 3625,
       "leadingSilenceMs": 24,
       "trailingSilenceMs": 30,
-      "sha256": "59bbd193ac65da183de1b285a73cb838f7a11c071a1cd4bb00f16fd15ac22433"
+      "sha256": "42cf1e252e38f035d68f81d4d846a6f377d65ef96def4ce2b5d082c1f693f24a"
     },
     {
       "key": "transition.explain-calls",
@@ -1106,7 +1106,7 @@
       "durationMs": 4198,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "24e3def7c92574899e6171768b0e281f67e0fd6870b8766fa159c01dd4a19144"
+      "sha256": "11eb8c9ef07541f363b93bfa5bc4c514626fb6d148ea5ce611834e65cd2d49a7"
     },
     {
       "key": "transition.explain-focus",
@@ -1115,7 +1115,7 @@
       "durationMs": 7732,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "e56ad6b2954447c70f18e30cc0f73e3d18290ba76e9758780f29541a34b313aa"
+      "sha256": "f7ba3594c40385995ef89db209eaf93bcd70d263de546c14aa7c16c11f1a2222"
     },
     {
       "key": "transition.explain-focus",
@@ -1124,7 +1124,7 @@
       "durationMs": 7942,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "842fbae397f5c7ff272744f8f7e1922c00c3cb4bf0d0501e0bd00f61a90e732f"
+      "sha256": "c7f90aa792b1d1c6f74666d2339c6f7241182c05599b63ada71404a280c3d146"
     },
     {
       "key": "transition.explain-focus",
@@ -1132,8 +1132,8 @@
       "take": 3,
       "durationMs": 7204,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 32,
-      "sha256": "bc21efea9f938f02cd6257cc9f613ed569f6e72589ebd9632eb81bb016ccc542"
+      "trailingSilenceMs": 31,
+      "sha256": "104fac1e032fb01819ff392bd3a8601bbf6c0a7b3cd28166284559b1a86a63c3"
     },
     {
       "key": "transition.explain-head",
@@ -1142,7 +1142,7 @@
       "durationMs": 4189,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "a68c22042fa31f792145a4cb996453d62d015962918f83488007b097489d35c0"
+      "sha256": "45f048506cf7abdfd4b8522a2a36c8fec273b9d81e308f7b9398f4f2f02f99d2"
     },
     {
       "key": "transition.explain-head",
@@ -1151,7 +1151,7 @@
       "durationMs": 4399,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "22e5f80de2c82c91f432e714289ae885a3e765fb6007e8818f56d877fdb5a5b6"
+      "sha256": "651b84beb98f3bd2821aa9b2b88c8700be8bf969cb6a2d2dc5ff57228fe5942d"
     },
     {
       "key": "transition.explain-head",
@@ -1160,7 +1160,7 @@
       "durationMs": 4609,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 40,
-      "sha256": "e0ad08bf1de79fec3a4f69c2a88d4fefda90fbd92e8d954f777261e911c68cff"
+      "sha256": "2a8d75126a4f21c0212e666efbed9fbf82e1141c08c753dc00d9d232d361dd67"
     },
     {
       "key": "transition.explain-left-handed",
@@ -1169,7 +1169,7 @@
       "durationMs": 4605,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "82d12c9be64a402ea4d703b9fc2bfbe15f69b433d67c9436788feee4d3f6f0b4"
+      "sha256": "b29828353c5a1757fc2240e91ca2500133f94e13e15faa302a77ec071c48f867"
     },
     {
       "key": "transition.explain-left-handed",
@@ -1177,8 +1177,8 @@
       "take": 2,
       "durationMs": 4102,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 48,
-      "sha256": "384706adb6bc1693ed8f22d4882534e65e4ef3419345a9d9379f940574f9eac4"
+      "trailingSilenceMs": 47,
+      "sha256": "a44aaec5d5dc3ac3fdfa835afa4b517cf4c264b526deb7a18189927320a0a6b9"
     },
     {
       "key": "transition.explain-left-handed",
@@ -1186,8 +1186,8 @@
       "take": 3,
       "durationMs": 4791,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 32,
-      "sha256": "5f94bfecbefc289a5b382b9e7e8cfffd42f35f6e0689e4430e33497bbadd7e6f"
+      "trailingSilenceMs": 23,
+      "sha256": "812eb5f6349cfef8f64dde1831e5d691833059235ff77ba234e88511c1956be1"
     },
     {
       "key": "transition.explain-moving",
@@ -1195,8 +1195,8 @@
       "take": 1,
       "durationMs": 7493,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 36,
-      "sha256": "b892c640af13187c5e485774a4a4d15be3363353cb132e130a9fdc36a18c044b"
+      "trailingSilenceMs": 30,
+      "sha256": "6a0ce4576e26472ff212f171a19db8cb5c785fa33e52a9fae62d0103d91d5295"
     },
     {
       "key": "transition.explain-moving",
@@ -1204,8 +1204,8 @@
       "take": 2,
       "durationMs": 6820,
       "leadingSilenceMs": 28,
-      "trailingSilenceMs": 32,
-      "sha256": "b8bbb94a6ebdb3f8a513ec6bf27ad1c57d808ccdd287adc2a2ce2c4a02e1b76c"
+      "trailingSilenceMs": 30,
+      "sha256": "887173c878d2b491b1b611cc6a090815199ec7fe48fbcedc8ee6bb832adf566e"
     },
     {
       "key": "transition.explain-moving",
@@ -1214,7 +1214,7 @@
       "durationMs": 6486,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "44eab30923c2f257cb5570a5c999c730d0a7f15e0d48dc04eaee250f3d54a5d7"
+      "sha256": "f1b12054b79ac1d93dc18c46317677251f7ab0ef83140bbd0c865e54b1d6828e"
     },
     {
       "key": "transition.explain-numbers",
@@ -1222,8 +1222,8 @@
       "take": 1,
       "durationMs": 14905,
       "leadingSilenceMs": 0,
-      "trailingSilenceMs": 40,
-      "sha256": "423c307d0a36925e87187685736e9653b113e05641d027a97cb1135b7d6767f0"
+      "trailingSilenceMs": 30,
+      "sha256": "a865522794f5b35ec18bb311aca77fb0b69efa7dc0a88664854ec8159c926dcb"
     },
     {
       "key": "transition.explain-numbers",
@@ -1232,7 +1232,7 @@
       "durationMs": 14974,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 46,
-      "sha256": "2b2da8faace3cbfa232c72813c06b511c1aeb4cc546ca26058a6a6f459194cf7"
+      "sha256": "eba13d6e9989a69b2286228553b6329a96d57b509b64d5f7095753a8927965f6"
     },
     {
       "key": "transition.explain-numbers",
@@ -1241,7 +1241,7 @@
       "durationMs": 14917,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 32,
-      "sha256": "04cdc66c989d93fe4e7c833f41f2db34947a67a84afcb7ef89e672f119c99b5a"
+      "sha256": "eb5c4a4b589429bc2531d02f39903b15121cacd164725acfecaf3d011d1479ce"
     },
     {
       "key": "transition.explain-pace",
@@ -1250,7 +1250,7 @@
       "durationMs": 6287,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "56ecebd31109d21523ade08700602faca07ce79ba75662a81956a52319a1b230"
+      "sha256": "b32b32d62244c8a8d5cf29e305a8d3c3fa0b4410a333fc895fb3af6ab264cf7f"
     },
     {
       "key": "transition.explain-pace",
@@ -1259,7 +1259,7 @@
       "durationMs": 6723,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "955a288715845c2dfdbd9fe4e7b7e1788eef6a33a13dc89d4602b11c33a89bb3"
+      "sha256": "b6ac51e6c6d8f6a1ded708b00b3fcd7920c3fa4bcd0129d460cd01e494f3fc7d"
     },
     {
       "key": "transition.explain-pace",
@@ -1268,7 +1268,7 @@
       "durationMs": 6928,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "f4da5fb956e55d798ee2943029b8f04a394aaea457be511e11082d753c9ae1ff"
+      "sha256": "67219e2294ae3e68953052f43944edf4d27168ee7c08754e03ef38e60b6fe4a9"
     },
     {
       "key": "transition.explain-sides",
@@ -1277,7 +1277,7 @@
       "durationMs": 4578,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "aad41b091841d3cecc0f6a7eb7f4a40b7ea891b8ae52e4ae9dbee6716bcfb49a"
+      "sha256": "7ef5effc6b4354e219bc31e88ffc4dd0f5d56b5882681d08f3a6b9acdd19f9da"
     },
     {
       "key": "transition.explain-sides",
@@ -1286,7 +1286,7 @@
       "durationMs": 4564,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "69544b1b61f1c60d5cad316f0ad25fae7915bb93c6fb2635eeb258eb5848ab62"
+      "sha256": "ba4e6162592980483f7a0dcfe5d6dd7891e7fed4312f0ab6bc873dccdc29f2fc"
     },
     {
       "key": "transition.explain-sides",
@@ -1295,7 +1295,7 @@
       "durationMs": 4455,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 31,
-      "sha256": "2a86cccba524b27b8c4001878d8e08f933a280e70ad7e9411298ff1fd0435a43"
+      "sha256": "d0ab6f52bd84dd5448a57af1b1e9d98b111c2bcc34d5c33c569508899369cd09"
     },
     {
       "key": "transition.explain-technique",
@@ -1304,7 +1304,7 @@
       "durationMs": 5756,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "7d9eb0070f6b71be8eb2ac06e1431a6e32b784532df51c34ca3312b03da07e53"
+      "sha256": "e69255182aafe66e4ea1408fb7d3444e66ecd2881859e6db0d647907375bb839"
     },
     {
       "key": "transition.explain-technique",
@@ -1313,7 +1313,7 @@
       "durationMs": 7363,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "956b56dce7012cc720737a477bfa316dfc92a4e0b3267be312def0a97c51e941"
+      "sha256": "323ff4cef97a2272aa9327293fbcbb602ee0169c21ccd2b3fecca5baa955e933"
     },
     {
       "key": "transition.explain-technique",
@@ -1322,7 +1322,7 @@
       "durationMs": 6924,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "d499cccf307f466d4333b322d16528b978abffc3095d842976e021547af6f590"
+      "sha256": "991b9b3e264c55ccc57ade233ce1b2c91e8a94ad9fc9e854cab7bd7ec797626e"
     },
     {
       "key": "transition.explain-where",
@@ -1331,7 +1331,7 @@
       "durationMs": 8951,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "2a6241807c93308f4c4c7f17d80c1d2e0ea438b57b8ee9e3f3d2567ee4e20c9e"
+      "sha256": "1814b24e6003b5ada49aed136ff63530c0e334aacbd692ef17dd9297efb78ead"
     },
     {
       "key": "transition.explain-where",
@@ -1340,7 +1340,7 @@
       "durationMs": 8868,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "a753c3c10f4326432c0f7813fdde8267e6b0b80bb6b696421c778d0166eb0ccf"
+      "sha256": "5f3e573c4f6484a929e3c2712726818be09f415a554b1668e591a1e521d2d22b"
     },
     {
       "key": "transition.explain-where",
@@ -1349,7 +1349,7 @@
       "durationMs": 9028,
       "leadingSilenceMs": 0,
       "trailingSilenceMs": 30,
-      "sha256": "d6b21cb6cd69032c39253f0c50174df3c0ef9736bbb0cd3996ff0cf76e434adc"
+      "sha256": "95d9e42735a62efef83835a4493efb6fa489feb406e232a124634a59851e3146"
     },
     {
       "key": "transition.finisher",
