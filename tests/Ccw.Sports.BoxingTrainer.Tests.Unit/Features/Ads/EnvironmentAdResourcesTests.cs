@@ -30,7 +30,7 @@ public sealed class EnvironmentAdResourcesTests
     private const string IosRewarded = "ca-app-pub-3940256099942544/1712485313";
     private const string IosBanner = "ca-app-pub-3940256099942544/2934735716";
 
-    private static readonly string[] AllPublishedSampleIds =
+    private static readonly string[] AllApprovedAdMobIds =
     [
         AndroidAppId, AndroidInterstitial, AndroidRewarded, AndroidBanner,
         IosSampleAppId, IosInterstitial, IosRewarded, IosBanner,
@@ -113,7 +113,7 @@ public sealed class EnvironmentAdResourcesTests
     }
 
     [Test]
-    public void IosAppId_IsTheSampleAppId_InInfoPlistAndInTheComposedConstant()
+    public void IosAppId_IsTheRegisteredAppId_InInfoPlistAndInTheComposedConstant()
     {
         var infoPlist = ReadPlistStrings(Path.Combine(IosRoot, "Info.plist"));
         var constantSource = File.ReadAllText(Path.Combine(
@@ -125,9 +125,29 @@ public sealed class EnvironmentAdResourcesTests
     }
 
     [Test]
+    public void WorkoutAds_AreRegisteredForAndroidAndIosAndTheRestViewUsesTheBannerSlot()
+    {
+        var androidComposition = File.ReadAllText(Path.Combine(
+            SourceRoot, "Ccw.Sports.BoxingTrainer.CompositionRoot.Android", "PlatformCompositionExtensions.cs"));
+        var iosComposition = File.ReadAllText(Path.Combine(
+            SourceRoot, "Ccw.Sports.BoxingTrainer.CompositionRoot.iOS", "PlatformCompositionExtensions.cs"));
+        var restView = File.ReadAllText(Path.Combine(
+            SourceRoot, "Ccw.Sports.BoxingTrainer.Maui", "Features", "ActiveWorkout", "Views", "ActiveWorkoutPage.xaml"));
+
+        foreach (var composition in new[] { androidComposition, iosComposition })
+        {
+            Assert.That(composition, Does.Contain("[\"workout.complete\"]"));
+            Assert.That(composition, Does.Contain("Slots.WorkoutRest"));
+            Assert.That(composition, Does.Contain("WorkoutRestBanner"));
+        }
+
+        Assert.That(restView, Does.Contain("SlotKey=\"workout_rest_banner\""));
+    }
+
+    [Test]
     public void EveryAdMobIdInTheSources_IsAnApprovedTestOrRegisteredId()
     {
-        var allowed = AllPublishedSampleIds.ToHashSet(StringComparer.Ordinal);
+        var allowed = AllApprovedAdMobIds.ToHashSet(StringComparer.Ordinal);
         var idPattern = new Regex(@"ca-app-pub-[A-Za-z0-9_~/]+", RegexOptions.Compiled, TimeSpan.FromSeconds(5));
         var separator = Path.DirectorySeparatorChar;
         var offenders = Directory.EnumerateFiles(SourceRoot, "*.*", SearchOption.AllDirectories)

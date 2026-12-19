@@ -8,6 +8,7 @@ using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Foundation.Ads;
 using Ccw.Foundation.UserPromptCoordination;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
@@ -35,9 +36,8 @@ public abstract class ActiveWorkoutViewModelTestBase
         _rig = new ExecutionTestRig();
         _navigation = Substitute.For<IAppNavigationService>();
         _launcher = new WorkoutLaunchService(_navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), Substitute.For<IAppLogger>());
-        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry), _rig.SettingsRefresh);
         _alerts = Substitute.For<IAlertDisplay>();
-        _sut = new ActiveWorkoutViewModel(coordinator, new WorkoutHistoryService(_rig.History), _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
+        _sut = CreateViewModel();
     }
 
     [TearDown]
@@ -61,6 +61,12 @@ public abstract class ActiveWorkoutViewModelTestBase
         return load;
     }
 
+    private protected ActiveWorkoutViewModel CreateViewModel(IAdRegistry? adRegistry = null)
+    {
+        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry), _rig.SettingsRefresh);
+        return new ActiveWorkoutViewModel(coordinator, new WorkoutHistoryService(_rig.History), _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock, adRegistry: adRegistry);
+    }
+
     private protected Task<int> Finish(Task load) => _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
 
     private protected async Task LeaveACheckpointAsync(WorkoutPlan? plan = null)
@@ -80,6 +86,26 @@ public abstract class ActiveWorkoutViewModelTestBase
 [TestFixture]
 public sealed class ActiveWorkoutViewModelDisplayTests : ActiveWorkoutViewModelTestBase
 {
+    [Test]
+    public async Task DuringRest_UsesDedicatedScreenAndReturnsToWorkoutAfterTheInterval()
+    {
+        var plan = WorkoutPlanFixtures.Workout([
+            WorkoutPlanFixtures.Round("rest-screen", 10, 10, WorkoutPlanFixtures.Drill("drill", DrillExecutionMode.Conditioning, 10)),
+            WorkoutPlanFixtures.Round("next-round", 10, 0, WorkoutPlanFixtures.Drill("next-drill", DrillExecutionMode.Conditioning, 10)),
+        ]);
+        _launcher.Prepare(plan);
+        var load = _sut.LoadCommand.ExecuteAsync(null);
+        await _rig.Pump(TimeSpan.FromSeconds(14));
+
+        Assert.That((_sut.ShowRestScreen, _sut.ShowWorkoutScreen, _sut.CanSkip, _sut.PauseResumeText),
+            Is.EqualTo((true, false, true, AppResources.ActiveWorkoutPauseButton)));
+        Assert.That(_sut.ClockText, Is.Not.Empty);
+        await _rig.Pump(TimeSpan.FromSeconds(10));
+        Assert.That(_sut.ShowRestScreen, Is.False);
+        Assert.That(_sut.ShowWorkoutScreen, Is.True);
+        await Finish(load);
+    }
+
     [Test]
     public async Task ACheckpointOfAnOldStyleWorkout_IsDiscardedWithoutAsking()
     {
@@ -230,6 +256,91 @@ public sealed class ActiveWorkoutViewModelDisplayTests : ActiveWorkoutViewModelT
 [TestFixture]
 public sealed class ActiveWorkoutViewModelControlTests : ActiveWorkoutViewModelTestBase
 {
+    [Test]
+    public async Task WorkoutCompletion_ShowsPreparedInterstitialBeforeExposingSummary()
+    {
+        var ads = Substitute.For<IAdRegistry>();
+        ads.PrepareAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
+        var summaryWasVisibleWhenAdShown = true;
+        ads.ShowAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>())
+            .Returns(_ =>
+            {
+                summaryWasVisibleWhenAdShown = _sut.Summary is not null || _sut.IsFinished;
+                return Task.FromResult<AdRequestResult>(null!);
+            });
+        _sut = CreateViewModel(ads);
+        var load = await StartAsync();
+
+        await Finish(load);
+
+        await ads.Received(1).ShowAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>());
+        Assert.That(summaryWasVisibleWhenAdShown, Is.False);
+        Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
+    }
+
+    [Test]
+    public async Task UserEndedWorkout_DoesNotShowWorkoutCompletionInterstitial()
+    {
+        var ads = Substitute.For<IAdRegistry>();
+        ads.PrepareAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
+        _sut = CreateViewModel(ads);
+        _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+        var load = await StartAsync();
+
+        await _sut.EndCommand.ExecuteAsync(null);
+        await Finish(load);
+
+        Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
+        await ads.DidNotReceive().ShowAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>());
+    }
+
+    [Test]
+    public async Task WorkoutCompletion_WhenInterstitialIsNotPreparedStillShowsSummary()
+    {
+        var ads = Substitute.For<IAdRegistry>();
+        ads.PrepareAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, Arg.Any<CancellationToken>()).Returns(Task.FromResult(false));
+        _sut = CreateViewModel(ads);
+        var load = await StartAsync();
+
+        await Finish(load);
+
+        Assert.That(_sut.IsFinished, Is.True);
+        Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
+        await ads.DidNotReceive().ShowAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>());
+    }
+
+    [Test]
+    public async Task WorkoutCompletion_WhenInterstitialPreparationThrowsStillShowsSummary()
+    {
+        var ads = Substitute.For<IAdRegistry>();
+        ads.PrepareAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, Arg.Any<CancellationToken>())
+            .Returns<Task<bool>>(_ => throw new InvalidOperationException("Ad unavailable"));
+        _sut = CreateViewModel(ads);
+        var load = await StartAsync();
+
+        await Finish(load);
+
+        Assert.That(_sut.IsFinished, Is.True);
+        Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
+        await ads.DidNotReceive().ShowAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>());
+    }
+
+    [Test]
+    public async Task WorkoutCompletion_WhenShowingInterstitialThrowsStillShowsSummary()
+    {
+        var ads = Substitute.For<IAdRegistry>();
+        ads.PrepareAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
+        ads.ShowAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>())
+            .Returns<Task<AdRequestResult>>(_ => throw new InvalidOperationException("Ad unavailable"));
+        _sut = CreateViewModel(ads);
+        var load = await StartAsync();
+
+        await Finish(load);
+
+        Assert.That(_sut.IsFinished, Is.True);
+        Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
+    }
+
     [Test]
     public async Task PauseOrResume_TogglesThePausedState()
     {
