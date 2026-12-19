@@ -208,13 +208,12 @@ public sealed class VoicePackCoverageTests
         }
     }
 
-    /// <summary>The long warm-up explanations are packaged at half the bitrate of the workout cues, to keep the package small.</summary>
+    /// <summary>Recordings are packaged at 48 kbps to keep the package small.</summary>
     [Test]
-    public void OnlyTheExplanations_ArePackagedAtTheLowerBitrate()
+    public void EveryRecording_IsPackagedAtTheLowBitrate()
     {
-        // Size over length is the bitrate plus a little container overhead, so this separates 48 from 96 kbps.
+        // Size over length is the bitrate plus container overhead, which weighs more on short clips, so this separates 48 from 96 kbps.
         const double BetweenTheTwoKilobitsPerSecond = 72;
-        var explanations = PureWarmUpExplanation.Parts().Select(k => k.Value).ToHashSet();
 
         Assert.Multiple(() =>
         {
@@ -223,11 +222,10 @@ public sealed class VoicePackCoverageTests
                 using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "src", "VoicePacks", voice.AssetFolder, "audio-manifest.json")));
                 foreach (var fragment in document.RootElement.GetProperty("fragments").EnumerateArray())
                 {
-                    var key = fragment.GetProperty("key").GetString()!;
-                    var file = $"{fragment.GetProperty("tone").GetString()}/{key.Replace('.', '/')}/{fragment.GetProperty("take").GetInt32()}.mp3";
+                    var file = $"{fragment.GetProperty("tone").GetString()}/{fragment.GetProperty("key").GetString()!.Replace('.', '/')}/{fragment.GetProperty("take").GetInt32()}.mp3";
                     var kilobitsPerSecond = new FileInfo(Path.Combine(AssetRoot(voice), file)).Length * 8.0 / fragment.GetProperty("durationMs").GetInt32();
 
-                    Assert.That(kilobitsPerSecond < BetweenTheTwoKilobitsPerSecond, Is.EqualTo(explanations.Contains(key)), $"{voice.AssetFolder}/{file}");
+                    Assert.That(kilobitsPerSecond, Is.LessThan(BetweenTheTwoKilobitsPerSecond), $"{voice.AssetFolder}/{file}");
                 }
             }
         });
