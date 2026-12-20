@@ -34,6 +34,35 @@ public sealed class HomeCardImagePoolTests
                 Assert.That(images.Count(identity => identity == "Resources/Images/" + image), Is.EqualTo(1), $"{image} must be included exactly once for {targetFramework}.");
             }
         }
+
+        var androidItems = EvaluateAndroidImageItems(mauiProject);
+        Assert.That(pool.Where(image => image.StartsWith("home_goal_", StringComparison.Ordinal))
+            .Select(image => "Platforms/Android/Resources/drawable/" + Path.GetFileNameWithoutExtension(image).Replace("home_goal_", "goal_", StringComparison.Ordinal) + ".webp")
+            .All(androidItems.AndroidResources.Contains), Is.True, "Every Home jpg must have its Android WebP resource.");
+    }
+
+    private static (string[] MauiImages, string[] AndroidResources) EvaluateAndroidImageItems(string projectPath)
+    {
+        using var process = Process.Start(new ProcessStartInfo("dotnet")
+        {
+            ArgumentList = { "msbuild", projectPath, "-getItem:MauiImage,AndroidResource", "-p:TargetFramework=net10.0-android", "-p:CcwEnvironment=Dev", "-nologo" },
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        }) ?? throw new InvalidOperationException("Could not start MSBuild to inspect Android image items.");
+        var output = process.StandardOutput.ReadToEnd();
+        var error = process.StandardError.ReadToEnd();
+        process.WaitForExit();
+        if (process.ExitCode != 0)
+        {
+            throw new InvalidOperationException($"MSBuild Android image item evaluation failed: {error}");
+        }
+
+        using var document = JsonDocument.Parse(output);
+        var items = document.RootElement.GetProperty("Items");
+        return (
+            items.GetProperty("MauiImage").EnumerateArray().Select(item => NormalizeIdentity(item.GetProperty("Identity").GetString()!)).ToArray(),
+            items.GetProperty("AndroidResource").EnumerateArray().Select(item => NormalizeIdentity(item.GetProperty("Identity").GetString()!)).ToArray());
     }
 
     private static string[] EvaluateMauiImageItems(string projectPath, string targetFramework = "net10.0-android")
