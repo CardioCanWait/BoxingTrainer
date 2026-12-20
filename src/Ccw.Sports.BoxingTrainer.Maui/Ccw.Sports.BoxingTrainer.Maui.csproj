@@ -108,7 +108,7 @@
     <MauiImage Include="Resources\Images\boxing_hero.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />
     <!-- Home goal card pictures generated for this app with OpenAI ImageGen, in the style of the app's gym photography. -->
     <MauiImage Include="Resources\Images\goal_*.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />
-    <MauiImage Include="Resources\Images\goal_*_athlete.png" Condition="'$(TargetFramework)' != 'net10.0-android'" />
+    <MauiImage Include="Resources\Images\goal_*_athlete.png" />
     <!-- Guard stance picture (orthodox; the app mirrors it for southpaw) generated for this app with Google Gemini 3.1 Flash Image (via OpenRouter), cropped, a bag emblem painted out. -->
     <MauiImage Include="Resources\Images\stance_guard.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />
     <MauiImage Include="Resources\Images\page_texture.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />

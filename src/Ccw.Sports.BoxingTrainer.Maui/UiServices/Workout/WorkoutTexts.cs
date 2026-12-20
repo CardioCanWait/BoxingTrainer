@@ -23,7 +23,7 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     private static readonly string[] HomeCardImages =
     [
         "goal_technique.jpg", "goal_high_intensity.jpg", "goal_oxygen.jpg", "goal_coordination.jpg",
-        "goal_young_athlete.jpg", "goal_veteran_athlete.jpg", "goal_black_athlete.jpg", "goal_white_athlete.jpg",
+        "goal_young_athlete.png", "goal_veteran_athlete.png", "goal_black_athlete.png", "goal_white_athlete.png",
     ];
     /// <summary>The user's saved stance, by which technique names say left and right.</summary>
     public FighterStance Stance => fighterStance?.Handle(new GetFighterStanceQuery()) ?? FighterStance.Orthodox;

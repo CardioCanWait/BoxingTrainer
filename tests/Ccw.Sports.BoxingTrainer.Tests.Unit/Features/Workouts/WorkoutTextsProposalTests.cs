@@ -24,6 +24,7 @@ public sealed class WorkoutTextsProposalTests
         Assert.That(first.Distinct().Count(), Is.EqualTo(5));
         Assert.That(sameDay, Is.EqualTo(first));
         Assert.That(nextDay, Is.Not.EqualTo(first));
+        Assert.That(first, Is.All.Matches<string>(image => image.EndsWith(".jpg", StringComparison.Ordinal) || image.EndsWith(".png", StringComparison.Ordinal)));
     }
 
     private readonly WorkoutTexts _texts = new();
