@@ -109,7 +109,7 @@
     <!-- Original Home goal card pictures that establish the app's gym photography style. -->
     <MauiImage Include="Resources\Images\goal_*.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />
     <!-- Four landscape Home athlete card pictures generated with OpenAI ImageGen for the edge-to-edge card crop. -->
-    <MauiImage Include="Resources\Images\goal_*_athlete.jpg" />
+    <MauiImage Include="Resources\Images\home_athlete_*.jpg" />
     <!-- Original Home goal photos cropped from the top into uniform two-to-one banners, preserving each athlete's head. -->
     <MauiImage Include="Resources\Images\home_goal_*.jpg" />
     <!-- Guard stance picture (orthodox; the app mirrors it for southpaw), cropped with the bag emblem removed. -->

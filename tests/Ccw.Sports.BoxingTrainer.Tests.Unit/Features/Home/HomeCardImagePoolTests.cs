@@ -17,23 +17,30 @@ public sealed class HomeCardImagePoolTests
         var repositoryRoot = FindRepositoryRoot();
         var imageDirectory = Path.Combine(repositoryRoot, "src", "Ccw.Sports.BoxingTrainer.Maui", "Resources", "Images");
         var mauiProject = Path.Combine(repositoryRoot, "src", "Ccw.Sports.BoxingTrainer.Maui", "Ccw.Sports.BoxingTrainer.Maui.csproj");
-        var evaluated = EvaluateAndroidImageItems(mauiProject);
+        var evaluated = EvaluateMauiImageItems(mauiProject);
 
         Assert.That(pool, Is.EquivalentTo(new[]
         {
             "home_goal_technique.jpg", "home_goal_high_intensity.jpg", "home_goal_oxygen.jpg", "home_goal_coordination.jpg",
-            "goal_black_athlete.jpg", "goal_veteran_athlete.jpg", "goal_black_female_athlete.jpg", "goal_white_athlete.jpg",
+            "home_athlete_young_black_male.jpg", "home_athlete_older_white_male.jpg", "home_athlete_black_female.jpg", "home_athlete_white_female.jpg",
         }));
         Assert.That(selected.Distinct(StringComparer.Ordinal).Count(), Is.EqualTo(5));
         Assert.That(pool.Select(image => Path.Combine(imageDirectory, image)).All(File.Exists), Is.True);
-        Assert.That(pool.Select(image => "Resources/Images/" + image).All(evaluated.MauiImages.Contains), Is.True);
+        foreach (var targetFramework in new[] { "net10.0", "net10.0-ios", "net10.0-android" })
+        {
+            var images = EvaluateMauiImageItems(mauiProject, targetFramework);
+            foreach (var image in pool)
+            {
+                Assert.That(images.Count(identity => identity == "Resources/Images/" + image), Is.EqualTo(1), $"{image} must be included exactly once for {targetFramework}.");
+            }
+        }
     }
 
-    private static (string[] MauiImages, string[] AndroidResources) EvaluateAndroidImageItems(string projectPath)
+    private static string[] EvaluateMauiImageItems(string projectPath, string targetFramework = "net10.0-android")
     {
         using var process = Process.Start(new ProcessStartInfo("dotnet")
         {
-            ArgumentList = { "msbuild", projectPath, "-getItem:MauiImage,AndroidResource", "-p:TargetFramework=net10.0-android", "-p:CcwEnvironment=Dev", "-nologo" },
+            ArgumentList = { "msbuild", projectPath, "-getItem:MauiImage", $"-p:TargetFramework={targetFramework}", "-p:CcwEnvironment=Dev", "-nologo" },
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,
@@ -48,9 +55,7 @@ public sealed class HomeCardImagePoolTests
 
         using var document = JsonDocument.Parse(output);
         var items = document.RootElement.GetProperty("Items");
-        return (
-            items.GetProperty("MauiImage").EnumerateArray().Select(item => NormalizeIdentity(item.GetProperty("Identity").GetString()!)).ToArray(),
-            items.GetProperty("AndroidResource").EnumerateArray().Select(item => NormalizeIdentity(item.GetProperty("Identity").GetString()!)).ToArray());
+        return items.GetProperty("MauiImage").EnumerateArray().Select(item => NormalizeIdentity(item.GetProperty("Identity").GetString()!)).ToArray();
     }
 
     private static string NormalizeIdentity(string identity) => identity.Replace('\\', '/');
