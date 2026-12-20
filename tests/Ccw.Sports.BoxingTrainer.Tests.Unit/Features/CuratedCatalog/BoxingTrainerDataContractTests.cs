@@ -159,6 +159,62 @@ public sealed class BoxingTrainerDataContractTests
     }
 
     [Test]
+    public async Task OwnerAuthoredProgressions_KeepTheirExactOrderedCallsAndRepetitions()
+    {
+        var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());
+        await service.Handle(new SyncCuratedCatalogCommand());
+        var workouts = await service.Handle(new GetCuratedWorkoutsQuery());
+
+        AssertOwnerScript(workouts.Single(workout => workout.Plan.Id == "kickboxing-bag-transition-progressions").Plan,
+        [
+            (["jab"], 2),
+            (["jab", "cross"], 2),
+            (["jab", "cross", "lead-body-hook"], 2),
+            (["jab", "cross", "lead-body-hook", "rear-low-kick"], 3),
+            (["jab", "cross", "lead-body-hook", "rear-low-kick", "cross"], 1),
+            (["jab", "cross", "lead-body-hook", "rear-low-kick", "cross", "jab"], 2),
+        ]);
+        AssertOwnerScript(workouts.Single(workout => workout.Plan.Id == "kickboxing-bag-transition-progressions").Plan,
+        [
+            (["jab", "jab"], 2),
+            (["jab", "jab", "lead-hook"], 3),
+            (["jab", "jab", "lead-hook", "rear-low-kick"], 3),
+            (["jab", "jab", "lead-hook", "rear-low-kick", "cross"], 2),
+            (["jab", "jab", "lead-hook", "rear-low-kick", "cross", "lead-uppercut"], 2),
+        ]);
+        AssertOwnerScript(workouts.Single(workout => workout.Plan.Id == "muay-thai-bag-strike-transitions").Plan,
+        [
+            (["jab", "cross"], 3),
+            (["jab", "cross", "lead-middle-kick"], 3),
+            (["jab", "cross", "lead-middle-kick", "cross", "lead-hook"], 2),
+            (["jab", "cross", "lead-middle-kick", "cross", "lead-hook", "lead-knee"], 2),
+        ]);
+    }
+
+    private static void AssertOwnerScript(WorkoutPlan plan, (string[] Techniques, int Repetitions)[] expected)
+    {
+        var calls = plan.Rounds.SelectMany(round => round.Drills)
+            .Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination)
+            .Select(drill => drill.Techniques.Select(technique => technique.TechniqueId).ToArray())
+            .ToArray();
+        var callIndex = 0;
+        foreach (var (techniques, repetitions) in expected)
+        {
+            for (var repetition = 0; repetition < repetitions; repetition++)
+            {
+                while (callIndex < calls.Length && !calls[callIndex].SequenceEqual(techniques))
+                {
+                    callIndex++;
+                }
+
+                Assert.That(callIndex, Is.LessThan(calls.Length),
+                    $"{plan.Id} contains {repetitions} ordered calls of {string.Join(" → ", techniques)}");
+                callIndex++;
+            }
+        }
+    }
+
+    [Test]
     public async Task EveryPublishedWorkout_HasCurrentGeneratorVersionAndCalmBlocksWithoutIdleWarnings()
     {
         var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());

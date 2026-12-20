@@ -86,6 +86,16 @@ public sealed class WorkoutTextsProposalTests
     }
 
     [Test]
+    public void AuthoredFourLevelOverloadUsesItsLocalizedWorkoutTitle()
+    {
+        var source = Plan(WorkoutObjective.Technique, CombatSport.Boxing);
+        var plan = new WorkoutPlan("kickboxing-four-level-overload", CombatSport.Kickboxing, "k-1", source.Objective,
+            source.SkillLevel, source.TrainingMode, source.Intensity, source.Rounds);
+
+        Assert.That(_texts.AuthoredWorkoutName(plan), Is.EqualTo(AppResources.WorkoutNameFourLevelOverload));
+    }
+
+    [Test]
     public void EveryFocusHasLocalizedCompactAndHeroProposalCopy()
     {
         foreach (var template in PureWorkoutTemplateCatalog.All)

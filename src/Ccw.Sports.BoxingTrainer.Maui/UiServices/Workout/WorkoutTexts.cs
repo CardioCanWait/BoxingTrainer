@@ -48,6 +48,7 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
             "boxing-bag-combination-progressions" => AppResources.WorkoutNameBoxingCombinations,
             "kickboxing-bag-transition-progressions" => AppResources.WorkoutNameKickboxingTransitions,
             "muay-thai-bag-strike-transitions" => AppResources.WorkoutNameMuayThaiTransitions,
+            "kickboxing-four-level-overload" => AppResources.WorkoutNameFourLevelOverload,
             _ => ObjectiveName(plan.Objective),
         };
     }
