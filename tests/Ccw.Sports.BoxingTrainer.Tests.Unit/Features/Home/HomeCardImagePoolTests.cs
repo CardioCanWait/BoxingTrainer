@@ -19,6 +19,7 @@ public sealed class HomeCardImagePoolTests
         var androidDrawables = Path.Combine(repositoryRoot, "src", "Ccw.Sports.BoxingTrainer.Maui", "Platforms", "Android", "Resources", "drawable");
         var project = XDocument.Load(mauiProject);
         var mauiImages = project.Descendants("MauiImage").Select(element => (string?)element.Attribute("Include")).ToArray();
+        var androidResources = project.Descendants("AndroidResource").Select(element => (string?)element.Attribute("Include")).ToArray();
 
         Assert.That(pool, Is.EquivalentTo(new[]
         {
@@ -30,6 +31,7 @@ public sealed class HomeCardImagePoolTests
             .Select(image => Path.Combine(imageDirectory, image)).All(File.Exists), Is.True);
         Assert.That(mauiImages, Does.Contain(@"Resources\Images\goal_*.jpg"));
         Assert.That(mauiImages, Does.Contain(@"Resources\Images\goal_*_athlete.png"));
+        Assert.That(androidResources, Does.Contain(@"Platforms\Android\Resources\**\*.webp"));
         Assert.That(pool.Where(image => image.EndsWith(".jpg", StringComparison.Ordinal))
             .Select(image => Path.Combine(androidDrawables, Path.GetFileNameWithoutExtension(image) + ".webp")).All(File.Exists), Is.True);
     }
