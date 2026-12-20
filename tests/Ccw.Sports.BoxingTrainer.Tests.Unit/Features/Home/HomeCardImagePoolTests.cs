@@ -56,9 +56,11 @@ public sealed class HomeCardImagePoolTests
         using var document = JsonDocument.Parse(output);
         var items = document.RootElement.GetProperty("Items");
         return (
-            items.GetProperty("MauiImage").EnumerateArray().Select(item => item.GetProperty("Identity").GetString()!).ToArray(),
-            items.GetProperty("AndroidResource").EnumerateArray().Select(item => item.GetProperty("Identity").GetString()!).ToArray());
+            items.GetProperty("MauiImage").EnumerateArray().Select(item => NormalizeIdentity(item.GetProperty("Identity").GetString()!)).ToArray(),
+            items.GetProperty("AndroidResource").EnumerateArray().Select(item => NormalizeIdentity(item.GetProperty("Identity").GetString()!)).ToArray());
     }
+
+    private static string NormalizeIdentity(string identity) => identity.Replace('\\', '/');
 
     private static string FindRepositoryRoot()
     {
