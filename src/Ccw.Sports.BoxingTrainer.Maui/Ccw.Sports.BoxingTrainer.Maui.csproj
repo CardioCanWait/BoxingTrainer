@@ -106,11 +106,13 @@
     <MauiFont Include="Resources\Fonts\AppIcons.ttf" Alias="AppIcons" />
     <!-- Original image generated for this app with OpenAI ImageGen. -->
     <MauiImage Include="Resources\Images\boxing_hero.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />
-    <!-- Original Home goal card pictures generated with Google Gemini 3.1 Flash Image (via OpenRouter), in the style of the app's gym photography. -->
+    <!-- Original Home goal card pictures that establish the app's gym photography style. -->
     <MauiImage Include="Resources\Images\goal_*.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />
-    <!-- Four additional Home athlete card pictures generated with OpenAI ImageGen. -->
-    <MauiImage Include="Resources\Images\goal_*_athlete.png" />
-    <!-- Guard stance picture (orthodox; the app mirrors it for southpaw) generated for this app with Google Gemini 3.1 Flash Image (via OpenRouter), cropped, a bag emblem painted out. -->
+    <!-- Four landscape Home athlete card pictures generated with OpenAI ImageGen for the edge-to-edge card crop. -->
+    <MauiImage Include="Resources\Images\goal_*_athlete.jpg" />
+    <!-- Original Home goal photos cropped from the top into uniform two-to-one banners, preserving each athlete's head. -->
+    <MauiImage Include="Resources\Images\home_goal_*.jpg" />
+    <!-- Guard stance picture (orthodox; the app mirrors it for southpaw), cropped with the bag emblem removed. -->
     <MauiImage Include="Resources\Images\stance_guard.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />
     <MauiImage Include="Resources\Images\page_texture.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />
     <MauiImage Include="Resources\Images\ccw_logo.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />

@@ -21,19 +21,12 @@ public sealed class HomeCardImagePoolTests
 
         Assert.That(pool, Is.EquivalentTo(new[]
         {
-            "goal_technique.jpg", "goal_high_intensity.jpg", "goal_oxygen.jpg", "goal_coordination.jpg",
-            "goal_young_athlete.png", "goal_veteran_athlete.png", "goal_black_athlete.png", "goal_white_athlete.png",
+            "home_goal_technique.jpg", "home_goal_high_intensity.jpg", "home_goal_oxygen.jpg", "home_goal_coordination.jpg",
+            "goal_black_athlete.jpg", "goal_veteran_athlete.jpg", "goal_black_female_athlete.jpg", "goal_white_athlete.jpg",
         }));
         Assert.That(selected.Distinct(StringComparer.Ordinal).Count(), Is.EqualTo(5));
-        Assert.That(pool.Where(image => image.EndsWith(".png", StringComparison.Ordinal))
-            .Select(image => Path.Combine(imageDirectory, image)).All(File.Exists), Is.True);
-        Assert.That(evaluated.MauiImages, Does.Contain("Resources/Images/goal_black_athlete.png"));
-        Assert.That(evaluated.MauiImages, Does.Contain("Resources/Images/goal_veteran_athlete.png"));
-        Assert.That(evaluated.MauiImages, Does.Contain("Resources/Images/goal_white_athlete.png"));
-        Assert.That(evaluated.MauiImages, Does.Contain("Resources/Images/goal_young_athlete.png"));
-        Assert.That(pool.Where(image => image.EndsWith(".jpg", StringComparison.Ordinal))
-            .Select(image => "Platforms/Android/Resources/drawable/" + Path.GetFileNameWithoutExtension(image) + ".webp")
-            .All(evaluated.AndroidResources.Contains), Is.True);
+        Assert.That(pool.Select(image => Path.Combine(imageDirectory, image)).All(File.Exists), Is.True);
+        Assert.That(pool.Select(image => "Resources/Images/" + image).All(evaluated.MauiImages.Contains), Is.True);
     }
 
     private static (string[] MauiImages, string[] AndroidResources) EvaluateAndroidImageItems(string projectPath)

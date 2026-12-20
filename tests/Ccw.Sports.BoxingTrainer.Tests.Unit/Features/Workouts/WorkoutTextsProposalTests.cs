@@ -25,14 +25,14 @@ public sealed class WorkoutTextsProposalTests
 
         Assert.That(pool, Is.EquivalentTo(new[]
         {
-            "goal_technique.jpg", "goal_high_intensity.jpg", "goal_oxygen.jpg", "goal_coordination.jpg",
-            "goal_young_athlete.png", "goal_veteran_athlete.png", "goal_black_athlete.png", "goal_white_athlete.png",
+            "home_goal_technique.jpg", "home_goal_high_intensity.jpg", "home_goal_oxygen.jpg", "home_goal_coordination.jpg",
+            "goal_black_athlete.jpg", "goal_veteran_athlete.jpg", "goal_black_female_athlete.jpg", "goal_white_athlete.jpg",
         }));
         Assert.That(first, Has.Length.EqualTo(5));
         Assert.That(first.Distinct().Count(), Is.EqualTo(5));
         Assert.That(sameDay, Is.EqualTo(first));
         Assert.That(nextDay, Is.Not.EqualTo(first));
-        Assert.That(first, Is.All.Matches<string>(image => image.EndsWith(".jpg", StringComparison.Ordinal) || image.EndsWith(".png", StringComparison.Ordinal)));
+        Assert.That(first, Is.All.Matches<string>(image => image.EndsWith(".jpg", StringComparison.Ordinal)));
     }
 
     private readonly WorkoutTexts _texts = new();

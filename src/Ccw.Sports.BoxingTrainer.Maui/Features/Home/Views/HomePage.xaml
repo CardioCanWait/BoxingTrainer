@@ -82,8 +82,8 @@
                                     <TapGestureRecognizer usage:UsageTelemetry.ActionId="home_page.open_goal" Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=OpenGoalCommand, x:DataType=vm:HomeViewModel}"
                                                           CommandParameter="{Binding .}" />
                                 </Border.GestureRecognizers>
-                                <Grid RowDefinitions="160,*">
-                                    <Image Source="{Binding Image}" Aspect="AspectFit" />
+                                <Grid RowDefinitions="88,*">
+                                    <Image Source="{Binding Image}" Aspect="AspectFill" />
                                     <VerticalStackLayout Grid.Row="1" Padding="10,8" Spacing="2">
                                         <Label Text="{Binding Title}" Style="{StaticResource NavBarTitle}" MaxLines="2" LineBreakMode="TailTruncation" />
                                         <Label Text="{Binding Description}" Style="{StaticResource CaptionText}" />
