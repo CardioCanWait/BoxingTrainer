@@ -26,7 +26,7 @@ public sealed class WorkoutTextsProposalTests
         Assert.That(pool, Is.EquivalentTo(new[]
         {
             "home_goal_technique.jpg", "home_goal_high_intensity.jpg", "home_goal_oxygen.jpg", "home_goal_coordination.jpg",
-            "goal_black_athlete.jpg", "goal_veteran_athlete.jpg", "goal_black_female_athlete.jpg", "goal_white_athlete.jpg",
+            "home_athlete_young_black_male.jpg", "home_athlete_older_white_male.jpg", "home_athlete_black_female.jpg", "home_athlete_white_female.jpg",
         }));
         Assert.That(first, Has.Length.EqualTo(5));
         Assert.That(first.Distinct().Count(), Is.EqualTo(5));
