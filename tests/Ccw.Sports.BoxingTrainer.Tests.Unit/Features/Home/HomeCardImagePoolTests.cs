@@ -1,5 +1,6 @@
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using NUnit.Framework;
+using System.Xml.Linq;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Home;
 
@@ -14,6 +15,10 @@ public sealed class HomeCardImagePoolTests
         var selected = WorkoutTexts.HomeCardImageSet(new DateOnly(2026, 12, 20), 5);
         var repositoryRoot = FindRepositoryRoot();
         var imageDirectory = Path.Combine(repositoryRoot, "src", "Ccw.Sports.BoxingTrainer.Maui", "Resources", "Images");
+        var mauiProject = Path.Combine(repositoryRoot, "src", "Ccw.Sports.BoxingTrainer.Maui", "Ccw.Sports.BoxingTrainer.Maui.csproj");
+        var androidDrawables = Path.Combine(repositoryRoot, "src", "Ccw.Sports.BoxingTrainer.Maui", "Platforms", "Android", "Resources", "drawable");
+        var project = XDocument.Load(mauiProject);
+        var mauiImages = project.Descendants("MauiImage").Select(element => (string?)element.Attribute("Include")).ToArray();
 
         Assert.That(pool, Is.EquivalentTo(new[]
         {
@@ -23,6 +28,10 @@ public sealed class HomeCardImagePoolTests
         Assert.That(selected.Distinct(StringComparer.Ordinal).Count(), Is.EqualTo(5));
         Assert.That(pool.Where(image => image.EndsWith(".png", StringComparison.Ordinal))
             .Select(image => Path.Combine(imageDirectory, image)).All(File.Exists), Is.True);
+        Assert.That(mauiImages, Does.Contain(@"Resources\Images\goal_*.jpg"));
+        Assert.That(mauiImages, Does.Contain(@"Resources\Images\goal_*_athlete.png"));
+        Assert.That(pool.Where(image => image.EndsWith(".jpg", StringComparison.Ordinal))
+            .Select(image => Path.Combine(androidDrawables, Path.GetFileNameWithoutExtension(image) + ".webp")).All(File.Exists), Is.True);
     }
 
     private static string FindRepositoryRoot()
