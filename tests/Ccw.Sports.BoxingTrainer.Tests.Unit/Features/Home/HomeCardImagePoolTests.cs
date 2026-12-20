@@ -1,6 +1,7 @@
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using NUnit.Framework;
-using System.Xml.Linq;
+using System.Diagnostics;
+using System.Text.Json;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Home;
 
@@ -16,10 +17,7 @@ public sealed class HomeCardImagePoolTests
         var repositoryRoot = FindRepositoryRoot();
         var imageDirectory = Path.Combine(repositoryRoot, "src", "Ccw.Sports.BoxingTrainer.Maui", "Resources", "Images");
         var mauiProject = Path.Combine(repositoryRoot, "src", "Ccw.Sports.BoxingTrainer.Maui", "Ccw.Sports.BoxingTrainer.Maui.csproj");
-        var androidDrawables = Path.Combine(repositoryRoot, "src", "Ccw.Sports.BoxingTrainer.Maui", "Platforms", "Android", "Resources", "drawable");
-        var project = XDocument.Load(mauiProject);
-        var mauiImages = project.Descendants("MauiImage").Select(element => (string?)element.Attribute("Include")).ToArray();
-        var androidResources = project.Descendants("AndroidResource").Select(element => (string?)element.Attribute("Include")).ToArray();
+        var evaluated = EvaluateAndroidImageItems(mauiProject);
 
         Assert.That(pool, Is.EquivalentTo(new[]
         {
@@ -29,11 +27,37 @@ public sealed class HomeCardImagePoolTests
         Assert.That(selected.Distinct(StringComparer.Ordinal).Count(), Is.EqualTo(5));
         Assert.That(pool.Where(image => image.EndsWith(".png", StringComparison.Ordinal))
             .Select(image => Path.Combine(imageDirectory, image)).All(File.Exists), Is.True);
-        Assert.That(mauiImages, Does.Contain(@"Resources\Images\goal_*.jpg"));
-        Assert.That(mauiImages, Does.Contain(@"Resources\Images\goal_*_athlete.png"));
-        Assert.That(androidResources, Does.Contain(@"Platforms\Android\Resources\**\*.webp"));
+        Assert.That(evaluated.MauiImages, Does.Contain("Resources/Images/goal_black_athlete.png"));
+        Assert.That(evaluated.MauiImages, Does.Contain("Resources/Images/goal_veteran_athlete.png"));
+        Assert.That(evaluated.MauiImages, Does.Contain("Resources/Images/goal_white_athlete.png"));
+        Assert.That(evaluated.MauiImages, Does.Contain("Resources/Images/goal_young_athlete.png"));
         Assert.That(pool.Where(image => image.EndsWith(".jpg", StringComparison.Ordinal))
-            .Select(image => Path.Combine(androidDrawables, Path.GetFileNameWithoutExtension(image) + ".webp")).All(File.Exists), Is.True);
+            .Select(image => "Platforms/Android/Resources/drawable/" + Path.GetFileNameWithoutExtension(image) + ".webp")
+            .All(evaluated.AndroidResources.Contains), Is.True);
+    }
+
+    private static (string[] MauiImages, string[] AndroidResources) EvaluateAndroidImageItems(string projectPath)
+    {
+        using var process = Process.Start(new ProcessStartInfo("dotnet")
+        {
+            ArgumentList = { "msbuild", projectPath, "-getItem:MauiImage,AndroidResource", "-p:TargetFramework=net10.0-android", "-p:CcwEnvironment=Dev", "-nologo" },
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+        }) ?? throw new InvalidOperationException("Could not start MSBuild to inspect Android image items.");
+        var output = process.StandardOutput.ReadToEnd();
+        var error = process.StandardError.ReadToEnd();
+        process.WaitForExit();
+        if (process.ExitCode != 0)
+        {
+            throw new InvalidOperationException($"MSBuild image item evaluation failed: {error}");
+        }
+
+        using var document = JsonDocument.Parse(output);
+        var items = document.RootElement.GetProperty("Items");
+        return (
+            items.GetProperty("MauiImage").EnumerateArray().Select(item => item.GetProperty("Identity").GetString()!).ToArray(),
+            items.GetProperty("AndroidResource").EnumerateArray().Select(item => item.GetProperty("Identity").GetString()!).ToArray());
     }
 
     private static string FindRepositoryRoot()
