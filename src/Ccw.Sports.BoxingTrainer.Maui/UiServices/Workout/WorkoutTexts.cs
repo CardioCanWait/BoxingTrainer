@@ -20,6 +20,11 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 /// </summary>
 public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
 {
+    private static readonly string[] HomeCardImages =
+    [
+        "goal_technique.jpg", "goal_high_intensity.jpg", "goal_oxygen.jpg", "goal_coordination.jpg",
+        "goal_young_athlete.jpg", "goal_veteran_athlete.jpg", "goal_black_athlete.jpg", "goal_white_athlete.jpg",
+    ];
     /// <summary>The user's saved stance, by which technique names say left and right.</summary>
     public FighterStance Stance => fighterStance?.Handle(new GetFighterStanceQuery()) ?? FighterStance.Orthodox;
 
@@ -145,10 +150,27 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     };
 
     /// <summary>Builds a localized compact card for a curated workout or template proposal.</summary>
-    public GoalCard CreateProposalCard(WorkoutPlan plan, int position)
+    public GoalCard CreateProposalCard(WorkoutPlan plan, int position, string? image = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return new GoalCard(ObjectiveName(plan.Objective), FocusDescription(plan.Objective), SportSummary(plan), GoalImage(plan.Objective), plan, position);
+        return new GoalCard(ObjectiveName(plan.Objective), FocusDescription(plan.Objective), SportSummary(plan), image ?? GoalImage(plan.Objective), plan, position);
+    }
+
+    /// <summary>Returns a daily stable randomized sequence of distinct photographs for all visible Home workout cards.</summary>
+    public static IReadOnlyList<string> HomeCardImageSet(DateOnly localDate, int count)
+    {
+        if (count < 0 || count > HomeCardImages.Length) throw new ArgumentOutOfRangeException(nameof(count));
+        var images = (string[])HomeCardImages.Clone();
+        var state = unchecked((uint)localDate.DayNumber) + 0x9E3779B9u;
+        for (var index = images.Length - 1; index > 0; index--)
+        {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            var other = (int)(state % (uint)(index + 1));
+            (images[index], images[other]) = (images[other], images[index]);
+        }
+        return images.Take(count).ToArray();
     }
 
     /// <summary>Builds the localized hero card for a curated workout or template proposal.</summary>

@@ -13,6 +13,19 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 [TestFixture]
 public sealed class WorkoutTextsProposalTests
 {
+    [Test]
+    public void HomeCardImageSet_IsUniqueAndStableForDate_AndChangesAcrossDates()
+    {
+        var first = WorkoutTexts.HomeCardImageSet(new DateOnly(2026, 12, 20), 5);
+        var sameDay = WorkoutTexts.HomeCardImageSet(new DateOnly(2026, 12, 20), 5);
+        var nextDay = WorkoutTexts.HomeCardImageSet(new DateOnly(2026, 12, 21), 5);
+
+        Assert.That(first, Has.Length.EqualTo(5));
+        Assert.That(first.Distinct().Count(), Is.EqualTo(5));
+        Assert.That(sameDay, Is.EqualTo(first));
+        Assert.That(nextDay, Is.Not.EqualTo(first));
+    }
+
     private readonly WorkoutTexts _texts = new();
 
     [SetUp]
