@@ -1337,6 +1337,10 @@
     <value>Mga transition ng suntok sa Muay Thai</value>
     <comment>Name of the authored Muay Thai workout in the Workouts list, describing strike transitions. ccw-localization-max-chars: 55</comment>
   </data>
+  <data name="WorkoutNameFourLevelOverload" xml:space="preserve">
+    <value>Apat-na Antas na Overload</value>
+    <comment>Name of the advanced authored kickboxing workout in the Workouts list, named after its four-level attack progression. ccw-localization-max-chars: 50</comment>
+  </data>
   <data name="WorkoutGeneratedAtFormat" xml:space="preserve">
     <value>Ginawa: {0}</value>
   </data>

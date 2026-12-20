@@ -206,6 +206,7 @@ public static class AppResources
     public static string WorkoutNameBoxingCombinations => Get(nameof(WorkoutNameBoxingCombinations));
     public static string WorkoutNameKickboxingTransitions => Get(nameof(WorkoutNameKickboxingTransitions));
     public static string WorkoutNameMuayThaiTransitions => Get(nameof(WorkoutNameMuayThaiTransitions));
+    public static string WorkoutNameFourLevelOverload => Get(nameof(WorkoutNameFourLevelOverload));
     public static string ActiveWorkoutTitle => Get(nameof(ActiveWorkoutTitle));
 
     // ═══ Workouts, favorites and history ═══
