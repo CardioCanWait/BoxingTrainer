@@ -73,6 +73,7 @@
                 <Label Text="{x:Static res:AppResources.HomeGoalsHeading}" Style="{StaticResource FormSectionHeading}" />
                 <!-- A grid, so every card is measured at the width it is drawn with and its description is never cut off. -->
                 <Grid BindableLayout.ItemsSource="{Binding GoalCards}" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                      HorizontalOptions="Center" MaximumWidthRequest="368"
                       ColumnSpacing="{StaticResource SpacingMd}" RowSpacing="{StaticResource SpacingMd}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="wk:GoalCard">
