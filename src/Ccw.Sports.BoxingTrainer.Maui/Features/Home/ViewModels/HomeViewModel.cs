@@ -42,6 +42,9 @@ public partial class HomeViewModel(DailyHomeWorkoutProposalService proposals, Wo
     [ObservableProperty]
     private string cardSummary = string.Empty;
 
+    [ObservableProperty]
+    private string heroImage = string.Empty;
+
     [RelayCommand]
     private async Task LoadAsync()
     {
@@ -56,13 +59,13 @@ public partial class HomeViewModel(DailyHomeWorkoutProposalService proposals, Wo
             }
 
             _plan = daily.Plans[0];
+            var images = WorkoutTexts.HomeCardImageSet(daily.LocalDate, daily.Plans.Count);
+            HeroImage = images[0];
             var card = texts.CreateProposalHeroCard(_plan);
             CardTitle = card.Title;
             CardSummary = card.Subtitle;
             HasRecommendation = true;
-            LoadProposalCards(daily.Plans.Count >= PureDailyHomeWorkoutProposals.ProposalCount
-                ? daily.Plans.Skip(1)
-                : daily.Plans);
+            LoadProposalCards(daily.Plans.Skip(1).ToArray(), images.Skip(1).ToArray());
         }
         catch (Exception exception)
         {
@@ -82,12 +85,12 @@ public partial class HomeViewModel(DailyHomeWorkoutProposalService proposals, Wo
     }
 
     /// <summary>Shows the remaining daily proposals in the compact Home card grid.</summary>
-    private void LoadProposalCards(IEnumerable<WorkoutPlan> plans)
+    private void LoadProposalCards(IReadOnlyList<WorkoutPlan> plans, IReadOnlyList<string> images)
     {
         GoalCards.Clear();
-        foreach (var plan in plans.Take(4))
+        for (var index = 0; index < Math.Min(plans.Count, images.Count); index++)
         {
-            GoalCards.Add(texts.CreateProposalCard(plan, GoalCards.Count));
+            GoalCards.Add(texts.CreateProposalCard(plans[index], index, images[index]));
         }
 
         HasGoalCards = GoalCards.Count > 0;

@@ -7,6 +7,7 @@ using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Favorites;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Home;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Language;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Techniques;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
@@ -20,6 +21,11 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 /// </summary>
 public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
 {
+    private static readonly string[] HomeCardImages =
+    [
+        "goal_technique.jpg", "goal_high_intensity.jpg", "goal_oxygen.jpg", "goal_coordination.jpg",
+        "goal_young_athlete.png", "goal_veteran_athlete.png", "goal_black_athlete.png", "goal_white_athlete.png",
+    ];
     /// <summary>The user's saved stance, by which technique names say left and right.</summary>
     public FighterStance Stance => fighterStance?.Handle(new GetFighterStanceQuery()) ?? FighterStance.Orthodox;
 
@@ -145,11 +151,15 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     };
 
     /// <summary>Builds a localized compact card for a curated workout or template proposal.</summary>
-    public GoalCard CreateProposalCard(WorkoutPlan plan, int position)
+    public GoalCard CreateProposalCard(WorkoutPlan plan, int position, string? image = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return new GoalCard(ObjectiveName(plan.Objective), FocusDescription(plan.Objective), SportSummary(plan), GoalImage(plan.Objective), plan, position);
+        return new GoalCard(ObjectiveName(plan.Objective), FocusDescription(plan.Objective), SportSummary(plan), image ?? GoalImage(plan.Objective), plan, position);
     }
+
+    /// <summary>Returns a daily stable randomized sequence of distinct photographs for all visible Home workout cards.</summary>
+    public static IReadOnlyList<string> HomeCardImageSet(DateOnly localDate, int count) =>
+        PureHomeCardImageSelection.Select(HomeCardImages, localDate, count);
 
     /// <summary>Builds the localized hero card for a curated workout or template proposal.</summary>
     public WorkoutCard CreateProposalHeroCard(WorkoutPlan plan)

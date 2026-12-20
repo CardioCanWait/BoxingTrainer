@@ -22,7 +22,7 @@
                     <TapGestureRecognizer usage:UsageTelemetry.ActionId="home_page.open_recommended_sheet" Command="{Binding OpenSheetCommand}" />
                 </Border.GestureRecognizers>
                 <Grid MinimumHeightRequest="{StaticResource HeroImageHeight}">
-                <Image Source="boxing_hero.jpg" Style="{StaticResource HeroImage}" />
+                <Image Source="{Binding HeroImage}" Style="{StaticResource HeroImage}" />
                 <BoxView Style="{StaticResource HeroOverlay}" />
                 <BoxView Style="{StaticResource HeroBottomFade}" />
                 <VerticalStackLayout Padding="16,12,16,16"

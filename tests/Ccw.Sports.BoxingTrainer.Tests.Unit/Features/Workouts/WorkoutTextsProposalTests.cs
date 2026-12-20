@@ -3,6 +3,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Home;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using NUnit.Framework;
 using static Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts.WorkoutPlanFixtures;
@@ -13,6 +14,27 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 [TestFixture]
 public sealed class WorkoutTextsProposalTests
 {
+    [Test]
+    public void HomeCardImageSet_IsUniqueAndStableForDate_AndChangesAcrossDates()
+    {
+        var date = new DateOnly(2026, 12, 20);
+        var pool = WorkoutTexts.HomeCardImageSet(date, 8);
+        var first = WorkoutTexts.HomeCardImageSet(date, 5);
+        var sameDay = WorkoutTexts.HomeCardImageSet(date, 5);
+        var nextDay = WorkoutTexts.HomeCardImageSet(date.AddDays(1), 5);
+
+        Assert.That(pool, Is.EquivalentTo(new[]
+        {
+            "goal_technique.jpg", "goal_high_intensity.jpg", "goal_oxygen.jpg", "goal_coordination.jpg",
+            "goal_young_athlete.png", "goal_veteran_athlete.png", "goal_black_athlete.png", "goal_white_athlete.png",
+        }));
+        Assert.That(first, Has.Length.EqualTo(5));
+        Assert.That(first.Distinct().Count(), Is.EqualTo(5));
+        Assert.That(sameDay, Is.EqualTo(first));
+        Assert.That(nextDay, Is.Not.EqualTo(first));
+        Assert.That(first, Is.All.Matches<string>(image => image.EndsWith(".jpg", StringComparison.Ordinal) || image.EndsWith(".png", StringComparison.Ordinal)));
+    }
+
     private readonly WorkoutTexts _texts = new();
 
     [SetUp]
