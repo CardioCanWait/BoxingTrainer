@@ -187,8 +187,21 @@ public sealed class BoxingTrainerDataContractTests
             (["jab", "cross"], 3),
             (["jab", "cross", "lead-middle-kick"], 3),
             (["jab", "cross", "lead-middle-kick", "cross", "lead-hook"], 2),
-            (["jab", "cross", "lead-middle-kick", "cross", "lead-hook", "lead-knee"], 2),
+            (["jab", "cross", "lead-middle-kick", "cross", "lead-hook", "rear-knee"], 2),
         ]);
+
+        var overload = workouts.Single(workout => workout.Plan.Id == "kickboxing-four-level-overload").Plan;
+        foreach (var round in overload.Rounds)
+        {
+            AssertCallRun(round.Drills, ["jab", "cross"], 2);
+            AssertCallRun(round.Drills, ["jab", "cross", "lead-hook", "rear-low-kick"], 3);
+            AssertCallRun(round.Drills, ["jab", "cross", "lead-hook", "rear-low-kick", "cross"], 3);
+            AssertCallRun(round.Drills, ["jab", "cross", "lead-hook", "rear-low-kick", "cross", "lead-uppercut"], 3);
+            AssertCallRun(round.Drills, ["jab", "cross", "lead-hook", "rear-low-kick", "cross", "lead-uppercut", "rear-high-kick"], 2);
+            Assert.That(round.Drills.Any(drill => drill.Techniques.Select(technique => technique.TechniqueId)
+                .SequenceEqual(["jab", "cross", "lead-hook"])), Is.False,
+                $"{overload.Id}/{round.Id} follows the approved 2, 4, 5, 6, 7-strike ladder");
+        }
     }
 
     private static void AssertOwnerScript(WorkoutPlan plan, (string[] Techniques, int Repetitions)[] expected)
@@ -197,21 +210,41 @@ public sealed class BoxingTrainerDataContractTests
             .Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination)
             .Select(drill => drill.Techniques.Select(technique => technique.TechniqueId).ToArray())
             .ToArray();
-        var callIndex = 0;
-        foreach (var (techniques, repetitions) in expected)
-        {
-            for (var repetition = 0; repetition < repetitions; repetition++)
-            {
-                while (callIndex < calls.Length && !calls[callIndex].SequenceEqual(techniques))
-                {
-                    callIndex++;
-                }
+        var expectedCalls = expected.SelectMany(stage => Enumerable.Repeat(stage.Techniques, stage.Repetitions)).ToArray();
+        Assert.That(FindExactRun(calls, expectedCalls), Is.GreaterThanOrEqualTo(0),
+            $"{plan.Id} contains the exact contiguous owner script with its authored repetitions");
+    }
 
-                Assert.That(callIndex, Is.LessThan(calls.Length),
-                    $"{plan.Id} contains {repetitions} ordered calls of {string.Join(" → ", techniques)}");
-                callIndex++;
+    private static void AssertCallRun(IReadOnlyList<DrillPlan> drills, string[] techniques, int repetitions)
+    {
+        var calls = drills.Where(drill => drill.ExecutionMode == DrillExecutionMode.CalledCombination)
+            .Select(drill => drill.Techniques.Select(technique => technique.TechniqueId).ToArray()).ToArray();
+        var expectedCalls = Enumerable.Repeat(techniques, repetitions).ToArray();
+        Assert.That(FindExactRun(calls, expectedCalls), Is.GreaterThanOrEqualTo(0),
+            $"Expected exactly {repetitions} contiguous calls of {string.Join(" → ", techniques)}");
+    }
+
+    private static int FindExactRun(IReadOnlyList<string[]> calls, IReadOnlyList<string[]> expected)
+    {
+        for (var candidate = 0; candidate + expected.Count <= calls.Count; candidate++)
+        {
+            var matches = true;
+            for (var index = 0; index < expected.Count; index++)
+            {
+                if (!calls[candidate + index].SequenceEqual(expected[index]))
+                {
+                    matches = false;
+                    break;
+                }
+            }
+
+            if (matches)
+            {
+                return candidate;
             }
         }
+
+        return -1;
     }
 
     [Test]
