@@ -17,11 +17,17 @@ public sealed class WorkoutTextsProposalTests
     [Test]
     public void HomeCardImageSet_IsUniqueAndStableForDate_AndChangesAcrossDates()
     {
-        string[] pool = ["a.jpg", "b.jpg", "c.png", "d.png", "e.jpg", "f.jpg", "g.png", "h.png"];
-        var first = PureHomeCardImageSelection.Select(pool, new DateOnly(2026, 12, 20), 5);
-        var sameDay = PureHomeCardImageSelection.Select(pool, new DateOnly(2026, 12, 20), 5);
-        var nextDay = PureHomeCardImageSelection.Select(pool, new DateOnly(2026, 12, 21), 5);
+        var date = new DateOnly(2026, 12, 20);
+        var pool = WorkoutTexts.HomeCardImageSet(date, 8);
+        var first = WorkoutTexts.HomeCardImageSet(date, 5);
+        var sameDay = WorkoutTexts.HomeCardImageSet(date, 5);
+        var nextDay = WorkoutTexts.HomeCardImageSet(date.AddDays(1), 5);
 
+        Assert.That(pool, Is.EquivalentTo(new[]
+        {
+            "goal_technique.jpg", "goal_high_intensity.jpg", "goal_oxygen.jpg", "goal_coordination.jpg",
+            "goal_young_athlete.png", "goal_veteran_athlete.png", "goal_black_athlete.png", "goal_white_athlete.png",
+        }));
         Assert.That(first, Has.Length.EqualTo(5));
         Assert.That(first.Distinct().Count(), Is.EqualTo(5));
         Assert.That(sameDay, Is.EqualTo(first));
