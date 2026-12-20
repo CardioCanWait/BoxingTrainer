@@ -3,6 +3,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Home;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using NUnit.Framework;
 using static Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts.WorkoutPlanFixtures;
@@ -16,9 +17,10 @@ public sealed class WorkoutTextsProposalTests
     [Test]
     public void HomeCardImageSet_IsUniqueAndStableForDate_AndChangesAcrossDates()
     {
-        var first = WorkoutTexts.HomeCardImageSet(new DateOnly(2026, 12, 20), 5);
-        var sameDay = WorkoutTexts.HomeCardImageSet(new DateOnly(2026, 12, 20), 5);
-        var nextDay = WorkoutTexts.HomeCardImageSet(new DateOnly(2026, 12, 21), 5);
+        string[] pool = ["a.jpg", "b.jpg", "c.png", "d.png", "e.jpg", "f.jpg", "g.png", "h.png"];
+        var first = PureHomeCardImageSelection.Select(pool, new DateOnly(2026, 12, 20), 5);
+        var sameDay = PureHomeCardImageSelection.Select(pool, new DateOnly(2026, 12, 20), 5);
+        var nextDay = PureHomeCardImageSelection.Select(pool, new DateOnly(2026, 12, 21), 5);
 
         Assert.That(first, Has.Length.EqualTo(5));
         Assert.That(first.Distinct().Count(), Is.EqualTo(5));

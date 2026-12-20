@@ -7,6 +7,7 @@ using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Favorites;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Home;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Language;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Techniques;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
@@ -157,21 +158,8 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     }
 
     /// <summary>Returns a daily stable randomized sequence of distinct photographs for all visible Home workout cards.</summary>
-    public static IReadOnlyList<string> HomeCardImageSet(DateOnly localDate, int count)
-    {
-        if (count < 0 || count > HomeCardImages.Length) throw new ArgumentOutOfRangeException(nameof(count));
-        var images = (string[])HomeCardImages.Clone();
-        var state = unchecked((uint)localDate.DayNumber) + 0x9E3779B9u;
-        for (var index = images.Length - 1; index > 0; index--)
-        {
-            state ^= state << 13;
-            state ^= state >> 17;
-            state ^= state << 5;
-            var other = (int)(state % (uint)(index + 1));
-            (images[index], images[other]) = (images[other], images[index]);
-        }
-        return images.Take(count).ToArray();
-    }
+    public static IReadOnlyList<string> HomeCardImageSet(DateOnly localDate, int count) =>
+        PureHomeCardImageSelection.Select(HomeCardImages, localDate, count);
 
     /// <summary>Builds the localized hero card for a curated workout or template proposal.</summary>
     public WorkoutCard CreateProposalHeroCard(WorkoutPlan plan)

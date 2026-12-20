@@ -60,7 +60,7 @@ public sealed class StartWorkoutEntryPointTests
         var preferences = Preferences();
         var catalog = new WorkoutCatalogService(preferences, Planning(), AdaptationFixtures.Service());
         var proposals = new DailyHomeWorkoutProposalService(curated, catalog, preferences, clock);
-        return new HomeViewModel(proposals, new WorkoutTexts(), _launcher, _sheet, _navigation, Substitute.For<IAppLogger>(), time ?? TimeProvider.System);
+        return new HomeViewModel(proposals, new WorkoutTexts(), _launcher, _sheet, _navigation, Substitute.For<IAppLogger>());
     }
 
     private static FavoriteWorkoutsService NewFavorites() => TestFavoriteWorkouts.Service(new InMemoryFavoriteWorkoutsPort(), new MutableClock(DateTimeOffset.UnixEpoch));

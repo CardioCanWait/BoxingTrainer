@@ -46,6 +46,6 @@ public sealed class DailyHomeWorkoutProposalService(
             plans.Add(await catalog.Handle(new PlanTemplateWorkoutQuery(candidate.TemplateId!, candidate.Sport, seed), ct).ConfigureAwait(false));
         }
 
-        return new DailyHomeWorkoutProposals(plans);
+        return new DailyHomeWorkoutProposals(plans, localDate);
     }
 }
