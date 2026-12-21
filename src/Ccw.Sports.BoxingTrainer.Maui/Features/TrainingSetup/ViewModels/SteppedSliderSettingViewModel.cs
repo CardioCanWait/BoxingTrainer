@@ -1,12 +1,13 @@
 using Ccw.Foundation.Logging.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 
 /// <summary>
 /// Shared behavior of a saved whole-number setting edited with a stepped slider: the smooth thumb position, snapping to the nearest supported step through the supplied normalizer,
 /// saving through the supplied delegate and restoring the stored value when saving fails. Concrete settings (<see cref="CommandSpacingViewModel"/>, <see cref="VoiceSpeedViewModel"/>)
-/// supply the application service delegates and expose the value and its description under their own binding names, raised from <see cref="NotifyValueProperties"/>, and declare the <c>[RelayCommand]</c> methods that call <see cref="Reload"/> and <see cref="SnapToSaved"/>.
+/// supply the application service delegates and expose the value and its description under their own binding names, raised from <see cref="NotifyValueProperties"/>, while inheriting the shared load and snap commands.
 /// </summary>
 public abstract partial class SteppedSliderSettingViewModel : ObservableObject
 {
@@ -86,8 +87,9 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     /// <summary>Raises change notifications for the value and description properties the concrete setting exposes.</summary>
     protected abstract void NotifyValueProperties();
 
-    /// <summary>Reloads the saved value; the concrete view model exposes it as its <c>LoadCommand</c> for the settings page that opens.</summary>
-    protected void Reload()
+    /// <summary>Reloads the saved value when a settings page opens; the generated command is inherited by each concrete setting view model.</summary>
+    [RelayCommand]
+    private void Load()
     {
         HasSaveFailed = false;
         _value = _load();
@@ -96,6 +98,7 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
         OnPropertyChanged(nameof(SliderPosition));
     }
 
-    /// <summary>Snaps the slider thumb to the last successfully saved step; the concrete view model exposes it as its <c>SnapCommand</c>.</summary>
-    protected void SnapToSaved() => SliderPosition = _value;
+    /// <summary>Snaps the slider thumb to the last successfully saved step; the generated command is inherited by each concrete setting view model.</summary>
+    [RelayCommand]
+    private void Snap() => SliderPosition = _value;
 }
