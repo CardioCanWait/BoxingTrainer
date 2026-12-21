@@ -7,8 +7,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
-    <PackageReference Include="CardioCanWait.Foundation.Ads.Maui" Version="1.92.20126" />
-    <PackageReference Include="CardioCanWait.Foundation.Notifications.Shiny.Android" Version="1.92.20126" />
+    <PackageReference Include="CardioCanWait.Foundation.Ads.Maui" Version="1.93.21126" />
+    <PackageReference Include="CardioCanWait.Foundation.Notifications.Shiny.Android" Version="1.93.21126" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.CompositionRoot\Ccw.Sports.BoxingTrainer.CompositionRoot.csproj" />
@@ -16,35 +16,35 @@
   </ItemGroup>
   <!-- ARTIFACT BUILD CONDITIONALS: native provider variants selected by store and ads mode. -->
   <ItemGroup Condition="'$(CcwStoreFlavor)' != 'Huawei'">
-    <PackageReference Include="CardioCanWait.Foundation.Notifications.Shiny" Version="1.92.20126" />
+    <PackageReference Include="CardioCanWait.Foundation.Notifications.Shiny" Version="1.93.21126" />
   </ItemGroup>
   <ItemGroup Condition="'$(CcwStoreFlavor)' == 'Google'">
-    <PackageReference Include="CardioCanWait.Foundation.Review.Google" Version="1.92.20126" />
+    <PackageReference Include="CardioCanWait.Foundation.Review.Google" Version="1.93.21126" />
   </ItemGroup>
   <ItemGroup Condition="'$(CcwStoreFlavor)' == 'Samsung'">
-    <PackageReference Include="CardioCanWait.Foundation.Review.Samsung" Version="1.92.20126" />
+    <PackageReference Include="CardioCanWait.Foundation.Review.Samsung" Version="1.93.21126" />
   </ItemGroup>
   <ItemGroup Condition="'$(CcwStoreFlavor)' == 'Huawei'">
-    <PackageReference Include="CardioCanWait.Foundation.Review.Huawei" Version="1.92.20126" />
-    <PackageReference Include="CardioCanWait.Foundation.Review.Huawei.Android" Version="1.92.20126" />
-    <PackageReference Include="CardioCanWait.Foundation.RemoteConfig.Huawei.Android" Version="1.92.20126" />
+    <PackageReference Include="CardioCanWait.Foundation.Review.Huawei" Version="1.93.21126" />
+    <PackageReference Include="CardioCanWait.Foundation.Review.Huawei.Android" Version="1.93.21126" />
+    <PackageReference Include="CardioCanWait.Foundation.RemoteConfig.Huawei.Android" Version="1.93.21126" />
   </ItemGroup>
   <ItemGroup Condition="'$(CcwStoreFlavor)' == 'Google' Or '$(CcwStoreFlavor)' == 'Samsung'">
-    <PackageReference Include="CardioCanWait.Foundation.AppCheck.Firebase.Android" Version="1.92.20126" />
+    <PackageReference Include="CardioCanWait.Foundation.AppCheck.Firebase.Android" Version="1.93.21126" />
   </ItemGroup>
   <ItemGroup Condition="'$(CcwAdsMode)' == 'Huawei' And '$(CcwStoreFlavor)' == 'Huawei'">
-    <PackageReference Include="CardioCanWait.Foundation.Ads.Huawei" Version="1.92.20126" />
-    <PackageReference Include="CardioCanWait.Foundation.Consent.Huawei" Version="1.92.20126" />
-    <PackageReference Include="CardioCanWait.Foundation.Consent.Huawei.Android" Version="1.92.20126" />
-    <PackageReference Include="CardioCanWait.Foundation.Telemetry.Sentry.Android" Version="1.92.20126" />
+    <PackageReference Include="CardioCanWait.Foundation.Ads.Huawei" Version="1.93.21126" />
+    <PackageReference Include="CardioCanWait.Foundation.Consent.Huawei" Version="1.93.21126" />
+    <PackageReference Include="CardioCanWait.Foundation.Consent.Huawei.Android" Version="1.93.21126" />
+    <PackageReference Include="CardioCanWait.Foundation.Telemetry.Sentry.Android" Version="1.93.21126" />
     <!-- Sentry.Bindings.Android brings Lifecycle.Common.Java8 2.9.2.1, out of range of the Lifecycle 2.11.0.1 baseline MAUI resolves (NU1608); align it. -->
     <PackageReference Include="Xamarin.AndroidX.Lifecycle.Common.Java8" Version="2.11.0.1" />
   </ItemGroup>
   <ItemGroup Condition="'$(CcwAdsMode)' == 'AdMob' And ('$(CcwStoreFlavor)' == 'Google' Or '$(CcwStoreFlavor)' == 'Samsung')">
-    <PackageReference Include="CardioCanWait.Foundation.Ads.AdMob" Version="1.92.20126" />
-    <PackageReference Include="CardioCanWait.Foundation.Ads.AdMob.Android" Version="1.92.20126" />
-    <PackageReference Include="CardioCanWait.Foundation.Consent.Ump.Android" Version="1.92.20126" />
-    <PackageReference Include="CardioCanWait.Foundation.Telemetry.Firebase.Android" Version="1.92.20126" />
-    <PackageReference Include="CardioCanWait.Foundation.RemoteConfig.Firebase.Android" Version="1.92.20126" />
+    <PackageReference Include="CardioCanWait.Foundation.Ads.AdMob" Version="1.93.21126" />
+    <PackageReference Include="CardioCanWait.Foundation.Ads.AdMob.Android" Version="1.93.21126" />
+    <PackageReference Include="CardioCanWait.Foundation.Consent.Ump.Android" Version="1.93.21126" />
+    <PackageReference Include="CardioCanWait.Foundation.Telemetry.Firebase.Android" Version="1.93.21126" />
+    <PackageReference Include="CardioCanWait.Foundation.RemoteConfig.Firebase.Android" Version="1.93.21126" />
   </ItemGroup>
 </Project>
