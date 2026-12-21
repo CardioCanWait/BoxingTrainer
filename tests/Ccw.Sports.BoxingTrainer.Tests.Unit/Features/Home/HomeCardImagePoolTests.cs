@@ -93,7 +93,7 @@ public sealed class HomeCardImagePoolTests
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {
-            if (File.Exists(Path.Combine(directory.FullName, "AGENTS.architecture.md")))
+            if (File.Exists(Path.Combine(directory.FullName, "Ccw.Sports.BoxingTrainer.sln")))
             {
                 return directory.FullName;
             }
