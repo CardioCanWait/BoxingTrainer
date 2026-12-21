@@ -51,7 +51,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "spec-driven-dev", "spec-dri
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{05D46C38-FB97-46CA-8D52-4E259EF75247}"
 	ProjectSection(SolutionItems) = preProject
-		AGENTS.architecture.md = AGENTS.architecture.md
 		AGENTS.md = AGENTS.md
 		Directory.Build.props = Directory.Build.props
 		global.json = global.json
