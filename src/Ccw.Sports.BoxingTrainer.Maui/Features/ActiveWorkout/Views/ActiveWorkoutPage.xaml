@@ -6,6 +6,7 @@
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels"
              xmlns:views="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.Views"
              xmlns:exec="clr-namespace:Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;assembly=Ccw.Sports.BoxingTrainer.Primitives"
+             xmlns:root="clr-namespace:Ccw.Sports.BoxingTrainer.CompositionRoot;assembly=Ccw.Sports.BoxingTrainer.CompositionRoot"
              xmlns:ads="clr-namespace:Ccw.Foundation.Ads.Maui;assembly=Ccw.Foundation.Ads.Maui"
              x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.Views.ActiveWorkoutPage"
              x:DataType="vm:ActiveWorkoutViewModel"
@@ -130,7 +131,7 @@
             <Button usage:UsageTelemetry.ActionId="active_workout_page.pause_or_resume" Text="{Binding PauseResumeText}" Command="{Binding PauseOrResumeCommand}" Style="{StaticResource LargeButton}" />
             <Button usage:UsageTelemetry.ActionId="active_workout_page.skip" Grid.Column="1" Text="{Binding SkipText}" Command="{Binding SkipCommand}" IsEnabled="{Binding CanSkip}" Style="{StaticResource SecondaryButton}" />
         </Grid>
-        <ads:AdBannerView Grid.Row="2" SlotKey="workout_rest_banner" IsVisible="{Binding CanShowRestBanner}" HorizontalOptions="Center" VerticalOptions="End" />
+        <ads:AdBannerView Grid.Row="2" SlotKey="{x:Static root:AdSlots.WorkoutRest}" IsVisible="{Binding CanShowRestBanner}" HorizontalOptions="Center" VerticalOptions="End" />
     </Grid>
     </Grid>
 </ContentPage>

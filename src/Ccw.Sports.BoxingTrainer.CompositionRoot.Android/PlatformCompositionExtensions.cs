@@ -252,12 +252,12 @@ public static class PlatformCompositionExtensions
                 Configuration.AdMobAdIds.AppId,
                 InterstitialUnitIds: new Dictionary<string, string>
                 {
-                    ["support"] = Configuration.AdMobAdIds.Interstitial,
-                    ["workout.complete"] = Configuration.AdMobAdIds.WorkoutCompleteInterstitial
+                    [Ccw.Sports.BoxingTrainer.CompositionRoot.AdSlots.Support] = Configuration.AdMobAdIds.Interstitial,
+                    [Ccw.Sports.BoxingTrainer.CompositionRoot.AdSlots.WorkoutComplete] = Configuration.AdMobAdIds.WorkoutCompleteInterstitial
                 },
                 BannerUnitIds: new Dictionary<string, string>
                 {
-                    [Configuration.AdMobAdIds.Slots.WorkoutRest] = Configuration.AdMobAdIds.WorkoutRestBanner
+                    [Ccw.Sports.BoxingTrainer.CompositionRoot.AdSlots.WorkoutRest] = Configuration.AdMobAdIds.WorkoutRestBanner
                 }));
 #elif CCW_ADS_HUAWEI
         Ccw.Foundation.Ads.Huawei.HuaweiAdsCompositionExtensions.AddHuaweiAds(services,
@@ -265,7 +265,7 @@ public static class PlatformCompositionExtensions
                 Configuration.HuaweiAdsIds.AppId,
                 InterstitialUnitIds: new Dictionary<string, string>
                 {
-                    ["support"] = Configuration.HuaweiAdsIds.Interstitial
+                    [Ccw.Sports.BoxingTrainer.CompositionRoot.AdSlots.Support] = Configuration.HuaweiAdsIds.Interstitial
                 },
                 TagForChildProtection: false,
                 TagForUnderAgeOfPromise: false));

@@ -11,11 +11,4 @@ internal static class AdMobAdIds
     internal static string WidgetUnlockRewarded => IosBuildConfiguration.GetRequiredString("CcwAdMobRewarded");
     internal static string WidgetSettingsBanner => IosBuildConfiguration.GetRequiredString("CcwAdMobBanner");
     internal static string WorkoutRestBanner => IosBuildConfiguration.GetRequiredString("CcwAdMobRestBanner");
-
-    /// <summary>Shares the banner slot key with the Widget Settings view registration.</summary>
-    internal static class Slots
-    {
-        internal const string WidgetSettings = "widget_settings_banner";
-        internal const string WorkoutRest = "workout_rest_banner";
-    }
 }

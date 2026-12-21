@@ -2,6 +2,7 @@ using System.Globalization;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui;
+using Ccw.Sports.BoxingTrainer.CompositionRoot;
 using Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
@@ -260,9 +261,9 @@ public sealed class ActiveWorkoutViewModelControlTests : ActiveWorkoutViewModelT
     public async Task WorkoutCompletion_ShowsPreparedInterstitialBeforeExposingSummary()
     {
         var ads = Substitute.For<IAdRegistry>();
-        ads.PrepareAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
+        ads.PrepareAsync(AdSlots.WorkoutComplete, Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
         var summaryWasVisibleWhenAdShown = true;
-        ads.ShowAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>())
+        ads.ShowAsync(AdSlots.WorkoutComplete, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>())
             .Returns(_ =>
             {
                 summaryWasVisibleWhenAdShown = _sut.Summary is not null || _sut.IsFinished;
@@ -273,7 +274,7 @@ public sealed class ActiveWorkoutViewModelControlTests : ActiveWorkoutViewModelT
 
         await Finish(load);
 
-        await ads.Received(1).ShowAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>());
+        await ads.Received(1).ShowAsync(AdSlots.WorkoutComplete, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>());
         Assert.That(summaryWasVisibleWhenAdShown, Is.False);
         Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
     }
@@ -282,7 +283,7 @@ public sealed class ActiveWorkoutViewModelControlTests : ActiveWorkoutViewModelT
     public async Task UserEndedWorkout_DoesNotShowWorkoutCompletionInterstitial()
     {
         var ads = Substitute.For<IAdRegistry>();
-        ads.PrepareAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
+        ads.PrepareAsync(AdSlots.WorkoutComplete, Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
         _sut = CreateViewModel(ads);
         _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
         var load = await StartAsync();
@@ -291,14 +292,14 @@ public sealed class ActiveWorkoutViewModelControlTests : ActiveWorkoutViewModelT
         await Finish(load);
 
         Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Interrupted));
-        await ads.DidNotReceive().ShowAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>());
+        await ads.DidNotReceive().ShowAsync(AdSlots.WorkoutComplete, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>());
     }
 
     [Test]
     public async Task WorkoutCompletion_WhenInterstitialIsNotPreparedStillShowsSummary()
     {
         var ads = Substitute.For<IAdRegistry>();
-        ads.PrepareAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, Arg.Any<CancellationToken>()).Returns(Task.FromResult(false));
+        ads.PrepareAsync(AdSlots.WorkoutComplete, Arg.Any<CancellationToken>()).Returns(Task.FromResult(false));
         _sut = CreateViewModel(ads);
         var load = await StartAsync();
 
@@ -306,14 +307,14 @@ public sealed class ActiveWorkoutViewModelControlTests : ActiveWorkoutViewModelT
 
         Assert.That(_sut.IsFinished, Is.True);
         Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
-        await ads.DidNotReceive().ShowAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>());
+        await ads.DidNotReceive().ShowAsync(AdSlots.WorkoutComplete, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>());
     }
 
     [Test]
     public async Task WorkoutCompletion_WhenInterstitialPreparationThrowsStillShowsSummary()
     {
         var ads = Substitute.For<IAdRegistry>();
-        ads.PrepareAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, Arg.Any<CancellationToken>())
+        ads.PrepareAsync(AdSlots.WorkoutComplete, Arg.Any<CancellationToken>())
             .Returns<Task<bool>>(_ => throw new InvalidOperationException("Ad unavailable"));
         _sut = CreateViewModel(ads);
         var load = await StartAsync();
@@ -322,15 +323,15 @@ public sealed class ActiveWorkoutViewModelControlTests : ActiveWorkoutViewModelT
 
         Assert.That(_sut.IsFinished, Is.True);
         Assert.That(_sut.Summary!.FinalState, Is.EqualTo(WorkoutExecutionState.Completed));
-        await ads.DidNotReceive().ShowAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>());
+        await ads.DidNotReceive().ShowAsync(AdSlots.WorkoutComplete, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>());
     }
 
     [Test]
     public async Task WorkoutCompletion_WhenShowingInterstitialThrowsStillShowsSummary()
     {
         var ads = Substitute.For<IAdRegistry>();
-        ads.PrepareAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
-        ads.ShowAsync(ActiveWorkoutViewModel.WorkoutCompletionAdSlot, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>())
+        ads.PrepareAsync(AdSlots.WorkoutComplete, Arg.Any<CancellationToken>()).Returns(Task.FromResult(true));
+        ads.ShowAsync(AdSlots.WorkoutComplete, AdRequestOrigin.Unsolicited, Arg.Any<CancellationToken>())
             .Returns<Task<AdRequestResult>>(_ => throw new InvalidOperationException("Ad unavailable"));
         _sut = CreateViewModel(ads);
         var load = await StartAsync();

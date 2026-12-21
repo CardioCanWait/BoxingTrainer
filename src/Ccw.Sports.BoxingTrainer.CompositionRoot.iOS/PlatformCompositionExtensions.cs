@@ -114,12 +114,12 @@ public static class PlatformCompositionExtensions
                 Configuration.AdMobAdIds.AppId,
                 InterstitialUnitIds: new Dictionary<string, string>
                 {
-                    ["support"] = Configuration.AdMobAdIds.Interstitial,
-                    ["workout.complete"] = Configuration.AdMobAdIds.WorkoutCompleteInterstitial
+                    [Ccw.Sports.BoxingTrainer.CompositionRoot.AdSlots.Support] = Configuration.AdMobAdIds.Interstitial,
+                    [Ccw.Sports.BoxingTrainer.CompositionRoot.AdSlots.WorkoutComplete] = Configuration.AdMobAdIds.WorkoutCompleteInterstitial
                 },
                 BannerUnitIds: new Dictionary<string, string>
                 {
-                    [Configuration.AdMobAdIds.Slots.WorkoutRest] = Configuration.AdMobAdIds.WorkoutRestBanner
+                    [Ccw.Sports.BoxingTrainer.CompositionRoot.AdSlots.WorkoutRest] = Configuration.AdMobAdIds.WorkoutRestBanner
                 }));
 #endif
 #endif
