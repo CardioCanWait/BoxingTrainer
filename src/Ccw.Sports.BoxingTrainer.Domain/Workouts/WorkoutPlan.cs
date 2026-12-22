@@ -11,6 +11,12 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Workouts;
 /// </summary>
 public sealed record WorkoutPlan : IEquatable<WorkoutPlan>
 {
+    /// <summary>
+    /// <see cref="GeneratorVersion"/> of a hand-authored workout. Such a plan is accepted and played as written: the coaching rules of
+    /// generated workouts do not apply to it.
+    /// </summary>
+    public const string AuthoredGeneratorVersion = "authored-1";
+
     /// <summary>Creates a validated workout.</summary>
     /// <param name="id">Workout identifier.</param>
     /// <param name="sport">Combat sport.</param>
@@ -109,6 +115,9 @@ public sealed record WorkoutPlan : IEquatable<WorkoutPlan>
 
     /// <summary>Generator version, if generated.</summary>
     public string? GeneratorVersion { get; }
+
+    /// <summary>Whether the workout was authored by hand (see <see cref="AuthoredGeneratorVersion"/>).</summary>
+    public bool IsAuthored => string.Equals(GeneratorVersion, AuthoredGeneratorVersion, StringComparison.Ordinal);
 
     /// <summary>Rule-set version, if generated.</summary>
     public string? RuleSetVersion { get; }

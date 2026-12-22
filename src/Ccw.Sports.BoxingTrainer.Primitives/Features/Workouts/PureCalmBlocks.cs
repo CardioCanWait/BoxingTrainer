@@ -11,7 +11,8 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 /// the same while the draw does (a workout that can still be continued is rebuilt exactly). A cool-down is planned again only when it is not made of its own
 /// exercises or does not last exactly as long as they do (stored with time for announcements); the training rounds are untouched. A changed plan gets a marked id naming its new exercises, so a checkpoint is only resumed on exactly the blocks
 /// it was saved for; <see cref="PureOptionalBlocks.SourceId"/> gives the original id back. Applied when the Start Workout pop-up opens and when a workout is started
-/// without it, before the optional blocks are left out. Pure and deterministic.
+/// without it, before the optional blocks are left out. Authored plans (<see cref="WorkoutPlan.IsAuthored"/>) keep their blocks as written,
+/// so their warm-up does not change between draws and warm-up exclusions do not apply to them. Pure and deterministic.
 /// </summary>
 public static class PureCalmBlocks
 {
@@ -27,7 +28,7 @@ public static class PureCalmBlocks
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(excludedTechniqueIds);
         var oldCoolDown = plan.CoolDown is { } c && !(HoldsOnly(c, TechniqueCategory.CoolDown) && LastsItsExercises(c)) ? c : null;
-        if (plan.WarmUp is null && oldCoolDown is null)
+        if (plan.IsAuthored || (plan.WarmUp is null && oldCoolDown is null))
         {
             return plan;
         }

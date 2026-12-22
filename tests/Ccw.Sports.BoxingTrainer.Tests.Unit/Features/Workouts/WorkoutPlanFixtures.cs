@@ -27,7 +27,7 @@ internal static class WorkoutPlanFixtures
         new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, [Jab(), Cross()], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450),
             performTime: TimeSpan.FromSeconds(4));
 
-    public static WorkoutPlan Workout(RoundPlan[]? rounds = null, RoundPlan? warmUp = null, RoundPlan? coolDown = null) =>
+    public static WorkoutPlan Workout(RoundPlan[]? rounds = null, RoundPlan? warmUp = null, RoundPlan? coolDown = null, string? generatorVersion = null) =>
         new("w1", CombatSport.Boxing, "boxing-standard", WorkoutObjective.Technique, SkillLevel.Beginner, TrainingMode.Shadowboxing, 4,
-            rounds ?? [Round("r1"), Round("r2")], warmUp, coolDown);
+            rounds ?? [Round("r1"), Round("r2")], warmUp, coolDown, generatorVersion: generatorVersion);
 }

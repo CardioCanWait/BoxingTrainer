@@ -139,4 +139,42 @@ public sealed class PureCuratedWorkoutValidatorTests
 
         Assert.That(result.Failure, Is.EqualTo(CuratedWorkoutFailure.UnsupportedTechnique));
     }
+
+    [Test]
+    public void Validate_AcceptsAuthoredWorkoutThatRepeatsOneCombination()
+    {
+        var plan = WorkoutPlanFixtures.Workout(generatorVersion: WorkoutPlan.AuthoredGeneratorVersion);
+        var bytes = CuratedCatalogFixtures.WorkoutBytes(plan);
+
+        var result = PureCuratedWorkoutValidator.Validate(CuratedCatalogFixtures.EntryFor(bytes), bytes);
+
+        Assert.That(result.IsValid, Is.True, result.Message);
+    }
+
+    [Test]
+    public void Validate_RejectsLowKickUnderARulesetThatBansIt()
+    {
+        var drill = new DrillPlan("low", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.RearLowKick()], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450), performTime: TimeSpan.FromSeconds(3));
+        var plan = new WorkoutPlan("w1", CombatSport.Kickboxing, "full-contact", WorkoutObjective.Technique, SkillLevel.Beginner,
+            TrainingMode.HeavyBag, 4, [WorkoutPlanFixtures.Round("r1", drills: [drill])], generatorVersion: WorkoutPlan.AuthoredGeneratorVersion);
+        var bytes = CuratedCatalogFixtures.WorkoutBytes(plan);
+
+        var result = PureCuratedWorkoutValidator.Validate(CuratedCatalogFixtures.EntryFor(bytes), bytes);
+
+        Assert.That(result.Failure, Is.EqualTo(CuratedWorkoutFailure.UnsupportedTechnique));
+    }
+
+    [Test]
+    public void Validate_RejectsMoveDeclaredUnderAnotherCategory()
+    {
+        var drill = new DrillPlan("disguised", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
+            [new TechniqueCall("rear-low-kick", TechniqueCategory.Punch)], TimeSpan.FromSeconds(10), TimeSpan.FromMilliseconds(450),
+            performTime: TimeSpan.FromSeconds(3));
+        var bytes = CuratedCatalogFixtures.WorkoutBytes(WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", drills: [drill])]));
+
+        var result = PureCuratedWorkoutValidator.Validate(CuratedCatalogFixtures.EntryFor(bytes), bytes);
+
+        Assert.That(result.Failure, Is.EqualTo(CuratedWorkoutFailure.UnsupportedTechnique));
+    }
 }
