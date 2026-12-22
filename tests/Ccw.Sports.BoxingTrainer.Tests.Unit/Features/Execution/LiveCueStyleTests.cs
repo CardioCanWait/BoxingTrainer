@@ -67,7 +67,9 @@ public sealed class LiveCueStyleTests
         await PumpUntil(rig, () => rig.Player.Plays.Any(p => p.Key.Category == AudioFragmentCategory.Technique && p.End is not null));
 
         Assert.That(Spoken(rig), Has.Count.EqualTo(1), "the next command is not due yet");
-        Assert.DoesNotThrowAsync(ExecutionTestRig.Settle, "an engine that keeps running never settles");
+        // Throws when the engine never settles because it keeps running.
+        await ExecutionTestRig.Settle();
+        Assert.That(rig.Clock.ScheduledTimerCount, Is.GreaterThan(0), "it waits for the next command to become due");
         await rig.PumpUntilDone(run, Limit);
     }
 

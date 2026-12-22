@@ -10,22 +10,20 @@ internal static class ThreadPoolIdle
 {
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan HostMeasurement = TimeSpan.FromMilliseconds(100);
-    private static readonly Lazy<int> InitialHostWorkers = new(MeasureHostWorkers);
-    private static int _lowestSeen = int.MaxValue;
+    private static int? _hostWorkers;
 
     /// <summary>Completes when only the calling test is active; throws after 30 real seconds.</summary>
     public static async Task WaitAsync()
     {
         // Leaves the current call stack first: the test may have been resumed from inside code that still has to finish.
         await Task.Yield();
-        var hostWorkers = Math.Min(InitialHostWorkers.Value, Volatile.Read(ref _lowestSeen));
         var started = TimeProvider.System.GetTimestamp();
         var spin = new SpinWait();
-        while (!IsIdle(hostWorkers))
+        while (!IsIdle())
         {
             if (TimeProvider.System.GetElapsedTime(started) > Limit)
             {
-                throw new TimeoutException($"The thread pool did not become idle within {Limit}: {OtherWorkers()} other workers are busy instead of {hostWorkers}, {ThreadPool.PendingWorkItemCount} work items are queued. Either something blocks a pool thread or the code under test keeps running without waiting for time to pass.");
+                throw new TimeoutException($"The thread pool did not become idle within {Limit}: {OtherWorkers()} other workers are busy instead of {_hostWorkers}, {ThreadPool.PendingWorkItemCount} work items are queued. Either something blocks a pool thread or the code under test keeps running without waiting for time to pass.");
             }
 
             spin.SpinOnce(sleep1Threshold: 200);
@@ -36,7 +34,7 @@ internal static class ThreadPoolIdle
     /// The order matters. A work item that was running at the first look and queued another one before it ended would leave both the queue and
     /// the workers looking idle for a moment; it also raises the completed count, which gives it away.
     /// </summary>
-    private static bool IsIdle(int hostWorkers)
+    private static bool IsIdle()
     {
         var completed = ThreadPool.CompletedWorkItemCount;
         if (ThreadPool.PendingWorkItemCount != 0)
@@ -45,16 +43,22 @@ internal static class ThreadPoolIdle
         }
 
         var others = OtherWorkers();
+        var hostWorkers = _hostWorkers ?? throw new InvalidOperationException($"{nameof(MeasureHostWorkers)} must run before the first test.");
         if (others < hostWorkers)
         {
-            Volatile.Write(ref _lowestSeen, others);
+            // The host had been measured too high. Those still busy may include the code under test, so only a later look can decide.
+            _hostWorkers = others;
+            return false;
         }
 
-        return others <= hostWorkers && ThreadPool.PendingWorkItemCount == 0 && ThreadPool.CompletedWorkItemCount == completed;
+        return others == hostWorkers && ThreadPool.PendingWorkItemCount == 0 && ThreadPool.CompletedWorkItemCount == completed;
     }
 
-    /// <summary>The test host keeps some pool threads blocked for the whole run; they are the fewest workers seen busy over a short time.</summary>
-    private static int MeasureHostWorkers()
+    /// <summary>
+    /// The test host keeps some pool threads blocked for the whole run: the fewest workers seen busy over a short time. Must run before the first
+    /// test (see <see cref="ThreadPoolIdleSetUp"/>), because work of a test that is already running could be mistaken for the host's.
+    /// </summary>
+    public static void MeasureHostWorkers()
     {
         var fewest = int.MaxValue;
         var started = TimeProvider.System.GetTimestamp();
@@ -64,7 +68,7 @@ internal static class ThreadPoolIdle
             Thread.Sleep(1);
         }
 
-        return fewest;
+        _hostWorkers = fewest;
     }
 
     private static int OtherWorkers()

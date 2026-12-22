@@ -29,6 +29,21 @@ public sealed class ThreadPoolIdleTests
     }
 
     [Test]
+    public async Task Wait_DoesNotMistakeOneLongWorkItemForTheTestHost()
+    {
+        var done = false;
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            Thread.Sleep(400);
+            Volatile.Write(ref done, true);
+        });
+
+        await ThreadPoolIdle.WaitAsync();
+
+        Assert.That(Volatile.Read(ref done), Is.True);
+    }
+
+    [Test]
     public async Task Wait_CoversASignalThatContinuesOnAnotherThread()
     {
         var signal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

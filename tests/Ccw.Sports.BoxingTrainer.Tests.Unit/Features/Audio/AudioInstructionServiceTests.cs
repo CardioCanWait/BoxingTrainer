@@ -43,7 +43,7 @@ public sealed class AudioInstructionServiceTests
         for (var i = 0; i < recordings; i++)
         {
             var cue = Enqueue(["jab"]);
-            _clock.Advance(TimeSpan.FromSeconds(5));
+            await _clock.AdvanceAsync(TimeSpan.FromSeconds(5));
             Assert.That((await Done(cue)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
         }
     }
@@ -56,7 +56,7 @@ public sealed class AudioInstructionServiceTests
     public async Task SingleCue_PlaysFragmentsBackToBackInOrder()
     {
         var task = Enqueue(["jab", "cross"]);
-        _clock.Advance(Ms(900));
+        await _clock.AdvanceAsync(Ms(900));
         var result = await Done(task);
 
         Assert.Multiple(() =>
@@ -73,8 +73,7 @@ public sealed class AudioInstructionServiceTests
         var task = _service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")], FragmentGap: Ms(450)), CancellationToken.None);
         for (var i = 0; i < 20 && !task.IsCompleted; i++)
         {
-            _clock.Advance(Ms(100));
-            await ThreadPoolIdle.WaitAsync();
+            await _clock.AdvanceAsync(Ms(100));
         }
 
         Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
@@ -89,7 +88,7 @@ public sealed class AudioInstructionServiceTests
 
         Assert.That(_player.Prepared.Select(p => (p.Key.Name, p.At)), Is.EqualTo(new[] { ("cross", Ms(0)) }));
 
-        _clock.Advance(Ms(900));
+        await _clock.AdvanceAsync(Ms(900));
         await Done(task);
         Assert.That(_player.Plays[1].Key, Is.EqualTo(_player.Prepared[0].Key), "the take that was prepared is the take played");
     }
@@ -100,8 +99,7 @@ public sealed class AudioInstructionServiceTests
         var task = _service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")], FragmentGap: Ms(450), SpeechSpeed: 2), CancellationToken.None);
         for (var i = 0; i < 20 && !task.IsCompleted; i++)
         {
-            _clock.Advance(Ms(5 * 20));
-            await ThreadPoolIdle.WaitAsync();
+            await _clock.AdvanceAsync(Ms(5 * 20));
         }
 
         Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
@@ -131,8 +129,7 @@ public sealed class AudioInstructionServiceTests
         using var cancel = new CancellationTokenSource();
         var task = _service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")], FragmentGap: Ms(2000)), cancel.Token);
         await ThreadPoolIdle.WaitAsync();
-        _clock.Advance(Ms(afterMs));
-        await ThreadPoolIdle.WaitAsync();
+        await _clock.AdvanceAsync(Ms(afterMs));
 
         await cancel.CancelAsync();
 
@@ -170,8 +167,7 @@ public sealed class AudioInstructionServiceTests
         allowed = false;
         for (var i = 0; i < 20 && !second.IsCompleted; i++)
         {
-            _clock.Advance(Ms(100));
-            await ThreadPoolIdle.WaitAsync();
+            await _clock.AdvanceAsync(Ms(100));
         }
 
         Assert.That((await Done(second)).Outcome, Is.EqualTo(AudioCueOutcome.Dropped));
@@ -207,7 +203,7 @@ public sealed class AudioInstructionServiceTests
             Assert.That(fragmentStarted, Is.True);
         });
 
-        _clock.Advance(TimeSpan.FromSeconds(5));
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(5));
         Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
     }
 
@@ -225,7 +221,7 @@ public sealed class AudioInstructionServiceTests
         handleReturned = true;
 
         Assert.That(fragmentStarted, Is.False, "the second cue is still waiting behind the current cue");
-        _clock.Advance(TimeSpan.FromSeconds(5));
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(5));
         Assert.That((await Done(first)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
         Assert.That((await Done(second)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
         Assert.That(fragmentStarted, Is.True);
@@ -271,7 +267,7 @@ public sealed class AudioInstructionServiceTests
         {
             using var stop = new CancellationTokenSource();
             var cue = Enqueue(["jab"], ct: stop.Token);
-            _clock.Advance(Ms(250));
+            await _clock.AdvanceAsync(Ms(250));
             await stop.CancelAsync();
             Assert.That((await Done(cue)).Outcome, Is.EqualTo(AudioCueOutcome.Cancelled));
         }
@@ -291,7 +287,7 @@ public sealed class AudioInstructionServiceTests
         var second = Enqueue(["cross"]);
         var third = Enqueue(["hook"]);
 
-        _clock.Advance(TimeSpan.FromSeconds(5));
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(5));
         await Task.WhenAll(first, second, third).WaitAsync(TimeSpan.FromSeconds(5));
 
         Assert.Multiple(() =>
@@ -307,13 +303,13 @@ public sealed class AudioInstructionServiceTests
     public async Task LaterCue_AfterIdle_StartsImmediately()
     {
         var first = Enqueue(["jab"]);
-        _clock.Advance(Ms(400));
+        await _clock.AdvanceAsync(Ms(400));
         await Done(first);
-        _clock.Advance(TimeSpan.FromSeconds(10));
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(10));
 
         var second = Enqueue(["cross"]);
         var startedAt = _player.Plays[^1].Start;
-        _clock.Advance(Ms(500));
+        await _clock.AdvanceAsync(Ms(500));
         await Done(second);
 
         Assert.That(startedAt, Is.EqualTo(Ms(10400)));
@@ -327,7 +323,7 @@ public sealed class AudioInstructionServiceTests
         var high = Enqueue(["hook"], AudioCuePriority.High);
         var normal = Enqueue(["cross"]);
 
-        _clock.Advance(TimeSpan.FromSeconds(10));
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(10));
         await Task.WhenAll(playing, low, high, normal).WaitAsync(TimeSpan.FromSeconds(5));
 
         Assert.That(_player.Plays.Select(p => p.Key.Name), Is.EqualTo(new[] { "jab", "hook", "cross", "cross" }));
@@ -340,7 +336,7 @@ public sealed class AudioInstructionServiceTests
         var b = Enqueue(["hook"]);
         var c = Enqueue(["cross"]);
 
-        _clock.Advance(TimeSpan.FromSeconds(10));
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(10));
         await Task.WhenAll(a, b, c).WaitAsync(TimeSpan.FromSeconds(5));
 
         Assert.That(_player.Plays.Select(p => p.Key.Name), Is.EqualTo(new[] { "jab", "hook", "cross" }));
@@ -353,7 +349,7 @@ public sealed class AudioInstructionServiceTests
         var stale = Enqueue(["jab"], maxDelay: Ms(300));
         var patient = Enqueue(["cross"], maxDelay: Ms(5000));
 
-        _clock.Advance(TimeSpan.FromSeconds(10));
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(10));
         var results = await Task.WhenAll(blocker, stale, patient).WaitAsync(TimeSpan.FromSeconds(5));
 
         Assert.Multiple(() =>
@@ -370,7 +366,7 @@ public sealed class AudioInstructionServiceTests
         var stale = Enqueue(["jab"], maxDelay: Ms(100));
         var fresh = Enqueue(["cross"]);
 
-        _clock.Advance(TimeSpan.FromSeconds(10));
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(10));
         await Task.WhenAll(blocker, stale, fresh).WaitAsync(TimeSpan.FromSeconds(5));
 
         Assert.That(_player.Plays.Single(p => p.Key.Name == "cross").Start, Is.EqualTo(Ms(750)));
@@ -383,7 +379,7 @@ public sealed class AudioInstructionServiceTests
         var unspeakable = Enqueue(["uppercut"]);
         var next = Enqueue(["cross"]);
 
-        _clock.Advance(TimeSpan.FromSeconds(10));
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(10));
         await Task.WhenAll(first, unspeakable, next).WaitAsync(TimeSpan.FromSeconds(5));
 
         Assert.That(_player.Plays.Single(p => p.Key.Name == "cross").Start, Is.EqualTo(Ms(550)));
@@ -395,7 +391,7 @@ public sealed class AudioInstructionServiceTests
         var blocker = Enqueue(["jab"]); // 400 ms + 150 ms gap = starts at 550 ms
         var fresh = Enqueue(["cross"], maxDelay: Ms(600));
 
-        _clock.Advance(TimeSpan.FromSeconds(10));
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(10));
         var results = await Task.WhenAll(blocker, fresh).WaitAsync(TimeSpan.FromSeconds(5));
 
         Assert.That(results[1].Outcome, Is.EqualTo(AudioCueOutcome.Played));
@@ -409,7 +405,7 @@ public sealed class AudioInstructionServiceTests
         var waiting2 = Enqueue(["hook"]);
 
         _service.Handle(new CancelPendingAudioCommand());
-        _clock.Advance(TimeSpan.FromSeconds(5));
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(5));
         var results = await Task.WhenAll(current, waiting1, waiting2).WaitAsync(TimeSpan.FromSeconds(5));
 
         Assert.Multiple(() =>
@@ -423,7 +419,7 @@ public sealed class AudioInstructionServiceTests
     public async Task CancelPending_WithStopCurrent_StopsPlayback()
     {
         var current = Enqueue(["jab"]);
-        _clock.Advance(Ms(100));
+        await _clock.AdvanceAsync(Ms(100));
 
         _service.Handle(new CancelPendingAudioCommand(StopCurrent: true));
         var result = await Done(current);
@@ -444,7 +440,7 @@ public sealed class AudioInstructionServiceTests
         await Done(old);
 
         var next = Enqueue(["cross"]);
-        _clock.Advance(TimeSpan.FromSeconds(5));
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(5));
         var result = await Done(next);
 
         Assert.That(result.Outcome, Is.EqualTo(AudioCueOutcome.Played));
@@ -459,7 +455,7 @@ public sealed class AudioInstructionServiceTests
 
         cts.Cancel();
         var queuedResult = await Done(queued);
-        _clock.Advance(TimeSpan.FromSeconds(5));
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(5));
         await Done(first);
 
         Assert.Multiple(() =>
@@ -520,7 +516,7 @@ public sealed class AudioInstructionServiceTests
 
         var first = service.Handle(new EnqueueAudioCueCommand([Technique("jab")]), CancellationToken.None);
         var second = service.Handle(new EnqueueAudioCueCommand([Technique("cross")]), CancellationToken.None);
-        _clock.Advance(TimeSpan.FromSeconds(1));
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(1));
         var results = await Task.WhenAll(first, second).WaitAsync(TimeSpan.FromSeconds(5));
 
         Assert.Multiple(() =>
@@ -546,7 +542,7 @@ public sealed class AudioInstructionServiceTests
 
         await Done(service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")]), CancellationToken.None));
         current = packB;
-        _clock.Advance(Gap);
+        await _clock.AdvanceAsync(Gap);
         await Done(service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")]), CancellationToken.None));
 
         Assert.That(voices, Is.EqualTo(new[] { "voice-a", "voice-a", "voice-b", "voice-b" }));
@@ -566,7 +562,7 @@ public sealed class AudioInstructionServiceTests
         var (service, gate) = ServiceWithSlowManifest();
         var task = service.Handle(new EnqueueAudioCueCommand([Technique("jab")], MaxStartDelay: Ms(100)), CancellationToken.None);
 
-        _clock.Advance(Ms(200));
+        await _clock.AdvanceAsync(Ms(200));
         gate.SetResult(Basic());
         var result = await Done(task);
 
@@ -584,7 +580,7 @@ public sealed class AudioInstructionServiceTests
         using var cts = new CancellationTokenSource();
         var task = service.Handle(new EnqueueAudioCueCommand([Technique("jab")], MaxStartDelay: Ms(100)), cts.Token);
 
-        _clock.Advance(Ms(200));
+        await _clock.AdvanceAsync(Ms(200));
         cts.Cancel();
         gate.SetResult(Basic());
         var result = await Done(task);
@@ -624,11 +620,11 @@ public sealed class AudioInstructionServiceTests
         for (var i = 0; i < 50; i++)
         {
             var task = Enqueue(["jab"]);
-            _clock.Advance(Ms(399));
+            await _clock.AdvanceAsync(Ms(399));
             _service.Handle(new CancelPendingAudioCommand(StopCurrent: true));
-            _clock.Advance(Ms(1));
+            await _clock.AdvanceAsync(Ms(1));
             await Done(task);
-            _clock.Advance(Gap);
+            await _clock.AdvanceAsync(Gap);
         }
 
         Assert.That(_player.OverlapDetected, Is.False);

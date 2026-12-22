@@ -209,22 +209,15 @@ internal sealed class ExecutionTestRig
 
     public List<WorkoutExecutionSnapshot> Snapshots { get; } = [];
 
-    /// <summary>Advances virtual time in steps and lets everything that reacts to a step finish before the next one.</summary>
+    /// <summary>Advances virtual time in steps and lets everything that reacts to a timer finish before time moves on.</summary>
     /// <param name="span">The virtual duration to advance.</param>
     /// <param name="stepSize">The virtual step size; defaults to 100 ms.</param>
-    /// <param name="settleBeforeFirstStep">Whether to settle asynchronous work before advancing the first step.</param>
-    public async Task Pump(TimeSpan span, TimeSpan? stepSize = null, bool settleBeforeFirstStep = true)
+    public async Task Pump(TimeSpan span, TimeSpan? stepSize = null)
     {
         var step = stepSize ?? TimeSpan.FromMilliseconds(100);
         for (var done = TimeSpan.Zero; done < span; done += step)
         {
-            if (done == TimeSpan.Zero && settleBeforeFirstStep)
-            {
-                await Settle();
-            }
-
-            Clock.Advance(step);
-            await Settle();
+            await Clock.AdvanceAsync(step);
         }
     }
 
@@ -234,7 +227,7 @@ internal sealed class ExecutionTestRig
         var step = stepSize ?? TimeSpan.FromMilliseconds(100);
         for (var done = TimeSpan.Zero; !task.IsCompleted && done < limit; done += step)
         {
-            await Pump(step, step, settleBeforeFirstStep: done == TimeSpan.Zero);
+            await Pump(step, step);
         }
 
         return await task.WaitAsync(TimeSpan.FromSeconds(5));
@@ -245,7 +238,7 @@ internal sealed class ExecutionTestRig
     {
         for (var done = TimeSpan.Zero; !Plays(cueName).Any() && !workout.IsCompleted && done < limit; done += TimeSpan.FromMilliseconds(100))
         {
-            await Pump(TimeSpan.FromMilliseconds(100), settleBeforeFirstStep: done == TimeSpan.Zero);
+            await Pump(TimeSpan.FromMilliseconds(100));
         }
 
         if (Plays(cueName).Any())

@@ -133,6 +133,32 @@ public sealed class LiveVoiceSettingsTests
     }
 
     [Test]
+    public async Task AShorterSpacingSavedBetweenTwoCommands_BringsTheNextCommandForward()
+    {
+        var withoutSpacing = await PauseBetweenTheFirstCommandsAsync(savedSpacing: 0);
+        var spacingRemovedMeanwhile = await PauseBetweenTheFirstCommandsAsync(savedSpacing: 1000);
+
+        Assert.That(spacingRemovedMeanwhile, Is.EqualTo(withoutSpacing));
+    }
+
+    /// <summary>The time between the starts of the first two commands when the saved spacing is removed after the first one was spoken.</summary>
+    private static async Task<TimeSpan> PauseBetweenTheFirstCommandsAsync(int savedSpacing)
+    {
+        var (rig, spacing, _) = Open(100);
+        spacing.Handle(new SaveCommandSpacingCommand(savedSpacing));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(ReferenceTimings.TimedDrill("d", DrillExecutionMode.IndividualCommands, 12))));
+        while (!rig.Plays("jab").Any(play => play.End is not null))
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10));
+        }
+
+        spacing.Handle(new SaveCommandSpacingCommand(0));
+        rig.SettingsRefresh.Handle(new RefreshWorkoutSettingsCommand());
+        await rig.PumpUntilDone(run, Limit, TimeSpan.FromMilliseconds(10));
+        return rig.Plays("cross").First().Start - rig.Plays("jab").First().Start;
+    }
+
+    [Test]
     public async Task Refresh_WithoutARunningWorkout_DoesNothing()
     {
         var (rig, _, _) = Open(100);

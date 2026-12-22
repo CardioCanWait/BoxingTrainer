@@ -148,6 +148,42 @@ public sealed class WorkoutLiveControlTests
         Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(5 + 20).Within(1.5), "only the last round runs in full");
     }
 
+    /// <summary>
+    /// A slower pace makes the engine work out its next wait anew; the skip comes at each time it reads the clock while doing so, also after it has
+    /// looked for a skip and before it starts to wait.
+    /// </summary>
+    [Test]
+    public async Task ASkipWhileTheEngineDecidesHowLongToWait_EndsTheRoundAtOnce([Range(1, 9)] int clockRead)
+    {
+        var rig = new ExecutionTestRig();
+        var plan = WorkoutPlanFixtures.Workout([
+            WorkoutPlanFixtures.Round("r1", 60, 20, ReferenceTimings.TimedDrill("d", DrillExecutionMode.IndividualCommands, 60)),
+            WorkoutPlanFixtures.Round("r2", 10, 0, ReferenceTimings.TimedDrill("e", DrillExecutionMode.IndividualCommands, 10)),
+        ]);
+        var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
+        while (!rig.Plays("jab").Any(play => play.End is not null))
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(100));
+        }
+
+        var reads = 0;
+        var skipped = false;
+        rig.Clock.TimeRead = () =>
+        {
+            if (Interlocked.Increment(ref reads) == clockRead)
+            {
+                skipped = rig.Control.Handle(new SkipSegmentCommand());
+            }
+        };
+        rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Slower));
+        await rig.Pump(TimeSpan.FromMilliseconds(100));
+        rig.Clock.TimeRead = null;
+
+        Assert.That(skipped, Is.True);
+        Assert.That(rig.Engine.Snapshot!.State, Is.EqualTo(WorkoutExecutionState.Resting));
+        await rig.PumpUntilDone(run, Limit);
+    }
+
     [Test]
     public async Task Skip_IsIgnoredWithNothingRunning()
     {

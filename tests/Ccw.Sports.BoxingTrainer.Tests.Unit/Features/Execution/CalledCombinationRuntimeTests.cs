@@ -189,7 +189,7 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
     {
         var rig = new ExecutionTestRig();
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(
-            Plan(8, Call("a", 3), Call("b", 6), Call("c", 1, WorkoutPlanFixtures.RearLowKick())))), Limit);
+            Plan(7, Call("a", 3), Call("b", 6), Call("c", 1, WorkoutPlanFixtures.RearLowKick())))), Limit);
 
         Assert.Multiple(() =>
         {
