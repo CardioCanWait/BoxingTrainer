@@ -1733,7 +1733,8 @@ internal sealed class WorkoutRun
                 return CommandWait.NextIsDue;
             }
 
-            await WaitStepAsync(now >= due ? null : due, cue);
+            // A cue that has ended would end every wait at once and keep this loop running without a pause until the next command is due.
+            await WaitStepAsync(now >= due ? null : due, cueEnd is null ? cue : null);
             await SaveCheckpointAsync(force: false);
         }
     }
