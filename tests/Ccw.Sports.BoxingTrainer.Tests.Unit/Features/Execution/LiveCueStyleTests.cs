@@ -60,6 +60,18 @@ public sealed class LiveCueStyleTests
     private static List<string> AfterTheBlocker(ExecutionTestRig rig) => [.. Spoken(rig).SkipWhile(name => name != "jumping-jacks").Skip(1)];
 
     [Test]
+    public async Task BetweenTwoCommands_TheEngineSleepsInsteadOfCheckingTheClockAllTheTime()
+    {
+        var (rig, _) = Rig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, ReferenceTimings.TimedDrill("d", DrillExecutionMode.IndividualCommands, 20))));
+        await PumpUntil(rig, () => rig.Player.Plays.Any(p => p.Key.Category == AudioFragmentCategory.Technique && p.End is not null));
+
+        Assert.That(Spoken(rig), Has.Count.EqualTo(1), "the next command is not due yet");
+        Assert.DoesNotThrowAsync(ExecutionTestRig.Settle, "an engine that keeps running never settles");
+        await rig.PumpUntilDone(run, Limit);
+    }
+
+    [Test]
     public async Task ACommandWaitingForTheVoice_IsSpokenInTheNewStyle()
     {
         var (rig, _) = Rig();

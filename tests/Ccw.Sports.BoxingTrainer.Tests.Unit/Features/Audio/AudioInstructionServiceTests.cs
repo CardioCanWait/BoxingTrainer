@@ -74,7 +74,7 @@ public sealed class AudioInstructionServiceTests
         for (var i = 0; i < 20 && !task.IsCompleted; i++)
         {
             _clock.Advance(Ms(100));
-            await Task.Delay(1);
+            await ThreadPoolIdle.WaitAsync();
         }
 
         Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
@@ -85,7 +85,7 @@ public sealed class AudioInstructionServiceTests
     public async Task NextFragment_IsPreparedWhileTheOneBeforeItPlays()
     {
         var task = Enqueue(["jab", "cross"]);
-        await Task.Delay(1);
+        await ThreadPoolIdle.WaitAsync();
 
         Assert.That(_player.Prepared.Select(p => (p.Key.Name, p.At)), Is.EqualTo(new[] { ("cross", Ms(0)) }));
 
@@ -101,7 +101,7 @@ public sealed class AudioInstructionServiceTests
         for (var i = 0; i < 20 && !task.IsCompleted; i++)
         {
             _clock.Advance(Ms(5 * 20));
-            await Task.Delay(1);
+            await ThreadPoolIdle.WaitAsync();
         }
 
         Assert.That((await Done(task)).Outcome, Is.EqualTo(AudioCueOutcome.Played));
@@ -130,9 +130,9 @@ public sealed class AudioInstructionServiceTests
     {
         using var cancel = new CancellationTokenSource();
         var task = _service.Handle(new EnqueueAudioCueCommand([Technique("jab"), Technique("cross")], FragmentGap: Ms(2000)), cancel.Token);
-        await Task.Delay(1);
+        await ThreadPoolIdle.WaitAsync();
         _clock.Advance(Ms(afterMs));
-        await Task.Delay(1);
+        await ThreadPoolIdle.WaitAsync();
 
         await cancel.CancelAsync();
 
@@ -171,7 +171,7 @@ public sealed class AudioInstructionServiceTests
         for (var i = 0; i < 20 && !second.IsCompleted; i++)
         {
             _clock.Advance(Ms(100));
-            await Task.Delay(1);
+            await ThreadPoolIdle.WaitAsync();
         }
 
         Assert.That((await Done(second)).Outcome, Is.EqualTo(AudioCueOutcome.Dropped));
