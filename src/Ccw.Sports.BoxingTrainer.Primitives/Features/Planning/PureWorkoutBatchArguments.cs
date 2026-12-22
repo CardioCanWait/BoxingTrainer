@@ -21,7 +21,8 @@ public static class PureWorkoutBatchArguments
 {
     /// <summary>Usage text for the tool.</summary>
     public const string Usage =
-        "Usage: workout-export --out <directory> [--rulesets <sport/ruleset,...>] [--skills <level,...>] [--strategies <name,...>]\n"
+        "Usage: workout-export authored --source <directory> --out <directory>\n"
+        + "       workout-export --out <directory> [--rulesets <sport/ruleset,...>] [--skills <level,...>] [--strategies <name,...>]\n"
         + "                      [--objectives <name,...>] [--rounds <n,...>] [--seeds <n,...>] [--round-minutes <n>] [--intensity <1-10>]\n"
         + "Exports one JSON review document per workout plus index.json. Lists are comma-separated; names are case-insensitive.\n"
         + "  --rulesets   boxing/standard, kickboxing/k-1, kickboxing/full-contact, muayThai/standard (default: all)\n"

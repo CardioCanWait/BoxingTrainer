@@ -109,12 +109,7 @@ public static class PureCuratedWorkoutValidator
             return CuratedWorkoutValidation.Fail(CuratedWorkoutFailure.IdMismatch, $"'{entry.Id}': the file contains workout '{plan.Id}'.");
         }
 
-        var ruleset = SportRuleset.Find(plan.Sport, plan.RulesetId);
-        var rulesets = SportRuleset.All.Where(r => ruleset is null ? r.Sport == plan.Sport : r == ruleset).ToArray();
-        var unsupported = PureWorkoutTimeline.AllDrills(plan).SelectMany(d => d.Techniques)
-            .FirstOrDefault(call => !TechniqueCatalog.Default.Contains(call.TechniqueId)
-                || TechniqueCatalog.Default.Get(call.TechniqueId) is var move
-                    && (move.Category != call.Category || !rulesets.Any(r => r.IsLegal(move))));
+        var unsupported = FirstUnsupportedTechnique(plan);
         if (unsupported is not null)
         {
             return CuratedWorkoutValidation.Fail(
@@ -127,4 +122,18 @@ public static class PureCuratedWorkoutValidator
             : CuratedWorkoutValidation.Ok(plan);
     }
 
+
+    /// <summary>
+    /// The first call of <paramref name="plan"/> whose move is unknown, declared with another category or not legal under its sport and ruleset,
+    /// or null when every move may be played.
+    /// </summary>
+    internal static TechniqueCall? FirstUnsupportedTechnique(WorkoutPlan plan)
+    {
+        var ruleset = SportRuleset.Find(plan.Sport, plan.RulesetId);
+        var rulesets = SportRuleset.All.Where(r => ruleset is null ? r.Sport == plan.Sport : r == ruleset).ToArray();
+        return PureWorkoutTimeline.AllDrills(plan).SelectMany(d => d.Techniques)
+            .FirstOrDefault(call => !TechniqueCatalog.Default.Contains(call.TechniqueId)
+                || TechniqueCatalog.Default.Get(call.TechniqueId) is var move
+                    && (move.Category != call.Category || !rulesets.Any(r => r.IsLegal(move))));
+    }
 }

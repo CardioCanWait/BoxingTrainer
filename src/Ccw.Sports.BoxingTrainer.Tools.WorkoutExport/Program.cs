@@ -1,11 +1,47 @@
+using System.Text.Json;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Validation;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.CuratedCatalog;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Planning;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 // Developer tool: plans a matrix of workouts offline and writes one JSON review document per workout plus index.json,
 // for LLM-assisted sports-science quality review. All planning, validation and scoring logic lives in Domain/Application.
+//
+// "authored --source <dir> --out <dir>" instead builds the published workout files from the compact authored sources in <dir>.
+if (args is ["authored", "--source", var sources, "--out", var workouts])
+{
+    try
+    {
+        Directory.CreateDirectory(workouts);
+        foreach (var path in Directory.GetFiles(sources, "*.json").Order(StringComparer.Ordinal))
+        {
+            try
+            {
+                var authored = PureAuthoredWorkoutSource.Build(await File.ReadAllTextAsync(path));
+                var file = Path.Combine(workouts, $"{authored.Plan.Id}-v{authored.Version}.json");
+                await File.WriteAllTextAsync(file, PureWorkoutPlanJson.Serialize(authored.Plan) + "\n");
+                Console.WriteLine($"Wrote {file} ({authored.Plan.TotalDuration:hh\\:mm\\:ss})");
+            }
+            catch (Exception ex) when (ex is DomainValidationException or JsonException or WorkoutPlanJsonException)
+            {
+                Console.Error.WriteLine($"{path}: {ex.Message}");
+                return 1;
+            }
+        }
+
+        return 0;
+    }
+    catch (IOException ex)
+    {
+        Console.Error.WriteLine($"Cannot read the sources or write the output: {ex.Message}");
+        return 3;
+    }
+}
+
 var parsed = PureWorkoutBatchArguments.Parse(args);
 if (parsed.ShowHelp)
 {
