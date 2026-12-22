@@ -51,6 +51,15 @@ public sealed class WorkoutPlannerTests
     }
 
     [Test]
+    public void Plan_PlacesAMandatoryBackStrikeInEveryRound()
+    {
+        var mandatory = EmphasisProfile.Default.With("rear-back-fist", TechniqueEmphasis.Mandatory);
+        var plan = Planner.Plan(Request(CombatSport.Kickboxing, SkillLevel.Advanced, rounds: 6, emphasis: mandatory));
+
+        Assert.That(plan.Rounds.Select(round => Ids(round).Contains("rear-back-fist")), Has.All.True);
+    }
+
+    [Test]
     public void Plan_NeverCallsBackStrikesBelowAdvancedOrInBoxing()
     {
         var rounds = BackStrikeRounds(CombatSport.Kickboxing, SkillLevel.Intermediate, ProgressionStrategy.IndependentFocusRounds)

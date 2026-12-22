@@ -2,7 +2,7 @@
 
 Source of truth: `PureAudioVocabulary` (Primitives), `AudioInstructionCue` / `AudioTransitionCue` / `AudioFeedbackCue` (Domain/Audio),
 `DefaultTechniqueVocabulary` (Domain/Techniques), `PureVoicePackLayout` (Primitives), as of master `efb1f4c`.
-Total: **113 phrase keys** = 76 technique + 5 instruction + 15 transition (7 cues and 8 more coach lines) + 6 feedback + 11 duration. Which of them each tone records is in the tone files.
+Total: **121 phrase keys** = 84 technique + 5 instruction + 15 transition (7 cues and 8 more coach lines) + 6 feedback + 11 duration. Which of them each tone records is in the tone files.
 Technique phrases and the spoken wording of durations are proposals; the instruction, transition and feedback phrases are fixed by the code comments.
 
 ## Recording (BXT-45)
@@ -12,7 +12,7 @@ This file documents the meaning of the phrase keys. The wordings and how they ar
 
 Sided techniques are recorded as "left" and "right". The app picks the side from the technique's lead or rear limb and the user's stance (orthodox: lead is left; southpaw: lead is right), so one set of clips serves both stances.
 
-### Punches (13)
+### Punches (12)
 | Key | Spoken text |
 |---|---|
 | technique.jab | Jab |
@@ -52,7 +52,7 @@ Sided techniques are recorded as "left" and "right". The app picks the side from
 | technique.right-elbow | Right elbow |
 | technique.downward-elbow | Downward elbow |
 
-### Spoken variants (15): bare side-less calls and punch numbers
+### Spoken variants (17): bare side-less calls and punch numbers
 Used by the cue style and side rules (BXT-27). A bare clip is spoken when the technique is on the side opposite to the previous strike; the explicit left/right clips above are spoken when it is on the same side or opens the combination. The teep is spoken as "front kick" (its key stays `teep`). Number clips are used when the user chooses numeric cues (1 jab, 2 cross, 3 lead hook, 4 rear hook, 5 lead uppercut, 6 rear uppercut, in stance terms).
 | Key | Spoken text |
 |---|---|
