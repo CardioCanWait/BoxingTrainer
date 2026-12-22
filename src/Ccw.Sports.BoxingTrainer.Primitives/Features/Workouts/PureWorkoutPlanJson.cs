@@ -22,8 +22,14 @@ public static class PureWorkoutPlanJson
     public static string Serialize(WorkoutPlan plan) =>
         JsonSerializer.Serialize(ToDocument(plan), WorkoutPlanJsonContext.Default.WorkoutPlanDocumentV1);
 
+    /// <summary>Serializes <paramref name="plan"/> as a published workout file, with the focus names older apps read.</summary>
+    internal static string SerializePublished(WorkoutPlan plan) =>
+        JsonSerializer.Serialize(ToDocument(plan, PureWorkoutPlanWireNames.ToPublishedWire), WorkoutPlanJsonContext.Default.WorkoutPlanDocumentV1);
+
     /// <summary>Maps <paramref name="plan"/> to its schema-version-1 wire document without any intermediate text, for embedding in another document.</summary>
-    internal static WorkoutPlanDocumentV1 ToDocument(WorkoutPlan plan)
+    internal static WorkoutPlanDocumentV1 ToDocument(WorkoutPlan plan) => ToDocument(plan, PureWorkoutPlanWireNames.ToWire);
+
+    private static WorkoutPlanDocumentV1 ToDocument(WorkoutPlan plan, Func<WorkoutObjective, string> focusName)
     {
         ArgumentNullException.ThrowIfNull(plan);
         return new WorkoutPlanDocumentV1
@@ -34,7 +40,7 @@ public static class PureWorkoutPlanJson
                 Id = plan.Id,
                 Sport = PureWorkoutPlanWireNames.ToWire(plan.Sport),
                 RulesetId = plan.RulesetId,
-                Objective = PureWorkoutPlanWireNames.ToWire(plan.Objective),
+                Objective = focusName(plan.Objective),
                 SkillLevel = PureWorkoutPlanWireNames.ToWire(plan.SkillLevel),
                 TrainingMode = PureWorkoutPlanWireNames.ToWire(plan.TrainingMode),
                 Intensity = plan.Intensity,
@@ -43,9 +49,9 @@ public static class PureWorkoutPlanJson
                 RuleSetVersion = plan.RuleSetVersion,
                 RandomSeed = plan.RandomSeed,
                 GeneratedAtUtc = plan.GeneratedAtUtc,
-                WarmUp = plan.WarmUp is null ? null : ToDto(plan.WarmUp),
-                Rounds = plan.Rounds.Select(ToDto).ToList(),
-                CoolDown = plan.CoolDown is null ? null : ToDto(plan.CoolDown),
+                WarmUp = plan.WarmUp is null ? null : ToDto(plan.WarmUp, focusName),
+                Rounds = plan.Rounds.Select(round => ToDto(round, focusName)).ToList(),
+                CoolDown = plan.CoolDown is null ? null : ToDto(plan.CoolDown, focusName),
             },
         };
     }
@@ -117,10 +123,10 @@ public static class PureWorkoutPlanJson
         WorkoutPlanJsonError.UnsupportedSchemaVersion,
         $"Schema version {version} is not supported (supported: {CurrentSchemaVersion}).");
 
-    private static RoundDtoV1 ToDto(RoundPlan round) => new()
+    private static RoundDtoV1 ToDto(RoundPlan round, Func<WorkoutObjective, string> focusName) => new()
     {
         Id = round.Id,
-        Focus = PureWorkoutPlanWireNames.ToWire(round.Focus),
+        Focus = focusName(round.Focus),
         DurationMs = ToMs(round.Duration),
         RelativeDifficulty = round.RelativeDifficulty,
         RestAfterMs = ToMs(round.RestAfter),
@@ -132,13 +138,13 @@ public static class PureWorkoutPlanJson
                 RestMs = ToMs(round.Intervals.RestDuration),
                 Repetitions = round.Intervals.Repetitions,
             },
-        Drills = round.Drills.Select(ToDto).ToList(),
+        Drills = round.Drills.Select(drill => ToDto(drill, focusName)).ToList(),
     };
 
-    private static DrillDtoV1 ToDto(DrillPlan drill) => new()
+    private static DrillDtoV1 ToDto(DrillPlan drill, Func<WorkoutObjective, string> focusName) => new()
     {
         Id = drill.Id,
-        Focus = PureWorkoutPlanWireNames.ToWire(drill.Focus),
+        Focus = focusName(drill.Focus),
         ExecutionMode = PureWorkoutPlanWireNames.ToWire(drill.ExecutionMode),
         DurationMs = ToMs(drill.Duration),
         CommandIntervalMs = ToMs(drill.CommandInterval),

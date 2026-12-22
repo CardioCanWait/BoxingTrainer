@@ -33,7 +33,7 @@ public static class PureAuthoredWorkoutSource
 
         return Text(Build(json, now));
 
-        static string Text(AuthoredWorkout authored) => PureWorkoutPlanJson.Serialize(authored.Plan) + "\n";
+        static string Text(AuthoredWorkout authored) => PureWorkoutPlanJson.SerializePublished(authored.Plan) + "\n";
     }
 
     /// <summary>Builds the workout of one source document, generated at <paramref name="generatedAtUtc"/>.</summary>
