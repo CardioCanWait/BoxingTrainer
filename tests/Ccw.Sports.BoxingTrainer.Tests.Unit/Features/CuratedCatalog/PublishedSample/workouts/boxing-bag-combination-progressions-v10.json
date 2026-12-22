@@ -10,7 +10,7 @@
     "intensity": 5,
     "templateId": "curated-boxing-combination-progressions",
     "generatorVersion": "authored-1",
-    "generatedAtUtc": "2026-12-22T19:37:45+00:00",
+    "generatedAtUtc": "2026-12-22T20:14:51+00:00",
     "warmUp": {
       "id": "warmup",
       "focus": "technique",
@@ -4035,10 +4035,10 @@
             "id": "r3-d10",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3678,
+            "durationMs": 4323,
             "commandIntervalMs": 120,
             "isFinisher": false,
-            "performTimeMs": 4800,
+            "performTimeMs": 5500,
             "techniques": [
               {
                 "id": "slip",
@@ -4069,6 +4069,12 @@
                 "category": "defense",
                 "limb": "none",
                 "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
               }
             ]
           },
@@ -4076,10 +4082,10 @@
             "id": "r3-d11",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3538,
+            "durationMs": 4183,
             "commandIntervalMs": 120,
             "isFinisher": false,
-            "performTimeMs": 4400,
+            "performTimeMs": 5100,
             "techniques": [
               {
                 "id": "slip",
@@ -4110,6 +4116,12 @@
                 "category": "defense",
                 "limb": "none",
                 "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
               }
             ]
           },
@@ -4117,10 +4129,10 @@
             "id": "r3-d12",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3538,
+            "durationMs": 4183,
             "commandIntervalMs": 120,
             "isFinisher": false,
-            "performTimeMs": 4400,
+            "performTimeMs": 5100,
             "techniques": [
               {
                 "id": "slip",
@@ -4151,6 +4163,12 @@
                 "category": "defense",
                 "limb": "none",
                 "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
               }
             ]
           },
@@ -4719,10 +4737,10 @@
             "id": "r3-d28",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3678,
+            "durationMs": 4323,
             "commandIntervalMs": 120,
             "isFinisher": false,
-            "performTimeMs": 4800,
+            "performTimeMs": 5500,
             "techniques": [
               {
                 "id": "slip",
@@ -4753,6 +4771,12 @@
                 "category": "defense",
                 "limb": "none",
                 "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
               }
             ]
           },
@@ -4760,10 +4784,10 @@
             "id": "r3-d29",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3538,
+            "durationMs": 4183,
             "commandIntervalMs": 120,
             "isFinisher": false,
-            "performTimeMs": 4400,
+            "performTimeMs": 5100,
             "techniques": [
               {
                 "id": "slip",
@@ -4794,6 +4818,12 @@
                 "category": "defense",
                 "limb": "none",
                 "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
               }
             ]
           },
@@ -4801,10 +4831,10 @@
             "id": "r3-d30",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3538,
+            "durationMs": 4183,
             "commandIntervalMs": 120,
             "isFinisher": false,
-            "performTimeMs": 4400,
+            "performTimeMs": 5100,
             "techniques": [
               {
                 "id": "slip",
@@ -4835,6 +4865,12 @@
                 "category": "defense",
                 "limb": "none",
                 "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
               }
             ]
           },
@@ -5403,10 +5439,10 @@
             "id": "r3-d46",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3678,
+            "durationMs": 4323,
             "commandIntervalMs": 120,
             "isFinisher": false,
-            "performTimeMs": 4800,
+            "performTimeMs": 5500,
             "techniques": [
               {
                 "id": "slip",
@@ -5437,6 +5473,12 @@
                 "category": "defense",
                 "limb": "none",
                 "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
               }
             ]
           },
@@ -5444,10 +5486,10 @@
             "id": "r3-d47",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3538,
+            "durationMs": 4183,
             "commandIntervalMs": 120,
             "isFinisher": false,
-            "performTimeMs": 4400,
+            "performTimeMs": 5100,
             "techniques": [
               {
                 "id": "slip",
@@ -5478,47 +5520,12 @@
                 "category": "defense",
                 "limb": "none",
                 "targetLevel": "none"
-              }
-            ]
-          },
-          {
-            "id": "r3-d48",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3538,
-            "commandIntervalMs": 120,
-            "isFinisher": false,
-            "performTimeMs": 4400,
-            "techniques": [
-              {
-                "id": "slip",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
               },
               {
                 "id": "cross",
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "roll",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
               }
             ]
           },

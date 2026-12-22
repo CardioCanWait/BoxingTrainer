@@ -10,7 +10,7 @@
     "intensity": 5,
     "templateId": "curated-aerobic",
     "generatorVersion": "authored-1",
-    "generatedAtUtc": "2026-12-22T19:37:06+00:00",
+    "generatedAtUtc": "2026-12-22T20:15:06+00:00",
     "warmUp": {
       "id": "warmup",
       "focus": "technique",
@@ -8476,10 +8476,10 @@
             "id": "r5-d13",
             "focus": "aerobicConditioning",
             "executionMode": "calledCombination",
-            "durationMs": 4378,
+            "durationMs": 4413,
             "commandIntervalMs": 250,
             "isFinisher": false,
-            "performTimeMs": 6800,
+            "performTimeMs": 6900,
             "techniques": [
               {
                 "id": "jab",
@@ -8494,15 +8494,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -8517,10 +8517,10 @@
             "id": "r5-d14",
             "focus": "aerobicConditioning",
             "executionMode": "calledCombination",
-            "durationMs": 4133,
+            "durationMs": 4168,
             "commandIntervalMs": 250,
             "isFinisher": false,
-            "performTimeMs": 6100,
+            "performTimeMs": 6200,
             "techniques": [
               {
                 "id": "jab",
@@ -8535,15 +8535,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -8558,10 +8558,10 @@
             "id": "r5-d15",
             "focus": "aerobicConditioning",
             "executionMode": "calledCombination",
-            "durationMs": 4133,
+            "durationMs": 4168,
             "commandIntervalMs": 250,
             "isFinisher": false,
-            "performTimeMs": 6100,
+            "performTimeMs": 6200,
             "techniques": [
               {
                 "id": "jab",
@@ -8576,15 +8576,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -9140,10 +9140,10 @@
             "id": "r5-d32",
             "focus": "aerobicConditioning",
             "executionMode": "calledCombination",
-            "durationMs": 4378,
+            "durationMs": 4413,
             "commandIntervalMs": 250,
             "isFinisher": false,
-            "performTimeMs": 6800,
+            "performTimeMs": 6900,
             "techniques": [
               {
                 "id": "jab",
@@ -9158,15 +9158,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -9181,10 +9181,10 @@
             "id": "r5-d33",
             "focus": "aerobicConditioning",
             "executionMode": "calledCombination",
-            "durationMs": 4133,
+            "durationMs": 4168,
             "commandIntervalMs": 250,
             "isFinisher": false,
-            "performTimeMs": 6100,
+            "performTimeMs": 6200,
             "techniques": [
               {
                 "id": "jab",
@@ -9199,15 +9199,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -9222,10 +9222,10 @@
             "id": "r5-d34",
             "focus": "aerobicConditioning",
             "executionMode": "calledCombination",
-            "durationMs": 4133,
+            "durationMs": 4168,
             "commandIntervalMs": 250,
             "isFinisher": false,
-            "performTimeMs": 6100,
+            "performTimeMs": 6200,
             "techniques": [
               {
                 "id": "jab",
@@ -9240,15 +9240,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -9788,10 +9788,10 @@
             "id": "r5-d50",
             "focus": "aerobicConditioning",
             "executionMode": "calledCombination",
-            "durationMs": 4378,
+            "durationMs": 4413,
             "commandIntervalMs": 250,
             "isFinisher": false,
-            "performTimeMs": 6800,
+            "performTimeMs": 6900,
             "techniques": [
               {
                 "id": "jab",
@@ -9806,15 +9806,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -9829,10 +9829,10 @@
             "id": "r5-d51",
             "focus": "aerobicConditioning",
             "executionMode": "calledCombination",
-            "durationMs": 4133,
+            "durationMs": 4168,
             "commandIntervalMs": 250,
             "isFinisher": false,
-            "performTimeMs": 6100,
+            "performTimeMs": 6200,
             "techniques": [
               {
                 "id": "jab",
@@ -9847,15 +9847,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -9870,10 +9870,10 @@
             "id": "r5-d52",
             "focus": "aerobicConditioning",
             "executionMode": "calledCombination",
-            "durationMs": 4133,
+            "durationMs": 4168,
             "commandIntervalMs": 250,
             "isFinisher": false,
-            "performTimeMs": 6100,
+            "performTimeMs": 6200,
             "techniques": [
               {
                 "id": "jab",
@@ -9888,15 +9888,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -10078,15 +10078,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -10119,15 +10119,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -10160,15 +10160,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -10762,15 +10762,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -10803,15 +10803,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -10844,15 +10844,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -11462,15 +11462,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -11503,15 +11503,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -11544,15 +11544,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-elbow",
+                "category": "elbow",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {

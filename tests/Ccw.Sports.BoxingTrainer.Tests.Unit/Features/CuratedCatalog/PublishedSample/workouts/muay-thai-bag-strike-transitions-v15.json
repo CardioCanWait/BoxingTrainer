@@ -10,7 +10,7 @@
     "intensity": 7,
     "templateId": "curated-muay-thai-strike-transitions",
     "generatorVersion": "authored-1",
-    "generatedAtUtc": "2026-12-22T19:36:48+00:00",
+    "generatedAtUtc": "2026-12-22T20:15:06+00:00",
     "warmUp": {
       "id": "warmup",
       "focus": "technique",
@@ -2507,15 +2507,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-knee",
+                "id": "rear-knee",
                 "category": "knee",
-                "limb": "leadLeg",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -2542,15 +2542,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-knee",
+                "id": "rear-knee",
                 "category": "knee",
-                "limb": "leadLeg",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -2577,15 +2577,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-knee",
+                "id": "rear-knee",
                 "category": "knee",
-                "limb": "leadLeg",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -3191,15 +3191,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-knee",
+                "id": "rear-knee",
                 "category": "knee",
-                "limb": "leadLeg",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -3226,15 +3226,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-knee",
+                "id": "rear-knee",
                 "category": "knee",
-                "limb": "leadLeg",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -3261,15 +3261,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-knee",
+                "id": "rear-knee",
                 "category": "knee",
-                "limb": "leadLeg",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -3925,15 +3925,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-knee",
+                "id": "rear-knee",
                 "category": "knee",
-                "limb": "leadLeg",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -3966,15 +3966,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-knee",
+                "id": "rear-knee",
                 "category": "knee",
-                "limb": "leadLeg",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -4007,15 +4007,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-knee",
+                "id": "rear-knee",
                 "category": "knee",
-                "limb": "leadLeg",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -4627,15 +4627,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-knee",
+                "id": "rear-knee",
                 "category": "knee",
-                "limb": "leadLeg",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -4668,15 +4668,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-knee",
+                "id": "rear-knee",
                 "category": "knee",
-                "limb": "leadLeg",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -4709,15 +4709,15 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-knee",
+                "id": "rear-knee",
                 "category": "knee",
-                "limb": "leadLeg",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -5542,10 +5542,10 @@
             "id": "r4-d10",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3818,
+            "durationMs": 3853,
             "commandIntervalMs": 120,
             "isFinisher": false,
-            "performTimeMs": 5200,
+            "performTimeMs": 5300,
             "techniques": [
               {
                 "id": "parry",
@@ -5560,21 +5560,21 @@
                 "targetLevel": "high"
               },
               {
+                "id": "lead-elbow",
+                "category": "elbow",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
                 "id": "rear-elbow",
                 "category": "elbow",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-knee",
+                "id": "lead-knee",
                 "category": "knee",
-                "limb": "rearLeg",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -5601,21 +5601,21 @@
                 "targetLevel": "high"
               },
               {
+                "id": "lead-elbow",
+                "category": "elbow",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
                 "id": "rear-elbow",
                 "category": "elbow",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-knee",
+                "id": "lead-knee",
                 "category": "knee",
-                "limb": "rearLeg",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -5642,21 +5642,21 @@
                 "targetLevel": "high"
               },
               {
+                "id": "lead-elbow",
+                "category": "elbow",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
                 "id": "rear-elbow",
                 "category": "elbow",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-knee",
+                "id": "lead-knee",
                 "category": "knee",
-                "limb": "rearLeg",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -5683,21 +5683,21 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "lead-knee",
-                "category": "knee",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
               },
               {
                 "id": "rear-knee",
                 "category": "knee",
                 "limb": "rearLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "lead-knee",
+                "category": "knee",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -5724,21 +5724,21 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "lead-knee",
-                "category": "knee",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
               },
               {
                 "id": "rear-knee",
                 "category": "knee",
                 "limb": "rearLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "lead-knee",
+                "category": "knee",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -5765,21 +5765,21 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "lead-knee",
-                "category": "knee",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
               },
               {
                 "id": "rear-knee",
                 "category": "knee",
                 "limb": "rearLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "lead-knee",
+                "category": "knee",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -6244,10 +6244,10 @@
             "id": "r4-d28",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3818,
+            "durationMs": 3853,
             "commandIntervalMs": 120,
             "isFinisher": false,
-            "performTimeMs": 5200,
+            "performTimeMs": 5300,
             "techniques": [
               {
                 "id": "parry",
@@ -6262,21 +6262,21 @@
                 "targetLevel": "high"
               },
               {
+                "id": "lead-elbow",
+                "category": "elbow",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
                 "id": "rear-elbow",
                 "category": "elbow",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-knee",
+                "id": "lead-knee",
                 "category": "knee",
-                "limb": "rearLeg",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -6303,21 +6303,21 @@
                 "targetLevel": "high"
               },
               {
+                "id": "lead-elbow",
+                "category": "elbow",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
                 "id": "rear-elbow",
                 "category": "elbow",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-knee",
+                "id": "lead-knee",
                 "category": "knee",
-                "limb": "rearLeg",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -6344,21 +6344,21 @@
                 "targetLevel": "high"
               },
               {
+                "id": "lead-elbow",
+                "category": "elbow",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
                 "id": "rear-elbow",
                 "category": "elbow",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-knee",
+                "id": "lead-knee",
                 "category": "knee",
-                "limb": "rearLeg",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -6385,21 +6385,21 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "lead-knee",
-                "category": "knee",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
               },
               {
                 "id": "rear-knee",
                 "category": "knee",
                 "limb": "rearLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "lead-knee",
+                "category": "knee",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -6426,21 +6426,21 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "lead-knee",
-                "category": "knee",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
               },
               {
                 "id": "rear-knee",
                 "category": "knee",
                 "limb": "rearLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "lead-knee",
+                "category": "knee",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -6467,21 +6467,21 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-elbow",
+                "id": "lead-elbow",
                 "category": "elbow",
-                "limb": "rearHand",
+                "limb": "leadHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "lead-knee",
-                "category": "knee",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
               },
               {
                 "id": "rear-knee",
                 "category": "knee",
                 "limb": "rearLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "lead-knee",
+                "category": "knee",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -7470,21 +7470,21 @@
                 "targetLevel": "high"
               },
               {
+                "id": "lead-elbow",
+                "category": "elbow",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
                 "id": "rear-elbow",
                 "category": "elbow",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-back-kick",
+                "id": "lead-back-kick",
                 "category": "kick",
-                "limb": "rearLeg",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -7493,10 +7493,10 @@
             "id": "r5-d17",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3923,
+            "durationMs": 3958,
             "commandIntervalMs": 120,
             "isFinisher": false,
-            "performTimeMs": 5500,
+            "performTimeMs": 5600,
             "techniques": [
               {
                 "id": "parry",
@@ -7511,21 +7511,21 @@
                 "targetLevel": "high"
               },
               {
+                "id": "lead-elbow",
+                "category": "elbow",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
                 "id": "rear-elbow",
                 "category": "elbow",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-back-kick",
+                "id": "lead-back-kick",
                 "category": "kick",
-                "limb": "rearLeg",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -7534,10 +7534,10 @@
             "id": "r5-d18",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3923,
+            "durationMs": 3958,
             "commandIntervalMs": 120,
             "isFinisher": false,
-            "performTimeMs": 5500,
+            "performTimeMs": 5600,
             "techniques": [
               {
                 "id": "parry",
@@ -7552,21 +7552,21 @@
                 "targetLevel": "high"
               },
               {
+                "id": "lead-elbow",
+                "category": "elbow",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
                 "id": "rear-elbow",
                 "category": "elbow",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-back-kick",
+                "id": "lead-back-kick",
                 "category": "kick",
-                "limb": "rearLeg",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -8190,21 +8190,21 @@
                 "targetLevel": "high"
               },
               {
+                "id": "lead-elbow",
+                "category": "elbow",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
                 "id": "rear-elbow",
                 "category": "elbow",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-back-kick",
+                "id": "lead-back-kick",
                 "category": "kick",
-                "limb": "rearLeg",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -8213,10 +8213,10 @@
             "id": "r5-d35",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3923,
+            "durationMs": 3958,
             "commandIntervalMs": 120,
             "isFinisher": false,
-            "performTimeMs": 5500,
+            "performTimeMs": 5600,
             "techniques": [
               {
                 "id": "parry",
@@ -8231,21 +8231,21 @@
                 "targetLevel": "high"
               },
               {
+                "id": "lead-elbow",
+                "category": "elbow",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
                 "id": "rear-elbow",
                 "category": "elbow",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-back-kick",
+                "id": "lead-back-kick",
                 "category": "kick",
-                "limb": "rearLeg",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
@@ -8254,10 +8254,10 @@
             "id": "r5-d36",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3923,
+            "durationMs": 3958,
             "commandIntervalMs": 120,
             "isFinisher": false,
-            "performTimeMs": 5500,
+            "performTimeMs": 5600,
             "techniques": [
               {
                 "id": "parry",
@@ -8272,21 +8272,21 @@
                 "targetLevel": "high"
               },
               {
+                "id": "lead-elbow",
+                "category": "elbow",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
                 "id": "rear-elbow",
                 "category": "elbow",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-back-kick",
+                "id": "lead-back-kick",
                 "category": "kick",
-                "limb": "rearLeg",
+                "limb": "leadLeg",
                 "targetLevel": "middle"
               }
             ]
