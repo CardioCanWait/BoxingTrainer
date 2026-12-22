@@ -61,7 +61,7 @@ internal static class DefaultTechniqueVocabulary
         Strike(list, "rear-middle-kick", TechniqueCategory.Kick, RearLeg, TargetLevel.Middle, Long, 60, Beginner, Committed, false, KickSports);
         Strike(list, "lead-high-kick", TechniqueCategory.Kick, LeadLeg, TargetLevel.High, Long, 20, Advanced, Committed, false, KickSports);
         Strike(list, "rear-high-kick", TechniqueCategory.Kick, RearLeg, TargetLevel.High, Long, 25, Advanced, Committed, false, KickSports);
-        Strike(list, "switch-kick", TechniqueCategory.Kick, LeadLeg, TargetLevel.Middle, Long, 30, Intermediate, Committed, false, KickSports, StanceEffect.Temporary);
+        Strike(list, "switch-kick", TechniqueCategory.Kick, LeadLeg, TargetLevel.Middle, Long, 30, Advanced, Committed, false, KickSports, StanceEffect.Temporary);
 
         // Knees and elbows.
         Strike(list, "lead-knee", TechniqueCategory.Knee, LeadLeg, TargetLevel.Middle, Close, 35, Intermediate, Committed, false, KickSports);
@@ -78,8 +78,8 @@ internal static class DefaultTechniqueVocabulary
         Defense(list, "parry", [TechniqueCategory.Punch], [TargetLevel.High, TargetLevel.Middle], 60, Beginner, AllSports);
         Defense(list, "block-high", [TechniqueCategory.Punch, TechniqueCategory.Kick, TechniqueCategory.Elbow], [TargetLevel.High], 60, Beginner, AllSports);
         Defense(list, "block-body", [TechniqueCategory.Punch, TechniqueCategory.Kick, TechniqueCategory.Knee], [TargetLevel.Middle], 50, Beginner, AllSports);
-        Defense(list, "check-kick", [TechniqueCategory.Kick], [TargetLevel.Low, TargetLevel.Middle], 40, Intermediate, KickSports);
-        Defense(list, "evade-low-kick", [TechniqueCategory.Kick], [TargetLevel.Low], 30, Intermediate, KickSports);
+        Defense(list, "check-kick", [TechniqueCategory.Kick], [TargetLevel.Low, TargetLevel.Middle], 40, Beginner, KickSports);
+        Defense(list, "evade-low-kick", [TechniqueCategory.Kick], [TargetLevel.Low], 30, Beginner, KickSports);
 
         // Footwork.
         Move(list, "pivot", 30, Intermediate, false, StanceEffect.None);

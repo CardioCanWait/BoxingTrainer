@@ -402,8 +402,8 @@
     <comment>Name of a training objective: practising clean technique. Used as a workout title and section heading. ccw-localization-max-chars: 24</comment>
   </data>
   <data name="ObjectiveSpeed" xml:space="preserve">
-    <value>Velocidad y potencia</value>
-    <comment>Name of a training focus combining quick movement, explosive speed and powerful strikes. Used as a workout title. ccw-localization-max-chars: 36</comment>
+    <value>Potencia y explosividad</value>
+    <comment>Name of a training focus on powerful, explosive strikes thrown in short, heavy combinations. Used as a workout title. ccw-localization-max-chars: 36</comment>
   </data>
   <data name="ObjectiveAerobic" xml:space="preserve">
     <value>Acondicionamiento aeróbico</value>
