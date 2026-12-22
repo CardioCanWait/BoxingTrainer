@@ -208,6 +208,7 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
             e.Plan is null ? null : PureFavoriteMatch.FavoriteIdFor(favorites, e.Plan)))];
     }
 
+    /// <summary>The localized name of a technique: punches here, the other strikes and movements in the methods it falls through to.</summary>
     private static string Name(string techniqueId, bool leadIsLeft) => techniqueId switch
     {
         "jab" => leadIsLeft ? AppResources.TechniqueJab : AppResources.TechniqueJabSouthpaw,
@@ -220,6 +221,11 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         "body-cross" => leadIsLeft ? AppResources.TechniqueBodyCross : AppResources.TechniqueBodyCrossSouthpaw,
         "lead-body-hook" => leadIsLeft ? AppResources.TechniqueLeftBodyHook : AppResources.TechniqueRightBodyHook,
         "rear-body-hook" => leadIsLeft ? AppResources.TechniqueRightBodyHook : AppResources.TechniqueLeftBodyHook,
+        _ => KickOrElbowName(techniqueId, leadIsLeft),
+    };
+
+    private static string KickOrElbowName(string techniqueId, bool leadIsLeft) => techniqueId switch
+    {
         "lead-teep" => leadIsLeft ? AppResources.TechniqueLeftTeep : AppResources.TechniqueRightTeep,
         "rear-teep" => leadIsLeft ? AppResources.TechniqueRightTeep : AppResources.TechniqueLeftTeep,
         "lead-low-kick" => leadIsLeft ? AppResources.TechniqueLeftLowKick : AppResources.TechniqueRightLowKick,
@@ -234,6 +240,18 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         "lead-elbow" => leadIsLeft ? AppResources.TechniqueLeftElbow : AppResources.TechniqueRightElbow,
         "rear-elbow" => leadIsLeft ? AppResources.TechniqueRightElbow : AppResources.TechniqueLeftElbow,
         "downward-elbow" => AppResources.TechniqueDownwardElbow,
+        "lead-back-fist" => leadIsLeft ? AppResources.TechniqueLeftBackFist : AppResources.TechniqueRightBackFist,
+        "rear-back-fist" => leadIsLeft ? AppResources.TechniqueRightBackFist : AppResources.TechniqueLeftBackFist,
+        "lead-back-kick" => leadIsLeft ? AppResources.TechniqueLeftBackKick : AppResources.TechniqueRightBackKick,
+        "rear-back-kick" => leadIsLeft ? AppResources.TechniqueRightBackKick : AppResources.TechniqueLeftBackKick,
+        "leg-swings" => AppResources.TechniqueLegSwings,
+        "hip-flexor-stretch" => AppResources.TechniqueHipFlexorStretch,
+        _ => MovementName(techniqueId),
+    };
+
+    /// <summary>The names that do not depend on a side: defences, footwork and exercises.</summary>
+    private static string MovementName(string techniqueId) => techniqueId switch
+    {
         "slip" => AppResources.TechniqueSlip,
         "duck" => AppResources.TechniqueDuck,
         "roll" => AppResources.TechniqueRoll,

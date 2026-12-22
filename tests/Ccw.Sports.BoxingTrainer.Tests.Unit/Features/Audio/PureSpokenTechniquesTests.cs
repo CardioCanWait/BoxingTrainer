@@ -24,6 +24,11 @@ public sealed class PureSpokenTechniquesTests
         return new TechniqueCall(id, definition.Category, definition.Limb, definition.TargetLevel);
     }
 
+    [TestCase("lead-back-fist", "rear-back-fist", "left-back-fist", "back-fist")]
+    [TestCase("rear-back-kick", "lead-back-kick", "right-back-kick", "back-kick")]
+    public void Names_BackStrikes_AreCalledBySideLikeOtherPairs(string first, string second, string opening, string alternating) =>
+        Assert.That(Names(TechniqueCueStyle.Names, first, second), Is.EqualTo(new[] { "technique." + opening, "technique." + alternating }));
+
     [TestCase("lead-hook", "technique.right-hook")]
     [TestCase("rear-hook", "technique.left-hook")]
     [TestCase("lead-teep", "technique.right-teep")]
@@ -46,7 +51,7 @@ public sealed class PureSpokenTechniquesTests
 
     [Test]
     public void SidedKeys_AreALeftAndARightClipPerFamily() =>
-        Assert.That(PureSpokenTechniques.SidedKeys().Distinct().Count(), Is.EqualTo(18));
+        Assert.That(PureSpokenTechniques.SidedKeys().Distinct().Count(), Is.EqualTo(22));
 
     [Test]
     public void Names_HookAfterCross_IsBareBecauseSideAlternates() =>
@@ -158,6 +163,7 @@ public sealed class PureSpokenTechniquesTests
             {
                 "technique.hook", "technique.uppercut", "technique.body-hook", "technique.teep", "technique.low-kick",
                 "technique.middle-kick", "technique.high-kick", "technique.knee", "technique.elbow",
+                "technique.back-fist", "technique.back-kick",
             }));
             Assert.That(PureSpokenTechniques.NumberKeys().Select(k => k.Value), Is.EqualTo(new[]
             {

@@ -54,6 +54,12 @@
     "technique.right-uppercut": "coach-cues",
     "technique.roll": "coach-cues",
     "technique.sidestep": "coach-cues",
+    "technique.back-fist": "coach-cues",
+    "technique.left-back-fist": "coach-cues",
+    "technique.right-back-fist": "coach-cues",
+    "technique.back-kick": "coach-cues",
+    "technique.left-back-kick": "coach-cues",
+    "technique.right-back-kick": "coach-cues",
     "technique.slip": "coach-cues",
     "technique.sprawl": "coach-cues",
     "technique.squat-jump": "coach-cues",
@@ -256,6 +262,24 @@
     ],
     "technique.sprawl": [
       "Sprawls!"
+    ],
+    "technique.back-fist": [
+      "Back fist!"
+    ],
+    "technique.left-back-fist": [
+      "Left back fist!"
+    ],
+    "technique.right-back-fist": [
+      "Right back fist!"
+    ],
+    "technique.back-kick": [
+      "Back kick!"
+    ],
+    "technique.left-back-kick": [
+      "Left back kick!"
+    ],
+    "technique.right-back-kick": [
+      "Right back kick!"
     ],
     "technique.squat-jump": [
       "Squat jumps!"

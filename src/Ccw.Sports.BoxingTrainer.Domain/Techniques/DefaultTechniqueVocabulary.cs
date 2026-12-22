@@ -63,6 +63,12 @@ internal static class DefaultTechniqueVocabulary
         Strike(list, "rear-high-kick", TechniqueCategory.Kick, RearLeg, TargetLevel.High, Long, 25, Advanced, Committed, false, KickSports);
         Strike(list, "switch-kick", TechniqueCategory.Kick, LeadLeg, TargetLevel.Middle, Long, 30, Advanced, Committed, false, KickSports, StanceEffect.Temporary);
 
+        // Strikes thrown with a turn, generated only towards the end of an advanced workout.
+        Strike(list, "lead-back-fist", TechniqueCategory.Punch, LeadHand, TargetLevel.High, Mid, 10, Advanced, Committed, false, KickSports, isLateRoundsOnly: true);
+        Strike(list, "rear-back-fist", TechniqueCategory.Punch, RearHand, TargetLevel.High, Mid, 10, Advanced, Committed, false, KickSports, isLateRoundsOnly: true);
+        Strike(list, "lead-back-kick", TechniqueCategory.Kick, LeadLeg, TargetLevel.Middle, Long, 10, Advanced, Committed, false, KickSports, isLateRoundsOnly: true);
+        Strike(list, "rear-back-kick", TechniqueCategory.Kick, RearLeg, TargetLevel.Middle, Long, 10, Advanced, Committed, false, KickSports, isLateRoundsOnly: true);
+
         // Knees and elbows.
         Strike(list, "lead-knee", TechniqueCategory.Knee, LeadLeg, TargetLevel.Middle, Close, 35, Intermediate, Committed, false, KickSports);
         Strike(list, "rear-knee", TechniqueCategory.Knee, RearLeg, TargetLevel.Middle, Close, 50, Intermediate, Committed, false, KickSports);
@@ -103,13 +109,17 @@ internal static class DefaultTechniqueVocabulary
             Calm(list, id, TechniqueCategory.CoolDown);
         }
 
+        // Calm exercises only hand-authored blocks use.
+        Calm(list, "leg-swings", TechniqueCategory.WarmUp, isAuthoredOnly: true);
+        Calm(list, "hip-flexor-stretch", TechniqueCategory.CoolDown, isAuthoredOnly: true);
+
         return list;
     }
 
     private static void Strike(List<TechniqueDefinition> list, string id, TechniqueCategory category, StanceLimb limb, TargetLevel level,
         TechniqueRange range, int weight, SkillLevel skill, TechniqueCadence cadence, bool repeatable, CombatSport[] sports,
-        StanceEffect effect = StanceEffect.None, bool isFrontKick = false) =>
-        list.Add(new TechniqueDefinition(id, category, limb, level, range, weight, Key(id), skill, cadence, effect, repeatable, sports, isFrontKick: isFrontKick));
+        StanceEffect effect = StanceEffect.None, bool isFrontKick = false, bool isLateRoundsOnly = false) =>
+        list.Add(new TechniqueDefinition(id, category, limb, level, range, weight, Key(id), skill, cadence, effect, repeatable, sports, isFrontKick: isFrontKick, isLateRoundsOnly: isLateRoundsOnly));
 
     private static void Defense(List<TechniqueDefinition> list, string id, TechniqueCategory[] against, TargetLevel[] levels,
         int weight, SkillLevel skill, CombatSport[] sports) =>
@@ -124,9 +134,9 @@ internal static class DefaultTechniqueVocabulary
         list.Add(new TechniqueDefinition(id, TechniqueCategory.Conditioning, None, TargetLevel.None, Mid, weight, Key(id), skill, Committed,
             StanceEffect.None, true, AllSports));
 
-    private static void Calm(List<TechniqueDefinition> list, string id, TechniqueCategory category) =>
+    private static void Calm(List<TechniqueDefinition> list, string id, TechniqueCategory category, bool isAuthoredOnly = false) =>
         list.Add(new TechniqueDefinition(id, category, None, TargetLevel.None, Mid, 15, Key(id), Beginner, Quick,
-            StanceEffect.None, true, AllSports));
+            StanceEffect.None, true, AllSports, isAuthoredOnly: isAuthoredOnly));
 
     private static string Key(string id) => "technique." + id;
 }

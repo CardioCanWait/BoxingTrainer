@@ -892,6 +892,22 @@
     <value>Armbåge nedåt</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Elbow strike chopping downward. ccw-localization-max-chars: 28</comment>
   </data>
+  <data name="TechniqueLeftBackFist" xml:space="preserve">
+    <value>Vänster back fist</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Punch thrown with the back of the left fist after turning the body all the way round. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueRightBackFist" xml:space="preserve">
+    <value>Höger back fist</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Punch thrown with the back of the right fist after turning the body all the way round. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueLeftBackKick" xml:space="preserve">
+    <value>Vänster back kick</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Kick thrust straight back with the left heel after turning the body round. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueRightBackKick" xml:space="preserve">
+    <value>Höger back kick</value>
+    <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Kick thrust straight back with the right heel after turning the body round. ccw-localization-max-chars: 28</comment>
+  </data>
   <data name="TechniqueSlip" xml:space="preserve">
     <value>Slip</value>
     <comment>Name of a combat-sports technique shown in the written workout summary list of combinations (the same technique is spoken by the coach during the workout). Use the established term used by boxing / kickboxing / Muay Thai coaches in this language, NOT a literal word-for-word translation (beware false friends). Where the name says left or right, it means the fighter's own left or right hand or leg; the app already picks the string that matches the user's stance, so use the usual side words. Defence: moving the head off the line of a punch. ccw-localization-max-chars: 28</comment>
@@ -1092,6 +1108,10 @@
     <value>Bredbent framåtfällning</value>
     <comment>Cool-down exercise: bending forward with the legs wide apart. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
   </data>
+  <data name="TechniqueHipFlexorStretch" xml:space="preserve">
+    <value>Höftböjarstretch</value>
+    <comment>Cool-down exercise: lunge-position stretch of the front of the hip. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
   <data name="TechniquePlank" xml:space="preserve">
     <value>Plankan</value>
     <comment>Cool-down exercise: holding the body straight on forearms and toes. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the cool-down. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
@@ -1271,6 +1291,10 @@
   <data name="TechniqueSideBends" xml:space="preserve">
     <value>Sidoböjningar</value>
     <comment>Warm-up movement: bending the upper body to one side and then the other. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
+  </data>
+  <data name="TechniqueLegSwings" xml:space="preserve">
+    <value>Bensvingar</value>
+    <comment>Warm-up movement: swinging one leg and then the other to loosen the hips. A short exercise name. Name shown on the workout screen and in the written workout summary; the coach says it during the warm-up. Use the established gym or physical-education term in this language, not a word-for-word translation. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="TechniqueForwardLunges" xml:space="preserve">
     <value>Utfall framåt</value>

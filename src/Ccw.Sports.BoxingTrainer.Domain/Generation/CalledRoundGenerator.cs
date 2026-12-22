@@ -110,8 +110,10 @@ public sealed class CalledRoundGenerator
             var perform = CallTiming.Perform(combination, _options.Skill, _options.Intensity, memorised);
             if (_options.Objective == WorkoutObjective.SpeedAndPower)
             {
-                perform += TimeSpan.FromSeconds(3);
+                // Perform time is a reference timing that playback divides by the speed-up and the user's pace: this adds three real seconds at the normal pace.
+                perform += TimeSpan.FromSeconds(3 * CallTiming.NominalSpeedUp);
             }
+
             var slot = CallTiming.PlannedSpeech(combination.Length) + CallTiming.AtNominalPace(perform);
 
             // The end of the flow is kept free for the exercises still waiting: a call that would eat into it gives way to the next one.

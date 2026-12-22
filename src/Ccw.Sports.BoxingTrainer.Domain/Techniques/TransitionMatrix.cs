@@ -5,7 +5,7 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Techniques;
 
 /// <summary>
 /// Precomputed transition table for one catalogue, ruleset and skill level: the techniques that are legal under the
-/// ruleset and introduced at or below the level, and for each of them which others may directly follow
+/// ruleset, introduced at or below the level and not reserved for authored workouts (<see cref="TechniqueDefinition.IsAuthoredOnly"/>), and for each of them which others may directly follow
 /// (<see cref="TransitionRules"/>). This is the lookup the combination generator (BXT-4) walks. Immutable; ordering
 /// follows the catalogue so enumeration is deterministic. Counter helpers answer which defences meet an incoming
 /// strike and which strikes may follow a defence.
@@ -42,7 +42,7 @@ public sealed class TransitionMatrix
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(ruleset);
         Guard.Defined(level, nameof(level));
-        var techniques = ruleset.LegalTechniques(catalog).Where(t => t.MinimumSkill <= level).ToImmutableArray();
+        var techniques = ruleset.LegalTechniques(catalog).Where(t => t.MinimumSkill <= level && !t.IsAuthoredOnly).ToImmutableArray();
         return new TransitionMatrix(ruleset, level, techniques);
     }
 

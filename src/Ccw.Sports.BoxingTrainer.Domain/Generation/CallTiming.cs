@@ -67,8 +67,8 @@ public static class CallTiming
     private static double MoveMilliseconds(TechniqueDefinition technique) => technique.Category switch
     {
         TechniqueCategory.Punch when technique.TargetLevel == TargetLevel.Middle => 900,
-        TechniqueCategory.Punch => technique.Id switch { "jab" => 600, "cross" => 750, _ => 850 },
-        TechniqueCategory.Kick when technique.Id == "switch-kick" => 1900,
+        TechniqueCategory.Punch => technique.Id switch { "jab" => 600, "cross" => 750, "lead-back-fist" or "rear-back-fist" => 1100, _ => 850 },
+        TechniqueCategory.Kick when technique.Id is "switch-kick" or "lead-back-kick" or "rear-back-kick" => 1900,
         TechniqueCategory.Kick => technique.IsFrontKick ? 1200 : 1500,
         TechniqueCategory.Knee => 1200,
         TechniqueCategory.Elbow => 900,

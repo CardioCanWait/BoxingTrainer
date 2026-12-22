@@ -23,10 +23,29 @@ public sealed class PureAuthoredWorkoutSourceTests
         }
         """;
 
+    private static readonly DateTimeOffset Now = new(2026, 12, 22, 10, 0, 0, TimeSpan.Zero);
+
+    [Test]
+    public void Build_RecordsWhenTheWorkoutWasGenerated() =>
+        Assert.That(PureAuthoredWorkoutSource.Build(Source(), Now).Plan.GeneratedAtUtc, Is.EqualTo(Now));
+
+    [Test]
+    public void Publish_KeepsTheTimeOfAnUnchangedWorkoutAndRenewsItWhenTheContentChanges()
+    {
+        var first = PureAuthoredWorkoutSource.Publish(Source(), published: null, Now);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(PureAuthoredWorkoutSource.Publish(Source(), first, Now.AddDays(1)), Is.EqualTo(first));
+            Assert.That(PureWorkoutPlanJson.Deserialize(PureAuthoredWorkoutSource.Publish(Source(sport: "kickboxing", ruleset: "k-1"), first, Now.AddDays(1))).GeneratedAtUtc,
+                Is.EqualTo(Now.AddDays(1)));
+        });
+    }
+
     [Test]
     public void Build_WritesThePlanAsAuthored()
     {
-        var authored = PureAuthoredWorkoutSource.Build(Source());
+        var authored = PureAuthoredWorkoutSource.Build(Source(), Now);
         var round = authored.Plan.Rounds.Single();
 
         Assert.Multiple(() =>
@@ -49,7 +68,7 @@ public sealed class PureAuthoredWorkoutSourceTests
     [Test]
     public void Build_LeavesFiveSecondsAtNormalPaceAfterAPowerCall()
     {
-        var power = PureAuthoredWorkoutSource.Build(Source(objective: "speedAndPower")).Plan.Rounds[0].Drills[0];
+        var power = PureAuthoredWorkoutSource.Build(Source(objective: "speedAndPower"), Now).Plan.Rounds[0].Drills[0];
 
         Assert.That(CallTiming.AtNominalPace(power.PerformTime!.Value), Is.EqualTo(TimeSpan.FromSeconds(5)));
     }
@@ -57,7 +76,7 @@ public sealed class PureAuthoredWorkoutSourceTests
     [Test]
     public void Build_OutputPassesTheCatalogValidator()
     {
-        var authored = PureAuthoredWorkoutSource.Build(Source());
+        var authored = PureAuthoredWorkoutSource.Build(Source(), Now);
         var bytes = Encoding.UTF8.GetBytes(PureWorkoutPlanJson.Serialize(authored.Plan));
 
         var result = PureCuratedWorkoutValidator.Validate(CuratedCatalogFixtures.EntryFor(bytes), bytes);
@@ -72,9 +91,9 @@ public sealed class PureAuthoredWorkoutSourceTests
     [TestCase("boxing", "standard", """{"repeat":2}""")]
     [TestCase("boxing", "standard", """{"moves":["jab"],"repeat":0}""")]
     public void Build_RefusesWhatCannotBePlayed(string sport, string ruleset, string calls) =>
-        Assert.That(() => PureAuthoredWorkoutSource.Build(Source(sport, calls: calls, ruleset: ruleset)), Throws.TypeOf<DomainValidationException>());
+        Assert.That(() => PureAuthoredWorkoutSource.Build(Source(sport, calls: calls, ruleset: ruleset), Now), Throws.TypeOf<DomainValidationException>());
 
     [Test]
     public void Build_RefusesAMisspelledProperty() =>
-        Assert.That(() => PureAuthoredWorkoutSource.Build(Source(calls: """{"moves":["jab"],"repeats":2}""")), Throws.TypeOf<JsonException>());
+        Assert.That(() => PureAuthoredWorkoutSource.Build(Source(calls: """{"moves":["jab"],"repeats":2}"""), Now), Throws.TypeOf<JsonException>());
 }

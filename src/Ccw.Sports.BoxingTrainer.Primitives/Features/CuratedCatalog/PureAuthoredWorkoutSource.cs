@@ -10,7 +10,7 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.CuratedCatalog;
 /// Turns the compact authored source of a workout into the <see cref="WorkoutPlan"/> the app plays. The author decides the moves, their order,
 /// repetitions and round shapes; this module only fills in timing with <see cref="CallTiming"/> as the generator does and refuses what cannot be
 /// played: an unknown ruleset or move, or a move the sport and ruleset prohibit. Calls of the power focus instead leave five seconds at the normal
-/// pace, for strikes thrown at full power. No coaching rule is applied. Used by the workout export tool. Pure.
+/// pace, for strikes thrown at full power. Each workout records when it was generated, and an unchanged one keeps its time. No coaching rule is applied. Used by the workout export tool. Pure.
 /// </summary>
 public static class PureAuthoredWorkoutSource
 {
@@ -21,11 +21,26 @@ public static class PureAuthoredWorkoutSource
     // Perform time is a reference timing that playback divides by the nominal speed-up: this leaves five real seconds at the normal pace.
     private static readonly TimeSpan PowerPerform = TimeSpan.FromSeconds(5 * CallTiming.NominalSpeedUp);
 
-    /// <summary>Builds the workout of one source document.</summary>
+    /// <summary>
+    /// The text of the workout file. A file whose workout did not change keeps the text and time it was published with, so exporting again changes nothing.
+    /// </summary>
+    public static string Publish(string json, string? published, DateTimeOffset now)
+    {
+        if (published is not null && PureWorkoutPlanJson.Deserialize(published).GeneratedAtUtc is { } before && Text(Build(json, before)) == published)
+        {
+            return published;
+        }
+
+        return Text(Build(json, now));
+
+        static string Text(AuthoredWorkout authored) => PureWorkoutPlanJson.Serialize(authored.Plan) + "\n";
+    }
+
+    /// <summary>Builds the workout of one source document, generated at <paramref name="generatedAtUtc"/>.</summary>
     /// <exception cref="JsonException">The text is not a source document, or names an unknown property.</exception>
     /// <exception cref="DomainValidationException">The workout cannot be played.</exception>
     /// <exception cref="WorkoutPlanJsonException">The sport, objective, level or mode has an unknown name.</exception>
-    public static AuthoredWorkout Build(string json)
+    public static AuthoredWorkout Build(string json, DateTimeOffset generatedAtUtc)
     {
         ArgumentNullException.ThrowIfNull(json);
         var source = JsonSerializer.Deserialize(json, AuthoredWorkoutJsonContext.Default.AuthoredWorkoutDto)
@@ -41,7 +56,7 @@ public static class PureAuthoredWorkoutSource
         var rounds = source.Rounds.Select((round, index) => Round($"r{index + 1}", round, objective, skill, source.Intensity)).ToArray();
         var plan = new WorkoutPlan(source.Id, sport, source.Ruleset, objective, skill, PureWorkoutPlanWireNames.ParseTrainingMode(source.TrainingMode),
             source.Intensity, rounds, Block("warmup", source.WarmUp, WarmUpDifficulty), Block("cooldown", source.CoolDown, CoolDownDifficulty),
-            source.TemplateId, WorkoutPlan.AuthoredGeneratorVersion);
+            source.TemplateId, WorkoutPlan.AuthoredGeneratorVersion, generatedAtUtc: generatedAtUtc);
 
         return PureCuratedWorkoutValidator.FirstUnsupportedTechnique(plan) is { } refused
             ? throw new DomainValidationException($"'{refused.TechniqueId}' is not allowed in {source.Sport} under '{source.Ruleset}'.")

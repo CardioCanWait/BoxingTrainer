@@ -8,11 +8,11 @@ Technique phrases and the spoken wording of durations are proposals; the instruc
 ## Recording (BXT-45)
 This file documents the meaning of the phrase keys. The wordings and how they are said are in `voice-generation/en-us/tones/{normal,energetic,relaxing}.json`; to record, follow the "Coach voice recordings" note in `AGENTS.md`. A recording is `voices/{assetFolder}/{tone}/{category}/{name}/{take}.mp3`, one take per wording. A new phrase goes into this file and into every tone file the app says it in. Keys are lowercase kebab-case and are not renamed. A coach line with several wordings has one key (for example `transition.rest-start`), not numbered keys.
 
-## 1. Techniques (76)
+## 1. Techniques (84)
 
 Sided techniques are recorded as "left" and "right". The app picks the side from the technique's lead or rear limb and the user's stance (orthodox: lead is left; southpaw: lead is right), so one set of clips serves both stances.
 
-### Punches (10)
+### Punches (13)
 | Key | Spoken text |
 |---|---|
 | technique.jab | Jab |
@@ -25,8 +25,10 @@ Sided techniques are recorded as "left" and "right". The app picks the side from
 | technique.body-cross | Body cross |
 | technique.left-body-hook | Left body hook |
 | technique.right-body-hook | Right body hook |
+| technique.left-back-fist | Left back fist |
+| technique.right-back-fist | Right back fist |
 
-### Kicks (9)
+### Kicks (11)
 | Key | Spoken text |
 |---|---|
 | technique.left-teep | Left front kick |
@@ -38,6 +40,8 @@ Sided techniques are recorded as "left" and "right". The app picks the side from
 | technique.left-high-kick | Left high kick |
 | technique.right-high-kick | Right high kick |
 | technique.switch-kick | Switch kick |
+| technique.left-back-kick | Left back kick |
+| technique.right-back-kick | Right back kick |
 
 ### Knees and elbows (5)
 | Key | Spoken text |
@@ -61,6 +65,8 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 | technique.high-kick | High kick |
 | technique.knee | Knee |
 | technique.elbow | Elbow |
+| technique.back-fist | Back fist |
+| technique.back-kick | Back kick |
 | technique.number-1 | One |
 | technique.number-2 | Two |
 | technique.number-3 | Three |
@@ -95,7 +101,7 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 | technique.mountain-climber | Mountain climbers |
 | technique.burpee | Burpees |
 
-### Warm-up movements (7)
+### Warm-up movements (8)
 | Key | Spoken text |
 |---|---|
 | technique.light-bounce | Light bounce |
@@ -103,10 +109,11 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 | technique.jumping-jacks | Jumping jacks |
 | technique.torso-twists | Torso twists |
 | technique.hip-circles | Hip circles |
+| technique.leg-swings | Leg swings |
 | technique.bodyweight-squats | Bodyweight squats |
 | technique.high-knees | High knees |
 
-### Cool-down exercises (13)
+### Cool-down exercises (14)
 | Key | Spoken text |
 |---|---|
 | technique.neck-rolls | Neck rolls |
@@ -120,6 +127,7 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 | technique.cobra-stretch | Cobra stretch |
 | technique.childs-pose | Child's pose |
 | technique.butterfly-stretch | Butterfly stretch |
+| technique.hip-flexor-stretch | Hip flexor stretch |
 | technique.knees-to-chest | Knees to chest |
 | technique.deep-breathing | Deep breathing |
 

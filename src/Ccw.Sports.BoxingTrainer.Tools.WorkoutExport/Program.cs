@@ -21,9 +21,12 @@ if (args is ["authored", "--source", var sources, "--out", var workouts])
         {
             try
             {
-                var authored = PureAuthoredWorkoutSource.Build(await File.ReadAllTextAsync(path));
+                var source = await File.ReadAllTextAsync(path);
+                var now = DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+                var authored = PureAuthoredWorkoutSource.Build(source, now);
                 var file = Path.Combine(workouts, $"{authored.Plan.Id}-v{authored.Version}.json");
-                await File.WriteAllTextAsync(file, PureWorkoutPlanJson.Serialize(authored.Plan) + "\n");
+                var published = File.Exists(file) ? await File.ReadAllTextAsync(file) : null;
+                await File.WriteAllTextAsync(file, PureAuthoredWorkoutSource.Publish(source, published, now));
                 Console.WriteLine($"Wrote {file} ({authored.Plan.TotalDuration:hh\\:mm\\:ss})");
             }
             catch (Exception ex) when (ex is DomainValidationException or JsonException or WorkoutPlanJsonException)
