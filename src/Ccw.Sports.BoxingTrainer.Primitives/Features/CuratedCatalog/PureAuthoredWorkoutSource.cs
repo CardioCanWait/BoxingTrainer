@@ -9,7 +9,8 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.CuratedCatalog;
 /// <summary>
 /// Turns the compact authored source of a workout into the <see cref="WorkoutPlan"/> the app plays. The author decides the moves, their order,
 /// repetitions and round shapes; this module only fills in timing with <see cref="CallTiming"/> as the generator does and refuses what cannot be
-/// played: an unknown ruleset or move, or a move the sport and ruleset prohibit. No coaching rule is applied. Used by the workout export tool. Pure.
+/// played: an unknown ruleset or move, or a move the sport and ruleset prohibit. Calls of the power focus instead leave five seconds at the normal
+/// pace, for strikes thrown at full power. No coaching rule is applied. Used by the workout export tool. Pure.
 /// </summary>
 public static class PureAuthoredWorkoutSource
 {
@@ -17,7 +18,8 @@ public static class PureAuthoredWorkoutSource
     private const int CoolDownDifficulty = 2;
     private static readonly TimeSpan BlockExercise = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan FinisherLength = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan PowerRecovery = TimeSpan.FromSeconds(5);
+    // Perform time is a reference timing that playback divides by the nominal speed-up: this leaves five real seconds at the normal pace.
+    private static readonly TimeSpan PowerPerform = TimeSpan.FromSeconds(5 * CallTiming.NominalSpeedUp);
 
     /// <summary>Builds the workout of one source document.</summary>
     /// <exception cref="JsonException">The text is not a source document, or names an unknown property.</exception>
@@ -101,8 +103,7 @@ public static class PureAuthoredWorkoutSource
         SkillLevel skill, int intensity, bool memorised)
     {
         var techniques = moves.Select(TechniqueCatalog.Default.Get).ToArray();
-        var perform = CallTiming.Perform(techniques, skill, intensity, memorised);
-        return (techniques, objective == WorkoutObjective.SpeedAndPower ? perform + PowerRecovery : perform);
+        return (techniques, objective == WorkoutObjective.SpeedAndPower ? PowerPerform : CallTiming.Perform(techniques, skill, intensity, memorised));
     }
 
     private static DrillPlan Called(string id, WorkoutObjective objective, SkillLevel skill, IReadOnlyList<TechniqueDefinition> techniques,

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using Ccw.Sports.BoxingTrainer.Domain.Generation;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.CuratedCatalog;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
@@ -46,12 +47,11 @@ public sealed class PureAuthoredWorkoutSourceTests
     }
 
     [Test]
-    public void Build_GivesPowerCallsFiveMoreSeconds()
+    public void Build_LeavesFiveSecondsAtNormalPaceAfterAPowerCall()
     {
-        var technique = PureAuthoredWorkoutSource.Build(Source()).Plan.Rounds[0].Drills[0];
         var power = PureAuthoredWorkoutSource.Build(Source(objective: "speedAndPower")).Plan.Rounds[0].Drills[0];
 
-        Assert.That(power.PerformTime - technique.PerformTime, Is.EqualTo(TimeSpan.FromSeconds(5)));
+        Assert.That(CallTiming.AtNominalPace(power.PerformTime!.Value), Is.EqualTo(TimeSpan.FromSeconds(5)));
     }
 
     [Test]
