@@ -42,6 +42,22 @@ public sealed class PureAuthoredWorkoutSourceTests
         });
     }
 
+    [TestCase("highIntensityConditioning")]
+    [TestCase("speedAndExplosiveness")]
+    public void Publish_WritesTheFocusNamesAlreadyReleasedAppsRead(string objective)
+    {
+        using var file = JsonDocument.Parse(PureAuthoredWorkoutSource.Publish(Source(objective: objective), published: null, Now));
+        var workout = file.RootElement.GetProperty("workout");
+        var round = workout.GetProperty("rounds")[0];
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(workout.GetProperty("objective").GetString(), Is.EqualTo(objective));
+            Assert.That(round.GetProperty("focus").GetString(), Is.EqualTo(objective));
+            Assert.That(round.GetProperty("drills")[0].GetProperty("focus").GetString(), Is.EqualTo(objective));
+        });
+    }
+
     [Test]
     public void Build_WritesThePlanAsAuthored()
     {

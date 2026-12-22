@@ -35,6 +35,14 @@ internal static class PureWorkoutPlanWireNames
         _ => throw Unmapped(value),
     };
 
+    /// <summary>The focus name a published workout file carries: the one apps released before the focus rename read too.</summary>
+    public static string ToPublishedWire(WorkoutObjective value) => value switch
+    {
+        WorkoutObjective.SpeedAndPower => "speedAndExplosiveness",
+        WorkoutObjective.HighIntensityIntervalTraining => "highIntensityConditioning",
+        _ => ToWire(value),
+    };
+
     public static WorkoutObjective ParseObjective(string? wire, string field) => wire switch
     {
         "technique" => WorkoutObjective.Technique,
