@@ -66,7 +66,7 @@ public sealed class WorkoutSummaryTextsTests
 
         var view = Create(Workout([power, Round("r2")]));
 
-        Assert.That(view.Blocks.Select(b => b.Focus), Is.EqualTo(new[] { "Focus: Speed & Power", null }));
+        Assert.That(view.Blocks.Select(b => b.Focus), Is.EqualTo(new[] { "Focus: Power & Explosiveness", null }));
     }
 
     [Test]

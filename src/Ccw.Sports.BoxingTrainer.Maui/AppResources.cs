@@ -333,6 +333,10 @@ public static class AppResources
     public static string TechniqueLeftElbow => Get(nameof(TechniqueLeftElbow));
     public static string TechniqueRightElbow => Get(nameof(TechniqueRightElbow));
     public static string TechniqueDownwardElbow => Get(nameof(TechniqueDownwardElbow));
+    public static string TechniqueLeftBackFist => Get(nameof(TechniqueLeftBackFist));
+    public static string TechniqueRightBackFist => Get(nameof(TechniqueRightBackFist));
+    public static string TechniqueLeftBackKick => Get(nameof(TechniqueLeftBackKick));
+    public static string TechniqueRightBackKick => Get(nameof(TechniqueRightBackKick));
     public static string TechniqueSlip => Get(nameof(TechniqueSlip));
     public static string TechniqueDuck => Get(nameof(TechniqueDuck));
     public static string TechniqueRoll => Get(nameof(TechniqueRoll));
@@ -361,6 +365,7 @@ public static class AppResources
     public static string TechniqueWristCircles => Get(nameof(TechniqueWristCircles));
     public static string TechniqueKneeCircles => Get(nameof(TechniqueKneeCircles));
     public static string TechniqueSideBends => Get(nameof(TechniqueSideBends));
+    public static string TechniqueLegSwings => Get(nameof(TechniqueLegSwings));
     public static string TechniqueForwardLunges => Get(nameof(TechniqueForwardLunges));
     public static string TechniqueSideLunges => Get(nameof(TechniqueSideLunges));
     public static string TechniqueInchworms => Get(nameof(TechniqueInchworms));
@@ -373,6 +378,7 @@ public static class AppResources
     public static string TechniqueUpperBackStretch => Get(nameof(TechniqueUpperBackStretch));
     public static string TechniqueStandingForwardFold => Get(nameof(TechniqueStandingForwardFold));
     public static string TechniqueWideLegFold => Get(nameof(TechniqueWideLegFold));
+    public static string TechniqueHipFlexorStretch => Get(nameof(TechniqueHipFlexorStretch));
     public static string TechniquePlank => Get(nameof(TechniquePlank));
     public static string TechniqueCatCow => Get(nameof(TechniqueCatCow));
     public static string TechniqueCobraStretch => Get(nameof(TechniqueCobraStretch));

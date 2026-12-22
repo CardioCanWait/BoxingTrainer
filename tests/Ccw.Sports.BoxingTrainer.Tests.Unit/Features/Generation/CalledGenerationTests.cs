@@ -569,6 +569,16 @@ public sealed class CalledGenerationTests
     }
 
     [Test]
+    public void SpeedAndPowerCalls_AddThreeSecondsAtNormalPace([Range(0, 9)] int seed)
+    {
+        var drill = Round(Options(SportRuleset.KickboxingK1, SkillLevel.Advanced, seed, objective: WorkoutObjective.SpeedAndPower), seconds: 120).Drills[0];
+        var moves = drill.Techniques.Select(technique => Catalog.Get(technique.TechniqueId)).ToImmutableArray();
+
+        Assert.That(CallTiming.AtNominalPace(drill.PerformTime!.Value - CallTiming.Perform(moves, SkillLevel.Advanced, 5, memorised: false)),
+            Is.EqualTo(TimeSpan.FromSeconds(3)));
+    }
+
+    [Test]
     public void HighIntensityIntervalCalls_StaySimple([Range(0, 29)] int seed)
     {
         var round = Round(Options(SportRuleset.KickboxingK1, SkillLevel.Advanced, seed, objective: WorkoutObjective.HighIntensityIntervalTraining), seconds: 30);

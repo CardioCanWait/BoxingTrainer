@@ -27,8 +27,10 @@ public sealed record GenerationOptions
         EmphasisProfile? emphasis = null,
         TrainingMode trainingMode = TrainingMode.HeavyBag,
         bool allowConditioning = true,
-        int comboLengthStep = 0)
+        int comboLengthStep = 0,
+        bool lateRound = true)
     {
+        LateRound = lateRound;
         Matrix = matrix ?? throw new DomainValidationException("matrix must not be null.");
         Objective = Guard.Defined(objective, nameof(objective));
         Intensity = Guard.InRange(intensity, 1, 10, nameof(intensity));
@@ -71,6 +73,9 @@ public sealed record GenerationOptions
     /// <summary>Moves added to (or taken from) the longest combination the skill level allows; the user's own preference.</summary>
     public int ComboLengthStep { get; }
 
+    /// <summary>Whether the round being generated is late enough for the techniques kept for the end of a workout (<see cref="TechniqueDefinition.IsLateRoundsOnly"/>).</summary>
+    public bool LateRound { get; }
+
     /// <summary>Skill level of the matrix.</summary>
     public SkillLevel Skill => Matrix.Level;
 
@@ -78,5 +83,5 @@ public sealed record GenerationOptions
     public GenerationRandom CreateRandom(string label) => new GenerationRandom(Seed).Fork(label);
 
     /// <summary>Same options with a different seed (used to derive per-round seeds).</summary>
-    public GenerationOptions WithSeed(int seed) => new(Matrix, Objective, Intensity, seed, Emphasis, TrainingMode, AllowConditioning, ComboLengthStep);
+    public GenerationOptions WithSeed(int seed) => new(Matrix, Objective, Intensity, seed, Emphasis, TrainingMode, AllowConditioning, ComboLengthStep, LateRound);
 }

@@ -117,7 +117,7 @@ public sealed class TransitionMatrixTests
     {
         var matrix = Matrix(SportRuleset.Boxing, SkillLevel.Beginner);
 
-        Assert.That(Catalog.InCategory(TechniqueCategory.Punch).Select(p => p.Id).Where(id => !matrix.Contains(id)), Is.Empty);
+        Assert.That(Catalog.InCategory(TechniqueCategory.Punch).Where(p => !p.IsLateRoundsOnly).Select(p => p.Id).Where(id => !matrix.Contains(id)), Is.Empty);
     }
 
     [Test]
@@ -176,6 +176,19 @@ public sealed class TransitionMatrixTests
             Assert.Throws<ArgumentNullException>(() => TransitionMatrix.Create(null!, SportRuleset.Boxing));
             Assert.Throws<ArgumentNullException>(() => TransitionMatrix.Create(Catalog, null!));
             Assert.Throws<DomainValidationException>(() => TransitionMatrix.Create(Catalog, SportRuleset.Boxing, (SkillLevel)9));
+        });
+    }
+
+    [TestCase("leg-swings")]
+    [TestCase("hip-flexor-stretch")]
+    public void Create_LeavesOutTechniquesOfAuthoredWorkouts(string id)
+    {
+        var matrix = TransitionMatrix.Create(TechniqueCatalog.Default, SportRuleset.MuayThai, SkillLevel.Advanced);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(TechniqueCatalog.Default.Contains(id), Is.True);
+            Assert.That(matrix.Contains(id), Is.False);
         });
     }
 }

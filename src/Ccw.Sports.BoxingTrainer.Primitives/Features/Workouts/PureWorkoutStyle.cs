@@ -5,7 +5,8 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 /// <summary>
 /// Identifies legacy repetitive or long-block workouts that should not resume from a saved checkpoint. It also validates called-plan style when authored
-/// plans are read. The favorite store keeps saved plans unchanged and does not rebuild them.
+/// plans are read. The favorite store keeps saved plans unchanged and does not rebuild them. Authored plans (<see cref="WorkoutPlan.IsAuthored"/>)
+/// are never judged: their author decides how much they repeat.
 /// </summary>
 public static class PureWorkoutStyle
 {
@@ -15,9 +16,10 @@ public static class PureWorkoutStyle
     public static bool HasLegacyExecutionStyle(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return HasLegacyBlockStyle(plan.WarmUp)
-            || plan.Rounds.Any(HasLegacyBlockStyle)
-            || HasLegacyBlockStyle(plan.CoolDown);
+        return !plan.IsAuthored
+            && (HasLegacyBlockStyle(plan.WarmUp)
+                || plan.Rounds.Any(HasLegacyBlockStyle)
+                || HasLegacyBlockStyle(plan.CoolDown));
     }
 
     private static bool HasLegacyBlockStyle(RoundPlan? block)

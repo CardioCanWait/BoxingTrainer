@@ -85,7 +85,7 @@ public sealed class PlanningPolicyTests
     private static EmphasisProfile Without(IEnumerable<string> ids) =>
         ids.Aggregate(EmphasisProfile.Default, (p, id) => p.With(id, TechniqueEmphasis.Excluded));
 
-    private static IEnumerable<string> CoolDownPool => Catalog.InCategory(TechniqueCategory.CoolDown).Select(t => t.Id);
+    private static IEnumerable<string> CoolDownPool => Catalog.InCategory(TechniqueCategory.CoolDown).Where(t => !t.IsAuthoredOnly).Select(t => t.Id);
 
     [Test]
     public void WarmUp_IsThreeMinutesOfExercisesFromTheGroupsInTheirOrder()

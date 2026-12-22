@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Domain.Generation;
 using NUnit.Framework;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
@@ -14,6 +15,13 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 public sealed class ExecutionPrimitivesTests
 {
     private static readonly WorkoutExecutionState[] All = Enum.GetValues<WorkoutExecutionState>();
+
+    [TestCase(100, 5)]
+    [TestCase(200, 2.5)]
+    [TestCase(50, 6)]
+    public void PerformWait_OfAPowerCallFollowsThePaceUpToSixSeconds(int pace, double seconds) =>
+        Assert.That(PureCommandSchedule.PerformWait(TimeSpan.FromSeconds(5 * CallTiming.NominalSpeedUp), pace, WorkoutObjective.SpeedAndPower),
+            Is.EqualTo(TimeSpan.FromSeconds(seconds)));
 
     [TestCase(WorkoutExecutionState.Preparing, ExecutionTrigger.Begin, WorkoutExecutionState.Active)]
     [TestCase(WorkoutExecutionState.Preparing, ExecutionTrigger.Pause, WorkoutExecutionState.Paused)]

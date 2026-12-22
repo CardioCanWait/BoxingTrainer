@@ -183,6 +183,32 @@
       "generation_id": "gen-tts-1796324906-PxtyUv7g4I6ONL0K7M0c",
       "completed_at": "2026-12-03T19:08:26+00:00"
     },
+    "energetic/technique/back-fist/1.mp3": {
+      "key": "technique.back-fist",
+      "tone": "energetic",
+      "take": 1,
+      "text": "Back fist!",
+      "request_input": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Back fist!",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1797943680-AmN7SEO8MTgQBM3Okp0o",
+      "completed_at": "2026-12-22T12:48:00+00:00"
+    },
+    "energetic/technique/back-kick/1.mp3": {
+      "key": "technique.back-kick",
+      "tone": "energetic",
+      "take": 1,
+      "text": "Back kick!",
+      "request_input": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Back kick!",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1797943682-FdPtr7UlewC39He1U1YW",
+      "completed_at": "2026-12-22T12:48:03+00:00"
+    },
     "energetic/technique/block-body/1.mp3": {
       "key": "technique.block-body",
       "tone": "energetic",
@@ -516,6 +542,32 @@
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
         "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Lean back!"
       }
+    },
+    "energetic/technique/left-back-fist/1.mp3": {
+      "key": "technique.left-back-fist",
+      "tone": "energetic",
+      "take": 1,
+      "text": "Left back fist!",
+      "request_input": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Left back fist!",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1797943681-8AQt5EjQ2RFJbvxKFb6W",
+      "completed_at": "2026-12-22T12:48:01+00:00"
+    },
+    "energetic/technique/left-back-kick/1.mp3": {
+      "key": "technique.left-back-kick",
+      "tone": "energetic",
+      "take": 1,
+      "text": "Left back kick!",
+      "request_input": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Left back kick!",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1797943683-WCeMxBP6HSm4YfrO4UXB",
+      "completed_at": "2026-12-22T12:48:04+00:00"
     },
     "energetic/technique/left-body-hook/1.mp3": {
       "key": "technique.left-body-hook",
@@ -936,6 +988,32 @@
         "sourceGenerationId": "gen-tts-1796724534-8k7VNAqfd8v0PLUNEboq",
         "configuredRequestInput": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Push-ups!"
       }
+    },
+    "energetic/technique/right-back-fist/1.mp3": {
+      "key": "technique.right-back-fist",
+      "tone": "energetic",
+      "take": 1,
+      "text": "Right back fist!",
+      "request_input": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Right back fist!",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1797943682-oiekPfkcgxA2lCxRz1mr",
+      "completed_at": "2026-12-22T12:48:02+00:00"
+    },
+    "energetic/technique/right-back-kick/1.mp3": {
+      "key": "technique.right-back-kick",
+      "tone": "energetic",
+      "take": 1,
+      "text": "Right back kick!",
+      "request_input": "[Graham, the same confident boxing coach in every recording. Speak each line as a standalone workout cue in natural en-US pronunciation. For punch and technique commands, be firm, clear, energetic, quick and clipped, with crisp consonants and a decisive natural ending; never read a list, shout angrily, or exaggerate. For encouragement, stay warm, supportive and genuine, as a coach motivating an athlete mid-round. Keep the same identity, accent, vocal character and recording distance throughout. Do not add words, breaths, grunts, or sound effects.] Right back kick!",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1797943684-kmEg7hJ6BiJGdcuiMMwo",
+      "completed_at": "2026-12-22T12:48:04+00:00"
     },
     "energetic/technique/right-body-hook/1.mp3": {
       "key": "technique.right-body-hook",
@@ -2018,6 +2096,19 @@
       "generation_id": "gen-tts-1796338179-BfHd7o5du5U01p0O3HYB",
       "completed_at": "2026-12-03T22:49:39+00:00"
     },
+    "normal/technique/leg-swings/1.mp3": {
+      "key": "technique.leg-swings",
+      "tone": "normal",
+      "take": 1,
+      "text": "Leg swings",
+      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Leg swings",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1797943679-6zqEHSpMIsX736MxiCYw",
+      "completed_at": "2026-12-22T12:48:00+00:00"
+    },
     "normal/technique/light-bounce/1.mp3": {
       "key": "technique.light-bounce",
       "tone": "normal",
@@ -3096,6 +3187,19 @@
       "responseFormat": "mp3",
       "generation_id": "gen-tts-1796324958-HVNpFzw8lNqgzp43R8U2",
       "completed_at": "2026-12-03T19:09:18+00:00"
+    },
+    "relaxing/technique/hip-flexor-stretch/1.mp3": {
+      "key": "technique.hip-flexor-stretch",
+      "tone": "relaxing",
+      "take": 1,
+      "text": "Hip flexor stretch",
+      "request_input": "[A yoga teacher during relaxation: very soft, quiet, deep and slow voice, soothing and calming. No energy, never announcing.] Hip flexor stretch",
+      "model": "fish-audio/drama-3",
+      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
+      "locale": "en-US",
+      "responseFormat": "mp3",
+      "generation_id": "gen-tts-1797943685-4nnogeutUiiZXEP7TBXL",
+      "completed_at": "2026-12-22T12:48:05+00:00"
     },
     "relaxing/technique/knees-to-chest/1.mp3": {
       "key": "technique.knees-to-chest",

@@ -13,6 +13,15 @@ public sealed class PureCalmBlocksTests
     private static RoundPlan Fighting(string id, int rest) => WorkoutPlanFixtures.Round(id, 120, rest, WorkoutPlanFixtures.CalledDrill($"{id}-d"));
 
     [Test]
+    public void Apply_PlaysAnAuthoredWorkoutAsWritten()
+    {
+        var authored = WorkoutPlanFixtures.Workout(warmUp: Fighting("warmup", 20), coolDown: Fighting("cooldown", 0),
+            generatorVersion: WorkoutPlan.AuthoredGeneratorVersion);
+
+        Assert.That(PureCalmBlocks.Apply(authored, [], 3), Is.SameAs(authored));
+    }
+
+    [Test]
     public void Apply_UsesStableSeedForTheGeneratedBlockId()
     {
         var old = WorkoutPlanFixtures.Workout(warmUp: Fighting("warmup", 20));

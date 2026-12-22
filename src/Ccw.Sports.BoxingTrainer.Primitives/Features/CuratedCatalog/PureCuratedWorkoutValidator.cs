@@ -62,7 +62,10 @@ public sealed class CuratedWorkoutValidation
 /// <summary>
 /// Decides whether the bytes downloaded for a catalog entry may enter the offline cache: integrity (size, SHA-256),
 /// the domain schema (via <see cref="PureWorkoutPlanJson"/>, which also enforces the plan invariants), identity (file id equals
-/// entry id), local technique capabilities (the categories the built-in <see cref="SportRuleset.All"/> permit per sport; kickboxing is the union over its rulesets) and current called-workout compatibility (legacy repetitive styles are refused, including when already cached). It never throws for bad input;
+/// entry id), local technique capabilities (every move is known, declared with its own category and legal under the workout's sport
+/// and ruleset; an unknown ruleset id falls back to the union of the sport's rulesets) and, for generated plans only, current
+/// called-workout compatibility (legacy repetitive styles are refused, including when already cached). No coaching rule is applied:
+/// an authored workout is accepted as written. It never throws for bad input;
 /// every refusal is a <see cref="CuratedWorkoutValidation"/> so the sync can skip one workout and continue.
 /// </summary>
 public static class PureCuratedWorkoutValidator
@@ -106,9 +109,7 @@ public static class PureCuratedWorkoutValidator
             return CuratedWorkoutValidation.Fail(CuratedWorkoutFailure.IdMismatch, $"'{entry.Id}': the file contains workout '{plan.Id}'.");
         }
 
-        var unsupported = PureWorkoutTimeline.AllDrills(plan).SelectMany(d => d.Techniques)
-            .FirstOrDefault(t => !TechniqueCatalog.Default.Contains(t.TechniqueId)
-                || !SportRuleset.All.Any(r => r.Sport == plan.Sport && r.AllowedCategories.Contains(t.Category)));
+        var unsupported = FirstUnsupportedTechnique(plan);
         if (unsupported is not null)
         {
             return CuratedWorkoutValidation.Fail(
@@ -121,4 +122,18 @@ public static class PureCuratedWorkoutValidator
             : CuratedWorkoutValidation.Ok(plan);
     }
 
+
+    /// <summary>
+    /// The first call of <paramref name="plan"/> whose move is unknown, declared with another category or not legal under its sport and ruleset,
+    /// or null when every move may be played.
+    /// </summary>
+    internal static TechniqueCall? FirstUnsupportedTechnique(WorkoutPlan plan)
+    {
+        var ruleset = SportRuleset.Find(plan.Sport, plan.RulesetId);
+        var rulesets = SportRuleset.All.Where(r => ruleset is null ? r.Sport == plan.Sport : r == ruleset).ToArray();
+        return PureWorkoutTimeline.AllDrills(plan).SelectMany(d => d.Techniques)
+            .FirstOrDefault(call => !TechniqueCatalog.Default.Contains(call.TechniqueId)
+                || TechniqueCatalog.Default.Get(call.TechniqueId) is var move
+                    && (move.Category != call.Category || !rulesets.Any(r => r.IsLegal(move))));
+    }
 }

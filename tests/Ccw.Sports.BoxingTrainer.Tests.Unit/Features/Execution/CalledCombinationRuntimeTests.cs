@@ -661,6 +661,25 @@ public sealed class CalledCombinationFirstFinisherTests : CalledCombinationRunti
 }
 
 
+/// <summary>Verifies that the execution engine leaves the longer pause of a power call.</summary>
+[TestFixture]
+public sealed class CalledCombinationPowerPauseTests : CalledCombinationRuntimeTestBase
+{
+    [Test]
+    public async Task APowerCall_IsFollowedByItsWholePerformTime()
+    {
+        DrillPlan Power(string id) => new(id, WorkoutObjective.SpeedAndPower, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(2), LegacyCommandInterval, performTime: ReferenceTimings.Lasting(5));
+        var rig = new ExecutionTestRig();
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(60, Power("a"), Power("b"), Power("c")))), Limit);
+
+        var gaps = CalledCombinationGapAnalysis.WithoutCoachSpeech(rig);
+        Assert.That(gaps, Is.Not.Empty);
+        Assert.That(gaps, Has.All.EqualTo(PureCommandSchedule.PerformWait(ReferenceTimings.Lasting(5), 100, WorkoutObjective.SpeedAndPower)).Within(TimeSpan.FromMilliseconds(100)));
+    }
+}
+
 /// <summary>Verifies called-combination slow-pace wait on the virtual-clock execution engine.</summary>
 [TestFixture]
 public sealed class CalledCombinationSlowPaceTests : CalledCombinationRuntimeTestBase

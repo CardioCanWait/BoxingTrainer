@@ -84,6 +84,12 @@ public sealed class TechniqueCatalogTests
         }
     }
 
+    [TestCase("check-kick", SkillLevel.Beginner)]
+    [TestCase("evade-low-kick", SkillLevel.Beginner)]
+    [TestCase("switch-kick", SkillLevel.Advanced)]
+    public void Default_UnlocksKickMovesAtTheirLevel(string id, SkillLevel level) =>
+        Assert.That(Catalog.Get(id).MinimumSkill, Is.EqualTo(level));
+
     [Test]
     public void Default_OnlySwitchKickHasATemporaryStanceEffect()
     {

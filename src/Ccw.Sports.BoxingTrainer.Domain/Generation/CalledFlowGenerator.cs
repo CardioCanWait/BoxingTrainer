@@ -10,7 +10,8 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Generation;
 /// strikes and never repeats a move three times in a row. Free-form calls repeat a move at most twice; validated source-family stages may use their authored non-consecutive repeats. Source families may start at three moves or skip a defense-ending stage to add its counter, and only validated source-backed counter sequences may contain two defences. Every call holds
 /// at most two kicks or knees, keeps pivot as supported in-combination footwork and limits committed moves in a row. A fresh combination avoids
 /// the recent call history when possible. Most starts use validated owner-supplied families; a smaller share remains weighted free-form generation, so
-/// emphasis can surface other callable techniques. Selection favours the baseline weights scaled by the user's emphasis,
+/// emphasis can surface other callable techniques. Techniques kept for the end of a workout appear only when
+/// <see cref="GenerationOptions.LateRound"/> is set. Selection favours the baseline weights scaled by the user's emphasis,
 /// alternating sides and opening with the jab. Excluded techniques never appear. One instance serves one round; <see cref="CalledRoundGenerator"/> owns it.
 /// The output depends only on the options, the random stream and the calls made before.
 /// </summary>
@@ -58,6 +59,10 @@ public sealed class CalledFlowGenerator
         Family("jab", "cross", "lead-hook", "pivot", "cross", "lead-hook", "cross"),
         Family("jab", "lead-hook", "lead-body-hook", "cross", "lead-uppercut", "cross"),
         Family("jab", "cross", "lead-hook", "cross", "lead-uppercut", "cross", "lead-hook"),
+        Family("jab", "cross", "lead-hook", "rear-back-fist"),
+        Family("jab", "cross", "rear-low-kick", "lead-back-fist"),
+        Family("jab", "cross", "lead-hook", "rear-back-kick"),
+        Family("jab", "cross", "lead-back-kick"),
     ];
 
     private static ProgressionFamily Family(params string[] techniques) =>
@@ -204,6 +209,7 @@ public sealed class CalledFlowGenerator
 
     private bool IsCallable(TechniqueDefinition technique) =>
         _options.Emphasis.IsAllowed(technique.Id)
+        && (_options.LateRound || !technique.IsLateRoundsOnly || _options.Emphasis.Get(technique.Id) == TechniqueEmphasis.Mandatory)
         && technique.Category is not (TechniqueCategory.Conditioning or TechniqueCategory.WarmUp or TechniqueCategory.CoolDown)
         && technique.StanceEffect != StanceEffect.Changes
         && (technique.IsStrike || Defences.Contains(technique.Id) || technique.Id is "pivot"

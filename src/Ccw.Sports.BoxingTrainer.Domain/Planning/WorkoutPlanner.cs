@@ -138,7 +138,8 @@ public sealed class WorkoutPlanner
         var preferred = new List<TechniqueDefinition>(share);
         foreach (var category in missing.Take(share))
         {
-            if (WeightedPicker.TryPick(random, Callable(request, matrix, category), request.Emphasis.WeightPercent, out var technique))
+            if (WeightedPicker.TryPick(random, [.. Callable(request, matrix, category).Where(t => !t.IsLateRoundsOnly || IsLateRound(roundIndex, request.RoundCount))],
+                request.Emphasis.WeightPercent, out var technique))
             {
                 preferred.Add(technique);
             }
@@ -153,7 +154,8 @@ public sealed class WorkoutPlanner
         var rest = roundIndex == request.RoundCount - 1
             ? (request.IncludeCoolDown ? RestSchedulePolicy.TransitionRest : TimeSpan.Zero)
             : Min(RestSchedulePolicy.RestAfterRound(objective, intensity, request.Skill), request.Caps.MaxRest);
-        var options = new GenerationOptions(matrix, objective, intensity, request.Seed, request.Emphasis, request.TrainingMode, request.AllowConditioning, request.ComboLengthStep);
+        var lateRound = IsLateRound(roundIndex, request.RoundCount);
+        var options = new GenerationOptions(matrix, objective, intensity, request.Seed, request.Emphasis, request.TrainingMode, request.AllowConditioning, request.ComboLengthStep, lateRound);
         var preferred = missing.Count == 0 ? null : Preferred(request, matrix, roundIndex, missing);
         var round = new CalledRoundGenerator(options).Generate(
             $"r{roundIndex + 1}", request.RoundDuration, rest, firstOfSeveral: roundIndex == 0 && request.RoundCount > 1, preferred, firstRound: roundIndex == 0);
@@ -161,6 +163,9 @@ public sealed class WorkoutPlanner
         missing.RemoveAll(called.Contains);
         return round;
     }
+
+    /// <summary>Whether the round is in the last third of the workout (rounded up), where the techniques kept for the end may be called.</summary>
+    private static bool IsLateRound(int roundIndex, int roundCount) => roundIndex >= roundCount - (roundCount + 2) / 3;
 
     private static TimeSpan Min(TimeSpan a, TimeSpan b) => a < b ? a : b;
 }

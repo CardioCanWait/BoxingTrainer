@@ -10,6 +10,8 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Techniques;
 /// whose vocabulary contains it and, for defences, what they answer). Immutable and validated on construction.
 /// Instances are catalogue singletons with reference equality; compare <see cref="Id"/> to identify a technique across
 /// catalogues. Produced by <see cref="TechniqueCatalog"/>.
+/// A technique that <see cref="IsAuthoredOnly"/> is left out of <see cref="TransitionMatrix"/>, so generated workouts never use it.
+/// One that <see cref="IsLateRoundsOnly"/> is generated only in the last rounds of a workout, unless the user made it mandatory.
 /// </summary>
 public sealed class TechniqueDefinition
 {
@@ -34,6 +36,9 @@ public sealed class TechniqueDefinition
     /// <param name="sports">Sports whose vocabulary contains the technique (non-empty).</param>
     /// <param name="defendsAgainst">Strike categories a defence answers; required for defences and forbidden otherwise.</param>
     /// <param name="defendsLevels">Target levels a defence answers; required for defences and forbidden otherwise.</param>
+    /// <param name="isFrontKick">Whether this is a front kick that may open a combination.</param>
+    /// <param name="isAuthoredOnly">Whether only hand-authored workouts use the technique.</param>
+    /// <param name="isLateRoundsOnly">Whether generated workouts call the technique only towards their end.</param>
     public TechniqueDefinition(
         string id,
         TechniqueCategory category,
@@ -49,7 +54,9 @@ public sealed class TechniqueDefinition
         IEnumerable<CombatSport> sports,
         IEnumerable<TechniqueCategory>? defendsAgainst = null,
         IEnumerable<TargetLevel>? defendsLevels = null,
-        bool isFrontKick = false)
+        bool isFrontKick = false,
+        bool isAuthoredOnly = false,
+        bool isLateRoundsOnly = false)
     {
         Id = Guard.NotBlank(id, nameof(id));
         Category = Guard.Defined(category, nameof(category));
@@ -63,6 +70,8 @@ public sealed class TechniqueDefinition
         StanceEffect = Guard.Defined(stanceEffect, nameof(stanceEffect));
         Repeatable = repeatable;
         IsFrontKick = isFrontKick;
+        IsAuthoredOnly = isAuthoredOnly;
+        IsLateRoundsOnly = isLateRoundsOnly;
 
         if (sports is null)
         {
@@ -103,6 +112,12 @@ public sealed class TechniqueDefinition
 
     /// <summary>Whether this technique is a long-range front kick that may open a combination.</summary>
     public bool IsFrontKick { get; }
+
+    /// <summary>Whether only hand-authored workouts use the technique; the generator never picks it.</summary>
+    public bool IsAuthoredOnly { get; }
+
+    /// <summary>Whether generated workouts call the technique only towards their end.</summary>
+    public bool IsLateRoundsOnly { get; }
 
     /// <summary>Stance-relative limb.</summary>
     public StanceLimb Limb { get; }

@@ -7,7 +7,7 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
 /// <summary>
 /// Decides which recorded clip the coach speaks for each technique of one combination. A technique that exists in a lead
-/// and a rear form (hook, uppercut, body hook, teep/front kick, low/middle/high kick, knee, elbow) is spoken bare
+/// and a rear form (hook, uppercut, body hook, teep/front kick, low/middle/high kick, knee, elbow, back fist, back kick) is spoken bare
 /// ("hook") when its side is the opposite of the previous strike, which is the default the app teaches the user, and with
 /// an explicit "left"/"right" clip ("right hook") when it is on the same side as the previous strike or opens the
 /// combination. Which side is left follows the user's <see cref="FighterStance"/> and any earlier technique that changes the practitioner's relative stance
@@ -34,7 +34,7 @@ public static class PureSpokenTechniques
 
     private static readonly string[] SidedFamilies =
     [
-        "hook", "uppercut", "body-hook", "teep", "low-kick", "middle-kick", "high-kick", "knee", "elbow",
+        "hook", "uppercut", "body-hook", "teep", "low-kick", "middle-kick", "high-kick", "knee", "elbow", "back-fist", "back-kick",
     ];
 
     /// <summary>Resolves the clip to speak for each of <paramref name="calls"/>, in order; the combination starts with no previous strike.</summary>

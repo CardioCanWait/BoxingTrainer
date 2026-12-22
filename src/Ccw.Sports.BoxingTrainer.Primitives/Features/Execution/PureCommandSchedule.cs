@@ -1,5 +1,6 @@
 using Ccw.Sports.BoxingTrainer.Domain.Generation;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 
@@ -10,18 +11,26 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 /// one has ended. Because the next due time is always derived from the last command's start, applying a new pace while
 /// the current command is still speaking, or while the engine waits for the next one, re-times every later command
 /// without touching the drill or round end, which stay fixed by the plan. However slow the pace, the silence after speech is never longer than
-/// <see cref="LongestSilence"/>, so the athlete is not left waiting without knowing what to do.
+/// <see cref="LongestSilence"/>, so the athlete is not left waiting without knowing what to do. A call of the power focus may stay silent up to
+/// <see cref="LongestPowerSilence"/>, because a strike thrown at full power needs time to recover from.
 /// </summary>
 public static class PureCommandSchedule
 {
     /// <summary>The longest the coach stays silent after saying a command.</summary>
     public static readonly TimeSpan LongestSilence = TimeSpan.FromSeconds(3);
 
-    /// <summary>The silence left to perform what was just called: the planned time scaled by pace, at most <see cref="LongestSilence"/>.</summary>
-    public static TimeSpan PerformWait(TimeSpan perform, int pacePercent)
+    /// <summary>The longest the coach stays silent after calling a combination of the power focus.</summary>
+    public static readonly TimeSpan LongestPowerSilence = TimeSpan.FromSeconds(6);
+
+    /// <summary>
+    /// The silence left to perform what was just called: the planned time scaled by pace, at most <see cref="LongestSilence"/>, or
+    /// <see cref="LongestPowerSilence"/> when the drill has the power focus.
+    /// </summary>
+    public static TimeSpan PerformWait(TimeSpan perform, int pacePercent, WorkoutObjective focus = WorkoutObjective.Technique)
     {
         var scaled = ScaledInterval(perform, pacePercent);
-        return scaled < LongestSilence ? scaled : LongestSilence;
+        var longest = focus == WorkoutObjective.SpeedAndPower ? LongestPowerSilence : LongestSilence;
+        return scaled < longest ? scaled : longest;
     }
 
     /// <summary>The planned interval scaled by pace, rounded to whole milliseconds; a planned interval never scales to nothing, however fast the pace.</summary>

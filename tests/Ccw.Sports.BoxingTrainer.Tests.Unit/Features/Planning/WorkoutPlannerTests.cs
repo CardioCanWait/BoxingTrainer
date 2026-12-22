@@ -29,6 +29,45 @@ public sealed class WorkoutPlannerTests
         IEnumerable<WorkoutObjective>? roundObjectives = null) =>
         new(sport, skill, objective, strategy, rounds, TimeSpan.FromMinutes(minutes), intensity, seed, rulesetId, TrainingMode.HeavyBag, warmUp, coolDown, emphasis, allowConditioning, roundObjectives);
 
+    private static readonly string[] BackStrikes = ["lead-back-fist", "rear-back-fist", "lead-back-kick", "rear-back-kick"];
+
+    /// <summary>Plans six-round advanced workouts over several seeds and returns the back strikes each round calls.</summary>
+    private static IEnumerable<string[]> BackStrikeRounds(CombatSport sport, SkillLevel skill, ProgressionStrategy strategy) =>
+        Enumerable.Range(0, 20).SelectMany(seed => Planner.Plan(Request(sport, skill, strategy, rounds: 6, seed: seed)).Rounds
+            .Select((round, index) => new[] { index.ToString(), string.Join(' ', Ids(round).Where(BackStrikes.Contains)) }));
+
+    [Test]
+    public void Plan_CallsBackStrikesOnlyInTheLastThirdOfAnAdvancedWorkout(
+        [Values(CombatSport.Kickboxing, CombatSport.MuayThai)] CombatSport sport, [Values] ProgressionStrategy strategy)
+    {
+        var rounds = BackStrikeRounds(sport, SkillLevel.Advanced, strategy).ToList();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rounds.Where(r => int.Parse(r[0]) < 4).Select(r => r[1]), Has.All.Empty);
+            Assert.That(rounds.Where(r => int.Parse(r[0]) >= 4).SelectMany(r => r[1].Split(' ', StringSplitOptions.RemoveEmptyEntries)).Distinct(),
+                Does.Contain("rear-back-fist").And.Contain("rear-back-kick"));
+        });
+    }
+
+    [Test]
+    public void Plan_PlacesAMandatoryBackStrikeInEveryRound()
+    {
+        var mandatory = EmphasisProfile.Default.With("rear-back-fist", TechniqueEmphasis.Mandatory);
+        var plan = Planner.Plan(Request(CombatSport.Kickboxing, SkillLevel.Advanced, rounds: 6, emphasis: mandatory));
+
+        Assert.That(plan.Rounds.Select(round => Ids(round).Contains("rear-back-fist")), Has.All.True);
+    }
+
+    [Test]
+    public void Plan_NeverCallsBackStrikesBelowAdvancedOrInBoxing()
+    {
+        var rounds = BackStrikeRounds(CombatSport.Kickboxing, SkillLevel.Intermediate, ProgressionStrategy.IndependentFocusRounds)
+            .Concat(BackStrikeRounds(CombatSport.Boxing, SkillLevel.Advanced, ProgressionStrategy.IndependentFocusRounds));
+
+        Assert.That(rounds.Select(r => r[1]), Has.All.Empty);
+    }
+
     private static IEnumerable<string> Ids(RoundPlan round) => round.Drills.SelectMany(d => d.Techniques).Select(t => t.TechniqueId);
 
     private static void AssertLegal(WorkoutPlan plan)
