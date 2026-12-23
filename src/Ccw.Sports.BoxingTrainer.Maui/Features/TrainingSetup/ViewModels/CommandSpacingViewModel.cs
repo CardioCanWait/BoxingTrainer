@@ -5,6 +5,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Maui;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
+using CommunityToolkit.Mvvm.Input;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 
@@ -29,6 +30,14 @@ public sealed partial class CommandSpacingViewModel(CommandSpacingService spacin
 
     /// <summary>Localized pause value shown beside the slider.</summary>
     public string PauseDescription => string.Format(CultureInfo.CurrentCulture, AppResources.CoachCommandPauseFormat, Value);
+
+    /// <summary>Reloads the saved value when the settings page opens.</summary>
+    [RelayCommand]
+    private void Load() => Reload();
+
+    /// <summary>Snaps the slider thumb to the last successfully saved step.</summary>
+    [RelayCommand]
+    private void Snap() => SnapToSaved();
 
     /// <inheritdoc />
     protected override void NotifyValueProperties()
