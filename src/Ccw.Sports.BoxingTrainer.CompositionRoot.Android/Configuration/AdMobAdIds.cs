@@ -26,13 +26,4 @@ internal static class AdMobAdIds
     /// <summary>Banner ad unit shown on the workout rest screen.</summary>
     internal static string WorkoutRestBanner => AndroidStringResources.Get("ccw_admob_workout_rest_banner_unit");
 
-    /// <summary>
-    /// Ad slot keys — must match the <c>SlotKey</c> attribute on the corresponding
-    /// <c>AdBannerView</c> in XAML.
-    /// </summary>
-    internal static class Slots
-    {
-        internal const string WidgetSettings = "widget_settings_banner";
-        internal const string WorkoutRest = "workout_rest_banner";
-    }
 }

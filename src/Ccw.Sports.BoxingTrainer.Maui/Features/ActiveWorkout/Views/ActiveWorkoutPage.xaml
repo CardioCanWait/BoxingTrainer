@@ -6,6 +6,7 @@
              xmlns:vm="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels"
              xmlns:views="clr-namespace:Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.Views"
              xmlns:exec="clr-namespace:Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;assembly=Ccw.Sports.BoxingTrainer.Primitives"
+             xmlns:root="clr-namespace:Ccw.Sports.BoxingTrainer.CompositionRoot;assembly=Ccw.Sports.BoxingTrainer.CompositionRoot"
              xmlns:ads="clr-namespace:Ccw.Foundation.Ads.Maui;assembly=Ccw.Foundation.Ads.Maui"
              x:Class="Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.Views.ActiveWorkoutPage"
              x:DataType="vm:ActiveWorkoutViewModel"
@@ -21,6 +22,19 @@
         <Setter Property="HeightRequest" Value="{StaticResource TimerRingSize}" />
         <Setter Property="HorizontalOptions" Value="Center" />
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+        <Setter Property="Progress" Value="{Binding ClockProgress}" />
+        <Style.Triggers>
+            <DataTrigger TargetType="views:TimerRing" Binding="{Binding UsesCompactRing}" Value="True">
+                <Setter Property="WidthRequest" Value="{StaticResource TimerRingCompactSize}" />
+                <Setter Property="HeightRequest" Value="{StaticResource TimerRingCompactSize}" />
+            </DataTrigger>
+            <DataTrigger TargetType="views:TimerRing" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Faster}">
+                <Setter Property="RingColor" Value="{StaticResource PaceFaster}" />
+            </DataTrigger>
+            <DataTrigger TargetType="views:TimerRing" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Slower}">
+                <Setter Property="RingColor" Value="{StaticResource PaceSlower}" />
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
     <Style x:Key="ComboLabelStyle" TargetType="views:ComboLabel" BasedOn="{StaticResource ComboText}">
         <Setter Property="IdleColor" Value="{StaticResource ComboHighlight}" />
@@ -80,20 +94,7 @@
         <ScrollView Grid.Row="3" VerticalOptions="Fill" HorizontalScrollBarVisibility="Never" VerticalScrollBarVisibility="Never">
         <VerticalStackLayout VerticalOptions="Center" Spacing="{StaticResource SpacingMd}">
             <Grid HorizontalOptions="Center">
-                <views:TimerRing Style="{StaticResource TimerRingStyle}" Progress="{Binding ClockProgress}">
-                    <views:TimerRing.Triggers>
-                        <DataTrigger TargetType="views:TimerRing" Binding="{Binding UsesCompactRing}" Value="True">
-                            <Setter Property="WidthRequest" Value="{StaticResource TimerRingCompactSize}" />
-                            <Setter Property="HeightRequest" Value="{StaticResource TimerRingCompactSize}" />
-                        </DataTrigger>
-                        <DataTrigger TargetType="views:TimerRing" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Faster}">
-                            <Setter Property="RingColor" Value="{StaticResource PaceFaster}" />
-                        </DataTrigger>
-                        <DataTrigger TargetType="views:TimerRing" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Slower}">
-                            <Setter Property="RingColor" Value="{StaticResource PaceSlower}" />
-                        </DataTrigger>
-                    </views:TimerRing.Triggers>
-                </views:TimerRing>
+                <views:TimerRing Style="{StaticResource TimerRingStyle}" />
                 <Label Text="{Binding ClockText}" Style="{StaticResource ClockText}" />
             </Grid>
             <views:ComboLabel Parts="{Binding ComboParts}" Style="{StaticResource ComboLabelStyle}" MaximumWidthRequest="{StaticResource ComboMaxWidth}" HorizontalOptions="Center">
@@ -123,27 +124,14 @@
 
     <Grid Padding="{StaticResource PagePadding}" RowDefinitions="*,Auto,Auto" RowSpacing="{StaticResource SpacingMd}" IsVisible="{Binding ShowRestScreen}">
         <Grid Grid.Row="0" HorizontalOptions="Center" VerticalOptions="Center">
-            <views:TimerRing Style="{StaticResource TimerRingStyle}" Progress="{Binding ClockProgress}">
-                <views:TimerRing.Triggers>
-                    <DataTrigger TargetType="views:TimerRing" Binding="{Binding UsesCompactRing}" Value="True">
-                        <Setter Property="WidthRequest" Value="{StaticResource TimerRingCompactSize}" />
-                        <Setter Property="HeightRequest" Value="{StaticResource TimerRingCompactSize}" />
-                    </DataTrigger>
-                    <DataTrigger TargetType="views:TimerRing" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Faster}">
-                        <Setter Property="RingColor" Value="{StaticResource PaceFaster}" />
-                    </DataTrigger>
-                    <DataTrigger TargetType="views:TimerRing" Binding="{Binding PaceTone}" Value="{x:Static exec:PaceTone.Slower}">
-                        <Setter Property="RingColor" Value="{StaticResource PaceSlower}" />
-                    </DataTrigger>
-                </views:TimerRing.Triggers>
-            </views:TimerRing>
+            <views:TimerRing Style="{StaticResource TimerRingStyle}" />
             <Label Text="{Binding ClockText}" Style="{StaticResource ClockText}" />
         </Grid>
         <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpacingSm}">
             <Button usage:UsageTelemetry.ActionId="active_workout_page.pause_or_resume" Text="{Binding PauseResumeText}" Command="{Binding PauseOrResumeCommand}" Style="{StaticResource LargeButton}" />
             <Button usage:UsageTelemetry.ActionId="active_workout_page.skip" Grid.Column="1" Text="{Binding SkipText}" Command="{Binding SkipCommand}" IsEnabled="{Binding CanSkip}" Style="{StaticResource SecondaryButton}" />
         </Grid>
-        <ads:AdBannerView Grid.Row="2" SlotKey="workout_rest_banner" IsVisible="{Binding CanShowRestBanner}" HorizontalOptions="Center" VerticalOptions="End" />
+        <ads:AdBannerView Grid.Row="2" SlotKey="{x:Static root:AdSlots.WorkoutRest}" IsVisible="{Binding CanShowRestBanner}" HorizontalOptions="Center" VerticalOptions="End" />
     </Grid>
     </Grid>
 </ContentPage>

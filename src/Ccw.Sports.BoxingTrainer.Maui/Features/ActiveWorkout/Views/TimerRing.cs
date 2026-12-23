@@ -83,14 +83,25 @@ public sealed class TimerRing : GraphicsView, IDrawable
             return;
         }
 
-        // Angles run counter-clockwise from 3 o'clock; start at 12 o'clock (90) and sweep clockwise.
-        var endAngle = 90f - 360f * progress;
         canvas.StrokeSize = glow;
         canvas.StrokeColor = RingColor.WithAlpha(0.18f);
-        canvas.DrawArc(x, y, diameter, diameter, 90f, endAngle, true, false);
+        DrawFilledPart(canvas, x, y, diameter, progress);
         canvas.StrokeSize = stroke;
         canvas.StrokeColor = RingColor;
-        canvas.DrawArc(x, y, diameter, diameter, 90f, endAngle, true, false);
+        DrawFilledPart(canvas, x, y, diameter, progress);
+    }
+
+    /// <summary>Strokes the filled part of the ring. A full ring is an ellipse, because MAUI draws an arc that ends at its own start angle as nothing.</summary>
+    private static void DrawFilledPart(ICanvas canvas, float x, float y, float diameter, float progress)
+    {
+        if (progress >= 1f)
+        {
+            canvas.DrawEllipse(x, y, diameter, diameter);
+            return;
+        }
+
+        // Angles run counter-clockwise from 3 o'clock; start at 12 o'clock (90) and sweep clockwise.
+        canvas.DrawArc(x, y, diameter, diameter, 90f, 90f - 360f * progress, true, false);
     }
 
     private static void OnAppearanceChanged(BindableObject bindable, object oldValue, object newValue) =>

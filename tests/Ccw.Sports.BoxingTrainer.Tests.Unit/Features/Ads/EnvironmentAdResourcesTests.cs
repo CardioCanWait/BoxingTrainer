@@ -136,12 +136,12 @@ public sealed class EnvironmentAdResourcesTests
 
         foreach (var composition in new[] { androidComposition, iosComposition })
         {
-            Assert.That(composition, Does.Contain("[\"workout.complete\"]"));
-            Assert.That(composition, Does.Contain("Slots.WorkoutRest"));
+            Assert.That(composition, Does.Contain("AdSlots.WorkoutComplete"));
+            Assert.That(composition, Does.Contain("AdSlots.WorkoutRest"));
             Assert.That(composition, Does.Contain("WorkoutRestBanner"));
         }
 
-        Assert.That(restView, Does.Contain("SlotKey=\"workout_rest_banner\""));
+        Assert.That(restView, Does.Contain("SlotKey=\"{x:Static root:AdSlots.WorkoutRest}\""));
     }
 
     [Test]

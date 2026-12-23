@@ -136,9 +136,9 @@ public static class AppServiceComposition
         services.AddAdRegistry(sp =>
         {
             var adService = sp.GetRequiredService<IAdService>();
-            var supportSlot = new AdSlot("support");
+            var supportSlot = new AdSlot(Ccw.Sports.BoxingTrainer.CompositionRoot.AdSlots.Support);
 #if CCW_ADS_ADMOB
-            var workoutCompleteSlot = new AdSlot("workout.complete");
+            var workoutCompleteSlot = new AdSlot(Ccw.Sports.BoxingTrainer.CompositionRoot.AdSlots.WorkoutComplete);
 #endif
             return [
                 new RegisteredAd(

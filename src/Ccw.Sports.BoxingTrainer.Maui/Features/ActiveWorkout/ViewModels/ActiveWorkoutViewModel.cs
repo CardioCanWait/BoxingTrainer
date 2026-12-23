@@ -28,7 +28,6 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.ActiveWorkout.ViewModels;
 public partial class ActiveWorkoutViewModel : ObservableObject
 {
     private const string LogCategory = "ActiveWorkout";
-    internal const string WorkoutCompletionAdSlot = "workout.complete";
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMilliseconds(250);
 
     private readonly ActiveWorkoutCoordinator _workout;
@@ -382,7 +381,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             }
 
             // Keep the summary behind the full-screen ad until the provider returns; an arbitrary timeout could expose a late ad over it.
-            await _adRegistry.ShowAsync(WorkoutCompletionAdSlot, AdRequestOrigin.Unsolicited);
+            await _adRegistry.ShowAsync(Ccw.Sports.BoxingTrainer.CompositionRoot.AdSlots.WorkoutComplete, AdRequestOrigin.Unsolicited);
         }
         catch (Exception exception)
         {
@@ -399,7 +398,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
         try
         {
-            return await _adRegistry.PrepareAsync(WorkoutCompletionAdSlot);
+            return await _adRegistry.PrepareAsync(Ccw.Sports.BoxingTrainer.CompositionRoot.AdSlots.WorkoutComplete);
         }
         catch (Exception exception)
         {
