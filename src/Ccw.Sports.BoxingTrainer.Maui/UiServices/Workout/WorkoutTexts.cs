@@ -21,6 +21,9 @@ namespace Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 /// </summary>
 public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
 {
+    // The non-breaking space keeps the dot with the part before it, so a narrow card breaks between the parts.
+    private const string ExtraPartSeparator = "\u00a0· ";
+
     private static readonly string[] HomeCardImages =
     [
         "home_goal_technique.jpg", "home_goal_high_intensity.jpg", "home_goal_oxygen.jpg", "home_goal_coordination.jpg",
@@ -54,18 +57,38 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     }
 
     /// <summary>
-    /// The localized summary line of a plan, for example "4 rounds · 15 min". The length is that of the plan as it would run, so a stored warm-up or cool-down with
-    /// strikes counts with its replacement (<see cref="PureCalmBlocks"/>).
+    /// The localized summary of a plan (see <see cref="Summary(int, WorkoutTimeSplit)"/>). The lengths are those of the plan as it would run, so a stored warm-up or
+    /// cool-down with strikes counts with its replacement (<see cref="PureCalmBlocks"/>).
     /// </summary>
     public string Summary(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return Summary(plan.Rounds.Length, PureWorkoutSummary.Minutes(PureCalmBlocks.Preview(plan)));
+        return Summary(plan.Rounds.Length, PureWorkoutSplit.Of(PureCalmBlocks.Preview(plan)));
     }
 
     /// <summary>The localized summary line for a given number of rounds and total minutes.</summary>
     public string Summary(int rounds, int minutes) =>
         PurePluralFormat.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSummaryFormat, rounds, minutes);
+
+    /// <summary>
+    /// The summary line with the workout's own minutes, followed, when the workout has them, by a second line with the warm-up and cool-down minutes, for example
+    /// "4 rounds · 15 min" and "Warm-up +4 min · Cooldown +3 min". A line can only wrap between the two parts.
+    /// </summary>
+    public string Summary(int rounds, WorkoutTimeSplit split)
+    {
+        ArgumentNullException.ThrowIfNull(split);
+        var workout = Summary(rounds, PureWorkoutSummary.Minutes(split.Workout));
+        var extras = string.Join(ExtraPartSeparator, new[]
+        {
+            ExtraPart(AppResources.ActiveWorkoutPhaseWarmUp, split.WarmUp),
+            ExtraPart(AppResources.ActiveWorkoutPhaseCoolDown, split.CoolDown),
+        }.OfType<string>());
+        return extras.Length == 0 ? workout : string.Concat(workout, "\n", extras);
+    }
+
+    private static string? ExtraPart(string name, TimeSpan duration) => duration > TimeSpan.Zero
+        ? string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutExtraPartFormat, name, PureWorkoutSummary.Minutes(duration))
+        : null;
 
     /// <summary>The localized name of a combat sport.</summary>
     public string SportName(CombatSport sport) => sport switch

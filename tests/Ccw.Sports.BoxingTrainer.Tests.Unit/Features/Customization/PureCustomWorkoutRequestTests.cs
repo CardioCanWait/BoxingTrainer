@@ -16,6 +16,12 @@ public sealed class PureCustomWorkoutRequestTests
         int rounds = 4, double roundMinutes = 3, int restSeconds = 60, WorkoutObjective objective = WorkoutObjective.AerobicConditioning, params RestrictableCategory[] restrictions) =>
         new(CombatSport.Kickboxing, TrainingMode.Shadowboxing, objective, SkillLevel.Intermediate, 5, rounds, TimeSpan.FromMinutes(roundMinutes), TimeSpan.FromSeconds(restSeconds), [.. restrictions], []);
 
+    private static TimeSpan Length(CustomWorkoutOptions options)
+    {
+        var split = PureCustomWorkoutRequest.Split(options);
+        return split.WarmUp + split.Workout + split.CoolDown;
+    }
+
     [Test]
     public void FocusDefaultsAndComboLimitsComeFromTheSharedCatalog()
     {
@@ -45,36 +51,36 @@ public sealed class PureCustomWorkoutRequestTests
     [TestCase(1, 1, 15)]
     [TestCase(4, 3, 60)]
     [TestCase(12, 5, 120)]
-    public void TotalMinutes_MatchesTheLengthOfThePlannedWorkout(int rounds, int roundMinutes, int restSeconds)
+    public void Split_MatchesTheLengthOfThePlannedWorkout(int rounds, int roundMinutes, int restSeconds)
     {
         var options = PureCustomWorkoutRequest.Clamp(Options(rounds, roundMinutes, restSeconds));
         var planned = PureWorkoutRestOverride.Apply(new WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(options, 4)), options.Rest);
 
-        Assert.That(PureCustomWorkoutRequest.TotalMinutes(options), Is.EqualTo((int)Math.Round(planned.TotalDuration.TotalMinutes, MidpointRounding.AwayFromZero)));
+        Assert.That(Length(options), Is.EqualTo(planned.TotalDuration));
     }
 
     [TestCase(false, false)]
     [TestCase(false, true)]
     [TestCase(true, false)]
-    public void TotalMinutes_LeavesOutTheBlocksSwitchedOff(bool warmUp, bool coolDown)
+    public void Split_LeavesOutTheBlocksSwitchedOff(bool warmUp, bool coolDown)
     {
         var options = PureCustomWorkoutRequest.Clamp(Options(4, 3, 60)) with { IncludeWarmUp = warmUp, IncludeCoolDown = coolDown };
         var planned = PureWorkoutRestOverride.Apply(new WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(options, 4)), options.Rest);
         var started = PureOptionalBlocks.Apply(planned, warmUp, coolDown);
 
-        Assert.That(PureCustomWorkoutRequest.TotalMinutes(options), Is.EqualTo((int)Math.Round(started.TotalDuration.TotalMinutes, MidpointRounding.AwayFromZero)));
+        Assert.That(Length(options), Is.EqualTo(started.TotalDuration));
         Assert.That(PureCustomWorkoutRequest.TotalDuration(options), Is.EqualTo(planned.TotalDuration), "the length limit still counts the whole plan");
     }
 
     [TestCase(3, 2.5, 45)]
     [TestCase(2, 10.0, 15)]
     [TestCase(1, 0.5, 15)]
-    public void TotalMinutes_MatchesTheLengthOfThePlannedWorkout_ForFineGrainedAndLongRounds(int rounds, double roundMinutes, int restSeconds)
+    public void Split_MatchesTheLengthOfThePlannedWorkout_ForFineGrainedAndLongRounds(int rounds, double roundMinutes, int restSeconds)
     {
         var options = PureCustomWorkoutRequest.Clamp(Options(rounds, roundMinutes, restSeconds));
         var planned = PureWorkoutRestOverride.Apply(new WorkoutPlanner().Plan(PureCustomWorkoutRequest.ToRequest(options, 4)), options.Rest);
 
-        Assert.That(PureCustomWorkoutRequest.TotalMinutes(options), Is.EqualTo((int)Math.Round(planned.TotalDuration.TotalMinutes, MidpointRounding.AwayFromZero)));
+        Assert.That(Length(options), Is.EqualTo(planned.TotalDuration));
     }
 
     [Test]

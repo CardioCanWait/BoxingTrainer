@@ -22,8 +22,7 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
     public WorkoutSummaryView Create(WorkoutOutline outline)
     {
         ArgumentNullException.ThrowIfNull(outline);
-        var minutes = PureWorkoutSummary.Minutes(outline.TotalDuration);
-        var overview = workoutTexts.Summary(outline.RoundCount, minutes);
+        var overview = workoutTexts.Summary(outline.RoundCount, PureWorkoutSplit.Of(outline));
         return new WorkoutSummaryView(
             Format(AppResources.SummaryGoalFormat, workoutTexts.ObjectiveName(outline.Goal)),
             GoalExplanation(outline.Goal),

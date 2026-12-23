@@ -265,6 +265,6 @@ public partial class CustomizeViewModel(CustomWorkoutService custom, WorkoutText
         RestText = texts.RestLabel((int)options.Rest.TotalSeconds);
         RoundsValueText = options.RoundCount.ToString(System.Globalization.CultureInfo.CurrentUICulture);
         RestValueText = PureActiveWorkoutDisplay.FormatClock(options.Rest);
-        SummaryText = texts.Summary(options.RoundCount, PureCustomWorkoutRequest.TotalMinutes(options));
+        SummaryText = texts.Summary(options.RoundCount, PureCustomWorkoutRequest.Split(options));
     }
 }
