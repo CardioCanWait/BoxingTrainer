@@ -171,7 +171,7 @@ public sealed class OptionalBlocksTests
             Assert.That(sheet.HasWarmUp, Is.True);
             Assert.That(sheet.HasCoolDown, Is.True);
             Assert.That(sheet.IncludeWarmUp, Is.False);
-            Assert.That(sheet.Subtitle, Is.EqualTo("2 rounds · 10 min"));
+            Assert.That(sheet.Subtitle, Is.EqualTo("2 rounds · 7 min\nCooldown\u00a0+3\u00a0min"));
         });
     }
 
@@ -179,7 +179,7 @@ public sealed class OptionalBlocksTests
     public async Task Sheet_SwitchingABlockSavesTheChoiceUpdatesTheLengthAndStartsAccordingly()
     {
         var sheet = await OpenSheetAsync(Wrapped());
-        Assert.That(sheet.Subtitle, Is.EqualTo("2 rounds · 13 min"));
+        Assert.That(sheet.Subtitle, Is.EqualTo("2 rounds · 7 min\nWarm-up\u00a0+4\u00a0min\u00a0· Cooldown\u00a0+3\u00a0min"));
 
         sheet.IncludeWarmUp = false;
         sheet.IncludeCoolDown = false;

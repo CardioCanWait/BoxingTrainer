@@ -199,6 +199,7 @@ public static class AppResources
     public static string HomeLoadFailed => Get(nameof(HomeLoadFailed));
     public static string HomeRetryButton => Get(nameof(HomeRetryButton));
     public static string WorkoutSummaryFormat => Get(nameof(WorkoutSummaryFormat));
+    public static string WorkoutExtraPartFormat => Get(nameof(WorkoutExtraPartFormat));
     public static string ObjectiveTechnique => Get(nameof(ObjectiveTechnique));
     public static string ObjectiveSpeed => Get(nameof(ObjectiveSpeed));
     public static string ObjectiveAerobic => Get(nameof(ObjectiveAerobic));

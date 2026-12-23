@@ -149,4 +149,25 @@ public sealed class CustomizeViewModelTests
             PureCustomWorkoutRequest.Defaults([Ccw.Sports.BoxingTrainer.Domain.Workouts.CombatSport.Boxing], Ccw.Sports.BoxingTrainer.Domain.Workouts.TrainingMode.HeavyBag, []),
             0, false, viewModel.Rounds, viewModel.RoundSeconds, viewModel.RestSeconds, true, true, true, true)), Is.True);
     }
+
+    [Test]
+    public async Task Summary_ListsTheWarmUpAndCoolDownApartFromTheRounds()
+    {
+        Ccw.Sports.BoxingTrainer.Maui.AppResources.Culture = System.Globalization.CultureInfo.GetCultureInfo("en");
+        try
+        {
+            var viewModel = CreateEditViewModel(Substitute.For<IAppNavigationService>());
+            await viewModel.LoadCommand.ExecuteAsync(null);
+
+            viewModel.Rounds = 4;
+            viewModel.RoundSeconds = 180;
+            viewModel.RestSeconds = 60;
+
+            Assert.That(viewModel.SummaryText, Does.StartWith("4 rounds · 15 min\nWarm-up\u00a0+").And.Contain("Cooldown\u00a0+"));
+        }
+        finally
+        {
+            Ccw.Sports.BoxingTrainer.Maui.AppResources.Culture = null;
+        }
+    }
 }

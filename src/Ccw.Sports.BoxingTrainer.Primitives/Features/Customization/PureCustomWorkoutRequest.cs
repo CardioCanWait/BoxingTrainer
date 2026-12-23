@@ -3,6 +3,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Catalog;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Sports;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Customization;
 
@@ -206,26 +207,33 @@ public static class PureCustomWorkoutRequest
     }
 
     /// <summary>
-    /// Total workout time in whole minutes for the summary line, matching the workout as it will start: the warm-up and the cool-down, each with its transition
-    /// rest, count only when the user has them switched on.
+    /// The length of the workout as it will start, for the summary line: the rounds and the rests between them, with the warm-up and the cool-down, each with its
+    /// transition rest, apart and only when the user has them switched on.
     /// </summary>
-    public static int TotalMinutes(CustomWorkoutOptions options)
+    public static WorkoutTimeSplit Split(CustomWorkoutOptions options)
     {
-        var started = TotalDuration(options)
-            - (options.IncludeWarmUp ? TimeSpan.Zero : WarmUpCoolDownPlanner.WarmUpDuration(options.Skill, options.Intensity) + RestSchedulePolicy.TransitionRest)
-            - (options.IncludeCoolDown ? TimeSpan.Zero : WarmUpCoolDownPlanner.CoolDownDuration(options.Intensity) + RestSchedulePolicy.TransitionRest);
-        return (int)Math.Round(started.TotalMinutes, MidpointRounding.AwayFromZero);
+        ArgumentNullException.ThrowIfNull(options);
+        return new WorkoutTimeSplit(
+            options.IncludeWarmUp ? WarmUpWithRest(options) : TimeSpan.Zero,
+            RoundsWithRests(options),
+            options.IncludeCoolDown ? CoolDownWithRest(options) : TimeSpan.Zero);
     }
 
     /// <summary>The exact length of the planned workout for the chosen rounds and rests, including the warm-up, the cool-down and their transition rests.</summary>
     public static TimeSpan TotalDuration(CustomWorkoutOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);
-        var rounds = (options.RoundDuration * options.RoundCount) + (options.Rest * Math.Max(0, options.RoundCount - 1));
-        var wrap = WarmUpCoolDownPlanner.WarmUpDuration(options.Skill, options.Intensity) + WarmUpCoolDownPlanner.CoolDownDuration(options.Intensity)
-            + (RestSchedulePolicy.TransitionRest * 2);
-        return rounds + wrap;
+        return WarmUpWithRest(options) + RoundsWithRests(options) + CoolDownWithRest(options);
     }
+
+    private static TimeSpan RoundsWithRests(CustomWorkoutOptions options) =>
+        (options.RoundDuration * options.RoundCount) + (options.Rest * Math.Max(0, options.RoundCount - 1));
+
+    private static TimeSpan WarmUpWithRest(CustomWorkoutOptions options) =>
+        WarmUpCoolDownPlanner.WarmUpDuration(options.Skill, options.Intensity) + RestSchedulePolicy.TransitionRest;
+
+    private static TimeSpan CoolDownWithRest(CustomWorkoutOptions options) =>
+        WarmUpCoolDownPlanner.CoolDownDuration(options.Intensity) + RestSchedulePolicy.TransitionRest;
 
     /// <summary>Whether the chosen structure is short enough for the planner, which rejects workouts longer than <see cref="WorkoutDurationCaps.MaxWorkout"/>.</summary>
     public static bool FitsWorkoutLimit(CustomWorkoutOptions options) => TotalDuration(options) <= WorkoutDurationCaps.Default.MaxWorkout;
