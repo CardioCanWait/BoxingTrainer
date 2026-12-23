@@ -24,6 +24,14 @@ public sealed class CalledGenerationTests
         return [.. Enumerable.Range(0, count).Select(_ => flow.Next(random, maxLength).Select(t => t.Id).ToList())];
     }
 
+    private static int ExpectedRepetitions(int moves) => moves switch
+    {
+        <= 2 => 3,
+        3 => 4,
+        4 => 5,
+        _ => 6,
+    };
+
     private static IEnumerable<TestCaseData> Levels() =>
         from ruleset in SportRuleset.All
         from skill in Enum.GetValues<SkillLevel>()
@@ -52,13 +60,7 @@ public sealed class CalledGenerationTests
 
                 foreach (var (call, repetitions) in stages.SkipLast(1))
                 {
-                    var allowed = call.Count switch
-                    {
-                        <= 2 => (Minimum: 2, Maximum: 2),
-                        <= 4 => (Minimum: 3, Maximum: 5),
-                        _ => (Minimum: 2, Maximum: 3),
-                    };
-                    Assert.That(repetitions, Is.InRange(allowed.Minimum, allowed.Maximum), $"max {maxLength}, seed {seed}, stage {string.Join(' ', call)}");
+                    Assert.That(repetitions, Is.EqualTo(ExpectedRepetitions(call.Count)), $"max {maxLength}, seed {seed}, stage {string.Join(' ', call)}");
                 }
 
                 foreach (var (current, next) in stages.Zip(stages.Skip(1)))
@@ -371,7 +373,7 @@ public sealed class CalledGenerationTests
         var observedOpeners = 0;
         foreach (var ruleset in new[] { SportRuleset.KickboxingK1, SportRuleset.MuayThai })
         {
-            foreach (var seed in new[] { 183, 41, 97, 202 })
+            foreach (var seed in Enumerable.Range(0, 40))
             {
                 var options = Options(ruleset, SkillLevel.Intermediate, seed: seed);
                 var flow = new CalledFlowGenerator(options);
@@ -649,13 +651,7 @@ public sealed class CalledGenerationTests
             });
             foreach (var (call, repetitions) in stages.SkipLast(1))
             {
-                var (minimum, maximum) = call.Count switch
-                {
-                    <= 2 => (2, 2),
-                    <= 4 => (3, 5),
-                    _ => (2, 3),
-                };
-                Assert.That(repetitions, Is.InRange(minimum, maximum), $"seed {seed}: {string.Join(' ', call)}");
+                Assert.That(repetitions, Is.EqualTo(ExpectedRepetitions(call.Count)), $"seed {seed}: {string.Join(' ', call)}");
             }
 
             var previous = Array.Empty<string>();

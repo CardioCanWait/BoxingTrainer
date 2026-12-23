@@ -44,6 +44,8 @@ public sealed class OnboardingTests
             style, new VoiceSelectionService(settings, Substitute.For<IAudioManifestPort>()), new VoiceSampleService(rig.Audio, style, rig.Registry, new CommandSpacingService(settings)),
             new CommandSpacingViewModel(new CommandSpacingService(settings), Substitute.For<IAppLogger>()),
             new VoiceSpeedViewModel(new VoiceSpeedService(settings), Substitute.For<IAppLogger>()),
+            new CallPauseBaseViewModel(new CallPauseService(settings), Substitute.For<IAppLogger>()),
+            new CallPausePerStrikeViewModel(new CallPauseService(settings), Substitute.For<IAppLogger>()),
             Substitute.For<IAppNavigationService>(), Substitute.For<IAppLogger>());
         var sports = new SportChoiceViewModel(new UserPreferencesService(preferences ?? new InMemoryUserPreferencesPort()), new WorkoutTexts(), Substitute.For<IAppLogger>());
         var stance = new StanceChoiceViewModel(new FighterStanceService(settings), Substitute.For<IAppLogger>());

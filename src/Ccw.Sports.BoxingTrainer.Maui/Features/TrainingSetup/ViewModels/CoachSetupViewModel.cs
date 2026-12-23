@@ -12,7 +12,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 
 /// <summary>
 /// The coach choices shared by the setup tour and the training settings page: whether moves are called by name or by punch number (saved at once through
-/// <see cref="VoiceCueStyleService"/>), the coach voice (<see cref="VoiceSelectionService"/>), a short sample of both (<see cref="VoiceSampleService"/>), the saved pause between commands (<see cref="CommandSpacingViewModel"/>), the saved voice speed (<see cref="VoiceSpeedViewModel"/>) and the
+/// <see cref="VoiceCueStyleService"/>), the coach voice (<see cref="VoiceSelectionService"/>), a short sample of both (<see cref="VoiceSampleService"/>), the saved pause between commands (<see cref="CommandSpacingViewModel"/>), the saved voice speed (<see cref="VoiceSpeedViewModel"/>), the saved silence after a call (<see cref="CallPauseBaseViewModel"/>, <see cref="CallPausePerStrikeViewModel"/>) and the
 /// punch guide pop-up opened through <see cref="IAppNavigationService"/>. Voice picks are saved one after another so the latest wins, and voices that cannot
 /// be loaded can be loaded again.
 /// </summary>
@@ -22,6 +22,8 @@ public partial class CoachSetupViewModel(
     VoiceSampleService samples,
     CommandSpacingViewModel commandSpacing,
     VoiceSpeedViewModel voiceSpeed,
+    CallPauseBaseViewModel callPauseBase,
+    CallPausePerStrikeViewModel callPausePerStrike,
     IAppNavigationService navigation,
     IAppLogger logger) : ObservableObject
 {
@@ -32,6 +34,12 @@ public partial class CoachSetupViewModel(
 
     /// <summary>The saved speed of spoken commands, shown under the pause between them.</summary>
     public VoiceSpeedViewModel VoiceSpeed { get; } = voiceSpeed;
+
+    /// <summary>The saved silence after a called combination.</summary>
+    public CallPauseBaseViewModel CallPauseBase { get; } = callPauseBase;
+
+    /// <summary>The saved extra silence every further strike of a call adds.</summary>
+    public CallPausePerStrikeViewModel CallPausePerStrike { get; } = callPausePerStrike;
 
     private TechniqueCueStyle _cueStyle = style.Handle(new GetVoiceCueStyleQuery());
     private string _savedVoiceId = string.Empty;
@@ -88,6 +96,8 @@ public partial class CoachSetupViewModel(
         Show(style.Handle(new GetVoiceCueStyleQuery()));
         CommandSpacing.LoadCommand.Execute(null);
         VoiceSpeed.LoadCommand.Execute(null);
+        CallPauseBase.LoadCommand.Execute(null);
+        CallPausePerStrike.LoadCommand.Execute(null);
         try
         {
             VoiceChoices choices;

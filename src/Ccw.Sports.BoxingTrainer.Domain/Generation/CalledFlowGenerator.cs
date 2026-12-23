@@ -146,11 +146,11 @@ public sealed class CalledFlowGenerator
             fallbackStage = stage;
             if (extending || !_history.TakeLast(RecentCalls).Any(h => h.SequenceEqual(combination)))
             {
-                return StartStage(combination, random, family, stage);
+                return StartStage(combination, family, stage);
             }
         }
 
-        return StartStage(fallback ?? throw new DomainValidationException($"The available techniques allow no combination under {_options.Matrix.Ruleset} at {_options.Skill}."), random, fallbackFamily, fallbackStage);
+        return StartStage(fallback ?? throw new DomainValidationException($"The available techniques allow no combination under {_options.Matrix.Ruleset} at {_options.Skill}."), fallbackFamily, fallbackStage);
     }
 
     /// <summary>A combination that contains <paramref name="required"/>, used to place the techniques the athlete asked for.</summary>
@@ -178,28 +178,30 @@ public sealed class CalledFlowGenerator
             var combination = seed.SetItem(random.NextInt(seed.Length), required);
             if (IsSound(combination, maxLength))
             {
-                return StartStage(combination, random, null, 0);
+                return StartStage(combination, null, 0);
             }
         }
 
         return null;
     }
 
-    private ImmutableArray<TechniqueDefinition> StartStage(ImmutableArray<TechniqueDefinition> combination, GenerationRandom random, ProgressionStages? family, int stageIndex)
+    private ImmutableArray<TechniqueDefinition> StartStage(ImmutableArray<TechniqueDefinition> combination, ProgressionStages? family, int stageIndex)
     {
-        _stageCallsRemaining = RepetitionsForStage(combination.Length, random) - 1;
+        _stageCallsRemaining = RepetitionsForStage(combination.Length) - 1;
         _current = combination;
         _currentFamily = family;
         _currentStageIndex = stageIndex;
         return Record(combination);
     }
 
-    private static int RepetitionsForStage(int length, GenerationRandom random) => length switch
-        {
-            <= 2 => 2,
-            <= 4 => 3 + random.NextInt(3),
-            _ => 2 + random.NextInt(2),
-        };
+    /// <summary>The longer a combination, the more calls it takes to remember it.</summary>
+    private static int RepetitionsForStage(int length) => length switch
+    {
+        <= 2 => 3,
+        3 => 4,
+        4 => 5,
+        _ => 6,
+    };
 
     private ImmutableArray<TechniqueDefinition> Record(ImmutableArray<TechniqueDefinition> combination)
     {

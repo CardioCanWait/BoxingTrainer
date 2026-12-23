@@ -101,6 +101,7 @@ public static class CompositionExtensions
         services.TryAddSingleton<WarmUpDrawService>();
         services.TryAddSingleton<WarmUpExplanationService>();
         services.TryAddSingleton<CommandSpacingService>();
+        services.TryAddSingleton<CallPauseService>();
         services.TryAddSingleton<VoiceSpeedService>();
         services.TryAddSingleton<VoiceSelectionService>();
         services.TryAddSingleton<VoiceSampleService>();

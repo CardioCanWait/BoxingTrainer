@@ -84,6 +84,7 @@ internal sealed class WorkoutRun
     private CancellationTokenSource? _warmUpExplanationPlayback;
     private TimeSpan _commandSpacing;
     private int _voiceSpeedPercent;
+    private CallPause? _callPause;
     private const int PartsPerExercise = 2;
     private static readonly TimeSpan BeforeFirstPart = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan BetweenParts = TimeSpan.FromSeconds(3);
@@ -125,8 +126,10 @@ internal sealed class WorkoutRun
         TimeSpan commandSpacing,
         int voiceSpeedPercent,
         Func<CancellationToken, Task<int>>? startingPace,
+        CallPause? callPause,
         CancellationToken cancellationToken)
     {
+        _callPause = callPause;
         _startingPace = startingPace;
         _workoutOver = workoutOver;
         _cueStyle = cueStyle;
@@ -235,6 +238,35 @@ internal sealed class WorkoutRun
             }
         }
     }
+
+    /// <summary>The user's silence after a called combination; null keeps the time to perform planned in the workout.</summary>
+    public CallPause? CallPause
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _callPause;
+            }
+        }
+    }
+
+    /// <summary>Changes the silence after a called combination from the next wait on.</summary>
+    public void SetCallPause(CallPause? callPause)
+    {
+        lock (_gate)
+        {
+            _callPause = callPause;
+        }
+    }
+
+    /// <summary>
+    /// The silence after a call: the user's pause for its length, plus the pause between commands so that two calls never sound closer together than the strikes
+    /// inside one.
+    /// </summary>
+    private TimeSpan CallWait(DrillPlan drill, TimeSpan perform, int pace) => CallPause is { } pause
+        ? pause.Wait(drill.Techniques.Length, perform, pace, drill.Focus) + CommandSpacing
+        : PureCommandSchedule.PerformWait(perform, pace, drill.Focus);
 
     private double CommandSpeed(int pace) => PureSpeechSpeed.Commands(pace, VoiceSpeedPercent);
 
@@ -1222,7 +1254,7 @@ internal sealed class WorkoutRun
             return true;
         }
 
-        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), CommandSpacing, CommandSpeed(Now().Pace)) is not { } speech || !Fits(speech, drill.PerformTime!.Value, drill.Focus, callsEnd)))
+        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), CommandSpacing, CommandSpeed(Now().Pace)) is not { } speech || !Fits(speech, drill, drill.PerformTime!.Value, callsEnd)))
         {
             return false;
         }
@@ -1269,7 +1301,7 @@ internal sealed class WorkoutRun
                 return called;
             }
 
-            if (!Fits(speech, perform, drill.Focus, deadline))
+            if (!Fits(speech, drill, perform, deadline))
             {
                 return called;
             }
@@ -1279,14 +1311,14 @@ internal sealed class WorkoutRun
             // While the call waited its turn other speech may have used up the time, and the user may have changed the pace or switched between names and numbers:
             // all of it is checked again as it starts, and a dropped call is re-decided.
             var allowed = perform;
-            var (result, pausedMeanwhile) = await SpeakCallAsync(words, CommandSpacing, CommandSpeed(pace), () => CueStyle == style && Now().Pace == pace && Fits(speech, allowed, drill.Focus, deadline));
+            var (result, pausedMeanwhile) = await SpeakCallAsync(words, CommandSpacing, CommandSpeed(pace), () => CueStyle == style && Now().Pace == pace && Fits(speech, drill, allowed, deadline));
             if (result.Outcome == AudioCueOutcome.Dropped || (result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
             {
                 continue;
             }
 
             called = true;
-            await WaitPerformAsync(perform, drill.Focus, deadline);
+            await WaitPerformAsync(drill, perform, deadline);
             if (!repeats)
             {
                 return called;
@@ -1451,10 +1483,10 @@ internal sealed class WorkoutRun
         _audio.Handle(new EstimateCueQuery(words, gap, speed ?? PureSpeechSpeed.OtherCues(VoiceSpeedPercent)), _ct);
 
     /// <summary>Whether speech of the given length, followed by the time to perform at the current pace, ends before <paramref name="deadline"/>.</summary>
-    private bool Fits(TimeSpan speech, TimeSpan perform, WorkoutObjective focus, TimeSpan deadline)
+    private bool Fits(TimeSpan speech, DrillPlan drill, TimeSpan perform, TimeSpan deadline)
     {
         var (elapsed, pace) = Now();
-        return elapsed + speech + PureCommandSchedule.PerformWait(perform, pace, focus) <= deadline;
+        return elapsed + speech + CallWait(drill, perform, pace) <= deadline;
     }
 
     /// <summary>Whether a drill can still start before <paramref name="deadline"/>: there is time left and its opening announcement, if any, ends in it.</summary>
@@ -1466,13 +1498,13 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Waits for the time to perform, counted from now (the end of the speech), re-timed by pace changes and never past <paramref name="deadline"/>.</summary>
-    private async Task WaitPerformAsync(TimeSpan perform, WorkoutObjective focus, TimeSpan deadline)
+    private async Task WaitPerformAsync(DrillPlan drill, TimeSpan perform, TimeSpan deadline)
     {
         var spoken = Elapsed;
         while (!IsSkipRequested())
         {
             var (elapsed, pace) = Now();
-            var due = spoken + PureCommandSchedule.PerformWait(perform, pace, focus);
+            var due = spoken + CallWait(drill, perform, pace);
             due = due > deadline ? deadline : due;
             if (elapsed >= due)
             {
