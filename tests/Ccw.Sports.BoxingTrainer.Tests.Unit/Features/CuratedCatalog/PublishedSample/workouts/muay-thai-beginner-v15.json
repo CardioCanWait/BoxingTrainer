@@ -10,7 +10,7 @@
     "intensity": 4,
     "templateId": "curated-technique",
     "generatorVersion": "authored-1",
-    "generatedAtUtc": "2026-12-22T19:36:48+00:00",
+    "generatedAtUtc": "2026-12-23T22:57:11+00:00",
     "warmUp": {
       "id": "warmup",
       "focus": "technique",
@@ -300,17 +300,11 @@
             "id": "r1-d7",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3228,
+            "durationMs": 3088,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 5800,
+            "performTimeMs": 5400,
             "techniques": [
-              {
-                "id": "lead-teep",
-                "category": "kick",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
-              },
               {
                 "id": "jab",
                 "category": "punch",
@@ -322,6 +316,12 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
               }
             ]
           },
@@ -329,10 +329,10 @@
             "id": "r1-d8",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 2913,
+            "durationMs": 3228,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 4900,
+            "performTimeMs": 5800,
             "techniques": [
               {
                 "id": "lead-teep",
@@ -387,10 +387,10 @@
             "id": "r1-d10",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3228,
+            "durationMs": 2913,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 5800,
+            "performTimeMs": 4900,
             "techniques": [
               {
                 "id": "lead-teep",
@@ -399,15 +399,15 @@
                 "targetLevel": "middle"
               },
               {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
                 "id": "jab",
                 "category": "punch",
                 "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
                 "targetLevel": "high"
               }
             ]
@@ -428,15 +428,15 @@
                 "targetLevel": "middle"
               },
               {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
                 "id": "jab",
                 "category": "punch",
                 "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
                 "targetLevel": "high"
               }
             ]
@@ -445,10 +445,10 @@
             "id": "r1-d12",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 2913,
+            "durationMs": 3228,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 4900,
+            "performTimeMs": 5800,
             "techniques": [
               {
                 "id": "lead-teep",
@@ -474,6 +474,93 @@
             "id": "r1-d13",
             "focus": "technique",
             "executionMode": "calledCombination",
+            "durationMs": 2913,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 4900,
+            "techniques": [
+              {
+                "id": "lead-teep",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              }
+            ]
+          },
+          {
+            "id": "r1-d14",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 2913,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 4900,
+            "techniques": [
+              {
+                "id": "lead-teep",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              }
+            ]
+          },
+          {
+            "id": "r1-d15",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 2913,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 4900,
+            "techniques": [
+              {
+                "id": "lead-teep",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              }
+            ]
+          },
+          {
+            "id": "r1-d16",
+            "focus": "technique",
+            "executionMode": "calledCombination",
             "durationMs": 3543,
             "commandIntervalMs": 450,
             "isFinisher": false,
@@ -500,7 +587,7 @@
             ]
           },
           {
-            "id": "r1-d14",
+            "id": "r1-d17",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3228,
@@ -529,7 +616,7 @@
             ]
           },
           {
-            "id": "r1-d15",
+            "id": "r1-d18",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3228,
@@ -558,7 +645,36 @@
             ]
           },
           {
-            "id": "r1-d16",
+            "id": "r1-d19",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3228,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 5800,
+            "techniques": [
+              {
+                "id": "slip",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          },
+          {
+            "id": "r1-d20",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2618,
@@ -581,7 +697,7 @@
             ]
           },
           {
-            "id": "r1-d17",
+            "id": "r1-d21",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2373,
@@ -604,7 +720,7 @@
             ]
           },
           {
-            "id": "r1-d18",
+            "id": "r1-d22",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2373,
@@ -627,7 +743,7 @@
             ]
           },
           {
-            "id": "r1-d19",
+            "id": "r1-d23",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2129,
@@ -650,117 +766,13 @@
             ]
           },
           {
-            "id": "r1-d20",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 1884,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 3100,
-            "techniques": [
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              }
-            ]
-          },
-          {
-            "id": "r1-d21",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 1884,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 3100,
-            "techniques": [
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              }
-            ]
-          },
-          {
-            "id": "r1-d22",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3368,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6200,
-            "techniques": [
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r1-d23",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3088,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 5400,
-            "techniques": [
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
             "id": "r1-d24",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3088,
+            "durationMs": 1884,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 5400,
+            "performTimeMs": 3100,
             "techniques": [
               {
                 "id": "jab",
@@ -773,12 +785,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
               }
             ]
           },
@@ -786,17 +792,11 @@
             "id": "r1-d25",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3228,
+            "durationMs": 1884,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 5800,
+            "performTimeMs": 3100,
             "techniques": [
-              {
-                "id": "lead-teep",
-                "category": "kick",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
-              },
               {
                 "id": "jab",
                 "category": "punch",
@@ -815,10 +815,126 @@
             "id": "r1-d26",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 2913,
+            "durationMs": 3368,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 4900,
+            "performTimeMs": 6200,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r1-d27",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3088,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 5400,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r1-d28",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3088,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 5400,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r1-d29",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3088,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 5400,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r1-d30",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3228,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 5800,
             "techniques": [
               {
                 "id": "lead-teep",
@@ -841,7 +957,7 @@
             ]
           },
           {
-            "id": "r1-d27",
+            "id": "r1-d31",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2913,
@@ -870,7 +986,65 @@
             ]
           },
           {
-            "id": "r1-d28",
+            "id": "r1-d32",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 2913,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 4900,
+            "techniques": [
+              {
+                "id": "lead-teep",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              }
+            ]
+          },
+          {
+            "id": "r1-d33",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 2913,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 4900,
+            "techniques": [
+              {
+                "id": "lead-teep",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              }
+            ]
+          },
+          {
+            "id": "r1-d34",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3228,
@@ -899,7 +1073,7 @@
             ]
           },
           {
-            "id": "r1-d29",
+            "id": "r1-d35",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2913,
@@ -928,7 +1102,7 @@
             ]
           },
           {
-            "id": "r1-d30",
+            "id": "r1-d36",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2913,
@@ -957,7 +1131,36 @@
             ]
           },
           {
-            "id": "r1-d31",
+            "id": "r1-d37",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 2913,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 4900,
+            "techniques": [
+              {
+                "id": "lead-teep",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              }
+            ]
+          },
+          {
+            "id": "r1-d38",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3543,
@@ -986,7 +1189,7 @@
             ]
           },
           {
-            "id": "r1-d32",
+            "id": "r1-d39",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3228,
@@ -1015,7 +1218,7 @@
             ]
           },
           {
-            "id": "r1-d33",
+            "id": "r1-d40",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3228,
@@ -1044,7 +1247,36 @@
             ]
           },
           {
-            "id": "r1-d34",
+            "id": "r1-d41",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3228,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 5800,
+            "techniques": [
+              {
+                "id": "slip",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          },
+          {
+            "id": "r1-d42",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2618,
@@ -1067,7 +1299,7 @@
             ]
           },
           {
-            "id": "r1-d35",
+            "id": "r1-d43",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2373,
@@ -1090,7 +1322,7 @@
             ]
           },
           {
-            "id": "r1-d36",
+            "id": "r1-d44",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2373,
@@ -1113,7 +1345,7 @@
             ]
           },
           {
-            "id": "r1-d37",
+            "id": "r1-d45",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2129,
@@ -1136,7 +1368,7 @@
             ]
           },
           {
-            "id": "r1-d38",
+            "id": "r1-d46",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 1884,
@@ -1159,7 +1391,7 @@
             ]
           },
           {
-            "id": "r1-d39",
+            "id": "r1-d47",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 1884,
@@ -1182,7 +1414,7 @@
             ]
           },
           {
-            "id": "r1-d40",
+            "id": "r1-d48",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3368,
@@ -1211,263 +1443,31 @@
             ]
           },
           {
-            "id": "r1-d41",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3088,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 5400,
-            "techniques": [
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r1-d42",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3088,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 5400,
-            "techniques": [
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r1-d43",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3228,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 5800,
-            "techniques": [
-              {
-                "id": "lead-teep",
-                "category": "kick",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              }
-            ]
-          },
-          {
-            "id": "r1-d44",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 2913,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 4900,
-            "techniques": [
-              {
-                "id": "lead-teep",
-                "category": "kick",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              }
-            ]
-          },
-          {
-            "id": "r1-d45",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 2913,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 4900,
-            "techniques": [
-              {
-                "id": "lead-teep",
-                "category": "kick",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              }
-            ]
-          },
-          {
-            "id": "r1-d46",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3228,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 5800,
-            "techniques": [
-              {
-                "id": "lead-teep",
-                "category": "kick",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              }
-            ]
-          },
-          {
-            "id": "r1-d47",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 2913,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 4900,
-            "techniques": [
-              {
-                "id": "lead-teep",
-                "category": "kick",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              }
-            ]
-          },
-          {
-            "id": "r1-d48",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 2913,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 4900,
-            "techniques": [
-              {
-                "id": "lead-teep",
-                "category": "kick",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              }
-            ]
-          },
-          {
             "id": "r1-d49",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3543,
+            "durationMs": 3088,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 6700,
+            "performTimeMs": 5400,
             "techniques": [
               {
-                "id": "slip",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "lead-hook",
+                "id": "jab",
                 "category": "punch",
                 "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "rear-middle-kick",
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
                 "category": "kick",
                 "limb": "rearLeg",
-                "targetLevel": "middle"
+                "targetLevel": "low"
               }
             ]
           },
@@ -1475,28 +1475,28 @@
             "id": "r1-d50",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3228,
+            "durationMs": 3088,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 5800,
+            "performTimeMs": 5400,
             "techniques": [
               {
-                "id": "slip",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "lead-hook",
+                "id": "jab",
                 "category": "punch",
                 "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "rear-middle-kick",
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
                 "category": "kick",
                 "limb": "rearLeg",
-                "targetLevel": "middle"
+                "targetLevel": "low"
               }
             ]
           },
@@ -1504,28 +1504,28 @@
             "id": "r1-d51",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3228,
+            "durationMs": 3088,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 5800,
+            "performTimeMs": 5400,
             "techniques": [
               {
-                "id": "slip",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "lead-hook",
+                "id": "jab",
                 "category": "punch",
                 "limb": "leadHand",
                 "targetLevel": "high"
               },
               {
-                "id": "rear-middle-kick",
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
                 "category": "kick",
                 "limb": "rearLeg",
-                "targetLevel": "middle"
+                "targetLevel": "low"
               }
             ]
           },
@@ -1533,22 +1533,28 @@
             "id": "r1-d52",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 2618,
+            "durationMs": 3228,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 5200,
+            "performTimeMs": 5800,
             "techniques": [
               {
-                "id": "check-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
+                "id": "lead-teep",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
               },
               {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
               }
             ]
           },
@@ -1693,16 +1699,16 @@
             "id": "r2-d4",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 4187,
+            "durationMs": 4117,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 7400,
+            "performTimeMs": 7200,
             "techniques": [
               {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
+                "id": "lead-teep",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
               },
               {
                 "id": "jab",
@@ -1711,9 +1717,9 @@
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
+                "id": "cross",
                 "category": "punch",
-                "limb": "leadHand",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -1728,16 +1734,16 @@
             "id": "r2-d5",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3838,
+            "durationMs": 4117,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 6400,
+            "performTimeMs": 7200,
             "techniques": [
               {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
+                "id": "lead-teep",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
               },
               {
                 "id": "jab",
@@ -1746,9 +1752,9 @@
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
+                "id": "cross",
                 "category": "punch",
-                "limb": "leadHand",
+                "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
@@ -1763,10 +1769,10 @@
             "id": "r2-d6",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3838,
+            "durationMs": 4187,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 6400,
+            "performTimeMs": 7400,
             "techniques": [
               {
                 "id": "jab",
@@ -1798,6 +1804,146 @@
             "id": "r2-d7",
             "focus": "technique",
             "executionMode": "calledCombination",
+            "durationMs": 3838,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6400,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r2-d8",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3838,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6400,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r2-d9",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3838,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6400,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r2-d10",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3838,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6400,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r2-d11",
+            "focus": "technique",
+            "executionMode": "calledCombination",
             "durationMs": 3368,
             "commandIntervalMs": 450,
             "isFinisher": false,
@@ -1824,7 +1970,7 @@
             ]
           },
           {
-            "id": "r2-d8",
+            "id": "r2-d12",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3088,
@@ -1853,7 +1999,7 @@
             ]
           },
           {
-            "id": "r2-d9",
+            "id": "r2-d13",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3088,
@@ -1882,7 +2028,36 @@
             ]
           },
           {
-            "id": "r2-d10",
+            "id": "r2-d14",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3088,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 5400,
+            "techniques": [
+              {
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              }
+            ]
+          },
+          {
+            "id": "r2-d15",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3473,
@@ -1911,7 +2086,7 @@
             ]
           },
           {
-            "id": "r2-d11",
+            "id": "r2-d16",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3193,
@@ -1940,7 +2115,7 @@
             ]
           },
           {
-            "id": "r2-d12",
+            "id": "r2-d17",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3193,
@@ -1969,7 +2144,36 @@
             ]
           },
           {
-            "id": "r2-d13",
+            "id": "r2-d18",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3193,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 5700,
+            "techniques": [
+              {
+                "id": "parry",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          },
+          {
+            "id": "r2-d19",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 4362,
@@ -2004,7 +2208,7 @@
             ]
           },
           {
-            "id": "r2-d14",
+            "id": "r2-d20",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 4013,
@@ -2039,7 +2243,7 @@
             ]
           },
           {
-            "id": "r2-d15",
+            "id": "r2-d21",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 4013,
@@ -2074,7 +2278,77 @@
             ]
           },
           {
-            "id": "r2-d16",
+            "id": "r2-d22",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 4013,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6900,
+            "techniques": [
+              {
+                "id": "check-kick",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r2-d23",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 4013,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6900,
+            "techniques": [
+              {
+                "id": "check-kick",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r2-d24",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3857,
@@ -2103,7 +2377,7 @@
             ]
           },
           {
-            "id": "r2-d17",
+            "id": "r2-d25",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3578,
@@ -2132,7 +2406,7 @@
             ]
           },
           {
-            "id": "r2-d18",
+            "id": "r2-d26",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3578,
@@ -2161,7 +2435,36 @@
             ]
           },
           {
-            "id": "r2-d19",
+            "id": "r2-d27",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3578,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6800,
+            "techniques": [
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              },
+              {
+                "id": "check-kick",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r2-d28",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 4467,
@@ -2196,7 +2499,7 @@
             ]
           },
           {
-            "id": "r2-d20",
+            "id": "r2-d29",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 4117,
@@ -2231,7 +2534,7 @@
             ]
           },
           {
-            "id": "r2-d21",
+            "id": "r2-d30",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 4117,
@@ -2266,7 +2569,77 @@
             ]
           },
           {
-            "id": "r2-d22",
+            "id": "r2-d31",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 4117,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 7200,
+            "techniques": [
+              {
+                "id": "lead-teep",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r2-d32",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 4117,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 7200,
+            "techniques": [
+              {
+                "id": "lead-teep",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r2-d33",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 4187,
@@ -2301,7 +2674,7 @@
             ]
           },
           {
-            "id": "r2-d23",
+            "id": "r2-d34",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3838,
@@ -2336,7 +2709,7 @@
             ]
           },
           {
-            "id": "r2-d24",
+            "id": "r2-d35",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3838,
@@ -2371,7 +2744,77 @@
             ]
           },
           {
-            "id": "r2-d25",
+            "id": "r2-d36",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3838,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6400,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r2-d37",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3838,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6400,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r2-d38",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3368,
@@ -2400,425 +2843,18 @@
             ]
           },
           {
-            "id": "r2-d26",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3088,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 5400,
-            "techniques": [
-              {
-                "id": "rear-middle-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              }
-            ]
-          },
-          {
-            "id": "r2-d27",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3088,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 5400,
-            "techniques": [
-              {
-                "id": "rear-middle-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              }
-            ]
-          },
-          {
-            "id": "r2-d28",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3473,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6500,
-            "techniques": [
-              {
-                "id": "parry",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-middle-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "middle"
-              }
-            ]
-          },
-          {
-            "id": "r2-d29",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3193,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 5700,
-            "techniques": [
-              {
-                "id": "parry",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-middle-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "middle"
-              }
-            ]
-          },
-          {
-            "id": "r2-d30",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3193,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 5700,
-            "techniques": [
-              {
-                "id": "parry",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-middle-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "middle"
-              }
-            ]
-          },
-          {
-            "id": "r2-d31",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4362,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 7900,
-            "techniques": [
-              {
-                "id": "check-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r2-d32",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4013,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6900,
-            "techniques": [
-              {
-                "id": "check-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r2-d33",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4013,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6900,
-            "techniques": [
-              {
-                "id": "check-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r2-d34",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3857,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 7600,
-            "techniques": [
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              },
-              {
-                "id": "check-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r2-d35",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3578,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6800,
-            "techniques": [
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              },
-              {
-                "id": "check-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r2-d36",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3578,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6800,
-            "techniques": [
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              },
-              {
-                "id": "check-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r2-d37",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4467,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 8200,
-            "techniques": [
-              {
-                "id": "lead-teep",
-                "category": "kick",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r2-d38",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4117,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 7200,
-            "techniques": [
-              {
-                "id": "lead-teep",
-                "category": "kick",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
             "id": "r2-d39",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 4117,
+            "durationMs": 3088,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 7200,
+            "performTimeMs": 5400,
             "techniques": [
               {
-                "id": "lead-teep",
+                "id": "rear-middle-kick",
                 "category": "kick",
-                "limb": "leadLeg",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               },
               {
@@ -2832,12 +2868,6 @@
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
               }
             ]
           },
@@ -2976,25 +3006,13 @@
             "id": "r3-d4",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 4327,
+            "durationMs": 2983,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 7800,
+            "performTimeMs": 5100,
             "techniques": [
               {
-                "id": "rear-hook",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
                 "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-uppercut",
                 "category": "punch",
                 "limb": "leadHand",
                 "targetLevel": "high"
@@ -3004,6 +3022,12 @@
                 "category": "kick",
                 "limb": "rearLeg",
                 "targetLevel": "low"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
               }
             ]
           },
@@ -3011,10 +3035,10 @@
             "id": "r3-d5",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3978,
+            "durationMs": 4327,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 6800,
+            "performTimeMs": 7800,
             "techniques": [
               {
                 "id": "rear-hook",
@@ -3081,25 +3105,25 @@
             "id": "r3-d7",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 4362,
+            "durationMs": 3978,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 7900,
+            "performTimeMs": 6800,
             "techniques": [
               {
-                "id": "slip",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
+                "id": "rear-hook",
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-uppercut",
                 "category": "punch",
                 "limb": "leadHand",
                 "targetLevel": "high"
@@ -3116,25 +3140,25 @@
             "id": "r3-d8",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 4013,
+            "durationMs": 3978,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 6900,
+            "performTimeMs": 6800,
             "techniques": [
               {
-                "id": "slip",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
+                "id": "rear-hook",
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-uppercut",
                 "category": "punch",
                 "limb": "leadHand",
                 "targetLevel": "high"
@@ -3151,25 +3175,25 @@
             "id": "r3-d9",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 4013,
+            "durationMs": 3978,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 6900,
+            "performTimeMs": 6800,
             "techniques": [
               {
-                "id": "slip",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
+                "id": "rear-hook",
                 "category": "punch",
                 "limb": "rearHand",
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-uppercut",
                 "category": "punch",
                 "limb": "leadHand",
                 "targetLevel": "high"
@@ -3192,7 +3216,7 @@
             "performTimeMs": 7900,
             "techniques": [
               {
-                "id": "evade-low-kick",
+                "id": "slip",
                 "category": "defense",
                 "limb": "none",
                 "targetLevel": "none"
@@ -3227,7 +3251,7 @@
             "performTimeMs": 6900,
             "techniques": [
               {
-                "id": "evade-low-kick",
+                "id": "slip",
                 "category": "defense",
                 "limb": "none",
                 "targetLevel": "none"
@@ -3262,7 +3286,7 @@
             "performTimeMs": 6900,
             "techniques": [
               {
-                "id": "evade-low-kick",
+                "id": "slip",
                 "category": "defense",
                 "limb": "none",
                 "targetLevel": "none"
@@ -3291,16 +3315,16 @@
             "id": "r3-d13",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 4257,
+            "durationMs": 4013,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 7600,
+            "performTimeMs": 6900,
             "techniques": [
               {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
+                "id": "slip",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
               },
               {
                 "id": "cross",
@@ -3315,10 +3339,10 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-middle-kick",
+                "id": "rear-low-kick",
                 "category": "kick",
                 "limb": "rearLeg",
-                "targetLevel": "middle"
+                "targetLevel": "low"
               }
             ]
           },
@@ -3326,16 +3350,16 @@
             "id": "r3-d14",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3908,
+            "durationMs": 4013,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 6600,
+            "performTimeMs": 6900,
             "techniques": [
               {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
+                "id": "slip",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
               },
               {
                 "id": "cross",
@@ -3350,10 +3374,10 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-middle-kick",
+                "id": "rear-low-kick",
                 "category": "kick",
                 "limb": "rearLeg",
-                "targetLevel": "middle"
+                "targetLevel": "low"
               }
             ]
           },
@@ -3361,16 +3385,16 @@
             "id": "r3-d15",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3908,
+            "durationMs": 4362,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 6600,
+            "performTimeMs": 7900,
             "techniques": [
               {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
+                "id": "evade-low-kick",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
               },
               {
                 "id": "cross",
@@ -3385,10 +3409,10 @@
                 "targetLevel": "high"
               },
               {
-                "id": "rear-middle-kick",
+                "id": "rear-low-kick",
                 "category": "kick",
                 "limb": "rearLeg",
-                "targetLevel": "middle"
+                "targetLevel": "low"
               }
             ]
           },
@@ -3396,22 +3420,34 @@
             "id": "r3-d16",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 2618,
+            "durationMs": 4013,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 5200,
+            "performTimeMs": 6900,
             "techniques": [
               {
-                "id": "check-kick",
+                "id": "evade-low-kick",
                 "category": "defense",
                 "limb": "none",
                 "targetLevel": "none"
               },
               {
-                "id": "rear-middle-kick",
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
                 "category": "kick",
                 "limb": "rearLeg",
-                "targetLevel": "middle"
+                "targetLevel": "low"
               }
             ]
           },
@@ -3419,22 +3455,34 @@
             "id": "r3-d17",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 2373,
+            "durationMs": 4013,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 4500,
+            "performTimeMs": 6900,
             "techniques": [
               {
-                "id": "check-kick",
+                "id": "evade-low-kick",
                 "category": "defense",
                 "limb": "none",
                 "targetLevel": "none"
               },
               {
-                "id": "rear-middle-kick",
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
                 "category": "kick",
                 "limb": "rearLeg",
-                "targetLevel": "middle"
+                "targetLevel": "low"
               }
             ]
           },
@@ -3442,22 +3490,34 @@
             "id": "r3-d18",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 2373,
+            "durationMs": 4013,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 4500,
+            "performTimeMs": 6900,
             "techniques": [
               {
-                "id": "check-kick",
+                "id": "evade-low-kick",
                 "category": "defense",
                 "limb": "none",
                 "targetLevel": "none"
               },
               {
-                "id": "rear-middle-kick",
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
                 "category": "kick",
                 "limb": "rearLeg",
-                "targetLevel": "middle"
+                "targetLevel": "low"
               }
             ]
           },
@@ -3465,13 +3525,25 @@
             "id": "r3-d19",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3298,
+            "durationMs": 4013,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 6000,
+            "performTimeMs": 6900,
             "techniques": [
               {
-                "id": "jab",
+                "id": "evade-low-kick",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
                 "category": "punch",
                 "limb": "leadHand",
                 "targetLevel": "high"
@@ -3481,390 +3553,11 @@
                 "category": "kick",
                 "limb": "rearLeg",
                 "targetLevel": "low"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
               }
             ]
           },
           {
             "id": "r3-d20",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 2983,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 5100,
-            "techniques": [
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              }
-            ]
-          },
-          {
-            "id": "r3-d21",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 2983,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 5100,
-            "techniques": [
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              }
-            ]
-          },
-          {
-            "id": "r3-d22",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4327,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 7800,
-            "techniques": [
-              {
-                "id": "rear-hook",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-uppercut",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r3-d23",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3978,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6800,
-            "techniques": [
-              {
-                "id": "rear-hook",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-uppercut",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r3-d24",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3978,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6800,
-            "techniques": [
-              {
-                "id": "rear-hook",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-uppercut",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r3-d25",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4362,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 7900,
-            "techniques": [
-              {
-                "id": "slip",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r3-d26",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4013,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6900,
-            "techniques": [
-              {
-                "id": "slip",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r3-d27",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4013,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6900,
-            "techniques": [
-              {
-                "id": "slip",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r3-d28",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4362,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 7900,
-            "techniques": [
-              {
-                "id": "evade-low-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r3-d29",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4013,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6900,
-            "techniques": [
-              {
-                "id": "evade-low-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r3-d30",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4013,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6900,
-            "techniques": [
-              {
-                "id": "evade-low-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r3-d31",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 4257,
@@ -3899,7 +3592,7 @@
             ]
           },
           {
-            "id": "r3-d32",
+            "id": "r3-d21",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3908,
@@ -3934,7 +3627,7 @@
             ]
           },
           {
-            "id": "r3-d33",
+            "id": "r3-d22",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3908,
@@ -3969,7 +3662,77 @@
             ]
           },
           {
-            "id": "r3-d34",
+            "id": "r3-d23",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3908,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6600,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          },
+          {
+            "id": "r3-d24",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3908,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6600,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          },
+          {
+            "id": "r3-d25",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2618,
@@ -3992,7 +3755,7 @@
             ]
           },
           {
-            "id": "r3-d35",
+            "id": "r3-d26",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2373,
@@ -4015,7 +3778,7 @@
             ]
           },
           {
-            "id": "r3-d36",
+            "id": "r3-d27",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2373,
@@ -4038,7 +3801,7 @@
             ]
           },
           {
-            "id": "r3-d37",
+            "id": "r3-d28",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3298,
@@ -4067,7 +3830,7 @@
             ]
           },
           {
-            "id": "r3-d38",
+            "id": "r3-d29",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2983,
@@ -4096,7 +3859,7 @@
             ]
           },
           {
-            "id": "r3-d39",
+            "id": "r3-d30",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 2983,
@@ -4125,7 +3888,36 @@
             ]
           },
           {
-            "id": "r3-d40",
+            "id": "r3-d31",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 2983,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 5100,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              }
+            ]
+          },
+          {
+            "id": "r3-d32",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 4327,
@@ -4160,7 +3952,7 @@
             ]
           },
           {
-            "id": "r3-d41",
+            "id": "r3-d33",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3978,
@@ -4182,6 +3974,251 @@
               },
               {
                 "id": "lead-uppercut",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r3-d34",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3978,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6800,
+            "techniques": [
+              {
+                "id": "rear-hook",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-uppercut",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r3-d35",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3978,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6800,
+            "techniques": [
+              {
+                "id": "rear-hook",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-uppercut",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r3-d36",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3978,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6800,
+            "techniques": [
+              {
+                "id": "rear-hook",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-uppercut",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r3-d37",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 4362,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 7900,
+            "techniques": [
+              {
+                "id": "slip",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r3-d38",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 4013,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6900,
+            "techniques": [
+              {
+                "id": "slip",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r3-d39",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 4013,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6900,
+            "techniques": [
+              {
+                "id": "slip",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r3-d40",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 4013,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6900,
+            "techniques": [
+              {
+                "id": "slip",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
                 "category": "punch",
                 "limb": "leadHand",
                 "targetLevel": "high"
@@ -4341,10 +4378,10 @@
             "id": "r4-d4",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 4362,
+            "durationMs": 3803,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 7900,
+            "performTimeMs": 6300,
             "techniques": [
               {
                 "id": "jab",
@@ -4353,22 +4390,22 @@
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
+                "id": "parry",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
               },
               {
-                "id": "lead-body-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               },
               {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
               }
             ]
           },
@@ -4376,10 +4413,10 @@
             "id": "r4-d5",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 4013,
+            "durationMs": 3803,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 6900,
+            "performTimeMs": 6300,
             "techniques": [
               {
                 "id": "jab",
@@ -4388,22 +4425,22 @@
                 "targetLevel": "high"
               },
               {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
+                "id": "parry",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
               },
               {
-                "id": "lead-body-hook",
-                "category": "punch",
-                "limb": "leadHand",
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
                 "targetLevel": "middle"
               },
               {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
               }
             ]
           },
@@ -4411,10 +4448,10 @@
             "id": "r4-d6",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 4013,
+            "durationMs": 4362,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 6900,
+            "performTimeMs": 7900,
             "techniques": [
               {
                 "id": "jab",
@@ -4446,6 +4483,146 @@
             "id": "r4-d7",
             "focus": "technique",
             "executionMode": "calledCombination",
+            "durationMs": 4013,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6900,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-body-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r4-d8",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 4013,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6900,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-body-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r4-d9",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 4013,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6900,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-body-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r4-d10",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 4013,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6900,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-body-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r4-d11",
+            "focus": "technique",
+            "executionMode": "calledCombination",
             "durationMs": 4467,
             "commandIntervalMs": 450,
             "isFinisher": false,
@@ -4478,7 +4655,7 @@
             ]
           },
           {
-            "id": "r4-d8",
+            "id": "r4-d12",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 4117,
@@ -4513,7 +4690,7 @@
             ]
           },
           {
-            "id": "r4-d9",
+            "id": "r4-d13",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 4117,
@@ -4548,7 +4725,77 @@
             ]
           },
           {
-            "id": "r4-d10",
+            "id": "r4-d14",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 4117,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 7200,
+            "techniques": [
+              {
+                "id": "lead-teep",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          },
+          {
+            "id": "r4-d15",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 4117,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 7200,
+            "techniques": [
+              {
+                "id": "lead-teep",
+                "category": "kick",
+                "limb": "leadLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          },
+          {
+            "id": "r4-d16",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3473,
@@ -4577,7 +4824,7 @@
             ]
           },
           {
-            "id": "r4-d11",
+            "id": "r4-d17",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3193,
@@ -4606,7 +4853,7 @@
             ]
           },
           {
-            "id": "r4-d12",
+            "id": "r4-d18",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3193,
@@ -4635,7 +4882,36 @@
             ]
           },
           {
-            "id": "r4-d13",
+            "id": "r4-d19",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3193,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 5700,
+            "techniques": [
+              {
+                "id": "check-kick",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r4-d20",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 5601,
@@ -4676,7 +4952,7 @@
             ]
           },
           {
-            "id": "r4-d14",
+            "id": "r4-d21",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 5217,
@@ -4717,7 +4993,7 @@
             ]
           },
           {
-            "id": "r4-d15",
+            "id": "r4-d22",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 5217,
@@ -4758,7 +5034,130 @@
             ]
           },
           {
-            "id": "r4-d16",
+            "id": "r4-d23",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 5217,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 9200,
+            "techniques": [
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              },
+              {
+                "id": "check-kick",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r4-d24",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 5217,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 9200,
+            "techniques": [
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              },
+              {
+                "id": "check-kick",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r4-d25",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 5217,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 9200,
+            "techniques": [
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "lead-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              },
+              {
+                "id": "check-kick",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
+              }
+            ]
+          },
+          {
+            "id": "r4-d26",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3473,
@@ -4787,7 +5186,7 @@
             ]
           },
           {
-            "id": "r4-d17",
+            "id": "r4-d27",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3193,
@@ -4816,7 +5215,7 @@
             ]
           },
           {
-            "id": "r4-d18",
+            "id": "r4-d28",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3193,
@@ -4845,7 +5244,36 @@
             ]
           },
           {
-            "id": "r4-d19",
+            "id": "r4-d29",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3193,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 5700,
+            "techniques": [
+              {
+                "id": "slip",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "cross",
+                "category": "punch",
+                "limb": "rearHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "middle"
+              }
+            ]
+          },
+          {
+            "id": "r4-d30",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 4152,
@@ -4880,7 +5308,7 @@
             ]
           },
           {
-            "id": "r4-d20",
+            "id": "r4-d31",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3803,
@@ -4915,7 +5343,7 @@
             ]
           },
           {
-            "id": "r4-d21",
+            "id": "r4-d32",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 3803,
@@ -4950,7 +5378,77 @@
             ]
           },
           {
-            "id": "r4-d22",
+            "id": "r4-d33",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3803,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6300,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "parry",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              }
+            ]
+          },
+          {
+            "id": "r4-d34",
+            "focus": "technique",
+            "executionMode": "calledCombination",
+            "durationMs": 3803,
+            "commandIntervalMs": 450,
+            "isFinisher": false,
+            "performTimeMs": 6300,
+            "techniques": [
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              },
+              {
+                "id": "parry",
+                "category": "defense",
+                "limb": "none",
+                "targetLevel": "none"
+              },
+              {
+                "id": "rear-middle-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "jab",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "high"
+              }
+            ]
+          },
+          {
+            "id": "r4-d35",
             "focus": "technique",
             "executionMode": "calledCombination",
             "durationMs": 4362,
@@ -4985,485 +5483,13 @@
             ]
           },
           {
-            "id": "r4-d23",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4013,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6900,
-            "techniques": [
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-body-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r4-d24",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4013,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6900,
-            "techniques": [
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-body-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r4-d25",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4467,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 8200,
-            "techniques": [
-              {
-                "id": "lead-teep",
-                "category": "kick",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-middle-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "middle"
-              }
-            ]
-          },
-          {
-            "id": "r4-d26",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4117,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 7200,
-            "techniques": [
-              {
-                "id": "lead-teep",
-                "category": "kick",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-middle-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "middle"
-              }
-            ]
-          },
-          {
-            "id": "r4-d27",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4117,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 7200,
-            "techniques": [
-              {
-                "id": "lead-teep",
-                "category": "kick",
-                "limb": "leadLeg",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-middle-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "middle"
-              }
-            ]
-          },
-          {
-            "id": "r4-d28",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3473,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6500,
-            "techniques": [
-              {
-                "id": "check-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r4-d29",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3193,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 5700,
-            "techniques": [
-              {
-                "id": "check-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r4-d30",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3193,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 5700,
-            "techniques": [
-              {
-                "id": "check-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r4-d31",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 5601,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 10300,
-            "techniques": [
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              },
-              {
-                "id": "check-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r4-d32",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 5217,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 9200,
-            "techniques": [
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              },
-              {
-                "id": "check-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r4-d33",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 5217,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 9200,
-            "techniques": [
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              },
-              {
-                "id": "check-kick",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "rear-low-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r4-d34",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3473,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6500,
-            "techniques": [
-              {
-                "id": "slip",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-middle-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "middle"
-              }
-            ]
-          },
-          {
-            "id": "r4-d35",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3193,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 5700,
-            "techniques": [
-              {
-                "id": "slip",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-middle-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "middle"
-              }
-            ]
-          },
-          {
             "id": "r4-d36",
             "focus": "technique",
             "executionMode": "calledCombination",
-            "durationMs": 3193,
+            "durationMs": 4013,
             "commandIntervalMs": 450,
             "isFinisher": false,
-            "performTimeMs": 5700,
-            "techniques": [
-              {
-                "id": "slip",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-middle-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "middle"
-              }
-            ]
-          },
-          {
-            "id": "r4-d37",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 4152,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 7300,
+            "performTimeMs": 6900,
             "techniques": [
               {
                 "id": "jab",
@@ -5472,22 +5498,22 @@
                 "targetLevel": "high"
               },
               {
-                "id": "parry",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "rear-middle-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "middle"
-              },
-              {
-                "id": "jab",
+                "id": "lead-hook",
                 "category": "punch",
                 "limb": "leadHand",
                 "targetLevel": "high"
+              },
+              {
+                "id": "lead-body-hook",
+                "category": "punch",
+                "limb": "leadHand",
+                "targetLevel": "middle"
+              },
+              {
+                "id": "rear-low-kick",
+                "category": "kick",
+                "limb": "rearLeg",
+                "targetLevel": "low"
               }
             ]
           },
