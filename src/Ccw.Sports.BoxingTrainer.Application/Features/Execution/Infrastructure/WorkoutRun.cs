@@ -262,11 +262,18 @@ internal sealed class WorkoutRun
 
     /// <summary>
     /// The silence after a call: the user's pause for its length, plus the pause between commands so that two calls never sound closer together than the strikes
-    /// inside one.
+    /// inside one, never longer than <see cref="Ccw.Sports.BoxingTrainer.Primitives.Features.Execution.CallPause.Longest"/>.
     /// </summary>
-    private TimeSpan CallWait(DrillPlan drill, TimeSpan perform, int pace) => CallPause is { } pause
-        ? pause.Wait(drill.Techniques.Length, perform, pace, drill.Focus) + CommandSpacing
-        : PureCommandSchedule.PerformWait(perform, pace, drill.Focus);
+    private TimeSpan CallWait(DrillPlan drill, TimeSpan perform, int pace)
+    {
+        if (CallPause is not { } pause)
+        {
+            return PureCommandSchedule.PerformWait(perform, pace, drill.Focus);
+        }
+
+        var wait = pause.Wait(drill.Techniques.Length, perform, pace, drill.Focus) + CommandSpacing;
+        return wait > CallPause.Longest ? CallPause.Longest : wait;
+    }
 
     private double CommandSpeed(int pace) => PureSpeechSpeed.Commands(pace, VoiceSpeedPercent);
 

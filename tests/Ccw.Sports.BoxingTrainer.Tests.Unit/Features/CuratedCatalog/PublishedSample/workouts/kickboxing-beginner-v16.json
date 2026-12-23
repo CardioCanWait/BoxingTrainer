@@ -10,7 +10,7 @@
     "intensity": 4,
     "templateId": "curated-technique",
     "generatorVersion": "authored-1",
-    "generatedAtUtc": "2026-12-23T22:57:11+00:00",
+    "generatedAtUtc": "2026-12-23T23:28:02+00:00",
     "warmUp": {
       "id": "warmup",
       "focus": "technique",
@@ -1463,52 +1463,6 @@
             ]
           },
           {
-            "id": "r1-d47",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 2129,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 3800,
-            "techniques": [
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              }
-            ]
-          },
-          {
-            "id": "r1-d48",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 1884,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 3100,
-            "techniques": [
-              {
-                "id": "jab",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "cross",
-                "category": "punch",
-                "limb": "rearHand",
-                "targetLevel": "high"
-              }
-            ]
-          },
-          {
             "id": "r1-finisher",
             "focus": "technique",
             "executionMode": "calledCombination",
@@ -2817,35 +2771,6 @@
                 "category": "kick",
                 "limb": "rearLeg",
                 "targetLevel": "low"
-              }
-            ]
-          },
-          {
-            "id": "r2-d41",
-            "focus": "technique",
-            "executionMode": "calledCombination",
-            "durationMs": 3543,
-            "commandIntervalMs": 450,
-            "isFinisher": false,
-            "performTimeMs": 6700,
-            "techniques": [
-              {
-                "id": "slip",
-                "category": "defense",
-                "limb": "none",
-                "targetLevel": "none"
-              },
-              {
-                "id": "lead-hook",
-                "category": "punch",
-                "limb": "leadHand",
-                "targetLevel": "high"
-              },
-              {
-                "id": "rear-middle-kick",
-                "category": "kick",
-                "limb": "rearLeg",
-                "targetLevel": "middle"
               }
             ]
           },

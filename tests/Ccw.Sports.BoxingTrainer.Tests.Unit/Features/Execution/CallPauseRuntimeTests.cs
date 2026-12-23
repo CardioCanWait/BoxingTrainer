@@ -2,6 +2,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
 using NUnit.Framework;
@@ -37,6 +38,21 @@ public sealed class CallPauseRuntimeTests
             Assert.That((jabs[1].Start - jabs[0].End!.Value).TotalSeconds, Is.EqualTo(afterOne).Within(0.03));
             Assert.That((jabs[2].Start - cross.End!.Value).TotalSeconds, Is.EqualTo(afterTwo).Within(0.03));
         });
+    }
+
+    [Test]
+    public async Task Silence_WithThePauseBetweenCommands_NeverExceedsTheLongestWait()
+    {
+        var pause = new CallPauseService(new InMemorySettings());
+        pause.Handle(new SaveCallPauseBaseCommand(CallPause.MaximumBaseMilliseconds));
+        pause.Handle(new SaveCallPausePerStrikeCommand(CallPause.MaximumPerStrikeMilliseconds));
+        var rig = ExecutionTestRig.WithCallPause(pause, 1000);
+        var six = Enumerable.Repeat(WorkoutPlanFixtures.Jab(), 6).ToArray();
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(Call("a", six), Call("b", six)))), Limit, Tick);
+
+        var jabs = rig.Plays("jab").ToArray();
+        Assert.That((jabs[6].Start - jabs[5].End!.Value).TotalSeconds, Is.EqualTo(CallPause.Longest.TotalSeconds).Within(0.03));
     }
 
     [Test]
