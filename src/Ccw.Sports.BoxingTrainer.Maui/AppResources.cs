@@ -145,6 +145,8 @@ public static class AppResources
     public static string CoachCommandPauseLabel => Get(nameof(CoachCommandPauseLabel));
     public static string CoachCommandPauseFormat => Get(nameof(CoachCommandPauseFormat));
     public static string CoachVoiceSpeedLabel => Get(nameof(CoachVoiceSpeedLabel));
+    public static string CoachCallPauseLabel => Get(nameof(CoachCallPauseLabel));
+    public static string CoachCallPausePerStrikeLabel => Get(nameof(CoachCallPausePerStrikeLabel));
     public static string CoachVoiceSpeedFormat => Get(nameof(CoachVoiceSpeedFormat));
     public static string CoachPlaySample => Get(nameof(CoachPlaySample));
     public static string PunchGuideClose => Get(nameof(PunchGuideClose));

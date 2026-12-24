@@ -64,6 +64,14 @@ internal sealed class ExecutionTestRig
         return new(null, null, new Dictionary<string, int>(), [], commandSpacing: spacing);
     }
 
+    /// <summary>Creates a rig whose engine leaves the user's silence after a called combination, read from <paramref name="callPause"/>.</summary>
+    public static ExecutionTestRig WithCallPause(CallPauseService callPause, int commandSpacingMilliseconds = 0)
+    {
+        var spacing = new CommandSpacingService(new InMemorySettings());
+        spacing.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands.SaveCommandSpacingCommand(commandSpacingMilliseconds));
+        return new(null, null, new Dictionary<string, int>(), [], commandSpacing: spacing, callPause: callPause);
+    }
+
     /// <summary>Creates a rig whose engine reads the saved pause and voice speed from <paramref name="spacing"/> and <paramref name="voiceSpeed"/> and whose <see cref="SettingsRefresh"/> applies later changes.</summary>
     public static ExecutionTestRig WithVoiceSettings(CommandSpacingService spacing, VoiceSpeedService voiceSpeed, InMemorySettings? voiceSettings = null) =>
         new(null, null, new Dictionary<string, int>(), [], commandSpacing: spacing, voiceSpeed: voiceSpeed, voiceSettings: voiceSettings);
@@ -72,7 +80,7 @@ internal sealed class ExecutionTestRig
     public static ExecutionTestRig WithWarmUpExplanation(IReadOnlyDictionary<string, int>? milliseconds = null, WarmUpExplanationService? explanation = null, string? missing = null, FighterStanceService? stance = null, bool everyTone = false) =>
         new(null, stance, milliseconds ?? new Dictionary<string, int>(), missing is null ? [] : [missing], everyTone, explanation ?? new(new InMemorySettings()));
 
-    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack, bool everyTone = false, WarmUpExplanationService? explanation = null, AudioFragmentKey[]? recorded = null, CommandSpacingService? commandSpacing = null, VoiceSpeedService? voiceSpeed = null, InMemorySettings? voiceSettings = null)
+    private ExecutionTestRig(VoiceCueStyleService? voiceCueStyle, FighterStanceService? fighterStance, IReadOnlyDictionary<string, int> milliseconds, string[] techniquesMissingFromVoicePack, bool everyTone = false, WarmUpExplanationService? explanation = null, AudioFragmentKey[]? recorded = null, CommandSpacingService? commandSpacing = null, VoiceSpeedService? voiceSpeed = null, InMemorySettings? voiceSettings = null, CallPauseService? callPause = null)
     {
         Clock = new VirtualAudioClock();
         var manifest = BuildManifest(techniquesMissingFromVoicePack, milliseconds, everyTone, recorded ?? []);
@@ -92,10 +100,10 @@ internal sealed class ExecutionTestRig
             effectiveVoiceSpeed.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands.SaveVoiceSpeedCommand(PureVoiceSpeed.MinimumPercent));
         }
 
-        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws, explanation, commandSpacing: commandSpacing, voiceSpeed: effectiveVoiceSpeed);
+        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws, explanation, commandSpacing: commandSpacing, voiceSpeed: effectiveVoiceSpeed, callPause: callPause);
         Control = new WorkoutControlService(registry);
         CueStyles = new WorkoutCueStyleService(registry, voiceCueStyle);
-        SettingsRefresh = new WorkoutSettingsRefreshService(registry, commandSpacing, effectiveVoiceSpeed, voiceCueStyle, explanation);
+        SettingsRefresh = new WorkoutSettingsRefreshService(registry, commandSpacing, effectiveVoiceSpeed, voiceCueStyle, explanation, callPause);
         Recovery = new WorkoutRecoveryService(Checkpoints);
         Engine.SnapshotChanged += (_, s) => Snapshots.Add(s);
     }

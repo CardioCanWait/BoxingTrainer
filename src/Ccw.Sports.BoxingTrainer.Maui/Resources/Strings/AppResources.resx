@@ -1386,6 +1386,14 @@
     <value>Favorites unavailable. Try again.</value>
     <comment>Shown on History when saved favorites are unavailable. ccw-localization-max-chars: 48</comment>
   </data>
+  <data name="CoachCallPauseLabel" xml:space="preserve">
+    <value>Pause after a combination</value>
+    <comment>Training settings label for the slider that sets the silence after the coach calls a combination. ccw-localization-max-chars: 48</comment>
+  </data>
+  <data name="CoachCallPausePerStrikeLabel" xml:space="preserve">
+    <value>Extra pause per strike</value>
+    <comment>Training settings label for the slider that sets how much every further strike of a combination lengthens the silence after it. ccw-localization-max-chars: 48</comment>
+  </data>
   <data name="CoachCommandPauseLabel" xml:space="preserve">
     <value>Pause between commands</value>
     <comment>Settings label for the additional pause inserted between spoken workout commands. ccw-localization-max-chars: 48</comment>

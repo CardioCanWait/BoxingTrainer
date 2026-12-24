@@ -45,6 +45,36 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
                 <VerticalStackLayout IsVisible="{Binding ShowCommandSpacing}" Spacing="{StaticResource SpacingXs}">
+                    <VerticalStackLayout Spacing="{StaticResource SpacingXs}" BindingContext="{Binding CallPauseBase}" x:DataType="vm:CallPauseBaseViewModel">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingSm}">
+                            <Label Text="{x:Static res:AppResources.CoachCallPauseLabel}" Style="{StaticResource CaptionText}"
+                                   SemanticProperties.HeadingLevel="Level3" />
+                            <Label Grid.Column="1" Text="{Binding PauseDescription}" Style="{StaticResource CaptionText}"
+                                   SemanticProperties.Description="{x:Static res:AppResources.CoachCallPauseLabel}" />
+                        </Grid>
+                        <Slider usage:UsageTelemetry.Exclusion="Slider values change continuously and programmatically; the settled value is not reported." Minimum="{Binding MinimumMilliseconds, Mode=OneTime}"
+                                Maximum="{Binding MaximumMilliseconds, Mode=OneTime}"
+                                Value="{Binding SliderPosition, Mode=TwoWay}"
+                                DragCompletedCommand="{Binding SnapCommand}"
+                                SemanticProperties.Description="{x:Static res:AppResources.CoachCallPauseLabel}"
+                                SemanticProperties.Hint="{Binding PauseDescription}" />
+                        <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Spacing="{StaticResource SpacingXs}" BindingContext="{Binding CallPausePerStrike}" x:DataType="vm:CallPausePerStrikeViewModel">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingSm}">
+                            <Label Text="{x:Static res:AppResources.CoachCallPausePerStrikeLabel}" Style="{StaticResource CaptionText}"
+                                   SemanticProperties.HeadingLevel="Level3" />
+                            <Label Grid.Column="1" Text="{Binding PauseDescription}" Style="{StaticResource CaptionText}"
+                                   SemanticProperties.Description="{x:Static res:AppResources.CoachCallPausePerStrikeLabel}" />
+                        </Grid>
+                        <Slider usage:UsageTelemetry.Exclusion="Slider values change continuously and programmatically; the settled value is not reported." Minimum="{Binding MinimumMilliseconds, Mode=OneTime}"
+                                Maximum="{Binding MaximumMilliseconds, Mode=OneTime}"
+                                Value="{Binding SliderPosition, Mode=TwoWay}"
+                                DragCompletedCommand="{Binding SnapCommand}"
+                                SemanticProperties.Description="{x:Static res:AppResources.CoachCallPausePerStrikeLabel}"
+                                SemanticProperties.Hint="{Binding PauseDescription}" />
+                        <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" />
+                    </VerticalStackLayout>
                     <VerticalStackLayout Spacing="{StaticResource SpacingXs}" BindingContext="{Binding CommandSpacing}" x:DataType="vm:CommandSpacingViewModel">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingSm}">
                             <Label Text="{x:Static res:AppResources.CoachCommandPauseLabel}" Style="{StaticResource CaptionText}"

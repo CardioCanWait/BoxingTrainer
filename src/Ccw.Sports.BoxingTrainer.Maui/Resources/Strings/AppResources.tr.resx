@@ -1336,6 +1336,14 @@
     <value>Favoriler kullanılamıyor. Tekrar deneyin.</value>
     <comment>Shown on History when saved favorites are unavailable. ccw-localization-max-chars: 48</comment>
   </data>
+  <data name="CoachCallPauseLabel" xml:space="preserve">
+    <value>Kombinasyon sonrası ara</value>
+    <comment>Training settings label for the slider that sets the silence after the coach calls a combination. ccw-localization-max-chars: 48</comment>
+  </data>
+  <data name="CoachCallPausePerStrikeLabel" xml:space="preserve">
+    <value>Vuruş başına ek ara</value>
+    <comment>Training settings label for the slider that sets how much every further strike of a combination lengthens the silence after it. ccw-localization-max-chars: 48</comment>
+  </data>
   <data name="CoachCommandPauseLabel" xml:space="preserve">
     <value>Komutlar arası duraklama</value>
     <comment>Settings label for the additional pause inserted between spoken workout commands. ccw-localization-max-chars: 48</comment>

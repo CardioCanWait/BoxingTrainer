@@ -9,7 +9,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 
 /// <summary>
 /// Refreshes a live workout from saved coach settings when the user returns from training settings. Reads command spacing (<see cref="CommandSpacingService"/>),
-/// voice speed (<see cref="VoiceSpeedService"/>), cue style (<see cref="VoiceCueStyleService"/>) and warm-up explanation preference
+/// voice speed (<see cref="VoiceSpeedService"/>), the silence after a called combination (<see cref="CallPauseService"/>), cue style (<see cref="VoiceCueStyleService"/>) and warm-up explanation preference
 /// (<see cref="WarmUpExplanationService"/>), then updates the run in <see cref="ActiveWorkoutRegistry"/>. Changing the explanation preference cancels an in-flight
 /// explanation when disabled. Missing settings services leave their corresponding run values unchanged. Register as a singleton.
 /// </summary>
@@ -18,7 +18,8 @@ public sealed class WorkoutSettingsRefreshService(
     CommandSpacingService? commandSpacing = null,
     VoiceSpeedService? voiceSpeed = null,
     VoiceCueStyleService? voiceCueStyle = null,
-    WarmUpExplanationService? warmUpExplanation = null)
+    WarmUpExplanationService? warmUpExplanation = null,
+    CallPauseService? callPause = null)
 {
     /// <summary>Applies the saved settings to the workout that is not over; returns false when there is none.</summary>
     public bool Handle(RefreshWorkoutSettingsCommand command)
@@ -32,6 +33,11 @@ public sealed class WorkoutSettingsRefreshService(
         var spacing = commandSpacing is null ? run.CommandSpacing : TimeSpan.FromMilliseconds(commandSpacing.Handle(new GetCommandSpacingQuery()));
         var speed = voiceSpeed?.Handle(new GetVoiceSpeedQuery()) ?? run.VoiceSpeedPercent;
         run.SetVoiceSettings(spacing, speed);
+        if (callPause is not null)
+        {
+            run.SetCallPause(callPause.Handle(new GetCallPauseQuery()));
+        }
+
         if (warmUpExplanation is not null)
         {
             run.SetWarmUpExplanation(warmUpExplanation.Handle(new GetWarmUpExplanationQuery()));

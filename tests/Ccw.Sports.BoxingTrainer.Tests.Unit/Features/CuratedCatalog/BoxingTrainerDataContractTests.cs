@@ -145,6 +145,40 @@ public sealed class BoxingTrainerDataContractTests
     }
 
     [Test]
+    public async Task EveryPublishedTechniqueWorkout_RepeatsLongerCombinationsMore()
+    {
+        var service = new CuratedCatalogService(SourceFromSample(), new InMemoryCuratedCache());
+        await service.Handle(new SyncCuratedCatalogCommand());
+        var tooFew = new List<string>();
+        foreach (var workout in (await service.Handle(new GetCuratedWorkoutsQuery())).Where(item => item.Plan.Objective == WorkoutObjective.Technique))
+        {
+            foreach (var round in workout.Plan.Rounds)
+            {
+                var drills = round.Drills.Where(drill => !drill.IsFinisher).ToArray();
+                var start = 0;
+                for (var index = 1; index <= drills.Length; index++)
+                {
+                    if (index < drills.Length && drills[index].Techniques.Select(move => move.TechniqueId)
+                            .SequenceEqual(drills[start].Techniques.Select(move => move.TechniqueId)))
+                    {
+                        continue;
+                    }
+
+                    var required = drills[start].Techniques.Length switch { <= 2 => 3, 3 => 4, 4 => 5, _ => 6 };
+                    if (index - start < required)
+                    {
+                        tooFew.Add($"{workout.Plan.Id}/{drills[start].Id}: {index - start} of {required}");
+                    }
+
+                    start = index;
+                }
+            }
+        }
+
+        Assert.That(tooFew, Is.Empty);
+    }
+
+    [Test]
     public void Headers_AllowCrossOriginReadsAndCacheWorkoutFilesAsImmutable()
     {
         var headers = File.ReadAllText(Path.Combine(SampleRoot, "_headers"));

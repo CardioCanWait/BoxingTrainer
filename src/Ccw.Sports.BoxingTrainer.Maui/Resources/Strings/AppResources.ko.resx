@@ -1336,6 +1336,14 @@
     <value>즐겨찾기를 이용할 수 없습니다. 다시 시도하세요.</value>
     <comment>Shown on History when saved favorites are unavailable. ccw-localization-max-chars: 48</comment>
   </data>
+  <data name="CoachCallPauseLabel" xml:space="preserve">
+    <value>콤비네이션 후 쉬는 시간</value>
+    <comment>Training settings label for the slider that sets the silence after the coach calls a combination. ccw-localization-max-chars: 48</comment>
+  </data>
+  <data name="CoachCallPausePerStrikeLabel" xml:space="preserve">
+    <value>타격당 추가 시간</value>
+    <comment>Training settings label for the slider that sets how much every further strike of a combination lengthens the silence after it. ccw-localization-max-chars: 48</comment>
+  </data>
   <data name="CoachCommandPauseLabel" xml:space="preserve">
     <value>명령 사이 간격</value>
     <comment>Settings label for the additional pause inserted between spoken workout commands. ccw-localization-max-chars: 48</comment>
