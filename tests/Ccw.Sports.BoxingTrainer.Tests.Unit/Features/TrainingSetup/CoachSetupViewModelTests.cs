@@ -1,4 +1,5 @@
 using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
@@ -38,7 +39,7 @@ public sealed class CoachSetupViewModelTests
         return [new VoicePackInfo("a", "Alex", "en-US"), new VoicePackInfo("b", "Billie", "en-US")];
     }
 
-    private CoachSetupViewModel Create()
+    private CoachSetupViewModel Create(int pace = 100)
     {
         var manifests = Substitute.For<IAudioManifestPort>();
         manifests.ListVoicesAsync(Arg.Any<CancellationToken>()).Returns(_ => new ValueTask<IReadOnlyList<VoicePackInfo>>(ListAsync()));
@@ -48,7 +49,37 @@ public sealed class CoachSetupViewModelTests
             new CommandSpacingViewModel(new CommandSpacingService(_settings), Substitute.For<IAppLogger>()),
             new VoiceSpeedViewModel(new VoiceSpeedService(_settings), Substitute.For<IAppLogger>()),
             new CallPauseBaseViewModel(new CallPauseService(_settings), Substitute.For<IAppLogger>()),
-            new CallPausePerStrikeViewModel(new CallPauseService(_settings), Substitute.For<IAppLogger>()), _navigation, Substitute.For<IAppLogger>());
+            new CallPausePerStrikeViewModel(new CallPauseService(_settings), Substitute.For<IAppLogger>()), _navigation, _rig.Engine, AdaptationFixtures.Service(pace), new ActiveWorkoutTexts(), Substitute.For<IAppLogger>());
+    }
+
+    [Test]
+    public async Task Timing_TracksPaceWithoutRewritingPreferencesAndResetsAllFourValues()
+    {
+        var coach = Create(120);
+        coach.ShowCommandSpacing = true;
+        await coach.LoadCommand.ExecuteAsync(null);
+        coach.CommandSpacing.SliderPosition = 600;
+        coach.CallPauseBase.SliderPosition = 1200;
+        coach.CallPausePerStrike.SliderPosition = 600;
+        coach.VoiceSpeed.SliderPosition = 120;
+        Assert.That(coach.IsCustom, Is.True);
+        Assert.That(coach.CommandSpacing.PauseDescription, Does.Contain("500"));
+        Assert.That(coach.CallPauseBase.PauseDescription, Does.Contain("1000"));
+        Assert.That(coach.CallPausePerStrike.PauseDescription, Does.Contain("500"));
+        Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Contain("162"));
+        coach = Create(80);
+        coach.ShowCommandSpacing = true;
+        await coach.LoadCommand.ExecuteAsync(null);
+        Assert.That(coach.CommandSpacing.PauseDescription, Does.Contain("750"));
+        Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Contain("150"));
+        Assert.That(coach.CommandSpacing.PauseMilliseconds, Is.EqualTo(600));
+        coach.ResetTimingCommand.Execute(null);
+        Assert.That(coach.IsCustom, Is.False);
+        Assert.That(coach.PaceText, Is.EqualTo(new ActiveWorkoutTexts().Pace(80)));
+        var reopened = Create();
+        await reopened.LoadCommand.ExecuteAsync(null);
+        Assert.That((reopened.CommandSpacing.PauseMilliseconds, reopened.CallPauseBase.BaseMilliseconds,
+            reopened.CallPausePerStrike.PerStrikeMilliseconds, reopened.VoiceSpeed.SpeedPercent), Is.EqualTo((0, 1000, 300, 110)));
     }
 
     [Test]

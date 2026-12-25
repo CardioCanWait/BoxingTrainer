@@ -1,4 +1,3 @@
-using System.Globalization;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
@@ -29,7 +28,7 @@ public sealed partial class CallPausePerStrikeViewModel(CallPauseService pause, 
     public int MaximumMilliseconds => CallPause.MaximumPerStrikeMilliseconds;
 
     /// <summary>Localized pause value shown beside the slider.</summary>
-    public string PauseDescription => string.Format(CultureInfo.CurrentCulture, AppResources.CoachCommandPauseFormat, Value);
+    public string PauseDescription => Preview(AppResources.CoachCommandPauseFormat, PurePaceLadder.PauseMilliseconds(Value, PacePercent));
 
     /// <summary>Reloads the saved value when the settings page opens.</summary>
     [RelayCommand]

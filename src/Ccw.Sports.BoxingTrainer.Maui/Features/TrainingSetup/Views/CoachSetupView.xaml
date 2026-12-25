@@ -45,6 +45,11 @@
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
                 <VerticalStackLayout IsVisible="{Binding ShowCommandSpacing}" Spacing="{StaticResource SpacingXs}">
+                    <HorizontalStackLayout Spacing="{StaticResource SpacingSm}">
+                        <Label Text="{StaticResource IconTimer}" Style="{StaticResource IconLabelAccent}" VerticalOptions="Center" />
+                        <Label Text="{Binding PaceText}" Style="{StaticResource FormSectionHeading}" />
+                        <Label Text="{x:Static res:AppResources.CoachCustomTiming}" IsVisible="{Binding IsCustom}" Style="{StaticResource CaptionText}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
                     <VerticalStackLayout Spacing="{StaticResource SpacingXs}" BindingContext="{Binding CallPauseBase}" x:DataType="vm:CallPauseBaseViewModel">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingSm}">
                             <Label Text="{x:Static res:AppResources.CoachCallPauseLabel}" Style="{StaticResource CaptionText}"
@@ -105,6 +110,8 @@
                                 SemanticProperties.Hint="{Binding SpeedDescription}" />
                         <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" />
                     </VerticalStackLayout>
+                    <Button usage:UsageTelemetry.ActionId="coach_setup.reset_timing" Command="{Binding ResetTimingCommand}"
+                            Text="{x:Static res:AppResources.CoachResetTiming}" Style="{StaticResource InlineAccentButton}" />
                 </VerticalStackLayout>
                 <Grid>
                     <Button usage:UsageTelemetry.ActionId="coach_setup.play_sample" Command="{Binding PlaySampleCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.CoachPlaySample}" />

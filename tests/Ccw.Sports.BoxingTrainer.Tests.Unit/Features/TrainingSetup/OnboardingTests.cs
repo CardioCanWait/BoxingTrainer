@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
@@ -46,7 +47,7 @@ public sealed class OnboardingTests
             new VoiceSpeedViewModel(new VoiceSpeedService(settings), Substitute.For<IAppLogger>()),
             new CallPauseBaseViewModel(new CallPauseService(settings), Substitute.For<IAppLogger>()),
             new CallPausePerStrikeViewModel(new CallPauseService(settings), Substitute.For<IAppLogger>()),
-            Substitute.For<IAppNavigationService>(), Substitute.For<IAppLogger>());
+            Substitute.For<IAppNavigationService>(), rig.Engine, AdaptationFixtures.Service(), new ActiveWorkoutTexts(), Substitute.For<IAppLogger>());
         var sports = new SportChoiceViewModel(new UserPreferencesService(preferences ?? new InMemoryUserPreferencesPort()), new WorkoutTexts(), Substitute.For<IAppLogger>());
         var stance = new StanceChoiceViewModel(new FighterStanceService(settings), Substitute.For<IAppLogger>());
         return new OnboardingViewModel(sports, stance, coach, service, Substitute.For<IAppLogger>());

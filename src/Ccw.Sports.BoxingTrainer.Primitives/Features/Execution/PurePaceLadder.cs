@@ -16,6 +16,10 @@ public static class PurePaceLadder
     /// <summary>The distance between two steps.</summary>
     public const int StepPercent = 20;
 
+    /// <summary>Converts a saved pause to the whole milliseconds used by playback and the settings preview.</summary>
+    public static double PauseMilliseconds(double milliseconds, int pacePercent) =>
+        Math.Round(milliseconds * NominalPercent / pacePercent, MidpointRounding.AwayFromZero);
+
     /// <summary>Moves one step in <paramref name="direction"/>; returns false and the same pace when it cannot go further (it would be slower than the slowest pace).</summary>
     public static bool TryStep(int currentPercent, PaceDirection direction, out int newPercent)
     {

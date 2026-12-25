@@ -1380,4 +1380,12 @@
   <data name="WorkoutGeneratedAtFormat" xml:space="preserve">
     <value>Oluşturulma: {0}</value>
   </data>
+  <data name="CoachResetTiming" xml:space="preserve">
+    <value>Zamanlamayı sıfırla</value>
+    <comment>Short button restoring the four timing sliders to defaults while keeping workout pace. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="CoachCustomTiming" xml:space="preserve">
+    <value>Özel</value>
+    <comment>Short badge beside workout pace when timing sliders differ from defaults. ccw-localization-max-chars: 32</comment>
+  </data>
 </root>

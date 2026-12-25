@@ -27,7 +27,7 @@ public sealed class VoiceSampleService(AudioInstructionService audio, VoiceCueSt
         audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
         var sample = PureVoiceSample.Fragments(style.Handle(new GetVoiceCueStyleQuery()));
         var spacing = commandSpacing.Handle(new GetCommandSpacingQuery());
-        var speed = PureSpeechSpeed.Commands(PurePaceLadder.NominalPercent, voiceSpeed?.Handle(new GetVoiceSpeedQuery()) ?? PureVoiceSpeed.DefaultPercent);
-        await audio.Handle(new EnqueueAudioCueCommand(sample, FragmentGap: TimeSpan.FromMilliseconds(spacing), SpeechSpeed: speed), ct).ConfigureAwait(false);
+        var speed = PureSpeechSpeed.Commands(command.PacePercent, voiceSpeed?.Handle(new GetVoiceSpeedQuery()) ?? PureVoiceSpeed.DefaultPercent);
+        await audio.Handle(new EnqueueAudioCueCommand(sample, FragmentGap: TimeSpan.FromMilliseconds(PurePaceLadder.PauseMilliseconds(spacing, command.PacePercent)), SpeechSpeed: speed), ct).ConfigureAwait(false);
     }
 }

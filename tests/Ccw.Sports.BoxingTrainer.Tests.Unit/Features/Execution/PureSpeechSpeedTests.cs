@@ -8,13 +8,14 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 [TestFixture]
 public sealed class PureSpeechSpeedTests
 {
-    [TestCase(20, 1.3)]
+    [TestCase(20, 1.1)]
+    [TestCase(80, 1.25)]
     [TestCase(100, 1.3)]
     [TestCase(120, 1.35)]
     [TestCase(200, 1.55)]
     [TestCase(540, 1.6)]
     [TestCase(int.MaxValue - 7, 1.6)]
-    public void CommandSpeed_NeverDropsBelowNormalAndRisesALittleWithFaster(int pace, double expected) =>
+    public void CommandSpeed_FollowsPaceInBothDirectionsUpToTheCap(int pace, double expected) =>
         Assert.That(PureSpeechSpeed.Commands(pace), Is.EqualTo(expected));
 
     [TestCase(100, 100, 1.3)]

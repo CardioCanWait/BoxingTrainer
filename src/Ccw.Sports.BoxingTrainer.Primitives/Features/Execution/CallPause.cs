@@ -59,7 +59,7 @@ public sealed record CallPause(int BaseMilliseconds, int PerExtraStrikeMilliseco
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(strikes, 1);
         var nominal = BaseMilliseconds + ((double)PerExtraStrikeMilliseconds * (strikes - 1));
-        var wait = TimeSpan.FromMilliseconds(Math.Round(nominal * PurePaceLadder.NominalPercent / pacePercent, MidpointRounding.AwayFromZero));
+        var wait = TimeSpan.FromMilliseconds(PurePaceLadder.PauseMilliseconds(nominal, pacePercent));
         if (focus == WorkoutObjective.SpeedAndPower)
         {
             var planned = PureCommandSchedule.ScaledInterval(plannedPerform, pacePercent);
