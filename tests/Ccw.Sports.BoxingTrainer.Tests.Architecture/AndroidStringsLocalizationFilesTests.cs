@@ -7,6 +7,10 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Architecture;
 [TestFixture]
 public sealed class AndroidStringsLocalizationFilesTests
 {
+    /// <summary>
+    /// Android looks up Hebrew and Indonesian under their old codes, <c>iw</c> and <c>in</c>. It never finds texts in <c>values-he</c> or
+    /// <c>values-id</c> and shows English instead.
+    /// </summary>
     private static readonly string[] ExpectedLocalizedDirectories =
     [
         "values-ar",
@@ -19,10 +23,10 @@ public sealed class AndroidStringsLocalizationFilesTests
         "values-es",
         "values-fi",
         "values-fr",
-        "values-he",
         "values-hi",
-        "values-id",
+        "values-in",
         "values-it",
+        "values-iw",
         "values-ja",
         "values-ko",
         "values-ms",

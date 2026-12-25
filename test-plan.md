@@ -6,6 +6,7 @@ Manual verification for Android startup, notification lifecycle and usage teleme
 
 - [ ] On the resolved physical Android phone, force-stop and cold-start the Debug app; confirm it reaches its main screen.
 - [ ] In the app menu, open Notifications, grant Android notification permission if prompted, and enable the sample rule. Send the app to the background and reopen it to trigger the sample alert; tap the alert and confirm the app opens its notification route.
+- [ ] [Android] Set the phone's language to Hebrew, then to Indonesian; confirm the description of the menu button (TalkBack or a `uiautomator` dump) and the name of the app's widget in the launcher's widget list are not in English. Restore the language.
 
 ## Usage telemetry
 
