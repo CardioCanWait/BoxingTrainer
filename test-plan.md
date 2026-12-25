@@ -1,6 +1,10 @@
 # Test plan
 
-Manual verification for Android startup, notification lifecycle and usage telemetry behavior.
+Manual verification for startup, notification lifecycle and usage telemetry behavior.
+
+## iOS startup
+
+- [ ] Cold-start the app through its UIKit scene and confirm the first screen is usable. Check for one `Remote config startup=` entry in the app log. Background and reopen the same process, then confirm the app is usable and no second startup entry appears.
 
 ## Android startup and notifications
 

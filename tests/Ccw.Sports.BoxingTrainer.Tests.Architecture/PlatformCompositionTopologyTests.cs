@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Ccw.Sports.BoxingTrainer.Maui;
 using Microsoft.Extensions.DependencyInjection;
@@ -162,6 +163,16 @@ public sealed class PlatformCompositionTopologyTests
             Assert.That(notifications, Does.Contain("?.Services?.GetService<"));
             Assert.That(notifications, Does.Not.Contain("?.Services.GetService<"));
         });
+    }
+
+    [TestCase("Maui/Platforms/iOS/MauiProgram.iOS.cs")]
+    public void PlatformLifecycle_ServiceLookupsGuardTheProvider(string path)
+    {
+        var source = ReadSource(path);
+        var unguardedLookup = Regex.IsMatch(source,
+            @"\bIPlatformApplication\s*\.\s*Current\s*(?:\?\s*)?\.\s*Services\s*\.\s*(?:GetService|GetRequiredService)\s*(?:<|\()",
+            RegexOptions.NonBacktracking);
+        Assert.That(unguardedLookup, Is.False, $"Guard the MAUI service provider before resolving services in {path}.");
     }
 
     private static XDocument ReadProject(string suffix)
