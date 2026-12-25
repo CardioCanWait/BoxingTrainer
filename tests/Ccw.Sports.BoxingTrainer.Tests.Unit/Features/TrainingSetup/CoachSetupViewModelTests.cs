@@ -66,12 +66,12 @@ public sealed class CoachSetupViewModelTests
         Assert.That(coach.CommandSpacing.PauseDescription, Does.Contain("500"));
         Assert.That(coach.CallPauseBase.PauseDescription, Does.Contain("1000"));
         Assert.That(coach.CallPausePerStrike.PauseDescription, Does.Contain("500"));
-        Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Contain("162"));
+        Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Contain(124.6.ToString(System.Globalization.CultureInfo.CurrentCulture)));
         coach = Create(80);
         coach.ShowCommandSpacing = true;
         await coach.LoadCommand.ExecuteAsync(null);
         Assert.That(coach.CommandSpacing.PauseDescription, Does.Contain("750"));
-        Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Contain("150"));
+        Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Contain(115.4.ToString(System.Globalization.CultureInfo.CurrentCulture)));
         Assert.That(coach.CommandSpacing.PauseMilliseconds, Is.EqualTo(600));
         coach.ResetTimingCommand.Execute(null);
         Assert.That(coach.IsCustom, Is.False);

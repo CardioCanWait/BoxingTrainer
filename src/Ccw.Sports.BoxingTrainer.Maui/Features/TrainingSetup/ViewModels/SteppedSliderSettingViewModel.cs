@@ -81,7 +81,7 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
         }
     }
 
-    /// <summary>The saved value, rounded to the supported steps.</summary>
+    /// <summary>The workout pace used for the preview.</summary>
     protected int PacePercent { get; private set; } = PurePaceLadder.NominalPercent;
 
     /// <summary>Refreshes the playback preview without changing the saved slider position.</summary>
@@ -95,9 +95,10 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     {
         var culture = System.Globalization.CultureInfo.CurrentCulture;
         var saved = string.Format(culture, format, Value);
-        return effective == Value ? saved : $"{saved} → {string.Format(culture, format, effective)}";
+        return effective == Value ? saved : $"{saved} / {string.Format(culture, format, effective)}";
     }
 
+    /// <summary>The saved value, rounded to the supported steps.</summary>
     protected int Value => _value;
 
     /// <summary>Raises change notifications for the value and description properties the concrete setting exposes.</summary>
