@@ -271,9 +271,12 @@ internal sealed class WorkoutRun
             return PureCommandSchedule.PerformWait(perform, pace, drill.Focus);
         }
 
-        var wait = pause.Wait(drill.Techniques.Length, perform, pace, drill.Focus) + CommandSpacing;
+        var wait = pause.Wait(drill.Techniques.Length, perform, pace, drill.Focus) + SpacingAt(pace);
         return wait > CallPause.Longest ? CallPause.Longest : wait;
     }
+
+    private TimeSpan SpacingAt(int pace) =>
+        TimeSpan.FromMilliseconds(PurePaceLadder.PauseMilliseconds(CommandSpacing.TotalMilliseconds, pace));
 
     private double CommandSpeed(int pace) => PureSpeechSpeed.Commands(pace, VoiceSpeedPercent);
 
@@ -1261,7 +1264,8 @@ internal sealed class WorkoutRun
             return true;
         }
 
-        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), CommandSpacing, CommandSpeed(Now().Pace)) is not { } speech || !Fits(speech, drill, drill.PerformTime!.Value, callsEnd)))
+        var initialPace = Now().Pace;
+        if (!isFinisher && (await EstimateAsync(Toned(cues.Units[0]), SpacingAt(initialPace), CommandSpeed(initialPace)) is not { } speech || !Fits(speech, drill, drill.PerformTime!.Value, callsEnd)))
         {
             return false;
         }
@@ -1302,7 +1306,7 @@ internal sealed class WorkoutRun
 
             var words = Toned(cues.Units[0]);
             var pace = Now().Pace;
-            var estimate = await EstimateAsync(words, CommandSpacing, CommandSpeed(pace));
+            var estimate = await EstimateAsync(words, SpacingAt(pace), CommandSpeed(pace));
             if (estimate is not { } speech)
             {
                 return called;
@@ -1318,7 +1322,7 @@ internal sealed class WorkoutRun
             // While the call waited its turn other speech may have used up the time, and the user may have changed the pace or switched between names and numbers:
             // all of it is checked again as it starts, and a dropped call is re-decided.
             var allowed = perform;
-            var (result, pausedMeanwhile) = await SpeakCallAsync(words, CommandSpacing, CommandSpeed(pace), () => CueStyle == style && Now().Pace == pace && Fits(speech, drill, allowed, deadline));
+            var (result, pausedMeanwhile) = await SpeakCallAsync(words, SpacingAt(pace), CommandSpeed(pace), () => CueStyle == style && Now().Pace == pace && Fits(speech, drill, allowed, deadline));
             if (result.Outcome == AudioCueOutcome.Dropped || (result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
             {
                 continue;
@@ -1564,7 +1568,7 @@ internal sealed class WorkoutRun
             var maxDelay = PureCommandSchedule.ScaledInterval(cues.UnitInterval, pace);
             // A command still waiting for the voice when the user switches between names and numbers is dropped and queued again in the new style.
             var rejected = false;
-            var cue = Enqueue(unit, AudioCuePriority.Normal, maxDelay > TimeSpan.Zero ? maxDelay : null, CommandSpacing, startCondition: () =>
+            var cue = Enqueue(unit, AudioCuePriority.Normal, maxDelay > TimeSpan.Zero ? maxDelay : null, SpacingAt(pace), startCondition: () =>
             {
                 var current = CueStyle == style;
                 if (!current)
@@ -1624,7 +1628,7 @@ internal sealed class WorkoutRun
                 }
 
                 due = PureCommandSchedule.NextDue(lastStart, cueEnd ?? lastStart, interval, _pacePercent);
-                due += CommandSpacing;
+                due += SpacingAt(_pacePercent);
             }
 
             // Asked of the command itself: the style may have been switched back since, and a command dropped as late was not rejected for its style.

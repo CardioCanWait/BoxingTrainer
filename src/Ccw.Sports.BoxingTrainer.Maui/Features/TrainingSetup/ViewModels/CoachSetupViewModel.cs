@@ -1,10 +1,15 @@
 using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
+using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -25,6 +30,9 @@ public partial class CoachSetupViewModel(
     CallPauseBaseViewModel callPauseBase,
     CallPausePerStrikeViewModel callPausePerStrike,
     IAppNavigationService navigation,
+    WorkoutExecutionService execution,
+    FeedbackAdaptationService adaptation,
+    ActiveWorkoutTexts texts,
     IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "CoachSetup";
@@ -40,6 +48,39 @@ public partial class CoachSetupViewModel(
 
     /// <summary>The saved extra silence every further strike of a call adds.</summary>
     public CallPausePerStrikeViewModel CallPausePerStrike { get; } = callPausePerStrike;
+
+    [ObservableProperty]
+    private string paceText = string.Empty;
+
+    private int _pace = PurePaceLadder.NominalPercent;
+
+    public bool IsCustom => CallPauseBase.BaseMilliseconds != CallPause.DefaultBaseMilliseconds
+        || CallPausePerStrike.PerStrikeMilliseconds != CallPause.DefaultPerStrikeMilliseconds
+        || CommandSpacing.PauseMilliseconds != PureCommandSpacing.MinimumMilliseconds
+        || VoiceSpeed.SpeedPercent != PureVoiceSpeed.DefaultPercent;
+
+    private void TimingChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args) =>
+        OnPropertyChanged(nameof(IsCustom));
+
+    /// <summary>Displays the workout pace beside its effect on each saved setting.</summary>
+    private void SetPace(int pacePercent)
+    {
+        _pace = pacePercent;
+        PaceText = texts.Pace(pacePercent);
+        CallPauseBase.SetPace(pacePercent);
+        CallPausePerStrike.SetPace(pacePercent);
+        CommandSpacing.SetPace(pacePercent);
+        VoiceSpeed.SetPace(pacePercent);
+    }
+
+    [RelayCommand]
+    private void ResetTiming()
+    {
+        CallPauseBase.SliderPosition = CallPause.DefaultBaseMilliseconds;
+        CallPausePerStrike.SliderPosition = CallPause.DefaultPerStrikeMilliseconds;
+        CommandSpacing.SliderPosition = PureCommandSpacing.MinimumMilliseconds;
+        VoiceSpeed.SliderPosition = PureVoiceSpeed.DefaultPercent;
+    }
 
     private TechniqueCueStyle _cueStyle = style.Handle(new GetVoiceCueStyleQuery());
     private string _savedVoiceId = string.Empty;
@@ -98,6 +139,18 @@ public partial class CoachSetupViewModel(
         VoiceSpeed.LoadCommand.Execute(null);
         CallPauseBase.LoadCommand.Execute(null);
         CallPausePerStrike.LoadCommand.Execute(null);
+        if (ShowCommandSpacing)
+        {
+            foreach (SteppedSliderSettingViewModel slider in new SteppedSliderSettingViewModel[] { CallPauseBase, CallPausePerStrike, CommandSpacing, VoiceSpeed })
+            {
+                slider.PropertyChanged -= TimingChanged;
+                slider.PropertyChanged += TimingChanged;
+            }
+
+            SetPace(execution.IsRunning && execution.Snapshot is { } live
+                ? live.PacePercent
+                : (await adaptation.Handle(new GetAdaptationProfileQuery())).PacePercent);
+        }
         try
         {
             VoiceChoices choices;
@@ -177,7 +230,7 @@ public partial class CoachSetupViewModel(
         await _savingVoice;
         try
         {
-            await samples.Handle(new PlayVoiceSampleCommand(), CancellationToken.None);
+            await samples.Handle(new PlayVoiceSampleCommand(_pace), CancellationToken.None);
         }
         catch (OperationCanceledException exception)
         {

@@ -1380,4 +1380,12 @@
   <data name="WorkoutGeneratedAtFormat" xml:space="preserve">
     <value>생성 시각: {0}</value>
   </data>
+  <data name="CoachResetTiming" xml:space="preserve">
+    <value>타이밍 초기화</value>
+    <comment>Short button restoring the four timing sliders to defaults while keeping workout pace. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="CoachCustomTiming" xml:space="preserve">
+    <value>사용자 설정</value>
+    <comment>Short badge beside workout pace when timing sliders differ from defaults. ccw-localization-max-chars: 32</comment>
+  </data>
 </root>

@@ -1,4 +1,4 @@
-using System.Globalization;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Queries;
@@ -29,7 +29,7 @@ public sealed partial class VoiceSpeedViewModel(VoiceSpeedService speed, IAppLog
     public int MaximumPercent => PureVoiceSpeed.MaximumPercent;
 
     /// <summary>Localized speed value shown beside the slider.</summary>
-    public string SpeedDescription => string.Format(CultureInfo.CurrentCulture, AppResources.CoachVoiceSpeedFormat, Value);
+    public string SpeedDescription => Preview(AppResources.CoachVoiceSpeedFormat, Math.Round(PureSpeechSpeed.Commands(PacePercent, Value) / PureSpeechSpeed.AtNormalPace * 100, 1));
 
     /// <summary>Reloads the saved value when the settings page opens.</summary>
     [RelayCommand]
