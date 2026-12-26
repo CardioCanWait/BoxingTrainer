@@ -15,10 +15,10 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="CardioCanWait.Foundation.Telemetry.Abstractions" Version="1.101.25126-alpha" />
-    <PackageReference Include="CardioCanWait.Foundation.AppCheck" Version="1.101.25126-alpha" />
-    <PackageReference Include="CardioCanWait.Foundation.WhatsNew" Version="1.101.25126-alpha" />
-    <PackageReference Include="CardioCanWait.Foundation.Abstractions" Version="1.101.25126-alpha" />
+    <PackageReference Include="CardioCanWait.Foundation.Telemetry.Abstractions" Version="1.103.26126" />
+    <PackageReference Include="CardioCanWait.Foundation.AppCheck" Version="1.103.26126" />
+    <PackageReference Include="CardioCanWait.Foundation.WhatsNew" Version="1.103.26126" />
+    <PackageReference Include="CardioCanWait.Foundation.Abstractions" Version="1.103.26126" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.0" />
     <PackageReference Include="Microsoft.Maui.Essentials" Version="$(MauiVersion)" />
   </ItemGroup>
