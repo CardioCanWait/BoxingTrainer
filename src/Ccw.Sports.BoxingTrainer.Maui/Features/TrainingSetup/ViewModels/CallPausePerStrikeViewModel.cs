@@ -28,7 +28,7 @@ public sealed partial class CallPausePerStrikeViewModel(CallPauseService pause, 
     public int MaximumMilliseconds => CallPause.MaximumPerStrikeMilliseconds;
 
     /// <summary>Localized pause value shown beside the slider.</summary>
-    public string PauseDescription => Preview(AppResources.CoachCommandPauseFormat, PurePaceLadder.PauseMilliseconds(Value, PacePercent));
+    public string PauseDescription => Preview(AppResources.CoachCommandPauseFormat, Math.Min(CallPause.Longest.TotalMilliseconds, PurePaceLadder.PauseMilliseconds(Value, PacePercent)));
 
     /// <summary>Reloads the saved value when the settings page opens.</summary>
     [RelayCommand]

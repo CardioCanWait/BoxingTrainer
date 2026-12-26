@@ -1432,7 +1432,7 @@
     <comment>Small summary-page provenance label showing when this curated workout template was generated or refreshed; {0} is a UTC date and time. ccw-localization-max-chars: 64</comment>
   </data>
   <data name="CoachResetTiming" xml:space="preserve">
-    <value>Reset timing</value>
+    <value>Reset to defaults</value>
     <comment>Short button restoring the four timing sliders to defaults while keeping workout pace. ccw-localization-max-chars: 32</comment>
   </data>
   <data name="CoachCustomTiming" xml:space="preserve">

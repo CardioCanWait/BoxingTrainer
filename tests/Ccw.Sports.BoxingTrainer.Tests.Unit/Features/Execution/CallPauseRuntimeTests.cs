@@ -105,7 +105,7 @@ public sealed class CallPauseRuntimeTests
         spacing.Handle(new SaveCommandSpacingCommand(600));
         voice.Handle(new SaveVoiceSpeedCommand(120));
         var rig = ExecutionTestRig.WithVoiceSettings(spacing, voice);
-        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(Call("a", WorkoutPlanFixtures.Jab()), Call("b", WorkoutPlanFixtures.Jab()))));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(Call("a", WorkoutPlanFixtures.Jab()), Call("b", WorkoutPlanFixtures.Jab()), Call("c", WorkoutPlanFixtures.Jab()))));
         while (!rig.Plays("jab").Any() && !run.IsCompleted)
         {
             await rig.Pump(Tick, Tick);
