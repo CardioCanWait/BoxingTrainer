@@ -24,6 +24,13 @@ public sealed class CallPauseRuntimeTests
 
     private static WorkoutPlan Plan(params DrillPlan[] drills) => WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 30, 0, drills)]);
 
+    /// <summary>Saves both voice preferences through their services, as the settings screen does.</summary>
+    private static void SaveVoicePreferences(CommandSpacingService spacing, VoiceSpeedService voice, int spacingMilliseconds, int speedPercent)
+    {
+        spacing.Handle(new SaveCommandSpacingCommand(spacingMilliseconds));
+        voice.Handle(new SaveVoiceSpeedCommand(speedPercent));
+    }
+
     [TestCase(PaceDirection.Faster, 120, 500)]
     [TestCase(PaceDirection.Slower, 80, 750)]
     public async Task LiveTempo_ChangesBothSpeechAndCommandSpacing(PaceDirection direction, int pace, int gap)
@@ -103,8 +110,7 @@ public sealed class CallPauseRuntimeTests
         var settings = new InMemorySettings();
         var spacing = new CommandSpacingService(settings);
         var voice = new VoiceSpeedService(settings);
-        spacing.Handle(new SaveCommandSpacingCommand(600));
-        voice.Handle(new SaveVoiceSpeedCommand(120));
+        SaveVoicePreferences(spacing, voice, spacingMilliseconds: 600, speedPercent: 120);
         var rig = ExecutionTestRig.WithVoiceSettings(spacing, voice);
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(Call("a", WorkoutPlanFixtures.Jab()), Call("b", WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()))));
         while (!rig.Plays("jab").Any() && !run.IsCompleted)
@@ -113,8 +119,7 @@ public sealed class CallPauseRuntimeTests
         }
 
         rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
-        spacing.Handle(new SaveCommandSpacingCommand(0));
-        voice.Handle(new SaveVoiceSpeedCommand(PureVoiceSpeed.DefaultPercent));
+        SaveVoicePreferences(spacing, voice, spacingMilliseconds: 0, speedPercent: PureVoiceSpeed.DefaultPercent);
         rig.SettingsRefresh.Handle(new RefreshWorkoutSettingsCommand());
 
         Assert.That(rig.Registry.Snapshot!.PacePercent, Is.EqualTo(120));
