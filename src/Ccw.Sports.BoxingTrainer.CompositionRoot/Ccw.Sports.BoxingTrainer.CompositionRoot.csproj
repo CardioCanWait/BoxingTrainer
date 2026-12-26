@@ -13,11 +13,11 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.3" />
-    <PackageReference Include="CardioCanWait.Foundation.Abstractions" Version="1.100.24126" />
-    <PackageReference Include="CardioCanWait.Foundation" Version="1.100.24126" />
-    <PackageReference Include="CardioCanWait.Foundation.Notifications" Version="1.100.24126" />
-    <PackageReference Include="CardioCanWait.Foundation.WhatsNew" Version="1.100.24126" />
-    <PackageReference Include="CardioCanWait.Foundation.AppCheck" Version="1.100.24126" />
+    <PackageReference Include="CardioCanWait.Foundation.Abstractions" Version="1.103.26126" />
+    <PackageReference Include="CardioCanWait.Foundation" Version="1.103.26126" />
+    <PackageReference Include="CardioCanWait.Foundation.Notifications" Version="1.103.26126" />
+    <PackageReference Include="CardioCanWait.Foundation.WhatsNew" Version="1.103.26126" />
+    <PackageReference Include="CardioCanWait.Foundation.AppCheck" Version="1.103.26126" />
   </ItemGroup>
 
   <ItemGroup>

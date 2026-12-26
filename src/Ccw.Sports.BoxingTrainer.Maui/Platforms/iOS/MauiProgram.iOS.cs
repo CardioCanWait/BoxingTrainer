@@ -1,7 +1,5 @@
-using Ccw.Foundation;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.Hosting;
-using Microsoft.Maui.LifecycleEvents;
 
 namespace Ccw.Sports.BoxingTrainer.Maui;
 
@@ -9,14 +7,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui;
 public static partial class MauiProgram
 {
     static partial void ConfigurePlatformWorkarounds(MauiAppBuilder builder)
-    {
-        Ccw.Sports.BoxingTrainer.CompositionRoot.iOS.PlatformCompositionExtensions.ConfigurePlatformHandlers(builder);
-
-        // With UIKit scenes iOS reports activation to the scene, so Foundation's hook on the application delegate no longer fires: start its
-        // (idempotent) startup sequence from the scene instead.
-        builder.ConfigureLifecycleEvents(events => events.AddiOS(ios => ios.SceneOnActivated(scene =>
-            _ = IPlatformApplication.Current?.Services.GetService<IAppStartupSequence>()?.StartAsync())));
-    }
+        => Ccw.Sports.BoxingTrainer.CompositionRoot.iOS.PlatformCompositionExtensions.ConfigurePlatformHandlers(builder);
 
     static partial void ResolveEnvironmentName(ref string environmentName)
         => environmentName = Ccw.Sports.BoxingTrainer.CompositionRoot.iOS.PlatformCompositionExtensions.GetEnvironmentName();
