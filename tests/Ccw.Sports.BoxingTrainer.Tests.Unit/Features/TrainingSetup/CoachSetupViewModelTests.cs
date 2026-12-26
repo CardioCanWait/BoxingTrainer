@@ -122,6 +122,33 @@ public sealed class CoachSetupViewModelTests
             Is.GreaterThan(PurePaceLadder.NominalPercent));
     }
 
+    [Test]
+    public async Task FineTuneBoundCoercion_DoesNotReapplySliderValueAsWorkoutPace()
+    {
+        var coach = Create(50);
+        coach.ShowCommandSpacing = true;
+        await coach.LoadCommand.ExecuteAsync(null);
+        var boundCoercions = 0;
+        coach.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(CoachSetupViewModel.TempoSliderMinimum))
+            {
+                boundCoercions++;
+                coach.TempoSliderPosition = coach.TempoSliderMinimum;
+            }
+        };
+
+        coach.CallPauseBase.SliderPosition = 300;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(boundCoercions, Is.EqualTo(1));
+            Assert.That(coach.CallPauseBase.BaseMilliseconds, Is.EqualTo(300));
+            Assert.That(coach.TempoPercent, Is.EqualTo(PureWorkoutTempo.CalculatePercent(50, 300, 300, 250, 110)));
+            Assert.That(coach.TempoSliderPosition, Is.EqualTo(coach.TempoPercent));
+        });
+    }
+
 
     [Test]
     public async Task Opening_ShowsTheSavedChoicesWithoutWritingThem()

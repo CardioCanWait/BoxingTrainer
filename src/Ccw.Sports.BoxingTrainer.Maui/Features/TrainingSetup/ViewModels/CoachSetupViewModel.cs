@@ -104,13 +104,8 @@ public partial class CoachSetupViewModel(
             return;
         }
 
-        OnPropertyChanged(nameof(TempoPercent));
-        OnPropertyChanged(nameof(TempoSliderMinimum));
         PaceText = texts.Pace(TempoPercent);
-        UpdateTempoSliderMaximum();
-        _updatingTempoSlider = true;
-        TempoSliderPosition = TempoPercent;
-        _updatingTempoSlider = false;
+        RefreshTempoSlider();
     }
 
     /// <summary>Displays the workout pace beside its effect on each saved setting.</summary>
@@ -131,12 +126,23 @@ public partial class CoachSetupViewModel(
             _updatingPace = false;
         }
 
-        OnPropertyChanged(nameof(TempoPercent));
-        OnPropertyChanged(nameof(TempoSliderMinimum));
-        UpdateTempoSliderMaximum();
+        RefreshTempoSlider();
+    }
+
+    private void RefreshTempoSlider()
+    {
         _updatingTempoSlider = true;
-        TempoSliderPosition = TempoPercent;
-        _updatingTempoSlider = false;
+        try
+        {
+            OnPropertyChanged(nameof(TempoPercent));
+            OnPropertyChanged(nameof(TempoSliderMinimum));
+            UpdateTempoSliderMaximum();
+            TempoSliderPosition = TempoPercent;
+        }
+        finally
+        {
+            _updatingTempoSlider = false;
+        }
     }
 
     private void UpdateTempoSliderMaximum()
