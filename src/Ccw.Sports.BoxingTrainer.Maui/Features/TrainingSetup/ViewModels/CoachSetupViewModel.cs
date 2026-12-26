@@ -57,6 +57,8 @@ public partial class CoachSetupViewModel(
 
     private int _pace = PurePaceLadder.NominalPercent;
 
+    private readonly object _tempoSaveSync = new();
+    private bool _updatingPace;
     private bool _updatingTempoSlider;
     private double _tempoSliderPosition = 100;
     private CancellationTokenSource? _tempoSaveCancellation;
@@ -94,6 +96,14 @@ public partial class CoachSetupViewModel(
 
     private void TimingChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
     {
+        if (_updatingPace || args.PropertyName is not (nameof(CallPauseBaseViewModel.BaseMilliseconds)
+            or nameof(CallPausePerStrikeViewModel.PerStrikeMilliseconds)
+            or nameof(CommandSpacingViewModel.PauseMilliseconds)
+            or nameof(VoiceSpeedViewModel.SpeedPercent)))
+        {
+            return;
+        }
+
         OnPropertyChanged(nameof(TempoPercent));
         OnPropertyChanged(nameof(TempoSliderMinimum));
         PaceText = texts.Pace(TempoPercent);
@@ -108,10 +118,19 @@ public partial class CoachSetupViewModel(
     {
         _pace = pacePercent;
         PaceText = texts.Pace(TempoPercent);
-        CallPauseBase.SetPace(pacePercent);
-        CallPausePerStrike.SetPace(pacePercent);
-        CommandSpacing.SetPace(pacePercent);
-        VoiceSpeed.SetPace(pacePercent);
+        _updatingPace = true;
+        try
+        {
+            CallPauseBase.SetPace(pacePercent);
+            CallPausePerStrike.SetPace(pacePercent);
+            CommandSpacing.SetPace(pacePercent);
+            VoiceSpeed.SetPace(pacePercent);
+        }
+        finally
+        {
+            _updatingPace = false;
+        }
+
         OnPropertyChanged(nameof(TempoPercent));
         OnPropertyChanged(nameof(TempoSliderMinimum));
         UpdateTempoSliderMaximum();
@@ -130,8 +149,8 @@ public partial class CoachSetupViewModel(
     /// <summary>Updates the workout pace from the overall tempo slider so speech and every pause change together.</summary>
     private void ApplyTempoSlider(double tempoPercent)
     {
-        var target = Math.Max(PaceAdjustment.MinPacePercent, (int)Math.Round(tempoPercent, MidpointRounding.AwayFromZero));
-        var pace = PureWorkoutTempo.FindPacePercent(Math.Min(target, (int)TempoSliderMaximum), CallPauseBase.BaseMilliseconds, CallPausePerStrike.PerStrikeMilliseconds,
+        var target = Math.Clamp((int)Math.Round(tempoPercent, MidpointRounding.AwayFromZero), TempoSliderMinimum, (int)TempoSliderMaximum);
+        var pace = PureWorkoutTempo.FindPacePercent(target, CallPauseBase.BaseMilliseconds, CallPausePerStrike.PerStrikeMilliseconds,
             CommandSpacing.PauseMilliseconds, VoiceSpeed.SpeedPercent);
         SetPace(pace);
         if (execution.IsRunning)
@@ -141,7 +160,12 @@ public partial class CoachSetupViewModel(
 
         HasSaveFailed = false;
         var cancellation = new CancellationTokenSource();
-        Interlocked.Exchange(ref _tempoSaveCancellation, cancellation)?.Cancel();
+        lock (_tempoSaveSync)
+        {
+            _tempoSaveCancellation?.Cancel();
+            _tempoSaveCancellation = cancellation;
+        }
+
         _ = SaveTempoAfterPauseAsync(cancellation);
     }
 
@@ -149,7 +173,7 @@ public partial class CoachSetupViewModel(
     [RelayCommand]
     private async Task SaveTempoAsync()
     {
-        Interlocked.Exchange(ref _tempoSaveCancellation, null)?.Cancel();
+        CancelPendingTempoSave();
         await CommitTempoAsync();
     }
 
@@ -166,8 +190,25 @@ public partial class CoachSetupViewModel(
         }
         finally
         {
-            Interlocked.CompareExchange(ref _tempoSaveCancellation, null, cancellation);
-            cancellation.Dispose();
+            lock (_tempoSaveSync)
+            {
+                if (ReferenceEquals(_tempoSaveCancellation, cancellation))
+                {
+                    _tempoSaveCancellation = null;
+                }
+
+                cancellation.Dispose();
+            }
+        }
+    }
+
+    private void CancelPendingTempoSave()
+    {
+        lock (_tempoSaveSync)
+        {
+            var cancellation = _tempoSaveCancellation;
+            _tempoSaveCancellation = null;
+            cancellation?.Cancel();
         }
     }
 
@@ -199,7 +240,7 @@ public partial class CoachSetupViewModel(
         CommandSpacing.SliderPosition = PureCommandSpacing.DefaultMilliseconds;
         VoiceSpeed.SliderPosition = PureVoiceSpeed.DefaultPercent;
         SetPace(PurePaceLadder.NominalPercent);
-        Interlocked.Exchange(ref _tempoSaveCancellation, null)?.Cancel();
+        CancelPendingTempoSave();
         try
         {
             await adaptation.Handle(new SetStartingPaceCommand(PurePaceLadder.NominalPercent));

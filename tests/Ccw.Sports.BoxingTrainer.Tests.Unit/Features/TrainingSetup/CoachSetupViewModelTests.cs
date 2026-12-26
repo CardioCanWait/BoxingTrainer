@@ -99,12 +99,21 @@ public sealed class CoachSetupViewModelTests
         var coach = Create(adaptation: adaptation);
         coach.ShowCommandSpacing = true;
         await coach.LoadCommand.ExecuteAsync(null);
+        var tempoChanges = 0;
+        coach.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(CoachSetupViewModel.TempoPercent))
+            {
+                tempoChanges++;
+            }
+        };
 
         coach.TempoSliderPosition = 160;
         await coach.SaveTempoCommand.ExecuteAsync(null);
 
         Assert.Multiple(() =>
         {
+            Assert.That(tempoChanges, Is.EqualTo(1));
             Assert.That(coach.TempoPercent, Is.InRange(159, 161));
             Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Not.Contain(PureVoiceSpeed.DefaultPercent.ToString()));
             Assert.That(coach.CommandSpacing.PauseDescription, Does.Not.Contain(PureCommandSpacing.DefaultMilliseconds.ToString()));
