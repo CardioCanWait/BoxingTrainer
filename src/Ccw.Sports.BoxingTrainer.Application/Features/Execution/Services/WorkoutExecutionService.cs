@@ -59,7 +59,24 @@ public sealed class WorkoutExecutionService(
     public bool Handle(SetWorkoutPaceCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
+        if (command.PacePercent < Ccw.Sports.BoxingTrainer.Domain.UserData.PaceAdjustment.MinPacePercent)
+        {
+            return false;
+        }
+
         return registry.Current?.SetPace(command.PacePercent) ?? false;
+    }
+
+    /// <summary>Updates the live pace while the Settings slider moves without writing intermediate workout adjustments.</summary>
+    public bool Handle(PreviewWorkoutPaceCommand command)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        if (command.PacePercent < Ccw.Sports.BoxingTrainer.Domain.UserData.PaceAdjustment.MinPacePercent)
+        {
+            return false;
+        }
+
+        return registry.Current?.PreviewPace(command.PacePercent) ?? false;
     }
 
     /// <summary>The history entry being recorded by the current run, if a run is active.</summary>

@@ -8,12 +8,15 @@ using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Foundation.Ads;
 using Ccw.Foundation.UserPromptCoordination;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.History.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using NSubstitute;
 using NUnit.Framework;
 
@@ -62,10 +65,11 @@ public abstract class ActiveWorkoutViewModelTestBase
         return load;
     }
 
-    private protected ActiveWorkoutViewModel CreateViewModel(IAdRegistry? adRegistry = null)
+    private protected ActiveWorkoutViewModel CreateViewModel(IAdRegistry? adRegistry = null, CallPauseService? callPause = null,
+        CommandSpacingService? commandSpacing = null, VoiceSpeedService? voiceSpeed = null)
     {
         var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry), _rig.SettingsRefresh);
-        return new ActiveWorkoutViewModel(coordinator, new WorkoutHistoryService(_rig.History), _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock, adRegistry: adRegistry);
+        return new ActiveWorkoutViewModel(coordinator, new WorkoutHistoryService(_rig.History), _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock, adRegistry: adRegistry, callPause: callPause, commandSpacing: commandSpacing, voiceSpeed: voiceSpeed);
     }
 
     private protected Task<int> Finish(Task load) => _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
@@ -184,9 +188,29 @@ public sealed class ActiveWorkoutViewModelDisplayTests : ActiveWorkoutViewModelT
         Assert.That(_sut.ClockText, Is.EqualTo("0:17").Or.EqualTo("0:18"), "round time left, counted down");
         Assert.That(_sut.ComboParts.Select(p => p.Text), Is.EqualTo(new[] { "Jab", "Cross" }));
         Assert.That(_sut.ComboSize, Is.EqualTo(ComboTextSize.Large));
-        Assert.That(_sut.PaceText, Is.EqualTo("Pace 1.0×"));
+        Assert.That(_sut.PaceText, Is.EqualTo("Tempo 1.0×"));
         Assert.That(_sut.PaceTone, Is.EqualTo(PaceTone.Nominal));
         Assert.That(_sut.CanAdjustPace && _sut.CanSkip, Is.True);
+        await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
+    }
+
+    [Test]
+    public async Task WhileTraining_DisplaysTempoFromTheEffectiveFineTunedTimings()
+    {
+        var settings = new InMemorySettings();
+        var callPause = new CallPauseService(settings);
+        callPause.Handle(new SaveCallPauseBaseCommand(1500));
+        callPause.Handle(new SaveCallPausePerStrikeCommand(500));
+        var commandSpacing = new CommandSpacingService(settings);
+        commandSpacing.Handle(new SaveCommandSpacingCommand(0));
+        var voiceSpeed = new VoiceSpeedService(settings);
+        voiceSpeed.Handle(new SaveVoiceSpeedCommand(125));
+        _sut = CreateViewModel(callPause: callPause, commandSpacing: commandSpacing, voiceSpeed: voiceSpeed);
+
+        var load = await StartAsync();
+        var expectedTempo = PureWorkoutTempo.CalculatePercent(100, 1500, 500, 0, 125);
+
+        Assert.That(_sut.PaceText, Is.EqualTo(new ActiveWorkoutTexts().Pace(expectedTempo)));
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }
 
@@ -417,11 +441,11 @@ public sealed class ActiveWorkoutViewModelControlTests : ActiveWorkoutViewModelT
         var load = await StartAsync();
 
         _sut.FasterCommand.Execute(null);
-        Assert.That(_sut.PaceText, Is.EqualTo("Pace 1.2×"));
+        Assert.That(_sut.PaceText, Is.EqualTo("Tempo 1.2×"));
         Assert.That(_sut.PaceTone, Is.EqualTo(PaceTone.Faster));
         _sut.SlowerCommand.Execute(null);
         _sut.SlowerCommand.Execute(null);
-        Assert.That(_sut.PaceText, Is.EqualTo("Pace 0.8×"));
+        Assert.That(_sut.PaceText, Is.EqualTo("Tempo 0.8×"));
         Assert.That(_sut.PaceTone, Is.EqualTo(PaceTone.Slower));
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
     }

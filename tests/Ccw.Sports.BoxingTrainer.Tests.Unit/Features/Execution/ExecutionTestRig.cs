@@ -94,16 +94,23 @@ internal sealed class ExecutionTestRig
         TaskLifecycle = new RecordingAppTaskRemovalPort();
         Registry = new ActiveWorkoutRegistry(TaskLifecycle);
         var registry = Registry;
+        var effectiveCommandSpacing = commandSpacing ?? new CommandSpacingService(new InMemorySettings());
+        if (commandSpacing is null)
+        {
+            // Timing-focused legacy scenarios start from no extra gap; cases covering the app's nonzero default use an explicit saved value.
+            effectiveCommandSpacing.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands.SaveCommandSpacingCommand(0));
+        }
+
         var effectiveVoiceSpeed = voiceSpeed ?? new VoiceSpeedService(new InMemorySettings());
         if (voiceSpeed is null)
         {
             effectiveVoiceSpeed.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands.SaveVoiceSpeedCommand(PureVoiceSpeed.MinimumPercent));
         }
 
-        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws, explanation, commandSpacing: commandSpacing, voiceSpeed: effectiveVoiceSpeed, callPause: callPause);
+        Engine = new WorkoutExecutionService(Audio, History, Checkpoints, registry, Clock, AudioSession, voiceCueStyle, fighterStance, WarmUpDraws, explanation, commandSpacing: effectiveCommandSpacing, voiceSpeed: effectiveVoiceSpeed, callPause: callPause);
         Control = new WorkoutControlService(registry);
         CueStyles = new WorkoutCueStyleService(registry, voiceCueStyle);
-        SettingsRefresh = new WorkoutSettingsRefreshService(registry, commandSpacing, effectiveVoiceSpeed, voiceCueStyle, explanation, callPause);
+        SettingsRefresh = new WorkoutSettingsRefreshService(registry, effectiveCommandSpacing, effectiveVoiceSpeed, voiceCueStyle, explanation, callPause);
         Recovery = new WorkoutRecoveryService(Checkpoints);
         Engine.SnapshotChanged += (_, s) => Snapshots.Add(s);
     }
@@ -121,7 +128,7 @@ internal sealed class ExecutionTestRig
 
     /// <summary>Another engine over the same fakes that starts new workouts at the pace the post-workout answers settled on.</summary>
     public WorkoutExecutionService EngineStartingFrom(FeedbackAdaptationService adaptation) =>
-        new(Audio, History, Checkpoints, Registry, Clock, AudioSession, adaptation: adaptation);
+        new(Audio, History, Checkpoints, Registry, Clock, AudioSession, adaptation: adaptation, commandSpacing: new CommandSpacingService(new InMemorySettings()));
 
     private static AudioManifest BuildManifest(string[] techniquesMissingFromVoicePack, IReadOnlyDictionary<string, int> milliseconds, bool everyTone, AudioFragmentKey[] recorded)
     {

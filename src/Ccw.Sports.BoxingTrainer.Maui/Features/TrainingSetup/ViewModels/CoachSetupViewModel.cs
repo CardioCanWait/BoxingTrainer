@@ -59,6 +59,7 @@ public partial class CoachSetupViewModel(
 
     private bool _updatingTempoSlider;
     private double _tempoSliderPosition = 100;
+    private CancellationTokenSource? _tempoSaveCancellation;
 
     /// <summary>The overall tempo slider, synchronized with timing fine-tuning and the workout pace.</summary>
     public double TempoSliderPosition
@@ -91,21 +92,15 @@ public partial class CoachSetupViewModel(
     public int TempoSliderMinimum => PureWorkoutTempo.CalculatePercent(PaceAdjustment.MinPacePercent, CallPauseBase.BaseMilliseconds,
         CallPausePerStrike.PerStrikeMilliseconds, CommandSpacing.PauseMilliseconds, VoiceSpeed.SpeedPercent);
 
-    public bool IsCustom => CallPauseBase.BaseMilliseconds != CallPause.DefaultBaseMilliseconds
-        || CallPausePerStrike.PerStrikeMilliseconds != CallPause.DefaultPerStrikeMilliseconds
-        || CommandSpacing.PauseMilliseconds != PureCommandSpacing.DefaultMilliseconds
-        || VoiceSpeed.SpeedPercent != PureVoiceSpeed.DefaultPercent;
-
     private void TimingChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
     {
-        OnPropertyChanged(nameof(IsCustom));
         OnPropertyChanged(nameof(TempoPercent));
         OnPropertyChanged(nameof(TempoSliderMinimum));
         PaceText = texts.Pace(TempoPercent);
+        UpdateTempoSliderMaximum();
         _updatingTempoSlider = true;
         TempoSliderPosition = TempoPercent;
         _updatingTempoSlider = false;
-        TempoSliderMaximum = Math.Max(200, TempoPercent + 100);
     }
 
     /// <summary>Displays the workout pace beside its effect on each saved setting.</summary>
@@ -119,28 +114,82 @@ public partial class CoachSetupViewModel(
         VoiceSpeed.SetPace(pacePercent);
         OnPropertyChanged(nameof(TempoPercent));
         OnPropertyChanged(nameof(TempoSliderMinimum));
+        UpdateTempoSliderMaximum();
         _updatingTempoSlider = true;
         TempoSliderPosition = TempoPercent;
         _updatingTempoSlider = false;
-        TempoSliderMaximum = Math.Max(200, TempoPercent + 100);
+    }
+
+    private void UpdateTempoSliderMaximum()
+    {
+        var maximum = PureWorkoutTempo.CalculatePercent(PureWorkoutTempo.MaximumSliderPacePercent, CallPauseBase.BaseMilliseconds,
+            CallPausePerStrike.PerStrikeMilliseconds, CommandSpacing.PauseMilliseconds, VoiceSpeed.SpeedPercent);
+        TempoSliderMaximum = Math.Max(maximum, TempoPercent);
     }
 
     /// <summary>Updates the workout pace from the overall tempo slider so speech and every pause change together.</summary>
     private void ApplyTempoSlider(double tempoPercent)
     {
         var target = Math.Max(PaceAdjustment.MinPacePercent, (int)Math.Round(tempoPercent, MidpointRounding.AwayFromZero));
-        var pace = PureWorkoutTempo.FindPacePercent(target, CallPauseBase.BaseMilliseconds, CallPausePerStrike.PerStrikeMilliseconds,
+        var pace = PureWorkoutTempo.FindPacePercent(Math.Min(target, (int)TempoSliderMaximum), CallPauseBase.BaseMilliseconds, CallPausePerStrike.PerStrikeMilliseconds,
             CommandSpacing.PauseMilliseconds, VoiceSpeed.SpeedPercent);
         SetPace(pace);
         if (execution.IsRunning)
         {
-            _ = execution.Handle(new SetWorkoutPaceCommand(pace));
+            _ = execution.Handle(new PreviewWorkoutPaceCommand(pace));
+        }
+
+        HasSaveFailed = false;
+        var cancellation = new CancellationTokenSource();
+        Interlocked.Exchange(ref _tempoSaveCancellation, cancellation)?.Cancel();
+        _ = SaveTempoAfterPauseAsync(cancellation);
+    }
+
+    /// <summary>Commits the selected pace when the slider settles, including track taps and accessibility changes.</summary>
+    [RelayCommand]
+    private async Task SaveTempoAsync()
+    {
+        Interlocked.Exchange(ref _tempoSaveCancellation, null)?.Cancel();
+        await CommitTempoAsync();
+    }
+
+    private async Task SaveTempoAfterPauseAsync(CancellationTokenSource cancellation)
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(250), cancellation.Token);
+            await CommitTempoAsync();
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            // A later slider value owns the commit.
+        }
+        finally
+        {
+            Interlocked.CompareExchange(ref _tempoSaveCancellation, null, cancellation);
+            cancellation.Dispose();
         }
     }
 
-    /// <summary>Saves the selected starting pace after the overall tempo slider is released.</summary>
-    [RelayCommand]
-    private async Task SaveTempoAsync() => await adaptation.Handle(new SetStartingPaceCommand(_pace));
+    private async Task CommitTempoAsync()
+    {
+        try
+        {
+            if (execution.IsRunning)
+            {
+                _ = execution.Handle(new SetWorkoutPaceCommand(_pace));
+            }
+            else
+            {
+                await adaptation.Handle(new SetStartingPaceCommand(_pace));
+            }
+        }
+        catch (Exception exception)
+        {
+            logger.Error(LogCategory, "Unable to save the selected tempo.", exception);
+            HasSaveFailed = true;
+        }
+    }
 
     [RelayCommand]
     private async Task ResetTiming()
@@ -150,7 +199,17 @@ public partial class CoachSetupViewModel(
         CommandSpacing.SliderPosition = PureCommandSpacing.DefaultMilliseconds;
         VoiceSpeed.SliderPosition = PureVoiceSpeed.DefaultPercent;
         SetPace(PurePaceLadder.NominalPercent);
-        await adaptation.Handle(new SetStartingPaceCommand(PurePaceLadder.NominalPercent));
+        Interlocked.Exchange(ref _tempoSaveCancellation, null)?.Cancel();
+        try
+        {
+            await adaptation.Handle(new SetStartingPaceCommand(PurePaceLadder.NominalPercent));
+            HasSaveFailed = false;
+        }
+        catch (Exception exception)
+        {
+            logger.Error(LogCategory, "Unable to reset the saved tempo.", exception);
+            HasSaveFailed = true;
+        }
         if (execution.IsRunning)
         {
             _ = execution.Handle(new SetWorkoutPaceCommand(PurePaceLadder.NominalPercent));

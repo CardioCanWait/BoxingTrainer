@@ -148,7 +148,6 @@ public static class AppResources
     public static string CoachCallPauseLabel => Get(nameof(CoachCallPauseLabel));
     public static string CoachCallPausePerStrikeLabel => Get(nameof(CoachCallPausePerStrikeLabel));
     public static string CoachResetTiming => Get(nameof(CoachResetTiming));
-    public static string CoachCustomTiming => Get(nameof(CoachCustomTiming));
     public static string CoachOverallTempoLabel => Get(nameof(CoachOverallTempoLabel));
     public static string CoachTimingDetailsHeading => Get(nameof(CoachTimingDetailsHeading));
     public static string CoachVoiceSpeedFormat => Get(nameof(CoachVoiceSpeedFormat));

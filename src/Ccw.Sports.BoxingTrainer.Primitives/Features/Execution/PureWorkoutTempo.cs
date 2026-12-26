@@ -6,6 +6,8 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 /// <summary>Converts the workout pace and fine-tuned timing values into one overall tempo and finds the pace that produces a requested tempo.</summary>
 public static class PureWorkoutTempo
 {
+    /// <summary>The highest workout pace represented by the Settings tempo slider.</summary>
+    public const int MaximumSliderPacePercent = 1000;
     private const int RepresentativeCommandMilliseconds = 1000;
     private const int RepresentativeStrikes = 3;
     private static double DefaultCycleMilliseconds => CallPause.DefaultBaseMilliseconds
@@ -29,11 +31,15 @@ public static class PureWorkoutTempo
     public static int FindPacePercent(int targetTempoPercent, int basePauseMilliseconds, int perStrikeMilliseconds, int commandSpacingMilliseconds, int voiceSpeedPercent)
     {
         var minimum = PaceAdjustment.MinPacePercent;
-        var maximum = Math.Max(200, targetTempoPercent * 3);
-        while (CalculatePercent(maximum, basePauseMilliseconds, perStrikeMilliseconds, commandSpacingMilliseconds, voiceSpeedPercent) < targetTempoPercent
-               && maximum <= int.MaxValue / 2)
+        var maximum = MaximumSliderPacePercent;
+        if (targetTempoPercent <= CalculatePercent(minimum, basePauseMilliseconds, perStrikeMilliseconds, commandSpacingMilliseconds, voiceSpeedPercent))
         {
-            maximum *= 2;
+            return minimum;
+        }
+
+        if (targetTempoPercent >= CalculatePercent(maximum, basePauseMilliseconds, perStrikeMilliseconds, commandSpacingMilliseconds, voiceSpeedPercent))
+        {
+            return maximum;
         }
 
         while (minimum < maximum)

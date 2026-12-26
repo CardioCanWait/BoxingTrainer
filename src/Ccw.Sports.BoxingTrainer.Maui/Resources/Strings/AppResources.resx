@@ -1435,10 +1435,6 @@
     <value>Reset tempo and timings</value>
     <comment>Short button restoring the main tempo and fine-tuning controls to their default values. ccw-localization-max-chars: 32</comment>
   </data>
-  <data name="CoachCustomTiming" xml:space="preserve">
-    <value>Custom</value>
-    <comment>Short badge beside workout pace when timing sliders differ from defaults. ccw-localization-max-chars: 32</comment>
-  </data>
   <data name="CoachOverallTempoLabel" xml:space="preserve">
     <value>Overall tempo</value>
     <comment>Settings label above the main slider that changes the workout pace, speech speed and pause lengths together. ccw-localization-max-chars: 32</comment>

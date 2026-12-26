@@ -29,7 +29,7 @@ public sealed partial class VoiceSpeedViewModel(VoiceSpeedService speed, IAppLog
     public int MaximumPercent => PureVoiceSpeed.MaximumPercent;
 
     /// <summary>Localized speed value shown beside the slider.</summary>
-    public string SpeedDescription => Preview(AppResources.CoachVoiceSpeedFormat, Math.Round(PureSpeechSpeed.Commands(PacePercent, Value) / PureSpeechSpeed.AtNormalPace * 100, 1));
+    public string SpeedDescription => Preview(AppResources.CoachVoiceSpeedFormat, PureSpeechSpeed.Commands(PacePercent, Value) / PureSpeechSpeed.AtNormalPace * 100);
 
     /// <summary>Reloads the saved value when the settings page opens.</summary>
     [RelayCommand]

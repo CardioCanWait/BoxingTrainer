@@ -105,6 +105,27 @@ public sealed class CallPauseRuntimeTests
     }
 
     [Test]
+    public async Task TempoSliderPreviewsDoNotRecordIntermediatePacesAndCommitOnceWhenSettled()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(Call("a", WorkoutPlanFixtures.Jab()),
+            Call("b", WorkoutPlanFixtures.Jab()), Call("c", WorkoutPlanFixtures.Jab()))));
+        while (!rig.Plays("jab").Any() && !run.IsCompleted)
+        {
+            await rig.Pump(Tick, Tick);
+        }
+
+        Assert.That(rig.Engine.Handle(new PreviewWorkoutPaceCommand(140)), Is.True);
+        Assert.That(rig.Engine.Handle(new PreviewWorkoutPaceCommand(180)), Is.True);
+        Assert.That(rig.Engine.Handle(new PreviewWorkoutPaceCommand(240)), Is.True);
+        Assert.That(rig.Registry.Snapshot!.PacePercent, Is.EqualTo(240));
+        Assert.That(rig.Engine.Handle(new SetWorkoutPaceCommand(240)), Is.True);
+
+        var summary = await rig.PumpUntilDone(run, Limit, Tick);
+        Assert.That(summary.PaceAdjustments.Select(adjustment => adjustment.PacePercent), Is.EqualTo(new[] { 240 }));
+    }
+
+    [Test]
     public async Task ResetSettings_RefreshesLiveRunDefaultsAndResetsTempo()
     {
         var (rig, run) = await StartDefaultResetScenarioAsync();
