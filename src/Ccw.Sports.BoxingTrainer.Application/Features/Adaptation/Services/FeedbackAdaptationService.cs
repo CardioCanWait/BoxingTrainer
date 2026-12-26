@@ -85,4 +85,22 @@ public sealed class FeedbackAdaptationService(ITrainingProfilePort profileStore,
             _gate.Release();
         }
     }
+
+    /// <summary>Stores the selected starting pace while keeping combination preferences and feedback history intact.</summary>
+    public async Task Handle(SetStartingPaceCommand command, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        ArgumentOutOfRangeException.ThrowIfLessThan(command.PacePercent, AdaptationProfile.MinPacePercent);
+        var pace = command.PacePercent;
+        await _gate.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            var profile = await profileStore.LoadAsync(ct).ConfigureAwait(false) ?? AdaptationProfile.Starter;
+            await profileStore.SaveAsync(new AdaptationProfile(pace, profile.ComboLengthStep, profile.AppliedFeedbackEntryIds), ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
 }

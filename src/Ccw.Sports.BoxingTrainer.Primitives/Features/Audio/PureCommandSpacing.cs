@@ -5,8 +5,11 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 /// <summary>Defines the saved coach-command pause range and snaps user values to its supported 50 ms steps.</summary>
 public static class PureCommandSpacing
 {
-    /// <summary>The shortest supported pause and the default that preserves current playback.</summary>
+    /// <summary>The shortest pause the user can choose between spoken commands.</summary>
     public const int MinimumMilliseconds = 0;
+
+    /// <summary>The default pause between spoken commands.</summary>
+    public const int DefaultMilliseconds = 250;
 
     /// <summary>The longest pause offered by the training settings slider.</summary>
     public const int MaximumMilliseconds = 1000;

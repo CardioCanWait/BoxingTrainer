@@ -105,7 +105,44 @@ public sealed class CallPauseRuntimeTests
     }
 
     [Test]
-    public async Task ResetSettings_RefreshesLiveRunDefaultsAndKeepsSelectedPace()
+    public async Task TempoSliderPreviewsDoNotRecordIntermediatePacesAndCommitOnceWhenSettled()
+    {
+        var rig = new ExecutionTestRig();
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(Call("a", WorkoutPlanFixtures.Jab()),
+            Call("b", WorkoutPlanFixtures.Jab()), Call("c", WorkoutPlanFixtures.Jab()))));
+        while (!rig.Plays("jab").Any() && !run.IsCompleted)
+        {
+            await rig.Pump(Tick, Tick);
+        }
+
+        Assert.That(rig.Engine.Handle(new PreviewWorkoutPaceCommand(140)), Is.True);
+        Assert.That(rig.Engine.Handle(new PreviewWorkoutPaceCommand(180)), Is.True);
+        Assert.That(rig.Engine.Handle(new PreviewWorkoutPaceCommand(240)), Is.True);
+        Assert.That(rig.Registry.Snapshot!.PacePercent, Is.EqualTo(240));
+        Assert.That(rig.Engine.Handle(new SetWorkoutPaceCommand(240)), Is.True);
+
+        var summary = await rig.PumpUntilDone(run, Limit, Tick);
+        Assert.That(summary.PaceAdjustments.Select(adjustment => adjustment.PacePercent), Is.EqualTo(new[] { 240 }));
+    }
+
+    [Test]
+    public async Task ResetSettings_RefreshesLiveRunDefaultsAndResetsTempo()
+    {
+        var (rig, run) = await StartDefaultResetScenarioAsync();
+        Assert.That(rig.Engine.Handle(new SetWorkoutPaceCommand(100)), Is.True);
+        Assert.That(rig.Registry.Snapshot!.PacePercent, Is.EqualTo(100));
+        rig.SettingsRefresh.Handle(new RefreshWorkoutSettingsCommand());
+        await rig.PumpUntilDone(run, Limit, Tick);
+        var cross = rig.Plays("cross").Last();
+        var jab = rig.Plays("jab").Last(play => play.End <= cross.Start);
+        Assert.Multiple(() =>
+        {
+            Assert.That(cross.Speed, Is.EqualTo(PureSpeechSpeed.Commands(100, PureVoiceSpeed.DefaultPercent)));
+            Assert.That((cross.Start - jab.End!.Value).TotalMilliseconds, Is.EqualTo(PureCommandSpacing.DefaultMilliseconds).Within(30));
+        });
+    }
+
+    private static async Task<(ExecutionTestRig Rig, Task<WorkoutRunSummary> Run)> StartDefaultResetScenarioAsync()
     {
         var settings = new InMemorySettings();
         var spacing = new CommandSpacingService(settings);
@@ -119,17 +156,8 @@ public sealed class CallPauseRuntimeTests
         }
 
         rig.Control.Handle(new AdjustPaceCommand(PaceDirection.Faster));
-        SaveVoicePreferences(spacing, voice, spacingMilliseconds: 0, speedPercent: PureVoiceSpeed.DefaultPercent);
+        SaveVoicePreferences(spacing, voice, spacingMilliseconds: PureCommandSpacing.DefaultMilliseconds, speedPercent: PureVoiceSpeed.DefaultPercent);
         rig.SettingsRefresh.Handle(new RefreshWorkoutSettingsCommand());
-
-        Assert.That(rig.Registry.Snapshot!.PacePercent, Is.EqualTo(120));
-        await rig.PumpUntilDone(run, Limit, Tick);
-        var cross = rig.Plays("cross").Last();
-        var jab = rig.Plays("jab").Last(play => play.End <= cross.Start);
-        Assert.Multiple(() =>
-        {
-            Assert.That(cross.Speed, Is.EqualTo(PureSpeechSpeed.Commands(120, PureVoiceSpeed.DefaultPercent)));
-            Assert.That((cross.Start - jab.End!.Value).TotalMilliseconds, Is.EqualTo(0).Within(30));
-        });
+        return (rig, run);
     }
 }

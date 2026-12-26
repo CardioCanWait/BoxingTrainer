@@ -627,8 +627,8 @@
     <comment>Small line on the workout screen: {0} is the number of the drill (one exercise combination) that is running in the current round, {1} the number of drills in the round. Keep both placeholders. ccw-localization-max-chars: 28</comment>
   </data>
   <data name="ActiveWorkoutPaceFormat" xml:space="preserve">
-    <value>Pace {0}</value>
-    <comment>Label on the workout screen showing how fast the commands are given compared to normal: {0} is a multiplier such as 1.2×. Keep the placeholder. ccw-localization-max-chars: 16</comment>
+    <value>Tempo {0}</value>
+    <comment>Label on the workout screen showing the effective overall tempo compared to normal: {0} is a multiplier such as 1.2×. Keep the placeholder. ccw-localization-max-chars: 16</comment>
   </data>
   <data name="ActiveWorkoutNoWorkout" xml:space="preserve">
     <value>No workout selected</value>
@@ -1387,15 +1387,15 @@
     <comment>Shown on History when saved favorites are unavailable. ccw-localization-max-chars: 48</comment>
   </data>
   <data name="CoachCallPauseLabel" xml:space="preserve">
-    <value>Pause after a combination</value>
+    <value>Base pause after every combination</value>
     <comment>Training settings label for the slider that sets the silence after the coach calls a combination. ccw-localization-max-chars: 48</comment>
   </data>
   <data name="CoachCallPausePerStrikeLabel" xml:space="preserve">
-    <value>Extra pause per strike</value>
+    <value>Extra pause per additional strike</value>
     <comment>Training settings label for the slider that sets how much every further strike of a combination lengthens the silence after it. ccw-localization-max-chars: 48</comment>
   </data>
   <data name="CoachCommandPauseLabel" xml:space="preserve">
-    <value>Pause between commands</value>
+    <value>Silence between spoken commands</value>
     <comment>Settings label for the additional pause inserted between spoken workout commands. ccw-localization-max-chars: 48</comment>
   </data>
   <data name="CoachCommandPauseFormat" xml:space="preserve">
@@ -1432,11 +1432,15 @@
     <comment>Small summary-page provenance label showing when this curated workout template was generated or refreshed; {0} is a UTC date and time. ccw-localization-max-chars: 64</comment>
   </data>
   <data name="CoachResetTiming" xml:space="preserve">
-    <value>Reset to defaults</value>
-    <comment>Short button restoring the four timing sliders to defaults while keeping workout pace. ccw-localization-max-chars: 32</comment>
+    <value>Reset tempo and timings</value>
+    <comment>Short button restoring the main tempo and fine-tuning controls to their default values. ccw-localization-max-chars: 32</comment>
   </data>
-  <data name="CoachCustomTiming" xml:space="preserve">
-    <value>Custom</value>
-    <comment>Short badge beside workout pace when timing sliders differ from defaults. ccw-localization-max-chars: 32</comment>
+  <data name="CoachOverallTempoLabel" xml:space="preserve">
+    <value>Overall tempo</value>
+    <comment>Settings label above the main slider that changes the workout pace, speech speed and pause lengths together. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="CoachTimingDetailsHeading" xml:space="preserve">
+    <value>Fine-tune tempo details</value>
+    <comment>Settings heading above optional sliders for the pauses and voice speed that fine-tune overall tempo. ccw-localization-max-chars: 40</comment>
   </data>
 </root>

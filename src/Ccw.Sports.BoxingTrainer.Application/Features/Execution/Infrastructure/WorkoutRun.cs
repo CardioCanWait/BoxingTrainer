@@ -62,6 +62,7 @@ internal sealed class WorkoutRun
     // Whether the segment above is a rest. Changes together with it, unlike the state, which turns a moment before or after.
     private bool _segmentIsRest;
     private int _pacePercent = PurePaceLadder.NominalPercent;
+    private bool _pacePreviewed;
     private readonly Func<CancellationToken, Task<int>>? _startingPace;
     private (PaceDirection Direction, TimeSpan At)? _lastPaceTap;
     private PaceConfirmation? _paceConfirmation;
@@ -402,6 +403,60 @@ internal sealed class WorkoutRun
         }
 
         return snapshot.PacePercent;
+    }
+
+    /// <summary>Sets the exact pace from the Settings slider while the run is active or paused and publishes the updated snapshot.</summary>
+    public bool SetPace(int pacePercent)
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            if (_state is not (WorkoutExecutionState.Active or WorkoutExecutionState.Resting or WorkoutExecutionState.Paused))
+            {
+                return false;
+            }
+
+            if (_pacePercent == pacePercent && !_pacePreviewed)
+            {
+                return true;
+            }
+
+            _pacePercent = pacePercent;
+            _pacePreviewed = false;
+            _adjustments.Add(new PaceAdjustment(_clock.Elapsed, pacePercent));
+            SignalWake();
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+        _ = SaveCheckpointAsync(force: true);
+        return true;
+    }
+
+    /// <summary>Updates the live pace during a Settings slider gesture without recording or checkpointing intermediate positions.</summary>
+    public bool PreviewPace(int pacePercent)
+    {
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            if (_state is not (WorkoutExecutionState.Active or WorkoutExecutionState.Resting or WorkoutExecutionState.Paused))
+            {
+                return false;
+            }
+
+            if (_pacePercent == pacePercent)
+            {
+                return true;
+            }
+
+            _pacePercent = pacePercent;
+            _pacePreviewed = true;
+            SignalWake();
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+        return true;
     }
 
     /// <summary>

@@ -48,8 +48,13 @@
                     <HorizontalStackLayout Spacing="{StaticResource SpacingSm}">
                         <Label Text="{StaticResource IconTimer}" Style="{StaticResource IconLabelAccent}" VerticalOptions="Center" />
                         <Label Text="{Binding PaceText}" Style="{StaticResource FormSectionHeading}" />
-                        <Label Text="{x:Static res:AppResources.CoachCustomTiming}" IsVisible="{Binding IsCustom}" Style="{StaticResource CaptionText}" VerticalOptions="Center" />
                     </HorizontalStackLayout>
+                    <Label Text="{x:Static res:AppResources.CoachOverallTempoLabel}" Style="{StaticResource CaptionText}" SemanticProperties.HeadingLevel="Level3" />
+                    <Slider usage:UsageTelemetry.Exclusion="Slider values change continuously and programmatically; the settled value is not reported." Minimum="{Binding TempoSliderMinimum}" Maximum="{Binding TempoSliderMaximum}"
+                            Value="{Binding TempoSliderPosition, Mode=TwoWay}"
+                            DragCompletedCommand="{Binding SaveTempoCommand}"
+                            SemanticProperties.Description="{x:Static res:AppResources.CoachOverallTempoLabel}" />
+                    <Label Text="{x:Static res:AppResources.CoachTimingDetailsHeading}" Style="{StaticResource FormSectionHeading}" SemanticProperties.HeadingLevel="Level3" />
                     <VerticalStackLayout Spacing="{StaticResource SpacingXs}" BindingContext="{Binding CallPauseBase}" x:DataType="vm:CallPauseBaseViewModel">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingSm}">
                             <Label Text="{x:Static res:AppResources.CoachCallPauseLabel}" Style="{StaticResource CaptionText}"

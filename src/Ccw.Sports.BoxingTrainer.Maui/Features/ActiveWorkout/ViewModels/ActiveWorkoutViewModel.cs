@@ -10,6 +10,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Foundation.Ads;
@@ -41,6 +42,9 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private readonly IAlertDisplay _alerts;
     private readonly WarmUpExplanationService? _warmUpExplanation;
     private readonly IAdRegistry? _adRegistry;
+    private readonly CallPauseService? _callPause;
+    private readonly CommandSpacingService? _commandSpacing;
+    private readonly VoiceSpeedService? _voiceSpeed;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
     private WorkoutPlan? _plan;
     private IReadOnlyList<WorkoutBlock> _blocks = [];
@@ -156,7 +160,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private string skipText = string.Empty;
 
     /// <summary>Creates the view model.</summary>
-    public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutHistoryService history, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, IAppNavigationService navigation, IAlertDisplay alerts, IAppLogger logger, TimeProvider time, WarmUpExplanationService? warmUpExplanation = null, IAdRegistry? adRegistry = null)
+    public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutHistoryService history, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, IAppNavigationService navigation, IAlertDisplay alerts, IAppLogger logger, TimeProvider time, WarmUpExplanationService? warmUpExplanation = null, IAdRegistry? adRegistry = null, CallPauseService? callPause = null, CommandSpacingService? commandSpacing = null, VoiceSpeedService? voiceSpeed = null)
     {
         _workout = workout;
         _history = history;
@@ -169,6 +173,9 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         _time = time;
         _warmUpExplanation = warmUpExplanation;
         _adRegistry = adRegistry;
+        _callPause = callPause;
+        _commandSpacing = commandSpacing;
+        _voiceSpeed = voiceSpeed;
         _savedWarmUpExplanation = warmUpExplanation?.Handle(new GetWarmUpExplanationQuery()) ?? true;
         WarmUpExplanationEnabled = _savedWarmUpExplanation;
     }
@@ -351,8 +358,13 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             _ => PureActiveWorkoutDisplay.Progress(snapshot.SegmentElapsed, snapshot.SegmentDuration),
         };
         ShowCombo(snapshot);
-        PaceText = _texts.Pace(snapshot.PacePercent);
-        PaceTone = PureActiveWorkoutDisplay.ToneOf(snapshot.PacePercent);
+        var call = _callPause?.Handle(new GetCallPauseQuery());
+        var tempoPercent = _callPause is null || _commandSpacing is null || _voiceSpeed is null
+            ? snapshot.PacePercent
+            : PureWorkoutTempo.CalculatePercent(snapshot.PacePercent, call!.BaseMilliseconds, call.PerExtraStrikeMilliseconds,
+                _commandSpacing.Handle(new GetCommandSpacingQuery()), _voiceSpeed.Handle(new GetVoiceSpeedQuery()));
+        PaceText = _texts.Pace(tempoPercent);
+        PaceTone = PureActiveWorkoutDisplay.ToneOf(tempoPercent);
         IsPaused = snapshot.State == WorkoutExecutionState.Paused;
         IsRunUnderWay = snapshot.State is not (WorkoutExecutionState.Completed or WorkoutExecutionState.Interrupted);
         CueStyleText = _texts.CueStyle(snapshot.CueStyle);
