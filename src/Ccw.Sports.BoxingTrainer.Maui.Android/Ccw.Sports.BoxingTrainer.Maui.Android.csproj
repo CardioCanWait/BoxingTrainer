@@ -10,7 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Ports\Ccw.Sports.BoxingTrainer.Ports.csproj" />
     <ProjectReference Include="..\Ccw.Sports.BoxingTrainer.Primitives\Ccw.Sports.BoxingTrainer.Primitives.csproj" />
-    <PackageReference Include="CardioCanWait.Foundation.Notifications" Version="1.103.26126" />
+    <PackageReference Include="CardioCanWait.Foundation.Notifications" Version="1.105.26126" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
