@@ -1,12 +1,15 @@
 using Ccw.Foundation.Logging.Abstractions;
 using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Queries;
+using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
@@ -54,32 +57,104 @@ public partial class CoachSetupViewModel(
 
     private int _pace = PurePaceLadder.NominalPercent;
 
+    private bool _updatingTempoSlider;
+    private double _tempoSliderPosition = 100;
+
+    /// <summary>The overall tempo slider, synchronized with timing fine-tuning and the workout pace.</summary>
+    public double TempoSliderPosition
+    {
+        get => _tempoSliderPosition;
+        set
+        {
+            if (Math.Abs(value - _tempoSliderPosition) <= double.Epsilon)
+            {
+                return;
+            }
+
+            _tempoSliderPosition = value;
+            OnPropertyChanged();
+            if (!_updatingTempoSlider)
+            {
+                ApplyTempoSlider(value);
+            }
+        }
+    }
+
+    [ObservableProperty]
+    private double tempoSliderMaximum = 200;
+
+    /// <summary>The overall tempo produced by the workout pace and the four timing controls.</summary>
+    public int TempoPercent => PureWorkoutTempo.CalculatePercent(_pace, CallPauseBase.BaseMilliseconds,
+        CallPausePerStrike.PerStrikeMilliseconds, CommandSpacing.PauseMilliseconds, VoiceSpeed.SpeedPercent);
+
+    /// <summary>The slowest overall tempo available through the workout pace controls with current fine-tuning.</summary>
+    public int TempoSliderMinimum => PureWorkoutTempo.CalculatePercent(PaceAdjustment.MinPacePercent, CallPauseBase.BaseMilliseconds,
+        CallPausePerStrike.PerStrikeMilliseconds, CommandSpacing.PauseMilliseconds, VoiceSpeed.SpeedPercent);
+
     public bool IsCustom => CallPauseBase.BaseMilliseconds != CallPause.DefaultBaseMilliseconds
         || CallPausePerStrike.PerStrikeMilliseconds != CallPause.DefaultPerStrikeMilliseconds
-        || CommandSpacing.PauseMilliseconds != PureCommandSpacing.MinimumMilliseconds
+        || CommandSpacing.PauseMilliseconds != PureCommandSpacing.DefaultMilliseconds
         || VoiceSpeed.SpeedPercent != PureVoiceSpeed.DefaultPercent;
 
-    private void TimingChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args) =>
+    private void TimingChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
         OnPropertyChanged(nameof(IsCustom));
+        OnPropertyChanged(nameof(TempoPercent));
+        OnPropertyChanged(nameof(TempoSliderMinimum));
+        PaceText = texts.Pace(TempoPercent);
+        _updatingTempoSlider = true;
+        TempoSliderPosition = TempoPercent;
+        _updatingTempoSlider = false;
+        TempoSliderMaximum = Math.Max(200, TempoPercent + 100);
+    }
 
     /// <summary>Displays the workout pace beside its effect on each saved setting.</summary>
     private void SetPace(int pacePercent)
     {
         _pace = pacePercent;
-        PaceText = texts.Pace(pacePercent);
+        PaceText = texts.Pace(TempoPercent);
         CallPauseBase.SetPace(pacePercent);
         CallPausePerStrike.SetPace(pacePercent);
         CommandSpacing.SetPace(pacePercent);
         VoiceSpeed.SetPace(pacePercent);
+        OnPropertyChanged(nameof(TempoPercent));
+        OnPropertyChanged(nameof(TempoSliderMinimum));
+        _updatingTempoSlider = true;
+        TempoSliderPosition = TempoPercent;
+        _updatingTempoSlider = false;
+        TempoSliderMaximum = Math.Max(200, TempoPercent + 100);
     }
 
+    /// <summary>Updates the workout pace from the overall tempo slider so speech and every pause change together.</summary>
+    private void ApplyTempoSlider(double tempoPercent)
+    {
+        var target = Math.Max(PaceAdjustment.MinPacePercent, (int)Math.Round(tempoPercent, MidpointRounding.AwayFromZero));
+        var pace = PureWorkoutTempo.FindPacePercent(target, CallPauseBase.BaseMilliseconds, CallPausePerStrike.PerStrikeMilliseconds,
+            CommandSpacing.PauseMilliseconds, VoiceSpeed.SpeedPercent);
+        SetPace(pace);
+        if (execution.IsRunning)
+        {
+            _ = execution.Handle(new SetWorkoutPaceCommand(pace));
+        }
+    }
+
+    /// <summary>Saves the selected starting pace after the overall tempo slider is released.</summary>
     [RelayCommand]
-    private void ResetTiming()
+    private async Task SaveTempoAsync() => await adaptation.Handle(new SetStartingPaceCommand(_pace));
+
+    [RelayCommand]
+    private async Task ResetTiming()
     {
         CallPauseBase.SliderPosition = CallPause.DefaultBaseMilliseconds;
         CallPausePerStrike.SliderPosition = CallPause.DefaultPerStrikeMilliseconds;
-        CommandSpacing.SliderPosition = PureCommandSpacing.MinimumMilliseconds;
+        CommandSpacing.SliderPosition = PureCommandSpacing.DefaultMilliseconds;
         VoiceSpeed.SliderPosition = PureVoiceSpeed.DefaultPercent;
+        SetPace(PurePaceLadder.NominalPercent);
+        await adaptation.Handle(new SetStartingPaceCommand(PurePaceLadder.NominalPercent));
+        if (execution.IsRunning)
+        {
+            _ = execution.Handle(new SetWorkoutPaceCommand(PurePaceLadder.NominalPercent));
+        }
     }
 
     private TechniqueCueStyle _cueStyle = style.Handle(new GetVoiceCueStyleQuery());

@@ -195,4 +195,14 @@ public sealed class FeedbackAdaptationServiceTests
 
         Assert.That(await _service.Handle(new GetAdaptationProfileQuery()), Is.EqualTo(AdaptationProfile.Starter));
     }
+
+    [Test]
+    public async Task SetStartingPace_PreservesOtherAdaptationPreferences()
+    {
+        _store.Stored = new AdaptationProfile(80, 1, ["h1", "h2"]);
+
+        await _service.Handle(new SetStartingPaceCommand(120));
+
+        Assert.That(_store.Stored, Is.EqualTo(new AdaptationProfile(120, 1, ["h1", "h2"])));
+    }
 }

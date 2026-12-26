@@ -13,9 +13,9 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.TrainingSetup;
 public sealed class CommandSpacingServiceTests
 {
     [Test]
-    public void MissingPreference_DefaultsToCurrentZeroPause()
+    public void MissingPreference_DefaultsToNonzeroPause()
     {
-        Assert.That(new CommandSpacingService(new InMemorySettings()).Handle(new GetCommandSpacingQuery()), Is.Zero);
+        Assert.That(new CommandSpacingService(new InMemorySettings()).Handle(new GetCommandSpacingQuery()), Is.EqualTo(250));
     }
 
     [TestCase(126, 150)]

@@ -8,9 +8,9 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 /// <summary>Loads and saves the coach's additional pause in app settings; workout execution reads it once when each run starts.</summary>
 public sealed class CommandSpacingService(ISettings settings)
 {
-    /// <summary>Returns the saved pause, or zero to preserve current playback when the preference has not been set.</summary>
+    /// <summary>Returns the saved pause, or the nonzero default pause when the preference has not been set.</summary>
     public int Handle(GetCommandSpacingQuery query) =>
-        PureCommandSpacing.NormalizeMilliseconds(settings.GetInt(CommandSpacingSettingsKeys.PauseMilliseconds, PureCommandSpacing.MinimumMilliseconds));
+        PureCommandSpacing.NormalizeMilliseconds(settings.GetInt(CommandSpacingSettingsKeys.PauseMilliseconds, PureCommandSpacing.DefaultMilliseconds));
 
     /// <summary>Stores and returns the pause after clamping and snapping it to the training-settings slider.</summary>
     public int Handle(SaveCommandSpacingCommand command)

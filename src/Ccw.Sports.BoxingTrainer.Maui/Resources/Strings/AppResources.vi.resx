@@ -1381,11 +1381,19 @@
     <value>Tạo lúc: {0}</value>
   </data>
   <data name="CoachResetTiming" xml:space="preserve">
-    <value>Đặt lại thời gian</value>
+    <value>Đặt lại nhịp độ và thời gian</value>
     <comment>Short button restoring the four timing sliders to defaults while keeping workout pace. ccw-localization-max-chars: 32</comment>
   </data>
   <data name="CoachCustomTiming" xml:space="preserve">
     <value>Tùy chỉnh</value>
     <comment>Short badge beside workout pace when timing sliders differ from defaults. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="CoachOverallTempoLabel" xml:space="preserve">
+    <value>Nhịp độ tổng thể</value>
+    <comment>Settings label above the main slider that changes the workout pace, speech speed and pause lengths together. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="CoachTimingDetailsHeading" xml:space="preserve">
+    <value>Tinh chỉnh chi tiết nhịp độ</value>
+    <comment>Settings heading above optional sliders for the pauses and voice speed that fine-tune overall tempo. ccw-localization-max-chars: 40</comment>
   </data>
 </root>

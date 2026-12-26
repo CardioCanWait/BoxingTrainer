@@ -404,6 +404,34 @@ internal sealed class WorkoutRun
         return snapshot.PacePercent;
     }
 
+    /// <summary>Sets the exact pace from the Settings slider while the run is active or paused and publishes the updated snapshot.</summary>
+    public bool SetPace(int pacePercent)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(pacePercent, PaceAdjustment.MinPacePercent);
+        WorkoutExecutionSnapshot snapshot;
+        lock (_gate)
+        {
+            if (_state is not (WorkoutExecutionState.Active or WorkoutExecutionState.Resting or WorkoutExecutionState.Paused))
+            {
+                return false;
+            }
+
+            if (_pacePercent == pacePercent)
+            {
+                return true;
+            }
+
+            _pacePercent = pacePercent;
+            _adjustments.Add(new PaceAdjustment(_clock.Elapsed, pacePercent));
+            SignalWake();
+            snapshot = BuildSnapshot();
+        }
+
+        _publish(snapshot);
+        _ = SaveCheckpointAsync(force: true);
+        return true;
+    }
+
     /// <summary>
     /// Ends the warm-up, round, rest or cool-down being run, including its remaining time; false when none is running, it is being skipped already, or the run
     /// is just turning into or out of a rest, when the skip would hit the part that already ended.

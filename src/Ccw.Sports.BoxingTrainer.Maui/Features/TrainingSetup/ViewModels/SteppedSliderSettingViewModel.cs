@@ -94,8 +94,7 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     protected string Preview(string format, double effective)
     {
         var culture = System.Globalization.CultureInfo.CurrentCulture;
-        var saved = string.Format(culture, format, Value);
-        return effective == Value ? saved : $"{saved} / {string.Format(culture, format, effective)}";
+        return string.Format(culture, format, Math.Round(effective, MidpointRounding.AwayFromZero));
     }
 
     /// <summary>The saved value, rounded to the supported steps.</summary>

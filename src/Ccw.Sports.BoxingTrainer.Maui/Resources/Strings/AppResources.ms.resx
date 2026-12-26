@@ -1381,11 +1381,19 @@
     <value>Dijana: {0}</value>
   </data>
   <data name="CoachResetTiming" xml:space="preserve">
-    <value>Tetapkan semula masa</value>
+    <value>Tetapkan semula tempo dan masa</value>
     <comment>Short button restoring the four timing sliders to defaults while keeping workout pace. ccw-localization-max-chars: 32</comment>
   </data>
   <data name="CoachCustomTiming" xml:space="preserve">
     <value>Tersuai</value>
     <comment>Short badge beside workout pace when timing sliders differ from defaults. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="CoachOverallTempoLabel" xml:space="preserve">
+    <value>Tempo keseluruhan</value>
+    <comment>Settings label above the main slider that changes the workout pace, speech speed and pause lengths together. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="CoachTimingDetailsHeading" xml:space="preserve">
+    <value>Laraskan butiran tempo</value>
+    <comment>Settings heading above optional sliders for the pauses and voice speed that fine-tune overall tempo. ccw-localization-max-chars: 40</comment>
   </data>
 </root>

@@ -66,20 +66,27 @@ public sealed class CoachSetupViewModelTests
         Assert.That(coach.CommandSpacing.PauseDescription, Does.Contain("500"));
         Assert.That(coach.CallPauseBase.PauseDescription, Does.Contain("1000"));
         Assert.That(coach.CallPausePerStrike.PauseDescription, Does.Contain("500"));
-        Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Contain(124.6.ToString(System.Globalization.CultureInfo.CurrentCulture)));
+        Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Contain("125"));
+        Assert.That(coach.TempoPercent, Is.Not.EqualTo(120));
+        var tempoAfterFineTuning = coach.TempoPercent;
+        coach.CommandSpacing.SliderPosition = 0;
+        Assert.That(coach.TempoPercent, Is.GreaterThan(tempoAfterFineTuning));
+        coach.CommandSpacing.SliderPosition = 600;
         coach = Create(80);
         coach.ShowCommandSpacing = true;
         await coach.LoadCommand.ExecuteAsync(null);
         Assert.That(coach.CommandSpacing.PauseDescription, Does.Contain("750"));
-        Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Contain(115.4.ToString(System.Globalization.CultureInfo.CurrentCulture)));
+        Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Contain("115"));
         Assert.That(coach.CommandSpacing.PauseMilliseconds, Is.EqualTo(600));
-        coach.ResetTimingCommand.Execute(null);
+        await coach.ResetTimingCommand.ExecuteAsync(null);
         Assert.That(coach.IsCustom, Is.False);
-        Assert.That(coach.PaceText, Is.EqualTo(new ActiveWorkoutTexts().Pace(80)));
+        Assert.That(coach.TempoPercent, Is.EqualTo(100));
+        Assert.That(coach.TempoSliderPosition, Is.EqualTo(100));
+        Assert.That(coach.PaceText, Is.EqualTo(new ActiveWorkoutTexts().Pace(100)));
         var reopened = Create();
         await reopened.LoadCommand.ExecuteAsync(null);
         Assert.That((reopened.CommandSpacing.PauseMilliseconds, reopened.CallPauseBase.BaseMilliseconds,
-            reopened.CallPausePerStrike.PerStrikeMilliseconds, reopened.VoiceSpeed.SpeedPercent), Is.EqualTo((0, 1000, 300, 110)));
+            reopened.CallPausePerStrike.PerStrikeMilliseconds, reopened.VoiceSpeed.SpeedPercent), Is.EqualTo((250, 1000, 300, 110)));
     }
 
     [Test]
