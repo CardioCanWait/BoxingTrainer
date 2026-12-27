@@ -252,7 +252,7 @@ public sealed class LiveCueStyleTests
     {
         var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
         await PumpUntil(rig, () => rig.Plays("cross").Any());
-        await rig.Pump(TimeSpan.FromSeconds(1));
+        await rig.Pump(TimeSpan.FromMilliseconds(500));
         rig.Control.Handle(new PauseWorkoutCommand());
         var paused = rig.Engine.Snapshot!;
 

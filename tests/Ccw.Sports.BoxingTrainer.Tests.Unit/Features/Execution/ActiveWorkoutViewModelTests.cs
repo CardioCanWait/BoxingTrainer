@@ -268,7 +268,7 @@ public sealed class ActiveWorkoutViewModelDisplayTests : ActiveWorkoutViewModelT
         }
 
         Assert.That(_sut.ComboParts.Select(p => p.State), Is.EqualTo(new[] { ComboPartState.Spoken, ComboPartState.Current }));
-        await _rig.Pump(TimeSpan.FromSeconds(1));
+        await _rig.Pump(TimeSpan.FromMilliseconds(500));
         Assert.That(_sut.ComboParts.Select(p => p.State), Has.All.EqualTo(ComboPartState.Idle));
         await _sut.EndCommand.ExecuteAsync(null);
         await Finish(load);
