@@ -273,7 +273,7 @@ internal sealed class WorkoutRun
             if (!TechniqueCatalog.Default.TryGet(call.TechniqueId, out var technique))
             {
                 var legacy = TimeSpan.FromMilliseconds(perform.TotalMilliseconds * PerformanceTimeMultiplierPercent / 100d);
-                return PureCommandSchedule.PerformWait(legacy, pace, drill.Focus);
+                return PureCommandSchedule.CombinationPerformWait(legacy, pace, drill.Focus);
             }
 
             techniques.Add(technique);
@@ -281,11 +281,30 @@ internal sealed class WorkoutRun
 
         if (techniques.Count > 0)
         {
-            return PureCommandSchedule.CombinationPerformWait(techniques, _plan.SkillLevel, PerformanceTimeMultiplierPercent, pace, drill.Focus);
+            var strikeWait = PureCommandSchedule.CombinationPerformWait(techniques, _plan.SkillLevel, PerformanceTimeMultiplierPercent, pace, drill.Focus);
+            var isFirstFinisherCall = perform > drill.PerformTime!.Value;
+            if (drill.Focus != WorkoutObjective.SpeedAndPower && !isFirstFinisherCall)
+            {
+                return strikeWait;
+            }
+
+            // Power plans carry an explicit recovery floor, and the first finisher call carries its intensity-adjusted first-call interval.
+            // Keep those established floors while still applying the user's multiplier and pace exactly once.
+            var legacyFloor = TimeSpan.FromMilliseconds(perform.TotalMilliseconds * PerformanceTimeMultiplierPercent / 100d);
+            var scaledFloor = PureCommandSchedule.ScaledInterval(legacyFloor, pace);
+            var cap = drill.Focus == WorkoutObjective.SpeedAndPower
+                ? PureCommandSchedule.LongestPowerSilence
+                : PureCommandSchedule.LongestCombinationSilence;
+            if (scaledFloor > cap)
+            {
+                scaledFloor = cap;
+            }
+
+            return scaledFloor > strikeWait ? scaledFloor : strikeWait;
         }
 
         var adjusted = TimeSpan.FromMilliseconds(perform.TotalMilliseconds * PerformanceTimeMultiplierPercent / 100d);
-        return PureCommandSchedule.PerformWait(adjusted, pace, drill.Focus);
+        return PureCommandSchedule.CombinationPerformWait(adjusted, pace, drill.Focus);
     }
 
     private TimeSpan SpacingAt(int pace) =>

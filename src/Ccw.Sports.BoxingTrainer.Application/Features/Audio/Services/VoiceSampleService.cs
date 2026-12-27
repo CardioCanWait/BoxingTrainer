@@ -36,7 +36,6 @@ public sealed class VoiceSampleService(AudioInstructionService audio, VoiceCueSt
         lock (_sampleGate)
         {
             _activeSample?.Cancel();
-            _activeSample?.Dispose();
             sampleCancellation = CancellationTokenSource.CreateLinkedTokenSource(ct);
             _activeSample = sampleCancellation;
             audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
@@ -62,6 +61,10 @@ public sealed class VoiceSampleService(AudioInstructionService audio, VoiceCueSt
             {
                 await audio.Handle(cue, sampleCancellation.Token).ConfigureAwait(false);
             }
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested && sampleCancellation.IsCancellationRequested)
+        {
+            // A replacement sample or a resumed workout owns the shared audio queue now.
         }
         finally
         {

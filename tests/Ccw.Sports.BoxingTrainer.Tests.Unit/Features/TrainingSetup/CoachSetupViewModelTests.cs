@@ -115,6 +115,9 @@ public sealed class CoachSetupViewModelTests
         {
             Assert.That(tempoChanges, Is.EqualTo(1));
             Assert.That(coach.TempoPercent, Is.InRange(159, 161));
+            Assert.That(coach.PerformanceTime.MultiplierPercent, Is.EqualTo(PerformanceTimeMultiplier.DefaultPercent));
+            Assert.That(coach.CommandSpacing.PauseMilliseconds, Is.EqualTo(PureCommandSpacing.DefaultMilliseconds));
+            Assert.That(coach.VoiceSpeed.SpeedPercent, Is.EqualTo(PureVoiceSpeed.DefaultPercent));
             Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Not.Contain(PureVoiceSpeed.DefaultPercent.ToString()));
             Assert.That(coach.CommandSpacing.PauseDescription, Does.Not.Contain(PureCommandSpacing.DefaultMilliseconds.ToString()));
             Assert.That(coach.CommandSpacing.SliderPosition, Is.LessThan(PureCommandSpacing.DefaultMilliseconds));
@@ -126,7 +129,7 @@ public sealed class CoachSetupViewModelTests
     }
 
     [Test]
-    public async Task FineTuneChangesTempoWithoutChangingTheFixedSliderRange()
+    public async Task FineTuneChangesTempoAndTempoSliderTracksTheReachableRange()
     {
         var coach = Create(50);
         coach.ShowCommandSpacing = true;
@@ -139,10 +142,29 @@ public sealed class CoachSetupViewModelTests
             Assert.That(coach.PerformanceTime.MultiplierPercent, Is.EqualTo(25));
             Assert.That(coach.PerformanceTime.SliderPosition, Is.EqualTo(50));
             Assert.That(coach.TempoPercent, Is.GreaterThan(oldTempo));
-            Assert.That(coach.TempoSliderMinimum, Is.EqualTo(PureWorkoutTempo.MinimumSliderTempoPercent));
-            Assert.That(coach.TempoSliderMaximum, Is.EqualTo(PureWorkoutTempo.MaximumSliderTempoPercent));
+            Assert.That(coach.TempoSliderMinimum, Is.EqualTo(PureWorkoutTempo.MinimumReachablePercent(coach.PerformanceTime.MultiplierPercent,
+                coach.CommandSpacing.PauseMilliseconds, coach.VoiceSpeed.SpeedPercent)));
+            Assert.That(coach.TempoSliderMaximum, Is.EqualTo(PureWorkoutTempo.MaximumReachablePercent(coach.PerformanceTime.MultiplierPercent,
+                coach.CommandSpacing.PauseMilliseconds, coach.VoiceSpeed.SpeedPercent)));
             Assert.That(coach.TempoSliderPosition, Is.EqualTo(coach.TempoPercent));
         });
+    }
+
+    [Test]
+    public async Task ResetDuringTempoDebounce_CannotBeOverwrittenByThePendingSave()
+    {
+        var adaptation = AdaptationFixtures.Service(100);
+        var coach = Create(adaptation: adaptation);
+        coach.ShowCommandSpacing = true;
+        await coach.LoadCommand.ExecuteAsync(null);
+
+        coach.TempoSliderPosition = 160;
+        await coach.ResetTimingCommand.ExecuteAsync(null);
+        await Task.Delay(TimeSpan.FromMilliseconds(300));
+
+        Assert.That((await adaptation.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Queries.GetAdaptationProfileQuery())).PacePercent,
+            Is.EqualTo(PurePaceLadder.NominalPercent));
+        Assert.That(coach.TempoPercent, Is.EqualTo(100));
     }
 
 

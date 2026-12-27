@@ -62,7 +62,7 @@
                             <Label Grid.Column="1" Text="{Binding MultiplierDescription}" Style="{StaticResource CaptionText}"
                                    SemanticProperties.Description="{x:Static res:AppResources.CoachPerformanceTimeLabel}" />
                         </Grid>
-                        <Slider usage:UsageTelemetry.Exclusion="Slider values change continuously and programmatically; the settled value is not reported." Minimum="{Binding MinimumPercent, Mode=OneTime}"
+                        <Slider usage:UsageTelemetry.Exclusion="Slider values change continuously and programmatically; the settled value is not reported." Minimum="{Binding MinimumPercent, Mode=OneWay}"
                                 Maximum="{Binding MaximumPercent, Mode=OneWay}"
                                 Value="{Binding SliderPosition, Mode=TwoWay}"
                                 DragCompletedCommand="{Binding SnapCommand}"

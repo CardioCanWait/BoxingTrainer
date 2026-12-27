@@ -54,10 +54,12 @@ public partial class CoachSetupViewModel(
     private int _pace = PurePaceLadder.NominalPercent;
 
     private readonly object _tempoSaveSync = new();
+    private readonly SemaphoreSlim _tempoCommitGate = new(1, 1);
     private bool _updatingPace;
     private bool _updatingTempoSlider;
     private double _tempoSliderPosition = 100;
     private CancellationTokenSource? _tempoSaveCancellation;
+    private long _tempoGeneration;
 
     /// <summary>The overall tempo slider, synchronized with timing fine-tuning and the workout pace.</summary>
     public double TempoSliderPosition
@@ -83,11 +85,13 @@ public partial class CoachSetupViewModel(
     public int TempoPercent => PureWorkoutTempo.CalculatePercent(_pace, PerformanceTime.MultiplierPercent,
         CommandSpacing.PauseMilliseconds, VoiceSpeed.SpeedPercent);
 
-    /// <summary>Fixed lower bound for the overall tempo slider so its thumb does not move as fine-tuning changes.</summary>
-    public int TempoSliderMinimum => PureWorkoutTempo.MinimumSliderTempoPercent;
+    /// <summary>The slowest overall tempo reachable with the current fine-tuning settings.</summary>
+    public int TempoSliderMinimum => PureWorkoutTempo.MinimumReachablePercent(PerformanceTime.MultiplierPercent,
+        CommandSpacing.PauseMilliseconds, VoiceSpeed.SpeedPercent);
 
-    /// <summary>Fixed upper bound for the overall tempo slider so its thumb does not move as fine-tuning changes.</summary>
-    public int TempoSliderMaximum => PureWorkoutTempo.MaximumSliderTempoPercent;
+    /// <summary>The fastest overall tempo reachable with the current fine-tuning settings.</summary>
+    public int TempoSliderMaximum => PureWorkoutTempo.MaximumReachablePercent(PerformanceTime.MultiplierPercent,
+        CommandSpacing.PauseMilliseconds, VoiceSpeed.SpeedPercent);
 
     private void TimingChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
     {
@@ -144,6 +148,11 @@ public partial class CoachSetupViewModel(
         var target = Math.Clamp((int)Math.Round(tempoPercent, MidpointRounding.AwayFromZero), TempoSliderMinimum, TempoSliderMaximum);
         var pace = PureWorkoutTempo.FindPacePercent(target, PerformanceTime.MultiplierPercent,
             CommandSpacing.PauseMilliseconds, VoiceSpeed.SpeedPercent);
+        if (pace == _pace)
+        {
+            return;
+        }
+
         SetPace(pace);
         if (execution.IsRunning)
         {
@@ -154,6 +163,7 @@ public partial class CoachSetupViewModel(
         var cancellation = new CancellationTokenSource();
         lock (_tempoSaveSync)
         {
+            _tempoGeneration++;
             _tempoSaveCancellation?.Cancel();
             _tempoSaveCancellation = cancellation;
         }
@@ -166,7 +176,7 @@ public partial class CoachSetupViewModel(
     private async Task SaveTempoAsync()
     {
         CancelPendingTempoSave();
-        await CommitTempoAsync();
+        await CommitTempoAsync(CurrentTempoGeneration());
     }
 
     private async Task SaveTempoAfterPauseAsync(CancellationTokenSource cancellation)
@@ -174,7 +184,18 @@ public partial class CoachSetupViewModel(
         try
         {
             await Task.Delay(TimeSpan.FromMilliseconds(250), cancellation.Token);
-            await CommitTempoAsync();
+            long generation;
+            lock (_tempoSaveSync)
+            {
+                if (!ReferenceEquals(_tempoSaveCancellation, cancellation))
+                {
+                    return;
+                }
+
+                generation = _tempoGeneration;
+            }
+
+            await CommitTempoAsync(generation);
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
         {
@@ -198,16 +219,34 @@ public partial class CoachSetupViewModel(
     {
         lock (_tempoSaveSync)
         {
+            _tempoGeneration++;
             var cancellation = _tempoSaveCancellation;
             _tempoSaveCancellation = null;
             cancellation?.Cancel();
         }
     }
 
-    private async Task CommitTempoAsync()
+    private long CurrentTempoGeneration()
     {
+        lock (_tempoSaveSync)
+        {
+            return _tempoGeneration;
+        }
+    }
+
+    private async Task CommitTempoAsync(long generation)
+    {
+        await _tempoCommitGate.WaitAsync();
         try
         {
+            lock (_tempoSaveSync)
+            {
+                if (generation != _tempoGeneration)
+                {
+                    return;
+                }
+            }
+
             if (execution.IsRunning)
             {
                 _ = execution.Handle(new SetWorkoutPaceCommand(_pace));
@@ -222,26 +261,26 @@ public partial class CoachSetupViewModel(
             logger.Error(LogCategory, "Unable to save the selected tempo.", exception);
             HasSaveFailed = true;
         }
+        finally
+        {
+            _tempoCommitGate.Release();
+        }
     }
 
     [RelayCommand]
     private async Task ResetTiming()
     {
+        HasSaveFailed = false;
+        PerformanceTime.LoadCommand.Execute(null);
+        CommandSpacing.LoadCommand.Execute(null);
+        VoiceSpeed.LoadCommand.Execute(null);
         SetPace(PurePaceLadder.NominalPercent);
         PerformanceTime.SliderPosition = PerformanceTimeMultiplier.DefaultPercent;
         CommandSpacing.SliderPosition = PureCommandSpacing.DefaultMilliseconds;
         VoiceSpeed.SliderPosition = PureVoiceSpeed.DefaultPercent;
         CancelPendingTempoSave();
-        try
-        {
-            await adaptation.Handle(new SetStartingPaceCommand(PurePaceLadder.NominalPercent));
-            HasSaveFailed = false;
-        }
-        catch (Exception exception)
-        {
-            logger.Error(LogCategory, "Unable to reset the saved tempo.", exception);
-            HasSaveFailed = true;
-        }
+        await CommitTempoAsync(CurrentTempoGeneration());
+        HasSaveFailed |= PerformanceTime.HasSaveFailed || CommandSpacing.HasSaveFailed || VoiceSpeed.HasSaveFailed;
         if (execution.IsRunning)
         {
             _ = execution.Handle(new SetWorkoutPaceCommand(PurePaceLadder.NominalPercent));
@@ -298,6 +337,7 @@ public partial class CoachSetupViewModel(
     [RelayCommand]
     private async Task LoadAsync()
     {
+        CancelPendingTempoSave();
         HasSaveFailed = false;
         HasLoadFailed = false;
         Show(style.Handle(new GetVoiceCueStyleQuery()));

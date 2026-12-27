@@ -26,4 +26,11 @@ public partial class TrainingSettingsPage : ContentPage
 
         _viewModel.LoadCommand.Execute(null);
     }
+
+    /// <summary>Finishes a pending tempo write before leaving, so the next page load sees the selected value.</summary>
+    protected override async void OnNavigatedFrom(NavigatedFromEventArgs args)
+    {
+        base.OnNavigatedFrom(args);
+        await _viewModel.Coach.SaveTempoCommand.ExecuteAsync(null);
+    }
 }

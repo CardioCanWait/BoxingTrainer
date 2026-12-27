@@ -89,14 +89,29 @@ public sealed class VoiceSpeedViewModelTests
     }
 
     [Test]
-    public void SliderRange_MatchesThePurePreferenceRange()
+    public void SliderRange_CoversEveryReachableEffectivePaceSpeed()
     {
         var sut = Open(new InMemorySettings());
 
         Assert.Multiple(() =>
         {
-            Assert.That(sut.MinimumPercent, Is.EqualTo(PureVoiceSpeed.MinimumPercent));
-            Assert.That(sut.MaximumPercent, Is.EqualTo(PureVoiceSpeed.MaximumPercent));
+            Assert.That(sut.MinimumPercent, Is.LessThanOrEqualTo(sut.SliderPosition));
+            Assert.That(sut.MaximumPercent, Is.GreaterThanOrEqualTo(sut.SliderPosition));
+            Assert.That(sut.MinimumPercent, Is.EqualTo(59));
+            Assert.That(sut.MaximumPercent, Is.EqualTo(154));
         });
+    }
+
+    [Test]
+    public void PaceCap_DoesNotDowngradeTheSavedVoiceSpeedBaseline()
+    {
+        var settings = new InMemorySettings();
+        var sut = Open(settings);
+        sut.SliderPosition = 135;
+
+        sut.SetPace(220);
+        sut.SliderPosition = 154;
+
+        Assert.That(Open(settings).SpeedPercent, Is.EqualTo(135));
     }
 }

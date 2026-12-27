@@ -221,3 +221,32 @@ public sealed class VoiceSelectionTests
         Assert.That(rig.Plays("jab").Count(), Is.EqualTo(announced));
     }
 }
+
+/// <summary>Checks sample replacement while the voice sample waits for the athlete to perform the combination.</summary>
+[TestFixture]
+public sealed class VoiceSampleReplacementTests
+{
+    [Test]
+    public async Task ReplacingASampleDuringItsPerformanceWait_CancelsCleanly()
+    {
+        var rig = new ExecutionTestRig();
+        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry,
+            new CommandSpacingService(new InMemorySettings()), timeProvider: rig.Clock);
+        var first = sample.Handle(new PlayVoiceSampleCommand());
+        while (rig.Plays("low-kick").Count() == 0 || rig.Plays("low-kick").Last().End is null)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10));
+        }
+
+        await rig.Pump(TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10));
+        var replacement = sample.Handle(new PlayVoiceSampleCommand());
+        var both = Task.WhenAll(first, replacement);
+        for (var i = 0; i < 2_000 && !both.IsCompleted; i++)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10));
+        }
+
+        Assert.That(both.IsCompletedSuccessfully, Is.True);
+        await both;
+    }
+}

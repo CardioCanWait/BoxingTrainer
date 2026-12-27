@@ -75,6 +75,18 @@ internal sealed class ExecutionTestRig
         return new(null, null, new Dictionary<string, int>(), [], commandSpacing: spacing, performanceTime: performanceTime);
     }
 
+    /// <summary>Creates a rig with the complete timing settings used by the workout engine.</summary>
+    public static ExecutionTestRig WithTimingSettings(int multiplierPercent, int commandSpacingMilliseconds, int voiceSpeedPercent)
+    {
+        var spacing = new CommandSpacingService(new InMemorySettings());
+        spacing.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands.SaveCommandSpacingCommand(commandSpacingMilliseconds));
+        var voiceSpeed = new VoiceSpeedService(new InMemorySettings());
+        voiceSpeed.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands.SaveVoiceSpeedCommand(voiceSpeedPercent));
+        var performanceTime = new PerformanceTimeService(new InMemorySettings());
+        performanceTime.Handle(new SavePerformanceTimeMultiplierCommand(multiplierPercent));
+        return new(null, null, new Dictionary<string, int>(), [], commandSpacing: spacing, voiceSpeed: voiceSpeed, performanceTime: performanceTime);
+    }
+
     /// <summary>Creates a rig whose engine reads the saved pause and voice speed from <paramref name="spacing"/> and <paramref name="voiceSpeed"/> and whose <see cref="SettingsRefresh"/> applies later changes.</summary>
     public static ExecutionTestRig WithVoiceSettings(CommandSpacingService spacing, VoiceSpeedService voiceSpeed, InMemorySettings? voiceSettings = null) =>
         new(null, null, new Dictionary<string, int>(), [], commandSpacing: spacing, voiceSpeed: voiceSpeed, voiceSettings: voiceSettings);

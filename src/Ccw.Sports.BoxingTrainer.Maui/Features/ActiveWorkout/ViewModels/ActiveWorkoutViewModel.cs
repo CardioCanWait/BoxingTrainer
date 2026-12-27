@@ -54,6 +54,9 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private bool _pausedForSettings;
     private bool _syncingWarmUpExplanation;
     private bool _savedWarmUpExplanation;
+    private int _performanceTimeMultiplierPercent = PerformanceTimeMultiplier.DefaultPercent;
+    private int _commandSpacingMilliseconds = PureCommandSpacing.DefaultMilliseconds;
+    private int _voiceSpeedPercent = PureVoiceSpeed.DefaultPercent;
     private Task<bool>? _completionInterstitialPreparation;
 
     [ObservableProperty]
@@ -222,6 +225,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         }
 
         _started = true;
+        RefreshTimingSettings();
         SyncWarmUpExplanationPreference();
         var plan = _launcher.Pending;
         WorkoutCheckpoint? recoveredCheckpoint = null;
@@ -360,9 +364,8 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         ShowCombo(snapshot);
         var tempoPercent = _performanceTime is null || _commandSpacing is null || _voiceSpeed is null
             ? snapshot.PacePercent
-            : PureWorkoutTempo.CalculatePercent(snapshot.PacePercent,
-                _performanceTime.Handle(new GetPerformanceTimeMultiplierQuery()),
-                _commandSpacing.Handle(new GetCommandSpacingQuery()), _voiceSpeed.Handle(new GetVoiceSpeedQuery()));
+            : PureWorkoutTempo.CalculatePercent(snapshot.PacePercent, _performanceTimeMultiplierPercent,
+                _commandSpacingMilliseconds, _voiceSpeedPercent);
         PaceText = _texts.Pace(tempoPercent);
         PaceTone = PureActiveWorkoutDisplay.ToneOf(tempoPercent);
         IsPaused = snapshot.State == WorkoutExecutionState.Paused;
@@ -554,6 +557,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
 
         _settingsOpen = false;
         SyncWarmUpExplanationPreference();
+        RefreshTimingSettings();
         _ = _workout.RefreshSettings();
         if (_pausedForSettings)
         {
@@ -563,6 +567,18 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         }
 
         Refresh();
+    }
+
+    private void RefreshTimingSettings()
+    {
+        if (_performanceTime is null || _commandSpacing is null || _voiceSpeed is null)
+        {
+            return;
+        }
+
+        _performanceTimeMultiplierPercent = _performanceTime.Handle(new GetPerformanceTimeMultiplierQuery());
+        _commandSpacingMilliseconds = _commandSpacing.Handle(new GetCommandSpacingQuery());
+        _voiceSpeedPercent = _voiceSpeed.Handle(new GetVoiceSpeedQuery());
     }
 
     [RelayCommand]

@@ -6,14 +6,16 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 /// <summary>What the coach says to demonstrate a voice: a four-strike combination ending with a rear low kick.</summary>
 public static class PureVoiceSample
 {
-    /// <summary>The named four-strike combination used for timing the sample.</summary>
-    public static IReadOnlyList<TechniqueDefinition> Techniques =>
+    private static readonly IReadOnlyList<TechniqueDefinition> CombinationTechniques =
     [
         TechniqueCatalog.Default.Get("jab"),
         TechniqueCatalog.Default.Get("cross"),
         TechniqueCatalog.Default.Get("lead-hook"),
         TechniqueCatalog.Default.Get("rear-low-kick"),
     ];
+
+    /// <summary>The named four-strike combination used for timing the sample.</summary>
+    public static IReadOnlyList<TechniqueDefinition> Techniques => CombinationTechniques;
 
     /// <summary>The fragments of the sample in the given style.</summary>
     public static IReadOnlyList<AudioFragmentKey> Fragments(TechniqueCueStyle style) => style == TechniqueCueStyle.Numbers

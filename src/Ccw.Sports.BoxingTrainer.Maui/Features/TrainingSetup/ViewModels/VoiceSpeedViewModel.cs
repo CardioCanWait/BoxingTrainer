@@ -25,10 +25,10 @@ public sealed partial class VoiceSpeedViewModel(VoiceSpeedService speed, IAppLog
     public int SpeedPercent => Value;
 
     /// <summary>Smallest supported speed.</summary>
-    public int MinimumPercent => ToEffectivePercent(PureVoiceSpeed.MinimumPercent, PacePercent);
+    public int MinimumPercent => 59;
 
     /// <summary>Largest supported speed.</summary>
-    public int MaximumPercent => ToEffectivePercent(PureVoiceSpeed.MaximumPercent, PacePercent);
+    public int MaximumPercent => 154;
 
     /// <summary>Localized speed value shown beside the slider.</summary>
     public string SpeedDescription => Preview(AppResources.CoachVoiceSpeedFormat, SliderPosition);
@@ -36,11 +36,19 @@ public sealed partial class VoiceSpeedViewModel(VoiceSpeedService speed, IAppLog
     private static int ToEffectivePercent(int value, int pace) =>
         (int)Math.Round(PureSpeechSpeed.Commands(pace, value) / PureSpeechSpeed.AtNormalPace * 100, MidpointRounding.AwayFromZero);
 
-    private static int FromEffectivePercent(int value, int pace) => Enumerable.Range(
+    private static int FromEffectivePercent(int value, int pace, int current)
+    {
+        if (ToEffectivePercent(current, pace) == value)
+        {
+            return current;
+        }
+
+        return Enumerable.Range(
             0,
             ((PureVoiceSpeed.MaximumPercent - PureVoiceSpeed.MinimumPercent) / PureVoiceSpeed.StepPercent) + 1)
         .Select(index => PureVoiceSpeed.MinimumPercent + (index * PureVoiceSpeed.StepPercent))
         .MinBy(candidate => Math.Abs(ToEffectivePercent(candidate, pace) - value));
+    }
 
     /// <summary>Reloads the saved value when the settings page opens.</summary>
     [RelayCommand]
@@ -55,7 +63,5 @@ public sealed partial class VoiceSpeedViewModel(VoiceSpeedService speed, IAppLog
     {
         OnPropertyChanged(nameof(SpeedPercent));
         OnPropertyChanged(nameof(SpeedDescription));
-        OnPropertyChanged(nameof(MinimumPercent));
-        OnPropertyChanged(nameof(MaximumPercent));
     }
 }

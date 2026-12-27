@@ -19,16 +19,16 @@ public sealed partial class CommandSpacingViewModel(CommandSpacingService spacin
     "SetPauseMilliseconds",
     "Saving the coach command spacing failed.",
     (value, pace) => (int)Math.Round(value * 100d / pace, MidpointRounding.AwayFromZero),
-    (value, pace) => (int)Math.Round(value * pace / 100d, MidpointRounding.AwayFromZero))
+    (value, pace, _) => (int)Math.Round(value * pace / 100d, MidpointRounding.AwayFromZero))
 {
     /// <summary>The selected pause in milliseconds, rounded to the supported increments.</summary>
     public int PauseMilliseconds => Value;
 
     /// <summary>Smallest supported pause.</summary>
-    public int MinimumMilliseconds => (int)Math.Round(PureCommandSpacing.MinimumMilliseconds * 100d / PacePercent, MidpointRounding.AwayFromZero);
+    public int MinimumMilliseconds => 0;
 
     /// <summary>Largest supported pause.</summary>
-    public int MaximumMilliseconds => (int)Math.Round(PureCommandSpacing.MaximumMilliseconds * 100d / PacePercent, MidpointRounding.AwayFromZero);
+    public int MaximumMilliseconds => 5000;
 
     /// <summary>Localized pause value shown beside the slider.</summary>
     public string PauseDescription => Preview(AppResources.CoachCommandPauseFormat, PurePaceLadder.PauseMilliseconds(Value, PacePercent));
@@ -46,7 +46,5 @@ public sealed partial class CommandSpacingViewModel(CommandSpacingService spacin
     {
         OnPropertyChanged(nameof(PauseMilliseconds));
         OnPropertyChanged(nameof(PauseDescription));
-        OnPropertyChanged(nameof(MinimumMilliseconds));
-        OnPropertyChanged(nameof(MaximumMilliseconds));
     }
 }

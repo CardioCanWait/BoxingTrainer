@@ -6,6 +6,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Generation;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
 
@@ -64,7 +65,30 @@ public sealed class CombinationTimingRuntimeTests
 
         var jab = rig.Plays("jab").First();
         var cross = rig.Plays("cross").First();
+        var nextJab = rig.Plays("jab").Skip(1).First();
         Assert.That((cross.Start - jab.End!.Value).TotalMilliseconds, Is.EqualTo(250).Within(30));
+        Assert.That(nextJab.Start - cross.End!.Value,
+            Is.EqualTo(PureCommandSchedule.CombinationPerformWait([TechniqueCatalog.Default.Get("jab"), TechniqueCatalog.Default.Get("cross")],
+                Plan(Call("a", WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross())).SkillLevel, 100, 100)).Within(TimeSpan.FromMilliseconds(30)));
+    }
+
+    [Test]
+    public async Task VoiceSpeedAndAnnouncementSpacing_DoNotChangeTheRuntimePerformanceInterval()
+    {
+        static async Task<TimeSpan> Interval(int spacing, int voiceSpeed)
+        {
+            var rig = ExecutionTestRig.WithTimingSettings(100, spacing, voiceSpeed);
+            var plan = Plan(Call("a", WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()));
+            await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit, Tick);
+            var calls = rig.Plays("jab").ToArray();
+            var lastStrike = rig.Plays("cross").First();
+            return calls[1].Start - lastStrike.End!.Value;
+        }
+
+        var defaultInterval = await Interval(0, PureVoiceSpeed.MinimumPercent);
+        var fineTunedInterval = await Interval(750, PureVoiceSpeed.MaximumPercent);
+
+        Assert.That(fineTunedInterval, Is.EqualTo(defaultInterval).Within(TimeSpan.FromMilliseconds(30)));
     }
 
     [Test]

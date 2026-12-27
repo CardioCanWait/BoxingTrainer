@@ -19,9 +19,10 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     private readonly string _logAction;
     private readonly string _saveFailureMessage;
     private readonly Func<int, int, int> _toEffectiveValue;
-    private readonly Func<int, int, int> _toSavedValue;
+    private readonly Func<int, int, int, int> _toSavedValue;
     private int _value;
     private double _sliderPosition;
+    private bool _updatingFromPace;
 
     /// <summary>Loads the saved value once; later slider changes use the same delegates.</summary>
     /// <param name="load">Reads the saved value.</param>
@@ -32,7 +33,7 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     /// <param name="logAction">Name of the user action logged with the new value.</param>
     /// <param name="saveFailureMessage">Message logged when saving fails.</param>
     protected SteppedSliderSettingViewModel(Func<int> load, Func<int, int> normalize, Func<int, int> save, IAppLogger logger,
-        string logCategory, string logAction, string saveFailureMessage, Func<int, int, int>? toEffectiveValue = null, Func<int, int, int>? toSavedValue = null)
+        string logCategory, string logAction, string saveFailureMessage, Func<int, int, int>? toEffectiveValue = null, Func<int, int, int, int>? toSavedValue = null)
     {
         _load = load;
         _normalize = normalize;
@@ -42,7 +43,7 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
         _logAction = logAction;
         _saveFailureMessage = saveFailureMessage;
         _toEffectiveValue = toEffectiveValue ?? ((value, _) => value);
-        _toSavedValue = toSavedValue ?? ((value, _) => value);
+        _toSavedValue = toSavedValue ?? ((value, _, _) => value);
         _value = load();
         _sliderPosition = _toEffectiveValue(_value, PacePercent);
     }
@@ -56,6 +57,13 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
         get => _sliderPosition;
         set
         {
+            if (_updatingFromPace)
+            {
+                _sliderPosition = value;
+                OnPropertyChanged();
+                return;
+            }
+
             if (Math.Abs(value - _sliderPosition) > double.Epsilon)
             {
                 _sliderPosition = value;
@@ -63,7 +71,7 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
             }
 
             var effective = (int)Math.Round(value, MidpointRounding.AwayFromZero);
-            var normalized = _normalize(_toSavedValue(effective, PacePercent));
+            var normalized = _normalize(_toSavedValue(effective, PacePercent, _value));
             if (normalized == _value)
             {
                 return;
@@ -74,9 +82,7 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
             try
             {
                 _value = _save(normalized);
-                _sliderPosition = _toEffectiveValue(_value, PacePercent);
                 NotifyValueProperties();
-                OnPropertyChanged(nameof(SliderPosition));
             }
             catch (Exception exception)
             {
@@ -96,9 +102,17 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     internal void SetPace(int pacePercent)
     {
         PacePercent = pacePercent;
-        _sliderPosition = _toEffectiveValue(_value, PacePercent);
-        NotifyValueProperties();
-        OnPropertyChanged(nameof(SliderPosition));
+        _updatingFromPace = true;
+        try
+        {
+            _sliderPosition = _toEffectiveValue(_value, PacePercent);
+            NotifyValueProperties();
+            OnPropertyChanged(nameof(SliderPosition));
+        }
+        finally
+        {
+            _updatingFromPace = false;
+        }
     }
 
     protected string Preview(string format, double effective)

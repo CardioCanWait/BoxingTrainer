@@ -23,6 +23,9 @@ public static class PureCommandSchedule
     /// <summary>The longest the coach stays silent after calling a combination of the power focus.</summary>
     public static readonly TimeSpan LongestPowerSilence = TimeSpan.FromSeconds(6);
 
+    /// <summary>The longest performance interval for a complete combination.</summary>
+    public static readonly TimeSpan LongestCombinationSilence = TimeSpan.FromSeconds(6);
+
     /// <summary>Calculates the scaled time to throw each announced technique, with the shared timing multiplier and workout pace.</summary>
     public static TimeSpan CombinationPerformWait(IReadOnlyList<TechniqueDefinition> techniques, SkillLevel skill, int multiplierPercent,
         int pacePercent, WorkoutObjective focus = WorkoutObjective.Technique)
@@ -32,7 +35,15 @@ public static class PureCommandSchedule
         ArgumentOutOfRangeException.ThrowIfGreaterThan(multiplierPercent, PerformanceTimeMultiplier.MaximumPercent);
         var strikePerformance = CallTiming.StrikePerformance(techniques, skill);
         var adjusted = TimeSpan.FromMilliseconds(strikePerformance.TotalMilliseconds * multiplierPercent / 100d);
-        return PerformWait(adjusted, pacePercent, focus);
+        return CombinationPerformWait(adjusted, pacePercent, focus);
+    }
+
+    /// <summary>Scales a legacy fallback combination interval with the combination safety cap.</summary>
+    public static TimeSpan CombinationPerformWait(TimeSpan plannedPerformance, int pacePercent, WorkoutObjective focus = WorkoutObjective.Technique)
+    {
+        var scaled = ScaledInterval(plannedPerformance, pacePercent);
+        var longest = focus == WorkoutObjective.SpeedAndPower ? LongestPowerSilence : LongestCombinationSilence;
+        return scaled < longest ? scaled : longest;
     }
 
     /// <summary>
