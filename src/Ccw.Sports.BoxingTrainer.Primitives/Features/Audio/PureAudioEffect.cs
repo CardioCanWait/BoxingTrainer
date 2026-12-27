@@ -5,8 +5,6 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 /// <summary>Stable timing and bundled filename for the app's nonverbal audio effects.</summary>
 public static class PureAudioEffect
 {
-    /// <summary>The conservative duration used when deciding whether a combination and its preceding effect fit a round.</summary>
-
     /// <summary>The duration of an app-owned effect.</summary>
     public static TimeSpan Duration(AudioEffectCue cue) => cue switch
     {

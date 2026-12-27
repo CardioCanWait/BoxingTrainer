@@ -94,6 +94,7 @@ public sealed class AudioInstructionServiceTests
         var cue = _service.Handle(new EnqueueAudioCueCommand([Technique("jab")], PlayCombinationChangeEffect: true), cts.Token);
         await ThreadPoolIdle.WaitAsync();
         await _clock.AdvanceAsync(Ms(100));
+        Assert.That(_player.Waiting, Is.EqualTo(Technique("jab")), "fragment 0 is prepared while the effect plays");
         await cts.CancelAsync();
         var result = await Done(cue);
 

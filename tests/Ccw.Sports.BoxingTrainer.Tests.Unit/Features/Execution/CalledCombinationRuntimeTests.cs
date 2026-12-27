@@ -7,7 +7,6 @@ using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
-using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
 
@@ -207,6 +206,7 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
     public async Task CallThatCannotFinish_IsNotStarted()
     {
         var rig = new ExecutionTestRig();
+        // The 485 ms effect lead-in means this short round cannot fit a complete called combination.
         var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(3, Call("a")))), Limit);
 
         Assert.Multiple(() =>

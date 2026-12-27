@@ -1419,6 +1419,7 @@ internal sealed class WorkoutRun
             // While the call waited its turn other speech may have used up the time, and the user may have changed the pace or switched between names and numbers:
             // all of it is checked again as it starts, and a dropped call is re-decided.
             var allowed = perform;
+            // A skip may be requested while this call is queued; do not begin its effect after that request.
             var (result, pausedMeanwhile) = await SpeakCallAsync(words, SpacingAt(pace), CommandSpeed(pace), () => CueStyle == style && Now().Pace == pace && !IsSkipRequested() && Fits(speech, drill, allowed, deadline));
             if (result.Outcome == AudioCueOutcome.Dropped || (result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
             {

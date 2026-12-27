@@ -7,7 +7,6 @@ using Ccw.Sports.BoxingTrainer.Domain.Generation;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
-using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
 
@@ -26,6 +25,7 @@ public sealed class FinisherRuntimeBoundaryTests
             [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(2), LegacyCommandInterval,
             performTime: ReferenceTimings.Lasting(3));
 
+    // Reserve room for the effect that precedes the final finisher call.
     private static DrillPlan Finisher() =>
         new("finisher", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
             [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(), WorkoutPlanFixtures.RearLowKick()],
@@ -54,12 +54,14 @@ public sealed class FinisherRuntimeBoundaryTests
 
     private static async Task<ExecutionTestRig> RunWorkoutAsync()
     {
+        // Longer recordings leave a tight final window for the effect and the next complete call.
         var rig = new ExecutionTestRig(new Dictionary<string, int>
         {
             ["jab"] = 1_500,
             ["cross"] = 1_500,
             ["right-low-kick"] = 1_500,
         });
+        // The one-second-shorter round keeps the last-call boundary under test after its extra lead-in.
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(39, Call("a"), Finisher()))), Limit, TimeSpan.FromMilliseconds(10));
         return rig;
     }
