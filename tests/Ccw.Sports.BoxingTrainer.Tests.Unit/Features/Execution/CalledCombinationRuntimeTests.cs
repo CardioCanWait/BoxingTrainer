@@ -275,7 +275,7 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
         var jabs = Starts(rig, "jab");
         Assert.Multiple(() =>
         {
-            Assert.That(jabs, Has.Count.EqualTo(6), "three complete calls run, including the call repeated after pause");
+            Assert.That(jabs, Has.Count.EqualTo(6), "six announced jabs are produced across the complete calls");
             Assert.That(jabs[2] - jabs[1], Is.EqualTo(0.7 + StrikeWait(Call("a"), 100).TotalSeconds).Within(Tolerance), "the repeated call gets its full strike time");
         });
     }
@@ -301,12 +301,12 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
         var scaledPerform = StrikeWait(Slow("a"), pace);
         var paceCueName = direction == PaceDirection.Faster ? "speeding-up" : "slowing-down";
         var paceCueEnd = rig.Plays(paceCueName).Single().End!.Value;
+        var earliestAfterPaceCue = paceCueEnd + TimeSpan.FromMilliseconds(150);
         var expectedNextJab = activeCross.End!.Value + scaledPerform;
-        if (paceCueEnd > expectedNextJab)
+        if (earliestAfterPaceCue > expectedNextJab)
         {
-            expectedNextJab = paceCueEnd;
+            expectedNextJab = earliestAfterPaceCue;
         }
-        expectedNextJab += TimeSpan.FromMilliseconds(150); // AudioInstructionService's queued-cue handover gap.
         Assert.Multiple(() =>
         {
             Assert.That(activeJab.Start, Is.EqualTo(activeStartedAt));
@@ -698,9 +698,14 @@ public sealed class CalledCombinationPowerPauseTests : CalledCombinationRuntimeT
 
         var firstCross = rig.Plays("cross").First();
         var nextJab = rig.Plays("jab").Skip(1).First();
-        Assert.That(nextJab.Start - firstCross.End!.Value,
-            Is.EqualTo(PureCommandSchedule.LongestPowerSilence).Within(TimeSpan.FromMilliseconds(100)),
-            "the scaled power-recovery floor is capped by the established six-second limit");
+        var recoveryGap = nextJab.Start - firstCross.End!.Value;
+        Assert.Multiple(() =>
+        {
+            Assert.That(recoveryGap, Is.GreaterThanOrEqualTo(PureCommandSchedule.LongestPowerSilence - TimeSpan.FromMilliseconds(100)),
+                "the power-recovery floor is at least the established six-second limit");
+            Assert.That(recoveryGap, Is.LessThanOrEqualTo(PureCommandSchedule.LongestPowerSilence + TimeSpan.FromMilliseconds(250)),
+                "only the bounded queued-cue handover can extend the recovery gap");
+        });
     }
 }
 

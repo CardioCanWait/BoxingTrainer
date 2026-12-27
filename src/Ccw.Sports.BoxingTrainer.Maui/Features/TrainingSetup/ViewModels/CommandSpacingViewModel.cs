@@ -48,7 +48,19 @@ public sealed partial class CommandSpacingViewModel(CommandSpacingService spacin
     {
         OnPropertyChanged(nameof(PauseMilliseconds));
         OnPropertyChanged(nameof(PauseDescription));
-        OnPropertyChanged(nameof(MinimumMilliseconds));
+    }
+
+    /// <inheritdoc />
+    protected override void NotifyRangeProperties(bool minimumFirst)
+    {
+        if (minimumFirst)
+        {
+            OnPropertyChanged(nameof(MinimumMilliseconds));
+            OnPropertyChanged(nameof(MaximumMilliseconds));
+            return;
+        }
+
         OnPropertyChanged(nameof(MaximumMilliseconds));
+        OnPropertyChanged(nameof(MinimumMilliseconds));
     }
 }

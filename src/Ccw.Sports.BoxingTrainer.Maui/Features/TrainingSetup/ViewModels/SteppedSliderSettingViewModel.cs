@@ -64,8 +64,8 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
         {
             if (_updatingFromPace)
             {
-                _sliderPosition = value;
-                OnPropertyChanged();
+                // MAUI can write back a value coerced against the old thumb position while a pace update changes
+                // the slider bounds. SetPace publishes the correct effective thumb after both bounds are applied.
                 return;
             }
 
@@ -106,10 +106,22 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     /// <summary>Refreshes the playback preview without changing the saved slider position.</summary>
     internal void SetPace(int pacePercent)
     {
+        if (PacePercent == pacePercent)
+        {
+            return;
+        }
+
+        var oldMinimum = MinimumEffectivePercent;
+        var oldMaximum = MaximumEffectivePercent;
         PacePercent = pacePercent;
         _updatingFromPace = true;
         try
         {
+            var newMinimum = MinimumEffectivePercent;
+            var newMaximum = MaximumEffectivePercent;
+            // Keep the bound pair valid even when consecutive pace values produce disjoint ranges.
+            var minimumFirst = newMaximum < oldMinimum || newMinimum < oldMinimum;
+            NotifyRangeProperties(minimumFirst);
             _sliderPosition = _toEffectiveValue(_value, PacePercent);
             NotifyValueProperties();
             OnPropertyChanged(nameof(SliderPosition));
@@ -146,6 +158,9 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
 
     /// <summary>Raises change notifications for the value and description properties the concrete setting exposes.</summary>
     protected abstract void NotifyValueProperties();
+
+    /// <summary>Notifies pace-dependent bounds in an order that keeps the bound pair valid in a bound slider.</summary>
+    protected abstract void NotifyRangeProperties(bool minimumFirst);
 
     /// <summary>Reloads the saved value; the concrete view model exposes it as its <c>LoadCommand</c> for the settings page that opens.</summary>
     protected void Reload()

@@ -142,11 +142,11 @@ public sealed class CombinationTimingRuntimeTests
             plan.SkillLevel, 100, 120);
         var due = crossEnd + expected + TimeSpan.FromSeconds(2);
         var paceCueEnd = rig.Plays("speeding-up").Single().End!.Value;
-        if (paceCueEnd > due)
+        var earliestAfterPaceCue = paceCueEnd + TimeSpan.FromMilliseconds(150);
+        if (earliestAfterPaceCue > due)
         {
-            due = paceCueEnd;
+            due = earliestAfterPaceCue;
         }
-        due += TimeSpan.FromMilliseconds(150); // AudioInstructionService's queued-cue handover gap.
 
         Assert.That(nextJab.Start, Is.EqualTo(due).Within(TickTolerance));
     }

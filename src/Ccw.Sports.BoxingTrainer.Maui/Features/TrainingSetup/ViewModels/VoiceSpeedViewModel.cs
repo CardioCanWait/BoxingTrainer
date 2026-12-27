@@ -65,7 +65,19 @@ public sealed partial class VoiceSpeedViewModel(VoiceSpeedService speed, IAppLog
     {
         OnPropertyChanged(nameof(SpeedPercent));
         OnPropertyChanged(nameof(SpeedDescription));
-        OnPropertyChanged(nameof(MinimumPercent));
+    }
+
+    /// <inheritdoc />
+    protected override void NotifyRangeProperties(bool minimumFirst)
+    {
+        if (minimumFirst)
+        {
+            OnPropertyChanged(nameof(MinimumPercent));
+            OnPropertyChanged(nameof(MaximumPercent));
+            return;
+        }
+
         OnPropertyChanged(nameof(MaximumPercent));
+        OnPropertyChanged(nameof(MinimumPercent));
     }
 }
