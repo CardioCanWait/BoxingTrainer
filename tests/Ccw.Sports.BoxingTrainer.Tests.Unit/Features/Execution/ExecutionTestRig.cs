@@ -18,7 +18,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 /// <summary>
 /// Wires a <see cref="WorkoutExecutionService"/> to the real audio scheduler, a <see cref="MockAudioPlayer"/> and one
 /// <see cref="VirtualAudioClock"/> so a whole workout runs deterministically. Every fragment of the voice pack lasts
-/// 400 ms. <see cref="Pump"/> moves virtual time in small steps and lets the asynchronous continuations settle between steps.
+/// 400 ms. <see cref="Pump"/> moves virtual time in small steps and lets the asynchronous continuations finish between steps.
 /// </summary>
 internal sealed class ExecutionTestRig
 {
@@ -209,31 +209,15 @@ internal sealed class ExecutionTestRig
 
     public List<WorkoutExecutionSnapshot> Snapshots { get; } = [];
 
-    /// <summary>Advances virtual time, fully settling after timer callbacks and briefly yielding after idle steps.</summary>
+    /// <summary>Advances virtual time in steps and lets everything that reacts to a timer finish before time moves on.</summary>
     /// <param name="span">The virtual duration to advance.</param>
     /// <param name="stepSize">The virtual step size; defaults to 100 ms.</param>
-    /// <param name="settleBeforeFirstStep">Whether to settle asynchronous work before advancing the first step.</param>
-    public async Task Pump(TimeSpan span, TimeSpan? stepSize = null, bool settleBeforeFirstStep = true)
+    public async Task Pump(TimeSpan span, TimeSpan? stepSize = null)
     {
         var step = stepSize ?? TimeSpan.FromMilliseconds(100);
         for (var done = TimeSpan.Zero; done < span; done += step)
         {
-            if (done == TimeSpan.Zero && settleBeforeFirstStep)
-            {
-                await Settle();
-            }
-
-            var firedTimers = Clock.Advance(step);
-            if (firedTimers > 0)
-            {
-                await Settle();
-            }
-            else
-            {
-                // Yield-only idle ticks missed queued workout continuations in neighboring tests.
-                await Task.Delay(1);
-                await Task.Yield();
-            }
+            await Clock.AdvanceAsync(step);
         }
     }
 
@@ -243,7 +227,7 @@ internal sealed class ExecutionTestRig
         var step = stepSize ?? TimeSpan.FromMilliseconds(100);
         for (var done = TimeSpan.Zero; !task.IsCompleted && done < limit; done += step)
         {
-            await Pump(step, step, settleBeforeFirstStep: done == TimeSpan.Zero);
+            await Pump(step, step);
         }
 
         return await task.WaitAsync(TimeSpan.FromSeconds(5));
@@ -254,7 +238,7 @@ internal sealed class ExecutionTestRig
     {
         for (var done = TimeSpan.Zero; !Plays(cueName).Any() && !workout.IsCompleted && done < limit; done += TimeSpan.FromMilliseconds(100))
         {
-            await Pump(TimeSpan.FromMilliseconds(100), settleBeforeFirstStep: done == TimeSpan.Zero);
+            await Pump(TimeSpan.FromMilliseconds(100));
         }
 
         if (Plays(cueName).Any())
@@ -271,15 +255,8 @@ internal sealed class ExecutionTestRig
         throw new TimeoutException($"Cue '{cueName}' did not start within {limit} of virtual workout time.");
     }
 
-    /// <summary>Allows asynchronous control and playback continuations to complete between test actions.</summary>
-    public static async Task Settle()
-    {
-        for (var i = 0; i < 3; i++)
-        {
-            await Task.Delay(1);
-            await Task.Yield();
-        }
-    }
+    /// <summary>Waits until the engine, the audio scheduler and the player have finished reacting and only wait for virtual time or a new command.</summary>
+    public static Task Settle() => ThreadPoolIdle.WaitAsync();
 
     public IEnumerable<MockAudioPlayer.PlayedFragment> Plays(string name) => Player.Plays.Where(p => p.Key.Name == name);
 }

@@ -44,8 +44,16 @@ public sealed class VirtualAudioClock : TimeProvider
     /// <summary>Ticks per second of <see cref="GetTimestamp"/>; equal to <see cref="TimeSpan.TicksPerSecond"/> so one timestamp tick is one virtual tick.</summary>
     public override long TimestampFrequency => TimeSpan.TicksPerSecond;
 
+    /// <summary>Called on every read of the time, on the reading thread; lets a test act exactly while the code under test is deciding what to do next.</summary>
+    public Action? TimeRead { get; set; }
+
     /// <summary>Virtual monotonic timestamp, so <see cref="TimeProvider.GetElapsedTime(long)"/> follows <see cref="Advance"/> instead of the wall clock.</summary>
-    public override long GetTimestamp() => Elapsed.Ticks;
+    public override long GetTimestamp()
+    {
+        var now = Elapsed.Ticks;
+        TimeRead?.Invoke();
+        return now;
+    }
 
     /// <inheritdoc />
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
@@ -55,48 +63,51 @@ public sealed class VirtualAudioClock : TimeProvider
         return timer;
     }
 
-    /// <summary>Moves time forward, fires due timers earliest first, and returns the number of callbacks invoked.</summary>
+    /// <summary>
+    /// Moves time forward and lets everything a timer sets off finish before time moves on to the next timer, so work started by one timer sees
+    /// the exact time and can start the next timer within the same <paramref name="span"/>. Use it when asynchronous code reacts to the timers.
+    /// </summary>
+    public async Task AdvanceAsync(TimeSpan span)
+    {
+        await ThreadPoolIdle.WaitAsync();
+        var target = Elapsed + span;
+        while (FireNext(target))
+        {
+            await ThreadPoolIdle.WaitAsync();
+        }
+    }
+
+    /// <summary>Moves time forward, fires due timers earliest first without waiting for what they set off, and returns the number of callbacks invoked.</summary>
     public int Advance(TimeSpan span)
     {
-        TimeSpan target;
-        lock (_lock)
-        {
-            target = _elapsed + span;
-        }
-
+        var target = Elapsed + span;
         var firedCount = 0;
-        while (true)
+        while (FireNext(target))
         {
-            VirtualTimer? next;
-            Action? invokeCallback;
-            lock (_lock)
-            {
-                next = _timers.Where(t => t.Due <= target).OrderBy(t => t.Due).FirstOrDefault();
-                if (next is null)
-                {
-                    _elapsed = target;
-                    invokeCallback = null;
-                }
-                else
-                {
-                    _elapsed = next.Due > _elapsed ? next.Due : _elapsed;
-                    invokeCallback = next.RemoveFromScheduleAndGetCallback();
-                }
-            }
-
-            if (next is null)
-            {
-                break;
-            }
-
-            if (invokeCallback is not null)
-            {
-                invokeCallback();
-                firedCount++;
-            }
+            firedCount++;
         }
 
         return firedCount;
+    }
+
+    /// <summary>Moves to the earliest timer due by <paramref name="target"/> and fires it; without one moves to <paramref name="target"/> and returns false.</summary>
+    private bool FireNext(TimeSpan target)
+    {
+        Action invokeCallback;
+        lock (_lock)
+        {
+            if (_timers.Where(t => t.Due <= target).OrderBy(t => t.Due).FirstOrDefault() is not { } next)
+            {
+                _elapsed = target;
+                return false;
+            }
+
+            _elapsed = next.Due > _elapsed ? next.Due : _elapsed;
+            invokeCallback = next.RemoveFromScheduleAndGetCallback();
+        }
+
+        invokeCallback();
+        return true;
     }
 
     private sealed class VirtualTimer(VirtualAudioClock clock, TimerCallback callback, object? state) : ITimer
@@ -123,13 +134,9 @@ public sealed class VirtualAudioClock : TimeProvider
             }
         }
 
-        public Action? RemoveFromScheduleAndGetCallback()
+        public Action RemoveFromScheduleAndGetCallback()
         {
-            if (!clock._timers.Remove(this))
-            {
-                return null;
-            }
-
+            clock._timers.Remove(this);
             if (_period != Timeout.InfiniteTimeSpan && _period > TimeSpan.Zero)
             {
                 Due += _period;

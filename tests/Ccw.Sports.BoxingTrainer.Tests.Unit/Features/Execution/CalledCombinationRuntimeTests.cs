@@ -203,7 +203,7 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
     {
         var rig = new ExecutionTestRig();
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(
-            Plan(12, Call("a", 1), Call("b", 5), Call("c", 0.5, WorkoutPlanFixtures.RearLowKick())))), Limit);
+            Plan(11, Call("a", 1), Call("b", 5), Call("c", 0.5, WorkoutPlanFixtures.RearLowKick())))), Limit);
 
         Assert.That(Starts(rig, "right-low-kick"), Has.Count.EqualTo(2), "the short third call repeats only while it still fits");
         Assert.That(Starts(rig, "right-low-kick").Min(), Is.GreaterThan(Starts(rig, "jab").Min()));
@@ -222,7 +222,7 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
     public async Task IncompleteInitialFlow_KeepsConditioningAndFinisherWithoutRestartingEarlierCalls()
     {
         var rig = new ExecutionTestRig();
-        var plan = Plan(59, Call("a", 1, WorkoutPlanFixtures.RearLowKick()), LongCall("b"), Exercise(), Finisher());
+        var plan = Plan(58, Call("a", 1, WorkoutPlanFixtures.RearLowKick()), LongCall("b"), Exercise(), Finisher());
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
 
         var exercise = Starts(rig, "jumping-jacks").Single();
@@ -261,7 +261,7 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
     public async Task Pause_RepeatsInterruptedCall()
     {
         var rig = new ExecutionTestRig();
-        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(9, Call("a"), Call("b"))));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(8, Call("a"), Call("b"))));
         while (Starts(rig, "jab").Count == 0)
         {
             await rig.Pump(TimeSpan.FromMilliseconds(100));
@@ -485,7 +485,7 @@ public sealed class CalledCombinationSnapshotTests : CalledCombinationRuntimeTes
             await rig.Pump(TimeSpan.FromMilliseconds(100));
         }
 
-        await rig.Pump(TimeSpan.FromSeconds(1));
+        await rig.Pump(TimeSpan.FromMilliseconds(500));
         Assert.That(rig.Engine.Snapshot!.SpokenMove, Is.EqualTo(-1));
         await rig.PumpUntilDone(run, Limit);
     }

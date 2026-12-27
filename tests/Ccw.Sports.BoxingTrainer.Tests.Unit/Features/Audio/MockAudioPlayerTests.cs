@@ -49,7 +49,7 @@ public sealed class MockAudioPlayerTests
     }
 
     [Test]
-    public void PlayAsync_Cancelled_MarksPlayAndStopsActive()
+    public async Task PlayAsync_Cancelled_MarksPlayAndStopsActive()
     {
         var clock = new VirtualAudioClock();
         var manifest = Basic();
@@ -57,7 +57,8 @@ public sealed class MockAudioPlayerTests
         using var cts = new CancellationTokenSource();
 
         var task = player.PlayAsync(manifest, Technique("jab"), 1, cts.Token);
-        cts.Cancel();
+        await cts.CancelAsync();
+        await ThreadPoolIdle.WaitAsync();
 
         Assert.Multiple(() =>
         {

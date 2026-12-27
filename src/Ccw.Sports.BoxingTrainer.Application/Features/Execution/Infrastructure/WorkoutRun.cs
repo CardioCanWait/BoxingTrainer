@@ -223,6 +223,8 @@ internal sealed class WorkoutRun
         {
             _commandSpacing = commandSpacing;
             _voiceSpeedPercent = voiceSpeedPercent;
+            // A changed spacing moves the time the next command is due.
+            SignalWake();
         }
     }
 
@@ -1008,6 +1010,15 @@ internal sealed class WorkoutRun
 
     private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
+    /// <summary>Completes at the next state change; see <see cref="WaitStepAsync"/>.</summary>
+    private Task NextWake()
+    {
+        lock (_gate)
+        {
+            return _wake.Task;
+        }
+    }
+
     private void SignalWake()
     {
         var old = _wake;
@@ -1598,8 +1609,14 @@ internal sealed class WorkoutRun
     private async Task WaitPerformAsync(DrillPlan drill, TimeSpan perform, TimeSpan deadline)
     {
         var spoken = Elapsed;
-        while (!IsSkipRequested())
+        while (true)
         {
+            var wake = NextWake();
+            if (IsSkipRequested())
+            {
+                return;
+            }
+
             var (elapsed, pace) = Now();
             var due = spoken + CallWait(drill, perform, pace);
             due = due > deadline ? deadline : due;
@@ -1609,7 +1626,7 @@ internal sealed class WorkoutRun
             }
 
             var step = elapsed + CheckpointInterval;
-            await WaitStepAsync(step < due ? step : due, null);
+            await WaitStepAsync(wake, step < due ? step : due, null);
             await SaveCheckpointAsync(force: false);
         }
     }
@@ -1701,11 +1718,13 @@ internal sealed class WorkoutRun
         while (true)
         {
             _ct.ThrowIfCancellationRequested();
+            Task wake;
             TimeSpan now;
             TimeSpan due;
             bool skipped;
             lock (_gate)
             {
+                wake = _wake.Task;
                 skipped = _skipRequested;
                 now = _clock.Elapsed;
                 if (cueEnd is null && cue.IsCompleted)
@@ -1733,7 +1752,8 @@ internal sealed class WorkoutRun
                 return CommandWait.NextIsDue;
             }
 
-            await WaitStepAsync(now >= due ? null : due, cue);
+            // A cue that has ended would end every wait at once and keep this loop running without a pause until the next command is due.
+            await WaitStepAsync(wake, now >= due ? null : due, cueEnd is null ? cue : null);
             await SaveCheckpointAsync(force: false);
         }
     }
@@ -2157,27 +2177,32 @@ internal sealed class WorkoutRun
     private async Task WaitUntilAsync(TimeSpan target)
     {
         _ct.ThrowIfCancellationRequested();
-        while (Elapsed < target && !IsSkipRequested())
+        while (true)
         {
+            var wake = NextWake();
+            if (Elapsed >= target || IsSkipRequested())
+            {
+                return;
+            }
+
             var step = Elapsed + CheckpointInterval;
-            await WaitStepAsync(step < target ? step : target, null);
+            await WaitStepAsync(wake, step < target ? step : target, null);
             await SaveCheckpointAsync(force: false);
         }
     }
 
     /// <summary>
     /// One wait step: blocks while paused, then sleeps until the training clock reaches <paramref name="target"/>, the optional
-    /// <paramref name="alsoWaitFor"/> task finishes, or any state change wakes it. Callers loop and re-evaluate.
+    /// <paramref name="alsoWaitFor"/> task finishes, or any state change wakes it. Callers loop and re-evaluate. They take <paramref name="wake"/>
+    /// before they read the state they decide on, so a change made between that and this wait still ends it.
     /// </summary>
-    private async Task WaitStepAsync(TimeSpan? target, Task? alsoWaitFor)
+    private async Task WaitStepAsync(Task wake, TimeSpan? target, Task? alsoWaitFor)
     {
         _ct.ThrowIfCancellationRequested();
         await GateAsync(_ct);
-        Task wake;
         TimeSpan remaining = Timeout.InfiniteTimeSpan;
         lock (_gate)
         {
-            wake = _wake.Task;
             if (target is { } t)
             {
                 remaining = t - _clock.Elapsed;
