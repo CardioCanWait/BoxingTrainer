@@ -393,7 +393,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
                 {
                     return AudioCueResult.Of(AudioCueOutcome.Cancelled);
                 }
-                catch
+                catch (Exception ex) when (ex is not AudioInterruptedException)
                 {
                     // A missing optional effect must not suppress the spoken workout instruction that follows it.
                 }

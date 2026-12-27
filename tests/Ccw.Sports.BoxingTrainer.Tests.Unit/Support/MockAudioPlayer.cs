@@ -1,5 +1,4 @@
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
-using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Support;

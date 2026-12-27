@@ -87,6 +87,42 @@ public sealed class AudioInstructionServiceTests
     }
 
     [Test]
+    public async Task EffectCue_InterruptionFailsTheAnnouncementWithoutStartingSpeech()
+    {
+        _player.EffectFailure = new AudioInterruptedException("audio focus lost");
+        var cue = _service.Handle(new EnqueueAudioCueCommand([Technique("jab")], PlayCombinationChangeEffect: true), CancellationToken.None);
+        var result = await Done(cue);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Outcome, Is.EqualTo(AudioCueOutcome.Failed));
+            Assert.That(_player.Plays, Is.Empty);
+            Assert.That(_player.Waiting, Is.Null);
+        });
+    }
+
+    [Test]
+    public void EveryAudioEffect_HasDurationAndBundledAsset()
+    {
+        var repositoryRoot = new DirectoryInfo(AppContext.BaseDirectory);
+        while (repositoryRoot is not null && !Directory.Exists(Path.Combine(repositoryRoot.FullName, "src", "Ccw.Sports.BoxingTrainer.Maui")))
+        {
+            repositoryRoot = repositoryRoot.Parent;
+        }
+
+        Assert.That(repositoryRoot, Is.Not.Null, "the unit test output is nested under the repository root");
+        foreach (var effect in Enum.GetValues<AudioEffectCue>())
+        {
+            var asset = Path.Combine(repositoryRoot!.FullName, "src", "Ccw.Sports.BoxingTrainer.Maui", "Resources", "Raw", PureAudioEffect.FileName(effect));
+            Assert.Multiple(() =>
+            {
+                Assert.That(PureAudioEffect.Duration(effect), Is.GreaterThan(TimeSpan.Zero), effect.ToString());
+                Assert.That(File.Exists(asset), Is.True, asset);
+            });
+        }
+    }
+
+    [Test]
     public async Task EffectCue_CancelledDuringPlayback_DoesNotStartTheSpokenCue()
     {
         _player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;

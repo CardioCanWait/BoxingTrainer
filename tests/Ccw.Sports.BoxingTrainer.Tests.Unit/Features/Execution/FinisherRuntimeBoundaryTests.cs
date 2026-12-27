@@ -57,19 +57,19 @@ public sealed class FinisherRuntimeBoundaryTests
         // Longer recordings leave a tight final window for the effect and the next complete call.
         var rig = new ExecutionTestRig(new Dictionary<string, int>
         {
-            ["jab"] = 1_500,
-            ["cross"] = 1_500,
-            ["right-low-kick"] = 1_500,
+            ["jab"] = 2_000,
+            ["cross"] = 2_000,
+            ["right-low-kick"] = 2_000,
         });
         // The one-second-shorter round keeps the last-call boundary under test after its extra lead-in.
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(39, Call("a"), Finisher()))), Limit, TimeSpan.FromMilliseconds(10));
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(38, Call("a"), Finisher()))), Limit, TimeSpan.FromMilliseconds(10));
         return rig;
     }
 
     private static async Task<BoundaryResult> MeasureBoundaryAsync(ExecutionTestRig rig)
     {
         var finisherAnnouncement = TimeSpan.FromSeconds(rig.Plays("finisher").Single().Start.TotalSeconds);
-        var roundEnd = TimeSpan.FromSeconds(rig.Player.Plays.First(p => p.Key.Name is "round-start" or "round-middle-go" or "round-middle-next" or "last-round" || p.Key.Name.StartsWith("round-number-", StringComparison.Ordinal)).Start.TotalSeconds + 39);
+        var roundEnd = TimeSpan.FromSeconds(rig.Player.Plays.First(p => p.Key.Name is "round-start" or "round-middle-go" or "round-middle-next" or "last-round" || p.Key.Name.StartsWith("round-number-", StringComparison.Ordinal)).Start.TotalSeconds + 38);
         var jabs = rig.Plays("jab").Where(p => p.Start >= finisherAnnouncement).ToArray();
         var crosses = rig.Plays("cross").Where(p => p.Start >= finisherAnnouncement).ToArray();
         var kicks = rig.Plays("right-low-kick").Where(p => p.Start >= finisherAnnouncement).ToArray();
@@ -78,7 +78,7 @@ public sealed class FinisherRuntimeBoundaryTests
         var perform = PureCommandSchedule.CombinationPerformWait(
             [TechniqueCatalog.Default.Get("jab"), TechniqueCatalog.Default.Get("cross"), TechniqueCatalog.Default.Get("rear-low-kick")],
             SkillLevel.Beginner, PerformanceTimeMultiplier.DefaultPercent, 100);
-        var nextCallOpportunity = lastKickEnd + perform + EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        var nextCallOpportunity = lastKickEnd + perform;
         var availableForAnotherCall = roundEnd - (nextCallOpportunity + perform);
         var speed = PureSpeechSpeed.Commands(100);
         var actualTwoMoveSpeech = crosses[^1].End!.Value - jabs[^1].Start;

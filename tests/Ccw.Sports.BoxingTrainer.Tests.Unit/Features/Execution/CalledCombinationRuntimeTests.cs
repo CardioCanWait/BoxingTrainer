@@ -85,18 +85,27 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
     {
         var rig = new ExecutionTestRig();
         rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
-        var plan = Plan(8,
+        var plan = Plan(18,
             Call("short", 1, WorkoutPlanFixtures.Jab()),
-            Call("long", 1, WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()));
+            Call("long", 1, WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()),
+            Call("complex", 1, WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(), WorkoutPlanFixtures.RearLowKick()),
+            Call("after-complex", 1, WorkoutPlanFixtures.Jab()));
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit, TimeSpan.FromMilliseconds(10));
 
         var firstTechniques = rig.Plays("jab").ToArray();
+        var crosses = rig.Plays("cross").ToArray();
+        var kicks = rig.Plays("right-low-kick").ToArray();
         var effects = rig.Player.Effects.ToArray();
+        var postComplexJabs = kicks.Length == 0 ? [] : firstTechniques.Where(jab => jab.Start > kicks[0].End!.Value).ToArray();
         Assert.Multiple(() =>
         {
-            Assert.That(firstTechniques, Is.Not.Empty);
+            Assert.That(firstTechniques, Has.Length.GreaterThanOrEqualTo(4), "the single, two-move, complex and post-complex combinations each start");
+            Assert.That(crosses, Has.Length.GreaterThanOrEqualTo(2), "the two-move and complex combinations contain a cross");
+            Assert.That(kicks, Is.Not.Empty, "the complex combination contains its third technique");
+            Assert.That(postComplexJabs, Is.Not.Empty, "a new combination starts after the complex call");
             Assert.That(effects, Has.Length.EqualTo(firstTechniques.Length), "one effect is played per newly announced combination");
             Assert.That(effects.Zip(firstTechniques).All(pair => pair.First.End is { } end && end <= pair.Second.Start), Is.True, "each effect finishes before the coach begins the combination");
+            Assert.That(kicks.Length == 0 || effects.Any(effect => effect.Start >= kicks[0].End!.Value && effect.End is { } effectEnd && effectEnd <= postComplexJabs[0].Start), Is.True, "the next combination after the complex call gets its own effect");
             Assert.That(rig.Player.OverlapDetected, Is.False);
         });
     }
