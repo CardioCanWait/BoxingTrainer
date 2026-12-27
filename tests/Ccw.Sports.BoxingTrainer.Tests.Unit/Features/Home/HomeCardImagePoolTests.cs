@@ -22,9 +22,10 @@ public sealed class HomeCardImagePoolTests
         Assert.That(pool, Is.EquivalentTo(new[]
         {
             "home_goal_technique.jpg", "home_goal_high_intensity.jpg", "home_goal_oxygen.jpg", "home_goal_coordination.jpg",
-            "home_athlete_young_black_male.jpg", "home_athlete_older_white_male.jpg", "home_athlete_black_female.jpg", "home_athlete_white_female.jpg",
+            "home_athlete_young_black_male.jpg", "home_athlete_older_white_male.jpg", "home_athlete_black_female_long_guard.jpg", "home_athlete_white_female.jpg",
         }));
         Assert.That(selected.Distinct(StringComparer.Ordinal).Count(), Is.EqualTo(5));
+        Assert.That(File.Exists(Path.Combine(imageDirectory, "home_athlete_black_female.jpg")), Is.False);
         Assert.That(pool.Select(image => Path.Combine(imageDirectory, image)).All(File.Exists), Is.True);
         foreach (var targetFramework in new[] { "net10.0", "net10.0-ios", "net10.0-android" })
         {
