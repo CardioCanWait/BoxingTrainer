@@ -18,8 +18,13 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     private readonly string _logCategory;
     private readonly string _logAction;
     private readonly string _saveFailureMessage;
+    private readonly Func<int, int, int> _toEffectiveValue;
+    private readonly Func<int, int, int, int> _toSavedValue;
+    private readonly int _minimumSavedValue;
+    private readonly int _maximumSavedValue;
     private int _value;
     private double _sliderPosition;
+    private bool _updatingFromPace;
 
     /// <summary>Loads the saved value once; later slider changes use the same delegates.</summary>
     /// <param name="load">Reads the saved value.</param>
@@ -29,7 +34,9 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     /// <param name="logCategory">Log category of the setting.</param>
     /// <param name="logAction">Name of the user action logged with the new value.</param>
     /// <param name="saveFailureMessage">Message logged when saving fails.</param>
-    protected SteppedSliderSettingViewModel(Func<int> load, Func<int, int> normalize, Func<int, int> save, IAppLogger logger, string logCategory, string logAction, string saveFailureMessage)
+    protected SteppedSliderSettingViewModel(Func<int> load, Func<int, int> normalize, Func<int, int> save, IAppLogger logger,
+        string logCategory, string logAction, string saveFailureMessage, Func<int, int, int>? toEffectiveValue = null,
+        Func<int, int, int, int>? toSavedValue = null, int minimumSavedValue = 0, int maximumSavedValue = int.MaxValue)
     {
         _load = load;
         _normalize = normalize;
@@ -38,8 +45,12 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
         _logCategory = logCategory;
         _logAction = logAction;
         _saveFailureMessage = saveFailureMessage;
+        _toEffectiveValue = toEffectiveValue ?? ((value, _) => value);
+        _toSavedValue = toSavedValue ?? ((value, _, _) => value);
+        _minimumSavedValue = minimumSavedValue;
+        _maximumSavedValue = maximumSavedValue;
         _value = load();
-        _sliderPosition = _value;
+        _sliderPosition = _toEffectiveValue(_value, PacePercent);
     }
 
     [ObservableProperty]
@@ -51,13 +62,21 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
         get => _sliderPosition;
         set
         {
+            if (_updatingFromPace)
+            {
+                // MAUI can write back a value coerced against the old thumb position while a pace update changes
+                // the slider bounds. SetPace publishes the correct effective thumb after both bounds are applied.
+                return;
+            }
+
             if (Math.Abs(value - _sliderPosition) > double.Epsilon)
             {
                 _sliderPosition = value;
                 OnPropertyChanged();
             }
 
-            var normalized = _normalize((int)Math.Round(value, MidpointRounding.AwayFromZero));
+            var effective = (int)Math.Round(value, MidpointRounding.AwayFromZero);
+            var normalized = _normalize(_toSavedValue(effective, PacePercent, _value));
             if (normalized == _value)
             {
                 return;
@@ -74,7 +93,7 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
             {
                 _logger.Error(_logCategory, _saveFailureMessage, exception);
                 HasSaveFailed = true;
-                _sliderPosition = _value;
+                _sliderPosition = _toEffectiveValue(_value, PacePercent);
                 NotifyValueProperties();
                 OnPropertyChanged(nameof(SliderPosition));
             }
@@ -87,8 +106,30 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     /// <summary>Refreshes the playback preview without changing the saved slider position.</summary>
     internal void SetPace(int pacePercent)
     {
+        if (PacePercent == pacePercent)
+        {
+            return;
+        }
+
+        var oldMinimum = MinimumEffectivePercent;
+        var oldMaximum = MaximumEffectivePercent;
         PacePercent = pacePercent;
-        NotifyValueProperties();
+        _updatingFromPace = true;
+        try
+        {
+            var newMinimum = MinimumEffectivePercent;
+            var newMaximum = MaximumEffectivePercent;
+            // Keep the bound pair valid even when consecutive pace values produce disjoint ranges.
+            var minimumFirst = newMaximum < oldMinimum || newMinimum < oldMinimum;
+            NotifyRangeProperties(minimumFirst);
+            _sliderPosition = _toEffectiveValue(_value, PacePercent);
+            NotifyValueProperties();
+            OnPropertyChanged(nameof(SliderPosition));
+        }
+        finally
+        {
+            _updatingFromPace = false;
+        }
     }
 
     protected string Preview(string format, double effective)
@@ -100,19 +141,37 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     /// <summary>The saved value, rounded to the supported steps.</summary>
     protected int Value => _value;
 
+    /// <summary>The effective slider value represented by the nearest saved step at the current pace.</summary>
+    protected double NormalizedEffectiveSliderPosition
+    {
+        get
+        {
+            var requested = (int)Math.Round(_sliderPosition, MidpointRounding.AwayFromZero);
+            var saved = _normalize(_toSavedValue(requested, PacePercent, _value));
+            return _toEffectiveValue(saved, PacePercent);
+        }
+    }
+
+    /// <summary>Minimum and maximum effective values corresponding to the saved setting's supported bounds.</summary>
+    protected int MinimumEffectivePercent => _toEffectiveValue(_minimumSavedValue, PacePercent);
+    protected int MaximumEffectivePercent => _toEffectiveValue(_maximumSavedValue, PacePercent);
+
     /// <summary>Raises change notifications for the value and description properties the concrete setting exposes.</summary>
     protected abstract void NotifyValueProperties();
+
+    /// <summary>Notifies pace-dependent bounds in an order that keeps the bound pair valid in a bound slider.</summary>
+    protected abstract void NotifyRangeProperties(bool minimumFirst);
 
     /// <summary>Reloads the saved value; the concrete view model exposes it as its <c>LoadCommand</c> for the settings page that opens.</summary>
     protected void Reload()
     {
         HasSaveFailed = false;
         _value = _load();
-        _sliderPosition = _value;
+        _sliderPosition = _toEffectiveValue(_value, PacePercent);
         NotifyValueProperties();
         OnPropertyChanged(nameof(SliderPosition));
     }
 
     /// <summary>Snaps the slider thumb to the last successfully saved step; the concrete view model exposes it as its <c>SnapCommand</c>.</summary>
-    protected void SnapToSaved() => SliderPosition = _value;
+    protected void SnapToSaved() => SliderPosition = _toEffectiveValue(_value, PacePercent);
 }

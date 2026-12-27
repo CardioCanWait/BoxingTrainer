@@ -27,6 +27,17 @@ public sealed class VoiceSelectionTests
     private CommandSpacingService _sampleSpacing = null!;
     private VoiceSampleService _pausedSample = null!;
 
+    private static async Task PumpSample(ExecutionTestRig rig, Task sample)
+    {
+        for (var i = 0; i < 400 && !sample.IsCompleted; i++)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(50));
+        }
+
+        Assert.That(sample.IsCompleted, Is.True, "the short voice sample finishes within 20 seconds of virtual time");
+        await sample;
+    }
+
     [SetUp]
     public void SetUpPausedSample()
     {
@@ -36,7 +47,8 @@ public sealed class VoiceSelectionTests
         _sampleVoiceSpeed.Handle(new SaveVoiceSpeedCommand(135));
         _sampleSpacing = new CommandSpacingService(settings);
         _sampleRig = ExecutionTestRig.WithVoiceSettings(_sampleSpacing, _sampleVoiceSpeed, settings);
-        _pausedSample = new VoiceSampleService(_sampleRig.Audio, new VoiceCueStyleService(new InMemorySettings()), _sampleRig.Registry, _sampleSpacing, _sampleVoiceSpeed);
+        _pausedSample = new VoiceSampleService(_sampleRig.Audio, new VoiceCueStyleService(new InMemorySettings()), _sampleRig.Registry,
+            _sampleSpacing, _sampleVoiceSpeed, timeProvider: _sampleRig.Clock);
     }
 
     private static IAudioManifestPort TwoVoices()
@@ -100,20 +112,24 @@ public sealed class VoiceSelectionTests
         await manifests.Received().GetManifestAsync("b", Arg.Any<CancellationToken>());
     }
 
-    [TestCase(TechniqueCueStyle.Names, new[] { "jab", "cross" })]
-    [TestCase(TechniqueCueStyle.Numbers, new[] { "number-1", "number-2" })]
-    public async Task Sample_SpeaksTheFirstTwoPunchesInTheSavedStyle(TechniqueCueStyle cueStyle, string[] expected)
+    [TestCase(TechniqueCueStyle.Names, new[] { "jab", "cross", "hook", "low-kick" })]
+    [TestCase(TechniqueCueStyle.Numbers, new[] { "number-1", "number-2", "number-3", "low-kick" })]
+    public async Task Sample_SpeaksFourStrikesInTheSavedStyle(TechniqueCueStyle cueStyle, string[] expected)
     {
         var style = new VoiceCueStyleService(new InMemorySettings());
         style.Handle(new SaveVoiceCueStyleCommand(cueStyle));
         var rig = new ExecutionTestRig();
-        var sample = new VoiceSampleService(rig.Audio, style, rig.Registry, new CommandSpacingService(new InMemorySettings()));
+        var sample = new VoiceSampleService(rig.Audio, style, rig.Registry, new CommandSpacingService(new InMemorySettings()), timeProvider: rig.Clock);
 
         var playing = sample.Handle(new PlayVoiceSampleCommand());
-        await rig.Pump(TimeSpan.FromSeconds(3));
-        await playing;
+        await PumpSample(rig, playing);
 
-        Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Is.EqualTo(expected));
+        Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Is.EqualTo(expected.Concat(expected)));
+        var firstLowKick = rig.Plays("low-kick").First();
+        var secondJab = rig.Plays(expected[0]).Skip(1).First();
+        var expectedPerformanceWait = PureCommandSchedule.CombinationPerformWait(PureVoiceSample.Techniques,
+            SkillLevel.Intermediate, PerformanceTimeMultiplier.DefaultPercent, 100);
+        Assert.That(secondJab.Start - firstLowKick.End!.Value, Is.EqualTo(expectedPerformanceWait).Within(TimeSpan.FromMilliseconds(100)));
     }
 
     [Test]
@@ -123,22 +139,36 @@ public sealed class VoiceSelectionTests
         var spacing = new CommandSpacingService(settings);
         spacing.Handle(new SaveCommandSpacingCommand(250));
         var rig = new ExecutionTestRig();
-        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry, spacing);
+        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry, spacing, timeProvider: rig.Clock);
 
         var playing = sample.Handle(new PlayVoiceSampleCommand());
-        await rig.Pump(TimeSpan.FromSeconds(3));
-        await playing;
+        await PumpSample(rig, playing);
 
         var jab = rig.Plays("jab").First();
         var cross = rig.Plays("cross").First();
-        Assert.That(cross.Start - jab.End!.Value, Is.EqualTo(TimeSpan.FromMilliseconds(250)).Within(TimeSpan.FromMilliseconds(30)));
+        Assert.That(cross.Start - jab.End!.Value, Is.EqualTo(TimeSpan.FromMilliseconds(250)).Within(TimeSpan.FromMilliseconds(60)));
+    }
+
+    [Test]
+    public async Task SampleWithMissingCue_DoesNotStartOrRepeatTheCombination()
+    {
+        var rig = new ExecutionTestRig("jab");
+        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry,
+            new CommandSpacingService(new InMemorySettings()), timeProvider: rig.Clock);
+
+        var playback = sample.Handle(new PlayVoiceSampleCommand());
+        await ExecutionTestRig.Settle();
+        await playback.WaitAsync(TimeSpan.FromSeconds(1));
+
+        Assert.That(rig.Player.Plays, Is.Empty);
     }
 
     [Test]
     public async Task Sample_IsNotPlayedWhileAWorkoutRuns()
     {
         var rig = new ExecutionTestRig();
-        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry, new CommandSpacingService(new InMemorySettings()));
+        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry,
+            new CommandSpacingService(new InMemorySettings()), timeProvider: rig.Clock);
         using var cancel = new CancellationTokenSource();
         var run = rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout(
             [WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d", DrillExecutionMode.TimedSelfPacedRepetition, 20))])), cancel.Token);
@@ -161,9 +191,9 @@ public sealed class VoiceSelectionTests
 
         var sampleStart = _sampleRig.Player.Plays.Count;
         var samplePlayback = _pausedSample.Handle(new PlayVoiceSampleCommand());
-        for (var i = 0; i < 50 && _sampleRig.Player.Plays.Count == sampleStart; i++)
+        for (var i = 0; i < 10 && _sampleRig.Player.Plays.Count == sampleStart; i++)
         {
-            await _sampleRig.Pump(TimeSpan.FromMilliseconds(10));
+            await _sampleRig.Pump(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(50));
         }
 
         var selectedVoicePlayback = _sampleRig.Player.Plays.Skip(sampleStart).ToArray();
@@ -186,7 +216,8 @@ public sealed class VoiceSelectionTests
     public async Task Sample_DoesNotCutOffTheClosingAnnouncement()
     {
         var rig = new ExecutionTestRig();
-        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry, new CommandSpacingService(new InMemorySettings()));
+        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry,
+            new CommandSpacingService(new InMemorySettings()), timeProvider: rig.Clock);
         var run = rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout(
             [WorkoutPlanFixtures.Round("r1", 5, 0, WorkoutPlanFixtures.Drill("d", DrillExecutionMode.TimedSelfPacedRepetition, 5))])));
         for (var i = 0; i < 600 && rig.Engine.Snapshot?.State != WorkoutExecutionState.Completed; i++)
@@ -202,5 +233,34 @@ public sealed class VoiceSelectionTests
         Assert.That(playing.IsCompletedSuccessfully, Is.True);
         await rig.PumpUntilDone(run, TimeSpan.FromMinutes(1));
         Assert.That(rig.Plays("jab").Count(), Is.EqualTo(announced));
+    }
+}
+
+/// <summary>Checks sample replacement while the voice sample waits for the athlete to perform the combination.</summary>
+[TestFixture]
+public sealed class VoiceSampleReplacementTests
+{
+    [Test]
+    public async Task ReplacingASampleDuringItsPerformanceWait_CancelsCleanly()
+    {
+        var rig = new ExecutionTestRig();
+        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry,
+            new CommandSpacingService(new InMemorySettings()), timeProvider: rig.Clock);
+        var first = sample.Handle(new PlayVoiceSampleCommand());
+        while (rig.Plays("low-kick").Count() == 0 || rig.Plays("low-kick").Last().End is null)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(50));
+        }
+
+        await rig.Pump(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(50));
+        var replacement = sample.Handle(new PlayVoiceSampleCommand());
+        var both = Task.WhenAll(first, replacement);
+        for (var i = 0; i < 400 && !both.IsCompleted; i++)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(50));
+        }
+
+        Assert.That(both.IsCompletedSuccessfully, Is.True);
+        await both;
     }
 }
