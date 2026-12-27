@@ -20,7 +20,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// One execution of a <see cref="WorkoutPlan"/>. It walks the blocks of the plan on a <see cref="TrainingClock"/>: the
 /// round length is fixed on that clock, drills run inside it, spoken commands go through <see cref="AudioInstructionService"/>
 /// one cue at a time with the user's saved added pause between commands, and the exercise countdown of a drill with an opening announcement starts only when that announcement
-/// has finished. A called combination is spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
+/// has finished. A called combination is preceded by its app-owned transition effect, spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
 /// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
 /// a whole call fits; while a call is being said the snapshot names the move. Every line is spoken in the tone <see cref="PureCoachTone"/> gives it for the part of the training that is running. Exercises of thirty or twenty seconds are announced and counted down. A round exercise is started only when it gets all its time, and the calls of a round leave room for the exercises still to come. Every warm-up and cool-down exercise has a fixed slot of its own length in the block: its announcement is spoken inside it and its time calls count to the end of the slot, so the block lasts exactly its planned length. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
 /// start just ahead of them) and scheduled time calls; an exercise leaves out a countdown call that the round makes itself before the exercise is over. While the explanation switch is on, a warm-up exercise of a workout that calls combinations carries up to two parts of the talk about how the workout works (<see cref="WarmUpExplanation"/>) and ends with "almost there" instead of its time calls. Every rest is announced, with rotating wordings. A series of Slower or Faster taps is confirmed out loud once. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>.
@@ -1419,7 +1419,7 @@ internal sealed class WorkoutRun
             // While the call waited its turn other speech may have used up the time, and the user may have changed the pace or switched between names and numbers:
             // all of it is checked again as it starts, and a dropped call is re-decided.
             var allowed = perform;
-            var (result, pausedMeanwhile) = await SpeakCallAsync(words, SpacingAt(pace), CommandSpeed(pace), () => CueStyle == style && Now().Pace == pace && Fits(speech, drill, allowed, deadline));
+            var (result, pausedMeanwhile) = await SpeakCallAsync(words, SpacingAt(pace), CommandSpeed(pace), () => CueStyle == style && Now().Pace == pace && !IsSkipRequested() && Fits(speech, drill, allowed, deadline));
             if (result.Outcome == AudioCueOutcome.Dropped || (result.Outcome == AudioCueOutcome.Cancelled && pausedMeanwhile))
             {
                 continue;
@@ -1594,7 +1594,7 @@ internal sealed class WorkoutRun
     private bool Fits(TimeSpan speech, DrillPlan drill, TimeSpan perform, TimeSpan deadline)
     {
         var (elapsed, pace) = Now();
-        return elapsed + speech + CallWait(drill, perform, pace) <= deadline;
+        return elapsed + EnqueueAudioCueCommand.CombinationChangeEffectDuration + speech + CallWait(drill, perform, pace) <= deadline;
     }
 
     /// <summary>Whether a drill can still start before <paramref name="deadline"/>: there is time left and its opening announcement, if any, ends in it.</summary>
@@ -2018,13 +2018,18 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Queues a cue unless the workout is paused, in which case it is reported as cancelled without reaching the audio scheduler.</summary>
-    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay, TimeSpan fragmentGap = default, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null, double? speed = null, CancellationToken? cancellationToken = null)
+    private Task<AudioCueResult> Enqueue(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan? maxStartDelay, TimeSpan fragmentGap = default, Func<bool>? startCondition = null, Action<int>? fragmentStarted = null, double? speed = null, CancellationToken? cancellationToken = null, bool prependCombinationEffect = false)
     {
         lock (_gate)
         {
-            return _state == WorkoutExecutionState.Paused
-                ? Task.FromResult(AudioCueResult.Of(AudioCueOutcome.Cancelled))
-                : _audio.Handle(new EnqueueAudioCueCommand(fragments, priority, maxStartDelay, fragmentGap, startCondition, fragmentStarted, speed ?? PureSpeechSpeed.OtherCues(VoiceSpeedPercent)), cancellationToken ?? _ct);
+            if (_state == WorkoutExecutionState.Paused)
+            {
+                return Task.FromResult(AudioCueResult.Of(AudioCueOutcome.Cancelled));
+            }
+
+            var command = new EnqueueAudioCueCommand(fragments, priority, maxStartDelay, fragmentGap, startCondition, fragmentStarted,
+                speed ?? PureSpeechSpeed.OtherCues(VoiceSpeedPercent), prependCombinationEffect);
+            return _audio.Handle(command, cancellationToken ?? _ct);
         }
     }
 
@@ -2056,7 +2061,7 @@ internal sealed class WorkoutRun
 
         try
         {
-            return await SpeakOnceAsync(moves, AudioCuePriority.Normal, moveGap, startCondition, move => ShowSpokenMove(drill, move, moves.Count), speed);
+            return await SpeakOnceAsync(moves, AudioCuePriority.Normal, moveGap, startCondition, move => ShowSpokenMove(drill, move, moves.Count), speed, prependCombinationEffect: true);
         }
         finally
         {
@@ -2089,7 +2094,7 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Speaks a cue once, waiting first for a pending resume, and reports whether a pause happened while it was queued or spoken.</summary>
-    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null, Func<int, WorkoutExecutionSnapshot?>? fragmentStarted = null, double? speed = null, CancellationToken? cancellationToken = null)
+    private async Task<(AudioCueResult Result, bool PausedMeanwhile)> SpeakOnceAsync(IReadOnlyList<AudioFragmentKey> fragments, AudioCuePriority priority, TimeSpan fragmentGap, Func<bool>? startCondition = null, Func<int, WorkoutExecutionSnapshot?>? fragmentStarted = null, double? speed = null, CancellationToken? cancellationToken = null, bool prependCombinationEffect = false)
     {
         _ct.ThrowIfCancellationRequested();
         var cueCancellation = cancellationToken ?? _ct;
@@ -2133,7 +2138,7 @@ internal sealed class WorkoutRun
             try
             {
                 pausesBefore = _pauseCount;
-                cue = Enqueue(fragments, priority, null, fragmentGap, startCondition, callback, speed, cueCancellation);
+                cue = Enqueue(fragments, priority, null, fragmentGap, startCondition, callback, speed, cueCancellation, prependCombinationEffect);
             }
             finally
             {

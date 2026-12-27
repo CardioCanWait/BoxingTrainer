@@ -3,6 +3,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Support;
 using NSubstitute;
@@ -64,6 +65,59 @@ public sealed class AudioInstructionServiceTests
             Assert.That(result.Outcome, Is.EqualTo(AudioCueOutcome.Played));
             Assert.That(_player.Plays.Select(p => (p.Key.Name, p.Start)), Is.EqualTo(new[] { ("jab", Ms(0)), ("cross", Ms(400)) }));
             Assert.That(_player.Plays.All(p => p.VoiceId == "test-voice"), Is.True);
+        });
+    }
+
+    [Test]
+    public async Task EffectCue_IsSerializedBeforeTheFollowingSpokenCue()
+    {
+        _player.EffectDuration = PureAudioEffect.Duration(AudioEffectCue.CombinationChange);
+        var cue = _service.Handle(new EnqueueAudioCueCommand([Technique("jab")], PlayCombinationChangeEffect: true), CancellationToken.None);
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(2));
+        var result = await Done(cue);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Outcome, Is.EqualTo(AudioCueOutcome.Played));
+            Assert.That(_player.Effects, Has.Count.EqualTo(1));
+            Assert.That(_player.Effects[0].Cue, Is.EqualTo(AudioEffectCue.CombinationChange));
+            Assert.That(_player.Effects[0].End, Is.LessThanOrEqualTo(_player.Plays.Single().Start));
+            Assert.That(_player.OverlapDetected, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task EffectCue_CancelledDuringPlayback_DoesNotStartTheSpokenCue()
+    {
+        _player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        using var cts = new CancellationTokenSource();
+        var cue = _service.Handle(new EnqueueAudioCueCommand([Technique("jab")], PlayCombinationChangeEffect: true), cts.Token);
+        await ThreadPoolIdle.WaitAsync();
+        await _clock.AdvanceAsync(Ms(100));
+        await cts.CancelAsync();
+        var result = await Done(cue);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Outcome, Is.EqualTo(AudioCueOutcome.Cancelled));
+            Assert.That(_player.Effects.Single().Cancelled, Is.True);
+            Assert.That(_player.Plays, Is.Empty);
+            Assert.That(_player.Waiting, Is.Null);
+        });
+    }
+
+    [Test]
+    public async Task FailedEffectCue_DoesNotBlockTheNextSpokenCue()
+    {
+        _player.EffectFailure = new InvalidOperationException("effect unavailable");
+        var cue = _service.Handle(new EnqueueAudioCueCommand([Technique("jab")], PlayCombinationChangeEffect: true), CancellationToken.None);
+        await _clock.AdvanceAsync(TimeSpan.FromSeconds(2));
+        var result = await Done(cue);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(result.Outcome, Is.EqualTo(AudioCueOutcome.Played));
+            Assert.That(_player.Plays, Has.Count.EqualTo(1));
         });
     }
 

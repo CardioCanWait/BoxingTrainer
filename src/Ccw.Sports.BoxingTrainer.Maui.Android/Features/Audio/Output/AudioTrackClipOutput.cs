@@ -1,6 +1,8 @@
 using Android.Content;
+using Android.Content.Res;
 using Android.Media;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
 namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio.Output;
 
@@ -16,6 +18,14 @@ internal sealed class AudioTrackClipOutput(Context context, AudioAttributes attr
     public Clip Load(string assetFolder, AudioFragmentKey key)
     {
         var source = AndroidVoicePackSource.Open(context, assetFolder, key);
+        return Load(source);
+    }
+
+    /// <summary>Gets a bundled app effect ready without making a sound.</summary>
+    public Clip LoadBundledEffect(AudioEffectCue cue) => Load(context.Assets!.OpenFd(PureAudioEffect.FileName(cue)));
+
+    private Clip Load(AssetFileDescriptor source)
+    {
         var sound = Task.Run(() =>
         {
             using (source)

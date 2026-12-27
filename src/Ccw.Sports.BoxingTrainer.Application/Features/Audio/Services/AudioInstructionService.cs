@@ -9,8 +9,8 @@ using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 
 /// <summary>
-/// The audio instruction scheduler. The workout engine hands it cues (lists of semantic fragments) and it speaks them
-/// through <see cref="IAudioPlayerPort"/> strictly one fragment at a time, so cues can never overlap whatever the
+/// The audio instruction scheduler. The workout engine hands it cues (lists of semantic fragments, optionally preceded by a bundled effect) and it plays them
+/// through <see cref="IAudioPlayerPort"/> one cue at a time, so cues can never overlap whatever the
 /// timing of the requests. Waiting cues are ordered by priority then arrival, a short gap separates consecutive cues,
 /// and cues that waited longer than their maximum start delay are dropped instead of being spoken late. For each cue it
 /// fetches from <see cref="IAudioManifestPort"/> the manifest of the voice chosen in <see cref="VoiceSelectionService"/> and that of the default voice (the first
@@ -38,7 +38,10 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
     private readonly GenerationRandom _takes = new(unchecked((int)timeProvider.GetUtcNow().Ticks));
 
     /// <summary>Queues a cue and completes when it has been spoken, dropped, cancelled or has failed.</summary>
-    public Task<AudioCueResult> Handle(EnqueueAudioCueCommand command, CancellationToken cancellationToken)
+    public Task<AudioCueResult> Handle(EnqueueAudioCueCommand command, CancellationToken cancellationToken) =>
+        Enqueue(command, command?.PlayCombinationChangeEffect == true ? AudioEffectCue.CombinationChange : null, cancellationToken);
+
+    private Task<AudioCueResult> Enqueue(EnqueueAudioCueCommand command, AudioEffectCue? effect, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Fragments);
@@ -72,7 +75,7 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
             return Task.FromResult(AudioCueResult.Of(AudioCueOutcome.Cancelled));
         }
 
-        var cue = new PendingCue(command, timeProvider.GetTimestamp());
+        var cue = new PendingCue(command, effect, timeProvider.GetTimestamp());
         cue.CancellationRegistration = cancellationToken.Register(() => OnCallerCancelled(cue));
         var startDrain = false;
         lock (_gate)
@@ -377,6 +380,25 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
             }
 
             var next = Resolve(voice, cue.Command.Fragments[0]);
+            if (cue.Effect is { } effect)
+            {
+                prepared = true;
+                player.Prepare(next.Manifest, next.Fragment);
+                playbackStarted = true;
+                try
+                {
+                    await player.PlayEffectAsync(effect, cue.PlaybackToken);
+                }
+                catch (OperationCanceledException) when (cue.PlaybackToken.IsCancellationRequested)
+                {
+                    return AudioCueResult.Of(AudioCueOutcome.Cancelled);
+                }
+                catch
+                {
+                    // A missing optional effect must not suppress the spoken workout instruction that follows it.
+                }
+            }
+
             for (var position = 0; position < cue.Command.Fragments.Count; position++)
             {
                 var (manifest, fragment, timing) = next;
@@ -462,13 +484,16 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
         // disposing it could race with a concurrent Cancel from a stop request. Its token doubles as the cue's "stop requested" flag.
         private readonly CancellationTokenSource _playback = new();
 
-        public PendingCue(EnqueueAudioCueCommand command, long enqueuedTimestamp)
+        public PendingCue(EnqueueAudioCueCommand command, AudioEffectCue? effect, long enqueuedTimestamp)
         {
             Command = command;
+            Effect = effect;
             EnqueuedTimestamp = enqueuedTimestamp;
         }
 
         public EnqueueAudioCueCommand Command { get; }
+
+        public AudioEffectCue? Effect { get; }
 
         public long EnqueuedTimestamp { get; }
 

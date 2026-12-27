@@ -23,6 +23,11 @@ public interface IAudioPlayerPort
     /// <param name="cancellationToken">Stops playback.</param>
     Task PlayAsync(AudioManifest manifest, AudioFragmentKey key, double speed, CancellationToken cancellationToken);
 
+    /// <summary>Plays one bundled, nonverbal app effect and completes when it ends.</summary>
+    /// <param name="cue">The semantic effect to play.</param>
+    /// <param name="cancellationToken">Stops playback.</param>
+    Task PlayEffectAsync(AudioEffectCue cue, CancellationToken cancellationToken);
+
     /// <summary>
     /// Announces the fragment that will probably be played next, so a player that is slow to start can get it ready while the current one is still playing. Only a
     /// hint: it may be ignored, never fails, and the fragment may never be played.

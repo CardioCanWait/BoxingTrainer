@@ -39,6 +39,28 @@ public sealed class IosAudioPlayerAdapter(IosAudioSessionController session) : I
         }
     }
 
+    /// <inheritdoc />
+    public async Task PlayEffectAsync(AudioEffectCue cue, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var path = NSBundle.MainBundle.PathForResource(Path.GetFileNameWithoutExtension(PureAudioEffect.FileName(cue)), "mp3")
+            ?? throw new InvalidOperationException($"Bundled audio effect '{cue}' was not found.");
+        if (!session.AcquireSpeech())
+        {
+            throw new AudioInterruptedException("audio session refused");
+        }
+
+        try
+        {
+            using var playback = new Playback(session, path, 1, cancellationToken);
+            await playback.Completion.ConfigureAwait(false);
+        }
+        finally
+        {
+            session.ReleaseSpeechSoon();
+        }
+    }
+
     private static string Locate(string assetFolder, AudioFragmentKey key)
     {
         if (!PureVoicePackLayout.IsSafeAssetFolder(assetFolder))

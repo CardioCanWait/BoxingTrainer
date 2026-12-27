@@ -7,6 +7,7 @@ using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
 using NUnit.Framework;
 
@@ -80,6 +81,37 @@ public abstract class CalledCombinationRuntimeTestBase
 [TestFixture]
 public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestBase
 {
+    [Test]
+    public async Task EachCombinationAnnouncement_HasOneEffectBeforeItsFirstTechnique()
+    {
+        var rig = new ExecutionTestRig();
+        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        var plan = Plan(8,
+            Call("short", 1, WorkoutPlanFixtures.Jab()),
+            Call("long", 1, WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()));
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit, TimeSpan.FromMilliseconds(10));
+
+        var firstTechniques = rig.Plays("jab").ToArray();
+        var effects = rig.Player.Effects.ToArray();
+        Assert.Multiple(() =>
+        {
+            Assert.That(firstTechniques, Is.Not.Empty);
+            Assert.That(effects, Has.Length.EqualTo(firstTechniques.Length), "one effect is played per newly announced combination");
+            Assert.That(effects.Zip(firstTechniques).All(pair => pair.First.End is { } end && end <= pair.Second.Start), Is.True, "each effect finishes before the coach begins the combination");
+            Assert.That(rig.Player.OverlapDetected, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task EffectPlaybackFailure_DoesNotAbortTheCombination()
+    {
+        var rig = new ExecutionTestRig();
+        rig.Player.EffectFailure = new InvalidOperationException("effect unavailable");
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(5, Call("a")))), Limit, TimeSpan.FromMilliseconds(10));
+
+        Assert.That(rig.Plays("jab"), Is.Not.Empty);
+    }
+
     [Category(ManualOnlyCategory)]
     [Test]
     public async Task NextCall_StartsAfterSpeechPlusPerformTime()
@@ -179,8 +211,8 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
 
         Assert.Multiple(() =>
         {
-            Assert.That(Starts(rig, "jab"), Has.Count.EqualTo(1), "only one complete call fits in this short round");
-            Assert.That(rig.Plays("cross").Single().End, Is.LessThanOrEqualTo(TimeSpan.FromSeconds(3)), "the complete call ends within the round");
+            Assert.That(Starts(rig, "jab"), Is.Empty, "the opening effect plus a complete called combination no longer fits in this short round");
+            Assert.That(rig.Plays("cross"), Is.Empty, "a call that cannot finish is not spoken");
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(3).Within(Tolerance), "the round keeps its length");
         });
     }
