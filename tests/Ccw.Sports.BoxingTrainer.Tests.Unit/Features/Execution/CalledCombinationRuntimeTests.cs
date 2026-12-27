@@ -378,10 +378,9 @@ public sealed class CalledCombinationSpeechTests : CalledCombinationRuntimeTestB
             await rig.Pump(TimeSpan.FromMilliseconds(100));
         }
 
-        // Just before the second call is due, other speech takes the voice for long enough that the call could no longer be finished.
-        await rig.Pump(TimeSpan.FromSeconds(2));
+        // Queue the long high-priority cue during the first call, before the shorter strike-derived interval can make the next call due.
         var jab = new AudioFragmentKey(AudioFragmentCategory.Technique, "right-low-kick");
-        _ = rig.Audio.Handle(new EnqueueAudioCueCommand([jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab], AudioCuePriority.High), CancellationToken.None);
+        _ = rig.Audio.Handle(new EnqueueAudioCueCommand([jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab, jab], AudioCuePriority.High), CancellationToken.None);
         await rig.PumpUntilDone(run, Limit);
 
         Assert.That(Starts(rig, "jab"), Has.Count.EqualTo(1), "the queued speech prevents the later call from starting");
