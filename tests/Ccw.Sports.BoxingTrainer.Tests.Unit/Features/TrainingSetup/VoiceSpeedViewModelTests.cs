@@ -97,8 +97,32 @@ public sealed class VoiceSpeedViewModelTests
         {
             Assert.That(sut.MinimumPercent, Is.LessThanOrEqualTo(sut.SliderPosition));
             Assert.That(sut.MaximumPercent, Is.GreaterThanOrEqualTo(sut.SliderPosition));
-            Assert.That(sut.MinimumPercent, Is.EqualTo(59));
+            Assert.That(sut.MinimumPercent, Is.EqualTo(100));
+            Assert.That(sut.MaximumPercent, Is.EqualTo(135));
+        });
+
+        sut.SetPace(200);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sut.MinimumPercent, Is.EqualTo(119));
             Assert.That(sut.MaximumPercent, Is.EqualTo(154));
+            Assert.That(sut.SliderPosition, Is.InRange(sut.MinimumPercent, sut.MaximumPercent));
+        });
+    }
+
+    [Test]
+    public void SliderDescription_ShowsTheSupportedValueWhileDraggingPastTheSavedLimit()
+    {
+        var sut = Open(new InMemorySettings());
+
+        sut.SliderPosition = 800;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sut.SpeedPercent, Is.EqualTo(PureVoiceSpeed.MaximumPercent));
+            Assert.That(sut.SpeedDescription, Does.Contain(PureVoiceSpeed.MaximumPercent.ToString()));
+            Assert.That(sut.SpeedDescription, Does.Not.Contain("800"));
         });
     }
 

@@ -18,19 +18,21 @@ public sealed partial class PerformanceTimeViewModel(PerformanceTimeService timi
     "SetPerformanceTimeMultiplier",
     "Saving combination performance time failed.",
     (value, pace) => (int)Math.Round(value * 100d / pace, MidpointRounding.AwayFromZero),
-    (value, pace, _) => (int)Math.Round(value * pace / 100d, MidpointRounding.AwayFromZero))
+    (value, pace, _) => (int)Math.Round(value * pace / 100d, MidpointRounding.AwayFromZero),
+    PerformanceTimeMultiplier.MinimumPercent,
+    PerformanceTimeMultiplier.MaximumPercent)
 {
     /// <summary>The selected performance-time multiplier in percent.</summary>
     public int MultiplierPercent => Value;
 
     /// <summary>Smallest supported performance-time multiplier.</summary>
-    public int MinimumPercent => 3;
+    public int MinimumPercent => MinimumEffectivePercent;
 
     /// <summary>Largest supported performance-time multiplier.</summary>
-    public int MaximumPercent => 1000;
+    public int MaximumPercent => MaximumEffectivePercent;
 
     /// <summary>The multiplier shown beside the slider.</summary>
-    public string MultiplierDescription => Preview(AppResources.CoachVoiceSpeedFormat, SliderPosition);
+    public string MultiplierDescription => Preview(AppResources.CoachVoiceSpeedFormat, NormalizedEffectiveSliderPosition);
 
     /// <summary>Reloads the saved value when Settings opens.</summary>
     [RelayCommand]
@@ -45,5 +47,7 @@ public sealed partial class PerformanceTimeViewModel(PerformanceTimeService timi
     {
         OnPropertyChanged(nameof(MultiplierPercent));
         OnPropertyChanged(nameof(MultiplierDescription));
+        OnPropertyChanged(nameof(MinimumPercent));
+        OnPropertyChanged(nameof(MaximumPercent));
     }
 }

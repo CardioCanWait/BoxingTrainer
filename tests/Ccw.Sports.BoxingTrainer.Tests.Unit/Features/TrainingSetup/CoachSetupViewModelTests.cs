@@ -151,6 +151,38 @@ public sealed class CoachSetupViewModelTests
     }
 
     [Test]
+    public async Task FineTuneSliderRanges_MatchValuesReachableAtTheCurrentPace()
+    {
+        var coach = Create(50);
+        coach.ShowCommandSpacing = true;
+        await coach.LoadCommand.ExecuteAsync(null);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(coach.PerformanceTime.MinimumPercent, Is.EqualTo(50));
+            Assert.That(coach.PerformanceTime.MaximumPercent, Is.EqualTo(400));
+            Assert.That(coach.CommandSpacing.MinimumMilliseconds, Is.Zero);
+            Assert.That(coach.CommandSpacing.MaximumMilliseconds, Is.EqualTo(2000));
+            Assert.That(coach.VoiceSpeed.SliderPosition, Is.InRange(coach.VoiceSpeed.MinimumPercent, coach.VoiceSpeed.MaximumPercent));
+        });
+
+        coach.PerformanceTime.SliderPosition = 1000;
+        coach.CommandSpacing.SliderPosition = 5000;
+        coach.VoiceSpeed.SliderPosition = 1000;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(coach.PerformanceTime.MultiplierPercent, Is.EqualTo(PerformanceTimeMultiplier.MaximumPercent));
+            Assert.That(coach.PerformanceTime.MultiplierDescription, Does.Contain("400"));
+            Assert.That(coach.PerformanceTime.MultiplierDescription, Does.Not.Contain("1000"));
+            Assert.That(coach.CommandSpacing.PauseMilliseconds, Is.EqualTo(PureCommandSpacing.MaximumMilliseconds));
+            Assert.That(coach.CommandSpacing.PauseDescription, Does.Not.Contain("5000"));
+            Assert.That(coach.VoiceSpeed.SpeedPercent, Is.EqualTo(PureVoiceSpeed.MaximumPercent));
+            Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Not.Contain("1000"));
+        });
+    }
+
+    [Test]
     public async Task ResetDuringTempoDebounce_CannotBeOverwrittenByThePendingSave()
     {
         var adaptation = AdaptationFixtures.Service(100);

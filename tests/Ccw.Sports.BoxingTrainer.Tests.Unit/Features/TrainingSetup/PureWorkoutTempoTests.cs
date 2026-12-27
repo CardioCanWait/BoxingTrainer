@@ -31,6 +31,28 @@ public sealed class PureWorkoutTempoTests
         Assert.That(values[^1], Is.GreaterThan(values[0]));
     }
 
+    [TestCase(60, 0, PerformanceTimeMultiplier.MinimumPercent)]
+    [TestCase(100, 250, PerformanceTimeMultiplier.DefaultPercent)]
+    [TestCase(180, 0, PerformanceTimeMultiplier.MaximumPercent)]
+    [TestCase(500, 1000, PerformanceTimeMultiplier.MaximumPercent)]
+    public void FasterVoiceSpeed_NeverLowersTempoAcrossPacesAndTimingBounds(int pace, int spacing, int multiplier)
+    {
+        var values = Enumerable.Range(0,
+                (PureVoiceSpeed.MaximumPercent - PureVoiceSpeed.MinimumPercent) / PureVoiceSpeed.StepPercent + 1)
+            .Select(index => PureWorkoutTempo.CalculatePercent(pace, multiplier, spacing,
+                PureVoiceSpeed.MinimumPercent + (index * PureVoiceSpeed.StepPercent)))
+            .ToArray();
+
+        Assert.That(values, Is.Ordered.Ascending);
+        Assert.That(values[^1], Is.GreaterThanOrEqualTo(values[0]));
+    }
+
+    [Test]
+    public void VoiceSpeedAtFasterPaces_RespectsTheEstablishedPlaybackCap()
+    {
+        Assert.That(PureSpeechSpeed.Commands(500, PureVoiceSpeed.MaximumPercent), Is.EqualTo(PureSpeechSpeed.FastestWithVoiceSpeed));
+    }
+
     [Test]
     public void FasterPerformanceAndShorterAnnouncementGapsRaiseTempo()
     {

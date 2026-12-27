@@ -87,5 +87,29 @@ public sealed class CommandSpacingViewModelTests
             Assert.That(sut.MinimumMilliseconds, Is.EqualTo(PureCommandSpacing.MinimumMilliseconds));
             Assert.That(sut.MaximumMilliseconds, Is.EqualTo(PureCommandSpacing.MaximumMilliseconds));
         });
+
+        sut.SetPace(200);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sut.MinimumMilliseconds, Is.Zero);
+            Assert.That(sut.MaximumMilliseconds, Is.EqualTo(500));
+            Assert.That(sut.SliderPosition, Is.InRange(sut.MinimumMilliseconds, sut.MaximumMilliseconds));
+        });
+    }
+
+    [Test]
+    public void SliderDescription_ShowsTheSavedEffectivePauseWhileDraggingPastTheLimit()
+    {
+        var sut = Open(new InMemorySettings());
+
+        sut.SliderPosition = 5000;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(sut.PauseMilliseconds, Is.EqualTo(PureCommandSpacing.MaximumMilliseconds));
+            Assert.That(sut.PauseDescription, Does.Contain(PureCommandSpacing.MaximumMilliseconds.ToString()));
+            Assert.That(sut.PauseDescription, Does.Not.Contain("5000"));
+        });
     }
 }

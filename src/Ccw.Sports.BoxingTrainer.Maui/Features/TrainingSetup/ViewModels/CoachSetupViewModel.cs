@@ -281,10 +281,6 @@ public partial class CoachSetupViewModel(
         CancelPendingTempoSave();
         await CommitTempoAsync(CurrentTempoGeneration());
         HasSaveFailed |= PerformanceTime.HasSaveFailed || CommandSpacing.HasSaveFailed || VoiceSpeed.HasSaveFailed;
-        if (execution.IsRunning)
-        {
-            _ = execution.Handle(new SetWorkoutPaceCommand(PurePaceLadder.NominalPercent));
-        }
     }
 
     private TechniqueCueStyle _cueStyle = style.Handle(new GetVoiceCueStyleQuery());

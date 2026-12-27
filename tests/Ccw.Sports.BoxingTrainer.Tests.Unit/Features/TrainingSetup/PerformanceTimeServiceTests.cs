@@ -36,7 +36,29 @@ public sealed class PerformanceTimeServiceTests
         Assert.Multiple(() =>
         {
             Assert.That(migrated, Is.EqualTo(160));
-            Assert.That(service.Handle(new GetPerformanceTimeMultiplierQuery()), Is.EqualTo(160));
+            Assert.That(new PerformanceTimeService(settings).Handle(new GetPerformanceTimeMultiplierQuery()), Is.EqualTo(160),
+                "the migrated multiplier survives reopening the settings service");
+        });
+    }
+
+    [Test]
+    public void MaximumLegacyTiming_IsClampedAndKeepsUnrelatedPreferences()
+    {
+        var settings = new InMemorySettings();
+        settings.SetInt(CallPauseSettingsKeys.BaseMilliseconds, CallPause.MaximumBaseMilliseconds);
+        settings.SetInt(CallPauseSettingsKeys.PerStrikeMilliseconds, CallPause.MaximumPerStrikeMilliseconds);
+        settings.SetInt("unrelated-preference", 42);
+        var service = new PerformanceTimeService(settings);
+
+        var migrated = service.Handle(new GetPerformanceTimeMultiplierQuery());
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(migrated, Is.EqualTo(PerformanceTimeMultiplier.MaximumPercent));
+            Assert.That(service.Handle(new GetPerformanceTimeMultiplierQuery()), Is.EqualTo(PerformanceTimeMultiplier.MaximumPercent));
+            Assert.That(settings.GetInt("unrelated-preference", 0), Is.EqualTo(42));
+            Assert.That(settings.GetInt(CallPauseSettingsKeys.BaseMilliseconds, 0), Is.EqualTo(CallPause.MaximumBaseMilliseconds));
+            Assert.That(settings.GetInt(CallPauseSettingsKeys.PerStrikeMilliseconds, 0), Is.EqualTo(CallPause.MaximumPerStrikeMilliseconds));
         });
     }
 

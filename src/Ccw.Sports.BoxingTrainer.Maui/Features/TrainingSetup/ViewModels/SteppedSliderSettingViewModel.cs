@@ -20,6 +20,8 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     private readonly string _saveFailureMessage;
     private readonly Func<int, int, int> _toEffectiveValue;
     private readonly Func<int, int, int, int> _toSavedValue;
+    private readonly int _minimumSavedValue;
+    private readonly int _maximumSavedValue;
     private int _value;
     private double _sliderPosition;
     private bool _updatingFromPace;
@@ -33,7 +35,8 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     /// <param name="logAction">Name of the user action logged with the new value.</param>
     /// <param name="saveFailureMessage">Message logged when saving fails.</param>
     protected SteppedSliderSettingViewModel(Func<int> load, Func<int, int> normalize, Func<int, int> save, IAppLogger logger,
-        string logCategory, string logAction, string saveFailureMessage, Func<int, int, int>? toEffectiveValue = null, Func<int, int, int, int>? toSavedValue = null)
+        string logCategory, string logAction, string saveFailureMessage, Func<int, int, int>? toEffectiveValue = null,
+        Func<int, int, int, int>? toSavedValue = null, int minimumSavedValue = 0, int maximumSavedValue = int.MaxValue)
     {
         _load = load;
         _normalize = normalize;
@@ -44,6 +47,8 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
         _saveFailureMessage = saveFailureMessage;
         _toEffectiveValue = toEffectiveValue ?? ((value, _) => value);
         _toSavedValue = toSavedValue ?? ((value, _, _) => value);
+        _minimumSavedValue = minimumSavedValue;
+        _maximumSavedValue = maximumSavedValue;
         _value = load();
         _sliderPosition = _toEffectiveValue(_value, PacePercent);
     }
@@ -123,6 +128,21 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
 
     /// <summary>The saved value, rounded to the supported steps.</summary>
     protected int Value => _value;
+
+    /// <summary>The effective slider value represented by the nearest saved step at the current pace.</summary>
+    protected double NormalizedEffectiveSliderPosition
+    {
+        get
+        {
+            var requested = (int)Math.Round(_sliderPosition, MidpointRounding.AwayFromZero);
+            var saved = _normalize(_toSavedValue(requested, PacePercent, _value));
+            return _toEffectiveValue(saved, PacePercent);
+        }
+    }
+
+    /// <summary>Minimum and maximum effective values corresponding to the saved setting's supported bounds.</summary>
+    protected int MinimumEffectivePercent => _toEffectiveValue(_minimumSavedValue, PacePercent);
+    protected int MaximumEffectivePercent => _toEffectiveValue(_maximumSavedValue, PacePercent);
 
     /// <summary>Raises change notifications for the value and description properties the concrete setting exposes.</summary>
     protected abstract void NotifyValueProperties();

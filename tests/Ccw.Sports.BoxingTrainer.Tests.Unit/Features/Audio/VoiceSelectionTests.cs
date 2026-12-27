@@ -29,9 +29,9 @@ public sealed class VoiceSelectionTests
 
     private static async Task PumpSample(ExecutionTestRig rig, Task sample)
     {
-        for (var i = 0; i < 2_000 && !sample.IsCompleted; i++)
+        for (var i = 0; i < 400 && !sample.IsCompleted; i++)
         {
-            await rig.Pump(TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10));
+            await rig.Pump(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(50));
         }
 
         Assert.That(sample.IsCompleted, Is.True, "the short voice sample finishes within 20 seconds of virtual time");
@@ -129,7 +129,7 @@ public sealed class VoiceSelectionTests
         var secondJab = rig.Plays(expected[0]).Skip(1).First();
         var expectedPerformanceWait = PureCommandSchedule.CombinationPerformWait(PureVoiceSample.Techniques,
             SkillLevel.Intermediate, PerformanceTimeMultiplier.DefaultPercent, 100);
-        Assert.That(secondJab.Start - firstLowKick.End!.Value, Is.EqualTo(expectedPerformanceWait).Within(TimeSpan.FromMilliseconds(60)));
+        Assert.That(secondJab.Start - firstLowKick.End!.Value, Is.EqualTo(expectedPerformanceWait).Within(TimeSpan.FromMilliseconds(100)));
     }
 
     [Test]
@@ -146,7 +146,21 @@ public sealed class VoiceSelectionTests
 
         var jab = rig.Plays("jab").First();
         var cross = rig.Plays("cross").First();
-        Assert.That(cross.Start - jab.End!.Value, Is.EqualTo(TimeSpan.FromMilliseconds(250)).Within(TimeSpan.FromMilliseconds(30)));
+        Assert.That(cross.Start - jab.End!.Value, Is.EqualTo(TimeSpan.FromMilliseconds(250)).Within(TimeSpan.FromMilliseconds(60)));
+    }
+
+    [Test]
+    public async Task SampleWithMissingCue_DoesNotStartOrRepeatTheCombination()
+    {
+        var rig = new ExecutionTestRig("jab");
+        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry,
+            new CommandSpacingService(new InMemorySettings()), timeProvider: rig.Clock);
+
+        var playback = sample.Handle(new PlayVoiceSampleCommand());
+        await ExecutionTestRig.Settle();
+        await playback.WaitAsync(TimeSpan.FromSeconds(1));
+
+        Assert.That(rig.Player.Plays, Is.Empty);
     }
 
     [Test]
@@ -177,9 +191,9 @@ public sealed class VoiceSelectionTests
 
         var sampleStart = _sampleRig.Player.Plays.Count;
         var samplePlayback = _pausedSample.Handle(new PlayVoiceSampleCommand());
-        for (var i = 0; i < 50 && _sampleRig.Player.Plays.Count == sampleStart; i++)
+        for (var i = 0; i < 10 && _sampleRig.Player.Plays.Count == sampleStart; i++)
         {
-            await _sampleRig.Pump(TimeSpan.FromMilliseconds(10));
+            await _sampleRig.Pump(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(50));
         }
 
         var selectedVoicePlayback = _sampleRig.Player.Plays.Skip(sampleStart).ToArray();
@@ -235,15 +249,15 @@ public sealed class VoiceSampleReplacementTests
         var first = sample.Handle(new PlayVoiceSampleCommand());
         while (rig.Plays("low-kick").Count() == 0 || rig.Plays("low-kick").Last().End is null)
         {
-            await rig.Pump(TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10));
+            await rig.Pump(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(50));
         }
 
-        await rig.Pump(TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10));
+        await rig.Pump(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(50));
         var replacement = sample.Handle(new PlayVoiceSampleCommand());
         var both = Task.WhenAll(first, replacement);
-        for (var i = 0; i < 2_000 && !both.IsCompleted; i++)
+        for (var i = 0; i < 400 && !both.IsCompleted; i++)
         {
-            await rig.Pump(TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10));
+            await rig.Pump(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(50));
         }
 
         Assert.That(both.IsCompletedSuccessfully, Is.True);

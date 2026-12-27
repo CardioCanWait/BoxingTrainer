@@ -19,19 +19,21 @@ public sealed partial class VoiceSpeedViewModel(VoiceSpeedService speed, IAppLog
     "SetSpeedPercent",
     "Saving the coach voice speed failed.",
     ToEffectivePercent,
-    FromEffectivePercent)
+    FromEffectivePercent,
+    PureVoiceSpeed.MinimumPercent,
+    PureVoiceSpeed.MaximumPercent)
 {
     /// <summary>The selected speed in percent of the usual speed, rounded to the supported increments.</summary>
     public int SpeedPercent => Value;
 
     /// <summary>Smallest supported speed.</summary>
-    public int MinimumPercent => 59;
+    public int MinimumPercent => MinimumEffectivePercent;
 
     /// <summary>Largest supported speed.</summary>
-    public int MaximumPercent => 154;
+    public int MaximumPercent => MaximumEffectivePercent;
 
     /// <summary>Localized speed value shown beside the slider.</summary>
-    public string SpeedDescription => Preview(AppResources.CoachVoiceSpeedFormat, SliderPosition);
+    public string SpeedDescription => Preview(AppResources.CoachVoiceSpeedFormat, NormalizedEffectiveSliderPosition);
 
     private static int ToEffectivePercent(int value, int pace) =>
         (int)Math.Round(PureSpeechSpeed.Commands(pace, value) / PureSpeechSpeed.AtNormalPace * 100, MidpointRounding.AwayFromZero);
@@ -63,5 +65,7 @@ public sealed partial class VoiceSpeedViewModel(VoiceSpeedService speed, IAppLog
     {
         OnPropertyChanged(nameof(SpeedPercent));
         OnPropertyChanged(nameof(SpeedDescription));
+        OnPropertyChanged(nameof(MinimumPercent));
+        OnPropertyChanged(nameof(MaximumPercent));
     }
 }
