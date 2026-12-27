@@ -116,7 +116,6 @@ public sealed class LiveCueStyleTests
         var (rig, _) = Rig();
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(20, Call("a"), Call("b"))));
         await PumpUntil(rig, () => rig.Plays("cross").Any());
-        await rig.Pump(TimeSpan.FromMilliseconds(3000));
         var blocker = Block(rig);
         await rig.Pump(TimeSpan.FromMilliseconds(600));
 
