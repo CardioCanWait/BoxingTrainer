@@ -85,7 +85,7 @@ internal sealed class WorkoutRun
     private CancellationTokenSource? _warmUpExplanationPlayback;
     private TimeSpan _commandSpacing;
     private int _voiceSpeedPercent;
-    private CallPause? _callPause;
+    private int _performanceTimeMultiplierPercent;
     private const int PartsPerExercise = 2;
     private static readonly TimeSpan BeforeFirstPart = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan BetweenParts = TimeSpan.FromSeconds(3);
@@ -127,10 +127,10 @@ internal sealed class WorkoutRun
         TimeSpan commandSpacing,
         int voiceSpeedPercent,
         Func<CancellationToken, Task<int>>? startingPace,
-        CallPause? callPause,
+        int performanceTimeMultiplierPercent,
         CancellationToken cancellationToken)
     {
-        _callPause = callPause;
+        _performanceTimeMultiplierPercent = PerformanceTimeMultiplier.NormalizePercent(performanceTimeMultiplierPercent);
         _startingPace = startingPace;
         _workoutOver = workoutOver;
         _cueStyle = cueStyle;
@@ -240,40 +240,52 @@ internal sealed class WorkoutRun
         }
     }
 
-    /// <summary>The user's silence after a called combination; null keeps the time to perform planned in the workout.</summary>
-    public CallPause? CallPause
+    /// <summary>The performance-time multiplier applied to strike-specific timing estimates from the next combination onward.</summary>
+    public int PerformanceTimeMultiplierPercent
     {
         get
         {
             lock (_gate)
             {
-                return _callPause;
+                return _performanceTimeMultiplierPercent;
             }
         }
     }
 
-    /// <summary>Changes the silence after a called combination from the next wait on.</summary>
-    public void SetCallPause(CallPause? callPause)
+    /// <summary>Changes the performance-time multiplier from the next combination onward.</summary>
+    public void SetPerformanceTimeMultiplier(int multiplierPercent)
     {
         lock (_gate)
         {
-            _callPause = callPause;
+            _performanceTimeMultiplierPercent = PerformanceTimeMultiplier.NormalizePercent(multiplierPercent);
         }
     }
 
     /// <summary>
-    /// The silence after a call: the user's pause for its length, plus the pause between commands so that two calls never sound closer together than the strikes
-    /// inside one, never longer than <see cref="Ccw.Sports.BoxingTrainer.Primitives.Features.Execution.CallPause.Longest"/>.
+    /// The time to perform the called combination, calculated from its typed strike estimates and scaled by the same pace used for command spacing and speech.
+    /// Announcement gaps do not extend this performance interval.
     /// </summary>
     private TimeSpan CallWait(DrillPlan drill, TimeSpan perform, int pace)
     {
-        if (CallPause is not { } pause)
+        var techniques = new List<TechniqueDefinition>(drill.Techniques.Length);
+        foreach (var call in drill.Techniques)
         {
-            return PureCommandSchedule.PerformWait(perform, pace, drill.Focus);
+            if (!TechniqueCatalog.Default.TryGet(call.TechniqueId, out var technique))
+            {
+                var legacy = TimeSpan.FromMilliseconds(perform.TotalMilliseconds * PerformanceTimeMultiplierPercent / 100d);
+                return PureCommandSchedule.PerformWait(legacy, pace, drill.Focus);
+            }
+
+            techniques.Add(technique);
         }
 
-        var wait = pause.Wait(drill.Techniques.Length, perform, pace, drill.Focus) + SpacingAt(pace);
-        return wait > CallPause.Longest ? CallPause.Longest : wait;
+        if (techniques.Count > 0)
+        {
+            return PureCommandSchedule.CombinationPerformWait(techniques, _plan.SkillLevel, PerformanceTimeMultiplierPercent, pace, drill.Focus);
+        }
+
+        var adjusted = TimeSpan.FromMilliseconds(perform.TotalMilliseconds * PerformanceTimeMultiplierPercent / 100d);
+        return PureCommandSchedule.PerformWait(adjusted, pace, drill.Focus);
     }
 
     private TimeSpan SpacingAt(int pace) =>

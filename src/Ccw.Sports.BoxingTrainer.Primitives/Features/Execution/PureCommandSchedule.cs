@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Domain.Generation;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 
@@ -21,6 +22,18 @@ public static class PureCommandSchedule
 
     /// <summary>The longest the coach stays silent after calling a combination of the power focus.</summary>
     public static readonly TimeSpan LongestPowerSilence = TimeSpan.FromSeconds(6);
+
+    /// <summary>Calculates the scaled time to throw each announced technique, with the shared timing multiplier and workout pace.</summary>
+    public static TimeSpan CombinationPerformWait(IReadOnlyList<TechniqueDefinition> techniques, SkillLevel skill, int multiplierPercent,
+        int pacePercent, WorkoutObjective focus = WorkoutObjective.Technique)
+    {
+        ArgumentNullException.ThrowIfNull(techniques);
+        ArgumentOutOfRangeException.ThrowIfLessThan(multiplierPercent, PerformanceTimeMultiplier.MinimumPercent);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(multiplierPercent, PerformanceTimeMultiplier.MaximumPercent);
+        var strikePerformance = CallTiming.StrikePerformance(techniques, skill);
+        var adjusted = TimeSpan.FromMilliseconds(strikePerformance.TotalMilliseconds * multiplierPercent / 100d);
+        return PerformWait(adjusted, pacePercent, focus);
+    }
 
     /// <summary>
     /// The silence left to perform what was just called: the planned time scaled by pace, at most <see cref="LongestSilence"/>, or

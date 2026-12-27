@@ -1,12 +1,27 @@
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
-/// <summary>What the coach says to demonstrate a voice: the first two punches, by name or by number.</summary>
+/// <summary>What the coach says to demonstrate a voice: a four-strike combination ending with a rear low kick.</summary>
 public static class PureVoiceSample
 {
+    /// <summary>The named four-strike combination used for timing the sample.</summary>
+    public static IReadOnlyList<TechniqueDefinition> Techniques =>
+    [
+        TechniqueCatalog.Default.Get("jab"),
+        TechniqueCatalog.Default.Get("cross"),
+        TechniqueCatalog.Default.Get("lead-hook"),
+        TechniqueCatalog.Default.Get("rear-low-kick"),
+    ];
+
     /// <summary>The fragments of the sample in the given style.</summary>
     public static IReadOnlyList<AudioFragmentKey> Fragments(TechniqueCueStyle style) => style == TechniqueCueStyle.Numbers
-        ? [.. PureSpokenTechniques.NumberKeys().Take(2)]
-        : [new AudioFragmentKey(AudioFragmentCategory.Technique, "jab"), new AudioFragmentKey(AudioFragmentCategory.Technique, "cross")];
+        ? [.. PureSpokenTechniques.NumberKeys().Take(3), new AudioFragmentKey(AudioFragmentCategory.Technique, "low-kick")]
+        : [
+            new AudioFragmentKey(AudioFragmentCategory.Technique, "jab"),
+            new AudioFragmentKey(AudioFragmentCategory.Technique, "cross"),
+            new AudioFragmentKey(AudioFragmentCategory.Technique, "hook"),
+            new AudioFragmentKey(AudioFragmentCategory.Technique, "low-kick"),
+        ];
 }

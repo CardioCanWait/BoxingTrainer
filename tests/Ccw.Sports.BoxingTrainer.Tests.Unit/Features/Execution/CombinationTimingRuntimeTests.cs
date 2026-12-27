@@ -1,0 +1,89 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Commands;
+using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
+using Ccw.Sports.BoxingTrainer.Domain.Execution;
+using Ccw.Sports.BoxingTrainer.Domain.Generation;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
+using NUnit.Framework;
+
+namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
+
+/// <summary>Checks that spoken spacing and strike-based performance time reach workout scheduling as separate values.</summary>
+[TestFixture]
+public sealed class CombinationTimingRuntimeTests
+{
+    private static readonly TimeSpan Limit = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(10);
+
+    private static DrillPlan Call(string id, params TechniqueCall[] moves) =>
+        new(id, WorkoutObjective.Technique, DrillExecutionMode.CalledCombination, moves,
+            TimeSpan.FromSeconds(30), TimeSpan.Zero, performTime: TimeSpan.FromMilliseconds(2860));
+
+    private static WorkoutPlan Plan(params DrillPlan[] drills) => WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 30, 0, drills)]);
+
+    [TestCase(100)]
+    [TestCase(150)]
+    public async Task PerformanceMultiplier_ScalesTheRuntimeStrikeSum(int multiplier)
+    {
+        var rig = ExecutionTestRig.WithPerformanceTime(multiplier);
+        var plan = Plan(Call("a", WorkoutPlanFixtures.Jab()));
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit, Tick);
+
+        var jabs = rig.Plays("jab").ToArray();
+        var expected = PureCommandSchedule.CombinationPerformWait([TechniqueCatalog.Default.Get("jab")], plan.SkillLevel, multiplier, 100);
+        Assert.That(jabs[1].Start - jabs[0].End!.Value, Is.EqualTo(expected).Within(TimeSpan.FromMilliseconds(30)));
+    }
+
+    [Test]
+    public async Task PerformanceInterval_SumsEachTypedStrikeWithoutRecallOrResetTime()
+    {
+        var rig = ExecutionTestRig.WithPerformanceTime(100);
+        var plan = Plan(Call("a", WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()));
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit, Tick);
+
+        var jab = rig.Plays("jab").First();
+        var cross = rig.Plays("cross").First();
+        var firstNextCall = rig.Plays("jab").Skip(1).First();
+        var expected = PureCommandSchedule.CombinationPerformWait(
+            [TechniqueCatalog.Default.Get("jab"), TechniqueCatalog.Default.Get("cross")], plan.SkillLevel, 100, 100);
+        Assert.That(firstNextCall.Start - cross.End!.Value, Is.EqualTo(expected).Within(TimeSpan.FromMilliseconds(30)));
+        Assert.That(jab.Start, Is.LessThan(cross.Start));
+    }
+
+    [Test]
+    public async Task AnnouncementSpacing_AffectsOnlyTheGapBetweenStrikes()
+    {
+        var rig = ExecutionTestRig.WithPerformanceTime(100, commandSpacingMilliseconds: 250);
+        var plan = Plan(Call("a", WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()));
+
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit, Tick);
+
+        var jab = rig.Plays("jab").First();
+        var cross = rig.Plays("cross").First();
+        Assert.That((cross.Start - jab.End!.Value).TotalMilliseconds, Is.EqualTo(250).Within(30));
+    }
+
+    [Test]
+    public async Task SettingsRefresh_UpdatesTheMultiplierUsedByTheLiveWorkout()
+    {
+        var rig = ExecutionTestRig.WithPerformanceTime(100);
+        var plan = Plan(Call("a", WorkoutPlanFixtures.Jab()));
+        var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
+        while (rig.Plays("jab").Count() < 2 && !run.IsCompleted)
+        {
+            await rig.Pump(Tick, Tick);
+        }
+
+        rig.PerformanceTime.Handle(new SavePerformanceTimeMultiplierCommand(150));
+        rig.SettingsRefresh.Handle(new RefreshWorkoutSettingsCommand());
+
+        await rig.PumpUntilDone(run, Limit, Tick);
+        var jabs = rig.Plays("jab").ToArray();
+        var expected = PureCommandSchedule.CombinationPerformWait([TechniqueCatalog.Default.Get("jab")], plan.SkillLevel, 150, 100);
+        Assert.That(jabs[2].Start - jabs[1].End!.Value, Is.EqualTo(expected).Within(TimeSpan.FromMilliseconds(30)));
+    }
+}

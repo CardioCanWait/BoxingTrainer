@@ -47,26 +47,24 @@ public sealed class CoachSetupViewModelTests
         manifests.ListVoicesAsync(Arg.Any<CancellationToken>()).Returns(_ => new ValueTask<IReadOnlyList<VoicePackInfo>>(ListAsync()));
         var style = new VoiceCueStyleService(_settings);
         return new CoachSetupViewModel(
-            style, new VoiceSelectionService(_settings, manifests), new VoiceSampleService(_rig.Audio, style, _rig.Registry, new CommandSpacingService(_settings)),
+            style, new VoiceSelectionService(_settings, manifests), new VoiceSampleService(_rig.Audio, style, _rig.Registry,
+                new CommandSpacingService(_settings), performanceTime: new PerformanceTimeService(_settings), timeProvider: _rig.Clock),
             new CommandSpacingViewModel(new CommandSpacingService(_settings), Substitute.For<IAppLogger>()),
             new VoiceSpeedViewModel(new VoiceSpeedService(_settings), Substitute.For<IAppLogger>()),
-            new CallPauseBaseViewModel(new CallPauseService(_settings), Substitute.For<IAppLogger>()),
-            new CallPausePerStrikeViewModel(new CallPauseService(_settings), Substitute.For<IAppLogger>()), _navigation, _rig.Engine, adaptation ?? AdaptationFixtures.Service(pace), new ActiveWorkoutTexts(), Substitute.For<IAppLogger>());
+            new PerformanceTimeViewModel(new PerformanceTimeService(_settings), Substitute.For<IAppLogger>()), _navigation, _rig.Engine, adaptation ?? AdaptationFixtures.Service(pace), new ActiveWorkoutTexts(), Substitute.For<IAppLogger>());
     }
 
     [Test]
-    public async Task Timing_TracksPaceWithoutRewritingPreferencesAndResetsAllFourValues()
+    public async Task Timing_TracksPaceAndResetRestoresAllThreeFineTuneValuesAndNormalTempo()
     {
         var coach = Create(120);
         coach.ShowCommandSpacing = true;
         await coach.LoadCommand.ExecuteAsync(null);
         coach.CommandSpacing.SliderPosition = 600;
-        coach.CallPauseBase.SliderPosition = 1200;
-        coach.CallPausePerStrike.SliderPosition = 600;
-        coach.VoiceSpeed.SliderPosition = 120;
-        Assert.That(coach.CommandSpacing.PauseDescription, Does.Contain("500"));
-        Assert.That(coach.CallPauseBase.PauseDescription, Does.Contain("1000"));
-        Assert.That(coach.CallPausePerStrike.PauseDescription, Does.Contain("500"));
+        coach.PerformanceTime.SliderPosition = 150;
+        coach.VoiceSpeed.SliderPosition = 125;
+        Assert.That(coach.CommandSpacing.PauseDescription, Does.Contain("583"));
+        Assert.That(coach.PerformanceTime.MultiplierDescription, Does.Contain("150"));
         Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Contain("125"));
         Assert.That(coach.TempoPercent, Is.Not.EqualTo(120));
         var tempoAfterFineTuning = coach.TempoPercent;
@@ -77,9 +75,11 @@ public sealed class CoachSetupViewModelTests
         coach = Create(80, adaptation);
         coach.ShowCommandSpacing = true;
         await coach.LoadCommand.ExecuteAsync(null);
-        Assert.That(coach.CommandSpacing.PauseDescription, Does.Contain("750"));
+        var savedPace = (await adaptation.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Queries.GetAdaptationProfileQuery())).PacePercent;
+        var effectivePause = PurePaceLadder.PauseMilliseconds(coach.CommandSpacing.PauseMilliseconds, savedPace);
+        Assert.That(coach.CommandSpacing.PauseDescription, Does.Contain(Math.Round(effectivePause).ToString()));
         Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Contain("115"));
-        Assert.That(coach.CommandSpacing.PauseMilliseconds, Is.EqualTo(600));
+        Assert.That(coach.CommandSpacing.PauseMilliseconds, Is.EqualTo(700));
         await coach.ResetTimingCommand.ExecuteAsync(null);
         Assert.That(coach.TempoPercent, Is.EqualTo(100));
         Assert.That(coach.TempoSliderPosition, Is.EqualTo(100));
@@ -88,8 +88,8 @@ public sealed class CoachSetupViewModelTests
             Is.EqualTo(PurePaceLadder.NominalPercent));
         var reopened = Create();
         await reopened.LoadCommand.ExecuteAsync(null);
-        Assert.That((reopened.CommandSpacing.PauseMilliseconds, reopened.CallPauseBase.BaseMilliseconds,
-            reopened.CallPausePerStrike.PerStrikeMilliseconds, reopened.VoiceSpeed.SpeedPercent), Is.EqualTo((250, 1000, 300, 110)));
+        Assert.That((reopened.CommandSpacing.PauseMilliseconds, reopened.PerformanceTime.MultiplierPercent,
+            reopened.VoiceSpeed.SpeedPercent), Is.EqualTo((250, 100, 110)));
     }
 
     [Test]
@@ -117,34 +117,30 @@ public sealed class CoachSetupViewModelTests
             Assert.That(coach.TempoPercent, Is.InRange(159, 161));
             Assert.That(coach.VoiceSpeed.SpeedDescription, Does.Not.Contain(PureVoiceSpeed.DefaultPercent.ToString()));
             Assert.That(coach.CommandSpacing.PauseDescription, Does.Not.Contain(PureCommandSpacing.DefaultMilliseconds.ToString()));
+            Assert.That(coach.CommandSpacing.SliderPosition, Is.LessThan(PureCommandSpacing.DefaultMilliseconds));
+            Assert.That(coach.PerformanceTime.SliderPosition, Is.LessThan(PerformanceTimeMultiplier.DefaultPercent));
+            Assert.That(coach.VoiceSpeed.SliderPosition, Is.GreaterThan(PureVoiceSpeed.DefaultPercent));
         });
         Assert.That((await adaptation.Handle(new Ccw.Sports.BoxingTrainer.Application.Features.Adaptation.Queries.GetAdaptationProfileQuery())).PacePercent,
             Is.GreaterThan(PurePaceLadder.NominalPercent));
     }
 
     [Test]
-    public async Task FineTuneBoundCoercion_DoesNotReapplySliderValueAsWorkoutPace()
+    public async Task FineTuneChangesTempoWithoutChangingTheFixedSliderRange()
     {
         var coach = Create(50);
         coach.ShowCommandSpacing = true;
         await coach.LoadCommand.ExecuteAsync(null);
-        var boundCoercions = 0;
-        coach.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName == nameof(CoachSetupViewModel.TempoSliderMinimum))
-            {
-                boundCoercions++;
-                coach.TempoSliderPosition = coach.TempoSliderMinimum;
-            }
-        };
-
-        coach.CallPauseBase.SliderPosition = 300;
+        var oldTempo = coach.TempoPercent;
+        coach.PerformanceTime.SliderPosition = 50;
 
         Assert.Multiple(() =>
         {
-            Assert.That(boundCoercions, Is.EqualTo(1));
-            Assert.That(coach.CallPauseBase.BaseMilliseconds, Is.EqualTo(300));
-            Assert.That(coach.TempoPercent, Is.EqualTo(PureWorkoutTempo.CalculatePercent(50, 300, 300, 250, 110)));
+            Assert.That(coach.PerformanceTime.MultiplierPercent, Is.EqualTo(25));
+            Assert.That(coach.PerformanceTime.SliderPosition, Is.EqualTo(50));
+            Assert.That(coach.TempoPercent, Is.GreaterThan(oldTempo));
+            Assert.That(coach.TempoSliderMinimum, Is.EqualTo(PureWorkoutTempo.MinimumSliderTempoPercent));
+            Assert.That(coach.TempoSliderMaximum, Is.EqualTo(PureWorkoutTempo.MaximumSliderTempoPercent));
             Assert.That(coach.TempoSliderPosition, Is.EqualTo(coach.TempoPercent));
         });
     }
@@ -241,10 +237,16 @@ public sealed class CoachSetupViewModelTests
         sut.IsNumbers = true;
 
         var playing = sut.PlaySampleCommand.ExecuteAsync(null);
-        await _rig.Pump(TimeSpan.FromSeconds(3));
+        for (var i = 0; i < 2_000 && !playing.IsCompleted; i++)
+        {
+            await _rig.Pump(TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10));
+        }
+
+        Assert.That(playing.IsCompleted, Is.True, "the short voice sample finishes within 20 seconds of virtual time");
         await playing;
 
-        Assert.That(_rig.Player.Plays.Select(p => p.Key.Name), Is.EqualTo(new[] { "number-1", "number-2" }));
+        var call = new[] { "number-1", "number-2", "number-3", "low-kick" };
+        Assert.That(_rig.Player.Plays.Select(p => p.Key.Name), Is.EqualTo(call.Concat(call)));
     }
 
     [Test]

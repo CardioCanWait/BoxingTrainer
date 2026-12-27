@@ -50,17 +50,30 @@ public static class CallTiming
     {
         ArgumentNullException.ThrowIfNull(techniques);
         Guard.InRange(intensity, RoundPlan.MinDifficulty, RoundPlan.MaxDifficulty, nameof(intensity));
-        var (scale, recall, recallPerMove, reset) = skill switch
+        var (recall, recallPerMove, reset) = skill switch
         {
-            SkillLevel.Beginner => (1.5, 600d, 150d, 800d),
-            SkillLevel.Intermediate => (1.15, 400d, 100d, 600d),
-            _ => (0.95, 300d, 50d, 400d),
+            SkillLevel.Beginner => (600d, 150d, 800d),
+            SkillLevel.Intermediate => (400d, 100d, 600d),
+            _ => (300d, 50d, 400d),
         };
 
         var recalled = memorised ? MemorisedRecallMs : recall + (recallPerMove * techniques.Count);
-        var moves = techniques.Sum(MoveMilliseconds) * scale;
+        var moves = StrikePerformance(techniques, skill).TotalMilliseconds;
         var milliseconds = Math.Round(recalled + moves + (reset * (130 - (6 * intensity)) / 100d), MidpointRounding.AwayFromZero);
         return TimeSpan.FromMilliseconds(Math.Ceiling(milliseconds / 100d) * 100d);
+    }
+
+    /// <summary>The sum of the time to throw each technique and return to guard, scaled for the athlete's skill level, without recall or reset time.</summary>
+    public static TimeSpan StrikePerformance(IReadOnlyList<TechniqueDefinition> techniques, SkillLevel skill)
+    {
+        ArgumentNullException.ThrowIfNull(techniques);
+        var scale = skill switch
+        {
+            SkillLevel.Beginner => 1.5,
+            SkillLevel.Intermediate => 1.15,
+            _ => 0.95,
+        };
+        return TimeSpan.FromMilliseconds(techniques.Sum(MoveMilliseconds) * scale);
     }
 
     /// <summary>Time one move takes at the reference level, from the guard and back to it.</summary>

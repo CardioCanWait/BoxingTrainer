@@ -65,11 +65,11 @@ public abstract class ActiveWorkoutViewModelTestBase
         return load;
     }
 
-    private protected ActiveWorkoutViewModel CreateViewModel(IAdRegistry? adRegistry = null, CallPauseService? callPause = null,
+    private protected ActiveWorkoutViewModel CreateViewModel(IAdRegistry? adRegistry = null, PerformanceTimeService? performanceTime = null,
         CommandSpacingService? commandSpacing = null, VoiceSpeedService? voiceSpeed = null)
     {
         var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry), _rig.SettingsRefresh);
-        return new ActiveWorkoutViewModel(coordinator, new WorkoutHistoryService(_rig.History), _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock, adRegistry: adRegistry, callPause: callPause, commandSpacing: commandSpacing, voiceSpeed: voiceSpeed);
+        return new ActiveWorkoutViewModel(coordinator, new WorkoutHistoryService(_rig.History), _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock, adRegistry: adRegistry, performanceTime: performanceTime, commandSpacing: commandSpacing, voiceSpeed: voiceSpeed);
     }
 
     private protected Task<int> Finish(Task load) => _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);
@@ -198,17 +198,16 @@ public sealed class ActiveWorkoutViewModelDisplayTests : ActiveWorkoutViewModelT
     public async Task WhileTraining_DisplaysTempoFromTheEffectiveFineTunedTimings()
     {
         var settings = new InMemorySettings();
-        var callPause = new CallPauseService(settings);
-        callPause.Handle(new SaveCallPauseBaseCommand(1500));
-        callPause.Handle(new SaveCallPausePerStrikeCommand(500));
+        var performanceTime = new PerformanceTimeService(settings);
+        performanceTime.Handle(new SavePerformanceTimeMultiplierCommand(150));
         var commandSpacing = new CommandSpacingService(settings);
         commandSpacing.Handle(new SaveCommandSpacingCommand(0));
         var voiceSpeed = new VoiceSpeedService(settings);
         voiceSpeed.Handle(new SaveVoiceSpeedCommand(125));
-        _sut = CreateViewModel(callPause: callPause, commandSpacing: commandSpacing, voiceSpeed: voiceSpeed);
+        _sut = CreateViewModel(performanceTime: performanceTime, commandSpacing: commandSpacing, voiceSpeed: voiceSpeed);
 
         var load = await StartAsync();
-        var expectedTempo = PureWorkoutTempo.CalculatePercent(100, 1500, 500, 0, 125);
+        var expectedTempo = PureWorkoutTempo.CalculatePercent(100, 150, 0, 125);
 
         Assert.That(_sut.PaceText, Is.EqualTo(new ActiveWorkoutTexts().Pace(expectedTempo)));
         await _rig.PumpUntilDone(Task.Run(async () => { await load; return 0; }), Limit);

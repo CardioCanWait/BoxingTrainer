@@ -1,51 +1,54 @@
-using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
+using Ccw.Sports.BoxingTrainer.Domain.Generation;
+using Ccw.Sports.BoxingTrainer.Domain.Techniques;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
+using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
 namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Execution;
 
-/// <summary>Converts the workout pace and fine-tuned timing values into one overall tempo and finds the pace that produces a requested tempo.</summary>
+/// <summary>Calculates the overall coach tempo from the same four-strike reference cycle that the workout engine schedules.</summary>
 public static class PureWorkoutTempo
 {
-    /// <summary>The highest workout pace represented by the Settings tempo slider.</summary>
-    public const int MaximumSliderPacePercent = 1000;
-    private const int RepresentativeCommandMilliseconds = 1000;
-    private const int RepresentativeStrikes = 3;
-    private static double DefaultCycleMilliseconds => CallPause.DefaultBaseMilliseconds
-        + (CallPause.DefaultPerStrikeMilliseconds * (RepresentativeStrikes - 1))
-        + (RepresentativeCommandMilliseconds / PureSpeechSpeed.Commands(PurePaceLadder.NominalPercent, PureVoiceSpeed.DefaultPercent))
-        + PureCommandSpacing.DefaultMilliseconds;
+    /// <summary>The minimum tempo represented by the Settings slider, in percent of normal.</summary>
+    public const int MinimumSliderTempoPercent = 10;
 
-    /// <summary>Returns the overall tempo as a percent of the default cycle, using a three-strike call and one spoken command as the reference.</summary>
-    public static int CalculatePercent(int pacePercent, int basePauseMilliseconds, int perStrikeMilliseconds, int commandSpacingMilliseconds, int voiceSpeedPercent)
+    /// <summary>The maximum tempo represented by the Settings slider, in percent of normal.</summary>
+    public const int MaximumSliderTempoPercent = 500;
+
+    /// <summary>The highest workout pace searched when translating a tempo value to the workout pace.</summary>
+    public const int MaximumSliderPacePercent = 1000;
+
+    private static readonly IReadOnlyList<TechniqueDefinition> ReferenceCombination =
+    [
+        TechniqueCatalog.Default.Get("jab"),
+        TechniqueCatalog.Default.Get("cross"),
+        TechniqueCatalog.Default.Get("lead-hook"),
+        TechniqueCatalog.Default.Get("rear-low-kick"),
+    ];
+
+    private static readonly TimeSpan DefaultCycle = CalculateCycle(
+        PurePaceLadder.NominalPercent,
+        PerformanceTimeMultiplier.DefaultPercent,
+        PureCommandSpacing.DefaultMilliseconds,
+        PureVoiceSpeed.DefaultPercent);
+
+    /// <summary>Returns the overall tempo as a percent of the default four-strike call, its announcement gaps and its performance interval.</summary>
+    public static int CalculatePercent(int pacePercent, int performanceMultiplierPercent, int commandSpacingMilliseconds, int voiceSpeedPercent)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(pacePercent, PaceAdjustment.MinPacePercent);
-        var callPause = Math.Min(CallPause.Longest.TotalMilliseconds,
-            PurePaceLadder.PauseMilliseconds(basePauseMilliseconds + ((double)perStrikeMilliseconds * (RepresentativeStrikes - 1)), pacePercent));
-        var commandGap = PurePaceLadder.PauseMilliseconds(commandSpacingMilliseconds, pacePercent);
-        var speech = RepresentativeCommandMilliseconds / PureSpeechSpeed.Commands(pacePercent, voiceSpeedPercent);
-        var cycle = callPause + commandGap + speech;
-        return (int)Math.Round(100 * DefaultCycleMilliseconds / cycle, MidpointRounding.AwayFromZero);
+        var cycle = CalculateCycle(pacePercent, performanceMultiplierPercent, commandSpacingMilliseconds, voiceSpeedPercent);
+        return (int)Math.Round(100 * DefaultCycle.TotalMilliseconds / cycle.TotalMilliseconds, MidpointRounding.AwayFromZero);
     }
 
     /// <summary>Finds the workout pace whose displayed overall tempo is nearest the requested percentage.</summary>
-    public static int FindPacePercent(int targetTempoPercent, int basePauseMilliseconds, int perStrikeMilliseconds, int commandSpacingMilliseconds, int voiceSpeedPercent)
+    public static int FindPacePercent(int targetTempoPercent, int performanceMultiplierPercent, int commandSpacingMilliseconds, int voiceSpeedPercent)
     {
         var minimum = PaceAdjustment.MinPacePercent;
         var maximum = MaximumSliderPacePercent;
-        if (targetTempoPercent <= CalculatePercent(minimum, basePauseMilliseconds, perStrikeMilliseconds, commandSpacingMilliseconds, voiceSpeedPercent))
-        {
-            return minimum;
-        }
-
-        if (targetTempoPercent >= CalculatePercent(maximum, basePauseMilliseconds, perStrikeMilliseconds, commandSpacingMilliseconds, voiceSpeedPercent))
-        {
-            return maximum;
-        }
-
+        var target = Math.Clamp(targetTempoPercent, MinimumSliderTempoPercent, MaximumSliderTempoPercent);
         while (minimum < maximum)
         {
             var middle = minimum + ((maximum - minimum) / 2);
-            if (CalculatePercent(middle, basePauseMilliseconds, perStrikeMilliseconds, commandSpacingMilliseconds, voiceSpeedPercent) < targetTempoPercent)
+            if (CalculatePercent(middle, performanceMultiplierPercent, commandSpacingMilliseconds, voiceSpeedPercent) < target)
             {
                 minimum = middle + 1;
             }
@@ -56,5 +59,20 @@ public static class PureWorkoutTempo
         }
 
         return minimum;
+    }
+
+    private static TimeSpan CalculateCycle(int pacePercent, int performanceMultiplierPercent, int commandSpacingMilliseconds, int voiceSpeedPercent)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(pacePercent, PaceAdjustment.MinPacePercent);
+        ArgumentOutOfRangeException.ThrowIfLessThan(performanceMultiplierPercent, PerformanceTimeMultiplier.MinimumPercent);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(performanceMultiplierPercent, PerformanceTimeMultiplier.MaximumPercent);
+        ArgumentOutOfRangeException.ThrowIfNegative(commandSpacingMilliseconds);
+
+        var performance = PureCommandSchedule.CombinationPerformWait(ReferenceCombination, SkillLevel.Intermediate,
+            performanceMultiplierPercent, pacePercent);
+        var spacing = TimeSpan.FromMilliseconds(PurePaceLadder.PauseMilliseconds(commandSpacingMilliseconds * 3d, pacePercent));
+        var speech = TimeSpan.FromMilliseconds(CallTiming.PlannedSpeech(ReferenceCombination.Count).TotalMilliseconds
+            / PureSpeechSpeed.Commands(pacePercent, voiceSpeedPercent));
+        return performance + spacing + speech;
     }
 }

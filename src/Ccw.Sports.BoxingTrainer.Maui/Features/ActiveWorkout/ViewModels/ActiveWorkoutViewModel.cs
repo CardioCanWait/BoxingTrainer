@@ -42,7 +42,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private readonly IAlertDisplay _alerts;
     private readonly WarmUpExplanationService? _warmUpExplanation;
     private readonly IAdRegistry? _adRegistry;
-    private readonly CallPauseService? _callPause;
+    private readonly PerformanceTimeService? _performanceTime;
     private readonly CommandSpacingService? _commandSpacing;
     private readonly VoiceSpeedService? _voiceSpeed;
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
@@ -160,7 +160,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
     private string skipText = string.Empty;
 
     /// <summary>Creates the view model.</summary>
-    public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutHistoryService history, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, IAppNavigationService navigation, IAlertDisplay alerts, IAppLogger logger, TimeProvider time, WarmUpExplanationService? warmUpExplanation = null, IAdRegistry? adRegistry = null, CallPauseService? callPause = null, CommandSpacingService? commandSpacing = null, VoiceSpeedService? voiceSpeed = null)
+    public ActiveWorkoutViewModel(ActiveWorkoutCoordinator workout, WorkoutHistoryService history, WorkoutLaunchService launcher, ActiveWorkoutTexts texts, WorkoutTexts workoutTexts, IAppNavigationService navigation, IAlertDisplay alerts, IAppLogger logger, TimeProvider time, WarmUpExplanationService? warmUpExplanation = null, IAdRegistry? adRegistry = null, PerformanceTimeService? performanceTime = null, CommandSpacingService? commandSpacing = null, VoiceSpeedService? voiceSpeed = null)
     {
         _workout = workout;
         _history = history;
@@ -173,7 +173,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         _time = time;
         _warmUpExplanation = warmUpExplanation;
         _adRegistry = adRegistry;
-        _callPause = callPause;
+        _performanceTime = performanceTime;
         _commandSpacing = commandSpacing;
         _voiceSpeed = voiceSpeed;
         _savedWarmUpExplanation = warmUpExplanation?.Handle(new GetWarmUpExplanationQuery()) ?? true;
@@ -358,10 +358,10 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             _ => PureActiveWorkoutDisplay.Progress(snapshot.SegmentElapsed, snapshot.SegmentDuration),
         };
         ShowCombo(snapshot);
-        var call = _callPause?.Handle(new GetCallPauseQuery());
-        var tempoPercent = _callPause is null || _commandSpacing is null || _voiceSpeed is null
+        var tempoPercent = _performanceTime is null || _commandSpacing is null || _voiceSpeed is null
             ? snapshot.PacePercent
-            : PureWorkoutTempo.CalculatePercent(snapshot.PacePercent, call!.BaseMilliseconds, call.PerExtraStrikeMilliseconds,
+            : PureWorkoutTempo.CalculatePercent(snapshot.PacePercent,
+                _performanceTime.Handle(new GetPerformanceTimeMultiplierQuery()),
                 _commandSpacing.Handle(new GetCommandSpacingQuery()), _voiceSpeed.Handle(new GetVoiceSpeedQuery()));
         PaceText = _texts.Pace(tempoPercent);
         PaceTone = PureActiveWorkoutDisplay.ToneOf(tempoPercent);

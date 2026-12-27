@@ -18,6 +18,8 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     private readonly string _logCategory;
     private readonly string _logAction;
     private readonly string _saveFailureMessage;
+    private readonly Func<int, int, int> _toEffectiveValue;
+    private readonly Func<int, int, int> _toSavedValue;
     private int _value;
     private double _sliderPosition;
 
@@ -29,7 +31,8 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     /// <param name="logCategory">Log category of the setting.</param>
     /// <param name="logAction">Name of the user action logged with the new value.</param>
     /// <param name="saveFailureMessage">Message logged when saving fails.</param>
-    protected SteppedSliderSettingViewModel(Func<int> load, Func<int, int> normalize, Func<int, int> save, IAppLogger logger, string logCategory, string logAction, string saveFailureMessage)
+    protected SteppedSliderSettingViewModel(Func<int> load, Func<int, int> normalize, Func<int, int> save, IAppLogger logger,
+        string logCategory, string logAction, string saveFailureMessage, Func<int, int, int>? toEffectiveValue = null, Func<int, int, int>? toSavedValue = null)
     {
         _load = load;
         _normalize = normalize;
@@ -38,8 +41,10 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
         _logCategory = logCategory;
         _logAction = logAction;
         _saveFailureMessage = saveFailureMessage;
+        _toEffectiveValue = toEffectiveValue ?? ((value, _) => value);
+        _toSavedValue = toSavedValue ?? ((value, _) => value);
         _value = load();
-        _sliderPosition = _value;
+        _sliderPosition = _toEffectiveValue(_value, PacePercent);
     }
 
     [ObservableProperty]
@@ -57,7 +62,8 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
                 OnPropertyChanged();
             }
 
-            var normalized = _normalize((int)Math.Round(value, MidpointRounding.AwayFromZero));
+            var effective = (int)Math.Round(value, MidpointRounding.AwayFromZero);
+            var normalized = _normalize(_toSavedValue(effective, PacePercent));
             if (normalized == _value)
             {
                 return;
@@ -68,13 +74,15 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
             try
             {
                 _value = _save(normalized);
+                _sliderPosition = _toEffectiveValue(_value, PacePercent);
                 NotifyValueProperties();
+                OnPropertyChanged(nameof(SliderPosition));
             }
             catch (Exception exception)
             {
                 _logger.Error(_logCategory, _saveFailureMessage, exception);
                 HasSaveFailed = true;
-                _sliderPosition = _value;
+                _sliderPosition = _toEffectiveValue(_value, PacePercent);
                 NotifyValueProperties();
                 OnPropertyChanged(nameof(SliderPosition));
             }
@@ -88,7 +96,9 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     internal void SetPace(int pacePercent)
     {
         PacePercent = pacePercent;
+        _sliderPosition = _toEffectiveValue(_value, PacePercent);
         NotifyValueProperties();
+        OnPropertyChanged(nameof(SliderPosition));
     }
 
     protected string Preview(string format, double effective)
@@ -108,11 +118,11 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
     {
         HasSaveFailed = false;
         _value = _load();
-        _sliderPosition = _value;
+        _sliderPosition = _toEffectiveValue(_value, PacePercent);
         NotifyValueProperties();
         OnPropertyChanged(nameof(SliderPosition));
     }
 
     /// <summary>Snaps the slider thumb to the last successfully saved step; the concrete view model exposes it as its <c>SnapCommand</c>.</summary>
-    protected void SnapToSaved() => SliderPosition = _value;
+    protected void SnapToSaved() => SliderPosition = _toEffectiveValue(_value, PacePercent);
 }

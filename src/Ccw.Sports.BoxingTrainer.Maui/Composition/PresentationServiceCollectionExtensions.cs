@@ -52,8 +52,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<WarmUpExplanationViewModel>();
         services.AddTransient<CommandSpacingViewModel>();
         services.AddTransient<VoiceSpeedViewModel>();
-        services.AddTransient<CallPauseBaseViewModel>();
-        services.AddTransient<CallPausePerStrikeViewModel>();
+        services.AddTransient<PerformanceTimeViewModel>();
         services.AddTransient<CoachSetupViewModel>();
         services.AddScreen<TrainingSettingsPage, TrainingSettingsViewModel>();
         services.AddSingleton<OnboardingService>();
