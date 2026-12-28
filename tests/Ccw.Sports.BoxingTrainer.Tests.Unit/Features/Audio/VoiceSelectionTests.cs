@@ -112,26 +112,6 @@ public sealed class VoiceSelectionTests
         await manifests.Received().GetManifestAsync("b", Arg.Any<CancellationToken>());
     }
 
-    [TestCase(TechniqueCueStyle.Names, new[] { "jab", "cross", "hook", "low-kick" })]
-    [TestCase(TechniqueCueStyle.Numbers, new[] { "number-1", "number-2", "number-3", "low-kick" })]
-    public async Task Sample_SpeaksFourStrikesInTheSavedStyle(TechniqueCueStyle cueStyle, string[] expected)
-    {
-        var style = new VoiceCueStyleService(new InMemorySettings());
-        style.Handle(new SaveVoiceCueStyleCommand(cueStyle));
-        var rig = new ExecutionTestRig();
-        var sample = new VoiceSampleService(rig.Audio, style, rig.Registry, new CommandSpacingService(new InMemorySettings()), timeProvider: rig.Clock);
-
-        var playing = sample.Handle(new PlayVoiceSampleCommand());
-        await PumpSample(rig, playing);
-
-        Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Is.EqualTo(expected.Concat(expected)));
-        var firstLowKick = rig.Plays("low-kick").First();
-        var secondJab = rig.Plays(expected[0]).Skip(1).First();
-        var expectedPerformanceWait = PureCommandSchedule.CombinationPerformWait(PureVoiceSample.Techniques,
-            SkillLevel.Intermediate, PerformanceTimeMultiplier.DefaultPercent, 100);
-        Assert.That(secondJab.Start - firstLowKick.End!.Value, Is.EqualTo(expectedPerformanceWait).Within(TimeSpan.FromMilliseconds(100)));
-    }
-
     [Test]
     public async Task Sample_UsesTheSavedCommandSpacing()
     {

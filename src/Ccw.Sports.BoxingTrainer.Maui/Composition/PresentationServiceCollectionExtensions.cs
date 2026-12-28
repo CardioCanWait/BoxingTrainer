@@ -54,6 +54,7 @@ public static class PresentationServiceCollectionExtensions
         services.AddTransient<VoiceSpeedViewModel>();
         services.AddTransient<PerformanceTimeViewModel>();
         services.AddTransient<CoachSetupViewModel>();
+        services.AddTransient<CombinationCueOptionsViewModel>();
         services.AddScreen<TrainingSettingsPage, TrainingSettingsViewModel>();
         services.AddSingleton<OnboardingService>();
         services.AddScreen<OnboardingPage, OnboardingViewModel>();

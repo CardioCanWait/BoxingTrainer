@@ -1388,4 +1388,10 @@
     <value>Sesuaikan detail tempo</value>
     <comment>Settings heading above the performance-time, announcement-gap and voice-speed sliders that fine-tune overall tempo. ccw-localization-max-chars: 40</comment>
   </data>
+  <data name="CombinationCueHeading" xml:space="preserve"><value>Suara awal kombinasi baru</value><comment>Heading of the workout settings section for choosing the sound before a new combination. Clear and concise. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueDescription" xml:space="preserve"><value>Suara singkat diputar sebelum kombinasi baru atau yang diperbarui diumumkan.</value><comment>Small-print explanation that the sound precedes an announcement of a new or changed combination. Informative tone. ccw-localization-max-chars: 180</comment></data>
+  <data name="CombinationCueShotgun" xml:space="preserve"><value>Isi ulang senapan</value><comment>Name of the shotgun reload sound in the combination cue list. Concise option label. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueReload" xml:space="preserve"><value>Isi ulang sederhana</value><comment>Name of the simple reload sound in the combination cue list. Concise option label. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueBeepOne" xml:space="preserve"><value>Bip elektronik 1</value><comment>Name of the first electronic beep in the combination cue list. Keep the number 1. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueBeepTwo" xml:space="preserve"><value>Bip elektronik 2</value><comment>Name of the second electronic beep in the combination cue list. Keep the number 2. ccw-localization-max-chars: 65</comment></data>
 </root>

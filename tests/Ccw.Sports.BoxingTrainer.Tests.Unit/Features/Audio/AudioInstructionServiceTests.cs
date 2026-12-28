@@ -125,7 +125,7 @@ public sealed class AudioInstructionServiceTests
     [Test]
     public async Task EffectCue_CancelledDuringPlayback_DoesNotStartTheSpokenCue()
     {
-        _player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        _player.EffectDuration = PureAudioEffect.Duration(AudioEffectCue.CombinationChange);
         using var cts = new CancellationTokenSource();
         var cue = _service.Handle(new EnqueueAudioCueCommand([Technique("jab")], PlayCombinationChangeEffect: true), cts.Token);
         await ThreadPoolIdle.WaitAsync();

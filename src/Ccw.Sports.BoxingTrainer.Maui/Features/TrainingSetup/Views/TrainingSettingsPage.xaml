@@ -37,6 +37,27 @@
                 </VerticalStackLayout>
             </Border>
             <views:CoachSetupView BindingContext="{Binding Coach}" />
+            <Border Style="{StaticResource CompactCard}" BindingContext="{Binding CombinationCue}" x:DataType="vm:CombinationCueOptionsViewModel">
+                <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
+                    <Label Text="{x:Static res:AppResources.CombinationCueHeading}" Style="{StaticResource FormSectionHeading}" SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{x:Static res:AppResources.CombinationCueDescription}" Style="{StaticResource CaptionText}" />
+                    <VerticalStackLayout Spacing="{StaticResource SpacingXs}" BindableLayout.ItemsSource="{Binding Options}" RadioButtonGroup.GroupName="CombinationCue">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CombinationCueOption">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource SpacingSm}">
+                                    <RadioButton usage:UsageTelemetry.Exclusion="Selection also changes while loading saved settings." Style="{StaticResource SegmentPillRadio}" FontSize="{StaticResource FontSizeBody}" MinimumHeightRequest="{StaticResource TouchTarget}" Content="{Binding Name}" IsChecked="{Binding IsSelected, Mode=TwoWay}" CheckedChanged="OnCombinationCueChecked" SemanticProperties.Description="{Binding Name}" />
+                                    <Button Grid.Column="1" usage:UsageTelemetry.ActionId="training_settings_page.preview_combination_cue"
+                                            Style="{StaticResource WorkoutSettingsButton}" Text="{StaticResource IconPlay}"
+                                            TextColor="{StaticResource AccentBright}" WidthRequest="{StaticResource TouchTarget}"
+                                            HeightRequest="{StaticResource TouchTarget}" Clicked="OnCombinationCuePreview"
+                                            SemanticProperties.Description="{Binding Name}" SemanticProperties.Hint="{x:Static res:AppResources.CoachPlaySample}" />
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Label IsVisible="{Binding HasSaveFailed}" Text="{x:Static res:AppResources.ChoiceSaveFailed}" Style="{StaticResource ErrorText}" />
+                </VerticalStackLayout>
+            </Border>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

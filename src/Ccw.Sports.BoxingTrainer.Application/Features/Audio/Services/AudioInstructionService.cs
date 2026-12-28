@@ -24,28 +24,92 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 /// when its cue has ended, and never throws for playback problems; they are reported in the <see cref="AudioCueResult"/>. When an idle cue starts synchronously,
 /// <see cref="EnqueueAudioCueCommand.StartCondition"/> and <see cref="EnqueueAudioCueCommand.FragmentStarted"/> may run inline on the caller's Handle stack.
 /// </summary>
-public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManifestPort manifests, TimeProvider timeProvider, VoiceSelectionService? voices = null)
+public sealed class AudioInstructionService
 {
+    private readonly IAudioPlayerPort player;
+    private readonly IAudioManifestPort manifests;
+    private readonly TimeProvider timeProvider;
+    private readonly VoiceSelectionService? voices;
+    private readonly CombinationCueSelectionService? effects;
+
+    /// <summary>Creates a scheduler using the default effect when no effect preference is provided.</summary>
+    public AudioInstructionService(IAudioPlayerPort player, IAudioManifestPort manifests, TimeProvider timeProvider, VoiceSelectionService? voices = null)
+        : this(player, manifests, timeProvider, voices, null)
+    {
+    }
+
+    /// <summary>Creates a scheduler using the stored effect preference.</summary>
+    public AudioInstructionService(IAudioPlayerPort player, IAudioManifestPort manifests, TimeProvider timeProvider,
+        VoiceSelectionService? voices, CombinationCueSelectionService? effects)
+    {
+        this.player = player;
+        this.manifests = manifests;
+        this.timeProvider = timeProvider;
+        this.voices = voices;
+        this.effects = effects;
+        _takes = new GenerationRandom(unchecked((int)timeProvider.GetUtcNow().Ticks));
+    }
+
     private static readonly TimeSpan CueGap = TimeSpan.FromMilliseconds(150);
 
     private readonly object _gate = new();
+    private readonly object _previewGate = new();
+    private CancellationTokenSource? _externalPreview;
+
+    // Both preview services share this lease, including the silent wait between the sample's two calls.
+    internal CancellationTokenSource BeginExternalPreview(CancellationToken cancellationToken)
+    {
+        lock (_previewGate)
+        {
+            _externalPreview?.Cancel();
+            return _externalPreview = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        }
+    }
+
+    internal void EndExternalPreview(CancellationTokenSource preview)
+    {
+        lock (_previewGate)
+        {
+            if (ReferenceEquals(_externalPreview, preview))
+            {
+                _externalPreview = null;
+            }
+            preview.Dispose();
+        }
+    }
+
+    private void CancelExternalPreview()
+    {
+        lock (_previewGate)
+        {
+            _externalPreview?.Cancel();
+        }
+    }
+
     private readonly List<PendingCue> _queue = [];
     private readonly Queue<TimeSpan> _clipDelays = new(PureClipDelay.Window);
     private PendingCue? _current;
     private bool _draining;
     private long? _lastCueEndTimestamp;
     private readonly Dictionary<(string Voice, AudioFragmentKey Line, VoiceTone? Tone), int?> _lastTakes = [];
-    private readonly GenerationRandom _takes = new(unchecked((int)timeProvider.GetUtcNow().Ticks));
+    private readonly GenerationRandom _takes;
 
     /// <summary>Queues a cue and completes when it has been spoken, dropped, cancelled or has failed.</summary>
     public Task<AudioCueResult> Handle(EnqueueAudioCueCommand command, CancellationToken cancellationToken) =>
-        Enqueue(command, command?.PlayCombinationChangeEffect == true ? AudioEffectCue.CombinationChange : null, cancellationToken);
+        Enqueue(command, command?.PlayCombinationChangeEffect == true ? effects?.Selected ?? AudioEffectCue.CombinationChange : null, cancellationToken);
+
+    /// <summary>The duration currently reserved for a changed-combination cue.</summary>
+    public TimeSpan CombinationEffectDuration => PureAudioEffect.Duration(effects?.Selected ?? AudioEffectCue.CombinationChange);
+
+    /// <summary>Plays an effect through the shared queue without changing the saved selection.</summary>
+    public Task<AudioCueResult> Handle(EnqueueAudioEffectCommand command, CancellationToken cancellationToken) =>
+        Enqueue(new EnqueueAudioCueCommand([], StartCondition: (command ?? throw new ArgumentNullException(nameof(command))).StartCondition), command.Effect, cancellationToken);
 
     private Task<AudioCueResult> Enqueue(EnqueueAudioCueCommand command, AudioEffectCue? effect, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(command);
         ArgumentNullException.ThrowIfNull(command.Fragments);
-        if (command.Fragments.Count == 0 || command.Fragments.Any(f => f is null))
+        if ((command.Fragments.Count == 0 && effect is null) || command.Fragments.Any(f => f is null))
         {
             throw new ArgumentException("A cue needs at least one fragment and no null fragments.", nameof(command));
         }
@@ -188,6 +252,10 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
     public void Handle(CancelPendingAudioCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
+        if (command.StopCurrent)
+        {
+            CancelExternalPreview();
+        }
         List<PendingCue> discarded;
         PendingCue? current;
         lock (_gate)
@@ -353,6 +421,17 @@ public sealed class AudioInstructionService(IAudioPlayerPort player, IAudioManif
             if (IsStale(cue))
             {
                 return AudioCueResult.Of(AudioCueOutcome.Dropped);
+            }
+
+            if (cue.Command.Fragments.Count == 0 && cue.Effect is { } previewEffect)
+            {
+                if (cue.Command.StartCondition is { } previewCondition && !previewCondition())
+                {
+                    return AudioCueResult.Of(AudioCueOutcome.Dropped);
+                }
+                playbackStarted = true;
+                await player.PlayEffectAsync(previewEffect, cue.PlaybackToken);
+                return AudioCueResult.Of(AudioCueOutcome.Played);
             }
 
             var voice = await VoiceAsync(cue.PlaybackToken);

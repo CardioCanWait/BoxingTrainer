@@ -1388,4 +1388,10 @@
     <value>微调节奏细节</value>
     <comment>Settings heading above the performance-time, announcement-gap and voice-speed sliders that fine-tune overall tempo. ccw-localization-max-chars: 40</comment>
   </data>
+  <data name="CombinationCueHeading" xml:space="preserve"><value>新组合开始提示音</value><comment>Heading of the workout settings section for choosing the sound before a new combination. Clear and concise. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueDescription" xml:space="preserve"><value>在播报新组合或更新后的组合前播放一段短音效。</value><comment>Small-print explanation that the sound precedes an announcement of a new or changed combination. Informative tone. ccw-localization-max-chars: 180</comment></data>
+  <data name="CombinationCueShotgun" xml:space="preserve"><value>霰弹枪装填</value><comment>Name of the shotgun reload sound in the combination cue list. Concise option label. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueReload" xml:space="preserve"><value>简单装填</value><comment>Name of the simple reload sound in the combination cue list. Concise option label. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueBeepOne" xml:space="preserve"><value>电子提示音 1</value><comment>Name of the first electronic beep in the combination cue list. Keep the number 1. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueBeepTwo" xml:space="preserve"><value>电子提示音 2</value><comment>Name of the second electronic beep in the combination cue list. Keep the number 2. ccw-localization-max-chars: 65</comment></data>
 </root>
