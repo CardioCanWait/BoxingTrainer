@@ -58,6 +58,7 @@ public partial class CoachSetupViewModel(
     private double _tempoSliderPosition = 100;
     private CancellationTokenSource? _tempoSaveDelay;
     private Task _savingTempo = Task.CompletedTask;
+    private int _tempoPicks;
 
     /// <summary>The overall tempo slider, synchronized with timing fine-tuning and the workout pace.</summary>
     public double TempoSliderPosition
@@ -151,6 +152,7 @@ public partial class CoachSetupViewModel(
             return;
         }
 
+        _tempoPicks++;
         SetPace(pace);
         if (execution.IsRunning)
         {
@@ -164,11 +166,11 @@ public partial class CoachSetupViewModel(
     }
 
     /// <summary>Commits the selected pace when the slider settles, including track taps and accessibility changes.</summary>
-    [RelayCommand]
+    [RelayCommand(AllowConcurrentExecutions = true)]
     private Task SaveTempoAsync()
     {
         CancelPendingTempoSave();
-        _savingTempo = CommitTempoAsync(_savingTempo);
+        _savingTempo = CommitTempoAsync(_savingTempo, _pace);
         return _savingTempo;
     }
 
@@ -189,20 +191,22 @@ public partial class CoachSetupViewModel(
         _tempoSaveDelay = null;
     }
 
-    /// <summary>Stores the pace selected at that moment once the previous save is done, so the last save always holds the latest pace.</summary>
-    private async Task CommitTempoAsync(Task previous)
+    /// <summary>Stores a selected pace once the previous save is done, so the latest selection is stored last.</summary>
+    private async Task CommitTempoAsync(Task previous, int pace)
     {
         await previous;
         try
         {
             if (execution.IsRunning)
             {
-                _ = execution.Handle(new SetWorkoutPaceCommand(_pace));
+                _ = execution.Handle(new SetWorkoutPaceCommand(pace));
             }
             else
             {
-                await adaptation.Handle(new SetStartingPaceCommand(_pace));
+                await adaptation.Handle(new SetStartingPaceCommand(pace));
             }
+
+            HasSaveFailed = false;
         }
         catch (Exception exception)
         {
@@ -218,6 +222,7 @@ public partial class CoachSetupViewModel(
         PerformanceTime.LoadCommand.Execute(null);
         CommandSpacing.LoadCommand.Execute(null);
         VoiceSpeed.LoadCommand.Execute(null);
+        _tempoPicks++;
         SetPace(PurePaceLadder.NominalPercent);
         PerformanceTime.SliderPosition = PerformanceTimeMultiplier.DefaultPercent;
         CommandSpacing.SliderPosition = PureCommandSpacing.DefaultMilliseconds;
@@ -291,11 +296,16 @@ public partial class CoachSetupViewModel(
                 slider.PropertyChanged += TimingChanged;
             }
 
-            // A save that is still running would make the stored pace read below out of date.
+            // A tempo chosen while the stored pace is read is newer than the answer, so it stays.
+            var seen = _tempoPicks;
             await _savingTempo;
-            SetPace(execution.IsRunning && execution.Snapshot is { } live
+            var pace = execution.IsRunning && execution.Snapshot is { } live
                 ? live.PacePercent
-                : (await adaptation.Handle(new GetAdaptationProfileQuery())).PacePercent);
+                : (await adaptation.Handle(new GetAdaptationProfileQuery())).PacePercent;
+            if (seen == _tempoPicks)
+            {
+                SetPace(pace);
+            }
         }
         try
         {

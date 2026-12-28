@@ -6,6 +6,7 @@ using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Domain.Adaptation;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
+using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
 using Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
@@ -190,6 +191,50 @@ public sealed class TimingPaceBoundTests
         Assert.That(reopened.TempoPercent, Is.EqualTo(latestTempo), "the stored pace is the one shown");
     }
 
+    [TestCase(true, TestName = "ATempoSavedWhileThePageIsLoading_IsKept")]
+    [TestCase(false, TestName = "ATempoStillBeingChosenWhileThePageIsLoading_IsKept")]
+    public async Task ATempoChosenWhileThePageIsLoading_IsKept(bool settlesBeforeTheLoadEnds)
+    {
+        var profiles = new HeldTrainingProfilePort();
+        profiles.Release();
+        var coach = await OpenAsync(profiles);
+
+        var answer = profiles.HoldNextLoad();
+        var loading = coach.LoadCommand.ExecuteAsync(null);
+        coach.TempoSliderPosition = 140;
+        var latestTempo = coach.TempoPercent;
+        if (settlesBeforeTheLoadEnds)
+        {
+            await coach.SaveTempoCommand.ExecuteAsync(null);
+        }
+
+        answer.SetResult();
+        await loading;
+
+        Assert.That(coach.TempoPercent, Is.EqualTo(latestTempo));
+        await coach.SaveTempoCommand.ExecuteAsync(null);
+        var reopened = await OpenAsync(profiles);
+        Assert.That(reopened.TempoPercent, Is.EqualTo(latestTempo));
+    }
+
+    [Test]
+    public async Task TheSaveFailureMessage_GoesAwayWhenALaterTempoIsStored()
+    {
+        var profiles = new HeldTrainingProfilePort();
+        var coach = await OpenAsync(profiles);
+
+        coach.TempoSliderPosition = 160;
+        var failing = coach.SaveTempoCommand.ExecuteAsync(null);
+        coach.TempoSliderPosition = 140;
+        Assert.That(coach.SaveTempoCommand.CanExecute(null), Is.True, "releasing the slider again is not ignored during a save");
+        var later = coach.SaveTempoCommand.ExecuteAsync(null);
+        profiles.ReleaseWithOneFailure();
+        await Task.WhenAll(failing, later);
+
+        Assert.That(coach.HasSaveFailed, Is.False);
+        Assert.That(profiles.Stored, Is.Not.Null);
+    }
+
     private async Task<CoachSetupViewModel> OpenAsync(ITrainingProfilePort profiles)
     {
         var coach = CreateCoach(new FeedbackAdaptationService(profiles, new InMemoryWorkoutHistoryPort()));
@@ -198,20 +243,47 @@ public sealed class TimingPaceBoundTests
         return coach;
     }
 
-    /// <summary>A profile store whose saves wait until the test releases them, like a slow disk.</summary>
+    /// <summary>A profile store that answers only when the test lets it, like a slow disk.</summary>
     private sealed class HeldTrainingProfilePort : ITrainingProfilePort
     {
         private readonly TaskCompletionSource _released = new();
+        private TaskCompletionSource? _heldLoad;
+        private bool _failNext;
 
         public AdaptationProfile? Stored { get; private set; }
 
         public void Release() => _released.SetResult();
 
-        public Task<AdaptationProfile?> LoadAsync(CancellationToken cancellationToken = default) => Task.FromResult(Stored);
+        public void ReleaseWithOneFailure()
+        {
+            _failNext = true;
+            Release();
+        }
+
+        /// <summary>The next read answers with what is stored when it starts, once the returned source completes.</summary>
+        public TaskCompletionSource HoldNextLoad() => _heldLoad = new TaskCompletionSource();
+
+        public async Task<AdaptationProfile?> LoadAsync(CancellationToken cancellationToken = default)
+        {
+            var (stored, held) = (Stored, _heldLoad);
+            _heldLoad = null;
+            if (held is not null)
+            {
+                await held.Task;
+            }
+
+            return stored;
+        }
 
         public async Task SaveAsync(AdaptationProfile profile, CancellationToken cancellationToken = default)
         {
             await _released.Task;
+            if (_failNext)
+            {
+                _failNext = false;
+                throw new UserDataStoreException(UserDataStoreError.Unavailable, "down");
+            }
+
             Stored = profile;
         }
     }
