@@ -25,7 +25,7 @@ public sealed class FinisherRuntimeBoundaryTests
             [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(2), LegacyCommandInterval,
             performTime: ReferenceTimings.Lasting(3));
 
-    // Reserve room for the effect that precedes the final finisher call.
+    // The first finisher call changes from the preceding two-move combination; later finisher repetitions do not change it.
     private static DrillPlan Finisher() =>
         new("finisher", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
             [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(), WorkoutPlanFixtures.RearLowKick()],
@@ -46,8 +46,8 @@ public sealed class FinisherRuntimeBoundaryTests
             Assert.That(result.JabCount, Is.GreaterThan(0), "the finisher called at least one complete combination");
             Assert.That(result.JabCount, Is.EqualTo(result.KickCount), "each finisher jab belongs to a complete call ending in its kick");
             Assert.That(result.CrossCount, Is.EqualTo(result.KickCount), "each finisher call includes its cross");
-            Assert.That(result.Available, Is.LessThan(result.TwoMoveEstimate + EnqueueAudioCueCommand.CombinationChangeEffectDuration), $"the remaining window cannot fit even a shortened call; actual two-move speech is {result.TwoMoveActual}");
-            Assert.That(result.Available, Is.LessThan(result.ThreeMoveEstimate + EnqueueAudioCueCommand.CombinationChangeEffectDuration), $"the remaining window after the athlete's perform interval cannot fit the complete call; actual three-move speech is {result.ThreeMoveActual}; last kick ends {result.LastKickEnd}; next call at {result.NextCallOpportunity}; round ends {result.RoundEnd}; perform interval {result.Perform}");
+            Assert.That(result.Available, Is.LessThan(result.TwoMoveEstimate), $"the repeated finisher call has no time for even a shortened announcement; actual two-move speech is {result.TwoMoveActual}");
+            Assert.That(result.Available, Is.LessThan(result.ThreeMoveEstimate), $"the repeated finisher call has no time for its complete announcement; actual three-move speech is {result.ThreeMoveActual}; last kick ends {result.LastKickEnd}; next call at {result.NextCallOpportunity}; round ends {result.RoundEnd}; perform interval {result.Perform}");
             Assert.That(result.OverlapDetected, Is.False);
         });
     }
@@ -61,7 +61,8 @@ public sealed class FinisherRuntimeBoundaryTests
             ["cross"] = 2_000,
             ["right-low-kick"] = 2_000,
         });
-        // The one-second-shorter round keeps the last-call boundary under test after its extra lead-in.
+        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        // The two-second-shorter round keeps the final repeated-call boundary tight after the one transition into the finisher.
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(38, Call("a"), Finisher()))), Limit, TimeSpan.FromMilliseconds(10));
         return rig;
     }

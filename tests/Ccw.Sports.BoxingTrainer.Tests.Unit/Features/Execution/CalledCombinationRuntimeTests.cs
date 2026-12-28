@@ -182,9 +182,15 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
     {
         var rig = new ExecutionTestRig();
         rig.Player.EffectFailure = new InvalidOperationException("effect unavailable");
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(5, Call("a")))), Limit, TimeSpan.FromMilliseconds(10));
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(12,
+            Call("first", 1, WorkoutPlanFixtures.Jab()),
+            Call("changed", 1, WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross())))), Limit, TimeSpan.FromMilliseconds(10));
 
-        Assert.That(rig.Plays("jab"), Is.Not.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Player.Effects, Is.Not.Empty, "the changed combination reached the effect player and exercised the failure");
+            Assert.That(rig.Plays("cross"), Is.Not.Empty, "effect failure does not stop the changed combination from being spoken");
+        });
     }
 
     [Category(ManualOnlyCategory)]
@@ -279,18 +285,21 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
         });
     }
     [Test]
-    public async Task CombinationThatCannotFinish_IsNotStarted()
+    public async Task FirstCombinationFitsInThreeSecondsWithoutAnEffect()
     {
         var rig = new ExecutionTestRig();
-        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(2, Call("a")))), Limit);
+        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(3, Call("a")))), Limit);
 
         Assert.Multiple(() =>
         {
-            Assert.That(Starts(rig, "jab"), Is.Empty, "a complete called combination does not fit in this short round");
-            Assert.That(rig.Plays("cross"), Is.Empty, "a call that cannot finish is not spoken");
-            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(2).Within(Tolerance), "the round keeps its length");
+            Assert.That(Starts(rig, "jab"), Is.Not.Empty, "the first combination fits when no effect is due");
+            Assert.That(rig.Plays("cross"), Is.Not.Empty, "the complete first combination is spoken");
+            Assert.That(rig.Player.Effects, Is.Empty, "the first combination has no effect even when the audio player has a nonzero effect duration");
+            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(3).Within(Tolerance), "the round keeps its length");
         });
     }
+
     [Test]
     public async Task ShorterLaterCall_IsScheduledAfterEarlierCalls()
     {

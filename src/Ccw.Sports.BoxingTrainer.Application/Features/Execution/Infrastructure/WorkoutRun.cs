@@ -2067,15 +2067,9 @@ internal sealed class WorkoutRun
 
         try
         {
-            return await SpeakOnceAsync(moves, AudioCuePriority.Normal, moveGap, startCondition, move =>
-            {
-                if (move == 0)
-                {
-                    RememberAnnouncedCombination(combination);
-                }
-
-                return ShowSpokenMove(drill, move, moves.Count);
-            }, speed, prependCombinationEffect: playCombinationChangeEffect);
+            return await SpeakOnceAsync(moves, AudioCuePriority.Normal, moveGap, startCondition,
+                move => ShowSpokenMove(drill, move, moves.Count, move == 0 ? combination : null), speed,
+                prependCombinationEffect: playCombinationChangeEffect);
         }
         finally
         {
@@ -2095,16 +2089,8 @@ internal sealed class WorkoutRun
         }
     }
 
-    /// <summary>Remembers a combination as announced at the start of its first spoken technique.</summary>
-    private void RememberAnnouncedCombination(IReadOnlyList<TechniqueCall> combination)
-    {
-        lock (_gate)
-        {
-            _lastAnnouncedCombination = combination;
-        }
-    }
-
-    private WorkoutExecutionSnapshot? ShowSpokenMove(int drill, int move, int callLength)
+    /// <summary>Publishes the spoken move and, for move zero, remembers its combination under the same pause/skip guard.</summary>
+    private WorkoutExecutionSnapshot? ShowSpokenMove(int drill, int move, int callLength, IReadOnlyList<TechniqueCall>? combination = null)
     {
         lock (_gate)
         {
@@ -2113,6 +2099,11 @@ internal sealed class WorkoutRun
             if (_drillIndex != drill || _state == WorkoutExecutionState.Paused || _spokenMove == move || cutOff)
             {
                 return null;
+            }
+
+            if (move == 0 && combination is not null)
+            {
+                _lastAnnouncedCombination = combination;
             }
 
             _spokenMove = move;
