@@ -1,4 +1,4 @@
-template: maui-app-manual-simulations
+template: maui-app
 variables:
   solution-path: Ccw.Sports.BoxingTrainer.sln
   manual-test-output-dir: tests/Ccw.Sports.BoxingTrainer.Tests.Unit/bin/Release/net10.0
