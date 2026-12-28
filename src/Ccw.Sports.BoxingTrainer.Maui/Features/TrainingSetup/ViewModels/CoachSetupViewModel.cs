@@ -21,7 +21,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 /// <summary>
 /// The coach choices shared by the setup tour and the training settings page: whether moves are called by name or by punch number (saved at once through
 /// <see cref="VoiceCueStyleService"/>), the coach voice (<see cref="VoiceSelectionService"/>), a short sample of both (<see cref="VoiceSampleService"/>), the saved pause between commands (<see cref="CommandSpacingViewModel"/>), the saved voice speed (<see cref="VoiceSpeedViewModel"/>), the saved combination performance-time multiplier (<see cref="PerformanceTimeViewModel"/>) and the
-/// punch guide pop-up opened through <see cref="IAppNavigationService"/>. Voice picks are saved one after another so the latest wins, and voices that cannot
+/// punch guide pop-up opened through <see cref="IAppNavigationService"/>. Voice picks and tempo changes are saved one after another so the latest wins, and voices that cannot
 /// be loaded can be loaded again.
 /// </summary>
 public partial class CoachSetupViewModel(
@@ -53,13 +53,11 @@ public partial class CoachSetupViewModel(
 
     private int _pace = PurePaceLadder.NominalPercent;
 
-    private readonly object _tempoSaveSync = new();
-    private readonly SemaphoreSlim _tempoCommitGate = new(1, 1);
     private bool _updatingPace;
     private bool _updatingTempoSlider;
     private double _tempoSliderPosition = 100;
-    private CancellationTokenSource? _tempoSaveCancellation;
-    private long _tempoGeneration;
+    private CancellationTokenSource? _tempoSaveDelay;
+    private Task _savingTempo = Task.CompletedTask;
 
     /// <summary>The overall tempo slider, synchronized with timing fine-tuning and the workout pace.</summary>
     public double TempoSliderPosition
@@ -160,93 +158,43 @@ public partial class CoachSetupViewModel(
         }
 
         HasSaveFailed = false;
-        var cancellation = new CancellationTokenSource();
-        lock (_tempoSaveSync)
-        {
-            _tempoGeneration++;
-            _tempoSaveCancellation?.Cancel();
-            _tempoSaveCancellation = cancellation;
-        }
-
-        _ = SaveTempoAfterPauseAsync(cancellation);
+        CancelPendingTempoSave();
+        _tempoSaveDelay = new CancellationTokenSource();
+        _ = SaveTempoAfterPauseAsync(_tempoSaveDelay.Token);
     }
 
     /// <summary>Commits the selected pace when the slider settles, including track taps and accessibility changes.</summary>
     [RelayCommand]
-    private async Task SaveTempoAsync()
+    private Task SaveTempoAsync()
     {
         CancelPendingTempoSave();
-        await CommitTempoAsync(CurrentTempoGeneration());
+        _savingTempo = CommitTempoAsync(_savingTempo);
+        return _savingTempo;
     }
 
-    private async Task SaveTempoAfterPauseAsync(CancellationTokenSource cancellation)
+    private async Task SaveTempoAfterPauseAsync(CancellationToken cancellation)
     {
-        try
+        await Task.Delay(TimeSpan.FromMilliseconds(250), cancellation)
+            .ConfigureAwait(ConfigureAwaitOptions.ContinueOnCapturedContext | ConfigureAwaitOptions.SuppressThrowing);
+        if (!cancellation.IsCancellationRequested)
         {
-            await Task.Delay(TimeSpan.FromMilliseconds(250), cancellation.Token);
-            long generation;
-            lock (_tempoSaveSync)
-            {
-                if (!ReferenceEquals(_tempoSaveCancellation, cancellation))
-                {
-                    return;
-                }
-
-                generation = _tempoGeneration;
-            }
-
-            await CommitTempoAsync(generation);
-        }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
-        {
-            // A later slider value owns the commit.
-        }
-        finally
-        {
-            lock (_tempoSaveSync)
-            {
-                if (ReferenceEquals(_tempoSaveCancellation, cancellation))
-                {
-                    _tempoSaveCancellation = null;
-                }
-
-                cancellation.Dispose();
-            }
+            await SaveTempoAsync();
         }
     }
 
     private void CancelPendingTempoSave()
     {
-        lock (_tempoSaveSync)
-        {
-            _tempoGeneration++;
-            var cancellation = _tempoSaveCancellation;
-            _tempoSaveCancellation = null;
-            cancellation?.Cancel();
-        }
+        _tempoSaveDelay?.Cancel();
+        _tempoSaveDelay?.Dispose();
+        _tempoSaveDelay = null;
     }
 
-    private long CurrentTempoGeneration()
+    /// <summary>Stores the pace selected at that moment once the previous save is done, so the last save always holds the latest pace.</summary>
+    private async Task CommitTempoAsync(Task previous)
     {
-        lock (_tempoSaveSync)
-        {
-            return _tempoGeneration;
-        }
-    }
-
-    private async Task CommitTempoAsync(long generation)
-    {
-        await _tempoCommitGate.WaitAsync();
+        await previous;
         try
         {
-            lock (_tempoSaveSync)
-            {
-                if (generation != _tempoGeneration)
-                {
-                    return;
-                }
-            }
-
             if (execution.IsRunning)
             {
                 _ = execution.Handle(new SetWorkoutPaceCommand(_pace));
@@ -261,10 +209,6 @@ public partial class CoachSetupViewModel(
             logger.Error(LogCategory, "Unable to save the selected tempo.", exception);
             HasSaveFailed = true;
         }
-        finally
-        {
-            _tempoCommitGate.Release();
-        }
     }
 
     [RelayCommand]
@@ -278,8 +222,7 @@ public partial class CoachSetupViewModel(
         PerformanceTime.SliderPosition = PerformanceTimeMultiplier.DefaultPercent;
         CommandSpacing.SliderPosition = PureCommandSpacing.DefaultMilliseconds;
         VoiceSpeed.SliderPosition = PureVoiceSpeed.DefaultPercent;
-        CancelPendingTempoSave();
-        await CommitTempoAsync(CurrentTempoGeneration());
+        await SaveTempoAsync();
         HasSaveFailed |= PerformanceTime.HasSaveFailed || CommandSpacing.HasSaveFailed || VoiceSpeed.HasSaveFailed;
     }
 
@@ -348,6 +291,8 @@ public partial class CoachSetupViewModel(
                 slider.PropertyChanged += TimingChanged;
             }
 
+            // A save that is still running would make the stored pace read below out of date.
+            await _savingTempo;
             SetPace(execution.IsRunning && execution.Snapshot is { } live
                 ? live.PacePercent
                 : (await adaptation.Handle(new GetAdaptationProfileQuery())).PacePercent);

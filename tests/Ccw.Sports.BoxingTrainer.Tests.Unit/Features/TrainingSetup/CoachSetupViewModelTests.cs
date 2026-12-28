@@ -159,11 +159,11 @@ public sealed class CoachSetupViewModelTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(coach.PerformanceTime.MinimumPercent, Is.EqualTo(50));
-            Assert.That(coach.PerformanceTime.MaximumPercent, Is.EqualTo(400));
-            Assert.That(coach.CommandSpacing.MinimumMilliseconds, Is.Zero);
-            Assert.That(coach.CommandSpacing.MaximumMilliseconds, Is.EqualTo(2000));
-            Assert.That(coach.VoiceSpeed.SliderPosition, Is.InRange(coach.VoiceSpeed.MinimumPercent, coach.VoiceSpeed.MaximumPercent));
+            Assert.That(coach.PerformanceTime.Minimum, Is.EqualTo(50));
+            Assert.That(coach.PerformanceTime.Maximum, Is.EqualTo(400));
+            Assert.That(coach.CommandSpacing.Minimum, Is.Zero);
+            Assert.That(coach.CommandSpacing.Maximum, Is.EqualTo(2000));
+            Assert.That(coach.VoiceSpeed.SliderPosition, Is.InRange(coach.VoiceSpeed.Minimum, coach.VoiceSpeed.Maximum));
         });
 
         coach.PerformanceTime.SliderPosition = 1000;

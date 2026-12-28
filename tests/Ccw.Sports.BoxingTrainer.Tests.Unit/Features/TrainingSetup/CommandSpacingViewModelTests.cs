@@ -84,17 +84,17 @@ public sealed class CommandSpacingViewModelTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(sut.MinimumMilliseconds, Is.EqualTo(PureCommandSpacing.MinimumMilliseconds));
-            Assert.That(sut.MaximumMilliseconds, Is.EqualTo(PureCommandSpacing.MaximumMilliseconds));
+            Assert.That(sut.Minimum, Is.EqualTo(PureCommandSpacing.MinimumMilliseconds));
+            Assert.That(sut.Maximum, Is.EqualTo(PureCommandSpacing.MaximumMilliseconds));
         });
 
         sut.SetPace(200);
 
         Assert.Multiple(() =>
         {
-            Assert.That(sut.MinimumMilliseconds, Is.Zero);
-            Assert.That(sut.MaximumMilliseconds, Is.EqualTo(500));
-            Assert.That(sut.SliderPosition, Is.InRange(sut.MinimumMilliseconds, sut.MaximumMilliseconds));
+            Assert.That(sut.Minimum, Is.Zero);
+            Assert.That(sut.Maximum, Is.EqualTo(500));
+            Assert.That(sut.SliderPosition, Is.InRange(sut.Minimum, sut.Maximum));
         });
     }
 

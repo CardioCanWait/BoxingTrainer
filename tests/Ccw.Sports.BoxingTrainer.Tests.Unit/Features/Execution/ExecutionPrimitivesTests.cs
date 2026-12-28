@@ -19,8 +19,8 @@ public sealed class ExecutionPrimitivesTests
     [TestCase(100, 5)]
     [TestCase(200, 2.5)]
     [TestCase(50, 6)]
-    public void PerformWait_OfAPowerCallFollowsThePaceUpToSixSeconds(int pace, double seconds) =>
-        Assert.That(PureCommandSchedule.PerformWait(TimeSpan.FromSeconds(5 * CallTiming.NominalSpeedUp), pace, WorkoutObjective.SpeedAndPower),
+    public void CombinationPerformWait_OfAPowerCallFollowsThePaceUpToSixSeconds(int pace, double seconds) =>
+        Assert.That(PureCommandSchedule.CombinationPerformWait(TimeSpan.FromSeconds(5 * CallTiming.NominalSpeedUp), pace, WorkoutObjective.SpeedAndPower),
             Is.EqualTo(TimeSpan.FromSeconds(seconds)));
 
     [TestCase(WorkoutExecutionState.Preparing, ExecutionTrigger.Begin, WorkoutExecutionState.Active)]

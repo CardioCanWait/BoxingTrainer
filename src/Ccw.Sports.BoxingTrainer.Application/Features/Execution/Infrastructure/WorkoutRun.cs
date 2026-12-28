@@ -271,44 +271,34 @@ internal sealed class WorkoutRun
     /// </summary>
     private TimeSpan CallWait(DrillPlan drill, TimeSpan perform, int pace)
     {
+        var multiplier = PerformanceTimeMultiplierPercent;
+        var plannedWait = PureCommandSchedule.CombinationPerformWait(
+            TimeSpan.FromMilliseconds(perform.TotalMilliseconds * multiplier / 100d), pace, drill.Focus);
         var techniques = new List<TechniqueDefinition>(drill.Techniques.Length);
         foreach (var call in drill.Techniques)
         {
             if (!TechniqueCatalog.Default.TryGet(call.TechniqueId, out var technique))
             {
-                var legacy = TimeSpan.FromMilliseconds(perform.TotalMilliseconds * PerformanceTimeMultiplierPercent / 100d);
-                return PureCommandSchedule.CombinationPerformWait(legacy, pace, drill.Focus);
+                return plannedWait;
             }
 
             techniques.Add(technique);
         }
 
-        if (techniques.Count > 0)
+        if (techniques.Count == 0)
         {
-            var strikeWait = PureCommandSchedule.CombinationPerformWait(techniques, _plan.SkillLevel, PerformanceTimeMultiplierPercent, pace, drill.Focus);
-            var isFirstFinisherCall = perform > drill.PerformTime!.Value;
-            if (drill.Focus != WorkoutObjective.SpeedAndPower && !isFirstFinisherCall)
-            {
-                return strikeWait;
-            }
-
-            // Power plans carry an explicit recovery floor, and the first finisher call carries its intensity-adjusted first-call interval.
-            // Keep those established floors while still applying the user's multiplier and pace exactly once.
-            var legacyFloor = TimeSpan.FromMilliseconds(perform.TotalMilliseconds * PerformanceTimeMultiplierPercent / 100d);
-            var scaledFloor = PureCommandSchedule.ScaledInterval(legacyFloor, pace);
-            var cap = drill.Focus == WorkoutObjective.SpeedAndPower
-                ? PureCommandSchedule.LongestPowerSilence
-                : PureCommandSchedule.LongestCombinationSilence;
-            if (scaledFloor > cap)
-            {
-                scaledFloor = cap;
-            }
-
-            return scaledFloor > strikeWait ? scaledFloor : strikeWait;
+            return plannedWait;
         }
 
-        var adjusted = TimeSpan.FromMilliseconds(perform.TotalMilliseconds * PerformanceTimeMultiplierPercent / 100d);
-        return PureCommandSchedule.CombinationPerformWait(adjusted, pace, drill.Focus);
+        var strikeWait = PureCommandSchedule.CombinationPerformWait(techniques, _plan.SkillLevel, multiplier, pace, drill.Focus);
+        var isFirstFinisherCall = perform > drill.PerformTime!.Value;
+        if (drill.Focus != WorkoutObjective.SpeedAndPower && !isFirstFinisherCall)
+        {
+            return strikeWait;
+        }
+
+        // Power plans carry an explicit recovery floor, and the first finisher call carries its intensity-adjusted first-call interval.
+        return plannedWait > strikeWait ? plannedWait : strikeWait;
     }
 
     private TimeSpan SpacingAt(int pace) =>
