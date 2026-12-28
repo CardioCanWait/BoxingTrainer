@@ -5,7 +5,11 @@ using System.Text.Json;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Home;
 
-/// <summary>Checks that Home's real daily image pool contains unique, registered athlete and existing goal image assets.</summary>
+/// <summary>
+/// Checks that Home's real daily image pool holds distinct, registered images and that each target framework ships every one of them once:
+/// Android as a same-named WebP drawable under <c>Platforms/Android/Resources</c>, the other targets as the JPEG <c>MauiImage</c>.
+/// It evaluates the MAUI project with MSBuild, because the image items are conditional.
+/// </summary>
 [TestFixture]
 public sealed class HomeCardImagePoolTests
 {
@@ -28,17 +32,16 @@ public sealed class HomeCardImagePoolTests
         Assert.That(pool.Select(image => Path.Combine(imageDirectory, image)).All(File.Exists), Is.True);
         var items = new[] { "net10.0", "net10.0-ios", "net10.0-android" }
             .ToDictionary(targetFramework => targetFramework, targetFramework => EvaluateImageItems(mauiProject, targetFramework));
-        foreach (var (targetFramework, (images, _)) in items)
+        foreach (var (targetFramework, (images, androidResources)) in items)
         {
+            var isAndroid = targetFramework == "net10.0-android";
             foreach (var image in pool)
             {
-                Assert.That(images.Count(identity => identity == "Resources/Images/" + image), Is.EqualTo(1), $"{image} must be included exactly once for {targetFramework}.");
+                Assert.That(images.Count(identity => identity == "Resources/Images/" + image), Is.EqualTo(isAndroid ? 0 : 1), $"{image} as MauiImage for {targetFramework}.");
+                var drawable = "Platforms/Android/Resources/drawable/" + Path.ChangeExtension(image, ".webp");
+                Assert.That(androidResources.Count(identity => identity == drawable), Is.EqualTo(isAndroid ? 1 : 0), $"{drawable} as AndroidResource for {targetFramework}.");
             }
         }
-
-        Assert.That(pool.Where(image => image.StartsWith("home_goal_", StringComparison.Ordinal))
-            .Select(image => "Platforms/Android/Resources/drawable/" + Path.GetFileNameWithoutExtension(image).Replace("home_goal_", "goal_", StringComparison.Ordinal) + ".webp")
-            .All(items["net10.0-android"].AndroidResources.Contains), Is.True, "Every Home jpg must have its Android WebP resource.");
     }
 
     private static (string[] MauiImages, string[] AndroidResources) EvaluateImageItems(string projectPath, string targetFramework)
