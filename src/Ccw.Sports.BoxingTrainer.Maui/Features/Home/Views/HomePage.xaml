@@ -22,7 +22,11 @@
                     <TapGestureRecognizer usage:UsageTelemetry.ActionId="home_page.open_recommended_sheet" Command="{Binding OpenSheetCommand}" />
                 </Border.GestureRecognizers>
                 <Grid MinimumHeightRequest="{StaticResource HeroImageHeight}">
-                <Image Source="{Binding HeroImage}" Style="{StaticResource HeroImage}" />
+                <!-- The photo takes the card's size and adds nothing to it: the text decides the height (at least HeroImageHeight). -->
+                <AbsoluteLayout>
+                    <Image Source="{Binding HeroImage}" Style="{StaticResource HeroBackdropImage}"
+                           AbsoluteLayout.LayoutBounds="0,0,1,1" AbsoluteLayout.LayoutFlags="All" />
+                </AbsoluteLayout>
                 <BoxView Style="{StaticResource HeroOverlay}" />
                 <BoxView Style="{StaticResource HeroBottomFade}" />
                 <VerticalStackLayout Padding="16,12,16,16"
