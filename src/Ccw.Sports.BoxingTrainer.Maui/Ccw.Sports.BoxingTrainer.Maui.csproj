@@ -119,6 +119,7 @@
     <MauiImage Include="Resources\Images\open_in_new.svg" />
     <MauiImage Include="Resources\Images\technique_*.png" BaseSize="40,40" />
     <MauiImage Include="Resources\Images\punch_*.png" BaseSize="120,160" Condition="'$(TargetFramework)' != 'net10.0-android'" />
+    <!-- Pump Shotgun Rack Slide by dasBUTCHER84, SFX Free, CC0 1.0; commercial use without attribution: https://sfxfree.com/sound/fs-449614-pump-shotgun-rack-slide -->
     <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 

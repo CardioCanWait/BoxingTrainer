@@ -7,7 +7,7 @@ using Ccw.Sports.BoxingTrainer.Ports.Contracts.Driven;
 namespace Ccw.Sports.BoxingTrainer.Maui.Android.Features.Audio;
 
 /// <summary>
-/// Android implementation of <see cref="IAudioPlayerPort"/>. Each fragment of the named voice pack is loaded into the clip output
+/// Android implementation of <see cref="IAudioPlayerPort"/>. Each fragment of the named voice pack or bundled app effect is loaded into the clip output
 /// (<see cref="AudioTrackClipOutput"/>, which alone knows how sound is made), tagged as navigation-guidance speech so it is routed to speaker, wired or
 /// Bluetooth output like a coach's voice, and preceded by a transient may-duck audio focus request (<see cref="AndroidAudioFocus"/>) so external music is
 /// lowered while the coach speaks. Calls are sequential, as the scheduler guarantees; an announced fragment (<see cref="Prepare"/>) is loaded while the one
@@ -73,6 +73,27 @@ public sealed class AndroidAudioPlayerAdapter : IAudioPlayerPort
         try
         {
             playback.Play(speed, cancellationToken);
+            await playback.Completion.ConfigureAwait(false);
+        }
+        finally
+        {
+            _focus.ReleaseSoon();
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task PlayEffectAsync(AudioEffectCue cue, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        using var playback = new AndroidFragmentPlayback(Context, _focus, _output.LoadBundledEffect(cue));
+        if (!_focus.Acquire())
+        {
+            throw new AudioInterruptedException("audio focus refused");
+        }
+
+        try
+        {
+            playback.Play(1, cancellationToken);
             await playback.Completion.ConfigureAwait(false);
         }
         finally

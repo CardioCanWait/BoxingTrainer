@@ -80,6 +80,119 @@ public abstract class CalledCombinationRuntimeTestBase
 [TestFixture]
 public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestBase
 {
+    /// <summary>Distinct called sequences used to predict transitions when the round repeats its authored drills.</summary>
+    private enum CombinationVariant
+    {
+        SingleJab,
+        JabCross,
+        JabCrossLowKick,
+    }
+
+    [Test]
+    public async Task ChangedCombinationAnnouncements_HaveOneEffectBeforeTheirFirstTechnique()
+    {
+        var rig = new ExecutionTestRig();
+        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        var plan = Plan(18,
+            Call("short", 1, WorkoutPlanFixtures.Jab()),
+            Call("long", 1, WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()),
+            Call("complex", 1, WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(), WorkoutPlanFixtures.RearLowKick()),
+            Call("after-complex", 1, WorkoutPlanFixtures.Jab()));
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit, TimeSpan.FromMilliseconds(10));
+
+        var firstTechniques = rig.Plays("jab").ToArray();
+        var crosses = rig.Plays("cross").ToArray();
+        var kicks = rig.Plays("right-low-kick").ToArray();
+        var effects = rig.Player.Effects.ToArray();
+        var postComplexJabs = kicks.Length == 0 ? [] : firstTechniques.Where(jab => jab.Start > kicks[0].End!.Value).ToArray();
+        CombinationVariant[] combinations =
+        [CombinationVariant.SingleJab, CombinationVariant.JabCross, CombinationVariant.JabCrossLowKick, CombinationVariant.SingleJab];
+        var changedStarts = new List<TimeSpan>();
+        for (var index = 1; index < firstTechniques.Length; index++)
+        {
+            if (combinations[(index - 1) % combinations.Length] != combinations[index % combinations.Length])
+            {
+                changedStarts.Add(firstTechniques[index].Start);
+            }
+        }
+        Assert.Multiple(() =>
+        {
+            Assert.That(firstTechniques, Has.Length.GreaterThanOrEqualTo(4), "the single, two-move, complex and post-complex combinations each start");
+            Assert.That(crosses, Has.Length.GreaterThanOrEqualTo(2), "the two-move and complex combinations contain a cross");
+            Assert.That(kicks, Is.Not.Empty, "the complex combination contains its third technique");
+            Assert.That(postComplexJabs, Is.Not.Empty, "a new combination starts after the complex call");
+            Assert.That(effects, Has.Length.EqualTo(changedStarts.Count), "only changes from the previous technique sequence get an effect");
+            Assert.That(effects.Zip(changedStarts).All(pair => pair.First.End is { } end && end <= pair.Second), Is.True, "each transition effect finishes before the coach begins the changed combination");
+            Assert.That(effects.Length == 0 || effects[0].Start >= firstTechniques[0].End, Is.True, "the first combination has no effect");
+            Assert.That(kicks.Length == 0 || effects.Any(effect => effect.Start >= kicks[0].End!.Value && effect.End is { } effectEnd && effectEnd <= postComplexJabs[0].Start), Is.True, "the next combination after the complex call gets its own effect");
+            Assert.That(rig.Player.OverlapDetected, Is.False);
+        });
+    }
+
+    [Test]
+    public async Task RepeatedFinisherCombination_DoesNotPlayAnEffectForItsFirstOrRepeatedAnnouncement()
+    {
+        var rig = new ExecutionTestRig();
+        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        var plan = Plan(40, Finisher(1));
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit, TimeSpan.FromMilliseconds(10));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Starts(rig, "jab"), Has.Count.GreaterThan(1), "the finisher combination repeats during the round");
+            Assert.That(rig.Player.Effects, Is.Empty, "the first combination and its repeated calls have no transition effect");
+        });
+    }
+
+    [Test]
+    public async Task PauseAfterChangedCombinationStarts_DoesNotReplayItsEffectWhenTheCallResumes()
+    {
+        var rig = new ExecutionTestRig();
+        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(15,
+            Call("first", 1, WorkoutPlanFixtures.Jab()),
+            Call("changed", 1, WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()))));
+
+        var jabs = rig.Plays("jab").ToArray();
+        while (!run.IsCompleted && (jabs.Length < 2 || jabs[1].End is not null))
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(10));
+            jabs = rig.Plays("jab").ToArray();
+        }
+
+        Assert.That(jabs, Has.Length.GreaterThanOrEqualTo(2), "the changed combination begins before pausing");
+        rig.Control.Handle(new PauseWorkoutCommand());
+        await rig.Pump(TimeSpan.FromSeconds(1));
+        rig.Control.Handle(new ResumeWorkoutCommand());
+        while (!run.IsCompleted && rig.Plays("jab").Count() < 3)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(10));
+        }
+
+        Assert.That(rig.Plays("jab").Count(), Is.GreaterThanOrEqualTo(3), "the interrupted changed combination starts again after resume");
+        rig.Control.Handle(new RequestStopCommand());
+        rig.Control.Handle(new ConfirmStopCommand());
+        await rig.PumpUntilDone(run, Limit, TimeSpan.FromMilliseconds(10));
+
+        Assert.That(rig.Player.Effects, Has.Count.EqualTo(1), "the changed combination gets one effect before it starts and no effect when its interrupted call resumes");
+    }
+
+    [Test]
+    public async Task EffectPlaybackFailure_DoesNotAbortTheCombination()
+    {
+        var rig = new ExecutionTestRig();
+        rig.Player.EffectFailure = new InvalidOperationException("effect unavailable");
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(12,
+            Call("first", 1, WorkoutPlanFixtures.Jab()),
+            Call("changed", 1, WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross())))), Limit, TimeSpan.FromMilliseconds(10));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Player.Effects, Is.Not.Empty, "the changed combination reached the effect player and exercised the failure");
+            Assert.That(rig.Plays("cross"), Is.Not.Empty, "effect failure does not stop the changed combination from being spoken");
+        });
+    }
+
     [Category(ManualOnlyCategory)]
     [Test]
     public async Task NextCall_StartsAfterSpeechPlusPerformTime()
@@ -172,18 +285,40 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
         });
     }
     [Test]
-    public async Task CallThatCannotFinish_IsNotStarted()
+    public async Task FirstCombinationFitsInThreeSecondsWithoutAnEffect()
     {
         var rig = new ExecutionTestRig();
+        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
         var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(3, Call("a")))), Limit);
 
         Assert.Multiple(() =>
         {
-            Assert.That(Starts(rig, "jab"), Has.Count.EqualTo(1), "only one complete call fits in this short round");
-            Assert.That(rig.Plays("cross").Single().End, Is.LessThanOrEqualTo(TimeSpan.FromSeconds(3)), "the complete call ends within the round");
+            Assert.That(Starts(rig, "jab"), Is.Not.Empty, "the first combination fits when no effect is due");
+            Assert.That(rig.Plays("cross"), Is.Not.Empty, "the complete first combination is spoken");
+            Assert.That(rig.Player.Effects, Is.Empty, "the first combination has no effect even when the audio player has a nonzero effect duration");
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(3).Within(Tolerance), "the round keeps its length");
         });
     }
+
+    [Test]
+    public async Task ChangedCombinationWithTransitionEffectDoesNotStartPastRoundDeadline()
+    {
+        var rig = new ExecutionTestRig();
+        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        var first = new DrillPlan("first", WorkoutObjective.SpeedAndPower, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(3), LegacyCommandInterval, performTime: ReferenceTimings.Lasting(2.4));
+        var changed = new DrillPlan("changed", WorkoutObjective.SpeedAndPower, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(500), performTime: ReferenceTimings.Lasting(0.1));
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(4, first, changed))), Limit, TimeSpan.FromMilliseconds(10));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Starts(rig, "cross"), Has.Count.EqualTo(1), "the first combination fits without a cue");
+            Assert.That(rig.Plays("jab"), Is.Empty, "the changed combination's cue plus speech and perform time cannot fit");
+            Assert.That(rig.Player.Effects, Is.Empty, "the cue is not queued when the changed combination cannot start");
+        });
+    }
+
     [Test]
     public async Task ShorterLaterCall_IsScheduledAfterEarlierCalls()
     {

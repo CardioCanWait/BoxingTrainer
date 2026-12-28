@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
@@ -24,10 +25,11 @@ public sealed class FinisherRuntimeBoundaryTests
             [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(2), LegacyCommandInterval,
             performTime: ReferenceTimings.Lasting(3));
 
+    // The first finisher call changes from the preceding two-move combination; later finisher repetitions do not change it.
     private static DrillPlan Finisher() =>
         new("finisher", WorkoutObjective.Technique, DrillExecutionMode.CalledCombination,
             [WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross(), WorkoutPlanFixtures.RearLowKick()],
-            TimeSpan.FromSeconds(30), LegacyCommandInterval, isFinisher: true, performTime: ReferenceTimings.Lasting(2.5));
+            TimeSpan.FromSeconds(30), LegacyCommandInterval, isFinisher: true, performTime: ReferenceTimings.Lasting(3));
 
     private static WorkoutPlan Plan(int seconds, params DrillPlan[] drills) =>
         WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", seconds, 0, drills)]);
@@ -44,28 +46,31 @@ public sealed class FinisherRuntimeBoundaryTests
             Assert.That(result.JabCount, Is.GreaterThan(0), "the finisher called at least one complete combination");
             Assert.That(result.JabCount, Is.EqualTo(result.KickCount), "each finisher jab belongs to a complete call ending in its kick");
             Assert.That(result.CrossCount, Is.EqualTo(result.KickCount), "each finisher call includes its cross");
-            Assert.That(result.Available, Is.LessThan(result.TwoMoveEstimate), $"the remaining window cannot fit even a shortened call; actual two-move speech is {result.TwoMoveActual}");
-            Assert.That(result.Available, Is.LessThan(result.ThreeMoveEstimate), $"the remaining window after the athlete's perform interval cannot fit the complete call; actual three-move speech is {result.ThreeMoveActual}; last kick ends {result.LastKickEnd}; next call at {result.NextCallOpportunity}; round ends {result.RoundEnd}; perform interval {result.Perform}");
+            Assert.That(result.Available, Is.LessThan(result.TwoMoveEstimate), $"the repeated finisher call has no time for even a shortened announcement; actual two-move speech is {result.TwoMoveActual}");
+            Assert.That(result.Available, Is.LessThan(result.ThreeMoveEstimate), $"the repeated finisher call has no time for its complete announcement; actual three-move speech is {result.ThreeMoveActual}; last kick ends {result.LastKickEnd}; next call at {result.NextCallOpportunity}; round ends {result.RoundEnd}; perform interval {result.Perform}");
             Assert.That(result.OverlapDetected, Is.False);
         });
     }
 
     private static async Task<ExecutionTestRig> RunWorkoutAsync()
     {
+        // Longer recordings leave a tight final window for the effect and the next complete call.
         var rig = new ExecutionTestRig(new Dictionary<string, int>
         {
-            ["jab"] = 1_000,
-            ["cross"] = 1_000,
-            ["right-low-kick"] = 1_000,
+            ["jab"] = 2_000,
+            ["cross"] = 2_000,
+            ["right-low-kick"] = 2_000,
         });
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(40, Call("a"), Finisher()))), Limit, TimeSpan.FromMilliseconds(10));
+        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        // The two-second-shorter round keeps the final repeated-call boundary tight after the one transition into the finisher.
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(38, Call("a"), Finisher()))), Limit, TimeSpan.FromMilliseconds(10));
         return rig;
     }
 
     private static async Task<BoundaryResult> MeasureBoundaryAsync(ExecutionTestRig rig)
     {
         var finisherAnnouncement = TimeSpan.FromSeconds(rig.Plays("finisher").Single().Start.TotalSeconds);
-        var roundEnd = TimeSpan.FromSeconds(rig.Player.Plays.First(p => p.Key.Name is "round-start" or "round-middle-go" or "round-middle-next" or "last-round" || p.Key.Name.StartsWith("round-number-", StringComparison.Ordinal)).Start.TotalSeconds + 40);
+        var roundEnd = TimeSpan.FromSeconds(rig.Player.Plays.First(p => p.Key.Name is "round-start" or "round-middle-go" or "round-middle-next" or "last-round" || p.Key.Name.StartsWith("round-number-", StringComparison.Ordinal)).Start.TotalSeconds + 38);
         var jabs = rig.Plays("jab").Where(p => p.Start >= finisherAnnouncement).ToArray();
         var crosses = rig.Plays("cross").Where(p => p.Start >= finisherAnnouncement).ToArray();
         var kicks = rig.Plays("right-low-kick").Where(p => p.Start >= finisherAnnouncement).ToArray();

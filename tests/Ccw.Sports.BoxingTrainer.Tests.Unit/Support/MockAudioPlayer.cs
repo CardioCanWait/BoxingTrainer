@@ -13,6 +13,7 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
 {
     private readonly object _playsLock = new();
     private readonly List<PlayedFragment> _plays = [];
+    private readonly List<PlayedEffect> _effects = [];
     private readonly List<(AudioFragmentKey Key, TimeSpan At)> _prepared = [];
     private int _active;
 
@@ -28,11 +29,29 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
         }
     }
 
+    /// <summary>Every app-owned effect the player was asked to play, in call order.</summary>
+    public IReadOnlyList<PlayedEffect> Effects
+    {
+        get
+        {
+            lock (_playsLock)
+            {
+                return _effects.ToArray();
+            }
+        }
+    }
+
     /// <summary>True once two fragments were playing at the same time.</summary>
     public bool OverlapDetected { get; private set; }
 
     /// <summary>Time every fragment takes beyond its recorded length, like the start and release of a real player; none unless set.</summary>
     public TimeSpan ExtraTime { get; set; }
+
+    /// <summary>Optional failure returned by an effect playback request.</summary>
+    public Exception? EffectFailure { get; set; }
+
+    /// <summary>Virtual playback length for optional effects; defaults to zero so unrelated workout timing tests stay focused.</summary>
+    public TimeSpan EffectDuration { get; set; }
 
     /// <summary>Number of fragments playing right now.</summary>
     public int ActivePlays => _active;
@@ -98,6 +117,41 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
         }
     }
 
+    /// <inheritdoc />
+    public async Task PlayEffectAsync(AudioEffectCue cue, CancellationToken cancellationToken)
+    {
+        var play = new PlayedEffect(cue, clock.Elapsed);
+        lock (_playsLock)
+        {
+            _effects.Add(play);
+        }
+
+        if (EffectFailure is { } failure)
+        {
+            throw failure;
+        }
+
+        if (++_active > 1)
+        {
+            OverlapDetected = true;
+        }
+
+        try
+        {
+            await Task.Delay(EffectDuration + ExtraTime, clock, cancellationToken);
+            play.End = clock.Elapsed;
+        }
+        catch (OperationCanceledException)
+        {
+            play.Cancelled = true;
+            throw;
+        }
+        finally
+        {
+            _active--;
+        }
+    }
+
     /// <summary>Record of one play request.</summary>
     public sealed class PlayedFragment(string voiceId, AudioFragmentKey key, TimeSpan start, double speed)
     {
@@ -114,6 +168,22 @@ public sealed class MockAudioPlayer(AudioManifest manifest, VirtualAudioClock cl
         public TimeSpan Start { get; } = start;
 
         /// <summary>Virtual time at which playback finished; null while playing or when cancelled.</summary>
+        public TimeSpan? End { get; internal set; }
+
+        /// <summary>True when playback was stopped by cancellation.</summary>
+        public bool Cancelled { get; internal set; }
+    }
+
+    /// <summary>Record of one app-owned effect playback.</summary>
+    public sealed class PlayedEffect(AudioEffectCue cue, TimeSpan start)
+    {
+        /// <summary>The effect requested.</summary>
+        public AudioEffectCue Cue { get; } = cue;
+
+        /// <summary>Virtual time at which playback started.</summary>
+        public TimeSpan Start { get; } = start;
+
+        /// <summary>Virtual time at which playback finished, or null when it failed or was cancelled.</summary>
         public TimeSpan? End { get; internal set; }
 
         /// <summary>True when playback was stopped by cancellation.</summary>
