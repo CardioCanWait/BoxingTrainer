@@ -218,6 +218,23 @@ public sealed class TimingPaceBoundTests
     }
 
     [Test]
+    public async Task LeavingBeforeTheStoredTempoIsShown_DoesNotReplaceIt()
+    {
+        var profiles = new HeldTrainingProfilePort { Stored = new AdaptationProfile(140, 0) };
+        profiles.Release();
+        var answer = profiles.HoldNextLoad();
+        var coach = CreateCoach(new FeedbackAdaptationService(profiles, new InMemoryWorkoutHistoryPort()));
+        coach.ShowCommandSpacing = true;
+
+        var loading = coach.LoadCommand.ExecuteAsync(null);
+        await coach.SaveTempoCommand.ExecuteAsync(null);
+        answer.SetResult();
+        await loading;
+
+        Assert.That(profiles.Stored!.PacePercent, Is.EqualTo(140));
+    }
+
+    [Test]
     public async Task TheSaveFailureMessage_GoesAwayWhenALaterTempoIsStored()
     {
         var profiles = new HeldTrainingProfilePort();
@@ -250,7 +267,7 @@ public sealed class TimingPaceBoundTests
         private TaskCompletionSource? _heldLoad;
         private bool _failNext;
 
-        public AdaptationProfile? Stored { get; private set; }
+        public AdaptationProfile? Stored { get; set; }
 
         public void Release() => _released.SetResult();
 

@@ -165,9 +165,14 @@ public partial class CoachSetupViewModel(
         _ = SaveTempoAfterPauseAsync(_tempoSaveDelay.Token);
     }
 
-    /// <summary>Commits the selected pace when the slider settles, including track taps and accessibility changes.</summary>
+    /// <summary>
+    /// Stores a tempo that is still waiting for the slider to settle and completes when every save is done. Without such a tempo there is nothing to store, so
+    /// leaving the page before it has loaded never replaces the stored pace.
+    /// </summary>
     [RelayCommand(AllowConcurrentExecutions = true)]
-    private Task SaveTempoAsync()
+    private Task SaveTempoAsync() => _tempoSaveDelay is null ? _savingTempo : QueueTempoSave();
+
+    private Task QueueTempoSave()
     {
         CancelPendingTempoSave();
         _savingTempo = CommitTempoAsync(_savingTempo, _pace);
@@ -227,7 +232,7 @@ public partial class CoachSetupViewModel(
         PerformanceTime.SliderPosition = PerformanceTimeMultiplier.DefaultPercent;
         CommandSpacing.SliderPosition = PureCommandSpacing.DefaultMilliseconds;
         VoiceSpeed.SliderPosition = PureVoiceSpeed.DefaultPercent;
-        await SaveTempoAsync();
+        await QueueTempoSave();
         HasSaveFailed |= PerformanceTime.HasSaveFailed || CommandSpacing.HasSaveFailed || VoiceSpeed.HasSaveFailed;
     }
 
