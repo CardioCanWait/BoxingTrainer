@@ -1388,4 +1388,10 @@
     <value>Doladit podrobnosti tempa</value>
     <comment>Settings heading above the performance-time, announcement-gap and voice-speed sliders that fine-tune overall tempo. ccw-localization-max-chars: 40</comment>
   </data>
+  <data name="CombinationCueHeading" xml:space="preserve"><value>Zvuk začátku nové kombinace</value><comment>Workout settings: CombinationCueHeading. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueDescription" xml:space="preserve"><value>Krátký zvuk před oznámením nové nebo upravené kombinace.</value><comment>Workout settings: CombinationCueDescription. ccw-localization-max-chars: 180</comment></data>
+  <data name="CombinationCueShotgun" xml:space="preserve"><value>Nabití brokovnice</value><comment>Workout settings: CombinationCueShotgun. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueReload" xml:space="preserve"><value>Jednoduché nabití</value><comment>Workout settings: CombinationCueReload. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueBeepOne" xml:space="preserve"><value>Elektronické pípnutí 1</value><comment>Workout settings: CombinationCueBeepOne. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueBeepTwo" xml:space="preserve"><value>Elektronické pípnutí 2</value><comment>Workout settings: CombinationCueBeepTwo. ccw-localization-max-chars: 65</comment></data>
 </root>

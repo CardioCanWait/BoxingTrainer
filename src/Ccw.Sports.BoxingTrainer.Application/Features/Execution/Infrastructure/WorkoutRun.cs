@@ -1599,7 +1599,7 @@ internal sealed class WorkoutRun
     private bool Fits(TimeSpan speech, DrillPlan drill, TimeSpan perform, TimeSpan deadline, bool playCombinationChangeEffect = false)
     {
         var (elapsed, pace) = Now();
-        var effect = playCombinationChangeEffect ? EnqueueAudioCueCommand.CombinationChangeEffectDuration : TimeSpan.Zero;
+        var effect = playCombinationChangeEffect ? _audio.CombinationEffectDuration : TimeSpan.Zero;
         return elapsed + effect + speech + CallWait(drill, perform, pace) <= deadline;
     }
 

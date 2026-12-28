@@ -104,6 +104,8 @@ public static class CompositionExtensions
         services.TryAddSingleton<PerformanceTimeService>();
         services.TryAddSingleton<VoiceSpeedService>();
         services.TryAddSingleton<VoiceSelectionService>();
+        services.TryAddSingleton<CombinationCueSelectionService>();
+        services.TryAddSingleton<CombinationCuePreviewService>();
         services.TryAddSingleton<VoiceSampleService>();
         services.TryAddSingleton<ActiveWorkoutRegistry>();
         services.TryAddSingleton<WorkoutExecutionService>();

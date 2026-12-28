@@ -27,6 +27,22 @@ public partial class TrainingSettingsPage : ContentPage
         _viewModel.LoadCommand.Execute(null);
     }
 
+    private void OnCombinationCueChecked(object? sender, CheckedChangedEventArgs args)
+    {
+        if (args.Value && sender is RadioButton { BindingContext: CombinationCueOption option })
+        {
+            _viewModel.CombinationCue?.SelectCommand.Execute(option);
+        }
+    }
+
+    private async void OnCombinationCuePreview(object? sender, EventArgs args)
+    {
+        if (sender is Button { BindingContext: CombinationCueOption option } && _viewModel.CombinationCue is { } cues)
+        {
+            await cues.PreviewCommand.ExecuteAsync(option);
+        }
+    }
+
     /// <summary>Finishes a pending tempo write before leaving, so the next page load sees the selected value.</summary>
     protected override async void OnNavigatedFrom(NavigatedFromEventArgs args)
     {

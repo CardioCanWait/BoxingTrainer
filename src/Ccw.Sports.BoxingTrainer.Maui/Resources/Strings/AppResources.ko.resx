@@ -1388,4 +1388,10 @@
     <value>템포 세부 조정</value>
     <comment>Settings heading above the performance-time, announcement-gap and voice-speed sliders that fine-tune overall tempo. ccw-localization-max-chars: 40</comment>
   </data>
+  <data name="CombinationCueHeading" xml:space="preserve"><value>새 콤비네이션 시작 알림음</value><comment>Workout settings: CombinationCueHeading. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueDescription" xml:space="preserve"><value>새롭거나 변경된 콤비네이션을 안내하기 전에 짧은 소리를 재생합니다.</value><comment>Workout settings: CombinationCueDescription. ccw-localization-max-chars: 180</comment></data>
+  <data name="CombinationCueShotgun" xml:space="preserve"><value>산탄총 장전</value><comment>Workout settings: CombinationCueShotgun. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueReload" xml:space="preserve"><value>간단한 장전</value><comment>Workout settings: CombinationCueReload. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueBeepOne" xml:space="preserve"><value>전자음 1</value><comment>Workout settings: CombinationCueBeepOne. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueBeepTwo" xml:space="preserve"><value>전자음 2</value><comment>Workout settings: CombinationCueBeepTwo. ccw-localization-max-chars: 65</comment></data>
 </root>

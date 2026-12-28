@@ -1388,4 +1388,10 @@
     <value>Finjustér tempoets detaljer</value>
     <comment>Settings heading above the performance-time, announcement-gap and voice-speed sliders that fine-tune overall tempo. ccw-localization-max-chars: 40</comment>
   </data>
+  <data name="CombinationCueHeading" xml:space="preserve"><value>Lyd ved ny kombination</value><comment>Workout settings: CombinationCueHeading. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueDescription" xml:space="preserve"><value>En kort lyd før en ny eller ændret kombination annonceres.</value><comment>Workout settings: CombinationCueDescription. ccw-localization-max-chars: 180</comment></data>
+  <data name="CombinationCueShotgun" xml:space="preserve"><value>Lad haglgevær</value><comment>Workout settings: CombinationCueShotgun. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueReload" xml:space="preserve"><value>Enkel genladning</value><comment>Workout settings: CombinationCueReload. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueBeepOne" xml:space="preserve"><value>Elektronisk bip 1</value><comment>Workout settings: CombinationCueBeepOne. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueBeepTwo" xml:space="preserve"><value>Elektronisk bip 2</value><comment>Workout settings: CombinationCueBeepTwo. ccw-localization-max-chars: 65</comment></data>
 </root>

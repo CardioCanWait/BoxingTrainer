@@ -300,7 +300,7 @@ public sealed class CoachSetupViewModelTests
         await playing;
 
         var call = new[] { "number-1", "number-2", "number-3", "low-kick" };
-        Assert.That(_rig.Player.Plays.Select(p => p.Key.Name), Is.EqualTo(call.Concat(call)));
+        Assert.That(_rig.Player.Plays.Select(p => p.Key.Name), Is.EqualTo(call.Concat(call).Append("number-3")));
     }
 
     [Test]

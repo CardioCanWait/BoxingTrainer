@@ -41,7 +41,8 @@ public sealed class VoiceSampleService(AudioInstructionService audio, VoiceCueSt
             audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
         }
 
-        var sample = PureVoiceSample.Fragments(style.Handle(new GetVoiceCueStyleQuery()));
+        var sampleStyle = style.Handle(new GetVoiceCueStyleQuery());
+        var sample = PureVoiceSample.Fragments(sampleStyle);
         var spacing = commandSpacing.Handle(new GetCommandSpacingQuery());
         var speed = PureSpeechSpeed.Commands(command.PacePercent, voiceSpeed?.Handle(new GetVoiceSpeedQuery()) ?? PureVoiceSpeed.DefaultPercent);
         var cue = new EnqueueAudioCueCommand(sample,
@@ -59,7 +60,7 @@ public sealed class VoiceSampleService(AudioInstructionService audio, VoiceCueSt
             await Task.Delay(wait, timeProvider ?? TimeProvider.System, sampleCancellation.Token).ConfigureAwait(false);
             if (workouts.AllowsExternalAudio)
             {
-                await audio.Handle(cue, sampleCancellation.Token).ConfigureAwait(false);
+                await audio.Handle(cue with { Fragments = PureVoiceSample.ChangedFragments(sampleStyle), PlayCombinationChangeEffect = true }, sampleCancellation.Token).ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested && sampleCancellation.IsCancellationRequested)

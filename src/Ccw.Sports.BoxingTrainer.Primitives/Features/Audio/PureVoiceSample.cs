@@ -17,6 +17,12 @@ public static class PureVoiceSample
     /// <summary>The named four-strike combination used for timing the sample.</summary>
     public static IReadOnlyList<TechniqueDefinition> Techniques => CombinationTechniques;
 
+    /// <summary>The changed sample appends the same lead hook to the original combination.</summary>
+    public static IReadOnlyList<AudioFragmentKey> ChangedFragments(TechniqueCueStyle style) =>
+        [.. Fragments(style), style == TechniqueCueStyle.Numbers
+            ? PureSpokenTechniques.NumberKeys().ElementAt(2)
+            : new AudioFragmentKey(AudioFragmentCategory.Technique, "hook")];
+
     /// <summary>The fragments of the sample in the given style.</summary>
     public static IReadOnlyList<AudioFragmentKey> Fragments(TechniqueCueStyle style) => style == TechniqueCueStyle.Numbers
         ? [.. PureSpokenTechniques.NumberKeys().Take(3), new AudioFragmentKey(AudioFragmentCategory.Technique, "low-kick")]

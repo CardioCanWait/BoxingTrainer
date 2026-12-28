@@ -1388,4 +1388,10 @@
     <value>Точне налаштування темпу</value>
     <comment>Settings heading above the performance-time, announcement-gap and voice-speed sliders that fine-tune overall tempo. ccw-localization-max-chars: 40</comment>
   </data>
+  <data name="CombinationCueHeading" xml:space="preserve"><value>Сигнал початку нової комбінації</value><comment>Workout settings: CombinationCueHeading. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueDescription" xml:space="preserve"><value>Короткий звук перед оголошенням нової або зміненої комбінації.</value><comment>Workout settings: CombinationCueDescription. ccw-localization-max-chars: 180</comment></data>
+  <data name="CombinationCueShotgun" xml:space="preserve"><value>Перезаряджання рушниці</value><comment>Workout settings: CombinationCueShotgun. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueReload" xml:space="preserve"><value>Просте перезаряджання</value><comment>Workout settings: CombinationCueReload. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueBeepOne" xml:space="preserve"><value>Електронний сигнал 1</value><comment>Workout settings: CombinationCueBeepOne. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueBeepTwo" xml:space="preserve"><value>Електронний сигнал 2</value><comment>Workout settings: CombinationCueBeepTwo. ccw-localization-max-chars: 65</comment></data>
 </root>
