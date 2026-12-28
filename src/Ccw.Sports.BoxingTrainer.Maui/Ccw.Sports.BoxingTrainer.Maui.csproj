@@ -108,7 +108,7 @@
     <MauiImage Include="Resources\Images\boxing_hero.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />
     <!-- Original Home goal card pictures that establish the app's gym photography style. -->
     <MauiImage Include="Resources\Images\goal_*.jpg" Condition="'$(TargetFramework)' != 'net10.0-android'" />
-    <!-- Four landscape Home athlete card pictures generated with OpenAI ImageGen for the edge-to-edge card crop. -->
+    <!-- Home athlete card pictures generated with OpenAI image_gen for the edge-to-edge card crop. -->
     <MauiImage Include="Resources\Images\home_athlete_*.jpg" />
     <!-- Original Home goal photos cropped from the top into uniform two-to-one banners, preserving each athlete's head. -->
     <MauiImage Include="Resources\Images\home_goal_*.jpg" />
