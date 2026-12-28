@@ -605,16 +605,7 @@ public partial class ActiveWorkoutViewModel : ObservableObject
         catch (Exception exception)
         {
             _logger.Error(LogCategory, "Saving the warm-up explanation choice failed.", exception);
-            _syncingWarmUpExplanation = true;
-            try
-            {
-                WarmUpExplanationEnabled = _savedWarmUpExplanation;
-            }
-            finally
-            {
-                _syncingWarmUpExplanation = false;
-            }
-
+            ShowSavedWarmUpExplanation();
             return;
         }
 
@@ -628,17 +619,17 @@ public partial class ActiveWorkoutViewModel : ObservableObject
             return;
         }
 
-        var saved = _warmUpExplanation.Handle(new GetWarmUpExplanationQuery());
-        _savedWarmUpExplanation = saved;
-        if (WarmUpExplanationEnabled == saved)
-        {
-            return;
-        }
+        _savedWarmUpExplanation = _warmUpExplanation.Handle(new GetWarmUpExplanationQuery());
+        ShowSavedWarmUpExplanation();
+    }
 
+    /// <summary>Shows the stored warm-up explanation choice without treating it as a new choice to save.</summary>
+    private void ShowSavedWarmUpExplanation()
+    {
         _syncingWarmUpExplanation = true;
         try
         {
-            WarmUpExplanationEnabled = saved;
+            WarmUpExplanationEnabled = _savedWarmUpExplanation;
         }
         finally
         {

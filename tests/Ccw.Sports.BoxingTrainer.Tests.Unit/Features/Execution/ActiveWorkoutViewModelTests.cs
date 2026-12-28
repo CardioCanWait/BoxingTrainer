@@ -560,36 +560,18 @@ public sealed class ActiveWorkoutViewModelRecoveryTests : ActiveWorkoutViewModel
     public async Task AfterProcessRecreation_RecoveryUsesTheExactPlanSnapshotFromStartedHistory()
     {
         await LeaveACheckpointAsync();
-        AcceptRecoveryOffer();
-        RecreateWorkoutViewModel();
-        await ContinueRecoveredWorkoutAsync();
-    }
-
-    private void AcceptRecoveryOffer() =>
         _alerts.ConfirmAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns(true);
+        _sut = CreateViewModel();
 
-    private void RecreateWorkoutViewModel()
-    {
-        var coordinator = new ActiveWorkoutCoordinator(_rig.Engine, _rig.Control, _rig.Recovery, new WorkoutCueStyleService(_rig.Registry));
-        _sut = new ActiveWorkoutViewModel(coordinator, new WorkoutHistoryService(_rig.History), _launcher, new ActiveWorkoutTexts(), new WorkoutTexts(), _navigation, _alerts, Substitute.For<IAppLogger>(), _rig.Clock);
-    }
-
-    private async Task ContinueRecoveredWorkoutAsync()
-    {
         var load = _sut.LoadCommand.ExecuteAsync(null);
-        await VerifyRecoveryOfferAsync();
-        AssertRecoveryPaused();
+
+        await _alerts.Received(1).ConfirmAsync("Continue workout?", Arg.Any<string>(), "Continue", "Start over");
+        Assert.That(_sut.Headline, Is.EqualTo("Paused"));
         _sut.PauseOrResumeCommand.Execute(null);
         await Finish(load);
-        AssertRecoveredPlan();
+        Assert.That(_sut.Summary!.WorkoutPlanId, Is.EqualTo(Plan.Id));
     }
 
-    private Task VerifyRecoveryOfferAsync() =>
-        _alerts.Received(1).ConfirmAsync("Continue workout?", Arg.Any<string>(), "Continue", "Start over");
-
-    private void AssertRecoveryPaused() => Assert.That(_sut.Headline, Is.EqualTo("Paused"));
-
-    private void AssertRecoveredPlan() => Assert.That(_sut.Summary!.WorkoutPlanId, Is.EqualTo(Plan.Id));
     [Test]
     public async Task StartingAnotherWorkoutWithAnOlderCheckpointWithoutHistoryLink_DiscardsTheStaleCheckpointAndStartsSelectedPlan()
     {
