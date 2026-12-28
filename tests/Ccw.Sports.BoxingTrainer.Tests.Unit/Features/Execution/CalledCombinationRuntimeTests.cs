@@ -301,6 +301,25 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
     }
 
     [Test]
+    public async Task ChangedCombinationWithTransitionEffectDoesNotStartPastRoundDeadline()
+    {
+        var rig = new ExecutionTestRig();
+        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        var first = new DrillPlan("first", WorkoutObjective.SpeedAndPower, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(3), LegacyCommandInterval, performTime: ReferenceTimings.Lasting(2.4));
+        var changed = new DrillPlan("changed", WorkoutObjective.SpeedAndPower, DrillExecutionMode.CalledCombination,
+            [WorkoutPlanFixtures.Jab()], TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(500), performTime: ReferenceTimings.Lasting(0.1));
+        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(4, first, changed))), Limit, TimeSpan.FromMilliseconds(10));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Starts(rig, "cross"), Has.Count.EqualTo(1), "the first combination fits without a cue");
+            Assert.That(rig.Plays("jab"), Is.Empty, "the changed combination's cue plus speech and perform time cannot fit");
+            Assert.That(rig.Player.Effects, Is.Empty, "the cue is not queued when the changed combination cannot start");
+        });
+    }
+
+    [Test]
     public async Task ShorterLaterCall_IsScheduledAfterEarlierCalls()
     {
         var rig = new ExecutionTestRig();
