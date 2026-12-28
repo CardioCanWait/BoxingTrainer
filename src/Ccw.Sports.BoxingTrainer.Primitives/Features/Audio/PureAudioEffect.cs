@@ -10,7 +10,8 @@ public static class PureAudioEffect
     {
         AudioEffectCue.CombinationChange => TimeSpan.FromMilliseconds(485),
         AudioEffectCue.SimpleReload => TimeSpan.FromMilliseconds(700),
-        AudioEffectCue.ElectronicBeep or AudioEffectCue.SoftBeep => TimeSpan.FromSeconds(1),
+        AudioEffectCue.ElectronicBeep => TimeSpan.FromMilliseconds(600),
+        AudioEffectCue.SoftBeep => TimeSpan.FromMilliseconds(380),
         _ => throw new ArgumentOutOfRangeException(nameof(cue), cue, "The audio effect is not supported."),
     };
 

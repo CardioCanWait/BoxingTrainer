@@ -6,9 +6,6 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Audio.Services;
 /// <summary>Plays a choice through the shared queue without interrupting an active workout; a new preview replaces the previous one.</summary>
 public sealed class CombinationCuePreviewService(AudioInstructionService audio, ActiveWorkoutRegistry workouts)
 {
-    private readonly object _gate = new();
-    private CancellationTokenSource? _active;
-
     /// <summary>Plays an effect without changing the saved choice.</summary>
     public async Task Handle(PreviewCombinationCueCommand command, CancellationToken cancellationToken = default)
     {
@@ -18,29 +15,18 @@ public sealed class CombinationCuePreviewService(AudioInstructionService audio, 
             return;
         }
 
-        CancellationTokenSource preview;
-        lock (_gate)
-        {
-            _active?.Cancel();
-            preview = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            _active = preview;
-            audio.Handle(new CancelPendingAudioCommand(StopCurrent: true));
-        }
-
+        var preview = audio.BeginExternalPreview(cancellationToken);
         try
         {
-            await audio.Handle(new EnqueueAudioEffectCommand(command.Effect), preview.Token).ConfigureAwait(false);
+            var result = await audio.Handle(new EnqueueAudioEffectCommand(command.Effect, () => workouts.AllowsExternalAudio), preview.Token).ConfigureAwait(false);
+            if (result.Outcome == AudioCueOutcome.Failed)
+            {
+                throw new InvalidOperationException(result.FailureMessage ?? "The effect could not be played.");
+            }
         }
         finally
         {
-            lock (_gate)
-            {
-                if (ReferenceEquals(_active, preview))
-                {
-                    _active = null;
-                }
-                preview.Dispose();
-            }
+            audio.EndExternalPreview(preview);
         }
     }
 }

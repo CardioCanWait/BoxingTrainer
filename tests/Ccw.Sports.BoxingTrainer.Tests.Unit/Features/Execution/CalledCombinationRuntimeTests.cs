@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
 using Ccw.Sports.BoxingTrainer.Domain.Audio;
@@ -17,6 +18,7 @@ public abstract class CalledCombinationRuntimeTestBase
 {
     private protected const string ManualOnlyCategory = "ManualOnly";
     private protected static readonly TimeSpan Limit = TimeSpan.FromMinutes(5);
+    private protected static readonly TimeSpan OriginalEffectDuration = PureAudioEffect.Duration(AudioEffectCue.CombinationChange);
     // Keep an older saved interval in these plans to verify it no longer inserts a pause inside called combinations.
     private protected static readonly TimeSpan LegacyCommandInterval = ReferenceTimings.MovePauseHeardAs(460);
     private protected const double Tolerance = 0.25;
@@ -92,7 +94,7 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
     public async Task ChangedCombinationAnnouncements_HaveOneEffectBeforeTheirFirstTechnique()
     {
         var rig = new ExecutionTestRig();
-        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        rig.Player.EffectDuration = OriginalEffectDuration;
         var plan = Plan(18,
             Call("short", 1, WorkoutPlanFixtures.Jab()),
             Call("long", 1, WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()),
@@ -133,7 +135,7 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
     public async Task RepeatedFinisherCombination_DoesNotPlayAnEffectForItsFirstOrRepeatedAnnouncement()
     {
         var rig = new ExecutionTestRig();
-        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        rig.Player.EffectDuration = OriginalEffectDuration;
         var plan = Plan(40, Finisher(1));
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit, TimeSpan.FromMilliseconds(10));
 
@@ -148,7 +150,7 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
     public async Task PauseAfterChangedCombinationStarts_DoesNotReplayItsEffectWhenTheCallResumes()
     {
         var rig = new ExecutionTestRig();
-        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        rig.Player.EffectDuration = OriginalEffectDuration;
         var run = rig.Engine.Handle(new StartWorkoutCommand(Plan(15,
             Call("first", 1, WorkoutPlanFixtures.Jab()),
             Call("changed", 1, WorkoutPlanFixtures.Jab(), WorkoutPlanFixtures.Cross()))));
@@ -288,7 +290,7 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
     public async Task FirstCombinationFitsInThreeSecondsWithoutAnEffect()
     {
         var rig = new ExecutionTestRig();
-        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        rig.Player.EffectDuration = OriginalEffectDuration;
         var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(3, Call("a")))), Limit);
 
         Assert.Multiple(() =>
@@ -304,7 +306,7 @@ public sealed class CalledCombinationTimingTests : CalledCombinationRuntimeTestB
     public async Task ChangedCombinationWithTransitionEffectDoesNotStartPastRoundDeadline()
     {
         var rig = new ExecutionTestRig();
-        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        rig.Player.EffectDuration = OriginalEffectDuration;
         var first = new DrillPlan("first", WorkoutObjective.SpeedAndPower, DrillExecutionMode.CalledCombination,
             [WorkoutPlanFixtures.Cross()], TimeSpan.FromSeconds(3), LegacyCommandInterval, performTime: ReferenceTimings.Lasting(2.4));
         var changed = new DrillPlan("changed", WorkoutObjective.SpeedAndPower, DrillExecutionMode.CalledCombination,

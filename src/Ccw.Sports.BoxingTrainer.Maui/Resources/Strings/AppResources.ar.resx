@@ -1388,10 +1388,10 @@
     <value>ضبط تفاصيل الإيقاع</value>
     <comment>Settings heading above the performance-time, announcement-gap and voice-speed sliders that fine-tune overall tempo. ccw-localization-max-chars: 40</comment>
   </data>
-  <data name="CombinationCueHeading" xml:space="preserve"><value>تنبيه بدء مجموعة جديدة</value><comment>Workout settings: CombinationCueHeading. ccw-localization-max-chars: 65</comment></data>
-  <data name="CombinationCueDescription" xml:space="preserve"><value>صوت قصير يُشغّل قبل الإعلان عن مجموعة جديدة أو معدّلة.</value><comment>Workout settings: CombinationCueDescription. ccw-localization-max-chars: 180</comment></data>
-  <data name="CombinationCueShotgun" xml:space="preserve"><value>تلقيم بندقية</value><comment>Workout settings: CombinationCueShotgun. ccw-localization-max-chars: 65</comment></data>
-  <data name="CombinationCueReload" xml:space="preserve"><value>تلقيم بسيط</value><comment>Workout settings: CombinationCueReload. ccw-localization-max-chars: 65</comment></data>
-  <data name="CombinationCueBeepOne" xml:space="preserve"><value>صفير إلكتروني ١</value><comment>Workout settings: CombinationCueBeepOne. ccw-localization-max-chars: 65</comment></data>
-  <data name="CombinationCueBeepTwo" xml:space="preserve"><value>صفير إلكتروني ٢</value><comment>Workout settings: CombinationCueBeepTwo. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueHeading" xml:space="preserve"><value>تنبيه بدء مجموعة جديدة</value><comment>Heading of the workout settings section for choosing the sound before a new combination. Clear and concise. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueDescription" xml:space="preserve"><value>صوت قصير يُشغّل قبل الإعلان عن مجموعة جديدة أو معدّلة.</value><comment>Small-print explanation that the sound precedes an announcement of a new or changed combination. Informative tone. ccw-localization-max-chars: 180</comment></data>
+  <data name="CombinationCueShotgun" xml:space="preserve"><value>تلقيم بندقية</value><comment>Name of the shotgun reload sound in the combination cue list. Concise option label. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueReload" xml:space="preserve"><value>تلقيم بسيط</value><comment>Name of the simple reload sound in the combination cue list. Concise option label. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueBeepOne" xml:space="preserve"><value>صفير إلكتروني ١</value><comment>Name of the first electronic beep in the combination cue list. Keep the number 1. ccw-localization-max-chars: 65</comment></data>
+  <data name="CombinationCueBeepTwo" xml:space="preserve"><value>صفير إلكتروني ٢</value><comment>Name of the second electronic beep in the combination cue list. Keep the number 2. ccw-localization-max-chars: 65</comment></data>
 </root>

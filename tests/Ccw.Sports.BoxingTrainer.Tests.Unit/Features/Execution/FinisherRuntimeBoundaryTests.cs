@@ -1,3 +1,4 @@
+using Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Commands;
 using Ccw.Sports.BoxingTrainer.Application.Features.Audio.Queries;
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
@@ -61,7 +62,7 @@ public sealed class FinisherRuntimeBoundaryTests
             ["cross"] = 2_000,
             ["right-low-kick"] = 2_000,
         });
-        rig.Player.EffectDuration = EnqueueAudioCueCommand.CombinationChangeEffectDuration;
+        rig.Player.EffectDuration = PureAudioEffect.Duration(AudioEffectCue.CombinationChange);
         // The two-second-shorter round keeps the final repeated-call boundary tight after the one transition into the finisher.
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(38, Call("a"), Finisher()))), Limit, TimeSpan.FromMilliseconds(10));
         return rig;

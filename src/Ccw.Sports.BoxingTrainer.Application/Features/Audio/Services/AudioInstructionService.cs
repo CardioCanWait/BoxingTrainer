@@ -53,6 +53,39 @@ public sealed class AudioInstructionService
     private static readonly TimeSpan CueGap = TimeSpan.FromMilliseconds(150);
 
     private readonly object _gate = new();
+    private readonly object _previewGate = new();
+    private CancellationTokenSource? _externalPreview;
+
+    // Both preview services share this lease, including the silent wait between the sample's two calls.
+    internal CancellationTokenSource BeginExternalPreview(CancellationToken cancellationToken)
+    {
+        lock (_previewGate)
+        {
+            _externalPreview?.Cancel();
+            return _externalPreview = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        }
+    }
+
+    internal void EndExternalPreview(CancellationTokenSource preview)
+    {
+        lock (_previewGate)
+        {
+            if (ReferenceEquals(_externalPreview, preview))
+            {
+                _externalPreview = null;
+            }
+            preview.Dispose();
+        }
+    }
+
+    private void CancelExternalPreview()
+    {
+        lock (_previewGate)
+        {
+            _externalPreview?.Cancel();
+        }
+    }
+
     private readonly List<PendingCue> _queue = [];
     private readonly Queue<TimeSpan> _clipDelays = new(PureClipDelay.Window);
     private PendingCue? _current;
@@ -70,7 +103,7 @@ public sealed class AudioInstructionService
 
     /// <summary>Plays an effect through the shared queue without changing the saved selection.</summary>
     public Task<AudioCueResult> Handle(EnqueueAudioEffectCommand command, CancellationToken cancellationToken) =>
-        Enqueue(new EnqueueAudioCueCommand([]), (command ?? throw new ArgumentNullException(nameof(command))).Effect, cancellationToken);
+        Enqueue(new EnqueueAudioCueCommand([], StartCondition: (command ?? throw new ArgumentNullException(nameof(command))).StartCondition), command.Effect, cancellationToken);
 
     private Task<AudioCueResult> Enqueue(EnqueueAudioCueCommand command, AudioEffectCue? effect, CancellationToken cancellationToken)
     {
@@ -219,6 +252,10 @@ public sealed class AudioInstructionService
     public void Handle(CancelPendingAudioCommand command)
     {
         ArgumentNullException.ThrowIfNull(command);
+        if (command.StopCurrent)
+        {
+            CancelExternalPreview();
+        }
         List<PendingCue> discarded;
         PendingCue? current;
         lock (_gate)
@@ -388,6 +425,10 @@ public sealed class AudioInstructionService
 
             if (cue.Command.Fragments.Count == 0 && cue.Effect is { } previewEffect)
             {
+                if (cue.Command.StartCondition is { } previewCondition && !previewCondition())
+                {
+                    return AudioCueResult.Of(AudioCueOutcome.Dropped);
+                }
                 playbackStarted = true;
                 await player.PlayEffectAsync(previewEffect, cue.PlaybackToken);
                 return AudioCueResult.Of(AudioCueOutcome.Played);

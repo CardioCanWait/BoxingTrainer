@@ -31,15 +31,15 @@ public partial class TrainingSettingsPage : ContentPage
     {
         if (args.Value && sender is RadioButton { BindingContext: CombinationCueOption option })
         {
-            _viewModel.CombinationCue?.SelectCommand.Execute(option);
+            _viewModel.CombinationCue.SelectCommand.Execute(option);
         }
     }
 
     private async void OnCombinationCuePreview(object? sender, EventArgs args)
     {
-        if (sender is Button { BindingContext: CombinationCueOption option } && _viewModel.CombinationCue is { } cues)
+        if (sender is Button { BindingContext: CombinationCueOption option })
         {
-            await cues.PreviewCommand.ExecuteAsync(option);
+            await _viewModel.CombinationCue.PreviewCommand.ExecuteAsync(option);
         }
     }
 

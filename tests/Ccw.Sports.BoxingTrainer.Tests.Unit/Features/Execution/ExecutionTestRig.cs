@@ -102,7 +102,7 @@ internal sealed class ExecutionTestRig
         Player = new MockAudioPlayer(manifest, Clock);
         var manifests = Manifests(manifest);
         Voices = voiceSettings is null ? null : new VoiceSelectionService(voiceSettings, manifests);
-        Audio = new AudioInstructionService(Player, manifests, Clock, Voices);
+        Audio = CreateAudio(Player, manifests, Clock, Voices, voiceSettings);
         History = new FailableHistoryPort();
         Checkpoints = new InMemoryCheckpointPort();
         AudioSession = new RecordingAudioSession();
@@ -130,6 +130,11 @@ internal sealed class ExecutionTestRig
         Recovery = new WorkoutRecoveryService(Checkpoints);
         Engine.SnapshotChanged += (_, s) => Snapshots.Add(s);
     }
+
+    private static AudioInstructionService CreateAudio(MockAudioPlayer player, IAudioManifestPort manifests, VirtualAudioClock clock,
+        VoiceSelectionService? voices, InMemorySettings? settings) => settings is null
+            ? new AudioInstructionService(player, manifests, clock, voices)
+            : new AudioInstructionService(player, manifests, clock, voices, new CombinationCueSelectionService(settings));
 
     private IAudioManifestPort Manifests(AudioManifest manifest)
     {

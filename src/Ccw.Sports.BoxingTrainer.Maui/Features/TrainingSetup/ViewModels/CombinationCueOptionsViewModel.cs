@@ -22,6 +22,7 @@ public partial class CombinationCueOptionsViewModel(CombinationCueSelectionServi
     [RelayCommand]
     private void Load()
     {
+        HasSaveFailed = false;
         var selected = selection.Selected;
         Options = [
             new(AudioEffectCue.CombinationChange, AppResources.CombinationCueShotgun, selected == AudioEffectCue.CombinationChange),
@@ -56,7 +57,23 @@ public partial class CombinationCueOptionsViewModel(CombinationCueSelectionServi
     }
 
     [RelayCommand(AllowConcurrentExecutions = true)]
-    private Task PreviewAsync(CombinationCueOption? option) => option is null
-        ? Task.CompletedTask
-        : preview.Handle(new PreviewCombinationCueCommand(option.Effect));
+    private async Task PreviewAsync(CombinationCueOption? option)
+    {
+        if (option is null)
+        {
+            return;
+        }
+        try
+        {
+            await preview.Handle(new PreviewCombinationCueCommand(option.Effect));
+        }
+        catch (OperationCanceledException exception)
+        {
+            logger.Info("CombinationCue", $"The cue preview was cancelled: {exception.Message}");
+        }
+        catch (Exception exception)
+        {
+            logger.Error("CombinationCue", "Playing the combination cue preview failed.", exception);
+        }
+    }
 }

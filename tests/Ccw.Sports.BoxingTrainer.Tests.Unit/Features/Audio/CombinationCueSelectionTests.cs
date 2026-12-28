@@ -65,6 +65,27 @@ public sealed class CombinationCueSelectionTests
     }
 
     [Test]
+    public async Task SampleUsesTheSelectedEffectBeforeTheExtendedCall()
+    {
+        var settings = new InMemorySettings();
+        new CombinationCueSelectionService(settings).Handle(new SelectCombinationCueCommand(AudioEffectCue.SimpleReload));
+        var spacing = new CommandSpacingService(settings);
+        var rig = ExecutionTestRig.WithVoiceSettings(spacing, new VoiceSpeedService(settings), settings);
+        rig.Player.EffectDuration = PureAudioEffect.Duration(AudioEffectCue.SimpleReload);
+        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(settings), rig.Registry, spacing, timeProvider: rig.Clock);
+        var playing = sample.Handle(new PlayVoiceSampleCommand());
+        for (var i = 0; i < 400 && !playing.IsCompleted; i++)
+        {
+            await rig.Pump(TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(50));
+        }
+        await playing.WaitAsync(TimeSpan.FromSeconds(5));
+        var effect = rig.Player.Effects.Single();
+        Assert.That(effect.Cue, Is.EqualTo(AudioEffectCue.SimpleReload));
+        Assert.That(effect.End, Is.LessThanOrEqualTo(rig.Plays("jab").Skip(1).First().Start));
+        Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Is.EqualTo(new[] { "jab", "cross", "hook", "low-kick", "jab", "cross", "hook", "low-kick", "hook" }));
+    }
+
+    [Test]
     public void SelectionPersistsAndInvalidValueFallsBack()
     {
         var settings = new InMemorySettings();
