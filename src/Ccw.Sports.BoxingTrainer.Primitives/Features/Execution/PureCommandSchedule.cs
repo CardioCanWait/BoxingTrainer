@@ -38,22 +38,14 @@ public static class PureCommandSchedule
         return CombinationPerformWait(adjusted, pacePercent, focus);
     }
 
-    /// <summary>Scales a legacy fallback combination interval with the combination safety cap.</summary>
+    /// <summary>
+    /// Scales a planned interval for performing a combination by pace, at most <see cref="LongestCombinationSilence"/>, or <see cref="LongestPowerSilence"/> when
+    /// the drill has the power focus.
+    /// </summary>
     public static TimeSpan CombinationPerformWait(TimeSpan plannedPerformance, int pacePercent, WorkoutObjective focus = WorkoutObjective.Technique)
     {
         var scaled = ScaledInterval(plannedPerformance, pacePercent);
         var longest = focus == WorkoutObjective.SpeedAndPower ? LongestPowerSilence : LongestCombinationSilence;
-        return scaled < longest ? scaled : longest;
-    }
-
-    /// <summary>
-    /// The silence left to perform what was just called: the planned time scaled by pace, at most <see cref="LongestSilence"/>, or
-    /// <see cref="LongestPowerSilence"/> when the drill has the power focus.
-    /// </summary>
-    public static TimeSpan PerformWait(TimeSpan perform, int pacePercent, WorkoutObjective focus = WorkoutObjective.Technique)
-    {
-        var scaled = ScaledInterval(perform, pacePercent);
-        var longest = focus == WorkoutObjective.SpeedAndPower ? LongestPowerSilence : LongestSilence;
         return scaled < longest ? scaled : longest;
     }
 

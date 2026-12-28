@@ -26,12 +26,6 @@ public sealed partial class VoiceSpeedViewModel(VoiceSpeedService speed, IAppLog
     /// <summary>The selected speed in percent of the usual speed, rounded to the supported increments.</summary>
     public int SpeedPercent => Value;
 
-    /// <summary>Smallest supported speed.</summary>
-    public int MinimumPercent => MinimumEffectivePercent;
-
-    /// <summary>Largest supported speed.</summary>
-    public int MaximumPercent => MaximumEffectivePercent;
-
     /// <summary>Localized speed value shown beside the slider.</summary>
     public string SpeedDescription => Preview(AppResources.CoachVoiceSpeedFormat, NormalizedEffectiveSliderPosition);
 
@@ -65,19 +59,5 @@ public sealed partial class VoiceSpeedViewModel(VoiceSpeedService speed, IAppLog
     {
         OnPropertyChanged(nameof(SpeedPercent));
         OnPropertyChanged(nameof(SpeedDescription));
-    }
-
-    /// <inheritdoc />
-    protected override void NotifyRangeProperties(bool minimumFirst)
-    {
-        if (minimumFirst)
-        {
-            OnPropertyChanged(nameof(MinimumPercent));
-            OnPropertyChanged(nameof(MaximumPercent));
-            return;
-        }
-
-        OnPropertyChanged(nameof(MaximumPercent));
-        OnPropertyChanged(nameof(MinimumPercent));
     }
 }

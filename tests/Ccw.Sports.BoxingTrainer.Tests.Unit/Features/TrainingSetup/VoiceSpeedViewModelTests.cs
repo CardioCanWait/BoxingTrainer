@@ -95,19 +95,19 @@ public sealed class VoiceSpeedViewModelTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(sut.MinimumPercent, Is.LessThanOrEqualTo(sut.SliderPosition));
-            Assert.That(sut.MaximumPercent, Is.GreaterThanOrEqualTo(sut.SliderPosition));
-            Assert.That(sut.MinimumPercent, Is.EqualTo(100));
-            Assert.That(sut.MaximumPercent, Is.EqualTo(135));
+            Assert.That(sut.Minimum, Is.LessThanOrEqualTo(sut.SliderPosition));
+            Assert.That(sut.Maximum, Is.GreaterThanOrEqualTo(sut.SliderPosition));
+            Assert.That(sut.Minimum, Is.EqualTo(100));
+            Assert.That(sut.Maximum, Is.EqualTo(135));
         });
 
         sut.SetPace(200);
 
         Assert.Multiple(() =>
         {
-            Assert.That(sut.MinimumPercent, Is.EqualTo(119));
-            Assert.That(sut.MaximumPercent, Is.EqualTo(154));
-            Assert.That(sut.SliderPosition, Is.InRange(sut.MinimumPercent, sut.MaximumPercent));
+            Assert.That(sut.Minimum, Is.EqualTo(119));
+            Assert.That(sut.Maximum, Is.EqualTo(154));
+            Assert.That(sut.SliderPosition, Is.InRange(sut.Minimum, sut.Maximum));
         });
     }
 

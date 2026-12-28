@@ -6,7 +6,7 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.TrainingSetup.ViewModels;
 
 /// <summary>
 /// Shared behavior of a saved whole-number setting edited with a stepped slider: the smooth thumb position, snapping to the nearest supported step through the supplied normalizer,
-/// saving through the supplied delegate and restoring the stored value when saving fails. Concrete settings (<see cref="CommandSpacingViewModel"/>, <see cref="VoiceSpeedViewModel"/>)
+/// saving through the supplied delegate and restoring the stored value when saving fails. Concrete settings (<see cref="PerformanceTimeViewModel"/>, <see cref="CommandSpacingViewModel"/>, <see cref="VoiceSpeedViewModel"/>)
 /// supply the application service delegates and expose the value and its description under their own binding names, raised from <see cref="NotifyValueProperties"/>, and declare the <c>[RelayCommand]</c> methods that call <see cref="Reload"/> and <see cref="SnapToSaved"/>.
 /// </summary>
 public abstract partial class SteppedSliderSettingViewModel : ObservableObject
@@ -111,17 +111,16 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
             return;
         }
 
-        var oldMinimum = MinimumEffectivePercent;
-        var oldMaximum = MaximumEffectivePercent;
+        var oldMinimum = Minimum;
         PacePercent = pacePercent;
         _updatingFromPace = true;
         try
         {
-            var newMinimum = MinimumEffectivePercent;
-            var newMaximum = MaximumEffectivePercent;
-            // Keep the bound pair valid even when consecutive pace values produce disjoint ranges.
-            var minimumFirst = newMaximum < oldMinimum || newMinimum < oldMinimum;
-            NotifyRangeProperties(minimumFirst);
+            // A bound slider must never see its minimum above its maximum, even when the old and new ranges do not overlap:
+            // a range that moves down announces its minimum first, one that moves up its maximum.
+            var minimumFirst = Minimum < oldMinimum;
+            OnPropertyChanged(minimumFirst ? nameof(Minimum) : nameof(Maximum));
+            OnPropertyChanged(minimumFirst ? nameof(Maximum) : nameof(Minimum));
             _sliderPosition = _toEffectiveValue(_value, PacePercent);
             NotifyValueProperties();
             OnPropertyChanged(nameof(SliderPosition));
@@ -152,15 +151,14 @@ public abstract partial class SteppedSliderSettingViewModel : ObservableObject
         }
     }
 
-    /// <summary>Minimum and maximum effective values corresponding to the saved setting's supported bounds.</summary>
-    protected int MinimumEffectivePercent => _toEffectiveValue(_minimumSavedValue, PacePercent);
-    protected int MaximumEffectivePercent => _toEffectiveValue(_maximumSavedValue, PacePercent);
+    /// <summary>The lowest slider value at the current pace, in the unit of the setting.</summary>
+    public int Minimum => _toEffectiveValue(_minimumSavedValue, PacePercent);
+
+    /// <summary>The highest slider value at the current pace, in the unit of the setting.</summary>
+    public int Maximum => _toEffectiveValue(_maximumSavedValue, PacePercent);
 
     /// <summary>Raises change notifications for the value and description properties the concrete setting exposes.</summary>
     protected abstract void NotifyValueProperties();
-
-    /// <summary>Notifies pace-dependent bounds in an order that keeps the bound pair valid in a bound slider.</summary>
-    protected abstract void NotifyRangeProperties(bool minimumFirst);
 
     /// <summary>Reloads the saved value; the concrete view model exposes it as its <c>LoadCommand</c> for the settings page that opens.</summary>
     protected void Reload()
