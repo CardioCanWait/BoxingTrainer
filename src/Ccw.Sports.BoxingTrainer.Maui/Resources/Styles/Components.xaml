@@ -230,6 +230,12 @@
         <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
     </Style>
 
+    <!-- A hero photo behind text: it has no height of its own, so it fills a card that the text makes taller. -->
+    <Style x:Key="HeroBackdropImage" TargetType="Image">
+        <Setter Property="Aspect" Value="AspectFill" />
+        <Setter Property="AutomationProperties.IsInAccessibleTree" Value="False" />
+    </Style>
+
     <Style x:Key="HeroOverlay" TargetType="BoxView">
         <Setter Property="Background" Value="{StaticResource HeroScrim}" />
         <Setter Property="InputTransparent" Value="True" />
