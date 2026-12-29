@@ -17,6 +17,7 @@
             <!-- Goal: the objective of the workout and one plain sentence saying what it means -->
             <Border Style="{StaticResource CompactCard}" IsVisible="{Binding HasSummary}">
                 <VerticalStackLayout Spacing="{StaticResource SpacingSm}">
+                    <Label Text="{Binding WorkoutTitle}" Style="{StaticResource CardTitle}" />
                     <Label Text="{Binding GoalLine}" Style="{StaticResource FormSectionHeading}" />
                     <Label Text="{Binding GoalExplanation}" />
                     <Label Text="{Binding Overview}" Style="{StaticResource CaptionText}" />

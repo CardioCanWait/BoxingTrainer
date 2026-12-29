@@ -18,6 +18,9 @@ public sealed class WorkoutSummaryTexts(WorkoutTexts workoutTexts)
     private const string TechniqueSeparator = " – ";
     private const string RepetitionSeparator = " ";
 
+    /// <summary>The localized title of a workout for its summary page.</summary>
+    public string WorkoutTitle(WorkoutPlan plan) => workoutTexts.AuthoredWorkoutName(plan);
+
     /// <summary>Builds the page texts for an outline.</summary>
     public WorkoutSummaryView Create(WorkoutOutline outline)
     {

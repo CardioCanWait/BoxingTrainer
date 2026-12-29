@@ -24,6 +24,9 @@ public partial class WorkoutSummaryViewModel(WorkoutSummaryTexts texts, IAppLogg
     private bool hasSummary;
 
     [ObservableProperty]
+    private string workoutTitle = string.Empty;
+
+    [ObservableProperty]
     private string goalLine = string.Empty;
 
     [ObservableProperty]
@@ -58,6 +61,7 @@ public partial class WorkoutSummaryViewModel(WorkoutSummaryTexts texts, IAppLogg
         }
 
         var view = texts.Create(PureWorkoutOutline.Create(plan));
+        WorkoutTitle = texts.WorkoutTitle(plan);
         GoalLine = view.GoalLine;
         GoalExplanation = view.GoalExplanation;
         Overview = view.Overview;
