@@ -66,6 +66,14 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         return Summary(plan.Rounds.Length, PureWorkoutSplit.Of(PureCalmBlocks.Preview(plan)));
     }
 
+    /// <summary>The Home summary of the workout rounds, excluding optional warm-up and cool-down blocks.</summary>
+    public string HomeSummary(WorkoutPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        var workout = PureWorkoutSplit.Of(PureCalmBlocks.Preview(plan)).Workout;
+        return Summary(plan.Rounds.Length, PureWorkoutSummary.Minutes(workout));
+    }
+
     /// <summary>The localized summary line for a given number of rounds and total minutes.</summary>
     public string Summary(int rounds, int minutes) =>
         PurePluralFormat.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSummaryFormat, rounds, minutes);
@@ -187,7 +195,7 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     public GoalCard CreateProposalCard(WorkoutPlan plan, int position, string? image = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return new GoalCard(ObjectiveName(plan.Objective), FocusDescription(plan.Objective), SportSummary(plan), image ?? GoalImage(plan.Objective), plan, position);
+        return new GoalCard(ObjectiveName(plan.Objective), FocusDescription(plan.Objective), HomeSummary(plan), image ?? GoalImage(plan.Objective), plan, position);
     }
 
     /// <summary>Returns a daily stable randomized sequence of distinct photographs for all visible Home workout cards.</summary>
@@ -198,7 +206,7 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
     public WorkoutCard CreateProposalHeroCard(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        return new WorkoutCard(ObjectiveName(plan.Objective), SportSummary(plan), plan);
+        return new WorkoutCard(ObjectiveName(plan.Objective), HomeSummary(plan), plan);
     }
 
     /// <summary>Shared description for a focus wherever it appears, including Home goals and Workouts.</summary>
