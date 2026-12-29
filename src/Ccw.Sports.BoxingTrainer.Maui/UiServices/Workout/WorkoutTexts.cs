@@ -66,12 +66,13 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         return Summary(plan.Rounds.Length, PureWorkoutSplit.Of(PureCalmBlocks.Preview(plan)));
     }
 
-    /// <summary>The Home summary of the workout rounds, excluding optional warm-up and cool-down blocks.</summary>
+    /// <summary>The Home summary of the sport and workout rounds, excluding optional warm-up and cool-down blocks.</summary>
     public string HomeSummary(WorkoutPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan);
         var workout = PureWorkoutSplit.Of(PureCalmBlocks.Preview(plan)).Workout;
-        return Summary(plan.Rounds.Length, PureWorkoutSummary.Minutes(workout));
+        var summary = Summary(plan.Rounds.Length, PureWorkoutSummary.Minutes(workout));
+        return string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSportSummaryFormat, SportName(plan.Sport), summary);
     }
 
     /// <summary>The localized summary line for a given number of rounds and total minutes.</summary>
