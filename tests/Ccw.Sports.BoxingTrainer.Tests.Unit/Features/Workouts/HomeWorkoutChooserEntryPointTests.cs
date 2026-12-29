@@ -131,10 +131,10 @@ public sealed class HomeWorkoutChooserEntryPointTests
     [SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "This regression test wires preference failure through the Home chooser to verify cached choices remain available.")]
     public async Task PreferenceReadFailureKeepsCachedAuthoredChoiceAvailable()
     {
-        var curated = await TestSyncedCuratedCatalog.CreateAsync();
+        var curated = new CuratedCatalogService(new FakeCatalogSource { Online = false }, CuratedCatalogFixtures.KickboxingCatalog());
         var authored = (await curated.Handle(new GetCuratedWorkoutsQuery()))
             .Select(item => item.Plan)
-            .First(plan => plan.Sport == CombatSport.Boxing && plan.Objective == Workout().Objective);
+            .First(plan => plan.Sport == CombatSport.Kickboxing && plan.Objective == Workout().Objective);
         var brokenPreferences = new UserPreferencesService(new InMemoryUserPreferencesPort
         {
             Failure = new UserDataStoreException(UserDataStoreError.Unavailable, "preferences unavailable"),
@@ -148,6 +148,37 @@ public sealed class HomeWorkoutChooserEntryPointTests
 
         Assert.That(_shown?.WorkoutChoices.Select(choice => choice.Plan.Id), Does.Contain(authored.Id));
         Assert.That(_shown?.SelectedWorkout?.Plan.Id, Is.EqualTo(authored.Id));
+    }
+
+    [Test]
+    [SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "This regression test checks authored round preservation and current warm-up exclusions through the Home service handoff.")]
+    public async Task HomeChooserKeepsAuthoredRoundsAndAppliesCurrentWarmUpExclusions()
+    {
+        var curated = await TestSyncedCuratedCatalog.CreateAsync();
+        var authored = (await curated.Handle(new GetCuratedWorkoutsQuery()))
+            .Select(item => item.Plan)
+            .First(plan => plan.Sport == CombatSport.Boxing && plan.Objective == Workout().Objective);
+        var excluded = Ccw.Sports.BoxingTrainer.Domain.Techniques.TechniqueCatalog.Default
+            .InCategory(Ccw.Sports.BoxingTrainer.Domain.Workouts.TechniqueCategory.WarmUp)
+            .Select(technique => technique.Id)
+            .ToArray();
+        var preferences = new UserPreferencesService(new InMemoryUserPreferencesPort
+        {
+            Stored = new UserPreferences([CombatSport.Boxing], TrainingMode.HeavyBag, excludedTechniqueIds: excluded),
+        });
+        var catalog = new WorkoutCatalogService(preferences, new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()), AdaptationFixtures.Service());
+        var service = new StartWorkoutSheetService(_navigation, _launcher, preferences, new WorkoutTexts(), Substitute.For<IAppLogger>(), curated, catalog);
+        var proposal = new WorkoutPlan("warm-up-exclusion-proposal", authored.Sport, authored.RulesetId, authored.Objective, authored.SkillLevel,
+            authored.TrainingMode, authored.Intensity, authored.Rounds, authored.WarmUp, authored.CoolDown, authored.TemplateId, generatorVersion: "generated-test");
+
+        await service.ShowHomeAsync(proposal);
+
+        var shown = _shown ?? throw new AssertionException("The Home chooser did not open.");
+        var selected = shown.WorkoutChoices.First(choice => choice.Plan.Id == authored.Id).Plan;
+        var expected = Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts.PureCalmBlocks.Apply(authored, excluded);
+        Assert.That(selected.Rounds, Is.EqualTo(authored.Rounds));
+        Assert.That(selected.WarmUp, Is.EqualTo(expected.WarmUp));
+        Assert.That(selected.CoolDown, Is.EqualTo(expected.CoolDown));
     }
 
     [Test]
@@ -173,6 +204,37 @@ public sealed class HomeWorkoutChooserEntryPointTests
         Assert.That(shown.SelectedWorkout?.Plan.Id, Is.EqualTo(first.Id));
         Assert.That(shown.WorkoutChoices[0].Title, Is.EqualTo(shown.WorkoutChoices[1].Title));
         Assert.That(shown.WorkoutChoices[0].Subtitle, Is.Not.EqualTo(shown.WorkoutChoices[1].Subtitle));
+        Assert.That(shown.WorkoutChoices[0].Plan.Rounds, Is.EqualTo(first.Rounds));
+        Assert.That(shown.WorkoutChoices[1].Plan.Rounds, Is.EqualTo(second.Rounds));
+    }
+
+    [Test]
+    [SuppressMessage("Maintainability", "CA1506:Avoid excessive class coupling", Justification = "This integration test verifies each Home random reselection reaches real catalog planning with a fresh seed.")]
+    public async Task ReselectingRandomHomeChoiceGetsFreshCatalogPlan()
+    {
+        var sourcePlan = Workout();
+        var authored = CopyPlan(sourcePlan, "random-reselection-authored", CombatSport.Boxing, sourcePlan.Objective, SkillLevel.Beginner);
+        var curated = new CuratedCatalogService(new FakeCatalogSource { Online = false }, CuratedCatalogFixtures.Catalog(authored));
+        var preferences = new UserPreferencesService(new InMemoryUserPreferencesPort());
+        var catalog = new WorkoutCatalogService(preferences, new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()), AdaptationFixtures.Service());
+        var service = new StartWorkoutSheetService(_navigation, _launcher, preferences, new WorkoutTexts(), Substitute.For<IAppLogger>(), curated, catalog);
+        var proposal = CopyPlan(sourcePlan, authored.Id, CombatSport.Boxing, sourcePlan.Objective, SkillLevel.Intermediate, "generated-test");
+
+        async Task<string?> SelectRandomAndStartAsync()
+        {
+            await service.ShowHomeAsync(proposal);
+            var shown = _shown ?? throw new AssertionException("The Home chooser did not open.");
+            shown.SelectedWorkout = shown.WorkoutChoices.Single(choice => choice.IsRandom);
+            await shown.SelectionGeneration;
+            Assert.That(shown.HasGenerationFailed, Is.False);
+            await shown.StartCommand.ExecuteAsync(null);
+            return _launcher.Pending?.Id;
+        }
+
+        var firstId = await SelectRandomAndStartAsync();
+        var secondId = await SelectRandomAndStartAsync();
+
+        Assert.That(secondId, Is.Not.EqualTo(firstId));
     }
 
     [Test]
