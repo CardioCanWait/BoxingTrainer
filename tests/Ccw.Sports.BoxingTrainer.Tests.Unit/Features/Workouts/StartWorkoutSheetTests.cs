@@ -139,11 +139,196 @@ public sealed class StartWorkoutSheetTests
     }
 
     [Test]
+    public async Task SelectingHomeChoice_UpdatesTitleAndAllActionsUseSelectedPlan()
+    {
+        var first = Workout();
+        var second = CopyWithId(Workout(warmUp: Round("selected-warmup"), coolDown: Round("selected-cooldown")), "selected-second-workout");
+        var choices = new[]
+        {
+            new Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels.WorkoutChoice("First", "First summary", first),
+            new Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels.WorkoutChoice("Second", "Second summary", second),
+        };
+        var closer = new PopupCloser();
+        closer.Attach(() => Record("close"));
+        var viewModel = new StartWorkoutSheetViewModel("Home", "Initial", first, Ccw.Sports.BoxingTrainer.Domain.UserData.UserPreferences.Default,
+            _launcher, _navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()),
+            new WorkoutTexts(), closer, Substitute.For<IAppLogger>(), choices);
+
+        viewModel.SelectedWorkout = choices[1];
+        viewModel.IncludeWarmUp = false;
+        viewModel.IncludeCoolDown = true;
+        await viewModel.StartCommand.ExecuteAsync(null);
+
+        Assert.That(viewModel.Title, Is.EqualTo("Second"));
+        var selected = Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts.PureOptionalBlocks.Apply(second, false, true);
+        Assert.That(_launcher.Pending, Is.EqualTo(selected));
+
+        var summaryViewModel = CreateHomeChooser(first, choices);
+        summaryViewModel.SelectedWorkout = choices[1];
+        summaryViewModel.IncludeWarmUp = false;
+        summaryViewModel.IncludeCoolDown = true;
+        await summaryViewModel.SummaryCommand.ExecuteAsync(null);
+        await _navigation.Received(1).NavigateToSummaryAsync(selected);
+
+        var customizeViewModel = CreateHomeChooser(first, choices);
+        customizeViewModel.SelectedWorkout = choices[1];
+        customizeViewModel.IncludeWarmUp = false;
+        customizeViewModel.IncludeCoolDown = true;
+        await customizeViewModel.CustomizeCommand.ExecuteAsync(null);
+        await _navigation.Received(1).NavigateToCustomizeAsync(selected);
+    }
+
+    private StartWorkoutSheetViewModel CreateHomeChooser(
+        Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan initial,
+        IReadOnlyList<Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels.WorkoutChoice> choices) =>
+        new("Home", "Initial", initial, Ccw.Sports.BoxingTrainer.Domain.UserData.UserPreferences.Default,
+            _launcher, _navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()),
+            new WorkoutTexts(), new PopupCloser(), Substitute.For<IAppLogger>(), choices);
+
+    private static Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan CopyWithId(Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan source, string id) =>
+        new(id, source.Sport, source.RulesetId, source.Objective, source.SkillLevel, source.TrainingMode, source.Intensity,
+            source.Rounds, source.WarmUp, source.CoolDown, source.TemplateId, source.GeneratorVersion, source.RuleSetVersion, source.RandomSeed, source.GeneratedAtUtc);
+
+    [Test]
+    public async Task Customize_UsesOptionalChoicesOnlyForHomeChooser()
+    {
+        var plan = Workout(warmUp: Round("warmup"), coolDown: Round("cooldown"));
+        var preferences = Ccw.Sports.BoxingTrainer.Domain.UserData.UserPreferences.Default.WithOptionalBlocks(false, false);
+        var choice = new Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels.WorkoutChoice("Authored", "summary", plan);
+        var home = new StartWorkoutSheetViewModel("Home", "summary", plan, preferences, _launcher, _navigation,
+            new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()),
+            new WorkoutTexts(), new PopupCloser(), Substitute.For<IAppLogger>(), [choice]);
+
+        await home.CustomizeCommand.ExecuteAsync(null);
+        await _navigation.Received(1).NavigateToCustomizeAsync(Arg.Is<Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan>(value => value.WarmUp == null && value.CoolDown == null && value.Rounds == plan.Rounds));
+
+        var legacy = new StartWorkoutSheetViewModel("Legacy", "summary", plan, preferences, _launcher, _navigation,
+            new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()),
+            new WorkoutTexts(), new PopupCloser(), Substitute.For<IAppLogger>());
+        await legacy.CustomizeCommand.ExecuteAsync(null);
+        await _navigation.Received(1).NavigateToCustomizeAsync(plan);
+    }
+
+    [Test]
+    public void ChooserSummary_DistinguishesSameLengthPlansBySkillLevel()
+    {
+        var texts = new WorkoutTexts();
+        Assert.That(texts.ChooserSummary(Workout(skillLevel: Ccw.Sports.BoxingTrainer.Domain.Workouts.SkillLevel.Beginner)),
+            Is.Not.EqualTo(texts.ChooserSummary(Workout(skillLevel: Ccw.Sports.BoxingTrainer.Domain.Workouts.SkillLevel.Advanced))));
+    }
+
+    [Test]
+    public async Task ReselectingRandomHomeChoice_GeneratesAgainAndFailureCanBeRetried()
+    {
+        var first = Workout();
+        var authored = new Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels.WorkoutChoice("Authored", "A", first);
+        var random = new Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels.WorkoutChoice("Random", "R", first, IsRandom: true);
+        var calls = 0;
+        var closer = new PopupCloser();
+        var viewModel = new StartWorkoutSheetViewModel("Home", "A", first, Ccw.Sports.BoxingTrainer.Domain.UserData.UserPreferences.Default,
+            _launcher, _navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()),
+            new WorkoutTexts(), closer, Substitute.For<IAppLogger>(), [authored, random], () =>
+            {
+                calls++;
+                return calls == 1 ? Task.FromException<Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan>(new InvalidOperationException("failed")) : Task.FromResult(Workout());
+            });
+
+        viewModel.SelectedWorkout = random;
+        await viewModel.SelectionGeneration;
+        Assert.That(viewModel.HasGenerationFailed, Is.True);
+        await viewModel.RetryGenerationCommand.ExecuteAsync(null);
+        Assert.That(calls, Is.EqualTo(2));
+        Assert.That(viewModel.HasGenerationFailed, Is.False);
+        viewModel.SelectedWorkout = authored;
+        viewModel.SelectedWorkout = random;
+        await viewModel.SelectionGeneration;
+        Assert.That(calls, Is.EqualTo(3));
+    }
+
+    [Test]
+    public async Task SelectingAuthoredChoiceWhileRandomGenerationIsPendingIgnoresLateResult()
+    {
+        var authoredPlan = Workout();
+        var randomPlan = CopyWithId(Workout(), "late-random");
+        var authored = new Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels.WorkoutChoice("Authored", "A", authoredPlan);
+        var random = new Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels.WorkoutChoice("Random", "R", randomPlan, IsRandom: true);
+        var completion = new TaskCompletionSource<Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var viewModel = new StartWorkoutSheetViewModel("Home", "A", authoredPlan, Ccw.Sports.BoxingTrainer.Domain.UserData.UserPreferences.Default,
+            _launcher, _navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()),
+            new WorkoutTexts(), new PopupCloser(), Substitute.For<IAppLogger>(), [authored, random], () => completion.Task);
+
+        viewModel.SelectedWorkout = random;
+        Assert.That(viewModel.IsGenerating, Is.True);
+        viewModel.SelectedWorkout = authored;
+        Assert.That(viewModel.IsGenerating, Is.False);
+        completion.SetResult(randomPlan);
+        await viewModel.SelectionGeneration;
+        await viewModel.StartCommand.ExecuteAsync(null);
+
+        Assert.That(_launcher.Pending?.Id, Is.EqualTo(authoredPlan.Id));
+        Assert.That(viewModel.SelectedWorkout, Is.SameAs(authored));
+    }
+
+    [Test]
+    public async Task ReturningToAuthoredChoiceAfterRandomFailureRestoresActions()
+    {
+        var plan = Workout();
+        var authored = new Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels.WorkoutChoice("Authored", "A", plan);
+        var random = new Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels.WorkoutChoice("Random", "R", plan, IsRandom: true);
+        var viewModel = new StartWorkoutSheetViewModel("Home", "Initial", plan, Ccw.Sports.BoxingTrainer.Domain.UserData.UserPreferences.Default,
+            _launcher, _navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()),
+            new WorkoutTexts(), new PopupCloser(), Substitute.For<IAppLogger>(), [authored, random],
+            () => Task.FromException<Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan>(new InvalidOperationException("failed")));
+
+        viewModel.SelectedWorkout = random;
+        await viewModel.SelectionGeneration;
+        Assert.That(viewModel.HasGenerationFailed, Is.True);
+        viewModel.SelectedWorkout = authored;
+
+        Assert.That(viewModel.HasGenerationFailed, Is.False);
+        Assert.That(viewModel.CanUseActions, Is.True);
+        Assert.That(viewModel.Title, Is.EqualTo("Authored"));
+    }
+
+    [Test]
+    public async Task ActionsOnGeneratedRandomChoiceDoNotRegeneratePlan()
+    {
+        var plan = Workout();
+        var authored = new Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels.WorkoutChoice("Authored", "A", plan);
+        var random = new Ccw.Sports.BoxingTrainer.Maui.Features.StartWorkout.ViewModels.WorkoutChoice("Random", "R", plan, IsRandom: true);
+        var calls = 0;
+        async Task RunAction(Func<StartWorkoutSheetViewModel, Task> action)
+        {
+            var viewModel = new StartWorkoutSheetViewModel("Home", "Initial", plan, Ccw.Sports.BoxingTrainer.Domain.UserData.UserPreferences.Default,
+                _launcher, _navigation, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()),
+                new WorkoutTexts(), new PopupCloser(), Substitute.For<IAppLogger>(), [authored, random], () =>
+                {
+                    calls++;
+                    var generated = CopyWithId(Workout(), $"generated-{calls}");
+                    return Task.FromResult(generated);
+                });
+            viewModel.SelectedWorkout = random;
+            await viewModel.SelectionGeneration;
+            await action(viewModel);
+        }
+
+        await RunAction(viewModel => viewModel.StartCommand.ExecuteAsync(null));
+        Assert.That(_launcher.Pending?.Id, Is.EqualTo("generated-1"));
+        await RunAction(viewModel => viewModel.SummaryCommand.ExecuteAsync(null));
+        await _navigation.Received(1).NavigateToSummaryAsync(Arg.Is<Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan>(plan => plan.Id == "generated-2"));
+        await RunAction(viewModel => viewModel.CustomizeCommand.ExecuteAsync(null));
+        await _navigation.Received(1).NavigateToCustomizeAsync(Arg.Is<Ccw.Sports.BoxingTrainer.Domain.Workouts.WorkoutPlan>(plan => plan.Id == "generated-3"));
+
+        Assert.That(calls, Is.EqualTo(3), "each fresh sheet generates once, and its actions reuse that selected plan");
+    }
+
+    [Test]
     public async Task Service_OpensThePopupForTheWorkoutThroughNavigation()
     {
         StartWorkoutSheetViewModel? shown = null;
         _navigation.ShowStartWorkoutSheetAsync(Arg.Do<StartWorkoutSheetViewModel>(vm => shown = vm), Arg.Any<PopupCloser>()).Returns(Task.CompletedTask);
-        var service = new StartWorkoutSheetService(_navigation, _launcher, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), new WorkoutTexts(), Substitute.For<IAppLogger>());
+        var preferences = new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort());
+        var service = TestStartWorkout.CreateSheet(_navigation, _launcher, preferences, new WorkoutTexts(), Substitute.For<IAppLogger>());
 
         await service.ShowAsync("Technique", "2 rounds · 7 min", Workout());
 
@@ -155,7 +340,8 @@ public sealed class StartWorkoutSheetTests
     [Test]
     public void Service_RejectsMissingArguments()
     {
-        var service = new StartWorkoutSheetService(_navigation, _launcher, new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort()), new WorkoutTexts(), Substitute.For<IAppLogger>());
+        var preferences = new Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services.UserPreferencesService(new Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData.InMemoryUserPreferencesPort());
+        var service = TestStartWorkout.CreateSheet(_navigation, _launcher, preferences, new WorkoutTexts(), Substitute.For<IAppLogger>());
 
         Assert.Throws<ArgumentException>(() => service.ShowAsync(" ", "x", Workout()));
         Assert.Throws<ArgumentNullException>(() => service.ShowAsync("x", null!, Workout()));

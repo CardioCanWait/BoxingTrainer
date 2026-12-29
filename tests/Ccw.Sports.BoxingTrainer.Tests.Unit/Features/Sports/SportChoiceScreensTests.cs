@@ -46,7 +46,9 @@ public sealed class SportChoiceScreensTests
         _shown = null;
         navigation.ShowStartWorkoutSheetAsync(Arg.Do<StartWorkoutSheetViewModel>(vm => _shown = vm), Arg.Any<PopupCloser>()).Returns(Task.CompletedTask);
         var launcher = new WorkoutLaunchService(navigation, _preferences, Substitute.For<IAppLogger>());
-        _sheet = new StartWorkoutSheetService(navigation, launcher, _preferences, new WorkoutTexts(), Substitute.For<IAppLogger>());
+        var catalog = new WorkoutCatalogService(_preferences, new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()), AdaptationFixtures.Service());
+        var curated = new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache());
+        _sheet = new StartWorkoutSheetService(navigation, launcher, _preferences, new WorkoutTexts(), Substitute.For<IAppLogger>(), curated, catalog);
     }
 
     [TearDown]

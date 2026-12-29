@@ -215,6 +215,12 @@ public static class AppResources
     public static string ObjectiveAerobic => Get(nameof(ObjectiveAerobic));
     public static string ObjectiveHighIntensity => Get(nameof(ObjectiveHighIntensity));
     public static string WorkoutNameBoxingCombinations => Get(nameof(WorkoutNameBoxingCombinations));
+    /// <summary>Random option in the Home workout chooser.</summary>
+    public static string RandomizedWorkout => Get(nameof(RandomizedWorkout));
+    /// <summary>Initial detail for the Randomized Workout choice before generation completes.</summary>
+    public static string HomeRandomWorkoutDetails => Get(nameof(HomeRandomWorkoutDetails));
+    /// <summary>Localized skill-level detail in a Home workout chooser row.</summary>
+    public static string WorkoutSkillLevelFormat => Get(nameof(WorkoutSkillLevelFormat));
     public static string WorkoutNameKickboxingTransitions => Get(nameof(WorkoutNameKickboxingTransitions));
     public static string WorkoutNameMuayThaiTransitions => Get(nameof(WorkoutNameMuayThaiTransitions));
     public static string WorkoutNameFourLevelOverload => Get(nameof(WorkoutNameFourLevelOverload));

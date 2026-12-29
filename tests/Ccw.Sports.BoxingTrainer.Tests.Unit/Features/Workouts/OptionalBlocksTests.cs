@@ -147,7 +147,7 @@ public sealed class OptionalBlocksTests
         StartWorkoutSheetViewModel? shown = null;
         _navigation.ShowStartWorkoutSheetAsync(Arg.Do<StartWorkoutSheetViewModel>(vm => shown = vm), Arg.Any<PopupCloser>()).Returns(Task.CompletedTask);
         var texts = new WorkoutTexts();
-        await new StartWorkoutSheetService(_navigation, _launcher, _preferences, texts, Substitute.For<IAppLogger>()).ShowAsync("Power", subtitle ?? texts.Summary(plan), plan);
+        await TestStartWorkout.CreateSheet(_navigation, _launcher, _preferences, texts, Substitute.For<IAppLogger>()).ShowAsync("Power", subtitle ?? texts.Summary(plan), plan);
         return shown!;
     }
 

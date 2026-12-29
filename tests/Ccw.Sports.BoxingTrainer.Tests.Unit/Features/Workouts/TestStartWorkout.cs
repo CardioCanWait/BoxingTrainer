@@ -1,11 +1,18 @@
 using Ccw.Foundation.Logging.Abstractions;
+using Ccw.Sports.BoxingTrainer.Application.Features.Catalog.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.Planning.Services;
+using Ccw.Sports.BoxingTrainer.Application.Features.CuratedCatalog.Services;
 using Ccw.Sports.BoxingTrainer.Application.Features.Preferences.Services;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Navigation;
 using Ccw.Sports.BoxingTrainer.Maui.UiServices.Workout;
 using Ccw.Sports.BoxingTrainer.Domain.UserData;
 using Ccw.Sports.BoxingTrainer.Domain.Workouts;
+using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Primitives.Features.Workouts;
 using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.UserData;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Adaptation;
+using Ccw.Sports.BoxingTrainer.Tests.Unit.Features.CuratedCatalog;
+using Ccw.Sports.BoxingTrainer.Domain.Validation;
 using NSubstitute;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Workouts;
@@ -21,8 +28,15 @@ internal static class TestStartWorkout
         });
         var logger = Substitute.For<IAppLogger>();
         var launcher = new WorkoutLaunchService(navigation, preferences, logger);
-        var sheet = new StartWorkoutSheetService(navigation, launcher, preferences, new WorkoutTexts(), logger);
+        var sheet = CreateSheet(navigation, launcher, preferences, new WorkoutTexts(), logger);
         return (launcher, sheet);
+    }
+
+    public static StartWorkoutSheetService CreateSheet(IAppNavigationService navigation, WorkoutLaunchService launcher, UserPreferencesService preferences, WorkoutTexts texts, IAppLogger logger)
+    {
+        var catalog = new WorkoutCatalogService(preferences, new WorkoutPlanningService(new WorkoutPlanner(), new WorkoutValidator()), AdaptationFixtures.Service());
+        var curated = new CuratedCatalogService(new FakeCatalogSource { Online = false }, new InMemoryCuratedCache());
+        return new StartWorkoutSheetService(navigation, launcher, preferences, texts, logger, curated, catalog);
     }
 
     public static bool HasDifferentWarmUpAtDefaultDraw(WorkoutPlan plan) =>
