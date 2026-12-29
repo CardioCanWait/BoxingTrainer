@@ -14,12 +14,44 @@
              BackgroundColor="{StaticResource SurfaceRaised}"
              CanBeDismissedByTappingOutsideOfPopup="True">
     <!-- A bottom sheet over the screen that opened it: the screen stays visible, dimmed, above the sheet. Tapping outside or the back button dismiss it. -->
-            <VerticalStackLayout Spacing="{StaticResource SpacingMd}" Padding="20">
+            <CollectionView usage:UsageTelemetry.Exclusion="Selection state is reported by the view model; the initial selection is programmatic." VerticalOptions="End" MaximumHeightRequest="620" ItemsSource="{Binding WorkoutChoices}" SelectedItem="{Binding SelectedWorkout, Mode=TwoWay}" SelectionMode="Single" SemanticProperties.Description="{Binding Title}">
+              <CollectionView.Header>
+                <VerticalStackLayout Spacing="{StaticResource SpacingMd}" Padding="20,20,20,8">
                 <VerticalStackLayout Spacing="2">
                     <Label Text="{Binding Title}" Style="{StaticResource FormSectionHeading}" />
                     <Label Text="{Binding Subtitle}" Style="{StaticResource CaptionText}" />
                 </VerticalStackLayout>
-
+                <VerticalStackLayout IsVisible="{Binding HasGenerationFailed}" Spacing="{StaticResource SpacingSm}">
+                    <Label Text="{x:Static res:AppResources.HomeLoadFailed}" Style="{StaticResource ErrorText}" />
+                    <Button usage:UsageTelemetry.ActionId="start_workout_sheet.retry_random_generation" Text="{x:Static res:AppResources.HomeRetryButton}" Command="{Binding RetryGenerationCommand}" Style="{StaticResource SecondaryButton}" />
+                </VerticalStackLayout>
+                <ActivityIndicator IsVisible="{Binding IsGenerating}" IsRunning="{Binding IsGenerating}" />
+                </VerticalStackLayout>
+              </CollectionView.Header>
+              <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:WorkoutChoice">
+                    <Border Padding="8,6" Margin="20,0" StrokeThickness="0" SemanticProperties.Description="{Binding AccessibleName}">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup Name="SelectionStates">
+                                <VisualState Name="Normal" />
+                                <VisualState Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Property="BackgroundColor" Value="{StaticResource SegmentSelectedFill}" />
+                                        <Setter Property="Stroke" Value="{StaticResource SegmentSelectedBorderBrush}" />
+                                        <Setter Property="StrokeThickness" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Grid RowDefinitions="Auto,Auto">
+                            <Label Text="{Binding Title}" Style="{StaticResource FormSectionHeading}" SemanticProperties.Description="{Binding Title}" />
+                            <Label Grid.Row="1" Text="{Binding Subtitle}" Style="{StaticResource CaptionText}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+              </CollectionView.ItemTemplate>
+              <CollectionView.Footer>
+                <VerticalStackLayout Spacing="{StaticResource SpacingMd}" Padding="20,8,20,20">
                 <!-- The optional blocks: shown only when the workout has them; the choice is remembered -->
                 <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasWarmUp}">
                     <Label Text="{x:Static res:AppResources.SheetWarmUpSwitch}" VerticalOptions="Center" />
@@ -32,7 +64,7 @@
 
                 <!-- Start: the primary action, as everywhere else in the app -->
                 <Grid>
-                    <Button usage:UsageTelemetry.ActionId="start_workout_sheet.start" Command="{Binding StartCommand}" SemanticProperties.Description="{x:Static res:AppResources.HomeStartButton}" />
+                    <Button usage:UsageTelemetry.ActionId="start_workout_sheet.start" Command="{Binding StartCommand}" IsEnabled="{Binding CanUseActions}" SemanticProperties.Description="{x:Static res:AppResources.HomeStartButton}" />
                     <Grid Style="{StaticResource WrappingButtonContent}" ColumnDefinitions="Auto,*">
                         <Label Text="{StaticResource IconPlay}" Style="{StaticResource ButtonIconInline}" />
                         <Label Grid.Column="1" Text="{x:Static res:AppResources.HomeStartButton}" Style="{StaticResource ButtonOverlayLabel}" />
@@ -41,7 +73,7 @@
 
                 <!-- Customize: opens the customization screen prefilled from this workout -->
                 <Grid>
-                    <Button usage:UsageTelemetry.ActionId="start_workout_sheet.customize" Command="{Binding CustomizeCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.CustomizeTitle}" />
+                    <Button usage:UsageTelemetry.ActionId="start_workout_sheet.customize" Command="{Binding CustomizeCommand}" IsEnabled="{Binding CanUseActions}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.CustomizeTitle}" />
                     <Grid Style="{StaticResource WrappingButtonContent}" ColumnDefinitions="Auto,*">
                         <Label Text="{StaticResource IconTune}" Style="{StaticResource ButtonIconInline}" />
                         <Label Grid.Column="1" Text="{x:Static res:AppResources.CustomizeTitle}" Style="{StaticResource ButtonOverlayLabel}" />
@@ -50,11 +82,13 @@
 
                 <!-- See Summary: the read-only text summary of the whole workout -->
                 <Grid>
-                    <Button usage:UsageTelemetry.ActionId="start_workout_sheet.summary" Command="{Binding SummaryCommand}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.SheetSummaryButton}" />
+                    <Button usage:UsageTelemetry.ActionId="start_workout_sheet.summary" Command="{Binding SummaryCommand}" IsEnabled="{Binding CanUseActions}" Style="{StaticResource SecondaryButton}" SemanticProperties.Description="{x:Static res:AppResources.SheetSummaryButton}" />
                     <Grid Style="{StaticResource WrappingButtonContent}" ColumnDefinitions="Auto,*">
                         <Label Text="{StaticResource IconTemplates}" Style="{StaticResource ButtonIconInline}" />
                         <Label Grid.Column="1" Text="{x:Static res:AppResources.SheetSummaryButton}" Style="{StaticResource ButtonOverlayLabel}" />
                     </Grid>
                 </Grid>
-            </VerticalStackLayout>
+                </VerticalStackLayout>
+              </CollectionView.Footer>
+            </CollectionView>
 </toolkit:Popup>

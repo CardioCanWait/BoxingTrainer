@@ -106,6 +106,15 @@ public sealed class WorkoutTexts(FighterStanceService? fighterStance = null)
         return string.Format(AppResources.Culture ?? CultureInfo.CurrentUICulture, AppResources.WorkoutSportSummaryFormat, SportName(plan.Sport), Summary(plan));
     }
 
+    /// <summary>A compact Home chooser summary that distinguishes plans with the same sport, rounds and duration by their authored skill level.</summary>
+    public string ChooserSummary(WorkoutPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        var culture = AppResources.Culture ?? CultureInfo.CurrentUICulture;
+        var level = string.Format(culture, AppResources.WorkoutSkillLevelFormat, (int)plan.SkillLevel);
+        return string.Concat(SportSummary(plan), " · ", level);
+    }
+
     /// <summary>The choices a screen offers for the given sports, in the given order; those matched by <paramref name="isSelected"/> start selected.</summary>
     public IReadOnlyList<SportOption> CreateSportOptions(IEnumerable<CombatSport> sports, Func<CombatSport, bool> isSelected)
     {

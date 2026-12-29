@@ -13,9 +13,9 @@ namespace Ccw.Sports.BoxingTrainer.Maui.Features.Home.ViewModels;
 
 /// <summary>
 /// View model of the home screen. It asks <see cref="DailyHomeWorkoutProposalService"/> for today's catalog plans, shows the first as the prominent hero and the rest as compact cards,
-/// starts the hero through <see cref="WorkoutLaunchService"/>, and opens any card in the shared Start Workout pop-up through <see cref="StartWorkoutSheetService"/>. A failure to prepare proposals shows a retry prompt instead of empty cards.
+/// and opens any card in the shared Home workout chooser through <see cref="StartWorkoutSheetService"/>. A failure to prepare proposals shows a retry prompt instead of empty cards.
 /// </summary>
-public partial class HomeViewModel(DailyHomeWorkoutProposalService proposals, WorkoutTexts texts, WorkoutLaunchService launcher, StartWorkoutSheetService sheet, IAppNavigationService navigation, IAppLogger logger) : ObservableObject
+public partial class HomeViewModel(DailyHomeWorkoutProposalService proposals, WorkoutTexts texts, StartWorkoutSheetService sheet, IAppNavigationService navigation, IAppLogger logger) : ObservableObject
 {
     private const string LogCategory = "Home";
 
@@ -105,7 +105,7 @@ public partial class HomeViewModel(DailyHomeWorkoutProposalService proposals, Wo
         }
 
         logger.Info(LogCategory, "UserAction: OpenDailyProposalCard");
-        await sheet.ShowAsync(card.Title, card.Summary, card.Plan);
+        await sheet.ShowHomeAsync(card.Plan);
     }
 
     [RelayCommand]
@@ -117,7 +117,7 @@ public partial class HomeViewModel(DailyHomeWorkoutProposalService proposals, Wo
         }
 
         logger.Info(LogCategory, "UserAction: StartDailyFeaturedWorkout");
-        await launcher.StartAsync(_plan);
+        await sheet.ShowHomeAsync(_plan);
     }
 
     [RelayCommand]
@@ -129,7 +129,7 @@ public partial class HomeViewModel(DailyHomeWorkoutProposalService proposals, Wo
         }
 
         logger.Info(LogCategory, "UserAction: OpenDailyFeaturedSheet");
-        await sheet.ShowAsync(CardTitle, CardSummary, _plan);
+        await sheet.ShowHomeAsync(_plan);
     }
 
     [RelayCommand]

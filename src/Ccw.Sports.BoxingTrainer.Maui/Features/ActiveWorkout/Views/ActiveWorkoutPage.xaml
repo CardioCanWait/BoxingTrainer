@@ -122,16 +122,16 @@
         <Button usage:UsageTelemetry.ActionId="active_workout_page.done" Grid.Row="4" Text="{x:Static res:AppResources.ActiveWorkoutDoneButton}" Command="{Binding CloseCommand}" IsVisible="{Binding IsFinished}" Style="{StaticResource LargeButton}" />
     </Grid>
 
-    <Grid Padding="{StaticResource PagePadding}" RowDefinitions="*,Auto,Auto" RowSpacing="{StaticResource SpacingMd}" IsVisible="{Binding ShowRestScreen}">
-        <Grid Grid.Row="0" HorizontalOptions="Center" VerticalOptions="Center">
+    <Grid Padding="{StaticResource PagePadding}" RowDefinitions="Auto,*,Auto" RowSpacing="{StaticResource SpacingMd}" IsVisible="{Binding ShowRestScreen}">
+        <ads:AdBannerView Grid.Row="0" SlotKey="{x:Static root:AdSlots.WorkoutRest}" IsVisible="{Binding CanShowRestBanner}" HorizontalOptions="Center" VerticalOptions="Start" />
+        <Grid Grid.Row="1" HorizontalOptions="Center" VerticalOptions="Center">
             <views:TimerRing Style="{StaticResource TimerRingStyle}" />
             <Label Text="{Binding ClockText}" Style="{StaticResource ClockText}" />
         </Grid>
-        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpacingSm}">
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="{StaticResource SpacingSm}">
             <Button usage:UsageTelemetry.ActionId="active_workout_page.pause_or_resume" Text="{Binding PauseResumeText}" Command="{Binding PauseOrResumeCommand}" Style="{StaticResource LargeButton}" />
             <Button usage:UsageTelemetry.ActionId="active_workout_page.skip" Grid.Column="1" Text="{Binding SkipText}" Command="{Binding SkipCommand}" IsEnabled="{Binding CanSkip}" Style="{StaticResource SecondaryButton}" />
         </Grid>
-        <ads:AdBannerView Grid.Row="2" SlotKey="{x:Static root:AdSlots.WorkoutRest}" IsVisible="{Binding CanShowRestBanner}" HorizontalOptions="Center" VerticalOptions="End" />
     </Grid>
     </Grid>
 </ContentPage>

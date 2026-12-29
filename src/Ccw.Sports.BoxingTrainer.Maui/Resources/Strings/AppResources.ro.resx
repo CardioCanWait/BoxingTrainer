@@ -1394,4 +1394,16 @@
   <data name="CombinationCueReload" xml:space="preserve"><value>Reîncărcare simplă</value><comment>Name of the simple reload sound in the combination cue list. Concise option label. ccw-localization-max-chars: 65</comment></data>
   <data name="CombinationCueBeepOne" xml:space="preserve"><value>Bip electronic 1</value><comment>Name of the first electronic beep in the combination cue list. Keep the number 1. ccw-localization-max-chars: 65</comment></data>
   <data name="CombinationCueBeepTwo" xml:space="preserve"><value>Bip electronic 2</value><comment>Name of the second electronic beep in the combination cue list. Keep the number 2. ccw-localization-max-chars: 65</comment></data>
+  <data name="WorkoutSkillLevelFormat" xml:space="preserve">
+    <value>Nivelul {0}</value>
+    <comment>Localized skill-level detail in the Home workout chooser. Preserve the format placeholder. ccw-localization-max-chars: 32</comment>
+  </data>
+  <data name="HomeRandomWorkoutDetails" xml:space="preserve">
+    <value>Creează un antrenament nou la selectare</value>
+    <comment>Detail shown for the Randomized Workout choice before its new plan is generated. ccw-localization-max-chars: 45</comment>
+  </data>
+  <data name="RandomizedWorkout" xml:space="preserve">
+    <value>Antrenament aleatoriu</value>
+    <comment>Choice at the end of the Home workout chooser. Selecting it creates a fresh generated workout. ccw-localization-max-chars: 28</comment>
+  </data>
 </root>
