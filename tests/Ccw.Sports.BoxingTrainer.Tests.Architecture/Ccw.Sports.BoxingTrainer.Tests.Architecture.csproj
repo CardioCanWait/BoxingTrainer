@@ -4,7 +4,6 @@
     <AssemblyName>Ccw.Sports.BoxingTrainer.Tests.Architecture</AssemblyName>
     <RootNamespace>Ccw.Sports.BoxingTrainer.Tests.Architecture</RootNamespace>
     <IsPackable>false</IsPackable>
-    <NoWarn>$(NoWarn);NU1702;MSB3277</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ccw.Sports.BoxingTrainer.Domain\Ccw.Sports.BoxingTrainer.Domain.csproj" />

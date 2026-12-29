@@ -11,7 +11,8 @@
     <MauiVersion>10.0.120</MauiVersion>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
-    <WarningsAsErrors>nullable</WarningsAsErrors>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <MSBuildTreatWarningsAsErrors>true</MSBuildTreatWarningsAsErrors>
     <ImplicitUsings>enable</ImplicitUsings>
 
     <!-- Store / Ads build-flavor defaults (overridden via -p: on CLI or Directory.Build.User.props) -->

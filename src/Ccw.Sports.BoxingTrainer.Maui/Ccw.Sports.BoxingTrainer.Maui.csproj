@@ -72,8 +72,6 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <OutputType>Library</OutputType>
-    <!-- NU1702/MSB3277: expected cross-version fallback warnings on non-Android legs; not errors -->
-    <NoWarn>$(NoWarn);NU1702;MSB3277</NoWarn>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(TargetFramework)'=='Release|net10.0-android'">
     <RuntimeIdentifiers>android-arm64</RuntimeIdentifiers>
@@ -207,15 +205,6 @@
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android' And ('$(CcwStoreFlavor)' == 'Google' Or '$(CcwStoreFlavor)' == 'Samsung')">
     <AndroidResource Include="Platforms\Android\Environments\$(CcwEnvironment)\$(CcwStoreFlavor)\values\ccw_ads.xml" Link="Resources\values\ccw_ads.xml" />
   </ItemGroup>
-
-  <!--
-    MSB6002: The command-line for the R8 task may exceed 32 000 characters when the dependency graph is large.
-    The task uses response files internally and finishes successfully, but MSBuild pre-flight checks can trigger
-    MSB6002 on Android builds. Suppressed here scoped specifically to the Android target platform.
-  -->
-  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
-    <NoWarn>$(NoWarn);MSB6002</NoWarn>
-  </PropertyGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0-android' And '$(CcwStoreFlavor)' == 'Huawei' And Exists('..\..\huawei\$(_CcwEnvironmentFolder)\android\agconnect-services.json')">
     <AndroidAsset Include="..\..\huawei\$(_CcwEnvironmentFolder)\android\agconnect-services.json" Link="agconnect-services.json" />
