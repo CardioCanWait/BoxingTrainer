@@ -45,13 +45,8 @@
 {"id": "transition.round-start", "text": "Starting the round", "output": "voices/en-us-coach/transition/round-start.mp3"}
 {"id": "transition.round-end", "text": "Time! Stop", "output": "voices/en-us-coach/transition/round-end.mp3"}
 {"id": "transition.rest-start", "text": "Rest", "output": "voices/en-us-coach/transition/rest-start.mp3"}
-{"id": "transition.ten-seconds-left", "text": "Ten seconds left", "output": "voices/en-us-coach/transition/ten-seconds-left.mp3"}
 {"id": "transition.last-round", "text": "Last round", "output": "voices/en-us-coach/transition/last-round.mp3"}
 {"id": "transition.workout-complete", "text": "Workout complete", "output": "voices/en-us-coach/transition/workout-complete.mp3"}
-{"id": "feedback.good", "text": "Good!", "output": "voices/en-us-coach/feedback/good.mp3"}
-{"id": "feedback.keep-going", "text": "Keep going!", "output": "voices/en-us-coach/feedback/keep-going.mp3"}
-{"id": "feedback.stay-sharp", "text": "Stay sharp!", "output": "voices/en-us-coach/feedback/stay-sharp.mp3"}
-{"id": "feedback.well-done", "text": "Well done!", "output": "voices/en-us-coach/feedback/well-done.mp3"}
 {"id": "feedback.slowing-down", "text": "Okay, slowing down!", "output": "voices/en-us-coach/feedback/slowing-down.mp3"}
 {"id": "feedback.speeding-up", "text": "Speeding up!", "output": "voices/en-us-coach/feedback/speeding-up.mp3"}
 {"id": "duration.5-seconds", "text": "Five seconds!", "output": "voices/en-us-coach/duration/5-seconds.mp3"}

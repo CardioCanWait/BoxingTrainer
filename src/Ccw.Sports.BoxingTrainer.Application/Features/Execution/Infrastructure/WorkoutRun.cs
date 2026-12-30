@@ -105,7 +105,6 @@ internal sealed class WorkoutRun
     private static readonly TimeSpan MarkLateness = TimeSpan.FromSeconds(4);
     private static readonly TimeSpan MarkClearance = TimeSpan.FromSeconds(6);
 
-    private readonly GenerationRandom _calmHintRandom;
     private readonly GenerationRandom _roundCueRandom;
     private PendingMark? _pendingMark;
     private IReadOnlyList<PendingMark> _segmentMarks = [];
@@ -142,7 +141,6 @@ internal sealed class WorkoutRun
         _explanation = WarmUpExplanation.For(plan, explainWarmUp, cueStyle, stance);
         _plan = plan;
         _historyEntryId = resumeFrom?.HistoryEntryId ?? Guid.NewGuid().ToString("N");
-        _calmHintRandom = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
         _roundCueRandom = new GenerationRandom(unchecked((int)time.GetUtcNow().Ticks)).Fork("round-cues");
         _resume = resumeFrom;
         _audio = audio;
@@ -1688,7 +1686,7 @@ internal sealed class WorkoutRun
             }
         }
 
-        // An exercise that carries a part of the explanation has no time calls; the talk would be crowded by them.
+        // An exercise that carries a part of the explanation has no extra breathing reminder; the talk would be crowded.
         if (exercise)
         {
             if (IsWarmUp() && await ExplainAsync(countdownStart, drillEnd))
@@ -1697,7 +1695,7 @@ internal sealed class WorkoutRun
             }
             else
             {
-                await CountDownAsync(drillEnd, drill.Duration);
+                await BreathReminderAsync(drillEnd, drill.Duration);
             }
         }
 
@@ -1812,7 +1810,7 @@ internal sealed class WorkoutRun
     }
 
     /// <summary>Optional calm hint during warm-up or cool-down, suppressed during external playback.</summary>
-    private AudioFragmentKey? HalfwayCalmHint()
+    private AudioFragmentKey? HalfwayBreathReminder()
     {
         WorkoutBlockKind? kind;
         lock (_gate)
@@ -1827,48 +1825,31 @@ internal sealed class WorkoutRun
             return null;
         }
 
-        return PureCoachSchedule.CalmHint(_calmHintRandom, kind == WorkoutBlockKind.CoolDown);
+        return PureCoachSchedule.BreathReminder();
     }
 
-    /// <summary>
-    /// Whether the segment's time calls include <paramref name="line"/> between <paramref name="from"/> and <paramref name="until"/>. A movement that would
-    /// count down with it from <paramref name="from"/> stays quiet: hearing the same time left twice, the second before the first ran out, is confusing.
-    /// </summary>
-    private bool SegmentSays(CoachLine line, TimeSpan from, TimeSpan until)
+    /// <summary>A breathing reminder halfway through a long warm-up or cool-down movement when external audio is inactive.</summary>
+    private async Task BreathReminderAsync(TimeSpan drillEnd, TimeSpan duration)
     {
-        lock (_gate)
+        var phrase = HalfwayBreathReminder();
+        if (phrase is null || duration <= TimeSpan.FromSeconds(20))
         {
-            return _segmentMarks.Any(m => m.At >= from && m.At < until && m.Lines.Contains(line));
+            return;
         }
-    }
 
-    /// <summary>
-    /// The time calls of a movement: twenty seconds left, a word of encouragement, ten seconds left, each only when the movement is long enough for it to come
-    /// well after the announcement (a twenty second one gets the last call). A call the round is about to make itself is left to the round.
-    /// </summary>
-    private async Task CountDownAsync(TimeSpan drillEnd, TimeSpan duration)
-    {
-        (int Left, CoachLine? Line)[] calls = [(20, CoachLine.TwentySecondsLeft), (15, null), (10, CoachLine.TenSecondsLeft)];
-        foreach (var (left, line) in calls)
+        var at = drillEnd - TimeSpan.FromSeconds(15);
+        if (at < Elapsed)
         {
-            var at = drillEnd - TimeSpan.FromSeconds(left);
-            if (at < Elapsed || TimeSpan.FromSeconds(left + 5) >= duration || (line is { } timeCall && SegmentSays(timeCall, at, drillEnd)))
-            {
-                continue;
-            }
-
-            await WaitUntilAsync(at);
-            if (IsSkipRequested())
-            {
-                return;
-            }
-
-            var phrase = line is { } coachLine ? await ResolveAsync(coachLine) : HalfwayCalmHint();
-            if (phrase is not null)
-            {
-                await SpeakBoundedAsync(Toned([phrase]), AudioCuePriority.High, drillEnd, at + MarkLateness);
-            }
+            return;
         }
+
+        await WaitUntilAsync(at);
+        if (IsSkipRequested())
+        {
+            return;
+        }
+
+        await SpeakBoundedAsync(Toned([phrase]), AudioCuePriority.High, drillEnd, at + MarkLateness);
     }
 
     private bool IsWarmUp()

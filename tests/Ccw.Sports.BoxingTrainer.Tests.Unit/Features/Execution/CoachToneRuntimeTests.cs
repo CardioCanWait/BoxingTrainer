@@ -42,8 +42,6 @@ public sealed class CoachToneRuntimeTests
             Assert.That(rig.Player.Plays.Where(p => p.Start < roundStart).Select(p => p.Key.Tone), Is.All.EqualTo(VoiceTone.Normal), "warm-up and its rest");
             Assert.That(rig.Plays("round-start").Select(p => p.Key.Tone), Is.All.EqualTo(VoiceTone.Energetic));
             Assert.That(rig.Plays("jab").Where(p => p.Start > roundStart && p.Start < firstRoundEnd).Select(p => p.Key.Tone), Is.All.EqualTo(VoiceTone.Energetic));
-            Assert.That(rig.Plays("one-minute-left").First(p => p.Start > roundStart).Key.Tone, Is.EqualTo(VoiceTone.Normal));
-            Assert.That(rig.Plays("ten-seconds-left").First(p => p.Start > roundStart).Key.Tone, Is.EqualTo(VoiceTone.Energetic));
             Assert.That(Tones(rig, "rest-start"), Is.All.EqualTo(VoiceTone.Normal));
             Assert.That(Tones(rig, "last-round"), Is.EqualTo(new VoiceTone?[] { VoiceTone.Normal }));
             Assert.That(rig.Player.Plays.Where(p => p.Start > coolDownStart && p.Start < closing).Select(p => p.Key.Tone), Is.All.EqualTo(VoiceTone.Relaxing), "cool-down");

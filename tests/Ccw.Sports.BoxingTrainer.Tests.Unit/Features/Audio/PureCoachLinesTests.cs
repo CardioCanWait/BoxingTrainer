@@ -8,10 +8,7 @@ namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Audio;
 [TestFixture]
 public sealed class PureCoachLinesTests
 {
-    [TestCase(CoachLine.ThirtySecondsLeft, "transition.thirty-seconds-left")]
     [TestCase(CoachLine.ThirtySecondsStart, "transition.thirty-seconds-start")]
-    [TestCase(CoachLine.TwentySecondsLeft, "transition.twenty-seconds-left")]
-    [TestCase(CoachLine.TenSecondsLeft, "transition.ten-seconds-left")]
     [TestCase(CoachLine.Rest, "transition.rest-start")]
     [TestCase(CoachLine.LastRound, "transition.last-round")]
     [TestCase(CoachLine.Breathe, "instruction.breathe")]
@@ -27,7 +24,7 @@ public sealed class PureCoachLinesTests
         {
             Assert.That(keys, Is.Unique);
             Assert.That(PureAudioVocabulary.FixedKeys(), Is.SupersetOf(keys));
-            Assert.That(PureCoachLines.NewKeys(), Has.Count.EqualTo(8));
+            Assert.That(PureCoachLines.NewKeys(), Has.Count.EqualTo(4));
         });
     }
 }

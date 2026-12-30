@@ -63,16 +63,14 @@ public sealed class CoachLineRuntimeTests
 
     [Category(ManualOnlyCategory)]
     [Test]
-    public async Task CalledRound_SpeaksTheTimeCalls()
+    public async Task CalledRound_SpeaksItsFinisherButNoRemainingTimeCalls()
     {
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 120)]));
 
         Assert.Multiple(() =>
         {
-            Assert.That(Offset(rig, "one-minute-left"), Is.EqualTo(60).Within(2.5));
             Assert.That(Offset(rig, "finisher"), Is.EqualTo(90).Within(Tolerance));
-            Assert.That(Offset(rig, "twenty-seconds-left"), Is.EqualTo(100).Within(2.5));
-            Assert.That(Offset(rig, "ten-seconds-left"), Is.EqualTo(110).Within(2.5));
+            Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.AnyOf("one-minute-left", "twenty-seconds-left", "ten-seconds-left"));
             Assert.That(rig.Player.OverlapDetected, Is.False);
         });
     }
@@ -81,7 +79,7 @@ public sealed class CoachLineRuntimeTests
     public async Task CalledRound_DoesNotAddEncouragementBetweenCalls()
     {
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 120)]));
-        string[] cheers = ["good", "keep-guard-up", "move-around", "stay-sharp", "breathe", "keep-going"];
+        string[] cheers = ["good", "keep-going", "stay-sharp", "well-done"];
 
         Assert.Multiple(() =>
         {
@@ -207,9 +205,9 @@ public sealed class CoachLineRuntimeTests
     }
 
     [Test]
-    public async Task SlowEncouragement_NeverDelaysTheFinisher()
+    public async Task RemovedMotivationalCues_CannotDelayTheFinisher()
     {
-        var slow = new[] { "good", "keep-going", "stay-sharp", "keep-guard-up", "move-around", "breathe" }.ToDictionary(n => n, _ => 6000);
+        var slow = new[] { "good", "keep-going", "stay-sharp", "well-done" }.ToDictionary(n => n, _ => 6000);
         var rig = new ExecutionTestRig(slow);
         var plan = WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 40, 0, Call("a"), Call("f", finisher: true))]);
 
@@ -219,7 +217,7 @@ public sealed class CoachLineRuntimeTests
     }
 
     [Test]
-    public async Task ATimeCallThatWouldOutlastTheRound_IsDropped()
+    public async Task RoundWithoutAFinisher_HasNoRemainingTimeCall()
     {
         var slow = new Dictionary<string, int> { ["ten-seconds-left"] = 15000 };
         var rig = new ExecutionTestRig(slow);
@@ -234,7 +232,7 @@ public sealed class CoachLineRuntimeTests
     }
 
     [Test]
-    public async Task AFailingTimeCall_EndsTheRunInsteadOfHangingIt()
+    public async Task AFailingFinisherAnnouncement_EndsTheRunInsteadOfHangingIt()
     {
         var rig = new ExecutionTestRig();
         var plan = WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 40, 0, Call("a"), Call("f", finisher: true))]);
@@ -253,7 +251,7 @@ public sealed class CoachLineRuntimeTests
             TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
 
     [Test]
-    public async Task WarmUpExercise_IsAnnouncedAndCountedDown()
+    public async Task WarmUpExercise_IsAnnouncedWithoutRemainingTimeCalls()
     {
         var warmUp = WorkoutPlanFixtures.Round("w", 33, 0, Exercise("w-1"));
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: warmUp));
@@ -263,8 +261,7 @@ public sealed class CoachLineRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(announced - start, Is.LessThan(2), "name, then thirty seconds");
-            Assert.That(rig.Plays("twenty-seconds-left").First().Start.TotalSeconds - start, Is.EqualTo(10).Within(Tolerance), "counted from the start of the exercise time");
-            Assert.That(rig.Plays("ten-seconds-left").First().Start.TotalSeconds - start, Is.EqualTo(20).Within(Tolerance));
+            Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.AnyOf("twenty-seconds-left", "ten-seconds-left"));
         });
     }
 
@@ -316,9 +313,9 @@ public sealed class CoachLineRuntimeTests
         var coolDown = heard.Skip(heard.IndexOf("round-end")).ToList();
         Assert.Multiple(() =>
         {
-            Assert.That(heard, Has.None.AnyOf("keep-guard-up", "reset-stance", "move-around", "stay-sharp"));
+            Assert.That(heard, Has.None.AnyOf("keep-guard-up", "reset-stance", "move-around"));
             Assert.That(coolDown.Count(n => n == "breathe"), Is.EqualTo(7));
-            Assert.That(coolDown, Has.None.AnyOf("good", "keep-going"));
+            Assert.That(coolDown, Has.None.AnyOf("good", "keep-going", "stay-sharp", "well-done"));
         });
     }
 
@@ -333,7 +330,7 @@ public sealed class CoachLineRuntimeTests
 
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
 
-        Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.AnyOf("breathe", "good", "keep-going", "stay-sharp"));
+        Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.AnyOf("breathe", "good", "keep-going", "stay-sharp", "well-done"));
     }
 
     [Test]
@@ -345,7 +342,7 @@ public sealed class CoachLineRuntimeTests
 
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
 
-        Assert.That(rig.Player.Plays.Any(play => play.Key.Name is "breathe" or "good" or "keep-going"), Is.True);
+        Assert.That(rig.Player.Plays.Any(play => play.Key.Name == "breathe"), Is.True);
     }
 
     [Category(ManualOnlyCategory)]
@@ -381,7 +378,7 @@ public sealed class CoachLineRuntimeTests
         var warmUp = WorkoutPlanFixtures.Round("w", 100, 0, Call("w-a"), Call("w-b"));
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 20, 0, Call("r1-a"))], warmUp: warmUp));
 
-        Assert.That(rig.Player.Plays.Select(p => p.Key.Name).TakeWhile(n => !IsRoundOpening(n)), Has.None.AnyOf("one-minute-left", "ten-seconds-left"), "during the warm-up");
+        Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.AnyOf("one-minute-left", "ten-seconds-left"), "during the warm-up");
     }
 
     [Category(ManualOnlyCategory)]
@@ -398,7 +395,7 @@ public sealed class CoachLineRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(rig.Plays("jumping-jacks"), Is.Empty);
-            Assert.That(afterRound.Count(n => n.StartsWith("ten-seconds-left", StringComparison.Ordinal)), Is.EqualTo(2), "both exercises are counted down");
+            Assert.That(afterRound, Has.None.Contains("ten-seconds-left"), "exercises do not announce remaining time");
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(40 + 2 * 30).Within(Tolerance), "no silent wait after the closing exercise");
         });
     }
@@ -409,6 +406,6 @@ public sealed class CoachLineRuntimeTests
     {
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 90, 0)]));
 
-        Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.AnyOf("one-minute-left", "ten-seconds-left", "good", "keep-going"));
+        Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.AnyOf("one-minute-left", "ten-seconds-left", "good", "keep-going", "stay-sharp", "well-done"));
     }
 }

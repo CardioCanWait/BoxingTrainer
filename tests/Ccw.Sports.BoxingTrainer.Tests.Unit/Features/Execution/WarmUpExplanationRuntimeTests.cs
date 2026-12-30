@@ -82,7 +82,7 @@ public sealed class WarmUpExplanationRuntimeTests
     }
 
     [Test]
-    public async Task SwitchedOff_TheWarmUpKeepsItsTimeCalls()
+    public async Task SwitchedOff_TheWarmUpStillHasNoRemainingTimeCalls()
     {
         var settings = new InMemorySettings();
         var explanation = new WarmUpExplanationService(settings);
@@ -95,7 +95,7 @@ public sealed class WarmUpExplanationRuntimeTests
             Assert.That(explanation.Handle(new GetWarmUpExplanationQuery()), Is.False);
             Assert.That(Told(rig), Is.Empty);
             Assert.That(rig.Plays("almost-there"), Is.Empty);
-            Assert.That(TimeCallsInTheWarmUp(rig), Is.Not.Empty);
+            Assert.That(TimeCallsInTheWarmUp(rig), Is.Empty);
         });
     }
 
@@ -156,7 +156,7 @@ public sealed class WarmUpExplanationRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(Told(rig), Is.Empty);
-            Assert.That(TimeCallsInTheWarmUp(rig), Is.Not.Empty);
+            Assert.That(TimeCallsInTheWarmUp(rig), Is.Empty);
         });
     }
 
@@ -207,7 +207,7 @@ public sealed class WarmUpExplanationRuntimeTests
         {
             Assert.That(rig.Plays(Parts[0]).Single().Cancelled, Is.True);
             Assert.That(Told(rig), Is.EqualTo(new[] { Parts[0] }));
-            Assert.That(TimeCallsInTheWarmUp(rig), Is.Not.Empty);
+            Assert.That(TimeCallsInTheWarmUp(rig), Is.Empty);
         });
     }
 
@@ -346,7 +346,7 @@ public sealed class WarmUpExplanationRuntimeTests
     {
         var rig = await ResumeAsync(ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 20000 }), 15);
 
-        Assert.That(TimeCallsInTheWarmUp(rig), Does.Contain("ten-seconds-left"));
+        Assert.That(TimeCallsInTheWarmUp(rig), Is.Empty);
     }
 
     [Category(ManualOnlyCategory)]

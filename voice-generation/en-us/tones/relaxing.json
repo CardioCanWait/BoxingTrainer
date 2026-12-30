@@ -21,8 +21,6 @@
     "technique.standing-forward-fold": ["Forward fold"],
     "technique.upper-back-stretch": ["Upper back stretch"],
     "technique.wide-leg-fold": ["Wide-leg fold"],
-    "transition.ten-seconds-left": ["Ten seconds left", "Last ten seconds", "Ten more seconds"],
-    "transition.thirty-seconds-start": ["Thirty seconds.", "Half a minute", "Thirty seconds, go"],
-    "transition.twenty-seconds-left": ["Twenty seconds.", "Only twenty seconds", "Twenty to go"]
+    "transition.thirty-seconds-start": ["Thirty seconds.", "Half a minute", "Thirty seconds, go"]
   }
 }
