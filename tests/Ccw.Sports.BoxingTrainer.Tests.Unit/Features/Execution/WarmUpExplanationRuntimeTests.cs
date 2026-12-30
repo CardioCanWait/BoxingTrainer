@@ -45,7 +45,7 @@ public sealed class WarmUpExplanationRuntimeTests
 
     [Category(ManualOnlyCategory)]
     [Test]
-    public async Task EachExercise_CarriesTwoPartsInOrderAndEndsWithAlmostThere()
+    public async Task EachExercise_CarriesTwoPartsAndThenEndsSilently()
     {
         var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(), Plan());
 
@@ -54,15 +54,14 @@ public sealed class WarmUpExplanationRuntimeTests
             Assert.That(Told(rig), Is.EqualTo(Parts.Take(6)));
             Assert.That(Seconds(rig, Parts[0]) - Seconds(rig, "thirty-seconds-start"), Is.EqualTo(0.4 + 1.5).Within(0.3));
             Assert.That(Seconds(rig, Parts[1]) - Seconds(rig, Parts[0]), Is.EqualTo(0.4 + 3).Within(0.3));
-            Assert.That(rig.Plays("almost-there").Count(), Is.EqualTo(3));
-            Assert.That(Seconds(rig, "almost-there") - Seconds(rig, "jumping-jacks"), Is.EqualTo(25).Within(0.5), "five seconds before the exercise time ends");
+            Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.Contains("almost-there"));
             Assert.That(rig.Plays("breathe"), Is.Empty);
             Assert.That(rig.Player.OverlapDetected, Is.False);
         });
     }
 
     [Test]
-    public async Task APartThatCannotEndBeforeAlmostThere_WaitsForTheNextExercise()
+    public async Task APartThatCannotEndBeforeTheExerciseEnds_WaitsForTheNextExercise()
     {
         var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[1]] = 22000 }), Plan(2));
 
@@ -75,7 +74,7 @@ public sealed class WarmUpExplanationRuntimeTests
     }
 
     [Test]
-    public async Task SwitchedOff_TheWarmUpStillHasNoRemainingTimeCalls()
+    public async Task SwitchedOff_TheWarmUpHasNoExplanation()
     {
         var settings = new InMemorySettings();
         var explanation = new WarmUpExplanationService(settings);
@@ -92,11 +91,11 @@ public sealed class WarmUpExplanationRuntimeTests
     }
 
     [Test]
-    public async Task TheExplanationAndAlmostThere_AreSaidInTheNormalTone()
+    public async Task TheExplanationIsSaidInTheNormalTone()
     {
         var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(everyTone: true), Plan(1));
 
-        var tones = rig.Player.Plays.Where(p => p.Key.Name == "almost-there" || p.Key.Name.StartsWith("explain-", StringComparison.Ordinal)).Select(p => p.Key.Tone);
+        var tones = rig.Player.Plays.Where(p => p.Key.Name.StartsWith("explain-", StringComparison.Ordinal)).Select(p => p.Key.Tone);
 
         Assert.That(tones, Is.Not.Empty.And.All.EqualTo(VoiceTone.Normal));
     }
@@ -113,7 +112,11 @@ public sealed class WarmUpExplanationRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(Told(rig), Is.Empty);
-            Assert.That(rig.Plays("breathe"), Is.Not.Empty);
+            Assert.Multiple(() =>
+        {
+            Assert.That(rig.Plays("breathe"), Is.Empty);
+            Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.Contains("almost-there"));
+        });
         });
     }
 
@@ -293,13 +296,12 @@ public sealed class WarmUpExplanationRuntimeTests
     }
 
     [Test]
-    public async Task APartThatEndsLate_DelaysNeitherAlmostThereNorTheNextExercise()
+    public async Task APartThatEndsLate_DelaysNeitherTheNextExercise()
     {
         var rig = await RunAsync(ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 22000 }), Plan(2));
 
         Assert.Multiple(() =>
         {
-            Assert.That(Seconds(rig, "almost-there") - Seconds(rig, "jumping-jacks"), Is.EqualTo(25).Within(0.5));
             Assert.That(Seconds(rig, "thirty-seconds-start", 1) - Seconds(rig, "thirty-seconds-start"), Is.EqualTo(30).Within(0.6));
         });
     }
@@ -332,11 +334,15 @@ public sealed class WarmUpExplanationRuntimeTests
     }
 
     [Test]
-    public async Task ARecoveredExerciseWithNoRoomForAPart_DoesNotAnnounceTimeRemaining()
+    public async Task ARecoveredExerciseWithNoRoomForAPart_DoesNotAddAnExtraCue()
     {
         var rig = await ResumeAsync(ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 20000 }), 15);
 
-        Assert.That(rig.Plays("breathe"), Is.Not.Empty);
+        Assert.Multiple(() =>
+        {
+            Assert.That(rig.Plays("breathe"), Is.Empty);
+            Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.Contains("almost-there"));
+        });
     }
 
     [Category(ManualOnlyCategory)]

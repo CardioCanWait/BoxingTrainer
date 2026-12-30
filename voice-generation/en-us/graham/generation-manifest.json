@@ -2070,45 +2070,6 @@
       "generation_id": "gen-tts-1796338182-ps8f0XYFlGTHZMTgGssx",
       "completed_at": "2026-12-03T22:49:42+00:00"
     },
-    "normal/transition/almost-there/1.mp3": {
-      "key": "transition.almost-there",
-      "tone": "normal",
-      "take": 1,
-      "text": "Almost there.",
-      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Almost there.",
-      "model": "fish-audio/drama-3",
-      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
-      "locale": "en-US",
-      "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796339233-gTiMgqbJxKA4QqAsguCR",
-      "completed_at": "2026-12-03T23:07:13+00:00"
-    },
-    "normal/transition/almost-there/2.mp3": {
-      "key": "transition.almost-there",
-      "tone": "normal",
-      "take": 2,
-      "text": "Almost done.",
-      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Almost done.",
-      "model": "fish-audio/drama-3",
-      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
-      "locale": "en-US",
-      "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796339234-VobVG1s3dxpgyPQ8uBrH",
-      "completed_at": "2026-12-03T23:07:14+00:00"
-    },
-    "normal/transition/almost-there/3.mp3": {
-      "key": "transition.almost-there",
-      "tone": "normal",
-      "take": 3,
-      "text": "Nearly there.",
-      "request_input": "[A friendly, calm coach explaining what comes next: relaxed, encouraging and clear, natural conversational volume, unhurried. No shouting, no tension, no commanding tone.] Nearly there.",
-      "model": "fish-audio/drama-3",
-      "voice": "d16c5ee7505e4403b1f56b3d4d6aadc3",
-      "locale": "en-US",
-      "responseFormat": "mp3",
-      "generation_id": "gen-tts-1796339234-bgCYCQuXG6C2gh7lXR0C",
-      "completed_at": "2026-12-03T23:07:14+00:00"
-    },
     "normal/transition/explain-calls/1.mp3": {
       "key": "transition.explain-calls",
       "tone": "normal",

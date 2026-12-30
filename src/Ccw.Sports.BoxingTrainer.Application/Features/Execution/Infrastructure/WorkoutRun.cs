@@ -23,7 +23,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// has finished. A changed called combination is preceded by its app-owned transition effect; the first combination and repeated calls of the same technique sequence have no effect. A combination is
 /// spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
 /// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
-/// a whole call fits; while a call is being said the snapshot names the move. Every line is spoken in the tone <see cref="PureCoachTone"/> gives it for the part of the training that is running. Exercises are announced with their length and timed inside the block. A round exercise is started only when it gets all its time, and the calls of a round leave room for the exercises still to come. Every warm-up and cool-down exercise has a fixed slot of its own length in the block: its announcement is spoken inside it and its timer counts to the end of the slot, so the block lasts exactly its planned length. Rounds of called combinations announce the finisher when present; warm-up and cool-down exercises can get a breathing reminder. While the explanation switch is on, a warm-up exercise of a workout that calls combinations carries up to two parts of the talk about how the workout works (<see cref="WarmUpExplanation"/>) and ends with "almost there". Every rest is announced, with rotating wordings. A series of Slower or Faster taps is confirmed out loud once. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>.
+/// a whole call fits; while a call is being said the snapshot names the move. Every line is spoken in the tone <see cref="PureCoachTone"/> gives it for the part of the training that is running. Exercises are announced with their length and timed inside the block. A round exercise is started only when it gets all its time, and the calls of a round leave room for the exercises still to come. Every warm-up and cool-down exercise has a fixed slot of its own length in the block: its announcement is spoken inside it and its timer counts to the end of the slot, so the block lasts exactly its planned length. Rounds of called combinations announce the finisher when present; warm-up and cool-down exercises can get a breathing reminder. While the explanation switch is on, a warm-up exercise of a workout that calls combinations carries up to two parts of the talk about how the workout works (<see cref="WarmUpExplanation"/>) and then continues silently to the next exercise. Every rest is announced, with rotating wordings. A series of Slower or Faster taps is confirmed out loud once. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>.
 /// Disabling explanation cancels its current part; re-enabling takes effect at the next warm-up exercise. The configured coach voice speed scales commands with
 /// pace, while other spoken cues use ten percentage points less with a 100% minimum. Waiting code wakes on every state change so it can re-evaluate. Every state change goes through
 /// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
@@ -90,8 +90,7 @@ internal sealed class WorkoutRun
     private const int PartsPerExercise = 2;
     private static readonly TimeSpan BeforeFirstPart = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan BetweenParts = TimeSpan.FromSeconds(3);
-    private static readonly TimeSpan AlmostThereLeft = TimeSpan.FromSeconds(5);
-    // A part ends before "almost there" is due, with a breath in between.
+    // A part ends before the next exercise, with a breath in between.
     private static readonly TimeSpan ExplanationTail = TimeSpan.FromSeconds(5.5);
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan PaceSeriesPause = TimeSpan.FromSeconds(3);
@@ -1688,11 +1687,7 @@ internal sealed class WorkoutRun
         // An exercise that carries a part of the explanation has no extra breathing reminder; the talk would be crowded.
         if (exercise)
         {
-            if (IsWarmUp() && await ExplainAsync(countdownStart, drillEnd))
-            {
-                await SayAlmostThereAsync(drillEnd);
-            }
-            else
+            if (!IsWarmUp() || !await ExplainAsync(countdownStart, drillEnd))
             {
                 await BreathReminderAsync(drillEnd, drill.Duration);
             }
@@ -1957,16 +1952,6 @@ internal sealed class WorkoutRun
         }
 
         return false;
-    }
-
-    private async Task SayAlmostThereAsync(TimeSpan drillEnd)
-    {
-        var at = drillEnd - AlmostThereLeft;
-        await WaitUntilAsync(at);
-        if (!IsSkipRequested())
-        {
-            await SpeakBoundedAsync(Toned([PureWarmUpExplanation.AlmostThere]), AudioCuePriority.High, drillEnd, at + MarkLateness, unlessSkipped: true);
-        }
     }
 
     /// <summary>Marks the drill as over, so a skip arriving between two drills is refused instead of being accepted and then erased by the next drill.</summary>

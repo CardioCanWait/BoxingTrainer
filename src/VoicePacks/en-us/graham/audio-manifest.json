@@ -1064,33 +1064,6 @@
       "sha256": "b55fe8c797d0b58bae082dab8462da5adaa01df53f27436792d94540e4411ec0"
     },
     {
-      "key": "transition.almost-there",
-      "tone": "normal",
-      "take": 1,
-      "durationMs": 1065,
-      "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "7af987a57f56a3f37835b3332d6d0f6ce98dbed57b381f9f74e263dd18dcc0e5"
-    },
-    {
-      "key": "transition.almost-there",
-      "tone": "normal",
-      "take": 2,
-      "durationMs": 958,
-      "leadingSilenceMs": 0,
-      "trailingSilenceMs": 33,
-      "sha256": "4a064d5cb74b62b379fe41eff46609ab3bd23e14e53634976921363703cc36df"
-    },
-    {
-      "key": "transition.almost-there",
-      "tone": "normal",
-      "take": 3,
-      "durationMs": 981,
-      "leadingSilenceMs": 0,
-      "trailingSilenceMs": 30,
-      "sha256": "b3ead56e8db1cbfd8531340568c8146bb7b5d174cb0769a0b93c1181dc584d4a"
-    },
-    {
       "key": "transition.explain-calls",
       "tone": "normal",
       "take": 1,

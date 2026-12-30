@@ -28,7 +28,7 @@ public sealed class PureCoachScheduleTests
         }));
 
     [Test]
-    public void RoundWithoutFinisher_HasNoRemainingTimeCalls() =>
+    public void RoundWithoutFinisher_HasNoFinisherCue() =>
         Assert.That(PureCoachSchedule.RoundMarks(S(60), null), Is.Empty);
 
     [Test]

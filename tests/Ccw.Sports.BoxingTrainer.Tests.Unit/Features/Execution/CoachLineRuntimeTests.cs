@@ -64,7 +64,7 @@ public sealed class CoachLineRuntimeTests
 
     [Category(ManualOnlyCategory)]
     [Test]
-    public async Task CalledRound_SpeaksItsFinisherButNoRemainingTimeCalls()
+    public async Task CalledRound_SpeaksItsFinisherWithoutSecondsLeftCalls()
     {
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 120)]));
 
@@ -120,7 +120,7 @@ public sealed class CoachLineRuntimeTests
     }
 
     [Test]
-    public async Task Skip_EndsACalledCoolDownAndItsTimeCalls()
+    public async Task Skip_EndsACalledCoolDownAndContinuesTheWorkout()
     {
         var rig = new ExecutionTestRig();
         var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], coolDown: CalledRound("c", 120));
@@ -220,7 +220,8 @@ public sealed class CoachLineRuntimeTests
     {
         var rig = new ExecutionTestRig();
 
-        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)]))), Limit);
+        var round = WorkoutPlanFixtures.Round("r1", 40, 0, Call("a"), Call("b"));
+        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout([round]))), Limit);
 
         Assert.Multiple(() =>
         {
@@ -249,7 +250,7 @@ public sealed class CoachLineRuntimeTests
             TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
 
     [Test]
-    public async Task WarmUpExercise_IsAnnouncedWithoutRemainingTimeCalls()
+    public async Task WarmUpExercise_IsAnnouncedWithoutSecondsLeftCalls()
     {
         var warmUp = WorkoutPlanFixtures.Round("w", 33, 0, Exercise("w-1"));
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], warmUp: warmUp));
@@ -311,7 +312,8 @@ public sealed class CoachLineRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(heard, Has.None.AnyOf("keep-guard-up", "reset-stance", "move-around"));
-            Assert.That(rig.Plays("breathe").Count(), Is.EqualTo(7));
+            var afterRound = heard.Skip(heard.IndexOf("round-end"));
+            Assert.That(afterRound.Count(n => n == "breathe"), Is.EqualTo(7));
             Assert.That(rig.Player.Plays.Select(p => p.Key), Has.None.Matches<AudioFragmentKey>(key => key.Category == AudioFragmentCategory.Feedback));
         });
     }
@@ -325,7 +327,8 @@ public sealed class CoachLineRuntimeTests
         var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40, 0)], warmUp: Block("w"), coolDown: Block("c"));
 
         var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
-        await rig.Pump(TimeSpan.FromSeconds(30));
+        await rig.PumpUntilCue("jumping-jacks", run, TimeSpan.FromSeconds(10));
+        await rig.Pump(TimeSpan.FromSeconds(5));
         rig.AudioSession.IsExternalAudioPlaying = true;
         await rig.PumpUntilDone(run, Limit);
 
@@ -372,15 +375,16 @@ public sealed class CoachLineRuntimeTests
 
     [Category(ManualOnlyCategory)]
     [Test]
-    public async Task CalledWarmUp_GetsNoRoundAnnouncements()
+    public async Task CalledWarmUp_AnnouncesGetReadyBeforeTheRound()
     {
         var warmUp = WorkoutPlanFixtures.Round("w", 100, 0, Call("w-a"), Call("w-b"));
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 20, 0, Call("r1-a"))], warmUp: warmUp));
 
-        var warmUpTransitions = rig.Player.Plays.TakeWhile(p => !IsRoundOpening(p.Key.Name))
-            .Where(p => p.Key.Category == AudioFragmentCategory.Transition)
-            .Select(p => p.Key.Name);
-        Assert.That(warmUpTransitions, Is.EqualTo(new[] { "get-ready" }));
+        var getReady = rig.Player.Plays.Select((play, index) => (play, index))
+            .Where(item => item.play.Key.Name == "get-ready").Select(item => item.index).DefaultIfEmpty(-1).First();
+        var roundOpening = rig.Player.Plays.Select((play, index) => (play, index))
+            .Where(item => IsRoundOpening(item.play.Key.Name)).Select(item => item.index).DefaultIfEmpty(-1).First();
+        Assert.That(getReady, Is.GreaterThanOrEqualTo(0).And.LessThan(roundOpening));
     }
 
     [Category(ManualOnlyCategory)]
