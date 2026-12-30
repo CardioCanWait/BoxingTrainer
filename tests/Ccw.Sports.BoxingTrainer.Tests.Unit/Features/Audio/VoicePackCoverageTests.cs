@@ -247,14 +247,14 @@ public sealed class VoicePackCoverageTests
             .Concat(PureAudioVocabulary.SpokenVariantKeys());
         // Everything but the techniques may be said somewhere; the tone table decides in which tone a round says it.
         var lines = PureAudioVocabulary.FixedKeys();
-        var exerciseCalls = new[] { CoachLine.ThirtySecondsStart, CoachLine.TwentySecondsLeft, CoachLine.TenSecondsLeft, CoachLine.Breathe }.Select(PureCoachLines.Key).ToList();
+        var exerciseCalls = new[] { CoachLine.ThirtySecondsStart, CoachLine.Breathe }.Select(PureCoachLines.Key).ToList();
 
         var energetic = inRounds
             .Concat(PureAudioVocabulary.MiddleRoundKeys())
             .Concat(lines.Where(k => k.Category is AudioFragmentCategory.Duration or AudioFragmentCategory.Instruction
                 && PureCoachTone.For(k, CoachMoment.Round) == VoiceTone.Energetic))
             .Concat(new[] { AudioTransitionCue.RoundStart, AudioTransitionCue.RoundEnd }.Select(PureAudioVocabulary.ForTransition))
-            .Concat(new[] { CoachLine.TenSecondsLeft, CoachLine.Finisher, CoachLine.ThirtySecondsStart }.Select(PureCoachLines.Key));
+            .Concat(new[] { CoachLine.Finisher, CoachLine.ThirtySecondsStart }.Select(PureCoachLines.Key));
         var normal = warmUp
             .Concat(lines.Where(k => k.Category == AudioFragmentCategory.Feedback))
             .Concat(Enum.GetValues<CoachLine>().Where(l => l != CoachLine.Finisher).Select(PureCoachLines.Key))

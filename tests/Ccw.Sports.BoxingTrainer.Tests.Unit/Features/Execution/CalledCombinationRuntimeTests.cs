@@ -690,7 +690,6 @@ public sealed class CalledCombinationExerciseTests : CalledCombinationRuntimeTes
             Assert.That(rig.Plays("cross").Where(play => play.Start.TotalSeconds < exercise).All(play => play.End <= TimeSpan.FromSeconds(exercise)),
                 Is.True, "every strike before the reserved exercise finishes before it");
             Assert.That(finisher - exercise, Is.GreaterThanOrEqualTo(20.8 - Tolerance), "announcement and all twenty seconds");
-            Assert.That(Starts(rig, "ten-seconds-left").Count(start => start > exercise && start < finisher), Is.EqualTo(1));
         });
     }
     [Test]
@@ -704,22 +703,19 @@ public sealed class CalledCombinationExerciseTests : CalledCombinationRuntimeTes
         {
             Assert.That(rig.Plays("cross").Where(play => play.Start.TotalSeconds < exercise).All(play => play.End <= TimeSpan.FromSeconds(exercise)),
                 Is.True, "every strike before the exercise finishes before it");
-            Assert.That(Starts(rig, "ten-seconds-left"), Is.EqualTo(new[] { 19.0 }).Within(1),
-                "the round says it before the exercise is over, so the exercise does not say it too");
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(29).Within(Tolerance));
         });
     }
     [Test]
-    public async Task AnExerciseOverBeforeTheRoundsTimeCall_KeepsItsOwnCountdown()
+    public async Task AnExerciseOverBeforeTheRoundsEnd_LeavesTheFullPlannedSlot()
     {
         var rig = new ExecutionTestRig();
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(45, Exercise(), Call("a", 5)))), Limit);
+        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(45, Exercise(), Call("a", 5)))), Limit);
 
-        var calls = Starts(rig, "ten-seconds-left");
         Assert.Multiple(() =>
         {
-            Assert.That(calls, Has.Count.EqualTo(2), "the exercise's countdown and, well after it, the round's time call");
-            Assert.That(calls.Last(), Is.EqualTo(35).Within(1), "ten seconds before the end, as soon as the voice is free");
+            Assert.That(Starts(rig, "jumping-jacks"), Has.Count.EqualTo(1));
+            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(45).Within(Tolerance));
         });
     }
     [Test]

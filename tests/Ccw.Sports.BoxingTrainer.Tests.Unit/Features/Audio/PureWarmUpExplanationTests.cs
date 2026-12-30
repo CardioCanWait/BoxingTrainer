@@ -22,9 +22,6 @@ public sealed class PureWarmUpExplanationTests
     [Test]
     public void AllKeys_AreEveryPartAndTheEndingCall()
     {
-        var expected = PureWarmUpExplanation.Parts().Append(PureWarmUpExplanation.AlmostThere);
-
-        Assert.That(PureWarmUpExplanation.AllKeys(), Is.EquivalentTo(expected));
-        Assert.That(PureWarmUpExplanation.AlmostThere.Value, Is.EqualTo("transition.almost-there"));
+        Assert.That(PureWarmUpExplanation.AllKeys(), Is.EquivalentTo(PureWarmUpExplanation.Parts()));
     }
 }

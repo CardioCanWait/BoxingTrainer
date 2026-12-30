@@ -1,3 +1,5 @@
+Historical trim report from before BXT-105. It includes cue recordings that are no longer in the app voice pack.
+
 | cue | raw ms | raw lead/trail | trimmed head | trimmed tail | final ms | final lead/trail | previously trimmed total |
 |---|---|---|---|---|---|---|---|
 | energetic/duration/1-minute/1 | 1306 | 96/274 | 86 | 244 | 977 | 0/89 | 259 |

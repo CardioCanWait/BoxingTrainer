@@ -76,7 +76,6 @@ public static class PureAudioVocabulary
         AudioTransitionCue.RoundStart => "round-start",
         AudioTransitionCue.RoundEnd => "round-end",
         AudioTransitionCue.RestStart => "rest-start",
-        AudioTransitionCue.TenSecondsLeft => "ten-seconds-left",
         AudioTransitionCue.LastRound => "last-round",
         AudioTransitionCue.WorkoutComplete => "workout-complete",
         _ => throw Unmapped(cue),
@@ -85,10 +84,6 @@ public static class PureAudioVocabulary
     /// <summary>Key of a feedback phrase.</summary>
     public static AudioFragmentKey ForFeedback(AudioFeedbackCue cue) => new(AudioFragmentCategory.Feedback, cue switch
     {
-        AudioFeedbackCue.Good => "good",
-        AudioFeedbackCue.KeepGoing => "keep-going",
-        AudioFeedbackCue.StaySharp => "stay-sharp",
-        AudioFeedbackCue.WellDone => "well-done",
         AudioFeedbackCue.SlowingDown => "slowing-down",
         AudioFeedbackCue.SpeedingUp => "speeding-up",
         _ => throw Unmapped(cue),

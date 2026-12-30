@@ -10,12 +10,7 @@ public static class PureCoachLines
 {
     private static readonly (CoachLine Line, string Name)[] Catalog =
     [
-        (CoachLine.TwoMinutesLeft, "two-minutes-left"),
-        (CoachLine.OneMinuteLeft, "one-minute-left"),
-        (CoachLine.ThirtySecondsLeft, "thirty-seconds-left"),
         (CoachLine.ThirtySecondsStart, "thirty-seconds-start"),
-        (CoachLine.TwentySecondsLeft, "twenty-seconds-left"),
-        (CoachLine.TenSecondsLeft, "ten-seconds-left"),
         (CoachLine.Finisher, "finisher"),
         (CoachLine.Rest, "rest-start"),
         (CoachLine.NextRound, "next-round"),

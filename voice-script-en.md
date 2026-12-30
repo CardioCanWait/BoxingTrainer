@@ -140,24 +140,19 @@ Used by the cue style and side rules (BXT-27). A bare clip is spoken when the te
 | instruction.move-around | Keep moving |
 
 
-## 3. Transitions (7)
+## 3. Transitions (6)
 | Key | Spoken text |
 |---|---|
 | transition.get-ready | Get ready |
 | transition.round-start | Start, Let's go, Starting the round, Round one |
 | transition.round-end | Time! Stop |
 | transition.rest-start | Rest |
-| transition.ten-seconds-left | Ten seconds left |
 | transition.last-round | Last round |
 | transition.workout-complete | Workout complete |
 
-## 4. Feedback (6)
+## 4. Feedback (2)
 | Key | Spoken text | Context |
 |---|---|---|
-| feedback.good | Good! | encouragement |
-| feedback.keep-going | Keep going! | encouragement |
-| feedback.stay-sharp | Stay sharp! | correction |
-| feedback.well-done | Well done! | encouragement |
 | feedback.slowing-down | Okay, slowing down! | spoken right after the user pressed Slower |
 | feedback.speeding-up | Speeding up! | spoken right after the user pressed Faster |
 
@@ -177,5 +172,5 @@ Whole phrases, used in drill announcements after the technique name(s).
 | duration.3-minutes | Three minutes! |
 | duration.5-minutes | Five minutes! |
 
-## 6. Coach lines (11): `transition.{name}`
-Repeated coach lines (`PureCoachLines`, BXT-26), each recorded in several wordings: two-minutes-left, one-minute-left, thirty-seconds-left, thirty-seconds-start, twenty-seconds-left, ten-seconds-left, finisher, rest-start, next-round, last-round-coming, last-round.
+## 6. Coach lines (6): `transition.{name}`
+Repeated coach lines (`PureCoachLines`, BXT-26), each recorded in several wordings: thirty-seconds-start, finisher, rest-start, next-round, last-round-coming, last-round.

@@ -11,7 +11,7 @@ public interface IAudioSessionPort
 {
     /// <summary>
     /// Whether the platform currently reports music or other audio from another app as active. This is a best-effort system signal: it can miss some
-    /// playback sources and may include this app's playback on platforms that expose only system-wide activity. Optional calm workout hints are suppressed
+    /// playback sources and may include this app's playback on platforms that expose only system-wide activity. Warm-up and cool-down breathing reminders are suppressed
     /// whenever this property is true or no session is available.
     /// </summary>
     bool IsExternalAudioPlaying { get; }

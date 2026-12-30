@@ -15,9 +15,6 @@ public enum AudioTransitionCue
     /// <summary>Spoken as "Rest".</summary>
     RestStart = 4,
 
-    /// <summary>Spoken as "Ten seconds left".</summary>
-    TenSecondsLeft = 5,
-
     /// <summary>Spoken as "Last round".</summary>
     LastRound = 6,
 

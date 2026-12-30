@@ -23,8 +23,7 @@ namespace Ccw.Sports.BoxingTrainer.Application.Features.Execution.Infrastructure
 /// has finished. A changed called combination is preceded by its app-owned transition effect; the first combination and repeated calls of the same technique sequence have no effect. A combination is
 /// spoken once and followed by its time to perform, measured from the end of the real speech and scaled by the pace; it
 /// is started only when it can be finished before the round's finisher (or end), and a finisher starts exactly its own length before the end, repeating while
-/// a whole call fits; while a call is being said the snapshot names the move. Every line is spoken in the tone <see cref="PureCoachTone"/> gives it for the part of the training that is running. Exercises of thirty or twenty seconds are announced and counted down. A round exercise is started only when it gets all its time, and the calls of a round leave room for the exercises still to come. Every warm-up and cool-down exercise has a fixed slot of its own length in the block: its announcement is spoken inside it and its time calls count to the end of the slot, so the block lasts exactly its planned length. Rounds of called combinations also get time calls at fixed points (spoken as soon as the voice is free, and before a call that would
-/// start just ahead of them) and scheduled time calls; an exercise leaves out a countdown call that the round makes itself before the exercise is over. While the explanation switch is on, a warm-up exercise of a workout that calls combinations carries up to two parts of the talk about how the workout works (<see cref="WarmUpExplanation"/>) and ends with "almost there" instead of its time calls. Every rest is announced, with rotating wordings. A series of Slower or Faster taps is confirmed out loud once. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>.
+/// a whole call fits; while a call is being said the snapshot names the move. Every line is spoken in the tone <see cref="PureCoachTone"/> gives it for the part of the training that is running. Exercises are announced with their length and timed inside the block. A round exercise is started only when it gets all its time, and the calls of a round leave room for the exercises still to come. Every warm-up and cool-down exercise has a fixed slot of its own length in the block: its announcement is spoken inside it and its timer counts to the end of the slot, so the block lasts exactly its planned length. Rounds of called combinations announce the finisher when present; warm-up and cool-down exercises can get a breathing reminder. While the explanation switch is on, a warm-up exercise of a workout that calls combinations carries up to two parts of the talk about how the workout works (<see cref="WarmUpExplanation"/>) and then continues silently to the next exercise. Every rest is announced, with rotating wordings. A series of Slower or Faster taps is confirmed out loud once. Pausing stops the clock and cuts speech off; waiting code sleeps on the injected <see cref="TimeProvider"/>.
 /// Disabling explanation cancels its current part; re-enabling takes effect at the next warm-up exercise. The configured coach voice speed scales commands with
 /// pace, while other spoken cues use ten percentage points less with a 100% minimum. Waiting code wakes on every state change so it can re-evaluate. Every state change goes through
 /// <see cref="PureExecutionStateMachine"/>. Owned by <c>WorkoutExecutionService</c>, which creates one per started workout;
@@ -91,8 +90,7 @@ internal sealed class WorkoutRun
     private const int PartsPerExercise = 2;
     private static readonly TimeSpan BeforeFirstPart = TimeSpan.FromSeconds(1.5);
     private static readonly TimeSpan BetweenParts = TimeSpan.FromSeconds(3);
-    private static readonly TimeSpan AlmostThereLeft = TimeSpan.FromSeconds(5);
-    // A part ends before "almost there" is due, with a breath in between.
+    // A part ends before the next exercise, with a breath in between.
     private static readonly TimeSpan ExplanationTail = TimeSpan.FromSeconds(5.5);
     private static readonly TimeSpan CheckpointInterval = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan PaceSeriesPause = TimeSpan.FromSeconds(3);
@@ -105,7 +103,6 @@ internal sealed class WorkoutRun
     private static readonly TimeSpan MarkLateness = TimeSpan.FromSeconds(4);
     private static readonly TimeSpan MarkClearance = TimeSpan.FromSeconds(6);
 
-    private readonly GenerationRandom _calmHintRandom;
     private readonly GenerationRandom _roundCueRandom;
     private PendingMark? _pendingMark;
     private IReadOnlyList<PendingMark> _segmentMarks = [];
@@ -142,7 +139,6 @@ internal sealed class WorkoutRun
         _explanation = WarmUpExplanation.For(plan, explainWarmUp, cueStyle, stance);
         _plan = plan;
         _historyEntryId = resumeFrom?.HistoryEntryId ?? Guid.NewGuid().ToString("N");
-        _calmHintRandom = new GenerationRandom(plan.RandomSeed ?? 0).Fork("coach");
         _roundCueRandom = new GenerationRandom(unchecked((int)time.GetUtcNow().Ticks)).Fork("round-cues");
         _resume = resumeFrom;
         _audio = audio;
@@ -1142,7 +1138,7 @@ internal sealed class WorkoutRun
         }
     }
 
-    /// <summary>Runs the drills of a block for exactly its length, with the coach's time calls and encouragement when it calls combinations.</summary>
+    /// <summary>Runs the drills of a block for exactly its planned length, including any finisher announcement.</summary>
     private async Task RunWorkSegmentAsync(WorkoutBlock block, WorkoutCheckpoint? resumePoint)
     {
         var round = block.Round;
@@ -1158,7 +1154,7 @@ internal sealed class WorkoutRun
 
         var finisher = round.Drills[^1] is { IsFinisher: true, ExecutionMode: DrillExecutionMode.CalledCombination } last && HasPlayableCues(last) ? last : null;
         var called = round.Drills.Any(d => d.ExecutionMode == DrillExecutionMode.CalledCombination && HasPlayableCues(d));
-        // The warm-up counts down its own movements; round time calls would talk over them.
+        // The warm-up has no round-level announcement; a finisher, when present, stays scheduled in called rounds.
         var marks = called && block.Kind != WorkoutBlockKind.WarmUp ? RunMarksAsync(PureCoachSchedule.RoundMarks(round.Duration, finisher?.Duration), start, end, resumeElapsed) : Task.CompletedTask;
         await RunDrillsAsync(block, finisher, start, end, resumePoint, called);
         SetDrill(-1);
@@ -1688,16 +1684,12 @@ internal sealed class WorkoutRun
             }
         }
 
-        // An exercise that carries a part of the explanation has no time calls; the talk would be crowded by them.
+        // An exercise that carries a part of the explanation has no extra breathing reminder; the talk would be crowded.
         if (exercise)
         {
-            if (IsWarmUp() && await ExplainAsync(countdownStart, drillEnd))
+            if (!IsWarmUp() || !await ExplainAsync(countdownStart, drillEnd))
             {
-                await SayAlmostThereAsync(drillEnd);
-            }
-            else
-            {
-                await CountDownAsync(drillEnd, drill.Duration);
+                await BreathReminderAsync(drillEnd, drill.Duration);
             }
         }
 
@@ -1811,64 +1803,40 @@ internal sealed class WorkoutRun
         return speech + (drill.Duration - offsetInDrill);
     }
 
-    /// <summary>Optional calm hint during warm-up or cool-down, suppressed during external playback.</summary>
-    private AudioFragmentKey? HalfwayCalmHint()
+    /// <summary>A breathing reminder halfway through a long warm-up or cool-down movement when external audio is inactive.</summary>
+    private async Task BreathReminderAsync(TimeSpan drillEnd, TimeSpan duration)
     {
+        if (duration <= TimeSpan.FromSeconds(20))
+        {
+            return;
+        }
+
+        var at = drillEnd - TimeSpan.FromSeconds(15);
+        if (at < Elapsed)
+        {
+            return;
+        }
+
+        await WaitUntilAsync(at);
+        if (IsSkipRequested())
+        {
+            return;
+        }
+
         WorkoutBlockKind? kind;
         lock (_gate)
         {
             kind = _blockKind;
         }
 
-        if (kind is not (WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown)
-            // A missing session does not provide evidence that external audio is off, so suppress the optional hint.
-            || _session?.IsExternalAudioPlaying != false)
+        // A missing session does not provide evidence that external audio is off.
+        if (kind is not (WorkoutBlockKind.WarmUp or WorkoutBlockKind.CoolDown) || _session?.IsExternalAudioPlaying != false)
         {
-            return null;
+            return;
         }
 
-        return PureCoachSchedule.CalmHint(_calmHintRandom, kind == WorkoutBlockKind.CoolDown);
-    }
-
-    /// <summary>
-    /// Whether the segment's time calls include <paramref name="line"/> between <paramref name="from"/> and <paramref name="until"/>. A movement that would
-    /// count down with it from <paramref name="from"/> stays quiet: hearing the same time left twice, the second before the first ran out, is confusing.
-    /// </summary>
-    private bool SegmentSays(CoachLine line, TimeSpan from, TimeSpan until)
-    {
-        lock (_gate)
-        {
-            return _segmentMarks.Any(m => m.At >= from && m.At < until && m.Lines.Contains(line));
-        }
-    }
-
-    /// <summary>
-    /// The time calls of a movement: twenty seconds left, a word of encouragement, ten seconds left, each only when the movement is long enough for it to come
-    /// well after the announcement (a twenty second one gets the last call). A call the round is about to make itself is left to the round.
-    /// </summary>
-    private async Task CountDownAsync(TimeSpan drillEnd, TimeSpan duration)
-    {
-        (int Left, CoachLine? Line)[] calls = [(20, CoachLine.TwentySecondsLeft), (15, null), (10, CoachLine.TenSecondsLeft)];
-        foreach (var (left, line) in calls)
-        {
-            var at = drillEnd - TimeSpan.FromSeconds(left);
-            if (at < Elapsed || TimeSpan.FromSeconds(left + 5) >= duration || (line is { } timeCall && SegmentSays(timeCall, at, drillEnd)))
-            {
-                continue;
-            }
-
-            await WaitUntilAsync(at);
-            if (IsSkipRequested())
-            {
-                return;
-            }
-
-            var phrase = line is { } coachLine ? await ResolveAsync(coachLine) : HalfwayCalmHint();
-            if (phrase is not null)
-            {
-                await SpeakBoundedAsync(Toned([phrase]), AudioCuePriority.High, drillEnd, at + MarkLateness);
-            }
-        }
+        var phrase = PureCoachSchedule.BreathReminder();
+        await SpeakBoundedAsync(Toned([phrase]), AudioCuePriority.High, drillEnd, at + MarkLateness);
     }
 
     private bool IsWarmUp()
@@ -1984,16 +1952,6 @@ internal sealed class WorkoutRun
         }
 
         return false;
-    }
-
-    private async Task SayAlmostThereAsync(TimeSpan drillEnd)
-    {
-        var at = drillEnd - AlmostThereLeft;
-        await WaitUntilAsync(at);
-        if (!IsSkipRequested())
-        {
-            await SpeakBoundedAsync(Toned([PureWarmUpExplanation.AlmostThere]), AudioCuePriority.High, drillEnd, at + MarkLateness, unlessSkipped: true);
-        }
     }
 
     /// <summary>Marks the drill as over, so a skip arriving between two drills is refused instead of being accepted and then erased by the next drill.</summary>

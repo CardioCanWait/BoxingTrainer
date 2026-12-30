@@ -4,7 +4,7 @@ namespace Ccw.Sports.BoxingTrainer.Primitives.Features.Audio;
 
 /// <summary>
 /// The tone table: how each line is delivered in each part of the training. The cool-down is relaxing throughout; the lead-in, warm-up, rests and closing are
-/// normal. A round is energetic except for the lines listed in <see cref="NormalInRound"/> and the encouragement, so changing how a line is said means editing
+/// normal. A round is energetic except for the lines listed in <see cref="NormalInRound"/>, so changing how a line is said means editing
 /// that list. Pure and deterministic; the execution engine applies it to every key before it estimates or speaks it.
 /// </summary>
 public static class PureCoachTone
@@ -12,10 +12,6 @@ public static class PureCoachTone
     /// <summary>Lines said in a normal voice even in the middle of a round: they inform or reassure and are no commands.</summary>
     private static readonly HashSet<AudioFragmentKey> NormalInRound =
     [
-        PureCoachLines.Key(CoachLine.TwoMinutesLeft),
-        PureCoachLines.Key(CoachLine.OneMinuteLeft),
-        PureCoachLines.Key(CoachLine.ThirtySecondsLeft),
-        PureCoachLines.Key(CoachLine.TwentySecondsLeft),
         PureCoachLines.Key(CoachLine.LastRound),
         PureCoachLines.Key(CoachLine.LastRoundComing),
         PureCoachLines.Key(CoachLine.NextRound),

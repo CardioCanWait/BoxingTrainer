@@ -45,7 +45,7 @@ public sealed class LegacyWorkoutCueCompatibilityTests
     }
 
     [Test]
-    public async Task LegacyEmptyConditioningDoesNotSpeakItsCountdown()
+    public async Task LegacyEmptyConditioningDoesNotSpeakItsTechniqueCue()
     {
         var rig = new ExecutionTestRig();
         var empty = new DrillPlan("legacy-conditioning", WorkoutObjective.Technique, DrillExecutionMode.Conditioning,
@@ -55,7 +55,6 @@ public sealed class LegacyWorkoutCueCompatibilityTests
 
         Assert.Multiple(() =>
         {
-            Assert.That(rig.Player.Plays.Any(p => p.Key.Name is "thirty-seconds-start" or "twenty-seconds-left" or "ten-seconds-left"), Is.False);
             Assert.That(rig.Player.Plays.Any(p => p.Key.Category == AudioFragmentCategory.Technique), Is.False);
         });
     }

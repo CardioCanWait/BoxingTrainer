@@ -18,6 +18,6 @@ public enum AudioFragmentCategory
     /// <summary>A structural cue such as "Starting the round" or "Rest".</summary>
     Transition = 4,
 
-    /// <summary>Encouragement or correction feedback such as "Good!".</summary>
+    /// <summary>A brief feedback cue that confirms a user action.</summary>
     Feedback = 5,
 }
