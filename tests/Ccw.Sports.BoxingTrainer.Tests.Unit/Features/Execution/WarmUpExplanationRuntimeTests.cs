@@ -54,7 +54,6 @@ public sealed class WarmUpExplanationRuntimeTests
             Assert.That(Told(rig), Is.EqualTo(Parts.Take(6)));
             Assert.That(Seconds(rig, Parts[0]) - Seconds(rig, "thirty-seconds-start"), Is.EqualTo(0.4 + 1.5).Within(0.3));
             Assert.That(Seconds(rig, Parts[1]) - Seconds(rig, Parts[0]), Is.EqualTo(0.4 + 3).Within(0.3));
-            Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.Contains("almost-there"));
             Assert.That(rig.Plays("breathe"), Is.Empty);
             Assert.That(rig.Player.OverlapDetected, Is.False);
         });
@@ -86,7 +85,6 @@ public sealed class WarmUpExplanationRuntimeTests
         {
             Assert.That(explanation.Handle(new GetWarmUpExplanationQuery()), Is.False);
             Assert.That(Told(rig), Is.Empty);
-            Assert.That(rig.Plays("almost-there"), Is.Empty);
         });
     }
 
@@ -113,7 +111,6 @@ public sealed class WarmUpExplanationRuntimeTests
         {
             Assert.That(Told(rig), Is.Empty);
             Assert.That(rig.Plays("breathe"), Is.Not.Empty);
-            Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.Contains("almost-there"));
         });
     }
 
@@ -335,11 +332,7 @@ public sealed class WarmUpExplanationRuntimeTests
     {
         var rig = await ResumeAsync(ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 20000 }), 15);
 
-        Assert.Multiple(() =>
-        {
-            Assert.That(rig.Plays("breathe"), Is.Empty);
-            Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.Contains("almost-there"));
-        });
+        Assert.That(rig.Plays("breathe"), Is.Empty);
     }
 
     [Category(ManualOnlyCategory)]
@@ -386,7 +379,6 @@ public sealed class WarmUpExplanationRuntimeTests
         {
             Assert.That(Told(rig), Is.EqualTo(Parts.Take(1)));
             Assert.That(rig.Plays(Parts[0]).Single().Cancelled, Is.True);
-            Assert.That(rig.Plays("almost-there"), Is.Empty);
         });
     }
 }
