@@ -133,8 +133,7 @@ public sealed class VoiceSelectionTests
     public async Task SampleWithMissingCue_DoesNotStartOrRepeatTheCombination()
     {
         var rig = new ExecutionTestRig("jab");
-        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry,
-            new CommandSpacingService(new InMemorySettings()), timeProvider: rig.Clock);
+        var sample = VoiceSampleFixtures.SampleOn(rig);
 
         var playback = sample.Handle(new PlayVoiceSampleCommand());
         await ExecutionTestRig.Settle();
@@ -147,8 +146,7 @@ public sealed class VoiceSelectionTests
     public async Task Sample_IsNotPlayedWhileAWorkoutRuns()
     {
         var rig = new ExecutionTestRig();
-        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry,
-            new CommandSpacingService(new InMemorySettings()), timeProvider: rig.Clock);
+        var sample = VoiceSampleFixtures.SampleOn(rig);
         using var cancel = new CancellationTokenSource();
         var run = rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout(
             [WorkoutPlanFixtures.Round("r1", 20, 0, WorkoutPlanFixtures.Drill("d", DrillExecutionMode.TimedSelfPacedRepetition, 20))])), cancel.Token);
@@ -196,8 +194,7 @@ public sealed class VoiceSelectionTests
     public async Task Sample_DoesNotCutOffTheClosingAnnouncement()
     {
         var rig = new ExecutionTestRig();
-        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry,
-            new CommandSpacingService(new InMemorySettings()), timeProvider: rig.Clock);
+        var sample = VoiceSampleFixtures.SampleOn(rig);
         var run = rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout(
             [WorkoutPlanFixtures.Round("r1", 5, 0, WorkoutPlanFixtures.Drill("d", DrillExecutionMode.TimedSelfPacedRepetition, 5))])));
         for (var i = 0; i < 600 && rig.Engine.Snapshot?.State != WorkoutExecutionState.Completed; i++)
@@ -224,8 +221,7 @@ public sealed class VoiceSampleReplacementTests
     public async Task ReplacingASampleDuringItsPerformanceWait_CancelsCleanly()
     {
         var rig = new ExecutionTestRig();
-        var sample = new VoiceSampleService(rig.Audio, new VoiceCueStyleService(new InMemorySettings()), rig.Registry,
-            new CommandSpacingService(new InMemorySettings()), timeProvider: rig.Clock);
+        var sample = VoiceSampleFixtures.SampleOn(rig);
         var first = sample.Handle(new PlayVoiceSampleCommand());
         while (rig.Plays("low-kick").Count() == 0 || rig.Plays("low-kick").Last().End is null)
         {
