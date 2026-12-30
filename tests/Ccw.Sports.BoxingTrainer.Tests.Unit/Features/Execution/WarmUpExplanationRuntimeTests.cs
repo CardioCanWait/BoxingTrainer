@@ -41,12 +41,6 @@ public sealed class WarmUpExplanationRuntimeTests
     private static bool IsRoundOpening(string name) =>
         name is "round-start" or "round-middle-go" or "round-middle-next" or "last-round" || name.StartsWith("round-number-", StringComparison.Ordinal);
 
-    private static string[] TimeCallsInTheWarmUp(ExecutionTestRig rig) =>
-    [
-        .. rig.Player.Plays.Where(p => p.Start < rig.Player.Plays.First(opening => IsRoundOpening(opening.Key.Name)).Start && p.Key.Name is "twenty-seconds-left" or "ten-seconds-left")
-            .Select(p => p.Key.Name),
-    ];
-
     private static double Seconds(ExecutionTestRig rig, string name, int occurrence = 0) => rig.Plays(name).ElementAt(occurrence).Start.TotalSeconds;
 
     [Category(ManualOnlyCategory)]
@@ -62,8 +56,7 @@ public sealed class WarmUpExplanationRuntimeTests
             Assert.That(Seconds(rig, Parts[1]) - Seconds(rig, Parts[0]), Is.EqualTo(0.4 + 3).Within(0.3));
             Assert.That(rig.Plays("almost-there").Count(), Is.EqualTo(3));
             Assert.That(Seconds(rig, "almost-there") - Seconds(rig, "jumping-jacks"), Is.EqualTo(25).Within(0.5), "five seconds before the exercise time ends");
-            Assert.That(TimeCallsInTheWarmUp(rig), Is.Empty);
-            Assert.That(rig.Player.Plays.Any(play => play.Key.Name is "breathe" or "good" or "keep-going" or "stay-sharp"), Is.False);
+            Assert.That(rig.Plays("breathe"), Is.Empty);
             Assert.That(rig.Player.OverlapDetected, Is.False);
         });
     }
@@ -95,7 +88,6 @@ public sealed class WarmUpExplanationRuntimeTests
             Assert.That(explanation.Handle(new GetWarmUpExplanationQuery()), Is.False);
             Assert.That(Told(rig), Is.Empty);
             Assert.That(rig.Plays("almost-there"), Is.Empty);
-            Assert.That(TimeCallsInTheWarmUp(rig), Is.Empty);
         });
     }
 
@@ -121,7 +113,7 @@ public sealed class WarmUpExplanationRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(Told(rig), Is.Empty);
-            Assert.That(rig.Player.Plays.Any(play => play.Key.Name is "breathe" or "good" or "keep-going" or "stay-sharp"), Is.True);
+            Assert.That(rig.Plays("breathe"), Is.Not.Empty);
         });
     }
 
@@ -156,7 +148,6 @@ public sealed class WarmUpExplanationRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(Told(rig), Is.Empty);
-            Assert.That(TimeCallsInTheWarmUp(rig), Is.Empty);
         });
     }
 
@@ -207,7 +198,6 @@ public sealed class WarmUpExplanationRuntimeTests
         {
             Assert.That(rig.Plays(Parts[0]).Single().Cancelled, Is.True);
             Assert.That(Told(rig), Is.EqualTo(new[] { Parts[0] }));
-            Assert.That(TimeCallsInTheWarmUp(rig), Is.Empty);
         });
     }
 
@@ -342,11 +332,11 @@ public sealed class WarmUpExplanationRuntimeTests
     }
 
     [Test]
-    public async Task ARecoveredExerciseWithNoRoomForAPart_StillMakesItsTimeCall()
+    public async Task ARecoveredExerciseWithNoRoomForAPart_DoesNotAnnounceTimeRemaining()
     {
         var rig = await ResumeAsync(ExecutionTestRig.WithWarmUpExplanation(new Dictionary<string, int> { [Parts[0]] = 20000 }), 15);
 
-        Assert.That(TimeCallsInTheWarmUp(rig), Is.Empty);
+        Assert.That(rig.Plays("breathe"), Is.Not.Empty);
     }
 
     [Category(ManualOnlyCategory)]

@@ -27,12 +27,13 @@ public enum UpcomingBlock
 /// </summary>
 public static class PureCoachSchedule
 {
+    private static readonly TimeSpan Earliest = TimeSpan.FromSeconds(5);
+
     /// <summary>The announcements during a round of <paramref name="duration"/>, including its finisher when it has one.</summary>
     public static IReadOnlyList<CoachMark> RoundMarks(TimeSpan duration, TimeSpan? finisher)
     {
-        return finisher is { } length
-            ? [new CoachMark(duration - length, [CoachLine.Finisher, CoachLine.ThirtySecondsStart])]
-            : [];
+        var mark = finisher is { } length ? new CoachMark(duration - length, [CoachLine.Finisher, CoachLine.ThirtySecondsStart]) : null;
+        return mark is not null && mark.Offset >= Earliest ? [mark] : [];
     }
 
     /// <summary>The announcements of a rest.</summary>
@@ -50,8 +51,7 @@ public static class PureCoachSchedule
         return [.. marks.OrderBy(m => m.Offset)];
     }
 
-    /// <summary>
-    /// <summary>A useful breathing reminder during a warm-up or cool-down exercise.</summary>
+    /// <summary>The useful breathing reminder for a warm-up or cool-down movement.</summary>
     public static AudioFragmentKey BreathReminder() => PureAudioVocabulary.ForInstruction(AudioInstructionCue.Breathe);
 
     private static CoachMark Before(TimeSpan end, int seconds, CoachLine line) => new(end - TimeSpan.FromSeconds(seconds), [line]);

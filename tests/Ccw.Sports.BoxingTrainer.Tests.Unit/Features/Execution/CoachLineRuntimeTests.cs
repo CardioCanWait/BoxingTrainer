@@ -1,4 +1,5 @@
 using Ccw.Sports.BoxingTrainer.Application.Features.Execution.Commands;
+using Ccw.Sports.BoxingTrainer.Domain.Audio;
 using Ccw.Sports.BoxingTrainer.Domain.Execution;
 using Ccw.Sports.BoxingTrainer.Domain.Planning;
 using Ccw.Sports.BoxingTrainer.Domain.Techniques;
@@ -10,7 +11,7 @@ using NUnit.Framework;
 
 namespace Ccw.Sports.BoxingTrainer.Tests.Unit.Features.Execution;
 
-/// <summary>The coach's time calls, announcements and encouragement while the engine runs, on a virtual clock with 400 ms fragments.</summary>
+/// <summary>The coach's workout announcements and breathing reminders while the engine runs, on a virtual clock with 400 ms fragments.</summary>
 [TestFixture]
 public sealed class CoachLineRuntimeTests
 {
@@ -70,7 +71,7 @@ public sealed class CoachLineRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(Offset(rig, "finisher"), Is.EqualTo(90).Within(Tolerance));
-            Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.AnyOf("one-minute-left", "twenty-seconds-left", "ten-seconds-left"));
+            Assert.That(rig.Player.Plays.Select(p => p.Key), Has.None.Matches<AudioFragmentKey>(key => key.Category == AudioFragmentCategory.Feedback));
             Assert.That(rig.Player.OverlapDetected, Is.False);
         });
     }
@@ -79,11 +80,10 @@ public sealed class CoachLineRuntimeTests
     public async Task CalledRound_DoesNotAddEncouragementBetweenCalls()
     {
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([CalledRound("r1", 120)]));
-        string[] cheers = ["good", "keep-going", "stay-sharp", "well-done"];
 
         Assert.Multiple(() =>
         {
-            Assert.That(rig.Player.Plays.Any(p => cheers.Contains(p.Key.Name)), Is.False);
+            Assert.That(rig.Player.Plays.Select(p => p.Key), Has.None.Matches<AudioFragmentKey>(key => key.Category == AudioFragmentCategory.Feedback));
             Assert.That(rig.Player.Plays.Any(p => p.Key.Name == "reset-stance"), Is.False);
         });
     }
@@ -205,10 +205,9 @@ public sealed class CoachLineRuntimeTests
     }
 
     [Test]
-    public async Task RemovedMotivationalCues_CannotDelayTheFinisher()
+    public async Task CalledRound_FinisherStartsAtItsScheduledOffset()
     {
-        var slow = new[] { "good", "keep-going", "stay-sharp", "well-done" }.ToDictionary(n => n, _ => 6000);
-        var rig = new ExecutionTestRig(slow);
+        var rig = new ExecutionTestRig();
         var plan = WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 40, 0, Call("a"), Call("f", finisher: true))]);
 
         await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
@@ -217,17 +216,16 @@ public sealed class CoachLineRuntimeTests
     }
 
     [Test]
-    public async Task RoundWithoutAFinisher_HasNoRemainingTimeCall()
+    public async Task RoundWithoutAFinisher_RunsForItsPlannedLength()
     {
-        var slow = new Dictionary<string, int> { ["ten-seconds-left"] = 15000 };
-        var rig = new ExecutionTestRig(slow);
+        var rig = new ExecutionTestRig();
 
         var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)]))), Limit);
 
         Assert.Multiple(() =>
         {
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(40).Within(Tolerance));
-            Assert.That(rig.Plays("ten-seconds-left"), Is.Empty);
+            Assert.That(rig.Plays("finisher"), Is.Empty);
         });
     }
 
@@ -261,7 +259,7 @@ public sealed class CoachLineRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(announced - start, Is.LessThan(2), "name, then thirty seconds");
-            Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.AnyOf("twenty-seconds-left", "ten-seconds-left"));
+            Assert.That(rig.Player.Plays.Select(p => p.Key), Has.None.Matches<AudioFragmentKey>(key => key.Category == AudioFragmentCategory.Feedback));
         });
     }
 
@@ -310,31 +308,32 @@ public sealed class CoachLineRuntimeTests
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 120, 0)], warmUp: Block("w"), coolDown: Block("c")));
 
         var heard = rig.Player.Plays.Select(p => p.Key.Name).ToList();
-        var coolDown = heard.Skip(heard.IndexOf("round-end")).ToList();
         Assert.Multiple(() =>
         {
             Assert.That(heard, Has.None.AnyOf("keep-guard-up", "reset-stance", "move-around"));
-            Assert.That(coolDown.Count(n => n == "breathe"), Is.EqualTo(7));
-            Assert.That(coolDown, Has.None.AnyOf("good", "keep-going", "stay-sharp", "well-done"));
+            Assert.That(rig.Plays("breathe").Count(), Is.EqualTo(7));
+            Assert.That(rig.Player.Plays.Select(p => p.Key), Has.None.Matches<AudioFragmentKey>(key => key.Category == AudioFragmentCategory.Feedback));
         });
     }
 
     [Test]
-    public async Task WarmUpAndCoolDown_SuppressOptionalHintsWhenExternalAudioIsPlaying()
+    public async Task WarmUpAndCoolDown_SuppressBreathingRemindersWhenExternalAudioStartsDuringTheExercise()
     {
         RoundPlan Block(string id) => WorkoutPlanFixtures.Round(id, 120, 0,
             Exercise($"{id}-1"), Exercise($"{id}-2"));
         var rig = new ExecutionTestRig();
-        rig.AudioSession.IsExternalAudioPlaying = true;
         var plan = WorkoutPlanFixtures.Workout([CalledRound("r1", 40, 0)], warmUp: Block("w"), coolDown: Block("c"));
 
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(plan)), Limit);
+        var run = rig.Engine.Handle(new StartWorkoutCommand(plan));
+        await rig.Pump(TimeSpan.FromSeconds(30));
+        rig.AudioSession.IsExternalAudioPlaying = true;
+        await rig.PumpUntilDone(run, Limit);
 
-        Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.AnyOf("breathe", "good", "keep-going", "stay-sharp", "well-done"));
+        Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.Contains("breathe"));
     }
 
     [Test]
-    public async Task WarmUpAndCoolDown_AllowCalmHintsWhenExternalAudioIsInactive()
+    public async Task WarmUpAndCoolDown_AllowBreathingRemindersWhenExternalAudioIsInactive()
     {
         RoundPlan Block(string id) => WorkoutPlanFixtures.Round(id, 120, 0, Exercise($"{id}-1"), Exercise($"{id}-2"));
         var rig = new ExecutionTestRig();
@@ -373,12 +372,15 @@ public sealed class CoachLineRuntimeTests
 
     [Category(ManualOnlyCategory)]
     [Test]
-    public async Task CalledWarmUp_GetsNoRoundTimeCalls()
+    public async Task CalledWarmUp_GetsNoRoundAnnouncements()
     {
         var warmUp = WorkoutPlanFixtures.Round("w", 100, 0, Call("w-a"), Call("w-b"));
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 20, 0, Call("r1-a"))], warmUp: warmUp));
 
-        Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.AnyOf("one-minute-left", "ten-seconds-left"), "during the warm-up");
+        var warmUpTransitions = rig.Player.Plays.TakeWhile(p => !IsRoundOpening(p.Key.Name))
+            .Where(p => p.Key.Category == AudioFragmentCategory.Transition)
+            .Select(p => p.Key.Name);
+        Assert.That(warmUpTransitions, Is.EqualTo(new[] { "get-ready" }));
     }
 
     [Category(ManualOnlyCategory)]
@@ -391,21 +393,19 @@ public sealed class CoachLineRuntimeTests
 
         var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(WorkoutPlanFixtures.Workout([CalledRound("r1", 40)], coolDown: coolDown))), Limit);
 
-        var afterRound = rig.Player.Plays.SkipWhile(p => p.Key.Name != "round-end").Select(p => p.Key.Name).ToList();
         Assert.Multiple(() =>
         {
             Assert.That(rig.Plays("jumping-jacks"), Is.Empty);
-            Assert.That(afterRound, Has.None.Contains("ten-seconds-left"), "exercises do not announce remaining time");
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(40 + 2 * 30).Within(Tolerance), "no silent wait after the closing exercise");
         });
     }
 
     [Category(ManualOnlyCategory)]
     [Test]
-    public async Task OldStyleRound_GetsNoTimeCallsOrEncouragement()
+    public async Task OldStyleRound_GetsNoFeedbackWithoutPaceChanges()
     {
         var rig = await RunAsync(WorkoutPlanFixtures.Workout([WorkoutPlanFixtures.Round("r1", 90, 0)]));
 
-        Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.AnyOf("one-minute-left", "ten-seconds-left", "good", "keep-going", "stay-sharp", "well-done"));
+        Assert.That(rig.Player.Plays.Select(p => p.Key), Has.None.Matches<AudioFragmentKey>(key => key.Category == AudioFragmentCategory.Feedback));
     }
 }

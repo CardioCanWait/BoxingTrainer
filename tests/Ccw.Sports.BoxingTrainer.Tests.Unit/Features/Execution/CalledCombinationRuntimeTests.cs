@@ -690,7 +690,6 @@ public sealed class CalledCombinationExerciseTests : CalledCombinationRuntimeTes
             Assert.That(rig.Plays("cross").Where(play => play.Start.TotalSeconds < exercise).All(play => play.End <= TimeSpan.FromSeconds(exercise)),
                 Is.True, "every strike before the reserved exercise finishes before it");
             Assert.That(finisher - exercise, Is.GreaterThanOrEqualTo(20.8 - Tolerance), "announcement and all twenty seconds");
-            Assert.That(Starts(rig, "ten-seconds-left"), Is.Empty);
         });
     }
     [Test]
@@ -704,19 +703,19 @@ public sealed class CalledCombinationExerciseTests : CalledCombinationRuntimeTes
         {
             Assert.That(rig.Plays("cross").Where(play => play.Start.TotalSeconds < exercise).All(play => play.End <= TimeSpan.FromSeconds(exercise)),
                 Is.True, "every strike before the exercise finishes before it");
-            Assert.That(Starts(rig, "ten-seconds-left"), Is.Empty);
             Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(29).Within(Tolerance));
         });
     }
     [Test]
-    public async Task AnExerciseOverBeforeTheRoundsTimeCall_KeepsItsOwnCountdown()
+    public async Task AnExerciseOverBeforeTheRoundsEnd_LeavesTheFullPlannedSlot()
     {
         var rig = new ExecutionTestRig();
-        await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(45, Exercise(), Call("a", 5)))), Limit);
+        var summary = await rig.PumpUntilDone(rig.Engine.Handle(new StartWorkoutCommand(Plan(45, Exercise(), Call("a", 5)))), Limit);
 
         Assert.Multiple(() =>
         {
-            Assert.That(Starts(rig, "ten-seconds-left"), Is.Empty);
+            Assert.That(Starts(rig, "jumping-jacks"), Has.Count.EqualTo(1));
+            Assert.That(summary.TrainingElapsed.TotalSeconds, Is.EqualTo(45).Within(Tolerance));
         });
     }
     [Test]

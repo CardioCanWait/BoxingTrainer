@@ -32,8 +32,8 @@ public sealed class PureCoachScheduleTests
         Assert.That(PureCoachSchedule.RoundMarks(S(60), null), Is.Empty);
 
     [Test]
-    public void ShortRound_NeverMarksItsFirstSeconds() =>
-        Assert.That(PureCoachSchedule.RoundMarks(S(25), null), Is.Empty);
+    public void FinisherStartingInTheFirstFiveSeconds_IsNotAnnounced() =>
+        Assert.That(PureCoachSchedule.RoundMarks(S(25), S(22)), Is.Empty);
 
     [Test]
     public void Rest_AnnouncesLastRound() =>

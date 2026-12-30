@@ -6,7 +6,7 @@ namespace Ccw.Sports.BoxingTrainer.Domain.Audio;
 /// </summary>
 public enum AudioCuePriority
 {
-    /// <summary>Optional colour such as encouragement; first to be dropped when stale.</summary>
+    /// <summary>Optional, non-structural cues; first to be dropped when stale.</summary>
     Low = 0,
 
     /// <summary>Ordinary technique calls and instructions.</summary>
