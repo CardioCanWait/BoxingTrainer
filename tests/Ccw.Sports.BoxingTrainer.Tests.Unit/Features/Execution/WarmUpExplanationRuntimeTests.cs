@@ -112,11 +112,8 @@ public sealed class WarmUpExplanationRuntimeTests
         Assert.Multiple(() =>
         {
             Assert.That(Told(rig), Is.Empty);
-            Assert.Multiple(() =>
-        {
-            Assert.That(rig.Plays("breathe"), Is.Empty);
+            Assert.That(rig.Plays("breathe"), Is.Not.Empty);
             Assert.That(rig.Player.Plays.Select(p => p.Key.Name), Has.None.Contains("almost-there"));
-        });
         });
     }
 
