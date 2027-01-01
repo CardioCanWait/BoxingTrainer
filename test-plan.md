@@ -1,6 +1,17 @@
 # Test plan
 
-Manual verification for startup, notification lifecycle and usage telemetry behavior.
+An agent runs this plan in the running app, with the skill `release-smoke-test`: for a release the `Release gate` below, and the other sections for the behavior that changed.
+
+## Release gate
+
+The basic flows that have to work on the phone before a version goes to production. No purchase and no taps on advertisements: leave a full-screen ad with Back or its close control only. Nothing of the user's is removed. The one thing that cannot be undone is the short workout, which stays in "History". The texts are those of the English app; in another language use the matching ones.
+
+- **Start:** the app opens on "Home" with a recommended workout. Accept the ads and privacy consent if it appears, pass the first questions with "Skip", and close the news and update pop-ups. In the menu open "About & Privacy"; its tab "About" shows the version under test.
+- **Workout:** press "Start" on "Home", then "Start" in the sheet that opens. The workout runs: the clock counts and the round or warm-up is named. "Pause" stops the clock and "Resume" continues it. Press "End" and confirm with "End workout", then press "Done".
+- **History and favorites:** "History" lists that workout. In "Workouts" tap the star of a workout that has none: it appears in "Favorites". Remove it again.
+- **Widgets:** in the menu open "Widgets". "Available widgets" shows the previews. Then press the large "Add widget" button at the top: the app explains how to add one; close that. Do not press "Add widget" on a preview: some launchers put the widget on the home screen without asking (remove it if that happened).
+- **Notifications:** in the menu open "Notifications". First look in Android's settings for the app whether notifications are allowed. If they are not, do not change that: only open the page and see "Sample alert". If they are, note whether "Sample alert" is on, turn it on, and set it back as it was.
+- **Log:** at the end the log of the app's process shows no crash, no Java class or method error, no "not responding" and no error about playing sound.
 
 ## iOS startup
 
