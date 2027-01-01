@@ -10,7 +10,7 @@ The basic flows that have to work on the phone before a version goes to producti
 - **Workout:** press "Start" on "Home". The workout runs: the clock counts and the round or warm-up is named. "Pause" stops the clock and "Resume" continues it. Press "End" and confirm with "End workout".
 - **History and favorites:** "History" lists that workout. In "Workouts" tap the star of a workout that has none: it appears in "Favorites". Remove it again.
 - **Widgets:** in the menu open "Widgets". "Available widgets" shows the previews. Press "Add widget": Android asks to add it to the home screen. Cancel.
-- **Notifications:** in the menu open "Notifications". Note whether "Sample alert" is on, turn it on (allow notifications if asked), and set it back as it was. If notifications were not allowed before, turn the permission off again in Android's settings for the app.
+- **Notifications:** in the menu open "Notifications". Note whether "Sample alert" is on, turn it on (allow notifications if asked), and set it back as it was. Before you start, note the state of the permission (`adb shell dumpsys package <id>`, `POST_NOTIFICATIONS` with its flags). If it was not allowed, take it back at the end with `adb shell pm revoke <id> android.permission.POST_NOTIFICATIONS`, and if it had never been asked for, also run `adb shell pm clear-permission-flags <id> android.permission.POST_NOTIFICATIONS user-set user-fixed`.
 - **Log:** at the end the log of the app's process shows no crash, no Java class or method error, no "not responding" and no error about playing sound.
 
 ## iOS startup
